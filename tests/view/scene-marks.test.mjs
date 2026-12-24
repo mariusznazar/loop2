@@ -90,13 +90,6 @@ test("the dust of a miss is marked dust", () => {
   assert.equal(dust.mark, "dust");
 });
 
-test("the cloud of a scuffle is marked dust", () => {
-  const cloud = sceneOf(inCombat())
-    .at(0)
-    .things.find((thing) => fileOf(thing) === "dust.png");
-  assert.equal(cloud.mark, "dust");
-});
-
 test("the props, the character, the creature and the figure of a meeting carry no mark", () => {
   const shown = sceneOf(doing(EXPLORE)).at(0);
   const others = shown.things.filter(
@@ -105,7 +98,7 @@ test("the props, the character, the creature and the figure of a meeting carry n
   assert.ok(others.length > 0);
   assert.ok(others.every((thing) => thing.mark === undefined));
   assert.equal(characterOf(shown).mark, undefined);
-  const wolf = sceneOf(inCombat())
+  const wolf = sceneOf(inCombat(), { turns: { kind: "mapSolvedFirst" } })
     .at(0)
     .things.find((thing) => CREATURE.test(fileOf(thing)));
   assert.equal(wolf.mark, undefined);

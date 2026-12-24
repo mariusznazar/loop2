@@ -1,7 +1,7 @@
 /**
  * What stands in the scene on the stage: the props, the campfire, the dust, the creature, the met
- * archetype, the glow of Otulina, the character, the cloud of a scuffle, the pictures of the spells, the signs
- * of the lasting effects and the pieces of a broken weapon, each a card with its picture.
+ * archetype, the glow of Otulina, the character, the pictures of the spells, the signs of the lasting
+ * effects and the pieces of a broken weapon, each a card with its picture.
  * They are drawn after the landscape in the order the timeline gives, with no test for depth, so no tree
  * covers any of them. A card has the place and the size the scene's pixels give it however far away it
  * stands, so its pixels stay equal while the camera is not closer (D-349). A figure of layers is a card for

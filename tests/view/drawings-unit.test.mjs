@@ -340,6 +340,7 @@ test("the stage gets the picture where the cell puts it, the warmth and nothing 
         mark: "full-flame",
       },
     ],
+    view: { x: 0, y: 0, width: 336, height: 152 },
     character: null,
     strengths: { warmth: 0.6, gold: 0, cold: 0, frost: 0 },
     glow: null,

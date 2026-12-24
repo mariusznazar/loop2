@@ -25,7 +25,7 @@ import {
 } from "./scene-closer-view.js";
 import type { ViewRect } from "./scene-closer-view.js";
 import { endedThing, fightShown } from "./scene-fight-shown.js";
-import { creaturePlace, lyingOf, scuffleCloud } from "./scene-fight.js";
+import { creaturePlace, lyingOf } from "./scene-fight.js";
 import type { CreaturePlace } from "./scene-fight.js";
 import { propSide } from "./scene-gathering.js";
 import {
@@ -274,65 +274,34 @@ function flightOf(
   return { href, x, y: to.y + rise, opacity: 1 };
 }
 
-/** The way a creature faces and whether its sheets, which face left, are turned over for it. */
-function creatureLook(faces: Facing): Pick<SceneThing, "faces" | "mirrored"> {
-  return { faces, mirrored: faces === "right" };
-}
-
 /**
- * The creature that attacks and the cloud of its scuffle. In the time of its attack's effect it runs in
- * from the right edge on its run sheet, facing the way it runs and with no cloud yet; where time stands
- * still for good, and under reduced motion, it stands beside the mage at once (D-316, D-317).
+ * The creature that stands beside the mage where the memory keeps no plan of a fight: after the death of
+ * the mage, or the solving of the map before the fight is resolved, on its idle sheet and facing the mage
+ * (D-316). A fight under way is `fightShown`'s to draw.
  */
-function creatureThings(
+function standingCreature(
   drawing: SceneDrawing,
   memory: SceneMemory,
   instant: SceneInstant,
-): { creature: SceneThing[]; cloud: SceneThing[] } {
-  const { creature, standing } = drawing;
+): SceneThing[] {
+  const { creature } = drawing;
   const place = creatureStands(drawing, memory.shown);
-  if (creature === null || place === null) return { creature: [], cloud: [] };
-  const y = SCENE.groundLine + creature.sink;
-  const { shown, start } = memory.creatureEffects;
-  const attacked = shown?.kind === "creatureIn" && shown.key === creature.key;
-  const share = attacked ? effectShare(start, instant) : null;
-  if (
-    share !== null &&
-    !instant.reducedMotion &&
-    (standing === "going" || standing === "paused")
-  ) {
-    const edge = SCENE.width;
-    const running = thingOf(
-      { ...creature.run, x: edge - (edge - place.x) * share, y },
+  if (creature === null || place === null) return [];
+  const faces = place.side === "right" ? "left" : "right";
+  return [
+    thingOf(
       {
-        frame: onceFrame(creature.run, share, instant),
-        ...creatureLook("left"),
+        ...creature.idle,
+        x: place.x,
+        y: SCENE.groundLine + creature.sink,
       },
-    );
-    return { creature: [running], cloud: [] };
-  }
-  // The frames of a fight loop from its attack, where the memory keeps it.
-  const since = attacked ? start : 0;
-  const sheet = creature.scuffling ? creature.bite : creature.idle;
-  const standingThing = thingOf(
-    { ...sheet, x: place.x, y },
-    {
-      frame: loopFrame(sheet, since, instant),
-      ...creatureLook(place.side === "right" ? "left" : "right"),
-    },
-  );
-  const cloud = scuffleCloud(place, creature.cloud);
-  return {
-    creature: [standingThing],
-    cloud: creature.scuffling
-      ? [
-          thingOf(cloud, {
-            frame: loopFrame(cloud, since, instant),
-            mark: "dust",
-          }),
-        ]
-      : [],
-  };
+      {
+        frame: loopFrame(creature.idle, 0, instant),
+        faces,
+        mirrored: faces === "right",
+      },
+    ),
+  ];
 }
 
 /** A creature that lies beaten and the place it lies at. */
@@ -364,9 +333,9 @@ function lyingNow(
 }
 
 /**
- * The creature of a fight that is over: the one that lies beaten; else the one of a short effect, which
- * falls where it stood, or departs, to the right edge or, where the turns of its fight were shown, to the
- * edge it came from. Under reduced motion it stands still at its place (D-316, D-317).
+ * The creature of a fight that is over: the one that lies beaten; else the one that departed, running or
+ * blown off to the edge it came from in the time of a short effect. Under reduced motion it stands still
+ * at its place (D-316, D-317).
  */
 function creatureEndThings(
   memory: SceneMemory,
@@ -380,22 +349,10 @@ function creatureEndThings(
   }
   const { shown, start } = memory.creatureEffects;
   const share = effectShare(start, instant);
-  if (shown === null || shown.kind === "creatureIn" || share === null)
-    return [];
-  if (shown.kind === "creatureLeaves") {
-    const { creature, place, blown } = shown;
-    const doing = blown ? "blownOff" : "runOff";
-    return [endedThing(creature, place, doing, share, reducedMotion)];
-  }
-  const { sprite } = shown;
-  const look = creatureLook(shown.faces);
-  if (shown.kind === "creatureDown") {
-    const frame = onceFrame(sprite, share, instant, sprite.frames - 1);
-    return [thingOf(sprite, { frame, ...look })];
-  }
-  const x = sprite.x + ran(shown.run, share, instant);
-  const frame = onceFrame(sprite, share, instant);
-  return [thingOf(sprite, { frame, x, ...look })];
+  if (shown?.kind !== "creatureLeaves" || share === null) return [];
+  const { creature, place, blown } = shown;
+  const doing = blown ? "blownOff" : "runOff";
+  return [endedThing(creature, place, doing, share, reducedMotion)];
 }
 
 /**
@@ -694,7 +651,6 @@ export function sceneAt(
   const dead = drawing.standing === "dead";
   const moment = momentPlayed(drawing, memory, instant);
   const view = viewShown(drawing, memory, moment.ends, instant);
-  // Where the memory keeps a plan of the fight under way, its turns are shown: no loop of bites.
   const turns = fightShown(drawing, memory, instant, data);
   const character = dead
     ? fallenThing(drawing, shown, moment.passed)
@@ -708,20 +664,16 @@ export function sceneAt(
         beaten,
         data,
       ));
-  const fight =
-    turns === null
-      ? creatureThings(drawing, memory, instant)
-      : { creature: turns.things, cloud: [] };
+  const fight = turns?.things ?? standingCreature(drawing, memory, instant);
   return {
     things: [
       ...propThings(drawing),
       ...fireThings(drawing, instant),
       ...dustThings(memory, instant),
-      ...fight.creature,
+      ...fight,
       ...creatureEndThings(memory, lying, instant),
       ...figure.things,
       character,
-      ...fight.cloud,
     ],
     view,
     character,
