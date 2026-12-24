@@ -1,3 +1,4 @@
+import { noFaults, rejudgedFaults } from "./fault-marks.js";
 import type { GameResult } from "./game.js";
 import { checkProgram } from "./program-check.js";
 import type { GameEvent } from "./run.js";
@@ -314,7 +315,7 @@ export function renameProgram(
  * Deletes the program numbered `programId`; throws on a program not on the list and while the list
  * holds one program. Where the map run's copy belongs to it, the copy's number becomes none and the
  * copy keeps the name the program had; where the counts stand beside it after „Zakończ”, they are
- * cleared. Records that name it find no program from then on.
+ * cleared, and the entries of the faults with them. Records that name it find no program from then on.
  */
 export function deleteProgram(
   state: GameState,
@@ -337,7 +338,11 @@ export function deleteProgram(
             copy: { ...run.copy, programId: null, deletedName: deleted.name },
           },
         }),
-      ...(countsLoseProgram && { ruleCounts: null, countsProgram: null }),
+      ...(countsLoseProgram && {
+        ruleCounts: null,
+        countsProgram: null,
+        ruleFaults: noFaults(),
+      }),
     },
     events: [],
   };
@@ -357,13 +362,13 @@ export function editProgram(
   const edited = requireProgram(state, programId, "editProgram");
   const checked = checkProgram(program, null, edited.program);
   return {
-    state: {
+    state: rejudgedFaults({
       ...state,
       programs: withProgramContent(state.programs, programId, checked),
       ...(state.countsProgram === programId && {
         ruleCounts: reconcileCounts(state.ruleCounts, edited.program, checked),
       }),
-    },
+    }),
     events: [],
   };
 }
@@ -431,7 +436,7 @@ export function withCopyProgram(
         ]
       : [];
   return {
-    state: {
+    state: rejudgedFaults({
       ...state,
       ruleCounts: reconcileCounts(state.ruleCounts, run.copy.program, program),
       run: {
@@ -440,7 +445,7 @@ export function withCopyProgram(
           : run),
         copy: { ...run.copy, program },
       },
-    },
+    }),
     events,
   };
 }
@@ -581,7 +586,8 @@ export function discardCopyChanges(state: GameState): GameResult {
  * fresh copy record of that program, the streak and the beaten attacks become 0, nothing made
  * there counts any more (D-131), every count of the new copy's rules starts from zero and the
  * character's program used last becomes it. The seed, the minute, the map, the body, the backpack
- * with its pieces, the action in progress and the pause, a pause at a discovery included, stay. A streak above zero is reported as its loss, at the map
+ * with its pieces, the action in progress and the pause, a pause at a discovery included, stay. The
+ * entries of the faults of rules go, and a contradiction of the new copy begins one. A streak above zero is reported as its loss, at the map
  * run's minute. Throws without a map run, with a map run ended in death or
  * a completion, on a program not on the list and on the program the copy belongs to.
  */
@@ -595,9 +601,10 @@ export function switchProgram(
   if (run.copy.programId === programId)
     throw new Error("switchProgram: the copy already belongs to that program");
   return {
-    state: {
+    state: rejudgedFaults({
       ...state,
       ruleCounts: zeroCounts(chosen.program),
+      ruleFaults: noFaults(),
       lastUsedPrograms: {
         ...state.lastUsedPrograms,
         [run.character.id]: chosen.id,
@@ -613,7 +620,7 @@ export function switchProgram(
         streak: 0,
         defeatedAttacks: 0,
       },
-    },
+    }),
     events:
       run.streak > 0
         ? [

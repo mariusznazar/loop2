@@ -1,0 +1,303 @@
+// The marks of the rules that surely will not start, as the game keeps them (D-305): when the count of a
+// fault begins, how it goes on with the game minutes of a manual map run, when the mark stands and when
+// the entry goes. `rule-faults.ts` says which rules have a fault and whether it is in sight.
+import { newBackpack, newGear } from "./character.js";
+import { BALANCE } from "./data/balance.js";
+import type { MapId } from "./data/maps.js";
+import { programById, sameData } from "./programs.js";
+import {
+  faultInSight,
+  ruleFaults,
+  type FaultInputs,
+  type RuleFault,
+} from "./rule-faults.js";
+import { mapRunEnded } from "./run-end.js";
+import { reachOf, skillsOn, type Reach } from "./understanding.js";
+import type {
+  CharacterId,
+  CharacterSkills,
+  GameMapRun,
+  GameState,
+  MapRun,
+  Program,
+  ProgramId,
+  RuleFaults,
+  RuleId,
+  Understanding,
+} from "./types.js";
+
+const MS_PER_SECOND = 1000;
+
+/** The real milliseconds an entry counts up to, where its mark stands. */
+const FAULT_WAIT_MS = 15_000;
+
+type Entries = RuleFaults["rules"];
+
+/** The program a screen shows: the copy of the map run or a saved program of the list. */
+export type MarkedProgram =
+  { kind: "copy" } | { kind: "saved"; programId: ProgramId };
+
+/** What a span of game minutes finds the faults with, while the program and the Understanding stay. */
+export type FaultSearch = {
+  program: Program;
+  understanding: Understanding;
+  reach: Reach;
+  /** Every rule that may have a fault in a minute of the span. */
+  faults: Record<RuleId, RuleFault>;
+};
+
+export function noFaults(): RuleFaults {
+  return { rules: {}, outing: null };
+}
+
+function reachFor(
+  state: GameState,
+  mapId: MapId,
+  characterId: CharacterId,
+  skills: CharacterSkills,
+): Reach {
+  // Of a map run `reachOf` reads only its map, and its character's number and skills.
+  const run = { mapId, character: { id: characterId, skills } } as GameMapRun;
+  return reachOf({ ...state, run });
+}
+
+/**
+ * What the faults of the game state are judged with: the program the counts stand beside, with the
+ * skills of the map run while it goes on and then those of the character in the team; the backpack is
+ * empty where no map run is left. Null where the counts stand beside no program.
+ */
+function judgedNow(state: GameState): FaultInputs | null {
+  const { run, ruleFaults: held } = state;
+  const program = run
+    ? run.copy.program
+    : programById(state.programs, state.countsProgram)?.program;
+  const mapId = run?.mapId ?? held.outing?.map;
+  const characterId = run?.character.id ?? held.outing?.character;
+  const character = state.team.characters.find(
+    (listed) => listed.id === characterId,
+  );
+  if (!program || !mapId || !character) return null;
+  const skills =
+    run && !mapRunEnded(run) ? run.character.skills : character.skills;
+  return {
+    program,
+    reach: reachFor(state, mapId, character.id, skills),
+    skills: skillsOn(skills, mapId),
+    mapId,
+    backpack: run ? run.character.backpack : newBackpack(),
+    gear: run ? run.character.gear : character.gear,
+  };
+}
+
+/**
+ * The last search made for each program, so that spans of one game minute, as the page passes them, do
+ * not find the faults again while the program, the Understanding and the skills of the run stay.
+ */
+const searches = new WeakMap<
+  Program,
+  { search: FaultSearch; skills: CharacterSkills; of: string }
+>();
+
+/** The faults are found with an empty backpack and gear, which silence none of them. */
+export function faultSearch(
+  state: GameState,
+  run: MapRun,
+  program: Program,
+): FaultSearch {
+  const { mapId, character } = run;
+  const of = `${mapId} ${character.id}`;
+  const last = searches.get(program);
+  if (
+    last?.search.understanding === state.understanding &&
+    last.skills === character.skills &&
+    last.of === of
+  )
+    return last.search;
+  const reach = reachFor(state, mapId, character.id, character.skills);
+  const faults = ruleFaults({
+    program,
+    reach,
+    skills: skillsOn(character.skills, mapId),
+    mapId,
+    backpack: newBackpack(),
+    gear: newGear(),
+  });
+  const search = {
+    program,
+    understanding: state.understanding,
+    reach,
+    faults,
+  };
+  searches.set(program, { search, skills: character.skills, of });
+  return search;
+}
+
+const hasStarted = (state: GameState, id: RuleId): boolean =>
+  (state.ruleCounts?.[id] ?? 0) > 0;
+
+/**
+ * The entries whose rules still have a fault in `faults`: the same reason keeps the count, another one
+ * takes the place of a standing mark and sets any other entry back, to begin once in sight.
+ */
+function stillFaulty(
+  entries: Entries,
+  faults: Record<RuleId, RuleFault>,
+): Entries {
+  const kept: Entries = {};
+  for (const [key, entry] of Object.entries(entries)) {
+    const id = Number(key);
+    const reason = faults[id]?.kind;
+    if (reason === entry.reason) kept[id] = entry;
+    else if (reason && entry.waitedMs >= FAULT_WAIT_MS)
+      kept[id] = { reason, waitedMs: FAULT_WAIT_MS };
+  }
+  return kept;
+}
+
+/** `entries` with one at 0 added for each rule whose fault is first in sight in the map run. */
+function withBegun(
+  state: GameState,
+  run: MapRun,
+  search: FaultSearch,
+  entries: Entries,
+): Entries {
+  const next = { ...entries };
+  for (const [key, fault] of Object.entries(search.faults)) {
+    const id = Number(key);
+    if (next[id] || hasStarted(state, id)) continue;
+    if (faultInSight(run, search.program, search.reach, id))
+      next[id] = { reason: fault.kind, waitedMs: 0 };
+  }
+  return next;
+}
+
+/** Every begun entry standing as a mark, with the map and the character of the ended map run. */
+export function faultsAtRunEnd(entries: Entries, run: MapRun): RuleFaults {
+  const rules: Entries = {};
+  for (const [key, { reason }] of Object.entries(entries))
+    rules[Number(key)] = { reason, waitedMs: FAULT_WAIT_MS };
+  return Object.keys(rules).length === 0
+    ? noFaults()
+    : { rules, outing: { map: run.mapId, character: run.character.id } };
+}
+
+/** The entries of a manual map run at its minute 0, which begins with none. */
+export function startedFaults(state: GameState): GameState {
+  const run = state.run!;
+  const search = faultSearch(state, run, run.copy.program);
+  const rules = withBegun(state, run, search, {});
+  return { ...state, ruleFaults: { rules, outing: null } };
+}
+
+/**
+ * The game state after one game minute of a manual map run, `state` already holding the counts of the
+ * minute: each entry counts the minute, that of a rule that has started goes, a program or an
+ * Understanding changed in the minute judges them anew, and then a fault first in sight begins or,
+ * where the minute ended the map run, every entry stands. `search` is that of the span so far.
+ */
+export function faultsAfterMinute(
+  state: GameState,
+  run: MapRun,
+  program: Program,
+  search: FaultSearch,
+): { state: GameState; search: FaultSearch } {
+  const minuteMs =
+    MS_PER_SECOND / (BALANCE.gameMinutesPerRealSecond * state.pace);
+  let entries: Entries = {};
+  for (const [key, entry] of Object.entries(state.ruleFaults.rules)) {
+    const id = Number(key);
+    if (hasStarted(state, id)) continue;
+    const waitedMs = Math.min(FAULT_WAIT_MS, entry.waitedMs + minuteMs);
+    entries[id] = { reason: entry.reason, waitedMs };
+  }
+  let found = search;
+  if (
+    search.program !== program ||
+    search.understanding !== state.understanding
+  ) {
+    found = faultSearch(state, run, program);
+    const { backpack, gear } = run.character;
+    const skills = skillsOn(run.character.skills, run.mapId);
+    const { mapId } = run;
+    const { reach } = found;
+    entries = stillFaulty(
+      entries,
+      ruleFaults({ program, reach, skills, mapId, backpack, gear }),
+    );
+  }
+  const faults = mapRunEnded(run)
+    ? faultsAtRunEnd(entries, run)
+    : { rules: withBegun(state, run, found, entries), outing: null };
+  return { state: { ...state, ruleFaults: faults }, search: found };
+}
+
+/** The entries of `state` with a contradiction, in sight from the change that made it, begun at 0. */
+function withContradictions(
+  state: GameState,
+  entries: Entries,
+  faults: Record<RuleId, RuleFault>,
+): Entries {
+  const next = { ...entries };
+  for (const [key, { kind }] of Object.entries(faults)) {
+    const id = Number(key);
+    if (kind === "contradictory" && !hasStarted(state, id))
+      next[id] ??= { reason: kind, waitedMs: 0 };
+  }
+  return next;
+}
+
+/**
+ * The game state with its entries judged anew, after a change of what a fault rests on: an entry goes
+ * once its rule has no fault. Returns the very state where nothing changes.
+ */
+export function rejudgedFaults(state: GameState): GameState {
+  const { rules, outing } = state.ruleFaults;
+  const going = state.run !== null && !mapRunEnded(state.run);
+  if (!going && Object.keys(rules).length === 0) return state;
+  const inputs = judgedNow(state);
+  if (!inputs) return state;
+  const faults = ruleFaults(inputs);
+  let next = stillFaulty(rules, faults);
+  if (going) next = withContradictions(state, next, faults);
+  if (sameData(next, rules)) return state;
+  const held = Object.keys(next).length > 0;
+  return {
+    ...state,
+    ruleFaults: { rules: next, outing: held ? outing : null },
+  };
+}
+
+/**
+ * The entries judged anew after a purchase or a return of a branch, which judges nothing in a map run
+ * going on: it keeps the skills of its start (D-200).
+ */
+export function rejudgedAfterBranch(state: GameState): GameState {
+  const going = state.run !== null && !mapRunEnded(state.run);
+  return going ? state : rejudgedFaults(state);
+}
+
+/**
+ * The marks that stand beside the rules of the program shown, each with its fault as the present
+ * program gives it, since the save keeps no number of a fault; none beside another program than the
+ * one the counts stand beside.
+ */
+export function standingMarks(
+  state: GameState,
+  shown: MarkedProgram,
+): Record<RuleId, RuleFault> {
+  const beside = state.run
+    ? shown.kind === "copy"
+    : shown.kind === "saved" && shown.programId === state.countsProgram;
+  const standing = Object.entries(state.ruleFaults.rules).filter(
+    ([, entry]) => entry.waitedMs >= FAULT_WAIT_MS,
+  );
+  const inputs = beside && standing.length > 0 ? judgedNow(state) : null;
+  if (!inputs) return {};
+  const faults = ruleFaults(inputs);
+  const marks: Record<RuleId, RuleFault> = {};
+  for (const [key] of standing) {
+    const fault = faults[Number(key)];
+    if (fault) marks[Number(key)] = fault;
+  }
+  return marks;
+}

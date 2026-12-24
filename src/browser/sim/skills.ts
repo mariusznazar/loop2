@@ -1,5 +1,6 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
 import type { BranchEffect } from "./data/branch-effects.js";
+import { rejudgedAfterBranch } from "./fault-marks.js";
 import {
   ITEMS,
   type ItemId,
@@ -362,7 +363,7 @@ export function buyBranch(
     },
   };
   return {
-    state: {
+    state: rejudgedAfterBranch({
       ...state,
       team: {
         ...state.team,
@@ -370,7 +371,7 @@ export function buyBranch(
           entry === character ? { ...entry, skills } : entry,
         ),
       },
-    },
+    }),
     events: [],
   };
 }
@@ -406,7 +407,7 @@ export function takeBackBranch(
     [branch.skill]: { ...skill, ranks },
   };
   return {
-    state: {
+    state: rejudgedAfterBranch({
       ...state,
       team: {
         ...state.team,
@@ -420,7 +421,7 @@ export function takeBackBranch(
             : entry,
         ),
       },
-    },
+    }),
     events: [],
   };
 }
