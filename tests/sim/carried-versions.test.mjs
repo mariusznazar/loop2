@@ -176,10 +176,10 @@ test("a second mage with practice in the gone skill is named once beside the fir
 });
 
 /**
- * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and in version 28
- * the 1 of the loop's run too.
+ * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and in versions 28
+ * and 29 the 1 of the loop's run too.
  */
-const ROPES = { 27: 3, 28: 4 };
+const ROPES = { 27: 3, 28: 4, 29: 4 };
 
 /**
  * Practice and bought ranks in the craftsman's four trees. The practice earns the points the ranks cost
@@ -201,7 +201,7 @@ const CRAFTS = {
   fireStriking: { practice: 61, ranks: { quickFlint: 2, dryTinder: 1 } },
 };
 
-for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
+for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28, DOCUMENT_OF_29]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
     const { state, report } = carried(older);
@@ -216,6 +216,8 @@ for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
       "Program 2 (z wyprawy)",
     ]);
     assert.deepEqual(report.programsPassedOver, []);
+    // A version before 30 has no field for the faults of rules, so the carried game starts with none, as a new game does.
+    assert.deepEqual(state.ruleFaults, { rules: {}, outing: null });
     assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
     assert.deepEqual(programNames(state), [
       "Program",
@@ -303,53 +305,6 @@ for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
     assert.equal(state.team.chest.pieces.stoneHatchet, undefined);
   });
 }
-
-test("the document of version 29 keeps its characters and its programs, names nothing as lost, and the carried game holds no fault of a rule", () => {
-  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
-  const { state, report } = carried(DOCUMENT_OF_29);
-  assert.equal(report.rescued, false);
-  assert.equal(report.outingEnded, true);
-  assert.deepEqual(report.lost, []);
-  assert.deepEqual(report.emptiedTrees, []);
-  // The programs that hold a gone part (D-547) are named as such, not as lost.
-  assert.deepEqual(report.programsWithGone, [
-    "Las nocą",
-    "Trzy czasowniki",
-    "Program 2 (z wyprawy)",
-  ]);
-  assert.deepEqual(report.programsPassedOver, []);
-  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
-  assert.deepEqual(programNames(state), [
-    "Program",
-    "Las nocą",
-    "Trzy czasowniki",
-    "Program 2 (z wyprawy)",
-  ]);
-  // Version 29 has no field for the faults of rules, so the carried game starts with none, as a new game does.
-  assert.deepEqual(state.ruleFaults, { rules: {}, outing: null });
-});
-
-test("every skill of the document of version 29 is kept with its practice and its ranks", () => {
-  const { state } = carried(DOCUMENT_OF_29);
-  // Ola's loop closes with the carrying: it gives the 12 and 30 waiting in it and the 2 of its run going on.
-  const fromTheLoop = {
-    exploration: { practice: 14, ranks: {} },
-    smallItemGathering: { practice: 30, ranks: {} },
-  };
-  DOCUMENT_OF_29.game.team.characters.forEach((character, at) => {
-    const skills = {
-      ...character.skills,
-      ...(character.name === "Ola" ? fromTheLoop : {}),
-    };
-    for (const [id, skill] of Object.entries(skills)) {
-      assert.deepEqual(
-        state.team.characters[at].skills[id],
-        skill,
-        `${character.name} ${id}`,
-      );
-    }
-  });
-});
 
 /**
  * The identifiers the document of version 24 holds, by catalogue: the actions, conditions and

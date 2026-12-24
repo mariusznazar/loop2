@@ -24,7 +24,7 @@ function ended(game) {
   game.discovery = null;
   game.realMsCarry = 0;
   game.run.current = null;
-  // The faults of the run going on stand only on a run going on; an ended run keeps none here.
+  // An ended run keeps its faults only as an outing (`RuleFaults`); the documents of this file end without a fault.
   game.ruleFaults = { rules: {}, outing: null };
 }
 

@@ -828,11 +828,11 @@ export type GameState = {
   ruleFaults: RuleFaults;
 };
 
-/** Why a rule shows a fault: it contradicts another rule, another rule always covers it, or its stock threshold is too low. */
+/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, or its stock threshold is too low. */
 export type RuleFaultReason = "contradictory" | "covered" | "threshold";
 
 /** A fault of a rule: its reason and the real milliseconds it has waited, from 0 to 15 000 (15 000 means the mark stands). */
-export type RuleFault = { reason: RuleFaultReason; waitedMs: number };
+export type KeptRuleFault = { reason: RuleFaultReason; waitedMs: number };
 
 /**
  * The faults of rules a game holds, by rule identity, and the map run that ended with them: the map
@@ -840,6 +840,6 @@ export type RuleFault = { reason: RuleFaultReason; waitedMs: number };
  * number of a fault is stored, since the program gives them.
  */
 export type RuleFaults = {
-  rules: Record<RuleId, RuleFault>;
+  rules: Record<RuleId, KeptRuleFault>;
   outing: { map: MapId; character: CharacterId } | null;
 };

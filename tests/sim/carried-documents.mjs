@@ -1,4 +1,5 @@
-// The five full documents of the carried versions, 24, 25, 26, 27 and 28, as those versions wrote them.
+// The five full documents of the carried versions 24 to 28, as those versions wrote them; version 29 is
+// `carried-document-29.mjs`.
 // 24 and 25 are the full documents of the test of their version, copied whole and unchanged from the git
 // history: 24 from `0b7b33d4^`, 25 from `32172129`. 26 is the full document of the test at version 26,
 // copied whole from `saved-game-fixture.mjs` as it stood there, with two programs added for the crafting

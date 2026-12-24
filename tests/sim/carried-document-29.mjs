@@ -1,8 +1,6 @@
 // The full document of version 29 of the saved game state, copied whole and unchanged from
 // `tests/sim/saved-game-fixture.mjs` at commit `6f6a61a5`, where version 29 was the current one, before
 // the field `ruleFaults` and version 30. It is read as a carried version (D-206, D-213).
-// The full documents of the current version of the saved game state, and what a sweep puts at each of
-// their places: shared by the tests of the strict load and of the reader (D-206, D-213).
 
 /** The game minutes by action of the manual map run of `DOCUMENT`, which sum to its game minute 212. */
 export const MINUTES_BY_ACTION = {

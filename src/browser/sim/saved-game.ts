@@ -85,7 +85,7 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
-  RuleFault,
+  KeptRuleFault,
   RuleFaultReason,
   RuleFaults,
   RuleId,
@@ -532,7 +532,7 @@ function ruleFaults(
 ): RuleFaults {
   const read = fields(value, ["rules", "outing"]);
   const running = run !== null && !mapRunEnded(run);
-  const rules: Record<RuleId, RuleFault> = {};
+  const rules: Record<RuleId, KeptRuleFault> = {};
   for (const [key, entry] of entries(read.rules)) {
     const rule = identityKey(key);
     if (counts === null || !Object.hasOwn(counts, rule)) refuse();

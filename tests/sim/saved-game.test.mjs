@@ -241,6 +241,10 @@ test("the server's save of the current version loads into the game it holds, its
     ok: false,
     reason: "version",
   });
+  assert.deepEqual(loadSavedGame({ ...save, version: 29 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 27 }), {
     ok: false,
     reason: "version",
@@ -339,7 +343,7 @@ function dead(
   document.game.realMsCarry = 0;
   document.game.run.death = { minute: 212, cause: "cold" };
   document.game.run.deathSettlement = settlement;
-  // A run that ended carries an outing with its faults; these documents hold none, so they hold none.
+  // The outing is null while no run has ended with a fault (`RuleFaults`), and these documents end without one.
   document.game.ruleFaults = { rules: {}, outing: null };
 }
 
@@ -609,7 +613,6 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 
 // invariant: save-version
 test("the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing", () => {
-  // invariant: save-version
   const loaded = loadSavedGame(DOCUMENT);
   assert.equal(loaded.ok, true);
   assert.deepEqual(loaded.state.ruleFaults, DOCUMENT.game.ruleFaults);
@@ -626,8 +629,7 @@ test("the faults of rules load as they stand: each reason, a waited time still c
   );
 });
 
-test("a game with no map run and no faults loads, and one with a fault and no map run is refused as shape", () => {
-  // invariant: save-version
+test("a game with no map run and no faults loads, a fault with no map run and no outing is refused as shape, and a mark with its outing loads", () => {
   const headquarters = (faults) =>
     changed((document) => (document.game.ruleFaults = faults), HEADQUARTERS);
   assert.equal(
