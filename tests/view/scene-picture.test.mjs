@@ -85,7 +85,9 @@ const CLEARING = 144;
 const RIGHT_EDGE = 275;
 const COMBAT_KINDS = [
   "strike",
+  "throwWeapon",
   "kick",
+  "kickPaw",
   "dodge",
   "spark",
   "gust",
@@ -480,8 +482,9 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   );
   // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil”, „Wyrzuć” and „Skrzesaj”, the
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
-  // the hatchet for „Naostrz” and the tunic for „Załataj”; the words of the badge read the target of every action
-  // that names one, so each is given the one it names.
+  // the hatchet for „Naostrz” and the tunic for „Załataj”; „Przywołaj” takes the berry as the food it brings
+  // (a resource, not an item); the words of the badge read the target of every action that names one, so each
+  // is given the one it names.
   const TARGETS = {
     lightItem: "stick",
     flintItem: "stick",
@@ -500,9 +503,11 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)
       ? { kind, resource: "stick" }
-      : TARGETS[kind]
-        ? { kind, item: TARGETS[kind] }
-        : { kind };
+      : kind === "summon"
+        ? { kind, resource: "berry" }
+        : TARGETS[kind]
+          ? { kind, item: TARGETS[kind] }
+          : { kind };
     const badge = sceneDrawing(doing(action)).badge;
     assert.equal(badge.href, `/icons/${ACTIONS[kind].icon}.svg`, kind);
   }
