@@ -1,0 +1,7 @@
+exclude part 1 from matrix exit 1 ['FAIL: test_the_machines_run_every_part_of_the_gate_once_and_are_at_most_four']
+max-parallel exit 1 ['FAIL: test_the_machines_run_every_part_of_the_gate_once_and_are_at_most_four']
+no build exit 1 ['FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails', 'FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails', 'FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails', 'FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails']
+node failure ignored exit 1 ['FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails', 'FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails']
+browser failure ignored exit 1 ['FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails', 'FAIL: test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails']
+directories at the same time exit 1 ['FAIL: test_a_part_runs_its_directories_of_python_tests_one_after_another']
+done
