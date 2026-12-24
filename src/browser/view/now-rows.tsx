@@ -7,7 +7,8 @@
  * names none is text. Each row opens with its word, „Teraz” or „Potem”, in an element of its own, and
  * „Teraz” draws, while an action goes on, the bar of its progress under the action and its minutes.
  * „Teraz” keeps one height, so its change moves nothing below it: in the computer
- * layout it cuts a longer text, in the phone layout it wraps it inside that height. Nothing runs when
+ * layout it cuts a longer text, in the phone layout it wraps it inside that height and cuts what is
+ * longer than two lines. Nothing runs when
  * the module is imported.
  */
 import {

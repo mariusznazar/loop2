@@ -143,6 +143,30 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
   });
 
+  // Catches a long text of „Teraz” cut at the top of its row or lying over its border on a phone,
+  // which only a browser lays out. The text is put in the page, so that no name of the data decides
+  // what is measured.
+  if (layout === "phone")
+    test("a text of Teraz longer than two lines stays inside its row on a phone", async () => {
+      // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+      await game.onPage({ layout, player: owner }, async ({ page }) => {
+        await openGame(page, game.origin(), SCREENS.run);
+        const row = page.locator(`${OPEN_SCREEN} .now-row`);
+        const height = (await row.boundingBox()).height;
+        await row.locator(".now-text").evaluate((text) => {
+          text.textContent = "a long name of an action ".repeat(6);
+        });
+        await settled(page);
+        const frame = await row.boundingBox();
+        const text = await row.locator(".now-text").boundingBox();
+        assert.equal(frame.height, height, "the height of the row");
+        assert.ok(
+          text.y >= frame.y && text.y + text.height <= frame.y + frame.height,
+          `the text from ${text.y}, ${text.height} high, in the row from ${frame.y}, ${frame.height} high`,
+        );
+      });
+    });
+
   // Catches a form of the card that no signed-in screen shows.
   test(`every form of the login card fits the ${layout} layout`, async () => {
     // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
