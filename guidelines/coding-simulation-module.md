@@ -65,6 +65,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/reset-scope.ts`             | copy        | —        |
 | `src/browser/sim/resurrection.ts`            | copy        | —        |
 | `src/browser/sim/rule-conditions.ts`         | copy        | —        |
+| `src/browser/sim/rule-faults.ts`             | copy        | —        |
 | `src/browser/sim/run-end.ts`                 | copy        | —        |
 | `src/browser/sim/run-readouts.ts`            | copy        | —        |
 | `src/browser/sim/run-record.ts`              | copy        | —        |

@@ -133,7 +133,7 @@ function pairRank({ below, atLeast }: Contradiction): number {
 }
 
 /** The pair of an alternative that no backpack fulfils, the first by `pairRank`; null where none. */
-function contradictionIn(
+export function contradictionIn(
   alternative: ConditionAlternative,
 ): Contradiction | null {
   const pairs: Contradiction[] = alternative.flatMap((low) => {
@@ -192,7 +192,7 @@ function holdsWhenever(
  * Whether a rule can be judged at all: it shows no reason of its own, a gone part among them, and
  * its group is one the character can carry out (D-127, D-547).
  */
-function judged(
+export function judged(
   group: RuleGroup,
   rule: ProgramRule,
   reach: Reach,
