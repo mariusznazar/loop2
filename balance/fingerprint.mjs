@@ -41,8 +41,11 @@ export const CHUNK_FILES = {
   fedAttempts: "balance/stock.mjs",
 };
 
-/** Of each chunk, the argument that is no part of the start of its line, and the maps the line plays. */
-const LINES = {
+/**
+ * Of each chunk, the argument that is no part of the start of its line, and the maps the line plays. The
+ * lines watch the reads of every other map by it too, so that the watch and the key speak of the same maps.
+ */
+export const LINES = {
   runSeeds: { spared: "seeds", played: ({ mapId }) => [mapId] },
   stockAttempts: {
     spared: "takes",
@@ -81,7 +84,7 @@ function digested(work) {
     : part;
 }
 
-function sha256(bytes) {
+export function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
