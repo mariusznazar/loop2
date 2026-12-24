@@ -74,9 +74,22 @@ test("the image an action stands on under reduced motion shows every thing the c
   for (const kind of actions) {
     const { movement, held } = chosen(kind);
     const { things = {} } = movement.images?.[movement.still] ?? {};
-    for (const hand of ["near", "far"])
-      if (held[hand]) assert.ok(things[hand], `${kind}, ${hand} hand`);
+    const shown = Object.keys(things).map((hand) => held[hand]);
+    for (const thing of Object.values(held).filter(Boolean))
+      assert.ok(shown.includes(thing), `${kind}: ${thing}`);
   }
+});
+
+test("every movement of an action outside a fight and gathering moves the figure by whole pixels", () => {
+  // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone"
+  const shifts = actions.flatMap((kind) =>
+    chosen(kind).movement.images.flatMap(({ shift = {} }, index) =>
+      Object.entries(shift).map(([way, by]) => ({ kind, index, way, by })),
+    ),
+  );
+  assert.ok(shifts.length > 0, "precondition");
+  for (const { kind, index, way, by } of shifts)
+    assert.ok(Number.isInteger(by), `${kind}, image ${index}: ${way} ${by}`);
 });
 
 test("„Wyrzuć” and „Załóż” show whole within the second they take at 1×, and only „Załóż” does not repeat", () => {

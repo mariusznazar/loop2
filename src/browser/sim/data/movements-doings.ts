@@ -144,24 +144,24 @@ const WANDERS: DescribedMovement = {
 const WALKS_FOR: DescribedMovement = {
   kind: "described",
   images: [
-    image("leaning", "level", { near: DOWN, far: LEVEL }, ASTRIDE, {
+    image("leaning", "level", { near: WAIST, far: LEVEL }, ASTRIDE, {
       near: HANGS,
     }),
     image(
       "leaning",
       "level",
-      { near: DOWN, far: LEVEL },
+      { near: WAIST, far: LEVEL },
       PASSING_FAR,
       { near: HANGS },
       { shift: { forward: 0, up: 1 } },
     ),
-    image("leaning", "level", { near: BEHIND_LOW, far: LEVEL }, ASTRIDE_FAR, {
+    image("leaning", "level", { near: WAIST, far: LEVEL }, ASTRIDE_FAR, {
       near: HANGS,
     }),
     image(
       "leaning",
       "level",
-      { near: DOWN, far: LEVEL },
+      { near: WAIST, far: LEVEL },
       PASSING_NEAR,
       { near: HANGS },
       { shift: { forward: 0, up: 1 } },
@@ -264,39 +264,53 @@ const LAYS_HEARTH: DescribedMovement = {
   kind: "described",
   images: [
     image(
-      "upright",
-      "bowed",
-      { near: WAIST, far: DOWN },
+      "leaning",
+      "level",
+      { near: CHEST, far: LOW },
       KNEELING,
-      { near: HANGS },
-      { beats: 2 },
-    ),
-    image("leaning", "bowed", { near: LOW, far: DOWN }, KNEELING, {
-      near: HANGS,
-    }),
-    image(
-      "stooped",
-      "bowed",
-      { near: LOW, far: DOWN },
-      KNEELING,
-      { near: HANGS },
+      { near: HANGS, far: HANGS },
       { beats: 3 },
     ),
-    image("leaning", "bowed", { near: LOW, far: DOWN }, KNEELING, {}),
-    image("upright", "bowed", { near: DOWN, far: DOWN }, KNEELING, {}),
+    image(
+      "leaning",
+      "bowed",
+      { near: LEVEL, far: LOW },
+      KNEELING,
+      { near: HANGS, far: HANGS },
+      { beats: 2 },
+    ),
+    image(
+      "leaning",
+      "bowed",
+      { near: LOW, far: LOW },
+      KNEELING,
+      { far: DOWN_AHEAD },
+      { beats: 2 },
+    ),
+    image(
+      "leaning",
+      "level",
+      { near: BEHIND_LOW, far: LOW },
+      KNEELING,
+      { far: DOWN_AHEAD },
+      { beats: 2 },
+    ),
   ],
   beatMs: 260,
   repeats: true,
-  still: 2,
-  holds: { near: "hearthStone" },
+  still: 0,
+  holds: { near: "hearthStone", far: "hearthRing" },
 };
 
-/** „Zapal — ognisko”: leans over the hearth, a flame over the open hand stretched above it. */
+/**
+ * „Zapal — ognisko”: leans over the hearth, a flame over the open hand stretched above it. The hand stays
+ * level, since the flame over a lower one lies on the face.
+ */
 const LIGHTS_HEARTH: DescribedMovement = {
   kind: "described",
   images: [
     image(
-      "leaning",
+      "upright",
       "level",
       { near: BEHIND_LOW, far: LEVEL },
       ASTRIDE,
@@ -309,23 +323,18 @@ const LIGHTS_HEARTH: DescribedMovement = {
     image(
       "leaning",
       "bowed",
-      { near: BEHIND_LOW, far: LOW },
+      { near: BEHIND_LOW, far: LEVEL },
       ASTRIDE,
       { far: RISES },
       { beats: 2, shift: { forward: 2, up: 0 } },
     ),
-    image(
-      "leaning",
-      "bowed",
-      { near: BEHIND_LOW, far: LOW },
-      ASTRIDE,
-      { far: UP_AHEAD },
-      { shift: { forward: 2, up: 0 } },
-    ),
+    image("leaning", "level", { near: BEHIND_LOW, far: LEVEL }, ASTRIDE, {
+      far: UP_AHEAD,
+    }),
   ],
   beatMs: 260,
   repeats: true,
-  still: 0,
+  still: 1,
   holds: { far: "palmFlame" },
 };
 
@@ -433,13 +442,13 @@ const LIGHTS_BRANCH: DescribedMovement = {
 const STRIKES_ON_BRANCH: DescribedMovement = {
   kind: "described",
   images: [
-    image("upright", "level", { near: CHEST, far: WAIST }, CROUCHED, {
+    image("upright", "level", { near: HIGH, far: LOW }, CROUCHED, {
       near: HANGS,
-      far: AHEAD,
+      far: UP_AHEAD,
     }),
-    image("leaning", "bowed", { near: LEVEL, far: WAIST }, CROUCHED, {
+    image("leaning", "bowed", { near: LEVEL, far: LOW }, CROUCHED, {
       near: DOWN_AHEAD,
-      far: AHEAD,
+      far: UP_AHEAD,
     }),
   ],
   beatMs: 300,
@@ -455,24 +464,28 @@ const EATS: DescribedMovement = {
     image(
       "leaning",
       "bowed",
-      { near: WAIST, far: WAIST },
+      { near: LEVEL, far: LOW },
       CROUCHED,
       { far: HANGS },
       { beats: 2 },
     ),
+    image("upright", "level", { near: LEVEL, far: WAIST }, CROUCHED, {
+      near: RISES,
+      far: HANGS,
+    }),
     image(
       "upright",
-      "level",
+      "raised",
       { near: CHEST, far: WAIST },
       CROUCHED,
-      { far: HANGS },
+      { near: RISES, far: HANGS },
       { beats: 3 },
     ),
   ],
   beatMs: 260,
   repeats: true,
   still: 1,
-  holds: { far: "bowl" },
+  holds: { near: "berryBite", far: "bowl" },
 };
 
 /** The far arm before the legs, and before the torso. */
@@ -533,9 +546,9 @@ const PUTS_ON: DescribedMovement = {
     image(
       "upright",
       "level",
-      { near: LEVEL, far: LEVEL },
+      { near: LOW, far: LEVEL },
       STANDING,
-      { near: AHEAD },
+      { far: HANGS },
       { beats: 2 },
     ),
     image(
@@ -558,7 +571,7 @@ const PUTS_ON: DescribedMovement = {
   beatMs: 150,
   repeats: false,
   still: 2,
-  holds: { near: "belt" },
+  holds: { near: "belt", far: "belt" },
 };
 
 /** „Wytwórz”: on one knee, swings a hammer from over the head onto a block. */
@@ -582,7 +595,7 @@ const HAMMERS: DescribedMovement = {
       "bowed",
       { near: CHEST, far: LOW },
       KNEELING,
-      { near: DOWN_AHEAD, far: HANGS },
+      { near: AHEAD, far: DOWN_AHEAD },
       { beats: 2 },
     ),
   ],
@@ -596,23 +609,27 @@ const HAMMERS: DescribedMovement = {
 const BINDS_HANDLE: DescribedMovement = {
   kind: "described",
   images: [
-    image("leaning", "bowed", { near: WAIST, far: WAIST }, CROUCHED, {
+    image("leaning", "bowed", { near: WAIST, far: LOW }, CROUCHED, {
+      near: AHEAD,
       far: UP_AHEAD,
     }),
-    image("leaning", "bowed", { near: LOW, far: WAIST }, CROUCHED, {
+    image("upright", "bowed", { near: LOW, far: LOW }, CROUCHED, {
+      near: AHEAD,
       far: UP_AHEAD,
     }),
-    image("leaning", "bowed", { near: LEVEL, far: WAIST }, CROUCHED, {
+    image("upright", "level", { near: LEVEL, far: LOW }, CROUCHED, {
+      near: AHEAD,
       far: UP_AHEAD,
     }),
-    image("leaning", "bowed", { near: CHEST, far: WAIST }, CROUCHED, {
+    image("upright", "level", { near: HIGH, far: LOW }, CROUCHED, {
+      near: AHEAD,
       far: UP_AHEAD,
     }),
   ],
   beatMs: 220,
   repeats: true,
   still: 0,
-  holds: { far: "cordedHandle" },
+  holds: { near: "cordBall", far: "cordedHandle" },
 };
 
 /** „Naostrz”: kneels and draws the blade of a hatchet to and fro over a whetstone. */
@@ -740,24 +757,20 @@ const RENEWS: DescribedMovement = {
     image(
       "upright",
       "bowed",
-      { near: LOW, far: WAIST },
+      { near: LOW, far: LEVEL },
       STANDING,
       { near: AHEAD, far: RISES },
       { beats: 2 },
     ),
-    image("upright", "level", { near: LEVEL, far: WAIST }, STANDING, {
+    image("upright", "level", { near: LEVEL, far: LEVEL }, STANDING, {
       near: AHEAD,
       far: RISES,
     }),
-    image(
-      "upright",
-      "raised",
-      { near: HIGH, far: WAIST },
-      STANDING,
-      { near: AHEAD, far: RISES },
-      { beats: 2 },
-    ),
-    image("upright", "level", { near: LEVEL, far: WAIST }, STANDING, {
+    image("upright", "level", { near: HIGH, far: LEVEL }, STANDING, {
+      near: AHEAD,
+      far: RISES,
+    }),
+    image("upright", "level", { near: LEVEL, far: LEVEL }, STANDING, {
       near: AHEAD,
       far: RISES,
     }),

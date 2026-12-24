@@ -18,9 +18,9 @@ export const DOING_THINGS = {
     slanted: { cell: 1, grip: { x: 12, y: 12 } },
   },
   basket: {
-    picture: { file: "held-basket.png", width: 15, height: 12, frames: 1 },
-    straight: { cell: 0, grip: { x: 7, y: 1 } },
-    slanted: { cell: 0, grip: { x: 7, y: 1 } },
+    picture: { file: "held-basket.png", width: 12, height: 10, frames: 1 },
+    straight: { cell: 0, grip: { x: 5, y: 1 } },
+    slanted: { cell: 0, grip: { x: 5, y: 1 } },
   },
   brushwood: {
     picture: { file: "held-brushwood.png", width: 25, height: 11, frames: 1 },
@@ -33,17 +33,22 @@ export const DOING_THINGS = {
     slanted: { cell: 1, grip: { x: 3, y: 0 } },
   },
   hearthStone: {
-    picture: { file: "held-hearth-stone.png", width: 11, height: 9, frames: 1 },
-    straight: { cell: 0, grip: { x: 5, y: 3 } },
-    slanted: { cell: 0, grip: { x: 5, y: 3 } },
+    picture: { file: "held-hearth-stone.png", width: 13, height: 9, frames: 1 },
+    straight: { cell: 0, grip: { x: 6, y: 1 } },
+    slanted: { cell: 0, grip: { x: 6, y: 1 } },
+  },
+  hearthRing: {
+    picture: { file: "held-hearth-ring.png", width: 20, height: 9, frames: 2 },
+    straight: { cell: 0, grip: { x: 3, y: 1 } },
+    slanted: { cell: 1, grip: { x: 3, y: 1 } },
   },
   palmFlame: {
-    picture: { file: "held-palm-flame.png", width: 11, height: 12, frames: 2 },
+    picture: { file: "held-palm-flame.png", width: 14, height: 15, frames: 2 },
     straight: { cell: 0, grip: { x: 4, y: 0 } },
-    slanted: { cell: 1, grip: { x: 0, y: 2 } },
+    slanted: { cell: 1, grip: { x: 0, y: 4 } },
   },
   fireSteel: {
-    picture: { file: "held-fire-steel.png", width: 17, height: 10, frames: 2 },
+    picture: { file: "held-fire-steel.png", width: 19, height: 10, frames: 2 },
     straight: { cell: 0, grip: { x: 4, y: 1 } },
     slanted: { cell: 1, grip: { x: 4, y: 2 } },
   },
@@ -71,16 +76,21 @@ export const DOING_THINGS = {
     picture: {
       file: "held-tinder-branch.png",
       width: 8,
-      height: 16,
+      height: 19,
       frames: 1,
     },
-    straight: { cell: 0, grip: { x: 4, y: 4 } },
-    slanted: { cell: 0, grip: { x: 4, y: 4 } },
+    straight: { cell: 0, grip: { x: 4, y: 5 } },
+    slanted: { cell: 0, grip: { x: 4, y: 5 } },
   },
   bowl: {
     picture: { file: "held-bowl.png", width: 12, height: 8, frames: 1 },
     straight: { cell: 0, grip: { x: 6, y: 6 } },
     slanted: { cell: 0, grip: { x: 6, y: 6 } },
+  },
+  berryBite: {
+    picture: { file: "held-berry-bite.png", width: 7, height: 7, frames: 1 },
+    straight: { cell: 0, grip: { x: 3, y: 0 } },
+    slanted: { cell: 0, grip: { x: 3, y: 0 } },
   },
   bandage: {
     picture: { file: "held-bandage.png", width: 8, height: 14, frames: 1 },
@@ -93,9 +103,9 @@ export const DOING_THINGS = {
     slanted: { cell: 0, grip: { x: 5, y: 1 } },
   },
   belt: {
-    picture: { file: "held-belt.png", width: 7, height: 20, frames: 1 },
-    straight: { cell: 0, grip: { x: 3, y: 6 } },
-    slanted: { cell: 0, grip: { x: 3, y: 6 } },
+    picture: { file: "held-belt.png", width: 9, height: 24, frames: 1 },
+    straight: { cell: 0, grip: { x: 4, y: 7 } },
+    slanted: { cell: 0, grip: { x: 4, y: 7 } },
   },
   hammer: {
     picture: { file: "held-hammer.png", width: 15, height: 15, frames: 2 },
@@ -103,19 +113,24 @@ export const DOING_THINGS = {
     slanted: { cell: 1, grip: { x: 2, y: 2 } },
   },
   woodBlock: {
-    picture: { file: "held-wood-block.png", width: 11, height: 8, frames: 1 },
+    picture: { file: "held-wood-block.png", width: 15, height: 11, frames: 2 },
     straight: { cell: 0, grip: { x: 5, y: 6 } },
-    slanted: { cell: 0, grip: { x: 5, y: 6 } },
+    slanted: { cell: 1, grip: { x: 5, y: 9 } },
   },
   cordedHandle: {
     picture: {
       file: "held-corded-handle.png",
-      width: 17,
-      height: 21,
+      width: 18,
+      height: 26,
       frames: 2,
     },
-    straight: { cell: 0, grip: { x: 4, y: 3 } },
-    slanted: { cell: 1, grip: { x: 4, y: 5 } },
+    straight: { cell: 0, grip: { x: 4, y: 4 } },
+    slanted: { cell: 1, grip: { x: 3, y: 4 } },
+  },
+  cordBall: {
+    picture: { file: "held-cord-ball.png", width: 8, height: 13, frames: 1 },
+    straight: { cell: 0, grip: { x: 4, y: 2 } },
+    slanted: { cell: 0, grip: { x: 4, y: 2 } },
   },
   hatchet: {
     picture: { file: "held-hatchet.png", width: 10, height: 17, frames: 1 },
@@ -133,9 +148,9 @@ export const DOING_THINGS = {
     slanted: { cell: 1, grip: { x: 4, y: 3 } },
   },
   clothPiece: {
-    picture: { file: "held-cloth-piece.png", width: 14, height: 12, frames: 1 },
-    straight: { cell: 0, grip: { x: 3, y: 1 } },
-    slanted: { cell: 0, grip: { x: 3, y: 1 } },
+    picture: { file: "held-cloth-piece.png", width: 18, height: 13, frames: 1 },
+    straight: { cell: 0, grip: { x: 8, y: 3 } },
+    slanted: { cell: 0, grip: { x: 8, y: 3 } },
   },
   lightRibbon: {
     picture: {
@@ -154,12 +169,12 @@ export const DOING_THINGS = {
   },
   lightOrb: {
     picture: { file: "held-light-orb.png", width: 11, height: 11, frames: 1 },
-    straight: { cell: 0, grip: { x: 5, y: 0 } },
-    slanted: { cell: 0, grip: { x: 5, y: 0 } },
+    straight: { cell: 0, grip: { x: 5, y: 1 } },
+    slanted: { cell: 0, grip: { x: 5, y: 1 } },
   },
   plainHandle: {
     picture: { file: "held-plain-handle.png", width: 6, height: 27, frames: 1 },
-    straight: { cell: 0, grip: { x: 2, y: 8 } },
-    slanted: { cell: 0, grip: { x: 2, y: 8 } },
+    straight: { cell: 0, grip: { x: 2, y: 14 } },
+    slanted: { cell: 0, grip: { x: 2, y: 14 } },
   },
 } as const satisfies Things;
