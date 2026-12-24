@@ -1,0 +1,11 @@
+import {MOVEMENTS} from "../../../../dist/browser/sim/data/movements.js";
+import {THINGS} from "../../../../dist/browser/sim/data/held-things.js";
+import {ARCHETYPE_FIGURES} from "../../../../dist/browser/sim/data/figures.js";
+import {figureLayers} from "../../../../dist/browser/view/scene-figure.js";
+import {decodePng} from "../../../../tests/view/png-pixels.mjs";
+const pix={};const P=f=>pix[f]??=decodePng(f).pixels;
+const F=({picture:{file,width:w,height:h},cell,x,y,turns})=>{const o=new Map();for(let r=0;r<h;r++)for(let c=0;c<w;c++){const q=P(file)[r][cell*w+c];if(!q[3])continue;const[a,b]=[ [c,r],[r,w-1-c],[w-1-c,h-1-r],[h-1-r,c] ][turns];o.set((x+a)+","+(y+b),q)}return o};
+const hidden=[];for(const f of ["held-bandage","held-poultice","held-belt"]) for(const r of P(f+".png"))for(const q of r)if(q[3]===0&&(q[0]||q[1]||q[2]))hidden.push(f);console.log("rgb under alpha0",hidden.length);
+for(const[n,fig]of Object.entries(ARCHETYPE_FIGURES))MOVEMENTS.putOn.images.forEach((im,i)=>{const L=figureLayers(fig,im,{near:"belt"},THINGS,"right");const at=L.findIndex(l=>l.picture===fig.parts.head.level.picture&&Object.values(fig.parts.head).some(h=>h.cell===l.cell));const head=F(L[at]);const over=new Map();L.slice(at+1).forEach(l=>{for(const[k,q]of F(l))over.set(k,q)});
+const xs=[...new Set([...head.keys(),...over.keys()].map(k=>+k.split(",")[0]))].sort((a,b)=>a-b),ys=[...new Set([...head.keys()].map(k=>+k.split(",")[1]))].sort((a,b)=>a-b);
+console.log(n,i);if(i===1)return;for(const y of ys){let s="";for(let x=xs[0];x<=xs.at(-1);x++){const k=x+","+y,h=head.get(k),o=over.has(k);const skin=h&&["219,165,131","240,198,164"].includes(h.slice(0,3).join());s+=o?(h?(skin?"!":"X"):"o"):h?(skin?"s":h.slice(0,3).reduce((a,b)=>a+b)<150?"d":"h"):"."}console.log(s)}});

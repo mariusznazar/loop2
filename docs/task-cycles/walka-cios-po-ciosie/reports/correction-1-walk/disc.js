@@ -1,0 +1,1 @@
+await resume(); await page.clock.runFor(5600); await run(6,100); for(let i=0;i<10;i++){await page.clock.runFor(100);} log.push(await minute()); await run(1); await resume(); await run(4,300); log.push(await minute());
