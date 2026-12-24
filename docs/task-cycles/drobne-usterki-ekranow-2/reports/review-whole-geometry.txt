@@ -1,4 +1,0 @@
-computer null {"block":[440,72,840,648],"close":[789,83,829,123],"hit":[83,122],"h2":[457,87,823,112],"list":[457,128,823,633],"sideways":0,"way":2134,"afterKeys":[441,"game-icons.net"]}
-computer 360 {"block":[440,36,840,324],"close":[789,47,829,87],"hit":[47,86],"h2":[457,51,823,76],"list":[457,92,823,309],"sideways":0,"way":2422,"afterKeys":[189,"game-icons.net"]}
-phone null {"block":[0,148,360,740],"close":[302,159,350,207],"hit":[159,206],"h2":[16,177,344,202],"list":[16,218,344,716],"sideways":0,"way":2213,"afterKeys":[435,"game-icons.net"]}
-phone 360 {"block":[0,72,360,360],"close":[302,83,350,131],"hit":[83,130],"h2":[16,101,344,126],"list":[16,142,344,336],"sideways":0,"way":2517,"afterKeys":[169,"game-icons.net"]}
