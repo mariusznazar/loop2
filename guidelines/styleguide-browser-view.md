@@ -172,16 +172,17 @@ D-272), są tokenami `src/browser/tokens.css` (`--portrait-card-*`, `--portrait-
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby, a nazwę pliku arkusza stania i jego
 klatkę 64 px bierze z danych gry, z `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia
 (D-446, D-272, D-43).
-Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu odcienia i efektów odkrycia, śmierci i rozwiązania), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
+Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu ciepła passy i efektów odkrycia, śmierci i rozwiązania), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
 (płynnej zmiany długości, pulsu, drgania i gaśnięcia napisu ciosu) i arkusza od dołu Siedziby ani dwóch
 szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czasy ruchu sceny stoją w
 `src/browser/view/scene-timeline.ts`, czas dojścia maga w `src/browser/view/scene-movement.ts`, a rytm
-ruchu z opisu w jego danych w `src/browser/sim/data/movements.ts` (D-710); czasy pasków i wiersza ciała oraz szarość pauzy w regułach
+ruchu z opisu w jego danych w `src/browser/sim/data/movements.ts` (D-710), a ruch pogody w
+`src/browser/view/stage-weather.ts`; czasy pasków i wiersza ciała oraz szarość pauzy w regułach
 `src/browser/run-screen.css`, arkusz od dołu w `src/browser/over-screen.css`; szarość martwego maga i
 wygasłego ogniska w `src/browser/view/stage-things.ts`; grubość szronu w pikselach sceny liczy
 `src/browser/view/scene-picture.ts`, a okresy jego zębów i kryształków stoją w
 `src/browser/view/stage-overlay.ts`. Źródła są w komentarzach przy tych regułach i stałych. Światło
-sceny ma kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
+i pogoda sceny mają kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
 nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 
 ### Visible focus
@@ -745,8 +746,8 @@ makiety:
   pod formularzem i linii wybranej zakładki, z podglądu wariantów karty
   z 2026-11-02 — wybór Mariusza z tego podglądu z datą wyboru;
 - dla wartości, których loop nie pokazała, a które Mariusz wybrał z podglądu wartości wyglądu
-  sceny — chłodny i ciepły odcień światła sceny z ich kryciami oraz wypełnienie, obrys
-  i kryształki szronu — wybór Mariusza z tego podglądu, wariant A odcieni i wariant FA szronu,
+  sceny — kolor pełnego złota ukończonej mapy oraz wypełnienie
+  i kryształki szronu — wybór Mariusza z tego podglądu, ciepły koniec wariantu A i wariant FA szronu,
   z datą wyboru, 2026-11-11;
 - dla wartości, których żadne źródło nie ustala, a które zaproponowano na zrzutach sceny trzech chwil,
   gdy czas stoi, a Mariusz wybrał, przyjmując propozycję bez zmian — chłodna warstwa po śmierci
@@ -853,8 +854,8 @@ osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żad
 wariantu rysunku nie zawiera. Pokazuje:
 
 - na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, i przełącznik passy:
-  „0”, na którym strona się otwiera, albo wartość, której wymaga mapa
-  (`SCENE_TINT.requiredShare`);
+  „0”, na którym strona się otwiera, albo „wymagana”, z pełnym ciepłem
+  wymaganej passy (D-620);
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
 - wiersz tła idzie za passą, nie za mapą;
@@ -866,7 +867,7 @@ wariantu rysunku nie zawiera. Pokazuje:
 
 Na stronie nie ma ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
 plakietki odkrycia i plakietki nad głową), szronu, poświaty, drobinek światła ani
-pełnego złota rozwiązanej mapy. Nie ma też nieruchomego obrazka lasu. Powód: strona
+pełnego złota rozwiązanej mapy. Nie ma też nieruchomych obrazków krajobrazów. Powód: strona
 pokazuje rysunki sceny, a ikony interfejsu mają własne wielkości i nie są rysunkami sceny.
 
 Rysunki strony rysuje kod sceny (`openStage` z `src/browser/view/stage.ts`), więc wariant
@@ -1845,12 +1846,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555
+- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555
 - **Invariant:** none
-- **Good:** Plakietka nad głową maga nad odcieniem, w swoich kolorach.
-- **Bad:** Szron pod odcieniem.
+- **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
+- **Bad:** Szron pod ciepłem i złotem sceny.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts` i `src/browser/view/scene-movement.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, krajobraz i światło mapy `src/browser/view/map-landscape.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts` i `src/browser/view/scene-movement.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1859,12 +1860,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
-- Warstwy sceny od dołu: na płótnie niebo, śnieg i drzewa od najdalszego z cieniami; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, spotkana postać archetypu, poświata Otuliny, mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711; poświata leży wtedy pod wszystkimi, także pod dalszą ręką) i obłok szamotaniny; na tym mgła (dopiero za najdalszym rekwizytem i ogniskiem), poświata jasnych miejsc i rozmycie góry, dalej odcień, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Powód: odcień barwi to, co pod nim, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo nie zasłania figury, ognia ani rekwizytu.
-- Odcień to krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`: kolor to mieszanka tokenów `--scene-tint-*` w OKLCH, a krycie idzie liniowo, oba w proporcji siły odcienia; każdy piksel przesuwa się ku niemu i zachowuje luminancję WCAG, a chłodna warstwa leży nad nim wzorem trybu mieszania „color” z CSS. Utrata passy prowadzi odcień równo od tego, jaki stał, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a odcień nie zmienia jasności obrazu (D-316).
+- Warstwy sceny od dołu: na płótnie niebo; dalekie pasy; podłoże; ślady na podłożu; stojące rzeczy i boczne ściany od najdalszych, z cieniami; pasma mgły albo pyłu z pogody; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, spotkana postać archetypu, poświata Otuliny, mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711; poświata leży wtedy pod wszystkimi, także pod dalszą ręką) i obłok szamotaniny; nad nimi ziarna śniegu albo pyłu; na tak narysowanym obrazie poświata jasnych miejsc i rozmycie góry, dalej ciepło albo złoto, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Mgła, która gęstnieje z odległością, i zamglenie dalekich pasów należą do rysowania krajobrazu, a drżenie gorącego powietrza rusza tylko krajobrazem. Powód: ciepło i złoto barwią to, co pod nimi, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo ani skała nie zasłania figury, ognia ani rekwizytu (D-622).
+- Ciepło passy i złoto ukończenia to jeden krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`, a złoto stoi w miejscu ciepła: kolor to token `--scene-warmth` albo `--scene-gold`, krycie z tokenu idzie liniowo w proporcji siły, a krycie ciepła daje pora dnia; każdy piksel przesuwa odcień wzorem trybu mieszania „color” z CSS i odzyskuje swoją luminancję WCAG, a chłodna warstwa leży nad tym tym samym wzorem, bez przywracania luminancji. Utrata passy prowadzi ciepło równo od tego, jakie stało, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a ciepło i złoto nie zmieniają jasności obrazu (D-620).
 - Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce arkusza stania, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi jak stworzenie, które odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
-- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i odcieniu sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
-- Szron płótno rysuje na samym końcu, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia; obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, odcienia, chłodnej warstwy albo wykończenia, która zmienia śnieg albo niebo, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu i nieba (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
-- Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
+- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i cieple sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
+- Szron płótno rysuje po wykończeniu obrazu, pod samymi drobinkami światła, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia, od dwóch pikseli grubości, obrys razem z wypełnieniem (D-372); obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, pogody, ciepła, złota, chłodnej warstwy, wykończenia albo krajobrazu, która zmienia to, co leży pod szronem, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: na jasnym tle szron odcina obrys, a na ciemnym wypełnienie, z 3:1 (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
+- Nieruchomy obrazek krajobrazu rodzaju miejsca mapy stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy. Pokazuje układ pierwszej mapy tego rodzaju, w pełnym świetle dnia, bez pory, pogody, rekwizytów i ogniska (D-551), a składa go `scripts/scene-stills.mjs`. Gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
 - Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
 - Schylenie zbierającej postaci stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie, u maga i u rzemieślnika. Powód: na niej postać stoi pod ograniczeniem ruchu (D-317).
 - Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
@@ -1886,6 +1887,26 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Korzeń okna końca to `section` z `role="dialog"`, `aria-labelledby` tytułu i `tabIndex` −1, który bierze fokus raz, przy otwarciu; część przewijana ma `tabIndex` 0; bez `aria-modal` i bez pułapki fokusu. Powód: Escape działa po kliknięciu w okno, klawiatura przewija część bez kontrolek, pasek menu zostaje osiągalny.
 - Strona wszystkich stanów nie ma próbki okna końca, tylko jego przyciski. Powód: treść okna to stan gry (D-45).
 - Układ telefonu świata — karty z otwartym objaśnieniem i napisem ciosu, plakietki plecaka i wyposażenia — sprawdza przy 360 px pomiar `.claude/skills/loop2-play/SKILL.md`. Powód: jsdom układu telefonu nie stosuje.
+- Na każdej mapie z nocą, także dodanej później, postać i jej ruch są czytelne na telefonie; agent sprawdza to na zrzucie w szerokości telefonu. Powód: noc zaciemnia scenę, a telefon pokazuje ją mniejszą (D-349); żaden test tego nie sprawdza.
+- Śnieg pada — „prószy śnieg”, „gęsty śnieg” albo „zawieja” — tylko na mapie, na której jest najwyżej 7 °C, także na mapie dodanej później. Powód: padający śnieg na cieplejszej mapie przeczyłby jej temperaturze.
+- Każdy układ krajobrazu zostawia miejsce na siedem rekwizytów, po jednym na surowiec, w kolumnach 16–319 i liniach 122–151 kadru: nie wchodzi w nie nic, co stoi, ani daleki pas, a ślady leżące płasko mogą; na mapie stoi naraz najwyżej sześć rekwizytów. Krajobraz, który nie pomieści siedmiu bez utraty tego, co pokazuje jego rodzaj, nie jest dla nich rysowany od nowa: jego układ, z zajętymi kolumnami i liczbą miejsc, stoi w liście `ROOM_EXCEPTIONS` w `tests/view/layout-rules.mjs`, a pozostałe reguły układu dalej spełnia. Powód: zasłonięty rekwizyt to rzecz, której zbierania gracz nie widzi (D-622).
+
+Co pokazuje każdy z dwunastu rodzajów miejsc i na jakim podłożu stoi (D-314). Powód: poprawka krajobrazu bez tego opisu postawiłaby na Pustkowiu śnieg.
+
+| Rodzaj miejsca | Co widać                                                                                  | Podłoże                                             |
+| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Skraj lasu     | rzadkie młode drzewa po jednej stronie, po drugiej otwarta łąka i niska linia lasu daleko | śnieg w łatach, spod niego sucha trawa              |
+| Las            | drzewa paczki ustawione w głąb                                                            | śnieg                                               |
+| Głębszy las    | grube pnie ucięte górną krawędzią kadru, za nimi ciemna ściana świerków                   | śnieg                                               |
+| Wataha         | wydeptana polana, wielki głaz, kości i ślady łap                                          | śnieg zadeptany                                     |
+| Wyręb          | pniaki, leżące kłody i stos drewna, prześwit, ściana lasu daleko                          | śnieg z trocinami                                   |
+| Matecznik      | powalone drzewa, wielkie wykroty z korzeniami, ciemna jama pod jednym z nich              | śnieg i ciemna ściółka                              |
+| Jar            | strome ściany po obu stronach, zwisające korzenie, wąski pas nieba, zamarznięty strumień  | śnieg na dnie, ściany z gołej ziemi                 |
+| Pustkowie      | pusty, płaski horyzont, pojedyncze suche drzewa                                           | sucha rdzawa ziemia ze szronem, bez śniegu          |
+| Legowisko      | skalny występ z ciemnym wejściem do jaskini, kości                                        | sucha rdzawa ziemia ze szronem                      |
+| Martwa strefa  | zwęglone pnie, szczeliny w ziemi                                                          | spękana popielata ziemia, ani śladu śniegu i szronu |
+| Zbocze         | stok wznoszący się w tle, skały i karłowate sosny                                         | śnieg z wystającą skałą                             |
+| Grań           | wąski grzbiet, za nim przepaść i dalekie szczyty, żadnych drzew                           | goła skała, lód i nawiany śnieg                     |
 
 ### The list of accounts
 
