@@ -72,6 +72,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/run-record.ts`              | copy        | —        |
 | `src/browser/sim/run.ts`                     | copy        | —        |
 | `src/browser/sim/safe-moment.ts`             | copy        | —        |
+| `src/browser/sim/shared-condition.ts`        | copy        | —        |
 | `src/browser/sim/skills.ts`                  | do not copy | —        |
 | `src/browser/sim/solving.ts`                 | copy        | —        |
 | `src/browser/sim/spells.ts`                  | copy        | —        |
