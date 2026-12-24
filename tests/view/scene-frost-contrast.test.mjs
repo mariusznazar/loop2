@@ -59,7 +59,7 @@ const WORST_GROUND = {
   forestClearcut: ["#8a8f9e", "#a18a88", "#b3883c", "#748ece"],
   forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
   wasteland: ["#8e8e9c", "#a48986", "#c1822d", "#7e8dc6"],
-  wastelandDen: ["#a9887c", "#bc8260", "#bd842b", "#868cbd"],
+  wastelandDen: ["#a9887c", "#c97c56", "#c1822c", "#858cbf"],
   wastelandDen2: ["#c08152", "#ba835f", "#b88630", "#7e8fb9"],
   wasteland2: ["#c27e6c", "#ce7864", "#c1822f", "#9787bb"],
   wasteland3: ["#c67c6a", "#d37657", "#c08234", "#9788b4"],
