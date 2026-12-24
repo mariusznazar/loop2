@@ -35,49 +35,48 @@ export const LAIR = {
 
 /** Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. */
 export const LAIR_LAYOUTS = {
-  /** The hollow right of the middle behind the clearing, the smaller root plate at the left edge. */
+  /** The hollow at the left edge, near enough to stay dark in the fog, the smaller root plate on the right. */
   lair1: {
     kind: "lair",
     strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
     marks: [
       {
+        picture: PICTURES.litterBroad,
+        x: 90,
+        near: 133,
+        far: 118,
+        mirrored: false,
+      },
+      {
         picture: PICTURES.litterSmall,
-        x: 66,
+        x: 246,
         near: 121,
-        far: 111,
+        far: 112,
         mirrored: false,
       },
       {
         picture: PICTURES.litterBroad,
-        x: 206,
-        near: 121,
-        far: 110,
+        x: 196,
+        near: 150,
+        far: 133,
         mirrored: false,
       },
       {
-        picture: PICTURES.litterBroad,
-        x: 146,
+        picture: PICTURES.litterSmall,
+        x: 92,
         near: 149,
-        far: 129,
-        mirrored: false,
-      },
-      {
-        picture: PICTURES.litterSmall,
-        x: 274,
-        near: 147,
-        far: 134,
+        far: 139,
         mirrored: true,
       },
     ],
     things: [
-      { picture: PICTURES.fallen, x: 146, y: 106, mirrored: false },
-      { picture: PICTURES.snapped, x: 306, y: 106, mirrored: false },
-      { picture: PICTURES.snapped, x: 32, y: 107, mirrored: false },
-      { picture: PICTURES.uprooted, x: 66, y: 111, mirrored: false },
-      { picture: PICTURES.den, x: 230, y: 112, mirrored: false },
+      { picture: PICTURES.fallen, x: 178, y: 108, mirrored: false },
+      { picture: PICTURES.snapped, x: 304, y: 109, mirrored: false },
+      { picture: PICTURES.uprooted, x: 266, y: 112, mirrored: false },
+      { picture: PICTURES.den, x: 92, y: 117, mirrored: false },
     ],
     walls: [],
     groundEnd: null,
-    plaques: { left: { x: 28, y: 55 }, right: { x: 214, y: 50 } },
+    plaques: { left: { x: 70, y: 50 }, right: { x: 227, y: 56 } },
   },
 } as const satisfies Record<string, SceneLayout>;

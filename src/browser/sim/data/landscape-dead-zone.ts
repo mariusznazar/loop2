@@ -91,7 +91,7 @@ export const DEAD_ZONE_LAYOUTS = {
       },
     ],
     things: [
-      { picture: PICTURES.trunkLeaning, x: 206, y: 106, mirrored: false },
+      { picture: PICTURES.trunkLeaning, x: 206, y: 109, mirrored: false },
       { picture: PICTURES.stump, x: 128, y: 109, mirrored: false },
       { picture: PICTURES.trunkTall, x: 304, y: 112, mirrored: false },
       { picture: PICTURES.trunkForked, x: 50, y: 114, mirrored: false },
@@ -105,13 +105,6 @@ export const DEAD_ZONE_LAYOUTS = {
     kind: "deadZone",
     strips: [{ picture: PICTURES.far, x: 168, y: 80, mirrored: true }],
     marks: [
-      {
-        picture: PICTURES.crackLong,
-        x: 238,
-        near: 121,
-        far: 90,
-        mirrored: false,
-      },
       {
         picture: PICTURES.crackLong,
         x: 140,
@@ -128,8 +121,8 @@ export const DEAD_ZONE_LAYOUTS = {
       },
     ],
     things: [
-      { picture: PICTURES.trunkTall, x: 112, y: 106, mirrored: false },
       { picture: PICTURES.stump, x: 306, y: 107, mirrored: false },
+      { picture: PICTURES.trunkTall, x: 112, y: 109, mirrored: false },
       { picture: PICTURES.trunkFallen, x: 172, y: 111, mirrored: false },
       { picture: PICTURES.trunkForked, x: 276, y: 110, mirrored: false },
       { picture: PICTURES.trunkLeaning, x: 46, y: 115, mirrored: false },
@@ -166,8 +159,8 @@ export const DEAD_ZONE_LAYOUTS = {
       },
     ],
     things: [
-      { picture: PICTURES.trunkForked, x: 200, y: 107, mirrored: false },
       { picture: PICTURES.trunkTall, x: 86, y: 110, mirrored: false },
+      { picture: PICTURES.trunkForked, x: 198, y: 111, mirrored: false },
       { picture: PICTURES.trunkFallen, x: 270, y: 113, mirrored: false },
       { picture: PICTURES.stump, x: 36, y: 117, mirrored: false },
     ],
