@@ -183,6 +183,27 @@ test("where the rule and its group both have a condition, the quote joins them w
   );
 });
 
+test("a group condition that is a list joined with „lub” is quoted in round brackets, as the row writes it", () => {
+  // decision: D-288 "Rows of the program editor write a list in round brackets, its connective between the parts."
+  const fault = { kind: "covered", by: "wander" };
+  const covering = {
+    condition: stickAtLeast(3),
+    groupCondition: {
+      connective: "any",
+      parts: [stickBelow(8), stickAtLeast(2)],
+    },
+    action: { kind: "wander" },
+  };
+  assert.equal(
+    ruleFaultWords(fault, {
+      name: NAME,
+      action: { kind: "explore" },
+      covering,
+    }),
+    "Do tej reguły postać nie dojdzie. Wyżej stoi „(Zapas poniżej 8 szt. · Patyk lub Mam co najmniej 2 szt. · Patyk) i Mam co najmniej 3 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.",
+  );
+});
+
 test("a contradiction inside the rule names both numbers, the lower one first", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
