@@ -97,6 +97,14 @@ export function viewRead(
   return { from: along(before, gone), to, gone: 0, standing, times };
 }
 
+/**
+ * The time of the moment at which the camera, read at a stop, has finished its move; null where it has
+ * none to make.
+ */
+export function moveEnds({ from, to, gone, times }: CloserView): number | null {
+  return from.width === to.width ? null : times.moment + MOVE_MS - gone;
+}
+
 /** The rectangle seen at an instant; the usual one under reduced motion. */
 export function viewSeen(
   view: CloserView,

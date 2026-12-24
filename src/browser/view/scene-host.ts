@@ -522,7 +522,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     if (size.width === 0 || size.height === 0) return false;
     const drawn = guard.run(() => {
       const shown = readings.shown();
-      if (shown !== null) stage.draw(shown, size);
+      if (shown !== null) stage.draw(shown, size, shown.view);
       return shown;
     });
     if (drawn === null || drawn.value === null) return false;

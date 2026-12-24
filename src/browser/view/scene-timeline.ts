@@ -17,6 +17,13 @@ import {
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
+import {
+  moveEnds,
+  placeInFrame,
+  USUAL_VIEW,
+  viewSeen,
+} from "./scene-closer-view.js";
+import type { ViewRect } from "./scene-closer-view.js";
 import { endedThing, fightShown } from "./scene-fight-shown.js";
 import { creaturePlace, lyingOf, scuffleCloud } from "./scene-fight.js";
 import type { CreaturePlace } from "./scene-fight.js";
@@ -75,6 +82,8 @@ export type SceneIcon = ScenePoint & { href: string; opacity: number };
 export type SceneShown = {
   /** The things, from the lowest to the topmost. */
   things: (SceneThing | SceneFigure)[];
+  /** The rectangle of the scene that is seen (D-835); the places of `things` are of the whole scene. */
+  view: ViewRect;
   /** The thing of `things` that is the character; null where the scene shows none. */
   character: SceneThing | SceneFigure | null;
   /** The warmth and the gold from 0 to 1; the cold layer from 0 to 1; the frost in the scene's pixels. */
@@ -83,7 +92,7 @@ export type SceneShown = {
   glow: SceneGlow | null;
   /** The specks of light of a completion that show, over everything but the page's elements. */
   specks: SceneSpeckShown[];
-  /** What the page draws over the scene. */
+  /** What the page draws over the scene, in pixels of the frame, which shows `view`. */
   elements: {
     /** The point the badge stands on with the middle of its lower edge; null without a badge. */
     badge: ScenePoint | null;
@@ -233,21 +242,26 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
  * The icon of a gathered resource on its way from where it was gathered to the mage, in an arc: across
  * evenly, and eased up to a peak above the higher of its two ends and down again. Under reduced motion it
  * stands where it lands (D-317, D-365). It follows a mage that goes on its round, to land where it is.
+ * Its two ends are where the frame shows them through `view` at the instant, and it keeps its own size.
  */
 function flightOf(
   memory: SceneMemory,
   character: SceneThing | SceneFigure,
+  view: ViewRect,
   instant: SceneInstant,
 ): SceneIcon | null {
   const { shown, start } = memory.effects;
   const share = effectShare(start, instant);
   if (shown?.kind !== "flight" || share === null) return null;
-  const { from, href } = shown;
+  const { href } = shown;
+  const from = placeInFrame(shown.from, view);
   const { round } = memory;
-  const to =
+  const to = placeInFrame(
     round === null || instant.scene < round.start
       ? shown.to
-      : { ...shown.to, x: character.x + SCENE_EFFECTS.body.x };
+      : { ...shown.to, x: character.x + SCENE_EFFECTS.body.x },
+    view,
+  );
   if (instant.reducedMotion) return { href, x: to.x, y: to.y, opacity: 1 };
   const fromY = from.y - to.y;
   const peak = Math.min(fromY, 0) - SCENE_EFFECTS.arc;
@@ -435,8 +449,9 @@ function momentLength(drawing: SceneDrawing, moment: SceneMoment): number {
 
 /**
  * The moment in which time stands still at the instant: how long its effect has played and the moment
- * time at which it ends. Both are null where no effect plays: on the last image, which stands after the
- * effect, on a scene drawn again and under reduced motion (D-317, D-322).
+ * time at which it ends, no sooner than a camera that goes back with it. Both are null where no effect
+ * plays: on the last image, which stands after the effect, on a scene drawn again and under reduced
+ * motion (D-317, D-322).
  */
 function momentPlayed(
   drawing: SceneDrawing,
@@ -447,7 +462,11 @@ function momentPlayed(
   const kept = memory.moment;
   if (moment !== null && kept?.playing && !instant.reducedMotion) {
     const passed = Math.max(0, instant.moment - kept.start);
-    const length = momentLength(drawing, moment);
+    const back = memory.view === null ? null : moveEnds(memory.view);
+    const length = Math.max(
+      momentLength(drawing, moment),
+      (back ?? kept.start) - kept.start,
+    );
     if (passed < length) return { passed, ends: kept.start + length };
   }
   return { passed: null, ends: null };
@@ -511,15 +530,35 @@ function characterThing(
   return sceneFigure(mage.figure, image, held, data.things, place);
 }
 
-/** Where the badge stands: over the middle of the character, clear of its head. */
+/**
+ * The rectangle seen at the instant: at a stop whose effect is over, or that is drawn again on its last
+ * image, the usual one.
+ */
+function viewShown(
+  drawing: SceneDrawing,
+  memory: SceneMemory,
+  ends: number | null,
+  instant: SceneInstant,
+): ViewRect {
+  const over = drawing.moment !== null && ends === null;
+  return memory.view === null || over
+    ? USUAL_VIEW
+    : viewSeen(memory.view, instant);
+}
+
+/**
+ * Where the badge stands: over the middle of the character, clear of its head. It does not move with
+ * the camera, so it stands only while the view is the usual one (D-320).
+ */
 function badgePlace(
   drawing: SceneDrawing,
   character: SceneThing | SceneFigure,
+  view: ViewRect,
 ): ScenePoint | null {
   // The character's frame and never its layers, so the badge does not move with a movement.
   const { width, height } =
     "layers" in character ? character : character.picture;
-  return drawing.badge === null
+  return drawing.badge === null || view.width !== USUAL_VIEW.width
     ? null
     : {
         x: character.x + width / 2,
@@ -648,6 +687,7 @@ export function sceneAt(
   const figure = figureThings(drawing, memory, shown, instant, beaten);
   const dead = drawing.standing === "dead";
   const moment = momentPlayed(drawing, memory, instant);
+  const view = viewShown(drawing, memory, moment.ends, instant);
   // Where the memory keeps a plan of the fight under way, its turns are shown: no loop of bites.
   const turns = fightShown(drawing, memory, instant, data);
   const character = dead
@@ -669,6 +709,7 @@ export function sceneAt(
       character,
       ...fight.cloud,
     ],
+    view,
     character,
     strengths: {
       warmth: warmthAt(memory, instant),
@@ -679,8 +720,8 @@ export function sceneAt(
     glow: glowOf(drawing, memory, character, dead),
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
-      badge: badgePlace(drawing, character),
-      flight: flightOf(memory, character, instant),
+      badge: badgePlace(drawing, character, view),
+      flight: flightOf(memory, character, view, instant),
       plaques:
         drawing.moment?.kind === "discovery"
           ? plaquesAt(drawing.moment.plaques, moment.passed)
@@ -708,6 +749,7 @@ export function shownAtRest(
 ): SceneShown {
   return {
     things,
+    view: USUAL_VIEW,
     character: null,
     strengths: { warmth: streakShare, gold: 0, cold: 0, frost: 0 },
     glow: null,
