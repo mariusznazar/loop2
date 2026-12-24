@@ -657,6 +657,12 @@ StrykerJS 10.0.0 takes a suffix of a `--mutate` pattern as a mutation range only
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/core/src/fs/project-reader.ts § MUTATION_RANGE_REGEX — "export const MUTATION_RANGE_REGEX = /(.*?):((\d+)(?::(\d+))?-(\d+)(?::(\d+))?)$/;"; read 2026-12-23 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/instrumenter/src/transformers/babel-transformer.ts § shouldMutate — "mutateDescription.some((range) => locationIncluded(range, path.node.loc!), ))"; read 2026-12-23
 
+## stryker-initial-test-run
+
+StrykerJS 10.0.0 limits its initial test run to 5 minutes unless its configuration gives another limit, and its TAP runner runs the test files of that run one after another.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § dryRunTimeoutMinutes — "Default: 5" · § dryRunTimeoutMinutes — "Use this option to configure an absolute timeout for the initial test run."; read 2026-12-24 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.run — "for (const testFile of testFiles) {" · § TapTestRunner.run — "const { testResult, coverage } = await this.runFile( testFile, testOptions, );"; read 2026-12-24
+
 ## typescript-nocheck-support
 
 TypeScript 7.0.2 accepts TypeScript files marked `// @ts-nocheck` and emits JavaScript despite type errors in their source.

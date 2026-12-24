@@ -5,16 +5,7 @@ import json
 import subprocess
 import unittest
 
-from gate_fixture import ROOT, GateFixture, gate_parts
-
-PASSES = """\
-import unittest
-
-
-class Case(unittest.TestCase):
-    def test_passes(self):
-        pass
-"""
+from gate_fixture import PASSES, ROOT, GateFixture, gate_parts
 
 
 class GateParts(unittest.TestCase):

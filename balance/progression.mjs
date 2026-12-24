@@ -31,7 +31,8 @@
 // the practice and the stock of the maps before the opener, so that the map and its opener are
 // compared with one character on both (D-448); the measurement of the map from the maps before it
 // stays as it is. Of that second measurement only the best of the programs that count on the map is
-// read, so only those programs are measured in it. A map fails, beside the two checks of D-438 and
+// read, so only those programs are measured in it, and none of them past the seed at which it can no
+// longer have the best share (`balance/best-share.mjs`). A map fails, beside the two checks of D-438 and
 // D-448, where its best program has a rule whose action a branch opens that the character built for
 // the map did not buy (D-488). Where the caller names the program that holds the thing a wall asks for, each
 // requested map is also compared with and without it (D-468): two rows of the map's own check, the
@@ -49,6 +50,7 @@ import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_MAPS,
 } from "../tests/sim/reference-programs.mjs";
+import { bestShareOf } from "./best-share.mjs";
 import {
   checkNeeds,
   gearOnMap,
@@ -335,9 +337,7 @@ function candidatesOf(before) {
  * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
  * the best of those that count on the map with its results. `stocks` holds the stock of each program,
- * brought out from the same candidates with the same practice. A measurement with the character of the map that
- * opens the measured map is marked `withOpener` for `runProgram`, which may count it after the others,
- * and names as `listMapId` the map the stocks were brought out for.
+ * brought out from the same candidates with the same practice.
  */
 async function measureFrom({
   mapId,
@@ -349,8 +349,6 @@ async function measureFrom({
   gear,
   runProgram,
   stocks,
-  withOpener = false,
-  listMapId,
 }) {
   const measured = await Promise.all(
     programIds.map((programId) =>
@@ -363,8 +361,6 @@ async function measureFrom({
         labels,
         gear,
         stock: stocks.get(programId),
-        ...(withOpener && { withOpener }),
-        ...(listMapId !== undefined && { listMapId }),
       }),
     ),
   );
@@ -439,8 +435,11 @@ async function measureMap({
  * `measure` gives a promise of a map's measurement, and `summariesBefore` of the summaries of the maps
  * before a map. Each program takes the stock its row of the opener took, which came from the same
  * candidates with the same practice, and was brought out for the opener's list, so it goes without the
- * craftsman's things where the opener is the meeting map or stands before it. A map that no map opens
- * gives no comparison, so its fields are null.
+ * craftsman's things where the opener is the meeting map or stands before it. Of these measurements only
+ * the best share is read, so a program is counted no further than it can still have it, in steps of some
+ * seeds, at most `atOnce` steps at the same time; each is marked `withOpener` for `runProgram`, which may
+ * count it after the others, and names as `listMapId` the map the stocks were brought out for. A map that
+ * no map opens gives no comparison, so its fields are null.
  */
 async function withOpenerOf({
   mapId,
@@ -452,6 +451,7 @@ async function withOpenerOf({
   labels,
   gear,
   runProgram,
+  atOnce,
 }) {
   const opener = MAPS[mapId].opensAfter;
   if (opener === undefined)
@@ -464,38 +464,43 @@ async function withOpenerOf({
     };
   const [{ summary: openerSummary, rows: openerRows }, before] =
     await Promise.all([measure(opener), summariesBefore(opener)]);
+  const stocks = new Map(openerRows.map((row) => [row.programId, row.stock]));
   const character = {
     practiceIn: openerSummary.practiceIn,
     candidates: candidatesOf(before),
     labels,
     gear,
-    runProgram,
-    stocks: new Map(openerRows.map((row) => [row.programId, row.stock])),
     withOpener: true,
     listMapId: opener,
   };
-  const [{ best }, openerBestShare] = await Promise.all([
-    measureFrom({
-      ...character,
-      mapId,
-      programIds: countingOn(mapId, programIds),
-      seeds,
-    }),
+  const bestOn = (measuredMapId, measuredSeeds) =>
+    bestShareOf({
+      programIds: countingOn(measuredMapId, programIds),
+      seeds: measuredSeeds,
+      atOnce,
+      countSolved: async (programId, someSeeds) => {
+        const { row } = await runProgram({
+          ...character,
+          mapId: measuredMapId,
+          programId,
+          seeds: someSeeds,
+          stock: stocks.get(programId),
+        });
+        return row.solved;
+      },
+    });
+  const [withOpenerShare, openerBestShare] = await Promise.all([
+    bestOn(mapId, seeds),
     openerSeeds === undefined
       ? openerSummary.bestShare
-      : measureFrom({
-          ...character,
-          mapId: opener,
-          programIds: countingOn(opener, programIds),
-          seeds: openerSeeds,
-        }).then((measured) => measured.best.solvedShare),
+      : bestOn(opener, openerSeeds),
   ]);
   return {
     opener,
     openerName: MAPS[opener].name,
     openerBestShare,
-    withOpenerShare: best.solvedShare,
-    harder: best.solvedShare < openerBestShare,
+    withOpenerShare,
+    harder: withOpenerShare < openerBestShare,
   };
 }
 
@@ -706,9 +711,10 @@ function checkCounting({
  * stocks of the programs of a map by `runStocks`, which gives a promise of what `programStocks` gives,
  * by default `programStocks` itself in the calling thread. The programs of one map are measured all at
  * once, and a map is measured once every map before it is; the measurement of a map with its opener's
- * character, marked `withOpener`, runs beside the maps measured after the opener. Each result keeps
- * its place, so the result is the same however `runProgram` and `runStocks` order the measurements
- * (invariant balance-instrument-threads). Gives a promise of the result.
+ * character, marked `withOpener`, runs beside the maps measured after the opener, in at most `atOnce`
+ * parts at the same time, one by default. Each result keeps its place, so the result is the same however
+ * `runProgram` and `runStocks` order the measurements and whatever `atOnce` is (invariant
+ * balance-instrument-threads). Gives a promise of the result.
  */
 export async function measureProgression({
   mapIds = Object.keys(MAPS),
@@ -721,6 +727,7 @@ export async function measureProgression({
   holderProgramIds = [],
   runProgram = async (args) => measureProgram(args),
   runStocks = async (args) => programStocks(args),
+  atOnce = 1,
   tuningSeeds,
 } = {}) {
   for (const mapId of mapIds)
@@ -775,6 +782,7 @@ export async function measureProgression({
         shown(mapId),
         withOpenerOf({
           ...shared,
+          atOnce,
           seeds: tuningSeeds ?? seeds,
           openerSeeds: tuningSeeds,
           mapId,

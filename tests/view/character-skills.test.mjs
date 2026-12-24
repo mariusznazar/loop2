@@ -436,6 +436,96 @@ const skilledBy = (skill, practice, ranks) => ({
   skills: { [skill]: { practice, ranks } },
 });
 
+// Catches the words of the numerical branches of the tree of tools, their numbers at each rank and their
+// prices: 1 · 2 for the hands of the making of tools, 1 · 1 · 2 for the uses, 2 · 2 for the shortening.
+test("the numerical branches of „Wytwarzanie narzędzi” read their words, values and prices at each rank", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie narzędzi” gives: „Wytrzymałe narzędzia” +5 uses that a hatchet or a flint withstands, prices 1, 1, 2; „Ostrzenie”, which opens „Naostrz — {narzędzie}” (D-561), price 3; „Ostrzejsze narzędzia” +1 minute by which a hatchet or a flint shortens its action, prices 2, 2."
+  const made = (ranks) => skilledBy("toolCrafting", 0, ranks);
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(made({ toolNimbleHands: rank }), "toolNimbleHands"),
+    ),
+    [
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie narzędzi · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie narzędzi · teraz 4 min skrócenia",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchWords(made({ sturdyTools: rank }), "sturdyTools"),
+    ),
+    [
+      "Wytrzymałe narzędzia 0/3 — Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych użyć → po kupnie 5 dodatkowych użyć · cena 1",
+      "Wytrzymałe narzędzia 1/3 — Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu · teraz 5 dodatkowych użyć → po kupnie 10 dodatkowych użyć · cena 1",
+      "Wytrzymałe narzędzia 2/3 — Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu · teraz 10 dodatkowych użyć → po kupnie 15 dodatkowych użyć · cena 2",
+      "Wytrzymałe narzędzia 3/3 — Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu · teraz 15 dodatkowych użyć",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(made({ sharperTools: rank }), "sharperTools"),
+    ),
+    [
+      "Ostrzejsze narzędzia 0/2 — Wytwarzane narzędzie bardziej skraca swoją czynność · teraz 0 min szybciej → po kupnie 1 min szybciej · cena 2",
+      "Ostrzejsze narzędzia 1/2 — Wytwarzane narzędzie bardziej skraca swoją czynność · teraz 1 min szybciej → po kupnie 2 min szybciej · cena 2",
+      "Ostrzejsze narzędzia 2/2 — Wytwarzane narzędzie bardziej skraca swoją czynność · teraz 2 min szybciej",
+    ],
+  );
+});
+
+// Catches the words of the numerical branches of the tree of clothing, their numbers at each rank and their
+// prices: 1 · 2 for the hands of the making of clothing, 1 · 1 · 2 for the insulation, 1 · 2 for the
+// minutes of wear, 2 for the shield's blows.
+test("the numerical branches of „Wytwarzanie ubrań” read their words, values and prices at each rank", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie ubrań” gives: „Ciepły splot” +2 percentage points of the insulation of a piece of clothing, prices 1, 1, 2; „Trwałe szwy” +120 minutes that a piece of clothing is worn before it breaks, prices 1, 2; „Łatanie”, which opens „Załataj — {ubranie}” (D-561), price 3; „Mocna tarcza” +5 blows that a shield withstands, price 2."
+  const made = (ranks) => skilledBy("clothingCrafting", 0, ranks);
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(made({ clothingNimbleHands: rank }), "clothingNimbleHands"),
+    ),
+    [
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie ubrań i tarczy · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie ubrań i tarczy · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie ubrań i tarczy · teraz 4 min skrócenia",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchWords(made({ warmWeave: rank }), "warmWeave"),
+    ),
+    [
+      "Ciepły splot 0/3 — Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu · teraz 0 % ocieplenia więcej → po kupnie 2 % ocieplenia więcej · cena 1",
+      "Ciepły splot 1/3 — Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu · teraz 2 % ocieplenia więcej → po kupnie 4 % ocieplenia więcej · cena 1",
+      "Ciepły splot 2/3 — Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu · teraz 4 % ocieplenia więcej → po kupnie 6 % ocieplenia więcej · cena 2",
+      "Ciepły splot 3/3 — Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu · teraz 6 % ocieplenia więcej",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(made({ durableSeams: rank }), "durableSeams"),
+    ),
+    [
+      "Trwałe szwy 0/2 — Wytwarzane ubranie dłużej się nie niszczy — stopień dodaje to przy wytworzeniu · teraz 0 min dłużej → po kupnie 120 min dłużej · cena 1",
+      "Trwałe szwy 1/2 — Wytwarzane ubranie dłużej się nie niszczy — stopień dodaje to przy wytworzeniu · teraz 120 min dłużej → po kupnie 240 min dłużej · cena 2",
+      "Trwałe szwy 2/2 — Wytwarzane ubranie dłużej się nie niszczy — stopień dodaje to przy wytworzeniu · teraz 240 min dłużej",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1].map((rank) =>
+      branchWords(made({ strongShield: rank }), "strongShield"),
+    ),
+    [
+      "Mocna tarcza 0/1 — Wytwarzana tarcza znosi więcej ciosów · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 2",
+      "Mocna tarcza 1/1 — Wytwarzana tarcza znosi więcej ciosów · teraz 5 dodatkowych ciosów",
+    ],
+  );
+});
+
 // Catches a tile whose dots count the wrong ranks, a before-and-after value at a full branch or at a
 // branch with no number, a price left on a full branch, and a tier heading or reach taken from the
 // character's level instead of the tier of the data. The expected values are written out from the data
