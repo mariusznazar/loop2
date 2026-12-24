@@ -104,6 +104,7 @@ test("one blow after the kick, with each cover and each creature", () => {
 });
 
 test("the kick weakens every later blow to the end of the fight, and no blow uses it up", () => {
+  // decision: D-140 "An effect on the creature may also have no number of turns and last to the end of the encounter, as the weakening of „Kopnij w łapę” does (D-771)."
   // decision: D-771 "It is no waiting reduction, so no blow uses it up and it takes the place of none, and it is carried out once in an encounter."
   // In turn 2 the dodge is taken and the kick stays beside it: turn 3 reads both, turn 4 the kick.
   const program = rules(PAW, { kind: "dodge" });
@@ -121,6 +122,7 @@ test("the kick weakens every later blow to the end of the fight, and no blow use
 });
 
 test("the kick deals no damage, practises „Kopanie” and wears no weapon", () => {
+  // decision: D-150 "„Kopnij w łapę” grows „Kopanie”, and „Rzuć — {broń}”, with every target, grows „Walka bronią jednoręczną”."
   const result = fight("bear", rules(PAW), { main: "club" });
 
   const [first] = result.exchanges;
@@ -145,6 +147,7 @@ test("a whole fight with the club and the stick loses what the table says", () =
 });
 
 test("a second kick in one fight is refused with „trwa walka” and the program takes the next rule", () => {
+  // decision: D-309 "A rule with „Kopnij w łapę” that was carried out in the encounter has the reason „trwa walka” in the same way for the rest of that encounter (D-771)."
   // decision: D-771 "It is no waiting reduction, so no blow uses it up and it takes the place of none, and it is carried out once in an encounter."
   const program = rules(PAW, { kind: "kick" });
   const result = fight("bear", program);
@@ -224,7 +227,8 @@ test("the record of a fight with the kick is saved and loaded as it was", () => 
   assert.deepEqual(loaded.state?.run.lastCombat, lastCombat);
 });
 
-test("the branch „Kop w łapę” is tier 4 of „Kopanie” for 3 points, opens the kick and is closed with its tree on Martwa strefa", () => {
+test("the branch „Kop w łapę” is tier 4 of „Kopanie” for 3 points, opens the kick and is closed with its tree on a map that suppresses it", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.pawKick;
   assert.equal(branch.skill, "kicking");
@@ -236,8 +240,11 @@ test("the branch „Kop w łapę” is tier 4 of „Kopanie” for 3 points, ope
     kind: "treeDiscovered",
     skill: "kicking",
   });
-  assert.equal(
-    suppressedActionOn("kickPaw", "deadZone"),
-    suppressedActionOn("kick", "deadZone"),
-  );
+  // No map of the data suppresses „Kopanie”, so the test lays one of its own.
+  MAPS.noKicking = { ...MAPS.forest, suppresses: ["kicking"] };
+  try {
+    assert.equal(suppressedActionOn("kickPaw", "noKicking"), true);
+  } finally {
+    delete MAPS.noKicking;
+  }
 });

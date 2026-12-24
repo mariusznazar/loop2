@@ -36,7 +36,8 @@ export type Fight = {
 
 /**
  * The lasting effects on a creature, at most one of a kind; `turns` of each that has them are those
- * still to come, and `takesNext` says whether slowing takes the next of them, every other one counted from the cast.
+ * still to come, and `takesNext` says whether slowing takes the next of them, every other one
+ * counted from the cast.
  */
 export type LastingEffects = {
   stun?: Extract<LastingEffect, { kind: "stun" }>;
@@ -145,10 +146,11 @@ function raisedBy(leaves: LastingEffect, skills: CharacterSkills) {
 
 /**
  * The start of a turn of the creature under its lasting effects (D-140): the fire takes its damage
- * before the creature does anything, its health never below 0; a stun takes the turn, and slowing its
- * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect with a
- * number of turns has one fewer to come afterwards, and the cut of the blows stays. A creature the fire beat does nothing and no other effect counts the
- * turn. `effects` is what the record holds of burning and slowing, absent where neither acted.
+ * before the creature does anything, its health never below 0; a stun takes the turn, and slowing
+ * its first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect
+ * with a number of turns has one fewer to come afterwards, and the cut of the blows stays. A
+ * creature the fire beat does nothing and no other effect counts the turn. `effects` is what the
+ * record holds of burning and slowing, absent where neither acted.
  */
 export function startedTurn(fight: Fight): {
   fight: Fight;

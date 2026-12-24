@@ -520,13 +520,12 @@ function undiscoveredActionPart(
 /**
  * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
  * inside. The first of these that holds is given (D-310): a gone part, „nie działa w tej wersji:
- * {name}”, then a thing the Understanding does not hold yet,
- * „jeszcze nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
- * {archetyp}”, then an action or a condition of a branch the character did not buy, „gałąź
- * niewykupiona”, then one of a skill the map of the map run suppresses, „wygaszone na tej mapie”.
- * `reach` holds the three
- * repertoires these are judged by (`reachOf`); `skills` are the character's own, bought branches
- * included, and `mapId` the map of the map run, outside a run none.
+ * {name}”, then a thing the Understanding does not hold yet, „jeszcze nieodkryte: {name}”, then an
+ * action the archetype of the character does not teach, „robi to {archetyp}”, then an action or a
+ * condition of a branch the character did not buy, „gałąź niewykupiona”, then one of a skill the
+ * map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three repertoires
+ * these are judged by (`reachOf`); `skills` are the character's own, bought branches included, and
+ * `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
   reach: Reach,

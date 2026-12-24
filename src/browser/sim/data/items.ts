@@ -36,7 +36,10 @@ export type ItemDef = {
   gender: Gender;
   /** The accusative of the name, as it follows „bierze” and „zakłada”. */
   accusative: string;
-  /** The instrumental of the name; the paragraph of a fight names the weapon of a blow by it. */
+  /**
+   * The instrumental of the name; the paragraph of a fight names the weapon of a blow or a throw by
+   * it.
+   */
   instrumental: string;
   /** The plural forms of the name, for a count; as `plural` of a resource row gives them. */
   plural: { few: string; many: string };

@@ -523,15 +523,15 @@ function summonedHere(
 
 /**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
- * Otulina, its cooling slowed by the clothing worn and a warm meal, D-58, D-481), then the world, then the finish
- * of the current activity where it ends in this minute. Where the character dies the step stops
- * there: nothing else moves and no rule is picked. Combat minutes skip the body and the ordinary
- * action, advancing only the world and the streak. `finishMinute` must follow to resolve combat,
- * completion, attacks and the ordinary pick. The event of a lost streak comes first, in the minute
- * of a death too, ahead of the death; those of a campfire that went out follow, ahead of the
- * finished activity; the minute of a death passes no world, so it gives none. A map run that has
- * ended passes no minute. The body and the finish read the character's skills as the map lets them
- * act (D-120). Inputs stay unchanged.
+ * Otulina, its cooling slowed by the clothing worn and a warm meal, D-58, D-481), then the world,
+ * then the finish of the current activity where it ends in this minute. Where the character dies
+ * the step stops there: nothing else moves and no rule is picked. Combat minutes skip the body and
+ * the ordinary action, advancing only the world and the streak. `finishMinute` must follow to
+ * resolve combat, completion, attacks and the ordinary pick. The event of a lost streak comes
+ * first, in the minute of a death too, ahead of the death; those of a campfire that went out
+ * follow, ahead of the finished activity; the minute of a death passes no world, so it gives none.
+ * A map run that has ended passes no minute. The body and the finish read the character's skills as
+ * the map lets them act (D-120). Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };

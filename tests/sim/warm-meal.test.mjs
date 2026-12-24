@@ -84,6 +84,7 @@ const eatenAtFire = (run, item) =>
   after({ ...eating(run, item), ...campfire(run, 30) }, 1);
 
 test("the branch is one rank of 3 points in tier 4 at the end of „Jedzenie”", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.warmMeal;
   assert.equal(branch.skill, "eating");

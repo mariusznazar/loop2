@@ -140,6 +140,7 @@ test("a piece alone is enough, and the piece that has borne half or less stays a
   const after = (main, second) => hands(finish(at({ main, second })));
   assert.deepEqual(after(weapon("spear", 15, 7), shield(20, 11)), [7, 10]);
   assert.deepEqual(after(weapon("spear", 15, 8), shield(20, 10)), [7, 10]);
+  assert.deepEqual(after(weapon("spear", 15, 12), shield(20, 2)), [7, 2]);
   assert.deepEqual(after(null, shield(20, 19)), [undefined, 10]);
 });
 
@@ -274,6 +275,7 @@ test("the program takes „Wielka odnowa”, which names nothing", () => {
 });
 
 test("the branch „Wielka odnowa” is tier 4 of „Rzucanie czaru Odnowa” for 3 points, opens it and is closed with its tree on Martwa strefa", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.greatRenewing;
   assert.equal(branch.skill, "renewSpell");

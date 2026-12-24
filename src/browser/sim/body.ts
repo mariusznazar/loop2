@@ -83,16 +83,16 @@ export function tendedBody(body: Body, health: number): Body {
 export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
 /**
- * One game minute of the body: the warmth of what burns on the character's tile less the cooling
- * of the map's ambient temperature, of which worn clothing and a warm meal take `insulation` percent
- * away, none by default, the rest kept at the body's decimal places (D-58), the temperature capped at the
- * starting one; satiety falls, not below 0; health falls for chilled and for starving, read from
- * the values just computed, or rises where neither, not above the starting health. Health at 0 or
- * less stands at 0 and gives the cause of death: cold where chilled, otherwise hunger. `lostHealth`
- * says whether the character lost health to cold or hunger in this minute, that is, was chilled or
- * starving after the step; `healthLoss` gives the cause of that loss from the same two readings,
- * null where there was none. Where neither, the health regained is `healthRegain`, the data's
- * number by default (D-387), and the sum is kept at the body's decimal places.
+ * One game minute of the body: the warmth of what burns on the character's tile less the cooling of
+ * the map's ambient temperature, of which worn clothing and a warm meal take `insulation` percent
+ * away, none by default, the rest kept at the body's decimal places (D-58), the temperature capped
+ * at the starting one; satiety falls, not below 0; health falls for chilled and for starving, read
+ * from the values just computed, or rises where neither, not above the starting health. Health at 0
+ * or less stands at 0 and gives the cause of death: cold where chilled, otherwise hunger.
+ * `lostHealth` says whether the character lost health to cold or hunger in this minute, that is,
+ * was chilled or starving after the step; `healthLoss` gives the cause of that loss from the same
+ * two readings, null where there was none. Where neither, the health regained is `healthRegain`,
+ * the data's number by default (D-387), and the sum is kept at the body's decimal places.
  */
 export function bodyMinute(
   body: Body,
@@ -177,8 +177,8 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
  * chilled, counted as `bodyMinute` cools it: the minutes whose end leaves it at or above the
  * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
  * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
- * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58). Null where the map does not cool the body below the threshold
- * at all (D-333).
+ * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58). Null
+ * where the map does not cool the body below the threshold at all (D-333).
  */
 export function minutesUntilChilled(
   body: Body,
@@ -230,11 +230,11 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * The notes under the temperature and the satiety of the body row for a map run on `map`.
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
- * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
- * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it lasts
- * in the clothing the character wears and with its warm meal.
- * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
- * are whole, rounded down by the counting.
+ * not cooling where the map does not cool the body below the threshold; Otulina where it lasts,
+ * with its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it
+ * lasts in the clothing the character wears and with its warm meal. Satiety reads starving below
+ * the threshold of hunger, otherwise the minutes it lasts. The minutes are whole, rounded down by
+ * the counting.
  */
 export function needNotes(
   run: Pick<

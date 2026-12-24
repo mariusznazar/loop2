@@ -82,17 +82,19 @@ test("a map with no attacks never meets the condition", () => {
 });
 
 test("of several creatures the shortest quiet counts", () => {
-  const kept = MAPS.forestDeep.attackers;
-  MAPS.forestDeep.attackers = [
-    { id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 },
-    { id: "bear", chancePerMinute: 0.01, cooldownMinutes: 50 },
-  ];
+  MAPS.twoAttackers = {
+    ...MAPS.forestDeep,
+    attackers: [
+      { id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 },
+      { id: "bear", chancePerMinute: 0.01, cooldownMinutes: 50 },
+    ],
+  };
   try {
-    const at = (minute) => runOf("forestDeep", { minute });
+    const at = (minute) => runOf("twoAttackers", { minute });
     assert.equal(holds(at(11), 40), false, "40 minutes left to the bear");
     assert.equal(holds(at(12), 40), true);
   } finally {
-    MAPS.forestDeep.attackers = kept;
+    delete MAPS.twoAttackers;
   }
 });
 

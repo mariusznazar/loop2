@@ -86,6 +86,7 @@ const healths = (result) =>
   );
 
 test("a thrown stone knife takes three times its damage from the bear and is gone", () => {
+  // decision: D-150 "„Kopnij w łapę” grows „Kopanie”, and „Rzuć — {broń}”, with every target, grows „Walka bronią jednoręczną”."
   // decision: D-774 "It deals three times the damage of the piece thrown, to which neither „Mocniejszy cios” nor „Parowanie” adds anything and from which the wear of the piece takes nothing."
   // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
   const program = rules(throwing("stoneKnife"));
@@ -228,6 +229,7 @@ test("the record of a fight with a throw is saved and loaded as it was", () => {
 });
 
 test("the branch „Rzut bronią” is tier 4 of the one-handed tree for 3 points and opens the throw", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.weaponThrow;
   assert.equal(branch.skill, "oneHandedCombat");
@@ -243,8 +245,11 @@ test("the branch „Rzut bronią” is tier 4 of the one-handed tree for 3 point
     pieces: [{ item: "stoneKnife", count: 1 }],
     natureEnergy: 0,
   });
-  assert.equal(
-    suppressedActionOn("throwWeapon", "deadZone"),
-    suppressedActionOn("strike", "deadZone"),
-  );
+  // No map of the data suppresses the one-handed tree, so the test lays one of its own.
+  MAPS.noWeapons = { ...MAPS.forest, suppresses: ["oneHandedCombat"] };
+  try {
+    assert.equal(suppressedActionOn("throwWeapon", "noWeapons"), true);
+  } finally {
+    delete MAPS.noWeapons;
+  }
 });

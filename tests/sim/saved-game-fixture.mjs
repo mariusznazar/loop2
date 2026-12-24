@@ -842,8 +842,8 @@ export const DOCUMENT = {
         attackMinute: 190,
         resolveMinute: 195,
         result: {
-          practice: { oneHandedCombat: 2, tending: 2 },
-          characterHealth: 100,
+          practice: { oneHandedCombat: 3, tending: 2, kicking: 1 },
+          characterHealth: 88,
           creatureHealth: 0,
           outcome: "creatureDefeated",
           exchanges: [
@@ -900,7 +900,7 @@ export const DOCUMENT = {
                 creatureHealth: 12,
                 characterHealth: 72,
                 refill: true,
-                broke: false,
+                broke: true,
               },
             },
             {
@@ -960,7 +960,7 @@ export const DOCUMENT = {
               characterAction: {
                 ruleId: 10,
                 action: { kind: "throwWeapon", item: "club" },
-                refill: false,
+                refill: true,
                 damage: 36,
                 creatureHealth: 0,
                 characterHealth: 88,
@@ -970,7 +970,7 @@ export const DOCUMENT = {
           ],
           ruleStarts: { 3: 2, 7: 1, 8: 2, 9: 1, 10: 1 },
           gear: {
-            mainHand: "club",
+            mainHand: null,
             secondHand: null,
             head: null,
             torso: null,
@@ -1011,7 +1011,7 @@ export const DOCUMENT = {
             flint: 0,
             hideCarrier: 0,
           },
-          wear: { stick: 1 },
+          wear: { stick: 0 },
           backpackPieces: [
             {
               kind: "club",
@@ -1021,12 +1021,7 @@ export const DOCUMENT = {
             },
           ],
           gearPieces: {
-            mainHand: {
-              kind: "club",
-              numbers: { damage: 12, blows: 20 },
-              wear: 3,
-              madeHere: true,
-            },
+            mainHand: null,
             secondHand: null,
             head: null,
             torso: null,

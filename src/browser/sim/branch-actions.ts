@@ -1,6 +1,6 @@
 // The actions that a branch which is no number opens (D-770): their refusals and their effects. It
-// imports only the data, the pieces, the wear and the backpack helpers, so the program can take its
-// refusals and effects in without a cycle of imports.
+// imports only the data, the hex grid, the pieces, the wear and the backpack helpers, so the program
+// can take its refusals and effects in without a cycle of imports.
 import { backpackRoom, unknownPlace } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";

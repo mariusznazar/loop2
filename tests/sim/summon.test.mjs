@@ -17,10 +17,12 @@ import {
 } from "../../dist/browser/sim/game.js";
 import {
   actionRefusal,
+  judgeProgram,
   natureEnergyCost,
 } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { reachOf } from "../../dist/browser/sim/understanding.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -80,8 +82,8 @@ function at({ tiles = [], skills = BOUGHT, energy = 50, sticks = 0 } = {}) {
   };
 }
 
-/** The map run of `run` after the minute in which its `action` ends. */
-const finish = (run, action = BERRY) =>
+/** The minute in which the `action` of `run` ends: the run after it and its events. */
+const land = (run, action = BERRY) =>
   stepMinute(
     {
       ...run,
@@ -94,7 +96,10 @@ const finish = (run, action = BERRY) =>
     },
     forest,
     IDLE,
-  ).run;
+  );
+
+/** The map run of `run` after the minute in which its `action` ends. */
+const finish = (run, action = BERRY) => land(run, action).run;
 
 /** The pieces of the resource left on the tile at `place`. */
 const left = (run, place, resource = "berry") =>
@@ -232,6 +237,37 @@ test("landing with no place, too far, the backpack full or short of its price ch
   }
 });
 
+test("a landing with exactly the price left brings the piece, and no landing gives an event of its own", () => {
+  // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes"
+  const kinds = (events) => events.map((event) => event.kind);
+  const ended = ["activityFinished", "activityStarted"];
+  // 34.5 and the 0.5 that comes back in the minute make the price of 35.
+  const paid = land(at({ tiles: [tile(ONE, { berry: 1 })], energy: 34.5 }));
+  assert.equal(paid.run.character.backpack.berry, 1);
+  assert.equal(paid.run.natureEnergy, 0);
+  assert.deepEqual(kinds(paid.events), ended);
+  const short = land(at({ tiles: [tile(ONE, { berry: 1 })], energy: 34 }));
+  assert.equal(short.run.character.backpack.berry, 0);
+  assert.deepEqual(kinds(short.events), ended);
+});
+
+test("a rule with a food not yet discovered names the food", () => {
+  const knowing = newKnowingGame();
+  const understanding = {
+    ...knowing.understanding,
+    items: knowing.understanding.items.filter((item) => item !== "mushroom"),
+  };
+  const program = programFromRules({
+    condition: ALWAYS,
+    action: { kind: "summon", resource: "mushroom" },
+  });
+  const run = at();
+  const judged = judgeProgram(run, program, {
+    reach: reachOf({ ...knowing, understanding, run }),
+  });
+  assert.equal(judged.rules[1].reason, "jeszcze nieodkryte: grzyb");
+});
+
 test("„Tańsze wyczucie” does not lower its price", () => {
   // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes, so an attack that interrupts it takes neither energy nor a piece, and „Tańsze wyczucie” does not lower the price."
   const skills = {
@@ -343,6 +379,7 @@ test("an attack that interrupts it takes neither a berry nor nature energy", () 
 });
 
 test("the branch „Przywołanie” closes tier 4 of „Rzucanie czaru Wyczucie” for 3 points and opens „Przywołaj” of the group Czary, after „Wyczuj”", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.summoning;
   assert.equal(branch.skill, "senseSpell");

@@ -3490,8 +3490,8 @@ test("the document of the current version holds counts of blows, a strike that b
   assert.deepEqual(state.run.character.wear, { stick: 1 });
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });
   const { result } = state.run.lastCombat;
-  assert.deepEqual(result.wear, { stick: 1 });
-  // The first strike broke its stick; the second took another stick into the empty hand.
+  assert.deepEqual(result.wear, { stick: 0 });
+  // Both strikes broke their stick, so the throw took a club from the backpack into the empty hand.
   assert.deepEqual(
     result.exchanges.map(({ characterAction }) => [
       characterAction.action.kind,
@@ -3501,11 +3501,11 @@ test("the document of the current version holds counts of blows, a strike that b
     [
       ["strike", true, true],
       ["equip", false, false],
-      ["strike", true, false],
+      ["strike", true, true],
       ["pressure", false, false],
       ["pressure", true, false],
       ["kickPaw", false, false],
-      ["throwWeapon", false, false],
+      ["throwWeapon", true, false],
     ],
   );
   for (const backpack of [state.run.character.backpack, result.backpack])

@@ -118,6 +118,7 @@ test("new characters own independent zero practice and empty ranks, with level o
 });
 
 test("all cumulative thresholds of D-495 grant exactly one point and level each, then stop", () => {
+  // decision: D-495 "Seven of these skills give a level and a point at two amounts more, in the same data"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
   // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"

@@ -70,6 +70,8 @@ function suppressing(skill, body) {
 }
 
 test("without „Czujność” the rule with its condition is passed over for the next one", () => {
+  // decision: D-119 "A condition that a branch opens is open only to the character that bought the branch, as such an action is."
+  // decision: D-300 "Beside the condition of a branch that the character of the map run has not bought, the sign is always ✗, whether or not what the condition asks holds."
   // decision: D-120 "A branch may open a condition of the program. For a character that has not bought the branch, and on a map that suppresses its skill, a program rule or a rule group that holds the condition, also as a part of a joined one, behaves and shows as one with an action of such a branch: it is passed over and stays in the program (D-126, D-127), its reason is the one D-310 gives, and the sign beside the condition is ✗ (D-300)."
   const { judged, activity } = carriedOut(WITHOUT);
   assert.deepEqual(judged.rules[1], {
@@ -184,6 +186,7 @@ test("the first attack brings the condition into the Understanding with the tree
 });
 
 test("„Czujność” is tier 4 of „Unik przed ciosem” for 3 points and opens the condition", () => {
+  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.vigilance;
   assert.equal(branch.skill, "dodging");

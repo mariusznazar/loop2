@@ -154,6 +154,7 @@ test("the spells' status words read as the combat record and the pick need them"
 });
 
 test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
@@ -171,6 +172,7 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
 });
 
 test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),

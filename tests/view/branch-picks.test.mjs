@@ -93,6 +93,7 @@ test("the condition of a branch stands last in „Inne”", () => {
 });
 
 test("„Przywołaj” names a resource and offers only the food, with „leży na tej mapie” under a target of the map", () => {
+  // decision: D-306 "„Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither."
   const step = actionTargetStep(running(BOUGHT), SUMMON);
   assert.equal(step.takesTarget, true);
   assert.equal(step.question, "Co przywołać?");
@@ -126,6 +127,8 @@ test("„Przywołaj” has its price at the action, and picking it writes a food
 });
 
 test("„Rzuć” asks „Czym rzucić?”, shows its price at the target and no note of the backpack", () => {
+  // decision: D-306 "„Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither."
+  // decision: D-363 "„Rzuć” is an action whose price its target gives too, one piece of the target"
   const state = running(BOUGHT);
   assert.equal(
     cellsOf(actionPickGroups(state, EXPLORE)).throwWeapon.label,
@@ -142,6 +145,7 @@ test("„Rzuć” asks „Czym rzucić?”, shows its price at the target and no
 });
 
 test("„Rzuć” and „Przywołaj” stand greyed with „nie znasz jeszcze celu” where no target is known, also when the stick is", () => {
+  // decision: D-289 "Once their branches are bought, „Rzuć” with no known weapon kept piece by piece and „Przywołaj” with no known food that lies on a map stand greyed with „nie znasz jeszcze celu”, also where the stick is known."
   for (const items of [[], ["stick"]]) {
     const cells = cellsOf(
       actionPickGroups(knowing(running(BOUGHT), items), EXPLORE),
@@ -156,11 +160,13 @@ test("„Rzuć” and „Przywołaj” stand greyed with „nie znasz jeszcze ce
 });
 
 test("the condition of a branch not bought stands greyed with „gałąź niewykupiona”", () => {
+  // decision: D-289 "The condition of a branch that the character of the map run has not bought stands greyed as such an action does"
   const cells = cellsOf(conditionPickGroups(running(), ALWAYS));
   assert.deepEqual(standing(cells.attackPossibleWithin), [true, NOT_BOUGHT]);
 });
 
 test("with no map run the condition of a branch stands greyed with „wybierzesz w przejściu postaci, która ją kupiła”", () => {
+  // decision: D-289 "The condition of a branch that the character of the map run has not bought stands greyed as such an action does"
   const cells = cellsOf(conditionPickGroups(newKnowingGame(), ALWAYS));
   assert.deepEqual(standing(cells.attackPossibleWithin), [true, NO_RUN]);
 });
