@@ -52,14 +52,12 @@ const FIGURE = {
   baseColumn: 30,
   sink: 2,
   torso: {
-    upright: [
-      {
-        picture: TORSO,
-        cell: 0,
-        points: { base: { x: 10, y: 20 } },
-        box: { left: 8, top: 4, right: 12, bottom: 25 },
-      },
-    ],
+    upright: {
+      picture: TORSO,
+      cell: 0,
+      points: { base: { x: 10, y: 20 } },
+      box: { left: 8, top: 4, right: 12, bottom: 25 },
+    },
   },
   parts: {
     head: null,

@@ -1,5 +1,5 @@
 // What the scene shows, one time after another in milliseconds: the props, the fire, the character
-// standing, walking and bending, and the place of the badge. Every place, file and length is written
+// standing, walking and gathering, and the place of the badge. Every place, file and length is written
 // out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -48,6 +48,10 @@ const withFire = (minutesLeft, state = doing(STICKS)) =>
   withRun(state, {
     campfires: [{ at: state.run.character.at, minutesLeft }],
   });
+
+/** The cell of the torso the character shows in a movement put together from its parts. */
+const torsoOf = ({ layers }) =>
+  layers.map(({ cell }) => cell).find((cell) => cell >= 12 && cell <= 14);
 
 const fireOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("fire"));
@@ -163,7 +167,7 @@ test("the standing character changes its frame every 160 ms, over and over", () 
 
 test("the craftsman shows its own pictures", () => {
   const scene = sceneOf(asCraftsman(doing(STICKS)));
-  assert.equal(fileOf(scene.character(0)), "craftsman-bend.png");
+  assert.equal(fileOf(scene.character(0)), "craftsman-parts.png");
   scene.read(1000, asCraftsman(doing(EXPLORE)));
   assert.equal(fileOf(scene.character(1000)), "craftsman-run.png");
   assert.equal(fileOf(scene.character(1640)), "craftsman-idle.png");
@@ -332,17 +336,23 @@ test("a creature that attacks after the walk has ended turns the character to it
   assert.deepEqual([x, faces], [CLEARING, "right"]);
 });
 
-// --- the character bending -------------------------------------------------------------------------
+// --- the character gathering -----------------------------------------------------------------------
 
-test("the gathering character bends in a loop at the beat of the frames, and at nothing else", () => {
-  // decision: D-364 "While the mage gathers"
-  // decision: D-364 "Bending is a continuing occupation of the character"
+test("the gathering character repeats the movement of its resource at the movement's own beat, and at nothing else", () => {
+  // decision: D-364 "While the character gathers"
+  // decision: D-364 "The movement is a continuing occupation of the character"
+  // decision: D-720 "Outside a fight a movement that repeats keeps its own beat at every pace"
   // decision: D-317 "What the character does through an action"
-  for (const action of [STICKS, FIBER, { kind: "patrol", resource: "stick" }]) {
-    const scene = sceneOf(doing(action));
+  // The stick's movement: images of 460, 230, 460 and 230 ms, 1380 in all, the torso drawn stooped,
+  // leaning, upright and leaning in cells 14, 13, 12 and 13 of the mage's parts.
+  for (const pace of [1, 16]) {
+    const scene = sceneOf({ ...doing(STICKS), pace });
     assert.deepEqual(
-      [0, 160, 480, 640, 9600].map((ms) => image(scene.character(ms))),
-      [0, 1, 3, 0, 0].map((frame) => ["mage-bend.png", frame]),
+      [0, 459, 460, 690, 1150, 1379, 1380, 13800].map((ms) =>
+        torsoOf(scene.character(ms)),
+      ),
+      [14, 14, 13, 12, 13, 13, 14, 14],
+      `at ${pace}×`,
     );
   }
   for (const state of [
@@ -353,28 +363,29 @@ test("the gathering character bends in a loop at the beat of the frames, and at 
     doing(STICKS, { completion: { minute: 3 } }),
     doing(STICKS, { death: { minute: 3, cause: "cold" } }),
   ])
-    assert.notEqual(fileOf(sceneOf(state).character(0)), "mage-bend.png");
+    assert.notEqual(fileOf(sceneOf(state).character(0)), "mage-parts.png");
 });
 
-test("the character bends only from the end of its walk", () => {
-  // decision: D-364 "While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end"
+test("the character gathers only from the end of its walk", () => {
+  // decision: D-364 "While the character gathers, with „Zbierz” or „Obchód”, it repeats the movement of the resource the target names, from the moment it stands at the prop to the end of the action"
   const scene = sceneOf(doing(EXPLORE)).read(1000, doing(STICKS));
   assert.equal(fileOf(scene.character(1639)), "mage-run.png");
-  assert.equal(fileOf(scene.character(1640)), "mage-bend.png");
+  assert.equal(fileOf(scene.character(1640)), "mage-parts.png");
+  assert.equal(torsoOf(scene.character(1640)), 14, "from its first image");
 });
 
-test("the bending character faces its prop whatever way it walked", () => {
-  // decision: D-364 "It faces the prop of what it gathers"
-  const bends = (from, to) => {
+test("the gathering character faces its prop whatever way it walked", () => {
+  // decision: D-364 "While the character gathers"
+  const facing = (from, to) => {
     const scene = sceneOf(doing(from)).read(1000, doing(to));
-    const { faces, mirrored } = scene.character(1700);
-    return [scene.character(1100).faces, faces, mirrored];
+    const { faces, layers } = scene.character(1700);
+    return [scene.character(1100).faces, faces, layers[0].mirrored];
   };
-  assert.deepEqual(bends(EXPLORE, STICKS), ["left", "right", false]);
-  assert.deepEqual(bends(EXPLORE, MOSS), ["left", "left", true]);
-  assert.deepEqual(bends(STICKS, BERRY), ["right", "right", false]);
+  assert.deepEqual(facing(EXPLORE, STICKS), ["left", "right", false]);
+  assert.deepEqual(facing(EXPLORE, MOSS), ["left", "left", true]);
+  assert.deepEqual(facing(STICKS, BERRY), ["right", "right", false]);
   const placed = sceneOf(doing(MOSS)).character(0);
-  assert.deepEqual([placed.faces, placed.mirrored], ["left", true]);
+  assert.deepEqual([placed.faces, placed.layers[0].mirrored], ["left", true]);
 });
 
 // --- stops, the badge and reduced motion -----------------------------------------------------------
@@ -388,7 +399,8 @@ test("the dead character is grey, and at every other stop it keeps its colours",
     { ...going, paused: true, discovery: completeRevelation() },
     withRun(going, { completion: { minute: 4 } }),
     withRun(going, { death: { minute: 4, cause: "cold" } }),
-  ].map((state) => sceneOf(state).character(0).grey);
+    // A figure put together from parts has no grey of its own: the scene never greys one.
+  ].map((state) => sceneOf(state).character(0).grey ?? false);
   assert.deepEqual(greys, [false, false, false, false, true]);
 });
 
@@ -456,7 +468,7 @@ test("under reduced motion everything stands at its place at once on its first f
     assert.equal(shown.moves, false);
   }
   const bent = scene.read(2100, doing(STICKS)).character(2300);
-  assert.deepEqual([bent.x, ...image(bent)], [AT_STICKS, "mage-bend.png", 0]);
+  assert.deepEqual([bent.x, torsoOf(bent)], [AT_STICKS, 14]);
   scene.read(3000, doing(EXPLORE)).read(3010, doing(EAT));
   assert.equal(scene.character(3010).x, AT_EDGE, "not on the way");
 });
