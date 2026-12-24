@@ -1,5 +1,0 @@
-first atOnce 1, rerun atOnce 1: 0 of 60 reruns counted new seeds, 0 seeds in all
-first atOnce 4, rerun atOnce 4: 0 of 60 reruns counted new seeds, 0 seeds in all
-first atOnce 19, rerun atOnce 19: 7 of 60 reruns counted new seeds, 80 seeds in all
-first atOnce 4, rerun atOnce 19: 31 of 60 reruns counted new seeds, 810 seeds in all
-first atOnce 19, rerun atOnce 4: 0 of 60 reruns counted new seeds, 0 seeds in all
