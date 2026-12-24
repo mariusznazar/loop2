@@ -153,7 +153,7 @@ test("the spells' status words read as the combat record and the pick need them"
   assert.equal(ACTIONS.renew.status, "Odnawia");
 });
 
-test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells", () => {
+test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
@@ -166,7 +166,7 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
   assert.equal(ACTION_GROUPS.spells.label, "Czary");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "spells"),
-    ["wrap", "sense", "renew"],
+    ["wrap", "sense", "summon", "renew", "greatRenewal"],
   );
 });
 
@@ -178,7 +178,9 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
       "eat",
       "tend",
       "strike",
+      "throwWeapon",
       "kick",
+      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -212,8 +214,8 @@ test("the seven spell trees after „Płomyk” stand last in the skills, with t
       ["Rzucanie czaru Otulina", [5, 15, 35, 80, 140, 220]],
       ["Rzucanie czaru Iskra", [10, 30, 70, 130, 220]],
       ["Rzucanie czaru Podmuch", [5, 15, 30, 55, 90]],
-      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340]],
-      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140]],
+      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340, 500, 710]],
+      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140, 220, 325]],
       ["Rzucanie czaru Żar", [5, 15, 30, 55, 90]],
       ["Rzucanie czaru Szron", [5, 15, 30, 55, 90]],
     ],
@@ -223,7 +225,10 @@ test("the seven spell trees after „Płomyk” stand last in the skills, with t
     { action: "gale" },
   ]);
   assert.deepEqual(SKILLS.wrapSpell.grownBy, [{ action: "wrap" }]);
-  assert.deepEqual(SKILLS.renewSpell.grownBy, [{ action: "renew" }]);
+  assert.deepEqual(SKILLS.renewSpell.grownBy, [
+    { action: "renew" },
+    { action: "greatRenewal" },
+  ]);
   assert.deepEqual(SKILLS.emberSpell.grownBy, [{ action: "ember" }]);
   assert.deepEqual(SKILLS.frostSpell.grownBy, [{ action: "frost" }]);
 });
