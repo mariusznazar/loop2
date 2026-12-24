@@ -3,8 +3,8 @@
 // passive branches it names, and the gear it names, put on from the stock brought out for it (D-438,
 // D-477). The craftsman's things the program names are made from that stock first, on the maps where
 // they stand (`balance/craftwork.mjs`), and a worn one the program names an enchantment for is
-// enchanted with a fang of the stock (D-794). What a program names stands in `REFERENCE_PROGRAM_NEEDS` of
-// the reference programs file, by the program's identifier. The ranks are bought with the game's `buyBranch` and the gear is put on
+// enchanted with a fang of the stock (D-794). What a program names is read by
+// `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
 // with `putOnPiece`, the game's act of the screen Postać, so the character holds what a player's
 // would after the same acts, and its map runs end as they end in the game (invariant
 // instrument-game-agreement). Nothing here writes a file or reads the clock.
@@ -12,17 +12,11 @@
 import { fitsSlot } from "../dist/browser/sim/character.js";
 import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
-import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { ENCHANTING_PIECE } from "../dist/browser/sim/data/enchanting.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
 import { putOnPiece } from "../dist/browser/sim/gear.js";
 import { buyBranch } from "../dist/browser/sim/skills.js";
 import {
-  REFERENCE_PROGRAMS,
-  REFERENCE_PROGRAM_NEEDS,
-} from "../tests/sim/reference-programs.mjs";
-import {
-  canEnchant,
   enchantWith,
   existsOnMap,
   isWorkOfAnother,
@@ -31,73 +25,9 @@ import {
 } from "./craftwork.mjs";
 import { buildSkills, makeState } from "./engine.mjs";
 
-/**
- * What the reference program `programId` names beside its rules and its trip plan: `branches`, the
- * passive branches it needs, `gear`, the items it wears, and `enchanted`, the power put into each
- * item of the gear it names one for, by item; each empty where it names none.
- */
-export function needsOf(programId) {
-  const {
-    branches = [],
-    gear = [],
-    enchanted = {},
-  } = REFERENCE_PROGRAM_NEEDS[programId] ?? {};
-  return { branches, gear, enchanted };
-}
-
 /** The slots of the gear `item` fits, in the order of the data. */
-function slotsOf(item) {
+export function slotsOf(item) {
   return Object.keys(GEAR_SLOTS).filter((slot) => fitsSlot(item, slot));
-}
-
-/** Refuses an item of `gear`, the gear `programId` names, that the data lack or that no slot is left for. */
-function checkGear(programId, gear) {
-  const filled = new Set();
-  for (const item of gear) {
-    if (!Object.hasOwn(ITEMS, item))
-      throw new Error(`progression: no item ${item}`);
-    const slot = slotsOf(item).find((each) => !filled.has(each));
-    if (slot === undefined)
-      throw new Error(
-        `progression: no slot of the gear of ${programId} is left for ${item}`,
-      );
-    filled.add(slot);
-  }
-}
-
-/**
- * Refuses an enchantment of `programId` of an item outside its `gear`, and one that a mage at the
- * first level cannot put into the item (D-794).
- */
-function checkEnchanted(programId, gear, enchanted) {
-  for (const [item, power] of Object.entries(enchanted)) {
-    if (!gear.includes(item))
-      throw new Error(
-        `progression: ${programId} enchants ${item}, which is not in its gear`,
-      );
-    if (!canEnchant(item, power))
-      throw new Error(
-        `progression: a mage at the first level cannot put ${power} into ${item}, which ${programId} names`,
-      );
-  }
-}
-
-/**
- * Refuses needs named for what is no reference program, a branch or an item the data lack, gear that
- * the slots of a character cannot hold at once, an item that fits no slot among it, and what
- * `checkEnchanted` refuses of its enchantments.
- */
-export function checkNeeds() {
-  for (const programId of Object.keys(REFERENCE_PROGRAM_NEEDS)) {
-    if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
-      throw new Error(`progression: no reference program ${programId}`);
-    const { branches, gear, enchanted } = needsOf(programId);
-    for (const branchId of branches)
-      if (!Object.hasOwn(BRANCHES, branchId))
-        throw new Error(`progression: no branch ${branchId}`);
-    checkGear(programId, gear);
-    checkEnchanted(programId, gear, enchanted);
-  }
 }
 
 /**
@@ -251,19 +181,29 @@ function enchantAll(state, enchanted) {
 }
 
 /**
- * The state in which the character of a candidate of a fed attempt goes with the craftsman's things
- * its program names, those of its `gear` and of its take list (D-477): the ones it lacks, worn or in
- * the chest, are made from the chest, those of the gear it does not wear yet are put on, and each
- * worn one it names an enchantment for takes it (`enchantAll`). On the meeting map and before it, and
- * for a program that names none, the state as given.
+ * The craftsman's things that stand on the map `mapId` (D-438), of those a candidate on that map
+ * names: the things of its `gear` and of the take list of its `program`.
+ */
+export function standingThings({ mapId, program, gear = [] }) {
+  return namedList(program.tripPlan.take, gear, mapId)
+    .map(({ item }) => item)
+    .filter(isThing);
+}
+
+/**
+ * The state in which the character of a candidate of a fed attempt goes with its `standing` things,
+ * the craftsman's things its program names that stand on its map, as `standingThings` gives them,
+ * none where it is not given (D-477): the ones it lacks, worn or in the chest, are made from the
+ * chest, those of the `gear` it does not wear yet are put on, and each worn one it names an
+ * enchantment for takes it (`enchantAll`). With no standing thing, the state as given.
  */
 export function withThings(
   state,
-  { mapId, program, gear = [], enchanted = {} },
+  { program, gear = [], enchanted = {}, standing = [] },
 ) {
-  const things = thingsAmong(gear);
-  const list = namedList(program.tripPlan.take, things, mapId).filter(
-    ({ item }) => isThing(item),
+  const stands = (item) => standing.includes(item);
+  const list = stockList(program.tripPlan.take, gear).filter(({ item }) =>
+    stands(item),
   );
   if (list.length === 0) return state;
   const worn = Object.values(state.team.characters[0].gear);
@@ -281,7 +221,7 @@ export function withThings(
   };
   const dressed = putOnAll(
     { ...state, team },
-    gearOnMap(things, mapId).filter((item) => !worn.includes(item)),
+    gear.filter((item) => stands(item) && !worn.includes(item)),
   );
   return enchantAll(dressed, enchanted);
 }
