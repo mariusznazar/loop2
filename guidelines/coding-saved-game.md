@@ -90,7 +90,8 @@ powodów: wartość bez całkowitej `version` to `shape`, inna wersja niż bież
 `version`, postać o archetypie spoza danych to `archetype`, a dokument poza tym
 źle zbudowany to `shape`. Wczytanie odmawia tylko dokumentowi źle zbudowanemu
 i czyta go ściśle: każdy klucz obecny i żaden obcy (nieobowiązkowe są tylko
-`enchantment` na egzemplarzu i `madeHere` na egzemplarzu przebiegu mapy,
+`enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
+`creatureEffects` w turze walki i `power` w działaniu postaci w walce,
 niżej), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
@@ -193,6 +194,14 @@ może nieść znak zrobienia na tej mapie (D-136): klucz `madeHere` nieobecny al
 `true`. W skrzynce i u postaci drużyny jest kluczem obcym. Liczby
 `madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami, a każda
 jest od 1 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu.
+
+Tura walki w zapisie wyniku walki (`exchange`) może nieść `creatureEffects`, czyli
+to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy
+żaden z nich nie działał; gdy jest, ma co najmniej jeden z kluczy `burn` i `slow`,
+a każdy obecny tam, gdzie działał, i żadnego innego. Działanie postaci w walce
+może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember`,
+`frost`, i tylko przy ciosie (`strike`), który zostawił stworzenie przy zdrowiu.
+Cios, który stworzenie zabił, i każde inne działanie nie niosą `power`.
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym
