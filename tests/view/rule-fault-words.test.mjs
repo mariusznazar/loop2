@@ -56,6 +56,15 @@ test("a threshold of the action names the thing made and the count of what it ne
   );
 });
 
+test("a threshold of an action with no noun of its own takes the action's label as the subject", () => {
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
+  const { fault, context } = thresholdByAction(2, { kind: "strike" });
+  assert.equal(
+    ruleFaultWords(fault, context),
+    "Ta reguła nigdy nie ruszy. Uderz wymaga 2 patyków, a Ala przestaje je zbierać, gdy ma 4.",
+  );
+});
+
 test("a threshold of the action for a made item takes the item's name as the subject, with the count of its piece", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByAction(3, craftRope, "fiber");

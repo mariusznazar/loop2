@@ -4,6 +4,7 @@
  * word that changes with the sex of the character or of the player, and it takes the character's name in
  * the nominative as it is (D-530).
  */
+import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { targetName } from "../sim/element-words.js";
@@ -39,22 +40,42 @@ export type FaultWordsContext = {
 
 /**
  * The verbal noun that names what an action does, as the sentence of a threshold takes it for its subject.
- * The made item of „Wytwórz” is named by the item itself, below; the other actions here take a noun of
- * their own, which the data of the actions does not hold.
+ * The made item of „Wytwórz” is named by the item itself, below; an action with no noun here, null, takes
+ * its own label as the subject (`subjectOf`). The table names every kind, so a new kind fails the compiler.
  */
-const DOING_NOUN: Partial<Record<Action["kind"], string>> = {
-  lightCampfire: "Zapalenie ogniska",
-  flintCampfire: "Zapalenie ogniska",
-  lightItem: "Zapalenie",
-  flintItem: "Zapalenie",
-  repair: "Naprawa",
-  sharpen: "Naostrzenie",
-  patch: "Łatanie",
+const DOING_NOUN: Record<Action["kind"], string | null> = {
+  explore: null,
+  wander: null,
+  walkTo: null,
+  walkToCampfire: null,
+  gather: null,
+  patrol: null,
   drop: "Wyrzucenie",
+  craftCampfire: null,
+  lightCampfire: "Zapalenie ogniska",
+  lightItem: "Zapalenie",
+  flintCampfire: "Zapalenie ogniska",
+  flintItem: "Zapalenie",
   feedCampfire: "Zasilenie",
   eat: "Zjedzenie",
   tend: "Opatrzenie",
+  strike: null,
+  kick: null,
+  dodge: null,
   pressure: "Ucisk",
+  equip: null,
+  craft: null,
+  repair: "Naprawa",
+  sharpen: "Naostrzenie",
+  patch: "Łatanie",
+  wrap: null,
+  spark: null,
+  gust: null,
+  ember: null,
+  frost: null,
+  gale: null,
+  renew: null,
+  sense: null,
 };
 
 /** The subject of a threshold sentence: the thing the action makes or does, and whether its verb is plural. */
@@ -68,7 +89,10 @@ function subjectOf(action: Action): { subject: string; plural: boolean } {
       plural: made.gender === "plural",
     };
   }
-  return { subject: DOING_NOUN[action.kind] ?? "", plural: false };
+  return {
+    subject: DOING_NOUN[action.kind] ?? ACTIONS[action.kind].label,
+    plural: false,
+  };
 }
 
 /** A count and the form of the item's name that follows it: „3 patyki”, „6 patyków”, „1 patyk”. */
