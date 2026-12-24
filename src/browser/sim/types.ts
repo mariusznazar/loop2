@@ -93,6 +93,8 @@ export type Action =
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }
+  /** „Rzuć — {broń}”: in a combat turn throws the weapon of the main hand, which is lost (D-774). */
+  | { kind: "throwWeapon"; item: ItemId }
   | { kind: "kick" }
   /** „Kopnij w łapę”: in a combat turn weakens every later blow of the creature, with no damage (D-771). */
   | { kind: "kickPaw" }
@@ -234,6 +236,7 @@ export type Wrap =
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind =
   | "strike"
+  | "throwWeapon"
   | "kick"
   | "kickPaw"
   | "dodge"

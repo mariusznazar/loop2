@@ -15,12 +15,14 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature; an
+ * (D-146); a throw of its item target, whose piece the main hand holds, for the damage of that piece
+ * times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature; an
  * action whose combat holds `leaves` alone deals no damage.
  */
 export type CombatEffect = (
   | { damage: number }
   | { strikes: "target" }
+  | { throws: "target"; multiplier: number }
   | { reducesNextDamageBy: number }
   | { heals: "target"; place: GearPlace }
   | { endsInFlight: true }
@@ -361,6 +363,23 @@ export const ACTIONS = {
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
     description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
+  },
+  // „Rzuć”, which the branch „Rzut bronią” opens, throws a weapon kept piece by piece for the damage
+  // of that piece times the multiplier, and the piece is lost (D-774). Its icon is borrowed from
+  // „Uderz”.
+  throwWeapon: {
+    label: "Rzuć",
+    question: "Czym rzucić?",
+    group: "foodAndCombat",
+    status: "Rzuca",
+    minutes: null,
+    itemTargets: { property: "weapon", keptPieceByPiece: true },
+    revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
+    combat: { throws: "target", multiplier: 3 },
+    icon: "deadly-strike",
+    iconTitle: "Deadly strike icon",
+    description:
+      "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
   },
   kick: {
     label: "Kopnij",

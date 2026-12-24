@@ -425,6 +425,7 @@ export function checkAction(
     case "pressure":
     case "equip":
     case "strike":
+    case "throwWeapon":
     case "repair":
     case "sharpen":
     case "patch":

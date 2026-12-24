@@ -1,4 +1,5 @@
 import { tendedBody } from "./body.js";
+import { thrownAway } from "./branch-actions.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import {
   actsFirst,
@@ -82,7 +83,8 @@ function withPiece(
 }
 
 /**
- * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
+ * The character after `action` dealt its blow: for a throw, with the piece thrown gone from its slot
+ * (D-774); for a strike, with the weapon it struck with worn by
  * one blow, in its piece where it is kept piece by piece, and broken out of its slot at its limit, the
  * piece with it (D-145, D-471), and whether it broke;
  * for an action that strikes with no weapon, as „Kopnij” does, the very character.
@@ -95,6 +97,8 @@ function afterBlow(
   const piece = combatPiece(character, action);
   if (item === null || piece === null || !isWeapon(item))
     return { character, broke: false };
+  if ("throws" in (ACTIONS[action.kind] as ActionDef).combat!)
+    return { character: thrownAway(character, piece.slot), broke: false };
   return struck(character, item, piece.slot);
 }
 
@@ -253,7 +257,8 @@ function counterDamage(
  * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
- * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
+ * with the bought ranks and wears its weapon (D-457, D-145); „Rzuć” takes its weapon the same way,
+ * deals its damage and loses it (D-774); „Odskocz” sets the reduction of the next
  * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144); „Kopnij w łapę” deals
  * no damage, wears nothing and gives one practice of its tree (D-771). Whatever the action,
  * it then leaves on the creature the lasting effect its data give it (D-140).

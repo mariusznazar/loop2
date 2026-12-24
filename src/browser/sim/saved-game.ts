@@ -348,6 +348,7 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
 const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   strike: true,
+  throwWeapon: true,
   kick: true,
   kickPaw: true,
   dodge: true,

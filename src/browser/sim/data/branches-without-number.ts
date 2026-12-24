@@ -12,6 +12,14 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "action", action: "dismantleCampfire" },
   },
+  weaponThrow: {
+    skill: "oneHandedCombat",
+    tier: 4,
+    name: "Rzut bronią",
+    description: "Zrobioną bronią da się rzucić: rani dużo mocniej i przepada",
+    costs: [3],
+    effect: { kind: "action", action: "throwWeapon" },
+  },
   pawKick: {
     skill: "kicking",
     tier: 4,

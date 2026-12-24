@@ -73,9 +73,9 @@ const skills = {
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
-    // „Uderz” with every target.
-    grownBy: [{ action: "strike" }],
-    thresholds: [15, 40, 100, 300, 550, 870],
+    // „Uderz” and „Rzuć” with every target.
+    grownBy: [{ action: "strike" }, { action: "throwWeapon" }],
+    thresholds: [15, 40, 100, 300, 550, 870, 1270, 1760],
   },
   kicking: {
     name: "Kopanie",
@@ -378,6 +378,7 @@ export const BRANCHES = {
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_MORE_UNIT },
   },
+  weaponThrow: BRANCHES_WITHOUT_NUMBER.weaponThrow,
   parry: {
     skill: "oneHandedCombat",
     tier: 5,

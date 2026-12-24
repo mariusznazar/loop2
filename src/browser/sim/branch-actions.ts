@@ -1,7 +1,7 @@
 // The actions that a branch which is no number opens (D-770): their refusals and their effects. It
 // imports only the data, the pieces, the wear and the backpack helpers, so the program can take its
 // refusals and effects in without a cycle of imports.
-import { backpackRoom } from "./character.js";
+import { backpackRoom, unknownPlace } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
@@ -110,6 +110,21 @@ export function greatRenewed<C extends Pick<RunCharacter, "gearPieces">>(
   return { ...character, gearPieces };
 }
 
+/**
+ * The character after „Rzuć” threw the weapon of `slot`: the slot empty and the piece nowhere, in no
+ * backpack and on no tile (D-774). The input is not changed.
+ */
+export function thrownAway(
+  character: RunCharacter,
+  slot: GearSlot,
+): RunCharacter {
+  return {
+    ...character,
+    gear: { ...character.gear, [slot]: null },
+    gearPieces: { ...character.gearPieces, [slot]: null },
+  };
+}
+
 /** The part of a map run „Przywołaj” reads and changes. */
 type SummonState = Pick<MapRun, "tiles" | "character">;
 
@@ -145,7 +160,7 @@ export function summonRefusal(
 ): string | null {
   const { name } = RESOURCES[resource];
   const source = summonSource(run, resource);
-  if (source === undefined) return `nie znasz miejsca, gdzie leży ${name}`;
+  if (source === undefined) return unknownPlace(resource);
   if (source.steps > reach) return `${name} leży za daleko`;
   return backpackRoom(run.character) > 0 ? null : "plecak pełny";
 }

@@ -6,6 +6,7 @@ import {
   holds,
   itemName,
   lacking,
+  unknownPlace,
 } from "./character.js";
 import { itemTargets, takesItem } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
@@ -159,14 +160,15 @@ export type ActionPrice = {
  * lighting a campfire use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
+ * „Zasil”, „Zapal”, „Opatrz”, „Ucisk” and „Rzuć” by one piece of it, „Napraw” by the piece the mark of repair
  * of its target's row names (D-363, D-443, D-145), „Naostrz” by the piece the mark of sharpening of its
  * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
  * „Skrzesaj” as „Zapal” with the same target, and one
  * use of the flint; the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
  * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
- * price, whatever its target, and nor does any action of walking, gathering or any other of combat.
+ * price, whatever its target, and nor does any action of walking, gathering or any other of combat
+ * but „Ucisk” and „Rzuć”.
  * Pure.
  */
 export function actionPrice(
@@ -210,6 +212,7 @@ export function actionPrice(
     case "eat":
     case "tend":
     case "pressure":
+    case "throwWeapon":
       if (target !== undefined) pieces.push({ item: target, count: 1 });
       break;
     case "repair": {
@@ -654,8 +657,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
         : "nie ma dokąd iść";
     case "walkTo": {
       const target = walkTarget(run, action.resource);
-      if (target === null)
-        return `nie znasz miejsca, gdzie leży ${resourceName(action.resource)}`;
+      if (target === null) return unknownPlace(action.resource);
       return target.minutes > 0
         ? null
         : `${resourceName(action.resource)} leży już tutaj`;
@@ -732,6 +734,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "patch":
       return patchRefusal(run.character, action.item);
     case "strike":
+    case "throwWeapon":
     case "kick":
     case "kickPaw":
     case "dodge":
@@ -754,13 +757,13 @@ export function actionFeasible(run: RunView, action: Action): boolean {
 }
 
 /**
- * The item a combat action uses: the target of an action that strikes or heals by its target, as
- * „Uderz — {rzecz}” and „Ucisk — {rzecz}” do; null for one that uses none.
+ * The item a combat action uses: the target of an action that strikes, throws or heals by its target,
+ * as „Uderz — {rzecz}”, „Rzuć — {broń}” and „Ucisk — {rzecz}” do; null for one that uses none.
  */
 export function combatItem(action: Action): ItemId | null {
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
   if (!effect) return null;
-  if ("heals" in effect || "strikes" in effect)
+  if ("heals" in effect || "strikes" in effect || "throws" in effect)
     return targetItem(action) ?? null;
   return null;
 }
@@ -769,9 +772,10 @@ export function combatItem(action: Action): ItemId | null {
  * The damage an action of combat deals before the character's bought ranks: the damage the data give
  * the action, or, for a strike, the damage of the piece it strikes with where its weapon is kept piece
  * by piece, `piece` being the piece of the slot it strikes from, and the damage the data give the weapon
- * where it is counted in pieces (D-144, D-471); null for an action that deals none, which a strike with
- * a target that is no weapon would be. A strike with a weapon kept piece by piece and no piece of it in
- * `piece` is a fault of the caller.
+ * where it is counted in pieces (D-144, D-471); for a throw, the damage of its piece times the
+ * multiplier of the action's data (D-774); null for an action that deals none, which a strike with a
+ * target that is no weapon would be. A strike or a throw with a weapon kept piece by piece and no piece
+ * of it in `piece` is a fault of the caller.
  */
 export function combatDamage(
   action: Action,
@@ -780,7 +784,7 @@ export function combatDamage(
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
   if (!effect) return null;
   if ("damage" in effect) return effect.damage;
-  if ("strikes" in effect) {
+  if ("strikes" in effect || "throws" in effect) {
     const item = targetItem(action);
     if (item === undefined) return null;
     const weapon = ITEMS[item].weapon;
@@ -788,7 +792,8 @@ export function combatDamage(
     if (!keptPieceByPiece(item)) return weapon.damage;
     if (piece === null || piece.kind !== item)
       throw new Error(`combat: no piece of ${item} to strike with`);
-    return piece.numbers.damage!;
+    const multiplier = "throws" in effect ? effect.multiplier : 1;
+    return piece.numbers.damage! * multiplier;
   }
   return null;
 }
@@ -796,7 +801,7 @@ export function combatDamage(
 /**
  * The slots a combat action that uses an item takes its piece from, in their order: those of the place
  * its data name, the pockets for „Ucisk”, and otherwise the main hand, the one slot „Uderz — {rzecz}”
- * takes its weapon from (D-456).
+ * and „Rzuć — {broń}” take their weapon from (D-456, D-774).
  */
 function pieceSlots(kind: Action["kind"]): GearSlot[] {
   const effect = (ACTIONS[kind] as ActionDef).combat;
@@ -838,7 +843,7 @@ export function healsInCombat(kind: Action["kind"]): boolean {
 
 /**
  * The reason a combat action that uses `item` finds no piece of it in its slots, beside the one of a
- * strike with another weapon in the hand: „kieszenie pełne” for a healing action from the pockets, of an
+ * strike or a throw with another weapon in the hand: „kieszenie pełne” for a healing action from the pockets, of an
  * item that fits a pocket, where the backpack holds the item, since no pocket is empty or holds it
  * (D-380); „brakuje 1 × {rzecz}” otherwise, the item lacking in the backpack as well.
  */
@@ -866,7 +871,7 @@ function missingInCombat(
  * effect is not cast again while it lasts is refused first, as long as it lasts (D-582, D-309); one that
  * heals is refused at full health (D-144, D-380); an action of combat that uses an item needs a
  * piece of it in one of its slots or, where one of them is empty, in the backpack (D-457), and a
- * strike with another weapon in the hand names that weapon before it names its own lack; a healing one
+ * strike or a throw with another weapon in the hand names that weapon before it names its own lack; a healing one
  * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); a spell of
  * combat needs the nature energy of its price as the turns before left it (D-141, D-177).
  */
@@ -893,9 +898,9 @@ function combatRefusal(
 }
 
 /**
- * Why a strike cannot start for what its slot holds: „w ręku: {rzecz}”, {rzecz} being the item of
- * that slot where it is not the weapon the strike names, which the strike never swaps (D-144); null for
- * an action that does not strike and for a slot that is empty. A state of the hand comes before the
+ * Why a strike or a throw cannot start for what its slot holds: „w ręku: {rzecz}”, {rzecz} being the
+ * item of that slot where it is not the weapon the action names, which it never swaps (D-144, D-774); null for
+ * an action that neither strikes nor throws and for a slot that is empty. A state of the hand comes before the
  * lack of the weapon (D-380).
  */
 function otherInHand(
@@ -903,7 +908,7 @@ function otherInHand(
   action: Action,
 ): string | null {
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
-  if (!effect || !("strikes" in effect)) return null;
+  if (!effect || !("strikes" in effect || "throws" in effect)) return null;
   const item = combatItem(action);
   const held = pieceSlots(action.kind)
     .map((slot) => character.gear[slot])
