@@ -102,6 +102,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
+| `src/browser/view/shared-condition-words.ts`       | copy        | —        |
 | `src/browser/view/stage-camera.ts`                 | copy        | —        |
 | `src/browser/view/stage-finish.ts`                 | copy        | —        |
 | `src/browser/view/stage-landscape.ts`              | copy        | —        |
