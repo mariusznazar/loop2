@@ -270,7 +270,7 @@ reproduce the error from the steps that led to it. The same line stands once unt
 reloaded.
 
 The scene of a map run has a line of its own too, written each time it can no longer be drawn; the
-screen then shows the still picture of the forest and, under it, „Nie da się teraz pokazać animacji,
+screen then shows the still picture of the map's kind of place and, under it, „Nie da się teraz pokazać animacji,
 ale gra działa dalej.”:
 
 ```text
@@ -499,8 +499,8 @@ playwright-cli open --config=.playwright-cli/gpu.config.json https://127.0.0.1:5
 ```
 
 **Prove that the card draws.** With the screen of a map run open, read the name of the renderer from
-the canvas of the game itself, and whether the still picture of the forest stands in the place of the
-scene:
+the canvas of the game itself, and whether the still picture of the map's kind of place stands in the
+place of the scene:
 
 ```sh
 playwright-cli --raw eval '() => { const gl = document.querySelector(".scene canvas").getContext("webgl2"); const info = gl.getExtension("WEBGL_debug_renderer_info"); return { renderer: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), still: document.querySelector(".scene .scene-still") !== null }; }'
