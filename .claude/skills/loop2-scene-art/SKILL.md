@@ -240,7 +240,7 @@ Each resource is gathered in a movement of its own (D-720, D-364), so a new reso
 2. its row in `GATHERING_TARGETS`, which „Zbierz” and „Obchód” both take.
 
 `tests/view/gathering-movements.test.mjs` names a resource that lacks one, two resources with one
-movement and a shift of a part of a pixel.
+movement, another doing that plays a movement of gathering, and a shift of a part of a pixel.
 
 ### A thing in a hand
 

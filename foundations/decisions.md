@@ -14018,7 +14018,7 @@ other action, and in a fight, it stays where it stands.
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
   stands; „Zapal — Patyk”, „Zjedz — Jagoda” and a fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
-  mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
+  mage where it stands, with no movement of a gathering, as „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
   stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
@@ -14478,7 +14478,7 @@ Outside a fight a movement that repeats keeps its own beat at every pace, so at 
 - **Relations:** derives from D-18 · derives from D-710
 - **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
   - complies: a new resource whose movement kneels and digs with both hands, unlike every other
-  - violates: a new resource that plays the movement of the sticks in other colours
+  - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
 - **Origin:** none
 
 *Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. Accepted with it: each new resource costs a drawing and a movement.
