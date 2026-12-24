@@ -99,6 +99,7 @@ test("the condition fills the placeholder as the row of a rule writes it: „Zaw
 
 // Catches words of the sentence written in the view beside those of the data (D-482).
 test("the sentence follows the words it is given", () => {
+  // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
   const words = {
     texts: { start: "A {reguły}: {warunek}.", end: "", whole: "B {warunek}." },
     numberWords: { 3: "C" },
