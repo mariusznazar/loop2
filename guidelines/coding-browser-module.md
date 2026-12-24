@@ -86,6 +86,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-archetype.ts`              | copy        | —        |
 | `src/browser/view/scene-depth.ts`                  | copy        | —        |
 | `src/browser/view/scene-fight-plan.ts`             | copy        | —        |
+| `src/browser/view/scene-fight-frame.ts`            | copy        | —        |
 | `src/browser/view/scene-fight.ts`                  | copy        | —        |
 | `src/browser/view/scene-figure.ts`                 | copy        | —        |
 | `src/browser/view/scene-gathering.ts`              | copy        | —        |
