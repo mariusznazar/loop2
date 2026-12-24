@@ -1,0 +1,6 @@
+## Notes of the orchestrator
+
+- The branch holds slices 6–8 and 10 and parts 31 and 33 of the other task (54d1999f); find a named place in code by search, not by a line range. Current ranges in `foundations/decisions.md`: D-213 702-791, D-206 4033-4101, D-548 4580-4597, D-143 7735-7757, D-144 7759-7828, D-150 8003-8025, D-580 8090-8114, D-582 8116-8129, D-495 8741-8757, D-581 8845-8858, D-121 8974-9085, D-128 9255-9313, D-290 11468-11501, D-309 11676-11716, D-440 14537-14586.
+- Other agents work at the same time in other worktrees of this task. Run focused test files only, one at a time, never two builds of your own at once; never the full gate and never the full `progression`. `node_modules` is installed. Red before your change, from unfinished parts 37–39 of the other task: `tests/balance/pieces.test.mjs`, `tests/view/scene-picture.test.mjs`, `repair-pick.test.mjs`; measure others on your slice's base.
+- The defect your slice repairs is shown by `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/reports/executor-7-probe.mjs` (run from the root of your worktree after `npm run build`); `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/reports/executor-7-report.md`, section "Concern", describes it.
+- Rows of the plan: 2 is D-582 and D-144, 19 is D-548.

@@ -1,0 +1,6 @@
+## Notes of the orchestrator
+
+- Current ranges of entries in `foundations/decisions.md` after the merge of part 31 of the other task (7cf6e1e4); where they differ from the plan's, these hold: D-213 702-791, D-425 914-931, D-206 4033-4101, D-548 4580-4594, D-416 5107-5130, D-438 6706-6725, D-140 7600-7675, D-143 7732-7755, D-144 7757-7826, D-147 7924-7982, D-150 8001-8019, D-580 8084-8108, D-177 8163-8211, D-195 8331-8343, D-199 8397-8465, D-379 8556-8606, D-479 8608-8630, D-493 8688-8703, D-495 8721-8737, D-496 8739-8752, D-497 8754-8770, D-498 8772-8785, D-120 8896-8937, D-121 8939-9052, D-128 9222-9278, D-487 9328-9343, D-249 10915-10941, D-290 11433-11466, D-309 11641-11680. The merge changed code and tests too, so find a named place by search, not by a line range.
+- Part 31 of the other task is merged into the branch (7cf6e1e4), so your slice starts on the merged files; `data/skills.ts` holds the craftsman's trees.
+- Another agent writes the foundation entries of stage 2 in another worktree; row 7 (D-444) was written in stage 1.
+- `node_modules` is installed in the worktree. Run focused test files only, one at a time; never the full gate. Tests of `tests/view` and `tests/balance` may be red from parts 32 to 39 of the other task, which are not made yet; a test that is red on your slice's base too is not your failure.

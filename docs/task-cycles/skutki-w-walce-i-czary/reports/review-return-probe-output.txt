@@ -1,0 +1,106 @@
+BASE 0 []
+
+##
+  burn after act: fire skipped in stunned turn (D-140)
+  sites
+  1
+  exit
+  1
+  not ok 13 - burning takes health in a turn a stun takes
+
+##
+  slowing not counted in stunned turn (D-140)
+  sites
+  1
+  exit
+  1
+  not ok 12 - a turn a stun and slowing both take is lost once, and slowing counts it
+
+##
+  effects for spells alone (D-580)
+  sites
+  1
+  exit
+  1
+  not ok 18 - slowing cast anew takes the next turn again
+
+##
+  weaker replaces (D-144)
+  sites
+  1
+  exit
+  1
+  not ok 206 - „Uderz” with „Parowanie” after „Odskocz” keeps the dodge's stronger reduction and its practice
+  not ok 207 - „Kopnij” with „Podcięcie” after „Odskocz” keeps the dodge's stronger reduction and its practice
+
+##
+  recast never refused (D-582, D-309)
+  sites
+  1
+  exit
+  1
+  not ok 108 - a mage of state S1 casts „Szron” and „Żar” on the bear, whose fire takes 5 a turn, and „Iskra” deals 12
+  not ok 112 - with „Podsycenie” each „Iskra” on the burning bear adds a turn to the fire, and without it none
+  not ok 114 - „Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while the bear is slowed, and not after
+  not ok 116 - „Żar” burns the bear and is cast again only once the burning has ended
+  not ok 117 - „Szron” slows the bear and is cast again only once the slowing has ended
+  not ok 120 - a spell whose effect lasts refuses with „trwa walka”, before the lack of nature energy
+
+##
+  Podsycenie lights nothing fed (D-581)
+  sites
+  1
+  exit
+  1
+  not ok 112 - with „Podsycenie” each „Iskra” on the burning bear adds a turn to the fire, and without it none
+
+##
+  brittle ice always (D-581)
+  sites
+  1
+  exit
+  1
+  not ok 114 - „Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while the bear is slowed, and not after
+
+##
+  burn sentence left out (D-147)
+  sites
+  1
+  exit
+  1
+  not ok 219 - the first three turns of a mage with frost and ember read the turns of both effects word for word
+  not ok 220 - a turn that a stun and slowing take together reads the getting up alone, the fire before it
+  not ok 221 - the last turn of burning and of slowing closes the creature's part with its end, the fire's first
+  not ok 222 - a fire that beats the creature reads its turn and then that the creature is beaten
+
+##
+  any creature proves nothing (D-548)
+  sites
+  1
+  exit
+  1
+  not ok 1 - a game that knows the bear and no wolf is carried with both spells, the whole set of combat, their trees and both new skills of each mage
+  not ok 28 - an entry revealed by an attack of any creature enters with any held creature, and not without one
+  not ok 29 - a carried game that knows the bear and no wolf gets the set of combat with today's data, and one who holds it gets nothing twice
+
+##
+  bear spells by any attack (D-121)
+  sites
+  2
+  exit
+  1
+  not ok 138 - an ending exploration and first wolf produce one catalog-ordered discovery
+  not ok 139 - first chill and attack in one minute keep the automatic exploration rule but never start it during combat
+  not ok 180 - each spell is revealed by the event of its row in To do 9
+  not ok 2 - a game that knows the wolf and the set of combat is carried with the set as it was and with neither spell
+  not ok 6 - the first attack of the fox brings the set of combat and the fox to one who lacks the set
+  not ok 95 - each revealing event reveals exactly the actions, conditions and items of its row
+
+##
+  ember tree tier (D-496)
+  sites
+  1
+  exit
+  1
+  not ok 107 - the six branches stand in the trees of „Żar” and „Szron” with their tiers, prices, descriptions, effects and previews
+  not ok 193 - each branch of today's trees holds the tier of D-496, and a tree stands by tier in today's order

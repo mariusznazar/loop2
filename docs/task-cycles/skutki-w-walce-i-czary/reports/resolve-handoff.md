@@ -1,0 +1,11 @@
+# Handoff — resolve a merge in progress
+
+You reconcile two tasks in a task cycle of the-way, with `make-change` (`.the-way/task-cycle/change/SKILL.md`). The user delegated intermediate choices to the cycle's orchestrator; you never ask the human.
+
+- Worktree (work from its root, and only in it): `.runs/worktrees/skutki-w-walce-i-czary`, branch `task/skutki-w-walce-i-czary`, with `node_modules` installed. A merge of commit de19ef78 (the end of the task `wytwarzanie-rzemieslnika`, 48 commits after a433af13, which the branch already holds) is in progress: conflicts in `foundations/decisions.md` and `src/browser/sim/data/skills.ts`.
+- Resolve so that both sides hold: what the other task changed since a433af13 and what this task changed (`git diff a433af13 93374e0a`). This task moved the type `BranchEffect` out of `data/skills.ts` into `data/branch-effects.ts`: every change the other side made to that type goes there. In `decisions.md` read each entry both sides changed (not only the conflicted lines: git may have merged neighbouring sentences wrongly), and keep the counts of the merged state (this task adds two skills, „Żar” and „Szron”, and six branches). Also check, without a conflict marker to guide you, counts, lists and quotations either side gives that the other made stale.
+- The frozen task: `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/task.md`. Foundation entries are changed through `.claude/skills/the-way-record-decision/SKILL.md`, read as a file.
+- Then: `npm run build`, `npm run typecheck`, `python -B .the-way/elements/common/foundation_check.py`, `node --test --test-concurrency=3` over `tests/sim/*.test.mjs tests/view/*.test.mjs tests/balance/*.test.mjs tests/*.test.mjs` (at least 6 GB free), `npm test -- tests/invariants`, `npx prettier --check src tests`. Fix what the reconciliation broke; name what is red for another reason.
+- Commit the merge (keep git's merge message) with any repair; push nothing. No full gate, no `progression`.
+- Report: `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/reports/resolve-report.md`, written as a file: each conflict and how it was resolved, each other repair, the checks with exit codes.
+- Your directory for working copies: `.runs/resolve/`.

@@ -1,0 +1,6 @@
+## Notes of the orchestrator
+
+- Current ranges of the entries in `foundations/decisions.md` (the foundation entries of stage 1 are written, commit 6f5f50a5; where they differ from the plan's ranges, these hold): D-18 299-323, D-140 7600-7675, D-141 7677-7702, D-144 7757-7826, D-146 7899-7922, D-147 7924-7982, D-150 8001-8019, D-580 8084-8108 (row 1), D-193 8290-8311, D-440 14501-14550 (row 6), D-444 7547-7560 (row 7), D-498 8772-8785. Row 2 is D-140, row 3 D-144, row 5 D-147. Slice 1 (commit ac1f7e9e) changed `src/browser/sim/types.ts`, `data/actions.ts`, `combat.ts` and `combat-spells.ts`, so find a named place there by search, not by the line range.
+- Your worktree is a side worktree of the task, on its own branch; slice 2 (the engine of burning and slowing) is made at the same time in the task's worktree, and the orchestrator brings your commits there. Do not expect `creatureEffects` to be written by the engine: your tests write their recorded turns by hand, as your *Goal* gives.
+- The walk in a browser: one browser at a time on this computer, with at least 6 GB of memory free — check before you start it; other sessions work on this computer, so end your start of the game when the walk is done.
+- `node_modules` is installed in the worktree. Run focused test files only, one at a time; never the full gate.

@@ -1,0 +1,11 @@
+# Handoff — screenshots for the description of the request
+
+You check screens of a task cycle of the-way in the running game and take screenshots for the pull request. You change no tracked file. The user delegated intermediate choices to the cycle's orchestrator; you never ask the human.
+
+- Worktree: `.runs/worktrees/skutki-w-walce-i-czary`, at 93374e0a (the task branch merged with `main`), with `node_modules` installed. Do not commit anything here.
+- How to run and operate the game: `.claude/skills/loop2-play/SKILL.md`; what a UI check is and where screenshots go: `.the-way/task-cycle/change/ui_check.md` and `.the-way/task-cycle/change/walkthrough.md`, with the product's decisions on screenshots (D-418, D-419).
+- What the task changed: a mage casts two new spells of combat, „Żar” (burns) and „Szron” (slows), each with a skill tree and branches, its own icon and a credit. Task: `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/task.md`.
+- Screenshots to take, with a composed state (the reports `executor-7-report.md` and `executor-9-report.md` in `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/reports/` say how earlier walks composed one): (1) the paragraph of a fight with both effects, desktop 1280x720; (2) the pick of a rule's action with „Żar” and „Szron” and their icons, desktop; (3) the two new trees on the character's screen with their branches, desktop; (4) the trees on Wiedza in the phone layout with touch, 360x740; (5) the credits window scrolled to the two new credits; (6) the scene during a fight with these spells, if it shows anything of them. Publish them as the foundation settles, under `loop2/skutki-w-walce-i-czary/` of the screenshots repository, with only made-up account data visible, and give the pinned links.
+- Report any error you meet, without fixing it. Where a screen looks wrong, say so.
+- Report: `.runs/worktrees/skutki-w-walce-i-czary/.runs/task-cycles/skutki-w-walce-i-czary/reports/shots-report.md`: each link with one sentence of what it shows, the cases with verdicts, what was not checked.
+- Your directory for working copies: `.runs/shots/`. One browser at a time on this computer, at least 6 GB of free memory; end your start of the game when done.
