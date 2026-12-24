@@ -235,6 +235,9 @@ export type CombatVerbKind =
   | "ember"
   | "frost";
 
+/** The powers a weapon takes (D-791). */
+export type WeaponPower = "flame" | "ember" | "frost";
+
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
  * its own there as it takes its minutes outside a fight (D-140, D-458).
@@ -260,6 +263,11 @@ export type CombatCharacterAction = {
    * false for every other action.
    */
   broke: boolean;
+  /**
+   * The power of the weapon that acted at this blow (D-791); present only at that blow, a strike that
+   * left the creature alive.
+   */
+  power?: WeaponPower;
 };
 
 /**

@@ -114,7 +114,7 @@ const SKIPPED = [
     "game.loops.*.run.current",
   ),
   ...branches(
-    "the encounter ends with the run, the turns of its effects (`creatureEffects`) with it",
+    "the encounter ends with the run, the turns of its effects (`creatureEffects`) and the power of a blow (`power`) with it",
     "game.run.activeCombat",
     "game.run.lastCombat",
     "game.loops.*.run.activeCombat",

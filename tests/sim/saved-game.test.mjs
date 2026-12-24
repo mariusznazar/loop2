@@ -608,10 +608,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 28 is the current version, so 27 and the earlier ones stand in for another one.
+  // D-206: 30 is the current version, so 29 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -2427,6 +2427,15 @@ Object.assign(CRAFTED, {
       characterAction: null,
       refill: true,
     }),
+  // The power of a weapon (D-791): a key only a blow holds whose power acted.
+  "a power that no weapon takes": (document) =>
+    (fought(document).exchanges[0].characterAction.power = "warmth"),
+  "a power of none": (document) =>
+    (fought(document).exchanges[0].characterAction.power = null),
+  "a power on an action that is no strike": (document) =>
+    (fought(document).exchanges[1].characterAction.power = "flame"),
+  "a power at a blow that left the creature no health": (document) =>
+    (fought(document).exchanges[0].characterAction.creatureHealth = 0),
   // „Załóż” in a turn of a combat record: its item a stick or a bandage as in any program, no refill
   // and no damage, since it takes a piece from the backpack into a slot and deals nothing.
   "a turn of „Załóż” with damage": (document) =>

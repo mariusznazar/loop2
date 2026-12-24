@@ -95,6 +95,7 @@ import type {
   Tile,
   TripEntry,
   Understanding,
+  WeaponPower,
   Wear,
   Wrap,
 } from "./types.js";
@@ -371,6 +372,12 @@ function isCombatVerb(
 function isTurnAction(value: Action): value is CombatCharacterAction["action"] {
   return isCombatVerb(value) || value.kind === "equip";
 }
+
+const WEAPON_POWERS: Record<WeaponPower, true> = {
+  flame: true,
+  ember: true,
+  frost: true,
+};
 
 /** The actions that move the character to a neighbouring tile, so their activity holds its target. */
 const MOVES: Partial<Record<Action["kind"], true>> = {
@@ -1005,13 +1012,16 @@ const CREATURE_ACTIONS: {
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
  * character holds. Its damage and marks agree with its own kind, as fields of one record that read
- * no game data (D-213): „Załóż” deals none (D-144) and only a strike breaks a weapon (D-145). What
+ * no game data (D-213): „Załóż” deals none (D-144), only a strike breaks a weapon (D-145), and only a
+ * strike that left the creature alive holds the power of a weapon (D-791). What
  * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
  * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
  * save the game itself wrote (D-213).
  */
 function characterAction(value: unknown): CombatCharacterAction {
-  const read = fields(value, [
+  const object = plainObject(value);
+  const powered = Object.hasOwn(object, "power");
+  const keys = [
     "ruleId",
     "action",
     "refill",
@@ -1019,21 +1029,26 @@ function characterAction(value: unknown): CombatCharacterAction {
     "creatureHealth",
     "characterHealth",
     "broke",
-  ]);
+  ] as const;
+  const read = fields(object, powered ? [...keys, "power" as const] : keys);
   const acted = action(read.action);
   if (!isTurnAction(acted)) refuse();
   const damage = finite(read.damage, 0);
   if (acted.kind === "equip" && damage !== 0) refuse();
   const broke = flag(read.broke);
   if (broke && acted.kind !== "strike") refuse();
+  const creatureHealth = finite(read.creatureHealth, 0);
+  const power = powered ? oneOf(read.power, WEAPON_POWERS) : undefined;
+  if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
     refill: flag(read.refill),
     damage,
-    creatureHealth: finite(read.creatureHealth, 0),
+    creatureHealth,
     characterHealth: finite(read.characterHealth, 0),
     broke,
+    ...(power && { power }),
   };
 }
 

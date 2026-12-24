@@ -831,6 +831,7 @@ export const DOCUMENT = {
                 characterHealth: 86,
                 refill: true,
                 broke: true,
+                power: "flame",
               },
             },
             {
