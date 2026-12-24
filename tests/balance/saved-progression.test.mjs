@@ -31,13 +31,13 @@ const SMALL = [
   "1-4",
 ];
 
-/** The command `progression` with `flags`, run in `cwd` as a process. */
-function progression(flags, cwd) {
-  const result = spawnSync(process.execPath, [CLI, "progression", ...flags], {
-    cwd,
-    encoding: "utf8",
-    timeout: 120_000,
-  });
+/** The command `progression` with `flags`, run in `cwd` as a process of Node.js with `nodeFlags`. */
+function progression(flags, cwd, nodeFlags = []) {
+  const result = spawnSync(
+    process.execPath,
+    [...nodeFlags, CLI, "progression", ...flags],
+    { cwd, encoding: "utf8", timeout: 120_000 },
+  );
   assert.equal(result.error, undefined, "the command ended within its limit");
   return result;
 }
@@ -159,6 +159,38 @@ test("a measurement stopped by a failed write ends with its error and leaves the
     assert.ok(numbersOf(repeat).runs.taken > 0);
   }));
 
+/** A module loaded before the command that refuses the first two renames onto each file, as Windows
+ * does while another process has the file open. */
+const HELD_TWICE = `data:text/javascript,${encodeURIComponent(`
+  import fs from "node:fs";
+  import { syncBuiltinESMExports } from "node:module";
+  const rename = fs.renameSync;
+  const refused = new Map();
+  fs.renameSync = (from, to) => {
+    const times = refused.get(to) ?? 0;
+    if (times === 2) return rename(from, to);
+    refused.set(to, times + 1);
+    throw Object.assign(new Error("EPERM: rename"), { code: "EPERM" });
+  };
+  syncBuiltinESMExports();
+`)}`;
+
+// Catches a record lost, and the command ended, because a reader held it for a moment.
+test("a rename onto a saved result that is refused for a moment is tried again", () =>
+  inDirectory((directory) => {
+    const saved = path.join(directory, "saved");
+    const result = progression([...SMALL, "--saved", saved], directory, [
+      "--import",
+      HELD_TWICE,
+    ]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(
+      readdirSync(saved).filter((name) => !name.endsWith(".record")),
+      ["last-best.json"],
+    );
+    assert.ok(recordsIn(saved).length > 0);
+  }));
+
 test("--full with --saved, and a --saved that is a file or cannot be made a directory, are refused with a sentence before anything is counted", () =>
   inDirectory((directory) => {
     const file = path.join(directory, "a-file");
@@ -183,6 +215,7 @@ test("--full with --saved, and a --saved that is a file or cannot be made a dire
     assert.ok(!existsSync(saved));
   }));
 
+// decision: D-980 "The mode `progression` of the balance instrument makes a quick measurement unless its command asks for a full one, and the best program of each map, its share of solved map runs and what the measurement says of each condition a map has to meet (D-438, D-448, D-488) are the same in both."
 // decision: D-980 "The full measurement plays every reference program it measures on every map it measures to the last seed, takes no saved result and saves none."
 test("--full and a run without --saved leave no file, and the quick one prints under its first table what the full one does", () =>
   inDirectory((directory) => {

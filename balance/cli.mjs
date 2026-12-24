@@ -665,12 +665,29 @@ function savedDirectory(directory) {
   return directory;
 }
 
-/** Writes a file of the saved results whole beside its place and then renames it onto it. */
+/** How many times a rename onto a saved file is tried, and the milliseconds before each next try. */
+const RENAME_TRIES = 5;
+const RENAME_PAUSE = 20;
+
+/**
+ * Writes a file of the saved results whole beside its place and then renames it onto it. Windows
+ * refuses the rename while another process has the file open, which lasts a moment, so it is tried
+ * again.
+ */
 function writeSaved(directory, name, text) {
   const target = path.join(directory, name);
   const beside = `${target}.${process.pid}.tmp`;
   writeFileSync(beside, text, "utf8");
-  renameSync(beside, target);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      renameSync(beside, target);
+      return;
+    } catch (error) {
+      if (attempt === RENAME_TRIES) throw error;
+      const never = new Int32Array(new SharedArrayBuffer(4));
+      Atomics.wait(never, 0, 0, RENAME_PAUSE);
+    }
+  }
 }
 
 /** The best programs saved last, by map; only a hint of what to play first, so none where unreadable. */
