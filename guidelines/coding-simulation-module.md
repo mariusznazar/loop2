@@ -14,7 +14,9 @@ wytyczne kodowania.
 
 Zmiana symulacji, która nie ma zmieniać rozgrywki — przeniesienie kodu między
 plikami, przebudowa funkcji — dowodzi tego identycznym wynikiem pełnego pomiaru
-`progression` przed nią i po niej; jak, mówi sekcja „Changes that need a full
+`progression --full` przed nią i po niej; szybki pomiar, domyślny, tu nie
+wystarcza. Za „przed” może służyć zapisany pełny pomiar, gdy zgadzają się oba
+jego odciski, gry i przyrządu. Jak to zrobić, mówi sekcja „Changes that need a
 measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 
 ## Files of this kind

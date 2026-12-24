@@ -12,23 +12,28 @@ kodowania.
 
 ## Files of this kind
 
-| File                       | Status   | Decision |
-| -------------------------- | -------- | -------- |
-| `balance/engine.mjs`       | exemplar | D-437    |
-| `balance/best-share.mjs`   | copy     | —        |
-| `balance/campaign.mjs`     | copy     | —        |
-| `balance/character.mjs`    | copy     | —        |
-| `balance/check-map.mjs`    | copy     | —        |
-| `balance/cli.mjs`          | copy     | —        |
-| `balance/craftwork.mjs`    | copy     | —        |
-| `balance/describe.mjs`     | copy     | —        |
-| `balance/loop.mjs`         | copy     | —        |
-| `balance/overlay.mjs`      | copy     | —        |
-| `balance/progression.mjs`  | copy     | —        |
-| `balance/stock.mjs`        | copy     | —        |
-| `balance/threads.mjs`      | copy     | —        |
-| `balance/trace.mjs`        | copy     | —        |
-| `balance/worker.mjs`       | copy     | —        |
+| File                           | Status   | Decision |
+| ------------------------------ | -------- | -------- |
+| `balance/engine.mjs`           | exemplar | D-437    |
+| `balance/best-share.mjs`       | copy     | —        |
+| `balance/campaign.mjs`         | copy     | —        |
+| `balance/character.mjs`        | copy     | —        |
+| `balance/check-map.mjs`        | copy     | —        |
+| `balance/cli.mjs`              | copy     | —        |
+| `balance/craftwork.mjs`        | copy     | —        |
+| `balance/describe.mjs`         | copy     | —        |
+| `balance/fingerprint.mjs`      | copy     | —        |
+| `balance/lines.mjs`            | copy     | —        |
+| `balance/loop.mjs`             | copy     | —        |
+| `balance/map-watch.mjs`        | copy     | —        |
+| `balance/overlay.mjs`          | copy     | —        |
+| `balance/program-needs.mjs`    | copy     | —        |
+| `balance/progression.mjs`      | copy     | —        |
+| `balance/progression-text.mjs` | copy     | —        |
+| `balance/stock.mjs`            | copy     | —        |
+| `balance/threads.mjs`          | copy     | —        |
+| `balance/trace.mjs`            | copy     | —        |
+| `balance/worker.mjs`           | copy     | —        |
 
 ## Rules
 
@@ -51,7 +56,9 @@ funkcjami; reguł gry nie liczy po swojemu.
 - **Bad:** Plik przyrządu importuje plik widoku, serwera albo budowania.
 
 Plik przyrządu importuje tylko pliki przyrządu i pliki symulacji. Pliku żadnej
-innej części nie importuje.
+innej części nie importuje. Pakiet npm nie jest plikiem części repozytorium:
+`balance/fingerprint.mjs` importuje `esbuild`, którym buduje się gra, żeby dostać
+listę plików, które ładuje przejście mapy (D-981).
 
 ### Programy wzorcowe
 
@@ -129,6 +136,11 @@ test nie czyta (po `||`, `&&`, `...` albo `{`, jak w `{ Math }`), ani metody,
 która czyta bieżącą chwilę, a żadna z jego postaci jej nie nazywa; te przypadki
 pilnuje recenzent.
 
+Jeden import modułu losowości test przepuszcza:
+`import { createHash } from "node:crypto"`, w osobnej instrukcji, bez zmiany
+nazwy i bez innych nazw. Liczy skrót tego, co dostaje, więc nie czyta zegara
+i nie losuje; tak importuje go `balance/fingerprint.mjs`.
+
 ## Examples
 
 ### Jawne wejście i wynik jako dane
@@ -159,7 +171,10 @@ silnika.
 `balance/cli.mjs` odmawia tego, co człowiek wpisał źle, zdaniem dla niego,
 błędem `UsageError` bez śladu stosu; każdy inny błąd wychodzi jako błąd kodu.
 Polecenia oddają to, co ma być wypisane, i listę plików do zapisania, a zapisuje
-je jedna funkcja, `main`.
+je jedna funkcja, `main`. Osobno zapisuje tylko szybki pomiar `progression`: swoje
+zapisane wyniki kładzie w katalogu z flagi `--saved` już w trakcie liczenia,
+funkcją `writeSaved` z tego samego pliku, żeby przerwany pomiar zostawił to, co
+policzył.
 
 ### Komentarz na początku pliku
 

@@ -125,9 +125,11 @@ test("the command writes on standard error the line of the threads it counts on,
   assert.equal(result.error, undefined, "the command ended within its limit");
   assert.equal(result.status, 0, result.stderr);
   const lines = result.stderr.trimEnd().split("\n");
-  // A warning stands before the line only where the free memory holds fewer than two threads.
-  assert.equal(lines.at(-1), "balance: counting on 2 threads");
-  for (const line of lines.slice(0, -1))
+  // The quick measurement writes its two lines of fingerprints after the line of the threads. A warning
+  // stands before that line only where the free memory holds fewer than two threads.
+  const counting = lines.length - 3;
+  assert.equal(lines[counting], "balance: counting on 2 threads");
+  for (const line of lines.slice(0, counting))
     assert.match(line, /^balance: warning: --jobs 2 is more than/);
   const { printed } = await runCommand(
     "progression",
@@ -225,10 +227,14 @@ test("the progression command prints the same text on one thread and on two", as
     "--programs",
     "forestBest,forestLoopWithStock,emptyProgram",
   ]).options;
-  const one = await runCommand("progression", { ...given, threads: 1 });
-  const two = await runCommand("progression", { ...given, threads: 2 });
-  assert.ok(one.printed.startsWith("| Map |"), "precondition: a table");
-  assert.equal(two.printed, one.printed);
+  for (const full of [false, true]) {
+    const measure = (threads) =>
+      runCommand("progression", { ...given, full, threads });
+    const one = await measure(1);
+    const two = await measure(2);
+    assert.ok(one.printed.startsWith("| Map |"), "precondition: a table");
+    assert.equal(two.printed, one.printed, `full: ${full}`);
+  }
 });
 
 /** Two made-up maps of an overlay, copies of Skraj lasu and Las in other air, so that their rows differ. */

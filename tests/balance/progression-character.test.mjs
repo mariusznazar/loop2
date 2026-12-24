@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSkills, seedRange, sweep } from "../../balance/engine.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
-import { withThings } from "../../balance/character.mjs";
+import { standingThings, withThings } from "../../balance/character.mjs";
 import { makeState } from "../../balance/engine.mjs";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
@@ -528,12 +528,16 @@ test("a map measured with the character of an opener that is the meeting map goe
 test("a candidate goes with the things of its gear made from the chest where it stands after the meeting map, and without them on the meeting map", () => {
   const restore = applyOverlay({ MAPS: MAPS_LAID });
   try {
-    const goes = (mapId) =>
-      withThings(makeState({ chest: { stone: 1, stick: 1, fiber: 3 } }), {
-        mapId,
-        program: PROGRAMS.gearSticks,
-        gear: ["club"],
-      }).team;
+    const goes = (mapId) => {
+      const named = { mapId, program: PROGRAMS.gearSticks, gear: ["club"] };
+      return withThings(
+        makeState({ chest: { stone: 1, stick: 1, fiber: 3 } }),
+        {
+          ...named,
+          standing: standingThings(named),
+        },
+      ).team;
+    };
     assert.equal(goes("gearField").characters[0].gear.mainHand, "club");
     assert.equal(goes("gearField").chest.pieces.fiber, 0);
     assert.equal(goes("slope").characters[0].gear.mainHand, null);
@@ -657,12 +661,13 @@ test("the list a stock is gathered for holds one fang for each enchantment besid
 test("a candidate that goes with its things enchants them from the chest once", () => {
   const restore = applyOverlay({ MAPS: MAPS_LAID });
   try {
-    const candidate = {
+    const named = {
       mapId: "gearField",
       program: PROGRAMS.gearSticks,
       gear: ["club"],
       enchanted: { club: "flame" },
     };
+    const candidate = { ...named, standing: standingThings(named) };
     const goes = withThings(
       makeState({ chest: { stone: 1, stick: 1, fiber: 3, wolfFang: 2 } }),
       candidate,

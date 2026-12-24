@@ -15138,7 +15138,7 @@ The results of the measurements of the balance instrument do not enter the repos
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: balance-instrument-file-writes. tests: a sweep and the command that lists the reference programs printing their result and writing no file, and with `--out` writing to the path given and to no other. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: balance-instrument-file-writes. No invariant and no test checks that no result is committed, nor how a command other than `sweep`, `programs` and `progression` gives its result. An agent compares a change with that part:
   - complies: any other command of the instrument that prints its result, or writes it to the path given in a flag
   - violates: a command of the instrument that writes a result to a fixed path in the repository; a file of results of a measurement committed beside the instrument
 - **Origin:** none
@@ -15220,7 +15220,7 @@ The modes `progression` and `check-map` of the balance instrument count by defau
 - **Scope:** balance-tools
 - **Based on:** node-worker-threads · node-os-available-parallelism · node-os-free-memory
 - **Relations:** none
-- **Verification:** invariants: balance-instrument-threads. tests: the default number of threads, the smaller of the parallelism less one and the threads the free memory holds beyond the reserve, and one at least; `--jobs` setting exactly the number given, above the default and the budget too, a number above the budget alone marked for the warning; the warning naming both numbers and the one line of the threads, written by the command on standard error with its result alone on standard output.
+- **Verification:** invariants: balance-instrument-threads.
 - **Origin:** none
 
 *Rationale:* a full measurement of `progression` on one core took about 25 minutes and the check of one new map about 5, while tuning a map repeats them many times; the parts of both modes, a program measured on a map and a row of the map check, do not depend on one another, so they are counted side by side. Each thread holds its own copy of the game's data, so the default is bounded by the memory as well as by the processors: in the product's own measurement of 2026-12-05, whose record is not open to a reader of the repository, a small measurement of `progression` on Las, seeds 1 to 500, in worker threads of Node.js, took a peak of 319 MB of its process on one thread and 1036 MB on four, about 240 to 260 MB a thread, on a computer with 32 GB of memory, 11 GB of them free, and 20 logical processors, which is the parallelism Node.js estimated there; 300 MB a thread is that figure with a margin for deeper maps. The reserve of 4 GB is the free memory below which the harness of the agents on that computer stops processes. The free memory is read once, at the start, so a gate of tests started beside a measurement can still take the computer below the reserve, and a measurement beside the gate is given `--jobs` by hand. `--jobs` goes above the budget too, so that a measurement can be made on a set number of threads on a day of little free memory, and the warning catches a number typed wrongly, such as one that takes about 9 GB, without stopping it. The line of the threads shows why one measurement takes 2 minutes and another 8. Accepted with it: by default a measurement takes nearly the whole computer.
@@ -15261,6 +15261,36 @@ On a map where the things of the craftsman leave the gear and the list (D-477), 
 
 *Rationale:* The numbers of an enchantment do not enter the game unmeasured, and a map that asks for an enchanted thing can be measured with it. The instrument makes the things of the craftsman itself, so it enchants them itself too, as weakly as a beginner does, and the fang costs it what it costs a player. Accepted with it: more code of the instrument and of its tests; the measurement sees neither „żar” nor „szron”; no map asks for an enchanted thing yet, so the shape of this may prove wrong.
 *Rejected:* the instrument learning it with the maps that ask for enchanted things — the numbers of the enchantment enter the game unmeasured, and that work carries maps and a change of the instrument at once; the instrument never learning it — such maps are measured without the thing they ask for, so the result does not say what an enchanted thing gives.
+
+### D-980 — Which map runs does the balance instrument's mode `progression` count?
+
+The mode `progression` of the balance instrument makes a quick measurement unless its command asks for a full one, and the best program of each map, its share of solved map runs and what the measurement says of each condition a map has to meet (D-438, D-448, D-488) are the same in both. On each map the quick measurement plays the reference programs that count there (D-438), and in the comparison of a wall the program with the thing too (D-468), and it stops a program only once that program, were it to solve every seed left, could no longer match the share of the best of the programs it is chosen among. The full measurement plays every reference program it measures on every map it measures to the last seed, takes no saved result and saves none.
+
+The first table of the quick measurement shows of each map its best program alone.
+
+The comparison of a map with the map that opens it (D-448) needs a best share and not the program that has it, so in both measurements it may stop a program once that program can no longer solve a larger share than the best.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** derives from D-438 · derives from D-448 · derives from D-468 · derives from D-488
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* every change of the game's numbers waits for this measurement, and its work grows with the maps and with the programs at once, since a new map brings programs of its own. Most of that work goes into programs that can no longer be the best of a map, and leaving those map runs out changes no answer, while a trial on a part of the seeds would: a map's best program gives the practice and the stock with which the maps after it are measured, so one wrong choice passes on to them. In the product's own measurement of 2026-12-24, whose record is not open to a reader of the repository, a full measurement of 29 maps with 45 programs on the seeds 1 to 500 took 55 minutes and 44 seconds on 4 threads beside other work on the computer; and in a simulation the product made on the result of that measurement, with 40 random orders of the seeds a map, stopping a program only once it cannot match the best left about 21 % of the map runs of the main table. How many seeds a stopped program was counted on depends on the number of threads, so its row would differ from one measurement to the next (D-483), and the first table leaves it out. The full measurement stays as the check of the quick one, which is why it touches no saved result. Accepted with it: the quick measurement does not show how far the other programs stand behind the best, and on a map whose best program solves a small share almost every map run is counted all the same.
+*Rejected:* a trial of 50 map runs and then the whole 500 for the 5 best programs — 37 % of the map runs of the main table stay instead of 21 %, and in about 10 % of the simulated measurements the best program of some map drops out, for a result lower by up to 9 percentage points, an error that passes on to the next maps through the practice and the stock; the same trial and then the whole 500 for the 3 best — 25 % of the map runs stay, and a mistake on some map happens in about half of the measurements; every row shown, with a partial result at the programs that dropped out — how many map runs were counted depends on the number of threads, so the invariant that a result is the same on any number of threads would have to change; a full measurement that takes no saved result but saves its own — a wrong saved result repairs itself, but the trace of what was wrong disappears too; for the quick measurement as the default, and for the stopping of programs in the comparison with the map that opens a map: unknown.
+
+### D-981 — When may the balance instrument take a saved result in place of counting?
+
+The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument, the game's data, the program, the seeds and the starting character. What the fingerprint does not cover is counted anew.
+
+- **Scope:** balance-tools
+- **Based on:** esbuild-metafile-inputs
+- **Relations:** derives from D-980
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* most changes leave most of what a measurement counts as it was, so the same map runs were counted again at each of them, while a saved result taken wrongly gives no symptom: the table looks right and speaks of another game. So the result is held to everything it was counted from, and where the two pull apart, soundness goes before reuse. The code a map run loads is the list of files the bundler gives, import after import. In the product's own count, whose record is not open to a reader of the repository, of 63 merges from 2026-12-01 to 2026-12-24, 34 touched neither the code a map run loads nor its data, 4 changed the data alone and 25 the code. Accepted with it: a change of any file of code that a map run loads throws every saved result away, also where it changes no map run; and a saved result is only as sound as the fingerprint, which the full measurement, taking no saved result (D-980), stands behind.
+*Rejected:* tracking besides which functions of the game each map ran, so that a change of code throws away the results of a part of the maps alone — nobody has measured the gain, and an error in the tracking gives an old result silently.
 
 ## Judging a program
 

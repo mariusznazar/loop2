@@ -16,7 +16,7 @@ To run the game on this computer or operate it in a real browser, read `.claude/
 
 To measure the game's balance, check a map before a package is defined, or run the balance instrument, read `.claude/skills/loop2-balance/SKILL.md`.
 
-A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379, D-495, D-496, D-497, D-498, D-562, D-581, D-772, D-793), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a character regains by itself — or of the reference programs in `tests/sim/reference-programs.mjs` needs, before the merge, one full `progression` measurement in which every map passes every condition; `.claude/skills/loop2-balance/SKILL.md`, section "Changes that need a full measurement before the merge", gives how.
+A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379, D-495, D-496, D-497, D-498, D-562, D-581, D-772, D-793), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a character regains by itself — or of the reference programs in `tests/sim/reference-programs.mjs` needs, before the merge, one `progression` measurement of every map in which every map passes every condition; the quick measurement, the default, is enough. The full one, `--full`, is made at night by the day's advisor, not before the merge, and a project of the backlog is not closed without a full measurement of the state it closes. `.claude/skills/loop2-balance/SKILL.md`, section "Changes that need a measurement before the merge", gives how, who makes the full one and how it is compared with the quick one.
 
 Before adding or changing a picture or an effect of the scene, or a movement of a figure, read `.claude/skills/loop2-scene-art/SKILL.md`.
 
