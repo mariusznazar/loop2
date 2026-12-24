@@ -102,11 +102,11 @@ export function movementLength({
  * time than the length shortens every image by the same share, so the whole movement passes; more
  * time slows nothing down (D-710).
  */
-export function movementImage<Image extends { beats?: number }>(
-  movement: TimedMovement<Image>,
+export function movementImage<Step extends { beats?: number }>(
+  movement: TimedMovement<Step>,
   passedMs: number | null,
   givenMs: number | null = null,
-): Image {
+): Step {
   const { images, beatMs, repeats, still } = movement;
   if (passedMs === null) return images[still];
   const last = images[images.length - 1];

@@ -39,8 +39,8 @@ export type ThingPose = {
  * The frame of a described movement, shared by a character's and an animal's (D-710, D-834): the
  * images, of which each may say how long it lasts, the rhythm and the picture it stands on.
  */
-export type TimedMovement<Image extends { beats?: number }> = {
-  images: readonly [Image, ...Image[]];
+export type TimedMovement<Step extends { beats?: number }> = {
+  images: readonly [Step, ...Step[]];
   /** Milliseconds of one beat. */
   beatMs: number;
   /** Whether it starts again after its last image. */
