@@ -1,0 +1,213 @@
+StrykerJS over 6f6a61a5..de25cf8a, tree de25cf8a. Ranges:
+src/browser/sim/combat.ts:53-62
+src/browser/sim/data/actions.ts:145-600
+src/browser/sim/data/hints.ts:273-619
+src/browser/sim/fault-marks.ts
+src/browser/sim/first-rule.ts:18-43
+src/browser/sim/game.ts:177-247
+src/browser/sim/game.ts:254-296
+src/browser/sim/game.ts:311-332
+src/browser/sim/game.ts:482-503
+src/browser/sim/game.ts:652-672
+src/browser/sim/game.ts:697-776
+src/browser/sim/gathering.ts:77-82
+src/browser/sim/gathering.ts:85-128
+src/browser/sim/programs.ts:320-349
+src/browser/sim/programs.ts:357-374
+src/browser/sim/programs.ts:416-451
+src/browser/sim/programs.ts:594-636
+src/browser/sim/reset-scope.ts:49-168
+src/browser/sim/rule-conditions.ts
+src/browser/sim/rule-faults.ts
+src/browser/sim/run-readouts.ts:32-49
+src/browser/sim/saved-game.ts:114-114
+src/browser/sim/saved-game.ts:502-506
+src/browser/sim/saved-game.ts:509-518
+src/browser/sim/saved-game.ts:527-559
+src/browser/sim/saved-game.ts:1810-1836
+src/browser/sim/saved-game.ts:1879-1993
+src/browser/sim/shared-condition.ts
+src/browser/sim/skills.ts:331-377
+src/browser/sim/skills.ts:386-427
+
+== rules rules2 rules3 rules4 (never killed by a test of the repository; col is 1-based)
+822 mutants, 97 never killed
+fault-marks.ts:73:7 programById(state.programs, state.countsProgram)?.program => programById(state.programs, state.countsProgram).program
+fault-marks.ts:74:31 held.outing?.map => held.outing.map
+fault-marks.ts:75:44 held.outing?.character => held.outing.character
+fault-marks.ts:77:17 listed.id === characterId => true
+fault-marks.ts:79:7 !program || !mapId || !character => false
+fault-marks.ts:79:7 !program || !mapId || !character => (!program || !mapId) && !character
+fault-marks.ts:79:7 !program || !mapId => false
+fault-marks.ts:79:7 !program || !mapId => !program && !mapId
+fault-marks.ts:81:5 run && !mapRunEnded(run) => false
+fault-marks.ts:81:12 !mapRunEnded(run) => mapRunEnded(run)
+fault-marks.ts:108:14 `${mapId} ${character.id}` => ``
+fault-marks.ts:111:5  last?.search.understanding === state.understanding && last.skills === character.skills &&… => false
+fault-marks.ts:112:5 last.skills === character.skills => true
+fault-marks.ts:112:5 last.skills === character.skills => last.skills !== character.skills
+fault-marks.ts:113:5 last.of === of => true
+fault-marks.ts:113:5 last.of === of => last.of !== of
+fault-marks.ts:136:4 state.ruleCounts?.[id] => state.ruleCounts[id]
+fault-marks.ts:215:5  search.program !== program || search.understanding !== state.understanding ) {… => false
+fault-marks.ts:215:5  search.program !== program || search.understanding !== state.understanding ) {… => search.program !== program && search.understanding !== state.understanding
+fault-marks.ts:215:5 search.program !== program => false
+fault-marks.ts:217:5  ) { found = faultSearch(state, run, program); const { backpack, gear } = run.character;… => {}
+fault-marks.ts:216:5 search.understanding !== state.understanding => false
+fault-marks.ts:256:7 !going && Object.keys(rules).length === 0 => false
+fault-marks.ts:258:7 !inputs => false
+fault-marks.ts:262:7 sameData(next, rules) => false
+fault-marks.ts:263:16 Object.keys(next).length > 0 => false
+fault-marks.ts:290:7 shown.kind === "saved" => true
+fault-marks.ts:294:28 standing.length > 0 => true
+fault-marks.ts:294:28 standing.length > 0 => standing.length >= 0
+fault-marks.ts:300:9 fault => true
+rule-conditions.ts:96:37 [] => ["Stryker was here"]
+rule-conditions.ts:210:41 false => true
+rule-conditions.ts:79:10 lowest === null => false
+rule-conditions.ts:96:7 isGonePart(condition) => false
+rule-conditions.ts:103:9 own === null => false
+rule-conditions.ts:106:26 next.length > MOST_ALTERNATIVES => false
+rule-conditions.ts:132:10 below.place === "group" => true
+rule-conditions.ts:132:10 below.place === "group" => false
+rule-conditions.ts:124:10 ofGroup === null => false
+rule-conditions.ts:132:26 "group" => ""
+rule-conditions.ts:164:7 "item" in condition => true
+rule-conditions.ts:165:10 "place" => ""
+rule-conditions.ts:173:9 "value" in part && "value" in other => "value" in part || "value" in other
+rule-conditions.ts:174:54 other.value <= part.value => other.value < part.value
+rule-conditions.ts:210:7 !holdsActionOfToday(rule) => false
+rule-faults.ts:229:47 [] => ["Stryker was here"]
+rule-faults.ts:292:12  return { ...condition, parts: condition.parts.map((part) => readPastStock(run, part, item… => {}
+rule-faults.ts:294:34 (part) => readPastStock(run, part, items) => () => undefined
+rule-faults.ts:98:11 !holdsActionOfToday(rule) => false
+rule-faults.ts:99:11 !judged(group, rule, reach, skills, mapId) => false
+rule-faults.ts:101:11 all?.length => all.length
+rule-faults.ts:118:7 alternatives === null || alternatives.length === 0 => false
+rule-faults.ts:118:7 alternatives === null || alternatives.length === 0 => alternatives === null && alternatives.length === 0
+rule-faults.ts:118:7 alternatives === null => false
+rule-faults.ts:118:32 alternatives.length === 0 => false
+rule-faults.ts:122:9 condition.kind === "itemBelow" => true
+rule-faults.ts:129:10 highest === Infinity => false
+rule-faults.ts:141:9 ACTIONS[action.kind].addsToBackpack !== "gathers" => false
+rule-faults.ts:156:9 fault !== null => false
+rule-faults.ts:157:9 ACTIONS[action.kind].addsToBackpack === "putsBack" => true
+rule-faults.ts:160:12 slot !== undefined && GEAR_SLOTS[slot] === ITEMS[item].fits => true
+rule-faults.ts:159:18 combatPiece(character, action)?.slot => combatPiece(character, action).slot
+rule-faults.ts:160:12 slot !== undefined => true
+rule-faults.ts:160:12 slot !== undefined && GEAR_SLOTS[slot] === ITEMS[item].fits => slot !== undefined || GEAR_SLOTS[slot] === ITEMS[item].fits
+rule-faults.ts:160:34 GEAR_SLOTS[slot] === ITEMS[item].fits => true
+rule-faults.ts:171:7 place === undefined => false
+rule-faults.ts:175:7  fault === null && ACTIONS[action.kind].addsToBackpack === "putsBack" && other !== undefin… => fault === null && ACTIONS[action.kind].addsToBackpack === "putsBack" || other !=
+rule-faults.ts:175:7  fault === null && ACTIONS[action.kind].addsToBackpack === "putsBack" && other !== undefin… => true
+rule-faults.ts:175:7  fault === null && ACTIONS[action.kind].addsToBackpack === "putsBack" && other !== undefin… => fault === null || ACTIONS[action.kind].addsToBackpack === "putsBack"
+rule-faults.ts:175:7 fault === null => true
+rule-faults.ts:177:7 other !== undefined => true
+rule-faults.ts:176:7 ACTIONS[action.kind].addsToBackpack === "putsBack" => true
+rule-faults.ts:179:7 ITEMS[other].fits === place => true
+rule-faults.ts:183:40 GEAR_SLOTS[slot as keyof Gear] === place => true
+rule-faults.ts:199:7 targetItem(other.rule.action) === item => true
+rule-faults.ts:197:7 other !== own => true
+rule-faults.ts:202:5 CREATURES[id].loot.some((piece) => piece.item === item) => CREATURES[id].loot.every(piece => piece.item === item)
+rule-faults.ts:202:40 piece.item === item => true
+rule-faults.ts:206:7 !isGonePart(entry) && entry.item === item => true
+rule-faults.ts:206:7 !isGonePart(entry) && entry.item === item => !isGonePart(entry) || entry.item === item
+rule-faults.ts:206:29 entry.item === item => true
+rule-faults.ts:231:7 condition.kind === "itemAtLeast" => true
+rule-faults.ts:257:29 own.alternatives === null => false
+rule-faults.ts:290:7 isGonePart(condition) => false
+rule-faults.ts:291:7 !("kind" in condition) => false
+rule-faults.ts:296:10  return condition.kind === "itemBelow" && items.includes(condition.item) && joinedConditio… => condition.kind === "itemBelow" && items.includes(condition.item) || joinedCondit
+rule-faults.ts:296:10  return condition.kind === "itemBelow" && items.includes(condition.item) && joinedConditio… => true
+rule-faults.ts:296:10  return condition.kind === "itemBelow" && items.includes(condition.item) && joinedConditio… => condition.kind === "itemBelow" || items.includes(condition.item)
+rule-faults.ts:296:10 condition.kind === "itemBelow" => true
+rule-faults.ts:322:34 rule.id === ruleId => true
+rule-faults.ts:326:15 rule.id === ruleId => true
+rule-faults.ts:337:10 judgement.rules[ruleId]?.bar => judgement.rules[ruleId].bar
+rule-faults.ts:365:50  const judgement = judgeProgram(run, program, { reach, combat: attackContext(run),… => {}
+rule-faults.ts:370:7 judgement.rules[ruleId]?.bar => judgement.rules[ruleId].bar
+rule-faults.ts:373:19  const stopped = lacks!.all.every( ({ item }) => character.backpack[item] >= lacks!.suppli… => lacks!.all.some(({ item }) => character.backpack[item] >= lacks!.supplies.get(it
+rule-faults.ts:370:48 judgement.winner?.id => judgement.winner.id
+shared-condition.ts:62:37 rules.length < FEWEST_RULES => false
+
+== play play2 play3 (never killed by a test of the repository; col is 1-based)
+497 mutants, 42 never killed
+first-rule.ts:40:15 next.run && { ...next.run, copy: writtenCopy } => next.run || { ...next.run, copy: writtenCopy }
+game.ts:255:31 "newGame" => ""
+game.ts:294:35 false => true
+game.ts:330:13 [] => ["Stryker was here"]
+game.ts:483:33 "end" => ""
+game.ts:659:7 `advanceMinutes: ${String(minutes)} is not a whole number of minutes from 0 up` => ``
+game.ts:654:5 typeof minutes !== "number" => false
+game.ts:736:22  const together = finished.events.some( (event) => event.kind === "attacked" ||… => finished.events.every(event => event.kind === "attacked" || event.kind === "comb
+game.ts:738:9  event.kind === "attacked" || (event.kind === "combatEnded" && event.outcome === "creature… => true
+game.ts:739:10 event.kind === "combatEnded" && event.outcome === "creatureDefeated" => false
+game.ts:739:10 event.kind === "combatEnded" && event.outcome === "creatureDefeated" => event.kind === "combatEnded" || event.outcome === "creatureDefeated"
+game.ts:739:10 event.kind === "combatEnded" => true
+game.ts:739:42 event.outcome === "creatureDefeated" => true
+game.ts:739:10 event.kind === "combatEnded" => event.kind !== "combatEnded"
+game.ts:739:42 event.outcome === "creatureDefeated" => event.outcome !== "creatureDefeated"
+game.ts:739:60 "creatureDefeated" => ""
+game.ts:739:25 "combatEnded" => ""
+gathering.ts:96:18 here?.revealed => here.revealed
+gathering.ts:99:5 draw.value < BALANCE.gatherChance + skillBonus(skills, "gatherChance") => draw.value <= BALANCE.gatherChance + skillBonus(skills, "gatherChance")
+gathering.ts:115:7 tile === here => true
+programs.ts:324:52 "deleteProgram" => ""
+programs.ts:347:13 [] => ["Stryker was here"]
+programs.ts:362:51 "editProgram" => ""
+programs.ts:598:36 "switchProgram" => ""
+programs.ts:600:51 "switchProgram" => ""
+reset-scope.ts:65:7 scope.maps && !scope.characters => true
+reset-scope.ts:65:7 scope.maps && !scope.characters => scope.maps || !scope.characters
+reset-scope.ts:121:7 programById(state.programs, run.copy.programId)?.name => programById(state.programs, run.copy.programId).name
+reset-scope.ts:132:20 outingsEnd && state.run !== null => outingsEnd || state.run !== null
+reset-scope.ts:132:34 state.run !== null => true
+reset-scope.ts:144:9 scope.characters || scope.programs => true
+reset-scope.ts:144:9 scope.characters || scope.programs => false
+reset-scope.ts:144:9 scope.characters || scope.programs => scope.characters && scope.programs
+reset-scope.ts:146:9 scope.characters || scope.programs => true
+skills.ts:336:53 [] => ["Stryker was here"]
+skills.ts:348:29 [] => ["Stryker was here"]
+skills.ts:356:29 [] => ["Stryker was here"]
+skills.ts:391:53 [] => ["Stryker was here"]
+skills.ts:375:13 [] => ["Stryker was here"]
+skills.ts:398:76 [] => ["Stryker was here"]
+skills.ts:400:43 [] => ["Stryker was here"]
+skills.ts:425:13 [] => ["Stryker was here"]
+
+== save save2 (never killed by a test of the repository; col is 1-based)
+221 mutants, 10 never killed
+saved-game.ts:1921:54 refuse(); => ;
+saved-game.ts:503:18 true => false
+saved-game.ts:504:12 true => false
+saved-game.ts:505:14 true => false
+saved-game.ts:1884:6 atStart.conditions.every((kind) => known.conditions.includes(kind)) => atStart.conditions.some(kind => known.conditions.includes(kind))
+saved-game.ts:1885:6 atStart.actions.every((kind) => known.actions.includes(kind)) => atStart.actions.some(kind => known.actions.includes(kind))
+saved-game.ts:1921:7 (counts === null) !== (counted === undefined) => false
+saved-game.ts:1922:7 counts && counted => counts || counted
+saved-game.ts:1939:48 realMsCarry !== 0 => false
+saved-game.ts:1945:45 [] => ["Stryker was here"]
+
+== of these, killed by the probes review-correction-1-fix-gaps*.test.mjs
+killed later fault-marks.ts 275 BooleanLiteral
+killed later fault-marks.ts 77 ConditionalExpression
+killed later fault-marks.ts 81 BooleanLiteral
+killed later fault-marks.ts 112 ConditionalExpression
+killed later fault-marks.ts 112 EqualityOperator
+killed later fault-marks.ts 179 ConditionalExpression
+killed later fault-marks.ts 263 ConditionalExpression
+killed later fault-marks.ts 275 ConditionalExpression
+killed later rule-faults.ts 98 ArrayDeclaration
+killed later rule-faults.ts 292 ObjectLiteral
+killed later rule-faults.ts 294 ArrowFunction
+killed later rule-faults.ts 99 ConditionalExpression
+killed later rule-faults.ts 122 ConditionalExpression
+killed later rule-faults.ts 199 ConditionalExpression
+killed later rule-faults.ts 202 ConditionalExpression
+killed later rule-faults.ts 206 ConditionalExpression
+killed later rule-faults.ts 206 LogicalOperator
+killed later rule-faults.ts 206 ConditionalExpression
+killed later rule-faults.ts 291 ConditionalExpression
+killed later rule-faults.ts 296 LogicalOperator
+killed later rule-faults.ts 373 MethodExpression
+(the lines of rule-conditions.ts were not in the probe run)
