@@ -22,6 +22,7 @@ kodowania.
 | `balance/cli.mjs`              | copy     | —        |
 | `balance/craftwork.mjs`        | copy     | —        |
 | `balance/describe.mjs`         | copy     | —        |
+| `balance/fingerprint.mjs`      | copy     | —        |
 | `balance/loop.mjs`             | copy     | —        |
 | `balance/overlay.mjs`          | copy     | —        |
 | `balance/program-needs.mjs`    | copy     | —        |

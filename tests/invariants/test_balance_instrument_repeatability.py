@@ -18,13 +18,16 @@ Math`, `const D = Date`, `list.map(Date)`, `{ m: Math }`, `[Math]`, `return Math
 `getRandomValues` or `randomUUID`, holds the increment constant of the mulberry32 generator step,
 `0x6D2B79F5` (decimal 1831565813), so that no generator beside the seeded one of the game stands
 in the instrument, or where a string literal of the file is a module specifier of the clock or
-of random numbers (`crypto`, `node:crypto`, `perf_hooks`, `node:perf_hooks`).
+of random numbers (`crypto`, `node:crypto`, `perf_hooks`, `node:perf_hooks`). One import of such a
+module passes, `import { createHash } from "node:crypto"`: that one name, not renamed, in a statement
+of its own. It gives a digest of what it is given, so it reads no clock and draws no number, and no
+other name of the module comes with it. Every other import of the module stays flagged.
 
 Covers:
 - static: every such file is scanned by the reading above;
 - a control of the scan: made-up source holding each forbidden form in turn is flagged, and made-up
   source holding the same names only in comments, strings, template text, a regular expression,
-  or a date given its argument (`new Date(0)`), is not.
+  or a date given its argument (`new Date(0)`), is not, nor is the one import that passes.
 
 Stricter than the sentence: the scan flags, besides what the sentence names, some uses that read no
 clock and draw no number, and the fix of each is a rewrite of the line. `Intl.DateTimeFormat` is
@@ -47,6 +50,7 @@ import re
 import unittest
 
 import balance_source_scan as scan
+import source_lexer
 
 PROBE = "balance/probe.mjs"
 
@@ -72,6 +76,9 @@ CLOCK_OR_DRAW_AS_VALUE = re.compile(
     VALUE_LEFT + r"\s*" + VALUE_NAME + r"\s*[;,)\]}]|\?\s*" + VALUE_NAME + r"\s*:"
 )
 FORBIDDEN_STRINGS = ("crypto", "node:crypto", "perf_hooks", "node:perf_hooks")
+# The one import of `node:crypto` that passes: the code right before the string of the module.
+DIGEST_MODULE = ("'node:crypto'", '"node:crypto"')
+DIGEST_IMPORT = re.compile(r"(?:^|[;}\n])\s*import\s*\{\s*createHash\s*,?\s*\}\s*from\s*$")
 GENERATOR_CONSTANT = (
     (re.compile(r"\b0[xX]0*6[dD]2[bB]79[fF]5n?\b"), "0x6D2B79F5"),
     (re.compile(r"\b1831565813n?\b"), "1831565813"),
@@ -88,6 +95,17 @@ SYSTEM_TIME = (
 )
 BARE_DATE_CALL = re.compile(r"(?<![\w$])Date\s*(?:\?\.\s*)?\(")
 NEW_BEFORE = re.compile(r"\bnew\s+" + MEMBER_CHAIN + r"$")
+
+
+def without_digest_import(text):
+    """The text with the module of each import of the one name `createHash` left blank."""
+    parts = []
+    before = ""
+    for kind, piece in source_lexer.segments(text):
+        passes = kind == "string" and piece in DIGEST_MODULE and DIGEST_IMPORT.search(before)
+        parts.append("''" if passes else piece)
+        before = piece if kind == "code" else ""
+    return "".join(parts)
 
 
 def findings(relative, text):
@@ -109,7 +127,7 @@ def findings(relative, text):
         if not NEW_BEFORE.search(code[: match.start()]):
             found.append(f"{relative} reads the system clock by Date() without new")
             break
-    for value in scan.string_values(text):
+    for value in scan.string_values(without_digest_import(text)):
         if value in FORBIDDEN_STRINGS:
             found.append(f"{relative} holds the string {value!r}")
     return found
@@ -125,6 +143,17 @@ FLAGGED_SOURCES = (
     "export const b = crypto.randomUUID();\n",
     "import { randomInt } from 'node:crypto';\n",
     'import * as c from "crypto";\n',
+    'import { createHash, randomInt } from "node:crypto";\n',
+    'import { randomBytes as createHash } from "node:crypto";\n',
+    'import { createHash as digest } from "node:crypto";\n',
+    'import * as createHash from "node:crypto";\n',
+    'import createHash from "node:crypto";\n',
+    'import random, { createHash } from "node:crypto";\n',
+    'import "node:crypto";\n',
+    'export { createHash } from "node:crypto";\n',
+    'import { createHash } from "crypto";\n',
+    'const { createHash } = await import("node:crypto");\n',
+    'import { createHash } from "node:crypto";\nimport { randomInt } from "node:crypto";\n',
     "const c = await import(`node:crypto`);\n",
     "export function step(s) { return (s + 0x6D2B79F5) | 0; }\n",
     "export function step(s) { return (s + 1831565813) | 0; }\n",
@@ -179,6 +208,11 @@ CLEAN_SOURCE = (
     "export const first = () => { return list[0]; };\n"
     "export const index = { key: 1, other: [Math.PI] };\n"
 )
+# The one import of `node:crypto` that passes, as the formatter leaves it and at the head of a file.
+DIGEST_SOURCES = (
+    'import { createHash } from "node:crypto";\nexport const d = createHash("sha256");\n',
+    "// A digest.\n\nimport path from 'node:path';\nimport { createHash } from 'node:crypto';\n",
+)
 
 
 class BalanceInstrumentRepeatability(unittest.TestCase):
@@ -207,6 +241,9 @@ class BalanceInstrumentRepeatability(unittest.TestCase):
             "the scan flags names standing only in comments, strings, template text, a regular "
             "expression, or a date given its argument",
         )
+        for text in DIGEST_SOURCES:
+            with self.subTest(source=text):
+                self.assertEqual(findings(PROBE, text), [], "the scan flags the digest")
 
 
 if __name__ == "__main__":
