@@ -4,6 +4,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
+import { ENCHANTMENTS } from "./data/enchanting.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
@@ -35,7 +36,9 @@ import {
 import {
   keptPieceByPiece,
   pieceNumberNames,
+  takesEnchantment,
   wearLimit,
+  type Enchantment,
   type Piece,
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
@@ -97,6 +100,7 @@ import type {
   Tile,
   TripEntry,
   Understanding,
+  WeaponPower,
   Wear,
   Wrap,
 } from "./types.js";
@@ -112,7 +116,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 30;
+export const SAVED_GAME_VERSION = 31;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -373,6 +377,12 @@ function isCombatVerb(
 function isTurnAction(value: Action): value is CombatCharacterAction["action"] {
   return isCombatVerb(value) || value.kind === "equip";
 }
+
+const WEAPON_POWERS: Record<WeaponPower, true> = {
+  flame: true,
+  ember: true,
+  frost: true,
+};
 
 /** The actions that move the character to a neighbouring tile, so their activity holds its target. */
 const MOVES: Partial<Record<Action["kind"], true>> = {
@@ -796,13 +806,32 @@ const PIECE_NUMBER_BOUNDS: Record<
   uses: { least: 1, most: Number.MAX_SAFE_INTEGER },
 };
 
+/** The keys a piece holds outside a map run: the enchantment (D-791) only where it has one. */
+function pieceKeys(
+  object: object,
+): ("kind" | "numbers" | "wear" | "enchantment")[] {
+  const keys = ["kind", "numbers", "wear"] as const;
+  return Object.hasOwn(object, "enchantment")
+    ? [...keys, "enchantment"]
+    : [...keys];
+}
+
+/** The enchantment of a piece of the item: a power of the data that goes into it, and its number. */
+function enchantment(value: unknown, item: ItemId): Enchantment {
+  const read = fields(value, ["kind", "value"]);
+  const kind = oneOf(read.kind, ENCHANTMENTS);
+  if (!takesEnchantment(item, kind)) refuse();
+  return { kind, value: integer(read.value, 1) };
+}
+
 /**
  * A piece (D-469, D-471) of a kind the data mark as kept piece by piece, with exactly the numbers
- * its kind names, each within its bounds, and its wear, from 0 and below the number it breaks at
- * (`wearLimit`).
+ * its kind names, each within its bounds, its wear, from 0 and below the number it breaks at
+ * (`wearLimit`), and the enchantment it may hold (D-791).
  */
 export function piece(value: unknown): Piece {
-  const read = fields(value, ["kind", "numbers", "wear"]);
+  const object = plainObject(value);
+  const read = fields(object, pieceKeys(object));
   const kind = oneOf(read.kind, ITEMS);
   if (!keptPieceByPiece(kind)) refuse();
   const names = pieceNumberNames(kind);
@@ -816,7 +845,10 @@ export function piece(value: unknown): Piece {
   }
   const wear = count(read.wear);
   if (wear >= wearLimit({ kind, numbers })) refuse();
-  return { kind, numbers, wear };
+  const held = Object.hasOwn(object, "enchantment")
+    ? { enchantment: enchantment(read.enchantment, kind) }
+    : {};
+  return { kind, numbers, wear, ...held };
 }
 
 /**
@@ -827,9 +859,7 @@ function runPiece(value: unknown): Piece {
   const object = plainObject(value);
   if (!Object.hasOwn(object, "madeHere")) return piece(object);
   const { madeHere, ...rest } = fields(object, [
-    "kind",
-    "numbers",
-    "wear",
+    ...pieceKeys(object),
     "madeHere",
   ]);
   if (madeHere !== true) refuse();
@@ -1046,13 +1076,16 @@ const CREATURE_ACTIONS: {
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
  * character holds. Its damage and marks agree with its own kind, as fields of one record that read
- * no game data (D-213): „Załóż” deals none (D-144) and only a strike breaks a weapon (D-145). What
+ * no game data (D-213): „Załóż” deals none (D-144), only a strike breaks a weapon (D-145), and only a
+ * strike that left the creature alive holds the power of a weapon (D-791). What
  * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
  * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
  * save the game itself wrote (D-213).
  */
 function characterAction(value: unknown): CombatCharacterAction {
-  const read = fields(value, [
+  const object = plainObject(value);
+  const powered = Object.hasOwn(object, "power");
+  const keys = [
     "ruleId",
     "action",
     "refill",
@@ -1060,21 +1093,26 @@ function characterAction(value: unknown): CombatCharacterAction {
     "creatureHealth",
     "characterHealth",
     "broke",
-  ]);
+  ] as const;
+  const read = fields(object, powered ? [...keys, "power" as const] : keys);
   const acted = action(read.action);
   if (!isTurnAction(acted)) refuse();
   const damage = finite(read.damage, 0);
   if (acted.kind === "equip" && damage !== 0) refuse();
   const broke = flag(read.broke);
   if (broke && acted.kind !== "strike") refuse();
+  const creatureHealth = finite(read.creatureHealth, 0);
+  const power = powered ? oneOf(read.power, WEAPON_POWERS) : undefined;
+  if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
     refill: flag(read.refill),
     damage,
-    creatureHealth: finite(read.creatureHealth, 0),
+    creatureHealth,
     characterHealth: finite(read.characterHealth, 0),
     broke,
+    ...(power && { power }),
   };
 }
 

@@ -68,6 +68,10 @@ const REGISTER = {
     "wrap",
     "sense",
     "renew",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
   ],
   conditions: [
     "always",
@@ -146,6 +150,7 @@ const REGISTER = {
     "renewSpell",
     "emberSpell",
     "frostSpell",
+    "enchanting",
   ],
   branches: [
     "keenEye",
@@ -212,6 +217,11 @@ const REGISTER = {
     "cheaperFrost",
     "longerFrost",
     "brittleIce",
+    "strongerWeaponFlame",
+    "longerClothingWarmth",
+    "weaponEmber",
+    "weaponFrost",
+    "cheaperEnchanting",
   ],
   maps: [
     "forestEdge",

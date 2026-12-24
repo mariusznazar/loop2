@@ -119,7 +119,15 @@ export type Action =
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
-  | { kind: "renew"; item: ItemId };
+  | { kind: "renew"; item: ItemId }
+  /**
+   * „Zaklnij płomykiem”, „żarem”, „szronem” and „ciepłem”: put the power of a spell into the weapon in
+   * the main hand or into the clothing worn (D-792).
+   */
+  | {
+      kind: "enchantFlame" | "enchantEmber" | "enchantFrost" | "enchantWarmth";
+      item: ItemId;
+    };
 
 /**
  * What stands in a program where an element the game no longer has stood (D-547): its former name,
@@ -235,6 +243,9 @@ export type CombatVerbKind =
   | "ember"
   | "frost";
 
+/** The powers a weapon takes (D-791). */
+export type WeaponPower = "flame" | "ember" | "frost";
+
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
  * its own there as it takes its minutes outside a fight (D-140, D-458).
@@ -260,6 +271,11 @@ export type CombatCharacterAction = {
    * false for every other action.
    */
   broke: boolean;
+  /**
+   * The power of the weapon that acted at this blow (D-791); present only at that blow, a strike that
+   * left the creature alive.
+   */
+  power?: WeaponPower;
 };
 
 /**

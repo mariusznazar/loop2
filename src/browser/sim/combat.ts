@@ -16,6 +16,7 @@ import {
   type CreatureAction,
   type CreatureId,
 } from "./data/creatures.js";
+import { afterFlame, powerAtBlow } from "./enchanting.js";
 import {
   chooseCombatRule,
   combatDamage,
@@ -42,6 +43,7 @@ import type {
   MapRun,
   Program,
   RunCharacter,
+  WeaponPower,
 } from "./types.js";
 import { isWeapon, struck } from "./wear.js";
 import { shieldBlow, shieldReduction } from "./worn.js";
@@ -148,11 +150,12 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 
 /**
  * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
- * pending reduction and then the shield's reduction, its damage floored at zero, one practice of the
+ * pending reduction, then the waiting „płomyk” (D-791) and then the shield's reduction, its damage
+ * floored at zero, one practice of the
  * dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
  * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
  * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
- * reduction pending (D-144).
+ * reduction and „płomyk” pending (D-144, D-791).
  */
 function creatureAction(
   run: MapRun,
@@ -171,7 +174,10 @@ function creatureAction(
     0,
     creature.strikeDamage - fight.pendingReduction,
   );
-  const damage = Math.max(0, afterDodge - shieldReduction(fight.character));
+  const damage = Math.max(
+    0,
+    afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
+  );
   const characterHealth = Math.max(0, fight.characterHealth - damage);
   const dodged =
     fight.pendingDodge &&
@@ -183,6 +189,7 @@ function creatureAction(
       characterHealth,
       pendingReduction: 0,
       pendingDodge: false,
+      flame: 0,
       wrap: struckWrap(fight.wrap),
       practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
@@ -263,7 +270,8 @@ function counterDamage(
  * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
- * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
+ * with the bought ranks and wears its weapon (D-457, D-145), after which the power of that weapon acts
+ * (D-791); „Odskocz” sets the reduction of the next
  * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144). Whatever the action,
  * it then leaves on the creature the lasting effect its data give it (D-140).
  */
@@ -285,6 +293,7 @@ function characterTurn(
   let damage = 0;
   let refill = false;
   let broke = false;
+  let power: WeaponPower | undefined;
   if (action.kind === "equip") {
     // „Załóż” takes the turn and changes the gear and the backpack at once: no damage, no practice.
     const put = equipped(fight.character, action.item);
@@ -341,6 +350,11 @@ function characterTurn(
             : fight.practice,
       };
       next = weakenedAfter(next, skills, action);
+      const struckPiece =
+        struckFrom === undefined
+          ? null
+          : armed.character.gearPieces[struckFrom];
+      ({ fight: next, power } = powerAtBlow(next, struckPiece, run.mapId));
     } else if ("reducesNextDamageBy" in effect) {
       damage = counterDamage(armed.character, skills);
       next = {
@@ -366,6 +380,7 @@ function characterTurn(
       creatureHealth: next.creatureHealth,
       characterHealth: next.characterHealth,
       broke,
+      ...(power && { power }),
     },
   };
 }
@@ -457,6 +472,8 @@ export function resolveCombat(
     creatureHealth: CREATURES[creatureId].health,
     pendingReduction: 0,
     pendingDodge: false,
+    flame: 0,
+    powerActed: false,
     practice: {},
     character: acting.character,
     natureEnergy: run.natureEnergy,

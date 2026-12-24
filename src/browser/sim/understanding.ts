@@ -9,7 +9,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { ITEMS, type ItemId, type TargetProperty } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
 import { RESOURCES } from "./data/resources.js";
@@ -650,6 +650,7 @@ function sameRevelation(
     creature?: string;
     skill?: string;
     archetype?: string;
+    property?: string;
   },
 ): boolean {
   return (
@@ -659,7 +660,8 @@ function sameRevelation(
       ? "creature" in b && a.creature === b.creature
       : !("creature" in b)) &&
     ("archetype" in a ? a.archetype === b.archetype : !("archetype" in b)) &&
-    ("skill" in a ? a.skill === b.skill : !("skill" in b))
+    ("skill" in a ? a.skill === b.skill : !("skill" in b)) &&
+    ("property" in a ? a.property === b.property : !("property" in b))
   );
 }
 
@@ -715,6 +717,17 @@ function usedByARecipe(item: ItemId): boolean {
 /** Whether the backpack holds as many pieces as its height. */
 function backpackIsFull(run: MapRun): boolean {
   return backpackCount(run.character.backpack) >= backpackCap(run.character);
+}
+
+/**
+ * The events of the first crafting of any item of a list that a crafting of `item` is: one for each
+ * property its row holds, since an event of revelations.ts names its list by such a property (D-121).
+ */
+function craftingsOfAny(item: ItemId): Revelation[] {
+  return (Object.keys(ITEMS[item]) as TargetProperty[]).map((property) => ({
+    kind: "craftedAny",
+    property,
+  }));
 }
 
 /**
@@ -807,7 +820,10 @@ function happened(
         after.character.backpack[action.item] >
         before.character.backpack[action.item]
       )
-        found.push({ kind: "crafted", item: action.item });
+        found.push(
+          { kind: "crafted", item: action.item },
+          ...craftingsOfAny(action.item),
+        );
       break;
     default:
       break;

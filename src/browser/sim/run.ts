@@ -32,6 +32,7 @@ import {
 } from "./skills.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, tileAt } from "./hex.js";
+import { clothingWarmth } from "./enchanting.js";
 import { brokenTool, finishUse, type Landing } from "./landing.js";
 import { drawLayout } from "./layout.js";
 import {
@@ -180,6 +181,10 @@ function startActivity(
       case "wrap":
       case "sense":
       case "renew":
+      case "enchantFlame":
+      case "enchantEmber":
+      case "enchantFrost":
+      case "enchantWarmth":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -495,11 +500,11 @@ function sensedHere(
 
 /**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
- * Otulina, its cooling slowed by the clothing worn, D-58, D-481), then the world, then the finish
- * of the current activity where it ends in this minute. Where the character dies the step stops
- * there: nothing else moves and no rule is picked. Combat minutes skip the body and the ordinary
- * action, advancing only the world and the streak. `finishMinute` must follow to resolve combat,
- * completion, attacks and the ordinary pick. The event of a lost streak comes first, in the minute
+ * Otulina or warm clothing, its cooling slowed by the clothing worn, D-58, D-481), then the world,
+ * then the finish of the current activity where it ends in this minute. Where the character dies the
+ * step stops there: nothing else moves and no rule is picked. Combat minutes skip the body and the
+ * ordinary action, advancing only the world and the streak. `finishMinute` must follow to resolve
+ * combat, completion, attacks and the ordinary pick. The event of a lost streak comes first, in the minute
  * of a death too, ahead of the death; those of a campfire that went out follow, ahead of the
  * finished activity; the minute of a death passes no world, so it gives none. A map run that has
  * ended passes no minute. The body and the finish read the character's skills as the map lets them
@@ -521,7 +526,8 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const { warmth, wrap } = wrapMinute(run);
   const lived = bodyMinute(
     run.body,
-    warmthAt(run, run.character.at) + warmth,
+    // Warm clothing adds nothing while Otulina warms (D-58).
+    warmthAt(run, run.character.at) + (warmth || clothingWarmth(run)),
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
     wornInsulation(run.character),

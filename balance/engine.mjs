@@ -450,6 +450,11 @@ function timeShare(results) {
   );
 }
 
+/** The share of `runs` map runs that `solved` of them are, in percent with one decimal, or null for no run. */
+export function solvedShareOf(solved, runs) {
+  return runs === 0 ? null : Math.round((solved / runs) * 1000) / 10;
+}
+
 /**
  * The summary of a list of `runOnce` results: how many ended solved, in death and at the cap, the
  * share solved in percent, the distribution of the minutes of the solved ones, the deaths by cause,
@@ -462,10 +467,7 @@ export function summarize(results) {
   return {
     runs: results.length,
     solved: solved.length,
-    solvedShare:
-      results.length === 0
-        ? null
-        : Math.round((solved.length / results.length) * 1000) / 10,
+    solvedShare: solvedShareOf(solved.length, results.length),
     solveMinute: distribution(solved.map((result) => result.minute)),
     deaths: deathsByCause(results),
     capped: results.filter((result) => result.outcome === "cap").length,

@@ -339,8 +339,9 @@ export function* stockSteps({
 
 /**
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
- * `candidates` (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best,
- * `branches` the passive branches and `gear` the gear it names), with the character's `practice`, one
+ * `candidates` (`{ mapId, program, branches, gear, enchanted, feed }`, each map solved, each program its
+ * best, `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it names), with
+ * the character's `practice`, one
  * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling thread.
  */
 export function stocksFor(options) {
@@ -355,8 +356,9 @@ export function stocksFor(options) {
 
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best, `branches` the
- * passive branches and `gear` the gear it names), with the character's `practice`: the attempt on one
+ * (`{ mapId, program, branches, gear, enchanted, feed }`, each map solved, each program its best,
+ * `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it names), with the
+ * character's `practice`: the attempt on one
  * map from an empty chest that holds the whole list in the fewest runs, the earliest of equals. Only
  * where none holds
  * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best

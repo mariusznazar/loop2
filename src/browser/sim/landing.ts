@@ -19,6 +19,7 @@ import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { patched, sharpened } from "./mending.js";
+import { enchanted } from "./enchanting.js";
 import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
@@ -306,6 +307,14 @@ function landUse<T extends Landing>(
       const patch = patched(character, action.item);
       if (patch === null) return state;
       return { ...state, character: { ...character, ...patch } };
+    }
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth": {
+      const spell = enchanted(character, action);
+      if (spell === null) return state;
+      return { ...state, character: { ...character, ...spell } };
     }
     case "tend": {
       const healing = ITEMS[action.item].healing;

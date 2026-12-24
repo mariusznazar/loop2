@@ -28,6 +28,10 @@ export const MINUTES_BY_ACTION = {
   flintItem: 0,
   sharpen: 0,
   patch: 0,
+  enchantFlame: 0,
+  enchantEmber: 0,
+  enchantFrost: 0,
+  enchantWarmth: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -56,7 +60,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 30,
+  version: 31,
   game: {
     programs: [
       {
@@ -319,6 +323,7 @@ export const DOCUMENT = {
               practice: 130,
               ranks: { longerFrost: 1, brittleIce: 1 },
             },
+            enchanting: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 31, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -350,6 +355,7 @@ export const DOCUMENT = {
               kind: "leatherTunic",
               numbers: { insulation: 27, minutes: 910 },
               wear: 45,
+              enchantment: { kind: "warmth", value: 60 },
             },
             legs: null,
             pocket1: null,
@@ -373,6 +379,7 @@ export const DOCUMENT = {
             flameSpell: { practice: 0, ranks: {} },
             emberSpell: { practice: 0, ranks: {} },
             frostSpell: { practice: 0, ranks: {} },
+            enchanting: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -472,7 +479,12 @@ export const DOCUMENT = {
       resurrectionUsesSpent: 2,
       resurrectionNextReturnAtMs: 1760000028800000,
       chestPieces: [
-        { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+        {
+          kind: "club",
+          numbers: { damage: 11, blows: 19 },
+          wear: 4,
+          enchantment: { kind: "flame", value: 4 },
+        },
         {
           kind: "fiberCap",
           numbers: { insulation: 9, minutes: 470 },
@@ -710,6 +722,7 @@ export const DOCUMENT = {
             practice: 130,
             ranks: { longerFrost: 1, brittleIce: 1 },
           },
+          enchanting: { practice: 0, ranks: {} },
           oneHandedCombat: { practice: 31, ranks: {} },
           kicking: { practice: 0, ranks: {} },
           dodging: { practice: 0, ranks: {} },
@@ -766,6 +779,7 @@ export const DOCUMENT = {
             kind: "club",
             numbers: { damage: 13, blows: 24 },
             wear: 0,
+            enchantment: { kind: "ember", value: 5 },
             madeHere: true,
           },
           {
@@ -831,6 +845,7 @@ export const DOCUMENT = {
                 characterHealth: 86,
                 refill: true,
                 broke: true,
+                power: "flame",
               },
             },
             {
@@ -1173,6 +1188,10 @@ export const DOCUMENT = {
         flintItem: 0,
         sharpen: 0,
         patch: 0,
+        enchantFlame: 0,
+        enchantEmber: 0,
+        enchantFrost: 0,
+        enchantWarmth: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1429,6 +1448,7 @@ export const DOCUMENT = {
               flameSpell: { practice: 0, ranks: {} },
               emberSpell: { practice: 0, ranks: {} },
               frostSpell: { practice: 0, ranks: {} },
+              enchanting: { practice: 0, ranks: {} },
               oneHandedCombat: { practice: 0, ranks: {} },
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },
@@ -1694,7 +1714,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 30,
+  version: 31,
   game: {
     programs: [
       {
@@ -1752,6 +1772,7 @@ export const HEADQUARTERS = {
             flameSpell: { practice: 0, ranks: {} },
             emberSpell: { practice: 0, ranks: {} },
             frostSpell: { practice: 0, ranks: {} },
+            enchanting: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -2001,6 +2022,7 @@ export const HEADQUARTERS = {
               flameSpell: { practice: 0, ranks: {} },
               emberSpell: { practice: 0, ranks: {} },
               frostSpell: { practice: 0, ranks: {} },
+              enchanting: { practice: 0, ranks: {} },
               oneHandedCombat: { practice: 0, ranks: {} },
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },

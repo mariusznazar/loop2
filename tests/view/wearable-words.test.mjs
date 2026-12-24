@@ -145,6 +145,81 @@ test("the words of a piece follow its kind: a weapon's blows and damage, a piece
   assert.equal(pieceWords(SHIELD), SHIELD_WORDS);
 });
 
+const LEATHER_TUNIC = {
+  kind: "leatherTunic",
+  numbers: { insulation: 26, minutes: 900 },
+  wear: 420,
+};
+const LEATHER_TUNIC_WORDS = "Kaftan ze skóry — 480/900 min, −26 % chłodu";
+const WARM_TUNIC = {
+  ...LEATHER_TUNIC,
+  enchantment: { kind: "warmth", value: 60 },
+};
+const WARM_TUNIC_WORDS = `${LEATHER_TUNIC_WORDS}, ciepło 60 min`;
+
+// Catches a warmth written with the minutes of the data, or with what is left of them, in place of the
+// whole time the piece holds.
+test("the words of clothing enchanted with warmth give the whole time of the warmth after its numbers", () => {
+  // decision: D-467 "The words of an enchanted piece give its enchantment after its numbers in each of these places, as „Tłuk — 16/22 ciosów, 14 obrażeń, płomyk 4”, „żar 5 na turę” or „szron” there, and „Kaftan ze skóry — 480/900 min, −26 % chłodu, ciepło 60 min”, the whole time of the warmth."
+  assert.equal(pieceWords(WARM_TUNIC), WARM_TUNIC_WORDS);
+  assert.equal(
+    pieceWords({
+      ...LEATHER_TUNIC,
+      enchantment: { kind: "warmth", value: 90 },
+    }),
+    `${LEATHER_TUNIC_WORDS}, ciepło 90 min`,
+  );
+});
+
+// Catches a tile name, a pick heading or a cell that drops the enchantment, or that gives it to the
+// unenchanted piece of the same kind beside it.
+test("on Postać and in the chest an enchanted tunic and an unenchanted one of the same kind read apart", async () => {
+  await withPage(async (page) => {
+    await mountCharacter(
+      page,
+      stateWith(wearing({ torso: WARM_TUNIC }), {
+        chestPieces: [LEATHER_TUNIC],
+        counts: { leatherTunic: 1 },
+      }),
+    );
+    assert.deepEqual(wearLines(page.root), [WARM_TUNIC_WORDS]);
+    assert.equal(
+      tile(page.root, "torso").getAttribute("aria-label"),
+      `Tułów: ${WARM_TUNIC_WORDS}`,
+    );
+    await press(tile(page.root, "torso"));
+    assert.equal(headingOf(page.root), `Tułów: ${WARM_TUNIC_WORDS}`);
+    assert.deepEqual(cellNames(page.root), [LEATHER_TUNIC_WORDS, "Zdejmij"]);
+  });
+  await withPage(async (page) => {
+    const state = stateWith(
+      {},
+      {
+        chestPieces: [WARM_TUNIC, LEATHER_TUNIC],
+        counts: { leatherTunic: 2 },
+      },
+    );
+    await inAct(() => {
+      const screen = createHeadquarters({
+        controls: {
+          create: () => {},
+          stop: () => {},
+          closeReport: () => {},
+          takePractice: () => {},
+        },
+        props: { state, nowMs: NOW },
+      });
+      page.root.append(screen.element);
+    });
+    assert.deepEqual(
+      all(page.root, ".chest-grid > li > button").map((tile) =>
+        tile.getAttribute("aria-label"),
+      ),
+      [WARM_TUNIC_WORDS, LEATHER_TUNIC_WORDS],
+    );
+  });
+});
+
 // Catches a noun of the damage a shield takes off left in one form whatever the number.
 test("the noun of the damage a shield takes off is declined by its number", () => {
   const taking = (reduction) =>

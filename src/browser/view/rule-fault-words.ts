@@ -76,6 +76,10 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   gale: null,
   renew: null,
   sense: null,
+  enchantFlame: "Zaklęcie",
+  enchantEmber: "Zaklęcie",
+  enchantFrost: "Zaklęcie",
+  enchantWarmth: "Zaklęcie",
 };
 
 /** The subject of a threshold sentence: the thing the action makes or does, and whether its verb is plural. */

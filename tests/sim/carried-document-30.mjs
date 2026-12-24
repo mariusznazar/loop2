@@ -1,63 +1,10 @@
-// The full document of version 29 of the saved game state, copied whole and unchanged from
-// `tests/sim/saved-game-fixture.mjs` at commit `6f6a61a5`, where version 29 was the current one, before
-// the field `ruleFaults` and version 30. It is read as a carried version (D-206, D-213).
+// The full document of version 30 of the saved game state, copied whole and unchanged from `DOCUMENT` of
+// `tests/sim/saved-game-fixture.mjs` at commit `d93b9cc1`, where version 30 was the current one, before
+// the field `ruleFaults` and version 31. It is read as a carried version (D-206, D-213). It keeps the
+// shape of its version whatever the current one becomes.
 
-/** The game minutes by action of the manual map run of `DOCUMENT`, which sum to its game minute 212. */
-export const MINUTES_BY_ACTION = {
-  explore: 40,
-  wander: 30,
-  walkTo: 20,
-  walkToCampfire: 6,
-  gather: 42,
-  patrol: 0,
-  craftCampfire: 20,
-  lightCampfire: 5,
-  lightItem: 0,
-  feedCampfire: 5,
-  eat: 5,
-  tend: 10,
-  equip: 4,
-  craft: 10,
-  wait: 2,
-  combat: 5,
-  repair: 0,
-  wrap: 5,
-  sense: 0,
-  renew: 0,
-  drop: 3,
-  flintCampfire: 0,
-  flintItem: 0,
-  sharpen: 0,
-  patch: 0,
-};
-
-/** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
-export const RUN_RECORD = {
-  longestStreak: 40,
-  enteredWith: [
-    { item: "stick", count: 4 },
-    { item: "rope", count: 1 },
-  ],
-};
-
-/**
- * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 16 trees, 18 actions, 10 conditions, 8 items and 1 creature.
- */
-export const SEEN = {
-  trees: 5,
-  actions: 17,
-  conditions: 9,
-  items: 0,
-  creatures: 0,
-};
-
-/**
- * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has.
- */
-export const DOCUMENT = {
-  version: 29,
+export const DOCUMENT_OF_30 = {
+  version: 30,
   game: {
     programs: [
       {
@@ -311,6 +258,7 @@ export const DOCUMENT = {
               practice: 130,
               ranks: { longerFrost: 1, brittleIce: 1 },
             },
+            enchanting: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 31, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -342,6 +290,7 @@ export const DOCUMENT = {
               kind: "leatherTunic",
               numbers: { insulation: 27, minutes: 910 },
               wear: 45,
+              enchantment: { kind: "warmth", value: 60 },
             },
             legs: null,
             pocket1: null,
@@ -365,6 +314,7 @@ export const DOCUMENT = {
             flameSpell: { practice: 0, ranks: {} },
             emberSpell: { practice: 0, ranks: {} },
             frostSpell: { practice: 0, ranks: {} },
+            enchanting: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -464,7 +414,12 @@ export const DOCUMENT = {
       resurrectionUsesSpent: 2,
       resurrectionNextReturnAtMs: 1760000028800000,
       chestPieces: [
-        { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+        {
+          kind: "club",
+          numbers: { damage: 11, blows: 19 },
+          wear: 4,
+          enchantment: { kind: "flame", value: 4 },
+        },
         {
           kind: "fiberCap",
           numbers: { insulation: 9, minutes: 470 },
@@ -702,6 +657,7 @@ export const DOCUMENT = {
             practice: 130,
             ranks: { longerFrost: 1, brittleIce: 1 },
           },
+          enchanting: { practice: 0, ranks: {} },
           oneHandedCombat: { practice: 31, ranks: {} },
           kicking: { practice: 0, ranks: {} },
           dodging: { practice: 0, ranks: {} },
@@ -758,6 +714,7 @@ export const DOCUMENT = {
             kind: "club",
             numbers: { damage: 13, blows: 24 },
             wear: 0,
+            enchantment: { kind: "ember", value: 5 },
             madeHere: true,
           },
           {
@@ -823,6 +780,7 @@ export const DOCUMENT = {
                 characterHealth: 86,
                 refill: true,
                 broke: true,
+                power: "flame",
               },
             },
             {
@@ -1165,6 +1123,10 @@ export const DOCUMENT = {
         flintItem: 0,
         sharpen: 0,
         patch: 0,
+        enchantFlame: 0,
+        enchantEmber: 0,
+        enchantFrost: 0,
+        enchantWarmth: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1421,6 +1383,7 @@ export const DOCUMENT = {
               flameSpell: { practice: 0, ranks: {} },
               emberSpell: { practice: 0, ranks: {} },
               frostSpell: { practice: 0, ranks: {} },
+              enchanting: { practice: 0, ranks: {} },
               oneHandedCombat: { practice: 0, ranks: {} },
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },
@@ -1679,463 +1642,3 @@ export const DOCUMENT = {
     },
   },
 };
-
-/**
- * The document of the current version with no manual map run: Ala in an earning loop whose map run is
- * in a combat going on, its Understanding of 2 actions and 2 conditions seen to the length of its
- * conditions and short of its actions.
- */
-export const HEADQUARTERS = {
-  version: 29,
-  game: {
-    programs: [
-      {
-        id: 1,
-        name: "Program",
-        program: {
-          groups: [
-            {
-              id: 1,
-              name: "Program",
-              condition: { kind: "always" },
-              rules: [
-                {
-                  id: 1,
-                  condition: { kind: "always" },
-                  action: { kind: "explore" },
-                },
-              ],
-            },
-          ],
-          nextGroupId: 2,
-          nextRuleId: 2,
-          tripPlan: { take: [], bring: [] },
-        },
-        contentRevision: 1,
-      },
-    ],
-    nextProgramId: 2,
-    pickedPrograms: {},
-    lastUsedPrograms: { 1: 1 },
-    lastEnteredProgram: 1,
-    understanding: {
-      trees: [],
-      actions: ["explore", "wander"],
-      conditions: ["always", "temperatureBelow"],
-      items: [],
-      creatures: [],
-      archetypes: ["elementalMage"],
-    },
-    ruleCounts: { 1: 12 },
-    countsProgram: 1,
-    team: {
-      characters: [
-        {
-          id: 1,
-          name: "Ala",
-          archetypeId: "elementalMage",
-          traits: { carryingCapacity: 15 },
-          skills: {
-            exploration: { practice: 0, ranks: {} },
-            smallItemGathering: { practice: 0, ranks: {} },
-            campfireCrafting: { practice: 0, ranks: {} },
-            eating: { practice: 0, ranks: {} },
-            flameSpell: { practice: 0, ranks: {} },
-            emberSpell: { practice: 0, ranks: {} },
-            frostSpell: { practice: 0, ranks: {} },
-            oneHandedCombat: { practice: 0, ranks: {} },
-            kicking: { practice: 0, ranks: {} },
-            dodging: { practice: 0, ranks: {} },
-            tending: { practice: 0, ranks: {} },
-          },
-          generation: 1,
-          gear: {
-            mainHand: "club",
-            secondHand: null,
-            head: null,
-            torso: null,
-            legs: null,
-            pocket1: "bandage",
-            pocket2: null,
-            pocket3: null,
-            back: null,
-          },
-          gearPieces: {
-            mainHand: {
-              kind: "club",
-              numbers: { damage: 12, blows: 20 },
-              wear: 5,
-            },
-            secondHand: null,
-            head: null,
-            torso: null,
-            legs: null,
-            pocket1: null,
-            pocket2: null,
-            pocket3: null,
-            back: null,
-          },
-          changedSlots: ["pocket1", "mainHand"],
-          wear: { stick: 5 },
-          completedMaps: ["forest"],
-          judgingResets: 2,
-        },
-      ],
-      chest: { pieces: { stoneHatchet: 0, flint: 0, hideCarrier: 0 } },
-      chestPieces: [],
-      resurrectionUsesSpent: 0,
-      resurrectionNextReturnAtMs: null,
-    },
-    nextCharacterId: 2,
-    run: null,
-    lastSeed: 99,
-    paused: false,
-    solvedMaps: ["forestEdge", "forest"],
-    pace: 1,
-    discovery: null,
-    realMsCarry: 0,
-    loops: {
-      1: {
-        program: {
-          groups: [
-            {
-              id: 1,
-              name: "Program",
-              condition: { kind: "always" },
-              rules: [
-                {
-                  id: 1,
-                  condition: { kind: "hereBelow", resource: "berry", value: 1 },
-                  action: { kind: "walkTo", resource: "berry" },
-                },
-                {
-                  id: 3,
-                  condition: { kind: "itemBelow", item: "berry", value: 12 },
-                  action: { kind: "patrol", resource: "berry" },
-                },
-                {
-                  id: 4,
-                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
-                  action: { kind: "craft", item: "bandage" },
-                },
-                {
-                  id: 5,
-                  condition: { kind: "healthBelow", value: 40 },
-                  action: { kind: "tend", item: "bandage" },
-                },
-              ],
-            },
-            {
-              id: 2,
-              name: "Noc",
-              condition: { kind: "temperatureBelow", value: 35.5 },
-              rules: [
-                {
-                  id: 2,
-                  condition: { kind: "awayFromCampfire" },
-                  action: { kind: "walkToCampfire" },
-                },
-              ],
-            },
-          ],
-          nextGroupId: 3,
-          nextRuleId: 6,
-          tripPlan: {
-            take: [
-              { item: "berry", count: 2 },
-              { item: "bandage", count: 1 },
-            ],
-            bring: [{ item: "stick", count: 12 }],
-          },
-        },
-        run: {
-          practice: { exploration: 2 },
-          mapId: "forest",
-          seed: 77,
-          minute: 42,
-          tiles: [
-            {
-              col: 0,
-              row: 0,
-              at: { q: 0, r: 0 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { stick: 12 },
-            },
-            {
-              col: 1,
-              row: 0,
-              at: { q: 1, r: 0 },
-              revealed: true,
-              stepMinutes: 5,
-              stock: { berry: 8 },
-            },
-            {
-              col: 2,
-              row: 0,
-              at: { q: 2, r: 0 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 3,
-              row: 0,
-              at: { q: 3, r: 0 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { moss: 6 },
-            },
-            {
-              col: 0,
-              row: 1,
-              at: { q: 0, r: 1 },
-              revealed: true,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 1,
-              row: 1,
-              at: { q: 1, r: 1 },
-              revealed: true,
-              stepMinutes: 5,
-              stock: { stick: 3 },
-            },
-            {
-              col: 2,
-              row: 1,
-              at: { q: 2, r: 1 },
-              revealed: true,
-              stepMinutes: 5,
-              stock: { fiber: 6 },
-            },
-            {
-              col: 3,
-              row: 1,
-              at: { q: 3, r: 1 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 0,
-              row: 2,
-              at: { q: -1, r: 2 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { stick: 12 },
-            },
-            {
-              col: 1,
-              row: 2,
-              at: { q: 0, r: 2 },
-              revealed: true,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 2,
-              row: 2,
-              at: { q: 1, r: 2 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { berry: 8 },
-            },
-            {
-              col: 3,
-              row: 2,
-              at: { q: 2, r: 2 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 0,
-              row: 3,
-              at: { q: -1, r: 3 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 1,
-              row: 3,
-              at: { q: 0, r: 3 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { moss: 6 },
-            },
-            {
-              col: 2,
-              row: 3,
-              at: { q: 1, r: 3 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: {},
-            },
-            {
-              col: 3,
-              row: 3,
-              at: { q: 2, r: 3 },
-              revealed: false,
-              stepMinutes: 5,
-              stock: { stick: 12 },
-            },
-          ],
-          character: {
-            skills: {
-              exploration: { practice: 0, ranks: {} },
-              smallItemGathering: { practice: 0, ranks: {} },
-              campfireCrafting: { practice: 0, ranks: {} },
-              eating: { practice: 0, ranks: {} },
-              flameSpell: { practice: 0, ranks: {} },
-              emberSpell: { practice: 0, ranks: {} },
-              frostSpell: { practice: 0, ranks: {} },
-              oneHandedCombat: { practice: 0, ranks: {} },
-              kicking: { practice: 0, ranks: {} },
-              dodging: { practice: 0, ranks: {} },
-            },
-            id: 1,
-            at: { q: 1, r: 1 },
-            traits: { carryingCapacity: 15 },
-            backpack: {
-              stick: 3,
-              berry: 0,
-              moss: 0,
-              fiber: 0,
-              driedBerry: 0,
-              mushroom: 0,
-              firewood: 0,
-              torch: 0,
-              herb: 0,
-              poultice: 0,
-              wolfHide: 0,
-              wolfFang: 0,
-              bearFur: 0,
-              stoneKnife: 0,
-              spear: 0,
-              fangKnife: 0,
-              fiberCap: 0,
-              fiberTunic: 0,
-              fiberLeggings: 0,
-              leatherTunic: 0,
-              furTunic: 0,
-              hideShield: 0,
-              bandage: 0,
-              stone: 0,
-              rope: 0,
-              club: 0,
-              stoneHatchet: 0,
-              flint: 0,
-              hideCarrier: 0,
-            },
-            gear: {
-              mainHand: "stick",
-              secondHand: null,
-              head: null,
-              torso: null,
-              legs: null,
-              pocket1: null,
-              pocket2: null,
-              pocket3: null,
-              back: null,
-            },
-            wear: { stick: 7 },
-            backpackPieces: [],
-            gearPieces: {
-              mainHand: null,
-              secondHand: null,
-              head: null,
-              torso: null,
-              legs: null,
-              pocket1: null,
-              pocket2: null,
-              pocket3: null,
-              back: null,
-            },
-          },
-          madeHereCounts: {},
-          body: { temperature: 36.6, satiety: 90.5, health: 100 },
-          natureEnergy: 100,
-          hasNatureEnergy: false,
-          figure: null,
-          campfires: [],
-          burningItems: [],
-          current: null,
-          activeCombat: {
-            creatureId: "wolf",
-            attackMinute: 41,
-            resolveMinute: 46,
-          },
-          lastCombat: null,
-          attackRandom: 11,
-          attackCooldownStart: 0,
-          wanderRandom: 22,
-          gatherRandom: 33,
-          streak: 42,
-          defeatedAttacks: 0,
-          death: null,
-          completion: null,
-          pieceRandom: 3000000000,
-          flintRandom: 4000000000,
-          wrap: null,
-        },
-        runNumber: 4,
-        completed: 3,
-        practice: { exploration: 12, smallItemGathering: 30 },
-        inARow: 3,
-        loopRecord: 3,
-      },
-    },
-    stoppedLoops: {},
-    awayReport: [],
-    saveTimeMs: 1760000000000,
-    madeAtMs: 0,
-    hints: { shown: [], restored: false },
-    knowledgeSeen: {
-      trees: 0,
-      actions: 1,
-      conditions: 2,
-      items: 0,
-      creatures: 0,
-    },
-  },
-};
-
-// Values a JSON document can hold in place of any other, among them objects
-// that refuse to become text, which a message quoting the value would trip on.
-export const HOSTILE_VALUES = [
-  null,
-  true,
-  0,
-  -1,
-  1.5,
-  2 ** 53,
-  "",
-  "x",
-  [],
-  [null],
-  {},
-  { toString: 1, valueOf: 1 },
-  { kind: { toString: 1, valueOf: 1 } },
-  JSON.parse('{"__proto__":null}'),
-];
-
-/** Each place under `value`: the path of keys that leads to it. */
-export function placesIn(value, path = []) {
-  if (typeof value !== "object" || value === null) return [];
-  return Object.keys(value).flatMap((key) => [
-    [...path, key],
-    ...placesIn(value[key], [...path, key]),
-  ]);
-}
-
-/** A copy of `document` with `edit` applied to the object holding the place `path` ends at. */
-export function editedAt(document, path, edit) {
-  const copy = structuredClone(document);
-  let holder = copy;
-  for (const key of path.slice(0, -1)) holder = holder[key];
-  edit(holder, path.at(-1));
-  return copy;
-}

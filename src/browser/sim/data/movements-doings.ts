@@ -1,7 +1,8 @@
 /**
  * The movements of the actions that are neither of a fight nor a gathering, and the plays that give
- * each action its own (D-720). Each action differs from every other by the thing in the hand and by the
- * whole body, since the hands alone are too small to be told apart on a phone.
+ * each action its own (D-720), but for the four „Zaklnij”, which repeat those of „Otul”. Each other
+ * action differs from every other by the thing in the hand and by the whole body, since the hands alone
+ * are too small to be told apart on a phone.
  */
 import {
   ASTRIDE,
@@ -848,4 +849,9 @@ export const DOING_PLAYS = {
   wrap: { movements: "wrap" },
   sense: { movements: "sense" },
   renew: { movements: "renew" },
+  // The four „Zaklnij” repeat the movement of „Otul”, with its thing (D-720).
+  enchantFlame: { movements: "wrap" },
+  enchantEmber: { movements: "wrap" },
+  enchantFrost: { movements: "wrap" },
+  enchantWarmth: { movements: "wrap" },
 } as const satisfies Plays<keyof typeof DOING_MOVEMENTS>;

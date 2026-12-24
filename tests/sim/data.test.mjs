@@ -859,6 +859,10 @@ test("each action names its group and each condition its group in the pick", () 
       ["wrap", "spells"],
       ["sense", "spells"],
       ["renew", "spells"],
+      ["enchantFlame", "spells"],
+      ["enchantEmber", "spells"],
+      ["enchantFrost", "spells"],
+      ["enchantWarmth", "spells"],
     ],
   );
   const written = {
@@ -1121,6 +1125,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     keeping: "piece-by-piece",
     fits: "mainHand",
     weapon: { damage: 12 },
+    enchantable: true,
     binding: true,
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   });
@@ -1151,6 +1156,14 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   assert.ok(
     typeof healing.health === "number" && healing.health > 0,
     `health ${healing.health}`,
+  );
+});
+
+test("the fang's description says what the fang makes and what it binds, with no number and no origin", () => {
+  // decision: D-487 "Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds."
+  assert.equal(
+    ITEMS.wolfFang.description,
+    "Ostry kieł, z którego robi się nóż i którym mag wiąże zaklęcie z rzeczą.",
   );
 });
 
@@ -1688,6 +1701,15 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ["Rzucanie czaru Odnowa", [{ action: "renew" }]],
       ["Rzucanie czaru Żar", [{ action: "ember" }]],
       ["Rzucanie czaru Szron", [{ action: "frost" }]],
+      [
+        "Zaklinanie przedmiotów",
+        [
+          { action: "enchantFlame" },
+          { action: "enchantEmber" },
+          { action: "enchantFrost" },
+          { action: "enchantWarmth" },
+        ],
+      ],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -1748,6 +1770,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "dodging",
     "eating",
     "emberSpell",
+    "enchanting",
     "exploration",
     "flameSpell",
     "frostSpell",
@@ -1761,11 +1784,11 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 20);
+  assert.equal(Object.keys(SKILLS).length, 21);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(
     [
       SKILLS.weaponCrafting.thresholds,
@@ -2029,6 +2052,27 @@ const ROWS = [
     // D-121: the first club crafted brings „Odnów”.
     event: { kind: "crafted", item: "club" },
     actions: ["renew"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first piece crafted of a weapon that can be enchanted brings „Zaklnij płomykiem”.
+    event: { kind: "craftedAny", property: "enchantable" },
+    actions: ["enchantFlame"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first piece of clothing crafted brings „Zaklnij ciepłem”.
+    event: { kind: "craftedAny", property: "clothing" },
+    actions: ["enchantWarmth"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: whichever of the two comes first brings the tree „Zaklinanie przedmiotów”, with it „Zaklnij żarem” and „Zaklnij szronem”.
+    event: { kind: "treeDiscovered", skill: "enchanting" },
+    actions: ["enchantEmber", "enchantFrost"],
     conditions: [],
     items: [],
   },
