@@ -1,19 +1,23 @@
 """Temporary repository with the real gate and cheap stand-ins for its other stages.
 
-A stand-in of a stage writes its marker file with the arguments it was given."""
+A stand-in of a stage writes its marker file with the arguments it was given and ends its output with
+OK, as the report of tests that pass ends."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 NPM = ROOT / "node_modules/npm/bin/npm-cli.js"
 
 # A stand-in stage writes its marker file with its arguments, adds its marker to `stages-run`,
-# and ends with the exit code that the file `exit-<marker>` holds, or 0 where there is none.
+# prints OK and ends with the exit code that the file `exit-<marker>` holds, or 0 where there is none.
 STAND_IN = """\
 import sys
 from pathlib import Path
@@ -21,6 +25,7 @@ from pathlib import Path
 Path("{marker}").write_text(" ".join(sys.argv[1:]))
 with Path("stages-run").open("a", encoding="utf-8") as stages:
     stages.write("{marker}\\n")
+print("OK")
 exit_file = Path("exit-{marker}")
 sys.exit(int(exit_file.read_text()) if exit_file.exists() else 0)
 """
@@ -35,6 +40,28 @@ appendFileSync("stages-run", "browser-install\\n");
 if (existsSync("exit-browser-install"))
   process.exitCode = Number(readFileSync("exit-browser-install", "utf8"));
 """
+
+
+# A Python test file whose one test passes.
+PASSES = """\
+import unittest
+
+
+class Case(unittest.TestCase):
+    def test_passes(self):
+        pass
+"""
+
+
+def gate_parts():
+    """The parts `scripts/test.py` divides the gate into, by name."""
+    path = ROOT / "scripts/test.py"
+    spec = importlib.util.spec_from_file_location("loop2_gate", path)
+    module = importlib.util.module_from_spec(spec)
+    # The script imports the module beside it, as a direct run of it does.
+    with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+        spec.loader.exec_module(module)
+    return module.PARTS
 
 
 class GateFixture:
@@ -77,6 +104,11 @@ class GateFixture:
         return path
 
     def run(self, *arguments, environment=None, timeout=60):
+        if not arguments and not (self.root / ".git").exists():
+            # A whole run needs a directory of Python tests that git tracks, which goes to the
+            # runner, or to its stand-in.
+            self.write("tests/python/test_passes.py", PASSES)
+            self.track_files()
         return subprocess.run(
             ["node", str(NPM), "test", "--", *arguments],
             cwd=self.root,

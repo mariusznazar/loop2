@@ -59,6 +59,7 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.deepEqual(withoutDescription(CREATURES.fox), {
     name: "lis",
+    accusative: "lisa",
     nameWith: "lisem",
     icon: "fox-head",
     iconTitle: "Fox head icon",

@@ -323,7 +323,7 @@ const MEAL_SENTENCE = (minutes) =>
   `Po ciepłym posiłku ciało jeszcze przez ${minutes} min stygnie o 50 % wolniej.`;
 
 test("a warm meal with 37 minutes left ends the explanation of temperature with its sentence, and its degrees a minute count the meal", async () => {
-  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
+  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
   // decision: D-58 "Food that a character with „Ciepły posiłek” finishes eating on a tile whose campfire burns at that moment slows the cooling of its body by 50 % for 60 game minutes"
   // Breaks: the sentence absent, its minutes not those left, or the fall of 0,024 that does not count the meal.
   await withPage(async ({ document }) => {
@@ -340,17 +340,14 @@ test("a warm meal with 37 minutes left ends the explanation of temperature with 
   });
 });
 
-test("a warm meal with clothing that takes the cap of 70 % away gives the cooling at the cap, the meal adding none", async () => {
+test("a warm meal that clothing leaves a part of gives the cooling at the cap of 70 % and keeps its sentence", async () => {
   // decision: D-58 "Food that a character with „Ciepły posiłek” finishes eating on a tile whose campfire burns at that moment slows the cooling of its body by 50 % for 60 game minutes, wherever it goes, and those 50 percent add to the insulation of the worn clothing under the same cap."
-  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
-  // Breaks: the cap not held, so that the fall is that of 40 + 40 + 50 percent, or the fall of the clothing alone without the meal's share under the cap.
-  // 40 + 40 = 80 is held at 70: 0.024 × 30 / 100 = 0.0072.
+  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
+  // Breaks: the cap not held, so that the fall is that of 40 + 50 percent, or the sentence left out though the meal slows.
+  // 40 + 50 = 90 is held at 70: 0.024 × 30 / 100 = 0.0072.
   await withPage(async ({ document }) => {
     const base = withRun(sent(), { warmMeal: { minutesLeft: 37 } });
-    const state = wearing(base, {
-      head: clothing("fiberCap", 40),
-      torso: clothing("furTunic", 40),
-    });
+    const state = wearing(base, { torso: clothing("furTunic", 40) });
     const { container } = await draw(document, state);
     await press(cellsOf(container)[0]);
     assert.equal(
@@ -360,8 +357,32 @@ test("a warm meal with clothing that takes the cap of 70 % away gives the coolin
   });
 });
 
+test("with clothing that takes the whole cap of 70 % away, the explanation says nothing of the warm meal", async () => {
+  // decision: D-450 "Where the worn clothing alone takes away the cap of D-58, so that the meal slows nothing, the explanation says nothing of the meal."
+  // Breaks: a sentence that promises a slower cooling the meal does not give, at the cap or beyond it.
+  await withPage(async ({ document }) => {
+    const base = withRun(sent(), { warmMeal: { minutesLeft: 37 } });
+    for (const [head, torso] of [
+      [40, 40],
+      [30, 40],
+    ]) {
+      const state = wearing(base, {
+        head: clothing("fiberCap", head),
+        torso: clothing("furTunic", torso),
+      });
+      const { container } = await draw(document, state);
+      await press(cellsOf(container)[0]);
+      assert.equal(
+        explanationOf(container).textContent,
+        `${CHILLED_PART} temperatura spada tu o 0,0072 °C na minutę w tym, co postać ma na sobie, ${CAMPFIRE_PART}`,
+        `${head} and ${torso} percent`,
+      );
+    }
+  });
+});
+
 test("on a map that does not cool the body, a warm meal leaves its sentence out, and the words say the body does not cool", async () => {
-  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
+  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
   // Breaks: the sentence stands on a map whose ambient temperature is that of the body.
   await withPage(async ({ document }) => {
     const held = MAPS.forest.ambientTemperature;

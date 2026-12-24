@@ -127,6 +127,23 @@ test("one action ends a shield of 17 of 20 blows at 10 and a spear of 12 of 15 a
   assert.deepEqual(run.practice, { renewSpell: 1 });
 });
 
+test("the mended weapon keeps its enchantment as it was", () => {
+  // decision: D-791 "„Odnów”, „Wielka odnowa”, „Napraw” and „Załataj” leave the enchantment as it was."
+  // Catches a piece made anew without its power, or a power whose number the mending changes.
+  for (const enchantment of [
+    { kind: "flame", value: 4 },
+    { kind: "frost", value: 1 },
+  ]) {
+    const run = finish(
+      at({ main: { ...weapon("spear", 15, 12), enchantment } }),
+    );
+    assert.deepEqual(run.character.gearPieces.mainHand, {
+      ...weapon("spear", 15, 7),
+      enchantment,
+    });
+  }
+});
+
 test("every weapon kept in pieces is mended", () => {
   for (const kind of ["club", "stoneKnife", "fangKnife", "spear"]) {
     const run = finish(at({ main: weapon(kind, 20, 19) }));

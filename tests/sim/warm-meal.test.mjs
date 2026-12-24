@@ -195,7 +195,7 @@ test("the meal ends after its 60 minutes and the body cools in full again", () =
 });
 
 test("a minute of the meal passes at a fire and on a map that does not cool", () => {
-  // decision: D-71 "In the step of the body outside combat the worn clothing and a warm meal slow the cooling (D-58), and in that same step each worn piece of clothing wears by one minute (D-481) and one minute of the meal passes"
+  // decision: D-71 "In the step of the body outside combat a warm meal slows the cooling with the worn clothing (D-58), from the game minute after the one in which it was eaten, and one of its minutes passes in that same step."
   const run = runWith({ meal: 30 });
   const byFire = after({ ...run, ...campfire(run, 30) }, 1);
   assert.deepEqual(byFire.warmMeal, { minutesLeft: 29 });

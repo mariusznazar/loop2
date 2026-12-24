@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -121,7 +121,7 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
   // decision: D-495 "Seven of these skills give a level and a point at two amounts more, in the same data"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450, 680, 980],
     campfireCrafting: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
@@ -143,6 +143,7 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     renewSpell: [5, 15, 35, 80, 140, 220, 325],
     emberSpell: [5, 15, 30, 55, 90],
     frostSpell: [5, 15, 30, 55, 90],
+    enchanting: [1, 3, 6, 10, 16, 24],
   };
   for (const [id, thresholds] of Object.entries(expected)) {
     thresholds.forEach((threshold, index) => {
@@ -161,6 +162,21 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
       thresholds.length,
     );
   }
+});
+
+test("the branches of „Zaklinanie przedmiotów” stand in tiers 1 to 5, with their prices and the points they give", () => {
+  // decision: D-496 "„Zaklinanie przedmiotów” holds „Mocniejszy płomyk” 1, „Dłuższe ciepło” 2, „Żar w broni” 3, „Szron w broni” 4 and „Tańsze zaklinanie” 5, in the same data."
+  // decision: D-793 "Each rank of a branch below gives the effect named, and the ranks of a branch cost the points listed, in order: „Mocniejszy płomyk” 1 more damage that „płomyk” takes off the creature's blow, prices 1, 1; „Dłuższe ciepło” 30 more minutes of the warmth of clothing, price 1. „Żar w broni” and „Szron w broni” cost 2 each and give no number"
+  const enchanting = Object.entries(BRANCHES)
+    .filter(([, branch]) => branch.skill === "enchanting")
+    .map(([id, branch]) => [id, branch.tier, branch.costs]);
+  assert.deepEqual(enchanting, [
+    ["strongerWeaponFlame", 1, [1, 1]],
+    ["longerClothingWarmth", 2, [1]],
+    ["weaponEmber", 3, [2]],
+    ["weaponFrost", 4, [2]],
+    ["cheaperEnchanting", 5, [1, 1]],
+  ]);
 });
 
 test("purchases charge successive costs in one skill, cannot overspend or exceed rank, and never affect another character", () => {

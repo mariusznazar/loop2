@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  MAPS,
-  REGIONS,
-  composeMaps,
-} from "../../dist/browser/sim/data/maps.js";
+import { MAPS, composeMaps } from "../../dist/browser/sim/data/maps.js";
+import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
@@ -60,6 +57,10 @@ test("Skraj lasu has the map data of D-398, no opening map, and opens Las", () =
   assert.deepEqual(MAPS.forestEdge, {
     name: "Skraj lasu",
     region: "Las",
+    kind: "forestEdge",
+    layout: "forestEdge1",
+    time: "morning",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -89,6 +90,10 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
     region: "Las",
+    kind: "deepForest",
+    layout: "deepForest1",
+    time: "afternoon",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -267,7 +272,7 @@ const tableWith = (row) => ({
 });
 
 test("a rung takes the numbers its row gives and everything else from the map that opens it", () => {
-  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
+  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — together with its layout of the landscape, its time of day and its weather, and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
   const { fieldRung } = composeMaps(
     tableWith({
       carryIn: 0,
@@ -925,6 +930,10 @@ test("each action names its group and each condition its group in the pick", () 
       ["summon", "spells"],
       ["renew", "spells"],
       ["greatRenewal", "spells"],
+      ["enchantFlame", "spells"],
+      ["enchantEmber", "spells"],
+      ["enchantFrost", "spells"],
+      ["enchantWarmth", "spells"],
     ],
   );
   const written = {
@@ -1193,6 +1202,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     keeping: "piece-by-piece",
     fits: "mainHand",
     weapon: { damage: 12 },
+    enchantable: true,
     binding: true,
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   });
@@ -1223,6 +1233,14 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   assert.ok(
     typeof healing.health === "number" && healing.health > 0,
     `health ${healing.health}`,
+  );
+});
+
+test("the fang's description says what the fang makes and what it binds, with no number and no origin", () => {
+  // decision: D-487 "Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds."
+  assert.equal(
+    ITEMS.wolfFang.description,
+    "Ostry kieł, z którego robi się nóż i którym mag wiąże zaklęcie z rzeczą.",
   );
 });
 
@@ -1767,6 +1785,15 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       ["Rzucanie czaru Żar", [{ action: "ember" }]],
       ["Rzucanie czaru Szron", [{ action: "frost" }]],
+      [
+        "Zaklinanie przedmiotów",
+        [
+          { action: "enchantFlame" },
+          { action: "enchantEmber" },
+          { action: "enchantFrost" },
+          { action: "enchantWarmth" },
+        ],
+      ],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -1827,6 +1854,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "dodging",
     "eating",
     "emberSpell",
+    "enchanting",
     "exploration",
     "flameSpell",
     "frostSpell",
@@ -1840,11 +1868,11 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 20);
+  assert.equal(Object.keys(SKILLS).length, 21);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(
     [
       SKILLS.weaponCrafting.thresholds,
@@ -2150,6 +2178,27 @@ const ROWS = [
     // D-121: the first club crafted brings „Odnów”.
     event: { kind: "crafted", item: "club" },
     actions: ["renew"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first piece crafted of a weapon that can be enchanted brings „Zaklnij płomykiem”.
+    event: { kind: "craftedAny", property: "enchantable" },
+    actions: ["enchantFlame"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first piece of clothing crafted brings „Zaklnij ciepłem”.
+    event: { kind: "craftedAny", property: "clothing" },
+    actions: ["enchantWarmth"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: whichever of the two comes first brings the tree „Zaklinanie przedmiotów”, with it „Zaklnij żarem” and „Zaklnij szronem”.
+    event: { kind: "treeDiscovered", skill: "enchanting" },
+    actions: ["enchantEmber", "enchantFrost"],
     conditions: [],
     items: [],
   },

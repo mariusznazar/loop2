@@ -228,6 +228,54 @@ test("the record of a fight with a throw is saved and loaded as it was", () => {
   assert.deepEqual(loaded.state?.run.lastCombat, lastCombat);
 });
 
+test("a throw that carried the power of the weapon is loaded, and refused where it beat the creature", () => {
+  // decision: D-791 "The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć” with it at which nothing makes the power wait, after the damage of the blow and while the creature lives"
+  // Catches a reader of saved games that knows the power of a strike alone and refuses the game's own save.
+  const program = rules(throwing("stoneKnife"));
+  const game = setProgram(
+    createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
+      .state,
+    program,
+  ).state;
+  const sent = send(game, { mapId: "forestDeep", characterId: 1 }, 1000).state;
+  const thrown = piece("stoneKnife", {
+    enchantment: { kind: "ember", value: 5 },
+  });
+  const recordOf = (creatureId) => ({
+    creatureId,
+    attackMinute: 0,
+    resolveMinute: 0,
+    result: resolveCombat(
+      fighting(program, { pack: [thrown] }),
+      creatureId,
+      program,
+    ),
+  });
+  const load = (lastCombat) =>
+    loadSavedGame(
+      JSON.parse(
+        JSON.stringify(
+          savedGame(
+            withSaveTime({ ...sent, run: { ...sent.run, lastCombat } }, 1000),
+          ),
+        ),
+      ),
+    );
+
+  const survived = recordOf("fox");
+  assert.equal(
+    survived.result.exchanges[0].characterAction.power,
+    "ember",
+    "precondition",
+  );
+  assert.deepEqual(load(survived).state?.run.lastCombat, survived);
+  const beaten = recordOf("wolf");
+  assert.equal(beaten.result.outcome, "creatureDefeated", "precondition");
+  assert.ok(load(beaten).ok, "precondition");
+  beaten.result.exchanges[0].characterAction.power = "ember";
+  assert.equal(load(beaten).ok, false);
+});
+
 test("the branch „Rzut bronią” is tier 4 of the one-handed tree for 3 points and opens the throw", () => {
   // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"

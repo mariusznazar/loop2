@@ -21,6 +21,7 @@ import type {
   CombatOutcome,
   Condition,
   LastCombat,
+  WeaponPower,
 } from "../sim/types.js";
 
 /** The item a turn's action names: the piece it takes from the backpack or breaks. */
@@ -36,6 +37,13 @@ const BROKE: Record<Gender, string> = {
   feminine: "pękła",
   neuter: "pękło",
   plural: "pękły",
+};
+
+/** The sentence of each power of a weapon, before the accusative of the creature's name (D-147). */
+const POWER_ACTED: Record<WeaponPower, string> = {
+  flame: "Płomyk z broni oślepia",
+  ember: "Broń podpala",
+  frost: "Broń mrozi",
 };
 
 /**
@@ -153,12 +161,13 @@ function creatureTurnWords(
 
 /**
  * The words of the character's action of a turn: the refill of its empty slot, the action with its
- * outcome, and the break of the weapon the strike caused (D-457, D-147, D-340). Each row begins with
- * the word of the character's archetype.
+ * outcome, the power of the weapon that acted at the strike, and the break of the weapon the strike
+ * caused (D-457, D-147, D-340). Each row of an action or a refill begins with the word of the
+ * character's archetype.
  */
 function characterTurnWords(
   character: CombatCharacterAction,
-  creature: { name: string; health: number },
+  creature: { name: string; accusative: string; health: number },
   words: ArchetypeWords,
 ): string[] {
   const actions: string[] = [];
@@ -191,6 +200,9 @@ function characterTurnWords(
       `${words.capital} ${action}${weapon}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
     );
   }
+  // The record holds a power only where it acted, so one that waited is not told (D-791).
+  if (character.power)
+    actions.push(`${POWER_ACTED[character.power]} ${creature.accusative}`);
   // The break follows the strike that caused it, before the next turn (D-147, D-340).
   if (character.broke) actions.push(breakWords(character.action));
   return actions;

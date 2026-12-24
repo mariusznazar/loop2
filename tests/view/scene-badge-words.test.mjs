@@ -64,7 +64,7 @@ const wordsOf = (scene) =>
 // target in small letters, or the target on an action that has none. The expected words are written
 // out from the names of the data (decision D-320: „Zbierz · patyk”, „Eksploruj”).
 test("the badge holds the name of the action and its target in small letters, the name alone where there is none, and the three whose name carries the target by that name", async () => {
-  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   const cases = [
     [{ kind: "gather", resource: "stick" }, "Zbierz · patyk"],
     [{ kind: "gather", resource: "berry" }, "Zbierz · jagoda"],
@@ -95,7 +95,7 @@ test("the badge holds the name of the action and its target in small letters, th
 // Catches the words standing apart from the icon and the bar, or after the bar, or the bar of another
 // shape: icon, words and bar are the three parts of one badge, in that order.
 test("the badge draws the icon, the words and the bar of the action as three parts of one element, in that order", async () => {
-  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   await withPage(async (page) => {
     const scene = await drawn(
       page,

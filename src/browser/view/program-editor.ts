@@ -5,7 +5,8 @@ import {
   takesItem,
 } from "../sim/action-targets.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { MAPS, type MapDef } from "../sim/data/maps.js";
+import { MAPS } from "../sim/data/maps.js";
+import { type MapDef } from "../sim/data/map-defs.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";

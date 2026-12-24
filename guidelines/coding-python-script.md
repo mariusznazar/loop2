@@ -57,10 +57,12 @@ kopia zostaje bez zmian. Linii `usage:` rodzaj w Pythonie nie wymaga.
 ### Rama wzorca
 
 `scripts/test.py` mówi na początku, co robi. `main(arguments)` dostaje argumenty
-jako listę i oddaje kod wyjścia; odmawia złej liczby argumentów, pliku, którego
-nie ma, i pliku innego niż test, każdej odmowie dając jedno zdanie na wyjściu
-błędów i kod 2. Przy wyniku pracy kod to 0 albo 1. Praca rusza tylko pod
-`if __name__ == "__main__"`, które kończy proces tym kodem.
+jako listę i oddaje kod wyjścia; odmawia złej liczby argumentów, nieznanej
+części pełnego przebiegu, pliku, którego nie ma, pliku innego niż test i
+zmiennej środowiska, która nie jest liczbą procesów (D-951), każdej odmowie
+dając jedno zdanie na wyjściu błędów i kod 2. Przy wyniku pracy kod to 0 albo 1.
+Praca rusza tylko pod `if __name__ == "__main__"`, które kończy proces tym
+kodem.
 
 ### Kod, który pliki rodzaju powtarzają celowo
 

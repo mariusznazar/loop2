@@ -12,7 +12,8 @@
  * of the tree.
  *
  * The window stands over the screen (`over-screen.tsx`): in the middle of the screen in the computer layout
- * and as a sheet from the bottom in the phone layout, with the heading „Autorzy grafiki” and „✕”, taking
+ * and as a sheet from the bottom in the phone layout, with the heading „Autorzy grafiki” and „✕”, which stand
+ * while the list under them scrolls, taking
  * the focus when it opens. The screen that opens it owns its state and gives it the control that opened
  * it, the focus going back to that control (`headquarters.tsx`).
  */

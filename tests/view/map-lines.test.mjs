@@ -545,6 +545,8 @@ test("each skill the map suppresses gives a line „gasi:” in warning after th
     { text: "gasi: Rzucanie czaru Odnowa", warning: true },
     { text: "gasi: Rzucanie czaru Żar", warning: true },
     { text: "gasi: Rzucanie czaru Szron", warning: true },
+    { text: "gasi: Zaklinanie przedmiotów", warning: true },
+    { text: "zaklęte rzeczy działają tu jak zwykłe", warning: true },
   ]);
   const capped = {
     ...forest,
@@ -556,6 +558,23 @@ test("each skill the map suppresses gives a line „gasi:” in warning after th
     { text: "wnosisz najwyżej 0", warning: true },
     { text: "wynosisz najwyżej 12", warning: true },
     { text: "gasi: Rzucanie czaru Odnowa", warning: true },
+    { text: "gasi: Jedzenie", warning: true },
+  ]);
+});
+
+// Catches the line of the enchanted things left out, written before a line „gasi:”, without its warning
+// role, or on a map that suppresses other skills alone.
+test("a map that suppresses enchanting reads after all its lines „gasi:” that enchanted things act as plain ones", () => {
+  // decision: D-327 "On a map that suppresses „Zaklinanie przedmiotów” „Odbiera” holds after the lines „gasi:” the line „zaklęte rzeczy działają tu jak zwykłe”, in `warning` too."
+  assert.deepEqual(
+    capLines({ ...forest, suppresses: ["enchanting", "eating"] }),
+    [
+      { text: "gasi: Zaklinanie przedmiotów", warning: true },
+      { text: "gasi: Jedzenie", warning: true },
+      { text: "zaklęte rzeczy działają tu jak zwykłe", warning: true },
+    ],
+  );
+  assert.deepEqual(capLines({ ...forest, suppresses: ["eating"] }), [
     { text: "gasi: Jedzenie", warning: true },
   ]);
 });

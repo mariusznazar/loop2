@@ -887,6 +887,10 @@ test("every program the editor builds passes setProgram, before sending and duri
     "summon",
     "renew",
     "greatRenewal",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
   ]);
 
   // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
@@ -920,7 +924,8 @@ test("every program the editor builds passes setProgram, before sending and duri
         if (
           actionKind === "craft" ||
           actionKind === "tend" ||
-          actionKind === "renew"
+          actionKind === "renew" ||
+          actionKind.startsWith("enchant")
         )
           for (const item of ITEMS_LISTED)
             keep(withActionItem(program, 1, last, item));
@@ -1190,6 +1195,10 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Przywołaj (35 energii natury)",
           "Odnów (15 energii natury)",
           "Wielka odnowa (30 energii natury)",
+          "Zaklnij płomykiem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij żarem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij szronem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij ciepłem (1 kieł wilka, 40 energii natury)",
         ],
       ],
     ],

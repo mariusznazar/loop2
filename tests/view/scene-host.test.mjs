@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restart } from "../../dist/browser/sim/game.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
-  SCENE_FOREST,
-  SCENE_SNOW,
+  SCENE_KINDS,
+  SCENE_LAYOUTS,
 } from "../../dist/browser/sim/data/scene-landscape.js";
 import {
   createSceneHost,
@@ -62,15 +63,18 @@ const withSticks = (count) => {
 /** Lets every settled request be handled. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function setUp() {
+function setUp(driven = {}) {
   let now = 5000;
   let size = { width: 672, height: 304 };
   let frames = 0;
   let watcher = null;
   const asked = new Map();
   const requests = [];
+  const waits = [];
+  const hrefs = [];
   const canvases = [];
   const opened = [];
+  const released = [];
   const draws = [];
   const reducedMotion = watched(false);
   const tab = watched(true);
@@ -105,12 +109,20 @@ function setUp() {
       return {
         draw: (shown, at) =>
           draws.push({ shown, size: at, inPage: parts.canvas.parent !== null }),
-        release() {},
+        release: () => released.push(parts),
       };
     },
     loadPicture: (href) =>
-      new Promise((resolve) => requests.push(() => resolve(`picture ${href}`))),
-    later() {},
+      new Promise((resolve, reject) => {
+        hrefs.push(href);
+        requests.push((lost) =>
+          lost?.includes(href)
+            ? reject(new Error("lost"))
+            : resolve(`picture ${href}`),
+        );
+      }),
+    later: (run) => waits.push(run),
+    ...driven,
   });
   const bench = {
     host,
@@ -118,6 +130,9 @@ function setUp() {
     opened,
     draws,
     requests,
+    hrefs,
+    released,
+    waits,
     reducedMotion,
     tab,
     density,
@@ -137,8 +152,9 @@ function setUp() {
       watcher.resized();
     },
     scroll: (inside) => watcher.inWindow(inside),
-    async arrive() {
-      for (const answer of requests) answer();
+    /** Answers every request; those of `lost` fail. */
+    async arrive(...lost) {
+      for (const answer of requests) answer(lost);
       await settle();
     },
     /** What was drawn since the last call. */
@@ -153,8 +169,9 @@ async function standing(state) {
   const place = emptyPlace();
   bench.host.enter();
   const detach = bench.host.attach(place);
-  await bench.arrive();
+  // The reading names the map, whose pictures the host then asks for.
   bench.host.read(state, []);
+  await bench.arrive();
   // Precondition: the scene is in sight and drawn.
   assert.ok(bench.drawn().length > 0);
   return { ...bench, place, detach };
@@ -217,7 +234,7 @@ test("the canvas is drawn in its place before the components are told that the s
   assert.deepEqual(drawnBefore, [true]);
 });
 
-test("the stage gets the canvas with its context, the whole set of pictures and the look", async () => {
+test("the stage gets the canvas with its context, the pictures of its map and the look", async () => {
   const { opened, canvases } = await standing(doing(STICKS));
   const [{ canvas, context, pictures, look }] = opened;
   assert.equal(canvas, canvases[0]);
@@ -229,11 +246,11 @@ test("the stage gets the canvas with its context, the whole set of pictures and 
   assert.equal(look, "the look");
 });
 
-test("the stage gets the landscape the data hold: the trees and the tile of snow of the forest", async () => {
+test("the stage gets the landscape the data hold: the whole layout of the forest with its kind", async () => {
   const { opened } = await standing(doing(STICKS));
   const [{ landscape }] = opened;
-  assert.deepEqual(landscape.trees, SCENE_FOREST);
-  assert.equal(landscape.snow, SCENE_SNOW);
+  assert.equal(landscape.kind, SCENE_KINDS.forest);
+  assert.equal(landscape.layout, SCENE_LAYOUTS.forest1);
 });
 
 test("one canvas and one set of pictures serve every entry and every game, with nothing drawn between entries", async () => {
@@ -301,6 +318,214 @@ test("the end of a place that another has already followed leaves the canvas whe
   bench.host.attach(next);
   bench.detach();
   assert.deepEqual(next.children, bench.canvases);
+});
+
+// --- the map of the run ----------------------------------------------------------------------------
+
+const picture = (name) => ({
+  file: `${name}.png`,
+  width: 8,
+  height: 8,
+  frames: 1,
+});
+
+/** A kind of place that no data hold, with one picture of its own and its ground. */
+const madeUpKind = (name) => ({
+  name,
+  pictures: { tree: picture(`${name}-tree`) },
+  ground: picture(`${name}-ground`),
+  still: `${name}-scene.png`,
+  mayLeave: {},
+});
+
+/**
+ * Made-up landscapes under the kinds and layouts that three maps of the game name: „Las” has one
+ * kind, the two deeper maps another, each with its own layout.
+ */
+const LANDSCAPES = {
+  kinds: {
+    [MAPS.forest.kind]: madeUpKind("marsh"),
+    [MAPS.forestDeep.kind]: madeUpKind("dunes"),
+  },
+  layouts: {
+    [MAPS.forest.layout]: { kind: MAPS.forest.kind },
+    [MAPS.forestDeep.layout]: { kind: MAPS.forestDeep.kind },
+    [MAPS.forestDeep2.layout]: { kind: MAPS.forestDeep2.kind },
+  },
+};
+const MARSH = LANDSCAPES.kinds[MAPS.forest.kind];
+const DUNES = LANDSCAPES.kinds[MAPS.forestDeep.kind];
+
+const own = (name) => [
+  `/sprites/${name}-tree.png`,
+  `/sprites/${name}-ground.png`,
+];
+
+const onMap = (mapId) => withRun(doing(STICKS), { mapId });
+
+/** A scene in sight over the made-up landscapes, drawn on „Las”. */
+async function onForest() {
+  const bench = setUp({ landscapes: LANDSCAPES });
+  const place = emptyPlace();
+  bench.host.enter();
+  bench.host.attach(place);
+  bench.host.read(onMap("forest"), []);
+  await bench.arrive();
+  // Precondition: the scene is drawn.
+  assert.equal(bench.host.snapshot().condition, "drawn");
+  return { ...bench, place };
+}
+
+const shownLandscape = (parts) => [
+  parts.landscape.kind,
+  parts.landscape.layout,
+];
+
+test("entering a map asks for the common set and that of its kind alone", async () => {
+  const bench = await onForest();
+  assert.ok(bench.hrefs.includes("/sprites/mage-run.png"));
+  assert.deepEqual(
+    bench.hrefs.filter((href) => /marsh|dunes/.test(href)),
+    own("marsh"),
+  );
+  assert.deepEqual(shownLandscape(bench.opened[0]), [
+    MARSH,
+    LANDSCAPES.layouts[MAPS.forest.layout],
+  ]);
+});
+
+test("a run on a map of another kind releases the stage and opens one on the same context once its pictures have come", async () => {
+  // decision: D-550 "The library three.js draws the scene of a map run, on one canvas in the browser"
+  // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place"
+  const bench = await onForest();
+  const [first] = bench.opened;
+  const asked = bench.hrefs.length;
+  bench.host.read(onMap("forestDeep"), []);
+  assert.deepEqual(bench.released, [first]);
+  assert.equal(bench.host.snapshot().condition, "waiting");
+  assert.deepEqual(bench.place.children, []);
+  assert.deepEqual(bench.hrefs.slice(asked), own("dunes"));
+
+  await bench.arrive();
+  const [, second] = bench.opened;
+  assert.equal(bench.opened.length, 2);
+  assert.equal(second.context, first.context);
+  assert.equal(second.canvas, first.canvas);
+  assert.equal(shownLandscape(second)[0], DUNES);
+  assert.deepEqual(bench.place.children, bench.canvases);
+});
+
+test("back on a map whose pictures have come, the new stage draws at once with no request", async () => {
+  // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place"
+  const bench = await onForest();
+  bench.host.read(onMap("forestDeep"), []);
+  await bench.arrive();
+  const asked = bench.hrefs.length;
+  bench.drawn();
+  bench.host.read(onMap("forest"), []);
+  assert.equal(bench.host.snapshot().condition, "drawn");
+  assert.equal(bench.drawn().length, 1);
+  assert.equal(bench.opened.length, 3);
+  assert.equal(bench.released.length, 2);
+  assert.equal(bench.hrefs.length, asked);
+});
+
+test("each map's stage is opened with the look of that map's own time of day and weather", async () => {
+  // decision: D-620 "The light and the weather of the scene come from the map"
+  const bench = setUp({
+    readLook: ({ time, weather }) => `${time} ${weather}`,
+  });
+  bench.host.enter();
+  bench.host.attach(emptyPlace());
+  for (const mapId of ["forestDeep2", "forestDeep3"]) {
+    bench.host.read(onMap(mapId), []);
+    await bench.arrive();
+  }
+  assert.deepEqual(
+    bench.opened.map(({ look }) => look),
+    ["morning fog", "sunset lightSnow"],
+  );
+});
+
+test("another map of the same kind takes a new stage with its own layout", async () => {
+  const bench = await onForest();
+  bench.host.read(onMap("forestDeep"), []);
+  await bench.arrive();
+  bench.host.read(onMap("forestDeep2"), []);
+  assert.equal(bench.opened.length, 3);
+  assert.deepEqual(shownLandscape(bench.opened[2]), [
+    DUNES,
+    LANDSCAPES.layouts[MAPS.forestDeep2.layout],
+  ]);
+});
+
+test("„Restart” and a load of the same map keep the stage", async () => {
+  const bench = await onForest();
+  const again = restart(onMap("forest"));
+  bench.host.read(again.state, again.events);
+  bench.host.newGame();
+  bench.host.read(onMap("forest"), []);
+  assert.equal(bench.opened.length, 1);
+  assert.deepEqual(bench.released, []);
+});
+
+test("pictures that come after the player has left for another map open nothing and are kept", async () => {
+  const bench = setUp({ landscapes: LANDSCAPES });
+  bench.host.enter();
+  bench.host.attach(emptyPlace());
+  bench.host.read(onMap("forest"), []);
+  bench.host.read(onMap("forestDeep"), []);
+  const [toForest, toDeep] = [
+    bench.requests.slice(0, -2),
+    bench.requests.slice(-2),
+  ];
+  for (const answer of toForest) answer();
+  await settle();
+  assert.deepEqual(bench.opened, []);
+  assert.equal(bench.host.snapshot().condition, "waiting");
+  for (const answer of toDeep) answer();
+  await settle();
+  assert.equal(bench.opened.length, 1);
+  const asked = bench.hrefs.length;
+  bench.host.read(onMap("forest"), []);
+  assert.equal(bench.host.snapshot().condition, "drawn");
+  assert.equal(bench.hrefs.length, asked);
+});
+
+test("a broken picture of one kind does not take the scene from a map of another", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const bench = await onForest();
+  const [broken] = own("dunes");
+  bench.host.read(onMap("forestDeep"), []);
+  await bench.arrive(broken);
+  bench.waits[0]();
+  await settle();
+  await bench.arrive(broken);
+  assert.equal(bench.host.snapshot().condition, "not-drawn");
+  bench.host.read(onMap("forest"), []);
+  assert.equal(bench.host.snapshot().condition, "drawn");
+});
+
+test("a set that fails after the player has left for another map takes nothing from that one", async () => {
+  const bench = await onForest();
+  const [broken] = own("dunes");
+  bench.host.read(onMap("forestDeep"), []);
+  bench.host.read(onMap("forest"), []);
+  await bench.arrive(broken);
+  bench.waits[0]();
+  await settle();
+  await bench.arrive(broken);
+  assert.equal(bench.host.snapshot().condition, "drawn");
+});
+
+test("a map read off the screen asks for its pictures only at the next entry", async () => {
+  const bench = await onForest();
+  const asked = bench.hrefs.length;
+  bench.host.leave();
+  bench.host.read(onMap("forestDeep"), []);
+  assert.equal(bench.hrefs.length, asked);
+  bench.host.enter();
+  assert.deepEqual(bench.hrefs.slice(asked), own("dunes"));
 });
 
 // --- time ------------------------------------------------------------------------------------------
@@ -525,19 +750,19 @@ for (const [name, put] of Object.entries(HIDDEN)) {
     assert.equal(xOf(only(bench)), AT_EDGE);
   });
 
-  test(`a scene ${name} ends its short effects and the return of its tint`, async () => {
+  test(`a scene ${name} ends its short effects and the return of its warmth`, async () => {
     // decision: D-367 "Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden"
-    // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+    // decision: D-620 "A loss of the streak takes the warmth back over 2 s"
     const bench = await standing(withRun(withSticks(0), { streak: 480 }));
     bench.host.read(withRun(withSticks(1), { streak: 0 }), [GATHERED]);
     const running = only(bench);
     assert.notEqual(running.elements.flight, null);
-    assert.equal(running.strengths.tint, 0.8);
+    assert.equal(running.strengths.warmth, 1);
     put(bench, true);
     put(bench, false);
     const shown = only(bench);
     assert.equal(shown.elements.flight, null);
-    assert.equal(shown.strengths.tint, 0);
+    assert.equal(shown.strengths.warmth, 0);
   });
 
   test(`a moment of a scene ${name} stands on its last image on the return`, async () => {

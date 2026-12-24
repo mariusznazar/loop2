@@ -153,7 +153,7 @@ test("the spells' status words read as the combat record and the pick need them"
   assert.equal(ACTIONS.renew.status, "Odnawia");
 });
 
-test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open", () => {
+test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open and the four enchantings, last", () => {
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
@@ -167,7 +167,17 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
   assert.equal(ACTION_GROUPS.spells.label, "Czary");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "spells"),
-    ["wrap", "sense", "summon", "renew", "greatRenewal"],
+    [
+      "wrap",
+      "sense",
+      "summon",
+      "renew",
+      "greatRenewal",
+      "enchantFlame",
+      "enchantEmber",
+      "enchantFrost",
+      "enchantWarmth",
+    ],
   );
 });
 
@@ -195,8 +205,8 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
   );
 });
 
-test("the seven spell trees after „Płomyk” stand last in the skills, with their thresholds and pairs", () => {
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+test("the seven spell trees stand after „Płomyk” and before „Zaklinanie przedmiotów”, which is last, with their thresholds and pairs", () => {
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   const spellTrees = [
     "wrapSpell",
@@ -207,9 +217,10 @@ test("the seven spell trees after „Płomyk” stand last in the skills, with t
     "emberSpell",
     "frostSpell",
   ];
-  assert.deepEqual(ids.slice(-7), spellTrees);
+  assert.deepEqual(ids.slice(-8, -1), spellTrees);
+  assert.equal(ids.at(-1), "enchanting");
   // The character skills of D-495, the fourth tree of the craftsman, „Krzesanie ognia” (D-560), among them.
-  assert.equal(ids.length, 20);
+  assert.equal(ids.length, 21);
   assert.deepEqual(
     spellTrees.map((id) => [SKILLS[id].name, SKILLS[id].thresholds]),
     [
@@ -235,10 +246,11 @@ test("the seven spell trees after „Płomyk” stand last in the skills, with t
   assert.deepEqual(SKILLS.frostSpell.grownBy, [{ action: "frost" }]);
 });
 
-test("the seven trees are among the elemental mage's predispositions, after the others", () => {
+test("the seven trees are among the elemental mage's predispositions, after the others, and „Zaklinanie przedmiotów” is the last of them", () => {
   // decision: D-150 "„Żar” grows „Rzucanie czaru Żar” and „Szron” grows „Rzucanie czaru Szron”, both trees standing among the elemental mage’s predispositions."
   // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”, and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well, both trees standing among the elemental mage’s predispositions"
-  assert.deepEqual(ARCHETYPES.elementalMage.predispositions.slice(-7), [
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  assert.deepEqual(ARCHETYPES.elementalMage.predispositions.slice(-8), [
     "wrapSpell",
     "sparkSpell",
     "gustSpell",
@@ -246,6 +258,7 @@ test("the seven trees are among the elemental mage's predispositions, after the 
     "renewSpell",
     "emberSpell",
     "frostSpell",
+    "enchanting",
   ]);
 });
 
@@ -477,8 +490,9 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
   }
   // The ten of the fighting and spell branches, and the three of the making that name a count of their
   // own: „Ostra krawędź”, „Wytrzymałe narzędzia” and „Mocna tarcza” (D-562). The
-  // three of „Żar” and „Szron” that count damage or turns (D-581).
-  assert.equal(withForms, 16, "the inflecting units of the data");
+  // three of „Żar” and „Szron” that count damage or turns (D-581). The one of „Mocniejszy płomyk”,
+  // which counts the damage it takes off (D-793).
+  assert.equal(withForms, 17, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

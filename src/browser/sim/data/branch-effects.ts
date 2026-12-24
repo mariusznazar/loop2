@@ -74,6 +74,11 @@ export type BranchEffect =
         | "renewBlows";
       amount: number;
     }
+  /**
+   * What the ranks add to the number a „Zaklnij” puts into a piece, by `amount` for each rank of the
+   * one that enchants (D-793): the damage „płomyk” takes off a blow and the minutes of the warmth.
+   */
+  | { kind: "flameWeakening" | "warmthMinutes"; amount: number }
   | { kind: "lastingWrap"; blows: number }
   /**
    * Food eaten at a burning campfire takes `percent` of the cooling of the body away for `minutes`

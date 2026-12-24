@@ -73,6 +73,10 @@ const REGISTER = {
     "kickPaw",
     "summon",
     "greatRenewal",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
   ],
   conditions: [
     "always",
@@ -152,6 +156,7 @@ const REGISTER = {
     "renewSpell",
     "emberSpell",
     "frostSpell",
+    "enchanting",
   ],
   branches: [
     "keenEye",
@@ -225,6 +230,11 @@ const REGISTER = {
     "warmMeal",
     "summoning",
     "greatRenewing",
+    "strongerWeaponFlame",
+    "longerClothingWarmth",
+    "weaponEmber",
+    "weaponFrost",
+    "cheaperEnchanting",
   ],
   maps: [
     "forestEdge",

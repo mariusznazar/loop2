@@ -6,7 +6,7 @@ import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
-import type { SolvingDef } from "../sim/data/maps.js";
+import type { SolvingDef } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import {
@@ -15,7 +15,6 @@ import {
   SCENE_GLOWS,
   SCENE_MAGES,
   SCENE_PROPS,
-  SCENE_TINT,
 } from "../sim/data/scene.js";
 import type { SceneGlowBoxes, ScenePicture } from "../sim/data/scene.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
@@ -81,11 +80,12 @@ export type SceneDrawing = {
    */
   badge: SceneBadge | null;
   /**
-   * How far the tint of the scene's light has gone from its cool end to its warm one, from 0 to 1:
-   * the streak over the one the map's condition asks for up to `SCENE_TINT.requiredShare`, and 1 only
-   * at a completion.
+   * The warmth the streak lays over the light of the map, from 0 to 1: even in the streak up to the one
+   * the map's condition asks for, then level (D-620).
    */
-  tint: number;
+  warmth: number;
+  /** The full gold of a completion: 1 at a completion and 0 otherwise (D-620). */
+  gold: number;
   /** The thickness of the frost on the frame's edges in the scene's pixels, a whole number from 0 up. */
   frost: number;
   /** The moment in which time stands still that the scene shows; null while the map run goes on or is paused by the player. */
@@ -229,56 +229,55 @@ function fireOf(
 }
 
 /**
- * The tint of the scene's light, from 0, the cool tint, to 1, the warm one (D-315, D-316). It goes up
- * evenly with the streak to `SCENE_TINT.requiredShare` at the streak the map's solving condition asks
- * for and stays there when the streak goes on growing, and only a completion makes it 1. No map asks for
- * no streak today; no decision gives the tint of a map that does, and until one does it stays at 0, the
- * cool tint, before a completion. It is given
- * with four decimals, which is finer than a step of tone the eye tells apart.
+ * The warmth of the streak (D-620). A map whose condition asks for no streak has none. It is given with
+ * four decimals, which is finer than a step of tone the eye tells apart.
  */
-function tintOf(run: GameMapRun): number {
-  if (run.completion !== null) return 1;
+function warmthOf(run: GameMapRun): number {
   const solving: SolvingDef = MAPS[run.mapId].solving;
   const required = solving.streak;
   if (required === undefined) return 0;
-  const reached =
-    (Math.min(run.streak, required) / required) * SCENE_TINT.requiredShare;
-  return Number(reached.toFixed(4));
+  return Number((Math.min(run.streak, required) / required).toFixed(4));
 }
 
 /**
  * The thickness of the frost on the frame's edges, in the scene's pixels (D-372): none at the
  * temperature the body starts at, growing evenly to its greatest at the chill and staying there below
- * it, a whole number of pixels so that it grows by squares of the scene's grid.
+ * it, a whole number of pixels so that it grows by squares of the scene's grid. Where there is any, it
+ * has at least its first thickness, which holds its outline and its fill together.
  */
 function frostOf(run: GameMapRun): number {
-  const { none, full, thickness } = SCENE_FROST;
+  const { none, full, first, thickness } = SCENE_FROST;
   const cold = (none - run.body.temperature) / (none - full);
-  return Math.round(Math.min(1, Math.max(0, cold)) * thickness);
+  const pixels = Math.round(Math.min(1, Math.max(0, cold)) * thickness);
+  return pixels === 0 ? 0 : Math.max(pixels, first);
 }
 
 /**
- * How the scene shows the tint of its light, kept from reading to reading: the tint shown, from 0 to 1;
- * the tint a return to a cooler one started from, or null while none runs; and the number that tells
+ * How the scene shows the warmth, kept from reading to reading: the warmth shown, from 0 to 1;
+ * the warmth a return to a lower one started from, or null while none runs; and the number that tells
  * one return, or one standing at once, from the next.
  */
-export type TintShown = { shown: number; from: number | null; serial: number };
+export type WarmthShown = {
+  shown: number;
+  from: number | null;
+  serial: number;
+};
 
 /**
- * The tint the scene shows after a reading that puts it at `target`, from the tint it showed before
+ * The warmth the scene shows after a reading that puts it at `target`, from the warmth it showed before
  * (null at a first draw). It stands at once where the target puts it at a first draw, at the start of a
  * map run (`placed`), at a death and at a completion. While the scene goes on, a fall of the target,
- * the loss of the streak, starts a return from the tint shown, which runs over 2 s, and the tint
+ * the loss of the streak, starts a return from the warmth shown, which runs over 2 s, and the warmth
  * follows a rise of the target and keeps a return that is running; while the scene stands still, in
- * the player's pause and at a discovery, it keeps the tint it shows, so that a fall in that time
- * starts its return where the scene goes on (D-322, D-316).
+ * the player's pause and at a discovery, it keeps the warmth it shows, so that a fall in that time
+ * starts its return where the scene goes on (D-620, D-322).
  */
-export function tintShown(
-  before: TintShown | null,
+export function warmthShown(
+  before: WarmthShown | null,
   target: number,
   standing: SceneStanding,
   placed: boolean,
-): TintShown {
+): WarmthShown {
   if (before === null || placed)
     return { shown: target, from: null, serial: (before?.serial ?? 0) + 1 };
   if (standing === "paused" || standing === "discovery") return before;
@@ -327,7 +326,8 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
     creature: creature === null ? null : drawnCreature(creature),
     met: metOf(state, run, standing),
     badge: badgeOf(state, run),
-    tint: tintOf(run),
+    warmth: warmthOf(run),
+    gold: run.completion === null ? 0 : 1,
     frost: frostOf(run),
     moment: momentOf(state, run, standing),
   };

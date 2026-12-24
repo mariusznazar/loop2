@@ -137,6 +137,10 @@ const AUTHORS = {
   "anvil-impact.svg": "Lorc",
   "thrown-knife.svg": "Lorc",
   "magnet.svg": "Lorc",
+  "candle-flame.svg": "Lorc",
+  "flaming-arrow.svg": "Lorc",
+  "ice-spear.svg": "Lorc",
+  "sun.svg": "Lorc",
 };
 // Titles of the current icon files, as the headings of their pages on game-icons.net give them
 // (the environment facts game-icons-<file name less .svg>-title).
@@ -210,6 +214,10 @@ const TITLES = {
   "anvil-impact.svg": "Anvil impact icon",
   "thrown-knife.svg": "Thrown knife icon",
   "magnet.svg": "Magnet icon",
+  "candle-flame.svg": "Candle flame icon",
+  "flaming-arrow.svg": "Flaming arrow icon",
+  "ice-spear.svg": "Ice spear icon",
+  "sun.svg": "Sun icon",
 };
 
 /** `html` read by the page's document: a container of the nodes it holds. */

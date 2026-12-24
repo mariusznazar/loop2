@@ -14,6 +14,7 @@ import {
 import { combatText } from "../../dist/browser/view/combat-line.js";
 import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import {
+  gearBadges,
   pieceNumbers,
   pieceWords,
 } from "../../dist/browser/view/gear-lines.js";
@@ -350,7 +351,7 @@ test("the chronicle writes the refill of an empty pocket by „Ucisk” as a lin
   assert.equal(eventEntry(turn(false), null), null);
 });
 
-// decision: D-367 "The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading."
+// decision: D-367 "The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading, or, with „Obchód”, which walks between the two sides of its prop (D-364), at the place the character has reached, and the icon of D-365 goes on with a character whose „Obchód” goes on."
 test("the end of „Załóż” in the same reading as a gathering leaves the scene no effect of the gathering", () => {
   const program = setProgram(
     withEdgeSolved(newKnowingGame()),
@@ -404,4 +405,37 @@ test("the words of a tool that shortens nothing give its uses left and no minute
   };
   assert.equal(pieceNumbers(noShortening), "24/30 użyć");
   assert.equal(pieceWords(noShortening), "Toporek — 24/30 użyć");
+});
+
+// Catches the enchantment written by the words of a piece alone, so that the details of the chest, which
+// write the numbers under the name, or the badge of the main hand on a map run lose it.
+test("the numbers of an enchanted piece and the badge of the main hand carry its enchantment", () => {
+  // decision: D-467 "The words of an enchanted piece give its enchantment after its numbers in each of these places, as „Tłuk — 16/22 ciosów, 14 obrażeń, płomyk 4”, „żar 5 na turę” or „szron” there, and „Kaftan ze skóry — 480/900 min, −26 % chłodu, ciepło 60 min”, the whole time of the warmth."
+  const club = {
+    kind: "club",
+    numbers: { damage: 14, blows: 22 },
+    wear: 6,
+    enchantment: { kind: "ember", value: 5 },
+  };
+  assert.equal(pieceNumbers(club), "16/22 ciosów, 14 obrażeń, żar 5 na turę");
+  const noGear = {
+    mainHand: null,
+    secondHand: null,
+    head: null,
+    torso: null,
+    legs: null,
+    pocket1: null,
+    pocket2: null,
+    pocket3: null,
+    back: null,
+  };
+  const [badge] = gearBadges({
+    gear: { ...noGear, mainHand: "club" },
+    gearPieces: { ...noGear, mainHand: club },
+    wear: {},
+  });
+  assert.equal(
+    badge.text,
+    "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń, żar 5 na turę)",
+  );
 });

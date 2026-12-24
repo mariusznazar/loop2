@@ -658,7 +658,8 @@ const ROWS = [
   },
   {
     // D-121: the first club crafted brings „Odnów”, and its tree „Rzucanie czaru Odnowa” brings
-    // „Wielka odnowa” with it (D-195, D-773). The club itself is not revealed by its making.
+    // „Wielka odnowa” with it (D-195, D-773). It is the first weapon that can be enchanted too, so it
+    // brings „Zaklnij płomykiem” and the tree of enchanting. The club itself is not revealed by its making.
     name: "the first crafted club",
     prepare: (run) => ({
       character: {
@@ -667,10 +668,16 @@ const ROWS = [
       },
       current: ending(run, { kind: "craft", item: "club" }),
     }),
-    actions: ["renew", "greatRenewal"],
+    actions: [
+      "renew",
+      "greatRenewal",
+      "enchantFlame",
+      "enchantEmber",
+      "enchantFrost",
+    ],
     conditions: [],
     items: [],
-    trees: ["renewSpell"],
+    trees: ["renewSpell", "enchanting"],
     creatures: [],
     archetypes: [],
   },
@@ -712,6 +719,91 @@ for (const row of ROWS) {
     ]);
   });
 }
+
+/**
+ * The discoveries of the minute that ends the crafting of `item` from `uses`, on a sent game that
+ * holds the recipe and knows the actions and trees given.
+ */
+function craftedOnce(item, uses, actions = ["explore", "craft"], trees = []) {
+  const understanding = completeUnderstanding({
+    actions,
+    conditions: ["always"],
+    items: [item],
+    trees,
+  });
+  const state = prepared(understanding, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, ...uses },
+    },
+    current: ending(run, { kind: "craft", item }),
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.equal(result.state.run.character.backpack[item], 1, "precondition");
+  return discoveries(result.events);
+}
+
+const ENCHANTABLE_WEAPONS = [
+  ["stoneKnife", { stone: 2 }],
+  ["spear", { stick: 1, stone: 1, rope: 1 }],
+  ["fangKnife", { wolfFang: 1 }],
+];
+const CLOTHING = [
+  ["fiberCap", { fiber: 4 }],
+  ["fiberTunic", { fiber: 8 }],
+  ["fiberLeggings", { fiber: 6 }],
+  ["leatherTunic", { wolfHide: 2 }],
+  ["furTunic", { bearFur: 1 }],
+];
+
+test("the first stone knife, spear or fang knife crafted brings „Zaklnij płomykiem”, „żarem” and „szronem” with their tree", () => {
+  // decision: D-121 "The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”."
+  for (const [item, uses] of ENCHANTABLE_WEAPONS) {
+    const [found, ...others] = craftedOnce(item, uses);
+    assert.deepEqual(others, [], item);
+    assert.deepEqual(
+      found.actions,
+      ["enchantFlame", "enchantEmber", "enchantFrost"],
+      item,
+    );
+    assert.deepEqual(found.trees, ["enchanting"], item);
+  }
+});
+
+test("the first clothing crafted brings „Zaklnij ciepłem”, „żarem” and „szronem” with their tree", () => {
+  // decision: D-121 "The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”."
+  for (const [item, uses] of CLOTHING) {
+    const [found, ...others] = craftedOnce(item, uses);
+    assert.deepEqual(others, [], item);
+    assert.deepEqual(
+      found.actions,
+      ["enchantEmber", "enchantFrost", "enchantWarmth"],
+      item,
+    );
+    assert.deepEqual(found.trees, ["enchanting"], item);
+  }
+});
+
+test("a weapon or clothing crafted after the other kind brings its own action alone, and a second one of a kind nothing", () => {
+  // decision: D-121 "The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”."
+  const afterWeapon = [
+    ["explore", "craft", "enchantFlame", "enchantEmber", "enchantFrost"],
+    ["enchanting"],
+  ];
+  const [clothing] = craftedOnce("fiberCap", { fiber: 4 }, ...afterWeapon);
+  assert.deepEqual(clothing.actions, ["enchantWarmth"]);
+  assert.deepEqual(clothing.trees, []);
+  assert.deepEqual(craftedOnce("stoneKnife", { stone: 2 }, ...afterWeapon), []);
+
+  const afterClothing = [
+    ["explore", "craft", "enchantEmber", "enchantFrost", "enchantWarmth"],
+    ["enchanting"],
+  ];
+  const [weapon] = craftedOnce("stoneKnife", { stone: 2 }, ...afterClothing);
+  assert.deepEqual(weapon.actions, ["enchantFlame"]);
+  assert.deepEqual(weapon.trees, []);
+  assert.deepEqual(craftedOnce("fiberCap", { fiber: 4 }, ...afterClothing), []);
+});
 
 // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack, by
 // „Zbierz”, by „Obchód” or from a beaten creature. The items the recipes of the data use, as the data

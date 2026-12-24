@@ -467,7 +467,7 @@ Siedziba, the screen Postać and the scene show a standing figure from the same 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: one canvas serving every entry to the screen of a map run, every game and a map of another kind of place (D-314); of the scene's pictures, one common set and one set for each kind of place, a map asking for the common set and its own kind's alone, and each set fetched once and kept; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
   - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
   - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
@@ -1093,16 +1093,18 @@ Permanent refusal tests for font files and the local interface preview server ar
 
 `npm test` without arguments runs the full gate; `npm test -- <test file>` accepts exactly one test file and runs only it, building the game first for Node but not for Python, without other tests, the foundation check or the check of the instruction files. A focused run with no executed test or a file that is not a test fails, and only the full gate suffices before a request. There is no configuration file limiting the whole run; a whole-run limit is reconsidered on a concrete problem with diagnosis time or a hanging run, while new or changed tests still bound their own waiting.
 
+`npm test -- --part <name>` runs one part of the full gate and nothing outside it. The parts together are the full gate, and a new test file enters a part by where it stands, with no list of files to extend. A part whose name is none of the parts, or that holds no test file, fails.
+
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** narrows D-73
-- **Verification:** invariants: focused-test-execution. tests: `npm test` without arguments running the build, the Node tests, the Python tests, the foundation check and the check of the instruction files; with one test file, refusing a second file and running only the one, after a build for a Node file and with none for a Python file, with no other test, no foundation check and no check of the instruction files, a failure of that file failing the run. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: focused-test-execution · gate-parts. tests: `npm test` without arguments running the build, the Node tests, the Python tests, the foundation check and the check of the instruction files; with one test file, refusing a second file and running only the one, after a build for a Node file and with none for a Python file, with no other test, no foundation check and no check of the instruction files, a failure of that file failing the run; the parts running each test file and each of the two checks once between them, a file in no list among them, and a part of an unknown name or with no test file failing. An agent compares a change with the part no invariant and no test holds:
   - complies: the full gate run before a request; a new test that waits for a process or a server within a time limit of its own
-  - violates: treating a focused pass as the full gate before a request; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
+  - violates: treating a focused pass, or the pass of one part, as the full gate before a request; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
 - **Origin:** none
 
-*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang.
-*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need.
+*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang. The parts let several machines share one full gate (D-950); a part of the gate that is chosen by the same command keeps one entry point, and a part is weighed by the time its tests take, so its name says nothing of what it holds.
+*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need; for the choice and the refusals of a part, unknown.
 
 ### D-78 — How is one test case shaped?
 
@@ -1166,19 +1168,19 @@ The expectation of a test comes from the loop2 foundation — its decisions, inv
 
 ### D-83 — Where are tests written and how do they enter the gate?
 
-Tests keep Node and Python, their existing directories, to which the browser tests (D-81) add one of their own, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate's runner, `.the-way/gate/run_tests.py`, runs each directory that holds a `test_*.py` file git tracks, so a new `test_*.py` file runs once git tracks it. A test that runs the built game, whether it checks what the game computes or what it draws, is a Node test named `*.test.mjs`, because the mutation tests of the simulation (D-94) see no Python test; the Python tests are the tests of files, configuration, git, processes and containers and the test of `simulation-isolation` (D-393).
+Tests keep Node and Python, their existing directories, to which the browser tests (D-81) add one of their own, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate runs each directory that holds a `test_*.py` file git tracks, `tests/invariants` in processes of its own (D-951) and every other through the runner of the pinned process, `.the-way/gate/run_tests.py`, so a new `test_*.py` file runs once git tracks it. A test that runs the built game, whether it checks what the game computes or what it draws, is a Node test named `*.test.mjs`, because the mutation tests of the simulation (D-94) see no Python test; the Python tests are the tests of files, configuration, git, processes and containers and the test of `simulation-isolation` (D-393).
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-73
 - **Verification:** invariants: node-test-selection. An agent compares a change with the part no invariant holds:
   - complies: a new test that imports a module of the built game and checks what it computes, written as a Node test `*.test.mjs`; a new Python test of a file, a configuration, git, a process or a container; the test of `simulation-isolation` kept in Python
-  - complies: a new Node test named `*.test.mjs` in an existing directory of tests, a browser test in the directory of the browser tests; a new `test_*.py` file that git tracks, in an existing or a new directory, which the gate's runner runs with the others of its directory
+  - complies: a new Node test named `*.test.mjs` in an existing directory of tests, a browser test in the directory of the browser tests; a new `test_*.py` file that git tracks, in an existing or a new directory, which the gate runs with the others of its directory
   - violates: a new Python test that writes a Node program importing a module of the built game and checks what it computes or draws
   - violates: a new test named `*.spec.mjs` or written for another test runner; a new `test_*.py` file that git does not track, counted as covered by the gate because it stands on the disk
 - **Origin:** none
 
-*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the runner of the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The browser tests have a directory of their own because the gate runs them apart from the other Node tests (D-405). The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. The tests of the built game stand in Node because the mutation tests of the simulation (D-94) list only Node test files and do not see a Python test, so a Python test of the game leaves it unknown whether that test catches a broken game. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; moving the tests of the built game costs a rewrite of each of them in Node, while the Python tests of files, configuration, git, processes and containers stay, since a migration of them would unify the layout only, with no change in the behaviour of the game.
+*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The browser tests have a directory of their own because the gate runs them apart from the other Node tests (D-405). The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. The tests of the built game stand in Node because the mutation tests of the simulation (D-94) list only Node test files and do not see a Python test, so a Python test of the game leaves it unknown whether that test catches a broken game. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; moving the tests of the built game costs a rewrite of each of them in Node, while the Python tests of files, configuration, git, processes and containers stay, since a migration of them would unify the layout only, with no change in the behaviour of the game.
 *Rejected:* Migrating the tools and directories for uniformity, for the tests that do not run the built game — requires movement and coverage checks without a change to game behaviour; leaving the tests of the built game in Python — the mutation tests do not see them; changing the rule only for new tests — leaves the present Python tests of the game outside the mutation tests; inclusion by review alone — depends on a reviewer noticing an omitted file.
 
 ### D-84 — Which real mechanisms do new or changed tests exercise?
@@ -1354,20 +1356,20 @@ Every start of the loop2 server process by a loop2 test on the machine that runs
 
 ### D-94 — Where does loop2 use a mutation testing tool?
 
-Loop2 adopts StrykerJS for simulation, without a type-checking plugin, and the reviewer of the whole change runs it on what the change alters in that part: each whole function that holds a changed line, outside a function the whole statement, and a new file whole. The configuration lists every `tests/sim/*.test.mjs` file except `rules.test.mjs`. Browser-view joins by a change of this decision when a defect in calculating the drawing or lists passes through tests and review.
+Loop2 adopts StrykerJS for simulation, without a type-checking plugin, and the reviewer of the whole change runs it on what the change alters in that part: each whole function that holds a changed line, outside a function the whole statement, and a new file whole. The configuration lists every `tests/sim/*.test.mjs` file except `rules.test.mjs` and gives the initial test run of the tool a limit of 60 minutes. Browser-view joins by a change of this decision when a defect in calculating the drawing or lists passes through tests and review.
 
 Each range the tool is given is written as `<from>-<to>`, a range of one line too, and where the change moves or weakens tests the ranges take in the code those tests hold as well. The run is left out only where data alone changed, with no logic, or where a human agreed in that request to leave it out.
 
 - **Scope:** simulation, browser-view, build-tools
-- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range
+- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run
 - **Relations:** derives from D-73
 - **Verification:** invariants: mutation-test-selection. An agent compares a change with the decision:
   - complies: the reviewer of the whole change runs StrykerJS on the whole functions of the simulation that hold changed lines, a new file whole, each range written from its first line to its last, without a type-checking plugin; other parts retain the author's mental mutation check
-  - violates: installing a type-checking plugin; counting an author's mental check as the tool run for changed simulation files; a single line given with no end of its range; the run left out of a change of simulation logic with no agreement of a human; extending the tool to browser-view without changing the decision
+  - violates: installing a type-checking plugin; counting an author's mental check as the tool run for changed simulation files; the limit of the initial test run left at the default of the tool; a single line given with no end of its range; the run left out of a change of simulation logic with no agreement of a human; extending the tool to browser-view without changing the decision
 - **Origin:** none
 
-*Rationale:* Executing small changes to simulation code reveals assertions that miss altered behaviour without spending the author's reasoning on mechanically detectable cases. The TAP runner reuses the existing tests and the compiler accepts instrumented files; excluding the source-text rules test avoids testing the instrumenter's spelling. Accepted costs are development dependencies, compilation and mutation runtime, and manual assessment of survivors, including ones other test suites would kill. A run over whole changed files takes long enough that it gets left out, while the tool alters only code that lies wholly inside a range, so a range that cuts a function misses what crosses its edge, and a line written with no end of a range matches no file.
-*Rejected:* Mental mutation alone for simulation — spends reasoning on cases a tool can execute; a type-checking plugin — unnecessary for the accepted instrumented build; mutation testing browser-view immediately — extends cost before the stated return condition.
+*Rationale:* Executing small changes to simulation code reveals assertions that miss altered behaviour without spending the author's reasoning on mechanically detectable cases. The TAP runner reuses the existing tests and the compiler accepts instrumented files; excluding the source-text rules test avoids testing the instrumenter's spelling. Accepted costs are development dependencies, compilation and mutation runtime, and manual assessment of survivors, including ones other test suites would kill. A run over whole changed files takes long enough that it gets left out, while the tool alters only code that lies wholly inside a range, so a range that cuts a function misses what crosses its edge, and a line written with no end of a range matches no file. Before the first mutant the tool runs every listed test file, whatever the range, and with its default limit it ended there with no mutant tried; under the limit of 60 minutes that run took 13 minutes on one computer beside other work, a measurement that is the product's own and whose record is not open to a reader of the repository. Accepted with it: an initial run that hangs is ended only after an hour.
+*Rejected:* Mental mutation alone for simulation — spends reasoning on cases a tool can execute; a type-checking plugin — unnecessary for the accepted instrumented build; mutation testing browser-view immediately — extends cost before the stated return condition; for the limit of the initial test run, unknown.
 
 ### D-95 — When is the mutation testing tool removed?
 
@@ -1683,7 +1685,7 @@ In one run of the gate, whichever of its processes need a daemon, Docker Desktop
   - violates: a test that keeps its own check of the daemon and is skipped on it, so that a stopped Docker Desktop is never started for it; a gate whose wait for a daemon, with no other limit set for the run, is other than 3 minutes
 - **Origin:** none
 
-*Rationale:* the gate starts Docker every time, whatever an agent remembers, and today only the game uses Docker; a start left to an agent's memory leaves a forgotten Docker as an unchecked test in a request. A run of one test file starts it too, since agents run one file when they look for a cause, and a file that needs Docker fails without it. Three minutes is a margin of over three times the estimated start of half a minute to a minute (not measured), and costs a run those three minutes once where Docker does not rise. Only an answer of the daemon counts as Docker being up, because that answer is what the tests need. Docker Desktop in Resource Saver can serve a command that runs no container without waking the machine of its daemon, so only a question the daemon itself answers shows it up: on one computer running Windows with WSL, Docker Desktop with engine 29.7.2, having stopped its daemon for Resource Saver, answered `docker version` and six other commands that run no container from its cache and, of the nine such commands tried, woke the daemon only for `docker system df`, which it answered once the daemon ran; Docker Desktop 4.99.0 with engine 29.9.3 answered `docker version` from its cache too and woke the daemon for `docker system df`; this observation is the product's own, and its record is not open to a reader of the repository. Accepted with it: a later Docker Desktop that serves `docker system df` from its cache would let an answer of the cache pass for the daemon's again, and nothing would show it. A computer with no Docker Desktop keeps the skip it had, at once, where no daemon answers; a daemon that answers there is used as it is anywhere, so that the tests of containers run wherever a daemon answers, such as a Linux machine of CI that has no Docker Desktop. The tests of a run stand in several processes, one for each directory of Python tests, so a start that did not finish is recorded outside any one process; otherwise each of those processes would wait the whole limit again. A start still going is known to the others by a lock held outside any one process for the length of the start, because those processes may run at the same time and each would otherwise find no daemon and no record and start Docker Desktop and wait for it itself; where the holder ends, the operating system releases its lock, on Windows after a time that depends on available system resources, so a start that ended with its process holds the others for that time at most, and a process that waits gives up at its own limit with the gap of a start that did not finish; that start recorded nothing that anyone waited for, so the next process begins it again.
+*Rationale:* the gate starts Docker every time, whatever an agent remembers, and today only the game uses Docker; a start left to an agent's memory leaves a forgotten Docker as an unchecked test in a request. A run of one test file starts it too, since agents run one file when they look for a cause, and a file that needs Docker fails without it. Three minutes is a margin of over three times the estimated start of half a minute to a minute (not measured), and costs a run those three minutes once where Docker does not rise. Only an answer of the daemon counts as Docker being up, because that answer is what the tests need. Docker Desktop in Resource Saver can serve a command that runs no container without waking the machine of its daemon, so only a question the daemon itself answers shows it up: on one computer running Windows with WSL, Docker Desktop with engine 29.7.2, having stopped its daemon for Resource Saver, answered `docker version` and six other commands that run no container from its cache and, of the nine such commands tried, woke the daemon only for `docker system df`, which it answered once the daemon ran; Docker Desktop 4.99.0 with engine 29.9.3 answered `docker version` from its cache too and woke the daemon for `docker system df`; this observation is the product's own, and its record is not open to a reader of the repository. Accepted with it: a later Docker Desktop that serves `docker system df` from its cache would let an answer of the cache pass for the daemon's again, and nothing would show it. A computer with no Docker Desktop keeps the skip it had, at once, where no daemon answers; a daemon that answers there is used as it is anywhere, so that the tests of containers run wherever a daemon answers, such as a Linux machine of CI that has no Docker Desktop. The tests of a run stand in several processes, one or more for each directory of Python tests, so a start that did not finish is recorded outside any one process; otherwise each of those processes would wait the whole limit again. A start still going is known to the others by a lock held outside any one process for the length of the start, because those processes may run at the same time and each would otherwise find no daemon and no record and start Docker Desktop and wait for it itself; where the holder ends, the operating system releases its lock, on Windows after a time that depends on available system resources, so a start that ended with its process holds the others for that time at most, and a process that waits gives up at its own limit with the gap of a start that did not finish; that start recorded nothing that anyone waited for, so the next process begins it again.
 *Rejected:* a rule of the way that lets an agent start a local service its checks need — depends on whether the agent remembers it, and only the game uses Docker today; nothing — each forgetting still ends as an unchecked test in the request; 2 minutes — a smaller margin, and a slow start, after an update of Windows for one, ends in a skip as it does today; 5 minutes — a run lengthens by 5 minutes where Docker does not rise; a start only in a run of the whole gate — one file still fails as it does today, and an agent or the human starts Docker by hand; the skip at once on every computer with no Docker Desktop, a daemon that answers included — a shorter run of CI, but the tests of containers then run only on the operator's computer and show in the log of CI as skipped, and the gate would have to stop running them where a daemon answers.
 
 ### D-391 — What becomes of the Docker Desktop that the gate started, once the run is over?
@@ -1720,44 +1722,46 @@ The gate starts Docker Desktop whatever the free memory of the computer is; it k
 
 The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails. The check of the instruction files stops the gate where it reports an error, and does not where it reports only warnings. Neither the Node tests nor the browser tests run at the same time as the directories of Python tests or as one another.
 
+A part of the full gate (D-77) runs the stages it holds in the same order and ends at the first that fails, and builds the game only where it holds Node tests or browser tests. Parts run at the same time only on separate machines.
+
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77
-- **Verification:** tests: a run of the full gate running the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build, the browser tests after the Node tests and the check of the instruction files last; a browser test that fails and a foundation check that fails each ending the gate; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0. An agent compares a change with the part no test holds:
+- **Verification:** tests: a run of the full gate running the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build, the browser tests after the Node tests and the check of the instruction files last; a browser test that fails and a foundation check that fails each ending the gate; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0; a part building the game before its Node tests and its browser tests, and ending at a Node test, a browser test, a directory of Python tests or a foundation check that fails. An agent compares a change with the part no test holds:
   - complies: the Node tests run to their end, then the browser tests to theirs, before the directories of Python tests start
-  - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; a later stage run after a build, a Node test or a Python test that failed
+  - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; two parts started at the same time on one computer; a later stage run after a build, a Node test or a Python test that failed
 - **Origin:** none
 
-*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them.
-*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order.
+*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them. Parts at the same time on one computer would share its memory and processor as the stages would, while separate machines share neither.
+*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order; for the stages of a part, unknown.
 
 ### D-406 — Does the full gate run the directories of Python tests one after another or at the same time?
 
-The full gate runs the directories of Python tests at the same time, giving the runner of the Python tests no argument that limits how many of them run at once. A run of the gate with the directories at the same time starts Docker Desktop at most once and waits for it at most once, whichever directories need a daemon, so that `gate-docker-start-waits-once` holds in it.
+The full gate runs the directories of Python tests at the same time, with no limit on how many of them run at once. A run of the gate with the directories at the same time starts Docker Desktop at most once and waits for it at most once, whichever directories need a daemon, so that `gate-docker-start-waits-once` holds in it. A part of the full gate (D-77) runs its directories of Python tests one after another and starts none after one that fails.
 
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77 · derives from D-390
-- **Verification:** tests: the directories of Python tests running at the same time, not one after another, in a run of the whole gate, and a run of the whole gate with them that starts Docker Desktop once and waits for it once. An agent compares a change with the part no test holds:
-  - complies: the runner of the Python tests started by the full gate with no argument `--jobs`
-  - violates: the runner of the Python tests started by the full gate with `--jobs` and a number of 2 or more, so that a gate with more directories than that number runs some of them after others
+- **Verification:** tests: the directories of Python tests running at the same time, not one after another, in a run of the whole gate, and a run of the whole gate with them that starts Docker Desktop once and waits for it once; a part whose first directory of Python tests fails starting no other. An agent compares a change with the part no test holds:
+  - complies: the full gate starting every directory of Python tests at once, however many there are
+  - violates: the full gate starting at most 2 directories, or any fixed number of them, at once, so that a gate with more directories than that runs some of them after others
 - **Origin:** none
 
-*Rationale:* the directories at the same time shorten the gate: three full runs with them so, on one computer of 32 GB as it was, with other work on it that no file of the repository records, took 18.3 to 19.6 minutes, while the gate with the directories one after another was measured earlier at 23 to 24 minutes on a slow computer and at 24.0 to 28.0 minutes with another cycle working beside it; that measurement is a note made on 2026-11-12 outside the repository, and the conditions of the two sets of runs are not alike. These measurements are the product's own, and their records are not open to a reader of the repository. What stood in the way of the directories at the same time was the start of Docker Desktop, which two of them began each for itself; it is begun once for the run now, as D-390 gives, and the tests that use Docker give the containers, images and volumes they make names with a random part, so that they do not meet by name. Accepted with it: the directories share the memory and the processor of the computer at the same time.
-*Rejected:* the directories one after another, giving the runner of the Python tests `--jobs 1` — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the directories at the same time.
+*Rationale:* the directories at the same time shorten the gate: three full runs with them so, on one computer of 32 GB as it was, with other work on it that no file of the repository records, took 18.3 to 19.6 minutes, while the gate with the directories one after another was measured earlier at 23 to 24 minutes on a slow computer and at 24.0 to 28.0 minutes with another cycle working beside it; that measurement is a note made on 2026-11-12 outside the repository, and the conditions of the two sets of runs are not alike. These measurements are the product's own, and their records are not open to a reader of the repository. What stood in the way of the directories at the same time was the start of Docker Desktop, which two of them began each for itself; it is begun once for the run now, as D-390 gives, and the tests that use Docker give the containers, images and volumes they make names with a random part, so that they do not meet by name. Accepted with it: the directories share the memory and the processor of the computer at the same time. In a part, the directories one after another add little, since the work of the gate is already divided between the parts so that they end at about the same time. Accepted with it: a failure in one directory of a part hides the result of the next until it is mended.
+*Rejected:* the directories one after another — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the directories at the same time; for the order of the directories in a part, unknown.
 
 ### D-413 — How does CI check a pull request into `main`?
 
-On every pull request into `main`, GitHub Actions runs the one command of tests on a Linux machine, in a job named `tests`, a name that stays as it is, and no other checking command stands beside it. The workflow starts on the event `pull_request`, never on `pull_request_target`, and its token only reads and it holds no secret. No text of the request stands in a command, and no step or job lets a failing run pass.
+On every pull request into `main`, GitHub Actions runs the one command of tests on Linux machines, divided between them as D-950 gives, and gives its result in a job named `tests`, a name that stays as it is, and no other checking command stands beside it. The workflow starts on the event `pull_request`, never on `pull_request_target`, and its token only reads and it holds no secret. No text of the request stands in a command, and no step or job lets a failing run pass.
 
-The actions stand at the commits of their releases. The job has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit. The steps before the one command only set the machine up.
+The actions stand at the commits of their releases. A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit. The steps before the one command only set the machine up.
 
 - **Scope:** agent-workflow, build-tools
 - **Based on:** github-ubuntu-runner-docker
 - **Relations:** derives from D-77
-- **Verification:** tests: the workflow of the pull request, read as text: its event, its branch, its read-only token, no secret and no expression of the request inside a command; the one command as its last step with only the set-up steps before it and the three actions it uses; no `continue-on-error` in the file; the actions at commits; the checkout with the submodule, the whole history and no stored credential, and nothing that moves the submodule; `origin/HEAD` set right after the checkout and before the one command; the Python and the Node.js release taken from the files that declare them; the job's name, a Linux machine and a time limit. An agent compares a change with the part no test holds:
+- **Verification:** tests: the workflow of the pull request, read as text: its event, its branch, its read-only token, no secret and no expression of the request inside a command; the one command as the last step of the job that runs it, with only the set-up steps before it and the three actions it uses, and no other job but the one of the result; no `continue-on-error` in the file; the actions at commits; the checkout with the submodule, the whole history and no stored credential, and nothing that moves the submodule; `origin/HEAD` set right after the checkout and before the one command; the Python and the Node.js release taken from the files that declare them; the name of the job of the result, a Linux machine and a time limit for each job. An agent compares a change with the part no test holds:
   - complies: a change that adds a step setting up a tool the one command needs, with the list of set-up commands and of actions in the test extended in the same change
-  - violates: a second workflow file or a second job that runs a check of the code on a pull request, such as a linter or a scanner, beside the one command
+  - violates: a second workflow file or a further job that runs a check of the code on a pull request, such as a linter or a scanner, beside the one command
 - **Origin:** none
 
 *Rationale:* a result of the one command counted on a machine other than the one the change was made on shows before the merge, whether the author ran it or not. The event `pull_request` runs the code of a request from outside in a job that holds no secret and reads only, so there is nothing for that code to read or write. The job's name stays because the rule of the repository that requires this check names it: a rename leaves the rule waiting for a check that never reports. The system is Linux because the game's containers are Linux containers: its image is built on Linux (D-263) and runs in a container (D-14), and the tests of containers build and run that image; this reason rests on the project's own setup. Docker is installed on the runner image of that system, so those tests can run instead of being skipped (D-390); the paths of Windows are checked by the gate run on the computer where the work is made. With a shallow history, or with no `origin/HEAD`, the foundation check has nothing to compare the branch with and passes without comparing. A step that lets a failing run pass would leave the required check green whatever the one command ends with. Accepted with it: the check stands beside the gate run before a request and does not replace it.
@@ -1904,6 +1908,33 @@ When another program holds the port the local start picked for its server by the
 
 *Rationale:* the start picks a free port and frees it before the built server listens, so another program can take it in between, and a connection that the port then accepts proves nothing, since it may be that program's. The start counts its server ready only when a server of its own process takes a connection to the port, which a program of another process cannot give. The case almost never happens, and the rerun costs one command. Risk taken, a hypothesis for the releases after the one the start was written on: the channel `net.server.socket` of `node:diagnostics_channel`, on which the proof rests, is marked by the documentation of Node.js 24 as Stability 1, experimental; a release that renames or drops it makes every start fail, after the wait for its server, with the failure `SERVER_NOT_READY`, which the test of the start shows at once.
 *Rejected:* the start picks a new port itself and tries again — more code and a test of the repeat, to spare one rerun in a case that almost never happens.
+
+### D-950 — How is the run of the tests of a pull request divided between the machines of GitHub Actions?
+
+GitHub Actions runs the one command of tests on a pull request (D-413) on several standard machines at the same time, at most 4 for one request, each running one part of `npm test` (D-77). The job `tests` runs after the parts and passes only where every part ran and passed: it fails where a part failed, was skipped or was canceled, and is itself never skipped.
+
+- **Scope:** agent-workflow, build-tools
+- **Based on:** github-actions-concurrent-jobs · github-actions-public-runs-free · github-actions-skipped-job-status · github-actions-needed-job-skip · github-actions-needed-job-result · github-actions-always-condition
+- **Relations:** derives from D-413 · derives from D-77
+- **Verification:** tests: the workflow of the pull request, read as text: a machine for each part of the gate and for nothing else, at most 4 of them; the job of the result waiting for the parts, running whatever they gave and passing on success alone.
+- **Origin:** none
+
+*Rationale:* every change waits for this run before its merge, and one standard machine took 11 to 16 minutes for it in runs of December 2026, a measurement that is the product's own and whose record is not open to a reader of the repository, while the parts take as long as the longest of them. The number of parts leaves room for the checks of 3 to 4 requests at the same time within the jobs GitHub runs at once for an account; the plan of the account was not read, so the lowest number is assumed. GitHub skips a job whose needed job did not succeed and counts a skipped required check as passed, so a job of the result that could be skipped would let a red request be merged. Accepted with it: no single machine shows the whole gate, and that the parts leave nothing out rests on `gate-parts`.
+*Rejected:* one machine with the Node tests beside the Python tests — saves about 3.5 minutes at most, because the processor is shared, and brings more random failures; one machine as it was — every request goes on waiting 11 to 16 minutes.
+
+### D-951 — In how many processes does the gate run the tests of `tests/invariants`?
+
+`npm test` runs the test files of `tests/invariants` in several processes at the same time, 4 by default, in the full gate and in the part of it that holds them. The environment variable `LOOP2_INVARIANT_PROCESSES` gives another number, and 1 runs one test after another. The test files that need a Docker daemon run in one of the processes, one after another.
+
+- **Scope:** build-tools
+- **Based on:** none
+- **Relations:** derives from D-77 · derives from D-406
+- **Verification:** tests: 4 files running at the same time with no setting, in the full gate and in the part, and no more than 4 of them; the setting giving more processes than 4, and one file after another at 1; the files that need Docker never running beside one another.
+- **Origin:** none
+
+*Rationale:* these tests are the longest directory of the gate, about 20 minutes on the computer of the product's owner beside other work, a measurement that is the product's own and whose record is not open to a reader of the repository, and an agent waits for them before every request. The number is small because several sessions often work on that computer at the same time, and each process may build a copy of the game of its own, which takes time and memory; the setting lets a computer with less free memory take fewer. The tests that use Docker stay in one process, since beside one another they would share one daemon and its builds.
+*Rejected:* several processes on GitHub alone — an agent on the computer goes on waiting 20 minutes; for the setting being a variable of the environment and for the tests that need Docker, unknown.
+
 
 ## The server: hosting, deployment, logs and failure reports
 
@@ -4610,6 +4641,8 @@ Carrying adds to the Understanding of the document what a new game holds from it
 
 An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it.
 
+The crafting of one named item is such an event of an entry too: an action held that the data reveal by that crafting proves that the player crafted the item, so carrying adds also what the same crafting reveals, as a held „Odnów” proves a crafted club and brings „Zaklnij płomykiem” (D-121). An action that the data reveal by the crafting of any item of a list proves no item of it, and an item held proves no crafting.
+
 A carried character holds every skill its archetype teaches today, one its document lacks with practice 0, and a skill its archetype no longer teaches is lost and named (D-96).
 
 - **Scope:** simulation
@@ -4617,17 +4650,21 @@ A carried character holds every skill its archetype teaches today, one its docum
 - **Relations:** derives from D-206 · narrows D-118 · narrows D-195
 - **Verification:** invariants: understanding-order. tests: a tree entering where its verb and
   target are held; a skill the document lacks coming with practice 0; no other event adding an
-  entry, an item the player probably held among them; an attack of any creature proved by a
-  creature the state holds, bringing the set of combat with its trees, and nothing of it to a state
-  that holds no creature. For an archetype with an event of its own, which no test holds yet, an
-  agent compares a change with the part no invariant and no test holds:
+  entry, an item the player probably held among them; an attack of any creature proved by a creature
+  the state holds, bringing the set of combat with its trees, and nothing of it to a state that
+  holds no creature. The crafting that a held action proves is held too: a held „Odnów” bringing
+  „Zaklnij płomykiem”, its tree, „Zaklnij żarem” and „Zaklnij szronem” and not „Zaklnij ciepłem”,
+  „Zaklnij płomykiem” held without „Odnów” bringing no „Odnów”, and an action of the crafting of any
+  item of a list proving no thing and a held item no crafting. For an archetype with an event of its
+  own, which no test holds yet, an agent compares a change with the part no invariant and no test
+  holds:
   - complies: a carried game that holds neither an archetype that the data add with an event of its
     own nor a character of it getting no such archetype
   - violates: such an archetype given to a carried game that holds neither it nor a character of it
 - **Origin:** none
 
-*Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised.
-*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown.
+*Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised. An action that only the crafting of one named item reveals is no guess but the proof of that crafting. Accepted with it: whoever later changes what reveals such an action has to settle whether it still proves the crafting.
+*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another.
 
 ### D-549 — Where does the name of an element that left the game's data stay?
 
@@ -5347,7 +5384,8 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
   last control of Siedziba, outside the cards of its tabs, opening the window of the credits with
   its heading and its list unfolded in the middle of the screen in the computer layout and as a
   sheet over a layer in the phone layout, the window closing with „✕”, with a click outside it,
-  with Escape and when the player leaves Siedziba.
+  with Escape and when the player leaves Siedziba; the list of the window scrolling in it where it is
+  longer than the window.
   For where
   the icons' source files stand and where the game draws its icons from, and for the list the
   window of Siedziba shows, an agent compares the change with the part no invariant and no test
@@ -5604,8 +5642,11 @@ Siedziba with its chest, one still picture whatever it holds, and the picture be
 stay as they are, composed of the pictures of Pixel Crawler, the regions differing by their pictures
 and Pustkowie standing on dry ground.
 
-The view may draw without a picture file only what has no drawing of its own — light, the sky in one
-flat colour, specks and the frost — while a character, a creature or a thing comes from a file. The
+The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are. The landscape of the forest is composed of trees and a tile of snow that the predecessor game, loop, cut from Pixel Crawler, until the human chooses the own drawings that take their place (D-415).
+
+The view may draw without a picture file only what has no drawing of its own — light, weather, the
+sky in one flat colour, specks and the frost — while a character, a creature or a thing comes from a
+file. The
 colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by
 at least 3:1 against the ground it lies on.
 
@@ -5613,45 +5654,57 @@ at least 3:1 against the ground it lies on.
 - **Based on:** pixel-crawler-terms · smoke-fire-particle-licence · cc-by-3-adaptation-credit
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
-  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
-  chest of the picture band holding pixels alone; the outline of the frost, and after a death of cold its outline or its fill, standing out by 3:1 or more
-  from the colours of the snow and of the sky measured where the frost lies; the specks of light rising over the open snow alone; the chest of the picture band one still picture, the same empty and full;
-  every picture file of the sprites having an assignment to a pack or to the game's own drawings in
-  the table of its test, which does not judge whether the assignment is right, and every pack that
-  table assigns a file to, where its licence asks for a credit, having a line among the game's
-  credits. For where the pictures come from, the sprite files no test reads, what the view draws
-  without a file and the colours of the effects, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
+  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of every kind of place and of the clearing and
+  chest of the picture band holding pixels alone; the outline or the fill of the frost standing out by
+  3:1 or more from the worst colour measured under the frost on each map that cools, at streak 0, at the
+  full streak, at a completion and after a death of cold; the specks of light
+  rising over the open ground of the clearing alone; the chest of the picture band one still
+  picture, the same empty and full; every picture file of the sprites having an assignment to a pack
+  or to the game's own drawings in the table of its test, which does not judge whether the assignment is right, or being named in the game's data as an own drawing of a kind of place, and every kind of place but the forest naming no picture of a pack, and every pack that table assigns a file to, where its licence asks for a
+  credit, having a line among the game's credits. For where the pictures come from, the sprite files
+  no test reads, what the view draws without a file and the colours of the effects, an agent
+  compares a change with the part no invariant and no test holds:
+  - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
+    Pixel Crawler, kept in `assets/sprites/` as a PNG file with no chunk but its pixels'; the snow,
+    the mist, the dust and the trembling of hot air drawn by the code of the view with no picture
+    file; a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
     PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
     the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
-    from the smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the
-    cloud of a scuffle is too; the smaller flame of the campfire a sprite file made from the frames
-    of the pack's fire with the flame cut down by hand; the light of the scene with its shadows, the
-    sky, the specks of light after a completion and the frost on the edges of the frame drawn by the
-    code of the view with no picture file; the specks standing out from the open snow they rise
-    over; the mushrooms of the scene drawn from nothing for the game, in the outline and the few colours the pack's things have; the picture of each region composed of sprites of Pixel Crawler, every pixel of them moved
-    unchanged, the picture of Pustkowie on dry, rust-coloured ground
-  - violates: a picture of a region made from the forest of the scene recoloured by a filter of the
+    from the smoke of Smoke & Fire Animated Particle [16x16], a light beige body in a
+    dark brown rim, in colours the scene's pictures hold, which the cloud of a scuffle is too; the
+    smaller flame of the campfire a sprite file made from the frames of the pack's fire with the
+    flame cut down by hand; the light of the scene with its shadows, the sky, the specks of light
+    after a completion and the frost on the edges of the frame drawn by the code of the view with no
+    picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
+    few colours the pack's things have; the specks standing out from the ground they rise over, snow
+    or dark earth; the picture of each region composed of sprites of Pixel Crawler, every pixel of
+    them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
+  - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
+    forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
+    recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
     test reads carrying text or metadata chunks; a picture taken from a
     further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
     human did not choose; the cloud of dust in a colour that does not stand out from the ground it
     stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
-    tree or the flame of the campfire drawn by the code of the view as a shape; a colour of the snow
-    or of the sky changed with no new measure of the frost against it; a speck in a colour that does
-    not stand out from the snow it rises over; a chest of the picture band drawn from an icon file
-    as a mask
+    tree or the flame of the campfire drawn by the code of the view as a shape; a colour of the
+    ground of a landscape, of a trunk or a wall at the edge of the frame or of the sky, or the light
+    on them, changed with no new measure of the frost against it; a speck in a colour that does not
+    stand out from the ground it rises over; a chest of the picture band drawn from an icon file as
+    a mask
 - **Origin:** none
 
 *Rationale:* on a figure of a pack the player does not see what they put on it, and pictures of several
 authors give the game a mixed look, so the game's own drawings are the source of its pictures, drawn
 in the spirit of Pixel Crawler, whose style the scene stands in, and traced from no picture of a pack.
 A picture of a pack stays until the human chooses the drawing that takes its place, so the game stays
-playable meanwhile and the choice of a drawing is the human's. The packs of loop keep one style and
+playable meanwhile and the choice of a drawing is the human's. The
+landscapes other than that of the forest replace no picture of a pack, so their drawings wait for no
+choice (D-415), and an own drawing brings no licence and no line of the credits. Accepted with it: for a
+part of the time the styles stand mixed. The packs of loop keep one style and
 known terms, and Pixel Crawler holds the fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
 Kept apart from what the server serves, as the icons and the fonts are, a picture reaches the player
 only through the build; it comes from outside the product, and holding pixels alone it cannot act in
@@ -5659,28 +5712,37 @@ the player's page. The terms of Pixel Crawler ask for no credit of a game with n
 allow its arts to be altered, so a picture made from them may be dimmed, composed and cut down by
 hand. The smoke of the pack Pixel Crawler is about as light as the ground and cannot be seen on it,
 and the pack Smoke & Fire Animated Particle holds a ready cloud in a flat style without outline,
-like the smoke of Pixel Crawler, that, recoloured to the browns of the scene, stands out from the
-ground; its licence asks for a credit, which the game gives. Light, a sky of one flat colour, a
-speck of one square and the frost need no drawing, so the code of the view draws them, and the one
-pixel style stays; a shape with a drawing, as a mage or a prop, would stand beside the pixels as a
-smooth shape. The sky shows no cloud and no shade, so a file of it would hold one colour and nothing
-more. A colour that does not stand out from the ground it stands on is not seen, so the outline or
-the fill of the frost is measured against the ground it lies on, the snow and at the top of the
-frame the sky, at 3:1, the threshold the badge's bar keeps (D-320). Accepted with it: credits for
-the pack of the dust, a smaller flame cut down by hand from the frames of the pack's fire, and pixel
-work whose look is judged only once it is made. The things to gather that no pack in use gives in the style of the scene are drawn for the game, since a further pack would bring another hand, another palette and another licence for a few small things; accepted with it: things whose look is judged only once they are made. The picture band at the top of Siedziba needs no
-pack beyond the one the scene stands on: Pixel Crawler holds a chest with fittings in the same
-style, so the chest is cut out of its sheet as the trees were, the clearing is composed of the same
-pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so the
-game's credits stay as they are. The chest is one picture because how much it holds is said by the
-heading of the chest's section, not by the picture; accepted with it: one more cut from the pack's
-sheet. The pictures of the regions are composed from the pack the scene and the picture band already
-stand on, so no licence and no line of the credits comes with them, and each region has a picture of
-its own, as the mockup of the screen Mapy gives each region another, so that the regions read as
+like the smoke of Pixel Crawler, that, recoloured to a light beige body in a dark brown rim, stands
+out from the ground: the rim on snow, the body on dark ground and at a brown prop, such as the berry
+bush, where a cloud of browns alone is lost; its licence asks for a credit, which the game gives.
+Light, weather made of grains, bands and a trembling of the picture, a sky of one flat colour, a speck
+of one square and the frost need
+no drawing, so the code of the view draws them, and the one pixel style stays; a shape with a
+drawing, as a mage or a prop, would stand beside the pixels as a smooth shape. The sky shows no
+cloud and no shade, so a file of it would hold one colour and nothing more. A colour that does not
+stand out from the ground it stands on is not seen, so the outline or the fill of the frost is
+measured against the ground it lies on, that of each landscape with what stands at the edge of the
+frame, and at the top of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320).
+Accepted with it: credits for the pack of the dust, a smaller flame cut down by hand from the frames
+of the pack's fire, and pixel work whose look is judged only once it is made. The things to gather
+that no pack in use gives in the style of the scene are drawn for the game, since a further pack
+would bring another hand, another palette and another licence for a few small things; accepted with
+it: things whose look is judged only once they are made. The picture band at the top of Siedziba
+needs no pack beyond the one the scene stands on: Pixel Crawler holds a chest with fittings in the
+same style, so the chest is cut out of its sheet as the trees were, the clearing is composed of the
+same pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so
+the game's credits stay as they are. The chest is one picture because how much it holds is said by
+the heading of the chest's section, not by the picture; accepted with it: one more cut from the
+pack's sheet. The pictures of the regions are composed from the pack the scene and the picture band
+already stand on, so no licence and no line of the credits comes with them, and each region has a
+picture of its own, as the mockup of the screen Mapy gives each region another, so that the regions
+read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
-more than what stands on snow. Accepted with it: snow in the scene of each map, the cold maps of
-Pustkowie included, is a matter of the scene and not of the picture of its region.
-*Rejected:* for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
+more than what stands on snow. What lies on the ground of the scene of a map is a matter of the
+scene (D-314) and not of the picture of its region.
+*Rejected:* for the forest: a green forest — another forest than the one behind the login card, and
+pictures cut from the pack's sheets; for the pictures of the regions: Pustkowie on snow, with dead
+trees, withered bushes and
 brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
 of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter
 of the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
@@ -5706,8 +5768,10 @@ once it is made; any shape CSS draws in the scene in a colour of a token — smo
 beside pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks
 taken from the packs — the missing specks would have to be made from the pixels of another sheet; to
 wait with the scene until the packs of effects and the tools for pixel scenes are explored — the
-work on the scene would wait; for the sky among what is drawn with no file: unknown; for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end; for the sentences
-on the pictures of the packs that stay: unknown.
+work on the scene would wait; for the sky and the weather among what is drawn with no file: unknown;
+for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing —
+a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked
+is met only at the end; for the sentences on the pictures of the packs that stay: unknown.
 
 ### D-272 — Where may a picture of the game stand?
 
@@ -6315,24 +6379,57 @@ run for each character, and the screen one for each.
 
 ### D-71 — In what order does a game minute of a map run take effect?
 
-Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect, completion is checked, and a continuing run tries an eligible attack before the ordinary program pick, with an attack replacing that pick and interrupting any action still running. An „Otul” that lands in a game minute warms from the next one, as a campfire lit in it does.
+Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect, completion is checked, and a continuing run tries an eligible attack before the ordinary program pick, with an attack replacing that pick and interrupting any action still running. An „Otul” that lands in a game minute warms from the next one, as a campfire lit in it does. Worn clothing slows the cooling of the body in that step (D-58), and each worn piece bears its minute of wear in the same step, before the ending action takes effect (D-481).
 
-In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”, their result and cooldown are recorded, a creature defeated in those turns adds a beaten attack and death ends the run before completion is checked; completion is checked in the earlier combat minutes too and ends the encounter with its attack description and no turns or outcome, while a continuing run after the final combat minute picks its next ordinary action in that same minute.
+In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”, their result and cooldown are recorded, a creature defeated in those turns adds a beaten attack and death ends the run before completion is checked; completion is checked in the earlier combat minutes too and ends the encounter with its attack description and no turns or outcome, while a continuing run after the final combat minute picks its next ordinary action in that same minute. The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked.
 
 Discoveries of a manual map run enter the Understanding where their cause occurs — body, ending action or attack — and the following effects and picks read that updated Understanding and program, a rule written by a discovery included, with discoveries collected once for the whole minute and the pause taken after that minute has finished.
 
-In the step of the body outside combat the worn clothing and a warm meal slow the cooling (D-58), and in that same step each worn piece of clothing wears by one minute (D-481) and one minute of the meal passes, a meal slowing the cooling from the game minute after the one in which it was eaten. The minutes of a warm meal stand still in each game minute of combat. The loot of a creature defeated in the last combat minute enters the backpack before completion is checked (D-480).
+In the step of the body outside combat a warm meal slows the cooling with the worn clothing (D-58), from the game minute after the one in which it was eaten, and one of its minutes passes in that same step. The minutes of a warm meal stand still in each game minute of combat.
+
+Worn clothing enchanted with „ciepło” (D-58) warms the body in the step of the body, in which a minute of Otulina passes, and warms nothing in the minutes of combat, though they count among the minutes of its warmth.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175
-- **Verification:** invariants: minute-span-split · nature-energy-range. tests: outside combat, the loss of health and the streak counted from the body after the game minute's cooling and the fall of satiety, nature energy coming back by satiety after its fall and before a lighting ending in the minute pays, a campfire and a stick lit in a minute warming from the next, a death in the minute leaving the ending action, its discovery, the burning and the renewal of the tiles undone, an exploring ending in a minute of renewal keeping the renewal, a completion after the rest of the minute with no pick, the next pick in the minute the action ends, and an attack taking the place of the pick after an action ending in its minute has landed, interrupting any action still running; in combat, the body and the return of nature energy standing while the streak, the burning and the renewal go on, the turns resolving in the last combat minute with their result, cooldown and beaten attack recorded, a death in it before the completion is checked, a completion in an earlier combat minute ending the encounter with no turns, and the next ordinary pick in the minute the encounter ends; discoveries entering where the body, the ending action or the attack brings them, collected once for the minute, a rule written at the first chill picked in that minute but not during combat, and the map run pausing after the whole minute of a discovery; an „Otul” landing in minute 5 warming the body from minute 6, one minute of its Otulina passing in each of the minutes that follow outside combat and none in the five minutes of an encounter, the Otulina and the body's temperature as they were through them; a death in the minute in which an „Otul” lands leaving it no hold, and an Otulina that lasts spending that minute with its warmth; in combat the turns taking the nature energy of the combat spells they carry out, a mage with 15 nature energy carrying out one „Iskra” and passing over its next rule with „Iskra” for a later one, each turn reading what the turns before it left, and the creature's blows counting against the Otulina of „Druga skóra”, a blow a dodge brought to zero included; in the body's step a warm meal slowing the cooling from the minute after it was eaten and one minute of it passing, none in a minute of combat; and the loot of a creature defeated in the last combat minute counting at completion. For the wear of clothing in that same step, which no test holds, an agent compares a change with the part no test holds:
-  - complies: a tunic slowing the cooling of a minute and wearing by that minute in the same step
-  - violates: a tunic that does not wear in the minute in which the step of the body ends the run in death
+- **Verification:** invariants: minute-span-split · nature-energy-range. tests: outside combat, the
+  loss of health and the streak counted from the body after the game minute's cooling and the fall
+  of satiety, nature energy coming back by satiety after its fall and before a lighting ending in
+  the minute pays, a campfire and a stick lit in a minute warming from the next, a death in the
+  minute leaving the ending action, its discovery, the burning and the renewal of the tiles undone,
+  an exploring ending in a minute of renewal keeping the renewal, a completion after the rest of the
+  minute with no pick, the next pick in the minute the action ends, and an attack taking the place
+  of the pick after an action ending in its minute has landed, interrupting any action still
+  running; in combat, the body and the return of nature energy standing while the streak, the
+  burning and the renewal go on, the turns resolving in the last combat minute with their result,
+  cooldown and beaten attack recorded, a death in it before the completion is checked, a completion
+  in an earlier combat minute ending the encounter with no turns, and the next ordinary pick in the
+  minute the encounter ends; discoveries entering where the body, the ending action or the attack
+  brings them, collected once for the minute, a rule written at the first chill picked in that
+  minute but not during combat, and the map run pausing after the whole minute of a discovery; an
+  „Otul” landing in minute 5 warming the body from minute 6, one minute of its Otulina passing in
+  each of the minutes that follow outside combat and none in the five minutes of an encounter, the
+  Otulina and the body's temperature as they were through them; a death in the minute in which an
+  „Otul” lands leaving it no hold, and an Otulina that lasts spending that minute with its warmth;
+  in combat the turns taking the nature energy of the combat spells they carry out, a mage with 15
+  nature energy carrying out one „Iskra” and passing over its next rule with „Iskra” for a later
+  one, each turn reading what the turns before it left, and the creature's blows counting against
+  the Otulina of „Druga skóra”, a blow a dodge brought to zero included; in the body's step a warm meal slowing the cooling from the minute after it was eaten and one minute of it passing, none in a minute of combat. Worn clothing with „ciepło”
+  warming the body in game minutes outside combat and in none of an encounter. Worn clothing
+  slowing the cooling in the step of the body, each worn piece bearing the wear of that minute
+  before the ending action takes effect; the loot of a beaten wolf standing in the backpack when
+  the completion of that minute is checked, and counting there on a map that asks for it. For the place of that
+  warmth before the ending action and for the wear in a minute of death, which no test holds, an
+  agent compares a change with the decision:
+  - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the
+    ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in
+    the same step
+  - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not
+    wear in the minute in which the step of the body ends the run in death
 - **Origin:** none
 
 *Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot.
-*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown.
+*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown.
 
 ### D-129 — How long does the pace the player picks stay?
 
@@ -6440,15 +6537,14 @@ opens another, „Otwarte: {mapa} →” in the window, the way to the map it op
   by real time; „Teraz” reading the map's completion text in `positive`; the clock in the header
   standing at the game minute of the completion with no „ (pauza)”; the end-of-run window opening by
   itself at a completion over the header and the areas of the screen, titled by the map's
-  completion text in `positive`; the scene's tint standing at full gold; „Pauza” and the switch of
+  completion text in `positive`; the scene's light standing in full gold; „Pauza” and the switch of
   the pace gone and „Restart” and „Zakończ” standing, a restart starting game minute zero on the
   same seed; „Otwarte: {mapa} →” in the window after a completion of a map that opens another, and
   only then, leading to the page of the map it opened. For the menu bar and the scene after „✕”, an
   agent compares a change with the part no test holds:
   - complies: the menu bar standing above the window after a completion; „✕” uncovering the scene
     still in full gold
-  - violates: the window covering the menu bar; the scene after „✕” left in the tint of the
-    required streak
+  - violates: the window covering the menu bar; the scene after „✕” left in the warmth of the required streak
 - **Origin:** none
 
 *Rationale:* both ends of a map run behave alike: the player sees the state of the game minute in
@@ -6459,7 +6555,7 @@ text, so the player reads on the screen why the map run ended. The words „time
 screen after a completion, like those of the screen after a death, are read of that map run alone:
 the earning loops of the other characters go on, as they do in a pause. A win opens with the win and
 leads on to what it opened, which the end of a map run that opens a map names (D-149), and the scene
-stays in full gold, which only a completion brings (D-316), so the solving is seen in the scene when
+stays in full gold, which only a completion brings (D-620), so the solving is seen in the scene when
 the window is closed. The end stands in a window over the screen (D-368), which puts it where nothing
 that stood there before has to move, and the menu bar with the row of warnings stays above it, so a
 failed save (D-208) and a broken game (D-323) are seen while it stands. Accepted with it: the same
@@ -6821,20 +6917,20 @@ A number of a map is a requirement of the game only where a decision or an invar
 
 ### D-464 — How does a rung stand in the game's data?
 
-A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries; it changes no creature, whose data stay as they stand. A rung has the same resources in the same order, the same attackers and the same kinds of solving condition as the map that opens it, which its row matches by identifier and by kind and changes in their numbers alone, and a resource the rung is not to give takes the density 0, so that no map run places it. Its sentence of the solving condition (D-133), its one short sentence of what it demands (D-327) and its completion text (D-132) are written by hand in its row, the completion text naming the rung by the name the game composes (D-465), as „Las — głębiej II rozwiązany”.
+A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — together with its layout of the landscape, its time of day and its weather, and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries; it changes no creature, whose data stay as they stand. A rung has the same resources in the same order, the same attackers and the same kinds of solving condition as the map that opens it, which its row matches by identifier and by kind and changes in their numbers alone, and a resource the rung is not to give takes the density 0, so that no map run places it. Its sentence of the solving condition (D-133), its one short sentence of what it demands (D-327) and its completion text (D-132) are written by hand in its row, the completion text naming the rung by the name the game composes (D-465), as „Las — głębiej II rozwiązany”.
 
 The page of a map and the tab „Co daje” of the catalog of the screen Mapy show every resource of the map's data, and the search of the catalog finds the map by each of them, a resource of density 0 included, which the page gives as „≈ 0 z {kafelki} kafelków” (D-327, D-325), so the change that brings the first rung whose row gives a resource the density 0 makes the view leave that resource out of the page, „Co daje” and the search.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-24 · derives from D-136 · derives from D-448 · derives from D-542
-- **Verification:** tests: a rung's row taking the numbers it gives and the rest from the map that opens it, its resources and attackers matched by identifier, a resource of density 0 kept in its place and placed on no tile, and a row that gives no number composing a rung with the numbers of that map and the three sentences of the row; each rung of the game's data opened by the map its row names, with the resources in the same order, the attackers and the kinds of solving condition of the map that opens it, and with a sentence of the solving condition, a short sentence of what it demands and a completion text other than that map's; a row that adds a resource, an attacker or a kind of solving condition that map lacks, or names a resource or an attacker twice, refused; the completion text of each rung naming the rung's composed name; the rungs of Zbocze carrying no figure of an archetype. An agent compares a change with the part no test holds:
+- **Verification:** tests: a rung's row taking the numbers it gives and the rest from the map that opens it, its resources and attackers matched by identifier, a resource of density 0 kept in its place and placed on no tile, and a row that gives no number composing a rung with the numbers of that map and the three sentences of the row; every row of a rung giving a layout, a time of day and a weather and never a kind of place, which the rung takes from the map that opens it; each rung of the game's data opened by the map its row names, with the resources in the same order, the attackers and the kinds of solving condition of the map that opens it, and with a sentence of the solving condition, a short sentence of what it demands and a completion text other than that map's; a row that adds a resource, an attacker or a kind of solving condition that map lacks, or names a resource or an attacker twice, refused; the completion text of each rung naming the rung's composed name; the rungs of Zbocze carrying no figure of an archetype. An agent compares a change with the part no test holds:
   - complies: the first rung whose row gives moss the density 0 brought with a change of the view after which its page, the search and „Co daje” leave moss out
   - violates: a rung that changes the wolf's health or strike; a rung whose row gives moss the density 0 while its page shows moss with „≈ 0 z 25 kafelków”
 - **Origin:** none
 
-*Rationale:* each rung is a short row written by hand, its numbers chosen for it alone and seen in the data, so a rung that fails its check of the balance instrument is put right in its one row. The row only overrides numbers of the map that opens it, which keeps the mechanism the simplest one: a map that brings something its opener lacks, such as Las, which has moss and fiber that Skraj lasu does not, still differs from its opener by its numbers alone (D-448), but it stands as a full row of the data and is no rung. A rung changes no creature, because a change of the wolf changes D-144 and with it Las — głębiej. A rung carries no figure of an archetype: the rungs of Zbocze stand after Zbocze — grań in the order of the rows, and the craftsman is met before that wall (D-542). The three sentences a player reads are written by hand as every map's are, since a rung whose streak or beaten attacks rise would otherwise show the hours and attacks of the map that opens it. Accepted with it: a long ladder costs a row written by hand for each of its rungs.
-*Rejected:* one row for a stretch of the ladder, from which the game makes the rungs by a rule of growing numbers — the numbers of a single rung stand nowhere in the data, only on the page and in the measurement; a rung that fails its check is put right by a change of the rule, which moves the whole stretch; the sentence of the solving condition and the completion text are composed by code, declined by the number; the numbers of a rung and the map that opens it stand in the rule of the stretch's row, so the rule would have to count as a map's data, or D-24 and D-136 would change; a rung that changes creatures too — a change of the wolf changes D-144 and with it Las — głębiej, whose order of difficulty against Las — wataha is then measured again, a dear undoing; a rung with a creature of its own in the data — an undoing of medium cost; the decision without the sentence on the same resources, attackers and kinds of solving condition — a later rung could add a resource or an attacker, and no decision would forbid it. For the figure of an archetype that no rung carries, what was weighed is `unknown`.
+*Rationale:* each rung is a short row written by hand, its numbers chosen for it alone and seen in the data, so a rung that fails its check of the balance instrument is put right in its one row. Harder maps of one place would otherwise look the same, so the row gives the look of its scene too. Besides that look and its three sentences the row only overrides numbers of the map that opens it, which keeps the mechanism the simplest one: a map that brings something its opener lacks, such as Las, which has moss and fiber that Skraj lasu does not, still differs from its opener by its numbers alone (D-448), but it stands as a full row of the data and is no rung. A rung changes no creature, because a change of the wolf changes D-144 and with it Las — głębiej. A rung carries no figure of an archetype: the rungs of Zbocze stand after Zbocze — grań in the order of the rows, and the craftsman is met before that wall (D-542). The three sentences a player reads are written by hand as every map's are, since a rung whose streak or beaten attacks rise would otherwise show the hours and attacks of the map that opens it. Accepted with it: a long ladder costs a row written by hand for each of its rungs.
+*Rejected:* one row for a stretch of the ladder, from which the game makes the rungs by a rule of growing numbers — the numbers of a single rung stand nowhere in the data, only on the page and in the measurement; a rung that fails its check is put right by a change of the rule, which moves the whole stretch; the sentence of the solving condition and the completion text are composed by code, declined by the number; the numbers of a rung and the map that opens it stand in the rule of the stretch's row, so the rule would have to count as a map's data, or D-24 and D-136 would change; a rung that changes creatures too — a change of the wolf changes D-144 and with it Las — głębiej, whose order of difficulty against Las — wataha is then measured again, a dear undoing; a rung with a creature of its own in the data — an undoing of medium cost; the decision without the sentence on the same resources, attackers and kinds of solving condition — a later rung could add a resource or an attacker, and no decision would forbid it. For the figure of an archetype that no rung carries, what was weighed is `unknown`. For the layout, the time of day and the weather in the row: none considered.
 
 ### D-465 — What is a rung named?
 
@@ -7010,9 +7106,11 @@ While Otulina lasts, the body gains 0.1 °C in each game minute, wherever the ch
 
 Food that a character with „Ciepły posiłek” finishes eating on a tile whose campfire burns at that moment slows the cooling of its body by 50 % for 60 game minutes, wherever it goes, and those 50 percent add to the insulation of the worn clothing under the same cap. Another such meal sets the 60 minutes anew and adds nothing more, and the meal ends with the map run.
 
+Worn clothing enchanted with „ciepło” (D-791) warms the body by 0.1 °C in each game minute outside combat among the first 60 of the map run, 90 where the mage that enchanted it held „Dłuższe ciepło” (D-793), counted from the start of the map run, so that taking the piece off and putting it on again renews nothing. The warmth of two such pieces is not added together, the one that lasts longer giving it, and is not added to that of Otulina, whose minutes pass as they do without it.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-24 · derives from D-471
+- **Relations:** derives from D-24 · derives from D-471 · derives from D-791
 - **Verification:** tests: the body cooling in each game minute outside combat, faster on Las —
   głębiej than on Las and not at all on a map whose ambient temperature is the body's starting
   temperature or above it, as the minutes the body lasts, the notes of the body row and the page of
@@ -7028,11 +7126,17 @@ Food that a character with „Ciepły posiłek” finishes eating on a tile whos
   shield held in the second hand leaving the body cooling as with nothing worn; a meal at a burning
   campfire slowing the cooling by 50 % for 60 minutes and none at a burning torch or at a campfire
   that is out, a second meal setting the 60 minutes anew, the meal and the clothing together up to
-  the cap, and „Restart” leaving no warm meal.
+  the cap, and „Restart” leaving no warm meal. Worn clothing with
+  „ciepło” warming the body by 0.1 °C a game minute through the first 60 minutes of a map run, 90
+  with a rank of „Dłuższe ciepło”, and no longer, clothing put on in minute 30 through minute 60
+  alone, two such pieces warming no more than one and the longer of them deciding, their warmth
+  adding nothing under Otulina while its minutes pass and a campfire adding to it, a piece with one
+  minute of wear left warming that minute and then no more, and unenchanted clothing and clothing in
+  the backpack warming nothing.
 - **Origin:** none
 
-*Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. A warm meal slows the cooling as clothing does and does not warm, so it stands under the cap of clothing and apart from Otulina, and a body never almost stops cooling by the two together. Accepted with it: by a reckoning a good program with this branch alone, with fire and no clothing, can pass all five maps of Pustkowie, where the fire has still to be lit and berries found; no measurement of the maps sees it, so play shows whether they stay hard, and where they do not, the time of the meal is the first number to change.
-*Rejected:* one ambient temperature in the game's balance for every game map — a colder game map would take a change beyond its own data; other numbers or words of Otulina given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the body cooling by the air of its map alone — the places of the gear for them stay empty, nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo; for a branch of „Jedzenie” other than the warm meal, the ways weighed stand in D-772; for the meal: 30 minutes in place of 60 — a weaker meal on every cold map; the taking apart of a campfire ending the meal — a rule the player does not guess.
+*Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. A warm meal slows the cooling as clothing does and does not warm, so it stands under the cap of clothing and apart from Otulina, and a body never almost stops cooling by the two together. Accepted with it: by a reckoning a good program with this branch alone, with fire and no clothing, can pass all five maps of Pustkowie, where the fire has still to be lit and berries found; no measurement of the maps sees it, so play shows whether they stay hard, and where they do not, the time of the meal is the first number to change. The warmth of enchanted clothing equals that of Otulina and lasts for the first part of a map run alone, so on every cold map the character still needs fire.
+*Rejected:* one ambient temperature in the game's balance for every game map — a colder game map would take a change beyond its own data; other numbers or words of Otulina given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the body cooling by the air of its map alone — the places of the gear for them stay empty, nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo; for a branch of „Jedzenie” other than the warm meal, the ways weighed stand in D-772; for the meal: 30 minutes in place of 60 — a weaker meal on every cold map; the taking apart of a campfire ending the meal — a rule the player does not guess; for the warmth of enchanted clothing, the ways weighed for an enchantment stand in D-791.
 
 ### D-59 — How far do warming and eating raise a character's warmth and satiety?
 
@@ -7579,8 +7683,8 @@ A character crafts a campfire and lights a stick on a revealed tile, as it gathe
 ### D-373 — How does the flame of the campfire show how long the fire has left?
 
 A burning campfire in the scene shows its full flame while it has more than 20 minutes of burning
-left and a smaller flame in its last 20 minutes: the same flame on the same stones, cut down by hand
-from the frames of the full flame in colours of the pack Pixel Crawler, in the same number of frames
+left and a smaller flame in its last 20 minutes: the same flame on the same stones, made
+from the frames of the full flame in its colours, in the same number of frames
 and at the same beat, from a sprite file of its own, while the file and the 20 minutes stand in the
 scene's data. An extinguished campfire stays as D-316 gives it.
 
@@ -7849,6 +7953,8 @@ The character uses „Ucisk — {rzecz}” as well, an action of combat that the
 
 The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well, each with no target. „Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140).
 
+What an enchanted weapon adds, D-791 gives.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774
@@ -7889,10 +7995,12 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   2, a shield in the backpack lowering none, a dodge of 5 and a shield of 2 leaving the next bite at
   0, as a dodge raised by a rank of „Zwinny odskok” does, a weakening of „Podcięcie” and a shield of
   2 leaving a bite of 7 at 3, a shield of 9 leaving a bite of 7 at 0, and the practice of the dodge
-  counted only where the dodge itself takes damage, not where the shield does. For the strike of the
-  stone knife, the spear and the fang knife in a fight and their breaking, for a creature's dodge
-  and the end of an encounter, which no test holds yet, an agent compares a change with the part no
-  test holds:
+  counted only where the dodge itself takes damage, not where the shield does. What an enchanted
+  weapon adds after its blow is held too: „płomyk” taking its number off the creature's next blow
+  beside the waiting reduction and before the shield and leaving at least 1 by itself, „żar” burning
+  the creature and „szron” taking its nearest turn. For the strike of the stone knife, the spear and
+  the fang knife in a fight and their breaking, for a creature's dodge and the end of an encounter,
+  which no test holds yet, an agent compares a change with the part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first
     bite of the next;  „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
@@ -7902,7 +8010,7 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a single pending reduction describes the next strike rather than a store of protection. A shield takes a fixed number from a blow, as a dodge does, so the player reads its gain from the number of the piece; it takes it from what the waiting reduction left, and the practice of the dodge grows only where the dodge itself removes damage (D-193). The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; with the rank of the dodge branch the dodge takes all of the wolf's strike but 1; later tuning is a change of data and tests. „Iskra” deals 6 damage as the stick does, and 12 with its branch bought in full, as much as the club of the data deals, so a mage with energy and no weapon strikes as the club does while its energy lasts; the 10 damage and the 3 a rank of the predecessor game would let a mage with no weapon strike harder than the stick and hardly weaker than the club, though a map asks for a weapon stronger than the stick. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are. „Parowanie”, „Podcięcie” and „Kontra” do something other than their trees' other branches, so that the choice of a branch in a combat tree means something. A blow or a kick that weakens the creature's strike is no dodge, so it grows no practice of the dodge. „Kontra” works with no shield alone, so that the player chooses between the shield and the counter.
 *Rejected:* stacking dodges — adds a protection resource beyond the next strike; another initial balance — departs from the accepted predecessor numbers, whose different weapon and healing behaviour can make the present balance harsh; the branch letting „Opatrz” itself act in combat in one turn — it changes D-140 and D-145, the player cannot set another health threshold in combat than outside it, since it is one rule, and the signs of a rule in the editor (D-309) need an exception for a rule that is at times an ordinary one and at times a rule of combat, with an undoing of middling cost; „Ucisk — {rzecz}” taking its piece from the backpack as „Opatrz” does — the pockets of the gear stand empty until an item fits them, and with the entry cap of 0 of Las — matecznik (D-187) a bandage enters that map only in the gear; „Ucisk — {rzecz}” giving back less than „Opatrz” does with the same item, half of it for example — a new number in the data of the bandage, a half of the healing that no number of the game gives, cheap to undo; the strike with another weapon in the hand swapping it itself, putting it into the backpack and taking the named one from there in the same turn — it widens D-457, which today fills an empty slot alone, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — fewer changes now, but against D-443, and each weapon of a later catalogue of items is another kind of action in several files of code and of tests; other numbers of the club given by the human — no cost to the product known; „Iskra” of 10 damage and 3 more for each rank, as in the predecessor game — the mage with energy feels the question of a map about a weapon stronger than the stick less; other numbers of the spells of combat given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the second hand staying empty — nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo; in place of „Parowanie”, „Podcięcie” and „Kontra”, branches that raise what the other branches of their trees raise, the damage of a blow and of a kick and what a dodge takes — data alone, but in the trees of „Kopanie” and „Unik przed ciosem” every point then gives the same, so the choice means nothing; „Kontra” acting with a shield too — a program that only dodges then beats the wolf and the fox more cheaply than a program with a weapon, one rule winning a fight; a shield taking nothing off a blow that a dodge has already weakened — it changes the combat of every character that dodges with a shield, and the shield's wear, of middling cost to undo; a later reduction replacing the waiting one whatever its size — a bought branch
-then spoils the cover of the character's dodge, which the player takes for a fault.
+then spoils the cover of the character's dodge, which the player takes for a fault; for what an enchanted weapon adds, the ways weighed stand in D-791.
 
 ### D-145 — How do the wear of a weapon and of a tool and wound dressing work today?
 
@@ -8006,7 +8114,7 @@ The encounter ends immediately when either side reaches zero health: a creature 
 
 From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result. The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent. At the end of the map run the same paragraph stands in the end-of-run window (D-368), in a section of its own outside „Ostatnie minuty”, and after a load of the saved game state too.
 
-„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it; at another creature it reads „Walczy z” and the form of that creature's name after „z” that its data give, as „Walczy z niedźwiedziem” at the bear.
+„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it; at another creature it reads „Walczy z” and the form of that creature's name after „z” that its data give, as „Walczy z niedźwiedziem” at the bear.
 
 A creature's blow that takes no health, its whole damage taken by a shield or by the waiting reduction (D-144), reads in the paragraph „{creature} gryzie: cios zablokowany”, with the creature's name and no number.
 
@@ -8024,9 +8132,11 @@ A blow of „Uderz” names its weapon by the instrumental of that item's name t
 
 A throw of „Rzuć” names its weapon by the same instrumental from the same data, as „Mag rzuca kamiennym nożem: niedźwiedź 46/70”.
 
+The power of an enchanted weapon (D-791) has a sentence of its own right after the blow at which it acts, „Płomyk z broni oślepia {creature}”, „Broń podpala {creature}” or „Broń mrozi {creature}”, with the form of the creature's name that its data give, as „Broń mrozi niedźwiedzia”, while of a power that only waits the paragraph says nothing. The break of the weapon at that blow stays an entry of its own after the paragraph (D-340).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-40 · derives from D-122 · derives from D-140 · derives from D-141 · derives from D-144 · derives from D-338 · derives from D-444
+- **Relations:** derives from D-04 · derives from D-40 · derives from D-122 · derives from D-140 · derives from D-141 · derives from D-144 · derives from D-338 · derives from D-444 · derives from D-791
 - **Verification:** invariants: rule-state-from-pick. tests: the last encounter's facts kept in the
   map run and its paragraph in `text` standing as one entry of the chronicle at the game minute of
   the attack, with no entry for an exchange of blows or the end of the encounter and nowhere in the
@@ -8036,8 +8146,9 @@ A throw of „Rzuć” names its weapon by the same instrumental from the same d
   health; the paragraph standing through „Wznów”, an edit and a load until the next attack moves it
   or „Restart” or „Zakończ” removes it, and a completion before the turns keeping the attack
   description with no outcome; the paragraph in a section of its own in the end-of-run window,
-  outside „Ostatnie minuty”; „Teraz” reading „Walczy z wilkiem” in every minute of an attack, the
-  resolution minute included, death and completion taking precedence, and „Mag zginął w walce” after
+  outside „Ostatnie minuty”; „Teraz” reading „Walczy z wilkiem” in every minute of an attack before its
+  resolution and from the resolution minute the action or the wait of the character, also where the
+  game stands paused at a discovery, death and completion taking precedence, and „Mag zginął w walce” after
   the death of a mage in combat and „Rzemieślnik zginął w walce” after that of a craftsman, and
   „Walczy z niedźwiedziem” at the bear, the form of the name after „z” read from the creature's
   data; a blow that takes no health reading „Wilk gryzie: cios zablokowany”, at the bear with its
@@ -8045,10 +8156,12 @@ A throw of „Rzuć” names its weapon by the same instrumental from the same d
   order of this decision, a turn that a stunning and a slowing take reading the getting up alone,
   and no end after a fire that beats the creature; a blow of „Uderz” naming each weapon by its
   instrumental and a kick none; a throw naming each of the four weapons by its instrumental, and a
-  weapon that the throw takes out of the backpack named both as it is taken and as it is thrown. For
-  a second list of instrumentals and for the wrapping of the paragraph, the frozen screen and the
-  window after a load, which no test holds yet, an agent compares a change with the part no test and
-  no invariant holds:
+  weapon that the throw takes out of the backpack named both as it is taken and as it is thrown. Each of the three powers of a weapon has its sentence right after
+  the blow, with the accusative of the creature's name, before the break of the weapon and the next
+  turn, and a power that only waited has none. For
+  a second list of instrumentals and for the wrapping of the paragraph, the frozen screen
+  and the window after a load, which no test holds yet, an agent compares a change with the part no
+  test and no invariant holds:
   - complies: a paragraph longer than the width of the chronicle going on onto further lines; after
     a death in the fight the paragraph still standing in the chronicle of the frozen screen; after a
     reload of a game whose map run ended in a death, the window holding the paragraph of the last
@@ -8058,13 +8171,13 @@ A throw of „Rzuć” names its weapon by the same instrumental from the same d
     give; a second list of instrumentals kept for the throw
 - **Origin:** none
 
-*Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice. A throw names its weapon as a blow does, so the player sees which weapon is lost.
+*Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). From the resolution minute „Teraz” says what the character does: the next action is under way in that minute and the scene shows it, so where the game stands paused there, as at the discovery after a first beaten wolf, the words of the fight would contradict the picture. Accepted with it: in an ordinary fight the words of the fight leave a game minute earlier, 1 s at the pace 1x. Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice. A throw names its weapon as a blow does, so the player sees which weapon is lost.
 *Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; an effect over turns shown by a
 sign on the scene beside the creature as well — the turns of a combat resolve in one game minute, so a
 sign does not show the run turn by turn; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
-no declension, but it reads as a technical note, and the instrumental of the data stays unused; no
-weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
-check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost.
+no declension, but it reads as a technical note, and the instrumental of the data stays unused; no weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
+check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the
+sentence of a weapon's power, what was weighed is unknown.
 
 ### D-148 — Where is an attacking creature pictured today?
 
@@ -8143,7 +8256,7 @@ an entry of its own (D-340).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-146 · derives from D-64 · derives from D-469 · derives from D-71
+- **Relations:** derives from D-71 · derives from D-146 · derives from D-64 · derives from D-469 · derives from D-71
 - **Verification:** tests: the loot of the wolf and of the bear standing in their rows of the data as
   pieces of counted items, and a fox leaving none; a beaten wolf putting its skin and its fang, and a
   beaten bear its fur, into the backpack in the minute its turns resolve, with no action of the
@@ -8203,17 +8316,20 @@ enchanting and the craftsman's items alone in return.
 
 The mage uses the spells „Żar” and „Szron” in combat as well, each with no target: „Żar” sets the creature burning, taking a base 3 of its health a turn for a base 4 of its turns, and „Szron” sets it slowed for a base 2 of its turns, each increased by the bought ranks of its branches (D-140, D-581). Neither is carried out while its effect lasts on the creature, while „Zawierucha” cast again during its stunning sets the lost turns anew to two. These numbers stand in the data of the actions (D-18).
 
+The burning or the slowing that the power of a weapon left on the creature (D-791) refuses the spell of the same effect in the same way.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-580
 - **Verification:** tests: „Żar” and „Szron” cast with no target, their damage and turns standing in
   the data of the actions and raised by the bought ranks of their branches; neither cast again while
   its effect lasts on the creature, the next rule acting, and each cast again once it has ended;
-  „Zawierucha” cast again during its stunning setting the lost turns anew to two.
+  „Zawierucha” cast again during its stunning setting the lost turns anew to two. A burning and a
+  slowing that the power of a weapon left refusing the spell of the same effect.
 - **Origin:** none
 
 *Rationale:* A burning or a slowing cast again while it lasts would be cast in every turn by a program such as „Zawsze → Żar; Zawsze → Iskra”; refusing it lets the next rule act, so the player joins the new spells with others by the order of the rules alone, with no condition that reads an effect. „Zawierucha” keeps its refreshing. The numbers of the two spells are preliminary. A base of 2 turns takes one turn of the creature, so „Szron” gains its strength from the ranks of „Dłuższy szron”; with a base of 4 a mage with no bought branch solves Las — wataha II more often than the best program of Las — wataha solves that map, against D-448. Accepted with it: the player learns two patterns of a spell cast again instead of one.
-*Rejected:* a base of 4 turns for „Szron”, at 25 nature energy or at 30 — with either, Las — wataha II is not harder than Las — wataha; „Zawierucha” refused during its stunning too — one pattern for every spell, at the price of a sentence of D-140 and of a chain „Zawsze → Zawierucha; Zawsze → Iskra” with no condition on energy that beats the wolf after its first bite at full energy; a spell cast again refreshing its effect, with a condition that reads the effect, such as „Przeciwnik pod skutkiem — {skutek}” — a new condition with its discovery and its place in the pick of the rule panel; a spell cast again refreshing its effect with no such condition — „Zawsze → Żar; Zawsze → Iskra” casts „Żar” in every turn, and the new spells join others only through a condition on energy or on the creature's health; the refusal together with that condition — the cost of both; one new effect, the burning, and one spell — the aim speaks of new spells; a third spell with an effect on the character, under which a creature that hits it loses health — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; a slowing that lowers each blow of the creature — a fifth source of weakening that one waiting reduction does not hold; a slowing that has the character act first — it gives a character with „Rozbłysk” nothing.
+*Rejected:* a base of 4 turns for „Szron”, at 25 nature energy or at 30 — with either, Las — wataha II is not harder than Las — wataha; „Zawierucha” refused during its stunning too — one pattern for every spell, at the price of a sentence of D-140 and of a chain „Zawsze → Zawierucha; Zawsze → Iskra” with no condition on energy that beats the wolf after its first bite at full energy; a spell cast again refreshing its effect, with a condition that reads the effect, such as „Przeciwnik pod skutkiem — {skutek}” — a new condition with its discovery and its place in the pick of the rule panel; a spell cast again refreshing its effect with no such condition — „Zawsze → Żar; Zawsze → Iskra” casts „Żar” in every turn, and the new spells join others only through a condition on energy or on the creature's health; the refusal together with that condition — the cost of both; one new effect, the burning, and one spell — the aim speaks of new spells; a third spell with an effect on the character, under which a creature that hits it loses health — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; a slowing that lowers each blow of the creature — a fifth source of weakening that one waiting reduction does not hold; a slowing that has the character act first — it gives a character with „Rozbłysk” nothing; for an effect that a weapon left, the ways weighed stand in D-791.
 
 ### D-771 — What does „Kopnij w łapę” do in combat?
 
@@ -8703,7 +8819,7 @@ On Las a program built of the closed lists of conditions and actions solves the 
 *Rationale:* Las is passed by writing a program, so the data of Las leave room for a program that passes it, and a test of the simulation shows that one does by the map being solved, not by the mage staying alive: a program that survives the streak without completing the map would show nothing of whether Las can be passed, and a change of numbers that made Las unsolvable by any such program is then reported by the test. Lighting cost sticks alone until the spell took nature energy as well, and Las was then easier than it is meant to be; the price in nature energy changes the action that the program lights with, so the same check stands after it. One seed says little of the difficulty of the map: the share of seeds a program solves is measured by the balance instrument over many seeds, and this test names one. Accepted with it: Las — głębiej carries no such requirement, so no one requires that a program with nature energy can close it.
 *Rejected:* only replacing the program, the test going on checking survival alone — the program solves Las, but nothing guards that; leaving the test as it is — it goes on suggesting that a program which only survives passes the map.
 
-### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581 and D-772 give?
+### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581, D-772 and D-793 give?
 
 Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18).
 
@@ -8731,7 +8847,7 @@ Each rank of a branch of „Opatrywanie małych ran” gives the effect below, a
   above the starting satiety; the four branches of „Opatrywanie małych ran”
   with their prices, „Mocniejszy zwój” adding 5 health to a bandage and „Szybkie gojenie” 0.05 health
   regained by itself for each rank, „Wprawna dłoń” taking 2 minutes off „Opatrz” for each rank, and
-  „Ucisk” costing 1 and opening its action to its buyer alone; the six spell trees, that of „Płomyk” first, standing among the twenty character skills before those of „Żar” and „Szron”, with their names and the actions that grow them, and the
+  „Ucisk” costing 1 and opening its action to its buyer alone; the six spell trees, that of „Płomyk” first, standing among the twenty-one character skills before those of „Żar” and „Szron”, with their names and the actions that grow them, and the
   elemental mage's predispositions holding them; nine branches of the spell trees with their names,
   prices, descriptions, units and previews and the effect each carries in the data, and the numbers
   later code reads — the minutes of Otulina, the radius and the tiles of „Wyczuj”, the blows of
@@ -8768,7 +8884,7 @@ The taking apart of a campfire, „Rozbierz — ognisko”, grows „Wytwarzanie
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193
 - **Verification:** tests: the pairs of an action and a target that grow each character skill in the
-  data, with no character skill beyond the twenty: the making of every item the data give a recipe,
+  data, with no character skill beyond the twenty-one: the making of every item the data give a recipe,
   a garment, the shield, the rope and the item of „Plecy” among them, and the dressing and the repair the
   data pair with an item standing in the tree of its kind, and the feeding of the campfire, the
   lighting, the gathering, the eating and the strike standing in pairs with no target, so that they
@@ -8868,9 +8984,9 @@ A character buys a rank of a branch only while its level of the branch's charact
 *Rationale:* Tiers opened by the level of the skill make a tree deeper than a longer list of branches does: a further level opens something new, and the strong branches stand high. The level comes from practice, so taking back a rank never closes a branch bought higher, and the take-back works as the purchase does, in the other direction.
 *Rejected:* longer and wider trees with no tiers, every branch bought from the first point — the least work, but the screen has nothing new to show beyond a longer list; tiers opened by the points spent in the tree, as the talent trees of role-playing games are — taking back a rank that holds a higher bought branch has to be blocked or taken back in a chain.
 
-### D-495 — What are the curves of practice of the twenty character skills?
+### D-495 — What are the curves of practice of the twenty-one character skills?
 
-The twenty character skills give a level and a point at each of these amounts of practice: „Zbieranie małych przedmiotów” at 30, 80, 160, 280, 450, 680 and 980; „Wytwarzanie ogniska” at 20, 55, 110, 190, 300, 450 and 650; „Rzucanie czaru Płomyk” at 2, 6, 14, 30 and 60; „Eksploracja” at 15, 45, 100, 200, 340, 540 and 820; „Walka bronią jednoręczną” at 15, 40, 100, 300, 550 and 870; „Kopanie” at 10, 30, 60 and 105; „Unik przed ciosem” at 4, 15, 35 and 65; „Jedzenie” at 15, 40, 80, 140 and 230; „Opatrywanie małych ran” at 10, 28, 60, 110, 180, 275, 400, 560 and 760; „Wytwarzanie broni” at 3, 8, 15, 25, 40, 60, 85 and 115; „Wytwarzanie narzędzi” at 5, 12, 22, 35, 55, 80, 110, 145 and 185; „Wytwarzanie ubrań” at 3, 8, 15, 25, 40, 60, 85, 115, 150 and 190; „Krzesanie ognia” at 2, 6, 14, 30 and 60; „Rzucanie czaru Otulina” at 5, 15, 35, 80, 140 and 220; „Rzucanie czaru Odnowa” at 5, 15, 35, 80 and 140; „Rzucanie czaru Iskra” at 10, 30, 70, 130 and 220; „Rzucanie czaru Wyczucie” at 10, 30, 70, 130, 220 and 340; and „Rzucanie czaru Podmuch”, „Rzucanie czaru Żar” and „Rzucanie czaru Szron” at 5, 15, 30, 55 and 90. These numbers stand in the data of the character skills (D-18).
+The twenty-one character skills give a level and a point at each of these amounts of practice: „Zbieranie małych przedmiotów” at 30, 80, 160, 280, 450, 680 and 980; „Wytwarzanie ogniska” at 20, 55, 110, 190, 300, 450 and 650; „Rzucanie czaru Płomyk” at 2, 6, 14, 30 and 60; „Eksploracja” at 15, 45, 100, 200, 340, 540 and 820; „Walka bronią jednoręczną” at 15, 40, 100, 300, 550 and 870; „Kopanie” at 10, 30, 60 and 105; „Unik przed ciosem” at 4, 15, 35 and 65; „Jedzenie” at 15, 40, 80, 140 and 230; „Opatrywanie małych ran” at 10, 28, 60, 110, 180, 275, 400, 560 and 760; „Wytwarzanie broni” at 3, 8, 15, 25, 40, 60, 85 and 115; „Wytwarzanie narzędzi” at 5, 12, 22, 35, 55, 80, 110, 145 and 185; „Wytwarzanie ubrań” at 3, 8, 15, 25, 40, 60, 85, 115, 150 and 190; „Krzesanie ognia” at 2, 6, 14, 30 and 60; „Rzucanie czaru Otulina” at 5, 15, 35, 80, 140 and 220; „Rzucanie czaru Odnowa” at 5, 15, 35, 80 and 140; „Rzucanie czaru Iskra” at 10, 30, 70, 130 and 220; „Rzucanie czaru Wyczucie” at 10, 30, 70, 130, 220 and 340; „Rzucanie czaru Podmuch”, „Rzucanie czaru Żar” and „Rzucanie czaru Szron” at 5, 15, 30, 55 and 90; and „Zaklinanie przedmiotów” at 1, 3, 6, 10, 16 and 24. These numbers stand in the data of the character skills (D-18).
 
 „Wytwarzanie broni”, „Wytwarzanie narzędzi” and „Wytwarzanie ubrań” are the three skills of making of the craftsman (D-479), and no other character skill grows by the making of a weapon, a tool or clothing. The making of the rope and of the hide carrier grows „Wytwarzanie narzędzi”, the repair of a weapon „Wytwarzanie broni” and the making of the hide shield „Wytwarzanie ubrań”.
 
@@ -8879,20 +8995,23 @@ Seven of these skills give a level and a point at two amounts more, in the same 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493
-- **Verification:** tests: the thresholds of the twenty character skills, each giving a level and a point; the two amounts more of seven of them. For where the thresholds stand, which no test holds yet, an agent compares a change with the
-  decision:
+- **Verification:** tests: the thresholds of the twenty-one character skills, each giving a level
+  and a point; the two amounts more of seven of them. For where the thresholds stand, which no test holds yet, an agent compares a change
+  with the decision:
   - complies: the thresholds read by the simulation from the data of the character skills
   - violates: a threshold written into the code of the simulation rather than into the data
 - **Origin:** none
 
-*Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. Each of the seven trees has two thresholds more for its branch that is no number, which costs 3 points (D-772), each further from the one before it than that one is from its own, so that the points still buy about two thirds of the tree. Accepted with it: the new thresholds are far, so the player reaches them late.
-*Rejected:* other curves for the skills given by the human instead of the old loop game's data; the old game's combat numbers kept and watched through a count of blows, kicks and dodges in the measurement of each new map — the combat trees nearly dead in the first weeks; thresholds about four times lower (6 · 20 · 50, 5, 3 · 8) — too generous; a fourth threshold kept for a future branch — a free point with nothing to buy; a fourth threshold dropped; for the craftsman's skills of making: the rope in the tree of tools, the hide carrier in that of clothing and the shield in that of weapons — weapons and clothing with six things each and tools with two, so a specialist of tools has the least to do; the rope in the tree of weapons, the hide carrier in that of clothing and the shield in that of weapons — tools with one thing beside the flint, and a specialist of tools needs the rope of a specialist of weapons for a hatchet; the names „Wytwarzanie prostej broni”, „Wytwarzanie prostych narzędzi” and „Wytwarzanie prostych ubrań” — „simple” in the names of trees that are deep from the start, and longer names that take more room at 360 px; for the depth of the craftsman's trees, a measure of its own, deeper than that of the mage's — a second measure to settle and to keep at every later tree; for „Rzucanie czaru Żar” and „Rzucanie czaru Szron”, the thresholds of „Rzucanie czaru Iskra”, 10, 30, 70, 130 and 220 — „Podsycenie” and „Kruchy lód” only after about 130 fights; for the two thresholds more of the seven trees: none, the branch costing 3 points or 1 — the ways weighed stand in D-772.
+*Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. Each of the seven trees has two thresholds more for its branch that is no number, which costs 3 points (D-772), each further from the one before it than that one is from its own, so that the points still buy about two thirds of the tree. Accepted with it: the new thresholds are far, so the player reaches them late. The thresholds of „Zaklinanie przedmiotów” are low, since each enchanting is a long action with a price and one thing gives at most two practices. Accepted with it: full practice takes 24 enchantings, with as many fangs and hours.
+*Rejected:* other curves for the skills given by the human instead of the old loop game's data; the old game's combat numbers kept and watched through a count of blows, kicks and dodges in the measurement of each new map — the combat trees nearly dead in the first weeks; thresholds about four times lower (6 · 20 · 50, 5, 3 · 8) — too generous; a fourth threshold kept for a future branch — a free point with nothing to buy; a fourth threshold dropped; for the craftsman's skills of making: the rope in the tree of tools, the hide carrier in that of clothing and the shield in that of weapons — weapons and clothing with six things each and tools with two, so a specialist of tools has the least to do; the rope in the tree of weapons, the hide carrier in that of clothing and the shield in that of weapons — tools with one thing beside the flint, and a specialist of tools needs the rope of a specialist of weapons for a hatchet; the names „Wytwarzanie prostej broni”, „Wytwarzanie prostych narzędzi” and „Wytwarzanie prostych ubrań” — „simple” in the names of trees that are deep from the start, and longer names that take more room at 360 px; for the depth of the craftsman's trees, a measure of its own, deeper than that of the mage's — a second measure to settle and to keep at every later tree; for „Rzucanie czaru Żar” and „Rzucanie czaru Szron”, the thresholds of „Rzucanie czaru Iskra”, 10, 30, 70, 130 and 220 — „Podsycenie” and „Kruchy lód” only after about 130 fights; for the two thresholds more of the seven trees: none, the branch costing 3 points or 1 — the ways weighed stand in D-772; for the thresholds of „Zaklinanie przedmiotów”, what was weighed is unknown.
 
 ### D-496 — At which level of its skill does the tier of each branch open?
 
 Each branch stands in the tier of the level of its character skill given after its name: „Eksploracja” holds „Wprawny krok” 1, „Długi krok” 2, „Zwiad” 5 and „Czujny krok” 7; „Zbieranie małych przedmiotów” „Wprawne oko” 1, „Pełna garść” 4, „Obchód” 4 and „Zwinne palce” 6; „Wytwarzanie ogniska” „Oszczędne dorzucanie” 1, „Zgrabna konstrukcja” 2 and „Szybkie dorzucanie” 6; „Jedzenie” „Szybki posiłek” 1 and „Pożywny posiłek” 4; „Rzucanie czaru Płomyk” „Szybka ręka” 1, „Czysty płomień” 4 and „Tańszy płomyk” 5; „Walka bronią jednoręczną” „Mocniejszy cios” 1 and „Parowanie” 5; „Kopanie” „Cięższy kop” 1 and „Podcięcie” 4; „Unik przed ciosem” „Zwinny odskok” 1 and „Kontra” 4; „Opatrywanie małych ran” „Mocniejszy zwój” 1, „Wprawna dłoń” 1, „Ucisk” 2 and „Szybkie gojenie” 4; „Rzucanie czaru Otulina” „Dłuższa otulina” 1, „Tańsza otulina” 2, „Druga skóra” 4 and „Trwała otulina” 6; „Rzucanie czaru Iskra” „Mocniejsza iskra” 1, „Tańsza iskra” 4 and „Rozbłysk” 5; „Rzucanie czaru Podmuch” „Tańszy podmuch” 1, „Zawierucha” 5 and „Tańsza zawierucha” 6; „Rzucanie czaru Wyczucie” „Dalsze wyczucie” 1, „Szersze wyczucie” 3 and „Tańsze wyczucie” 6; „Rzucanie czaru Odnowa” „Głębsza odnowa” 1 and „Szybka odnowa” 5; „Wytwarzanie broni” „Mocne wiązanie” 1, „Sprawne ręce” 1, „Naprawa” 4 and „Ostra krawędź” 6; „Wytwarzanie narzędzi” „Sprawne ręce” 1, „Wytrzymałe narzędzia” 3, „Ostrzenie” 4 and „Ostrzejsze narzędzia” 5; „Wytwarzanie ubrań” „Sprawne ręce” 1, „Ciepły splot” 2, „Trwałe szwy” 4, „Łatanie” 5 and „Mocna tarcza” 6; „Krzesanie ognia” „Wprawne krzesanie” 1, „Oszczędne krzesanie” 3 and „Sucha hubka” 5; „Rzucanie czaru Żar” „Mocniejszy żar” 1, „Dłuższy żar” 2 and „Podsycenie” 5; and „Rzucanie czaru Szron” „Tańszy szron” 1, „Dłuższy szron” 2 and „Kruchy lód” 5. These levels stand in the data of the character skills (D-18).
 
 Each of the seven branches of D-772 stands in the tier of level 4 of its skill: „Rozbiórka”, „Ciepły posiłek”, „Rzut bronią”, „Kop w łapę”, „Czujność”, „Przywołanie” and „Wielka odnowa”.
+
+„Zaklinanie przedmiotów” holds „Mocniejszy płomyk” 1, „Dłuższe ciepło” 2, „Żar w broni” 3, „Szron w broni” 4 and „Tańsze zaklinanie” 5, in the same data.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8903,18 +9022,21 @@ Each of the seven branches of D-772 stands in the tier of level 4 of its skill: 
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow.
-*Rejected:* unknown; for the shape of the tiers of the trees of „Żar” and „Szron”, the ways weighed stand in D-494; for the tier of the seven branches of D-772, what was weighed is unknown.
+*Rejected:* unknown; for the shape of the tiers of the trees of „Żar”, „Szron” and „Zaklinanie przedmiotów”, the ways weighed stand in D-494; for the tier of the seven branches of D-772, what was weighed is unknown.
 
-### D-497 — What do the branches that make Płomyk, Iskra, Podmuch, Zawierucha, Wyczucie and Szron cheaper give, and at what prices?
+### D-497 — What do the branches that make Płomyk, Iskra, Podmuch, Zawierucha, Wyczucie, Szron and enchanting cheaper give, and at what prices?
 
 Each rank of a branch below lowers the nature energy of the spell named, never below 0, and the ranks of a branch cost the points listed, in order: „Tańszy płomyk” −3 for „Zapal — ognisko” and for every „Zapal — {rzecz}”, prices 1, 1; „Tańsza iskra” −3 for „Iskra”, prices 1, 1; „Tańszy podmuch” −5 for „Podmuch”, prices 1, 1; „Tańsza zawierucha” −5 for „Zawierucha”, prices 1, 2; „Tańsze wyczucie” −3 for „Wyczuj”, prices 1, 2; „Tańszy szron” −5 for „Szron”, prices 1, 1. „Tańszy płomyk” lowers the price of „Zapal — ognisko” for a character with „Czysty płomień” too, which pays the nature energy of ordinary lighting (D-63), and „Zapal” with no target costs no nature energy. These numbers stand in the data of the character skills (D-18).
+
+„Tańsze zaklinanie” lowers in the same way, by 5 for each rank, the nature energy of each of the four actions „Zaklnij” (D-792), prices 1, 1.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191
 - **Verification:** tests: the amount each rank of each of the six branches takes off its spell and
   their prices in the data; „Tańszy płomyk” lowering „Zapal — ognisko” and „Zapal — {rzecz}”, with
-  „Czysty płomień” too, and „Zapal” with no target costing no nature energy. For the floor of 0,
+  „Czysty płomień” too, and „Zapal” with no target costing no nature energy. „Tańsze zaklinanie”
+  taking 5 off each of the four actions „Zaklnij” for each rank is held too. For the floor of 0,
   which no test holds yet, an agent compares a change with the decision:
   - complies: a spell whose price the ranks of a branch would take below 0 costing 0
   - violates: a spell whose price falls below 0
@@ -8968,7 +9090,7 @@ Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-473 · derives from D-479
-- **Verification:** tests: „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” with their prices, „Mocne wiązanie” giving the club 5 blows more for each rank and the stick, the rope and the bandage none, adding them to the blows of a club at its making from the ranks of its maker and nothing else, and a rank bought after the making or held by the striker changing no club made, a shield and a piece of clothing marked for binding, laid in the data, getting no blows from it at their making, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not, and each piece of clothing and the shield 2 minutes sooner at its first rank, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and a weapon laid in the data getting „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches; the branches of making raising the numbers of the pieces of their own tree at the ranks bought; „Sprawne ręce” of each of the three trees of making shortening the making of the things of that tree alone; „Wprawne krzesanie”, „Oszczędne krzesanie” and „Sucha hubka” with what they give; the prices of „Ostra krawędź”, „Ostrzenie”, „Łatanie” and the branches of „Krzesanie ognia”. For „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, and the prices of „Wytrzymałe narzędzia”, „Ostrzejsze narzędzia”, „Ciepły splot”, „Trwałe szwy” and „Mocna tarcza”, which no test holds yet, an agent compares a change with the decision:
+- **Verification:** tests: „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” with their prices, „Mocne wiązanie” giving the club 5 blows more for each rank and the stick, the rope and the bandage none, adding them to the blows of a club at its making from the ranks of its maker and nothing else, and a rank bought after the making or held by the striker changing no club made, a shield and a piece of clothing marked for binding, laid in the data, getting no blows from it at their making, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not, and each piece of clothing and the shield 2 minutes sooner at its first rank, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and a weapon laid in the data getting „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches; the branches of making raising the numbers of the pieces of their own tree at the ranks bought; „Sprawne ręce” of each of the three trees of making shortening the making of the things of that tree alone; „Wprawne krzesanie”, „Oszczędne krzesanie” and „Sucha hubka” with what they give; the prices of „Ostra krawędź”, „Ostrzenie”, „Łatanie” and the branches of „Krzesanie ognia”; the value before and after the purchase and the price that the screen Postać gives at each rank of „Sprawne ręce” of the three trees, „Wytrzymałe narzędzia”, „Ostrzejsze narzędzia”, „Ciepły splot”, „Trwałe szwy” and „Mocna tarcza”. For „Mocne wiązanie” on the spear and „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, which no test holds yet, an agent compares a change with the decision:
   - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not
   - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
 - **Origin:** none
@@ -9069,6 +9191,43 @@ One finished „Przywołaj” gives one practice of „Rzucanie czaru Wyczucie�
 *Rationale:* Nature energy comes back only to a mage fed well enough, so a program has to call for food before the mage gets hungry, while for sticks it still walks. A berry gives back at most 21 nature energy, 29 with every rank of „Pożywny posiłek”, so a spell that costs less is food for nothing, and at 30 the difference is so small that a mage with every rank of it sees no end of food. Accepted with it: the walk for food, a large part of the puzzle of the cold maps, falls away, and on Pustkowie, which holds berries alone, the mage hardly moves; with cheap branches of „Rzucanie czaru Otulina” a mage may sit out every map of Pustkowie, as it does today with four berries it carried in. The price has to be right, and play shows whether it is.
 *Rejected:* sticks and stones brought too — stronger, but the mage may never get up from the fire; „Znak”, a marked tile that a program can go back to — little gained, since a program already goes to the nearest thing; the sensing of the whole map — cheap, but it takes the exploring away; for the price: 30 — the most convenient for the player, but with every rank of „Pożywny posiłek”, 4 points, food is free in practice; 40 — sitting in one place then asks for good branches, but a mage with full energy brings two berries and waits, and a spell nobody uses comes easily.
 
+### D-790 — Who enchants a piece of an item?
+
+Enchanting is a character skill among the predispositions of the mage: the mage enchants a piece of an item that the craftsman made, and what the enchantment gives stays with that piece.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-120 · derives from D-469 · derives from D-479
+- **Verification:** tests: enchanting standing among the predispositions of the mage and not of the
+  craftsman, which is refused its actions; the mage enchanting a piece the craftsman makes; and the
+  enchantment staying with the piece, also in the hands of the craftsman.
+- **Origin:** none
+
+*Rationale:* The mage gives up the making of weapons, tools and clothing, and gets in return a skill that works on the craftsman's work: the craftsman makes a piece, the mage strengthens it, so the two archetypes help each other in both directions, and the game comes nearer to the magic items its direction names.
+*Rejected:* the mage conjuring simple items with a small chance of success that grows with practice — it competes with the craftsman in the craftsman's own work and weakens the reason to have one; both enchanting and conjuring — the largest project; neither — the mage only loses the making it had.
+
+### D-793 — What do the branches of „Zaklinanie przedmiotów” give, and at what prices, apart from „Tańsze zaklinanie”?
+
+Each rank of a branch below gives the effect named, and the ranks of a branch cost the points listed, in order: „Mocniejszy płomyk” 1 more damage that „płomyk” takes off the creature's blow, prices 1, 1; „Dłuższe ciepło” 30 more minutes of the warmth of clothing, price 1. „Żar w broni” and „Szron w broni” cost 2 each and give no number: the first opens „Zaklnij żarem — {broń}” and the second „Zaklnij szronem — {broń}”. These numbers stand in the data of the character skills (D-18).
+
+The mage puts a power into a piece whether or not it can cast the spell of the same name.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-191 · derives from D-493 · derives from D-791 · derives from D-792
+- **Verification:** tests: each rank of „Mocniejszy płomyk” adding 1 to what „płomyk” takes off and
+  „Dłuższe ciepło” 30 minutes to the warmth, the prices and tiers of the branches, „Żar w broni” and
+  „Szron w broni” opening their actions, to the mage alone and with no rank in the spell of the same
+  name, and a rank bought later changing no piece. For „Żar w broni” and „Szron w broni” giving no
+  number and for the time of an enchanting, which no test holds, an agent compares a change with the
+  decision:
+  - complies: a „żar” put in by a mage with „Żar w broni” burning as hard as the data give it
+  - violates: „Żar w broni” raising the damage of the burning; a branch that shortens the enchanting
+- **Origin:** none
+
+*Rationale:* The tree holds branches of numbers and two that are no number, after which a program can be written otherwise and not only better. „Płomyk” with its whole branch is nowhere better than „szron”, and each rank saves 1 health in every encounter in which the creature strikes after the character's first blow. No branch shortens the enchanting, since a shorter one, begun right after a fight, would hardly ever be interrupted. The points of the tree buy 6 of its 9 (D-493).
+*Rejected:* branches of numbers alone in this tree, the older trees alone getting one that is no number — the rule of the game's concept that every tree has such a branch stays unmet here, and adding one later is another piece of work; for the shape of the tree and the share of it its points buy, the ways weighed stand in D-494 and D-493; for the numbers and the prices, what was weighed is unknown.
+
 ## Discovery and the Understanding
 
 What the player and the characters know of the world, how a discovery is made and what it writes into the program.
@@ -9157,6 +9316,8 @@ over as a rule outside the repertoire (D-126).
 
 A branch may open a condition of the program. For a character that has not bought the branch, and on a map that suppresses its skill, a program rule or a rule group that holds the condition, also as a part of a joined one, behaves and shows as one with an action of such a branch: it is passed over and stays in the program (D-126, D-127), its reason is the one D-310 gives, and the sign beside the condition is ✗ (D-300).
 
+Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchanted piece (D-791) does not act there either, in a weapon or in clothing, whichever character uses the piece, and the piece keeps its enchantment, whose power acts again on another map.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119
@@ -9178,17 +9339,23 @@ A branch may open a condition of the program. For a character that has not bough
   nothing there, neither opening its action nor changing a minute, a price, a blow, a reach or the
   order of the turns, while the character keeps its ranks in the map run and after it; and an action
   that a skill the map does not suppress grows too staying unsuppressed, each beside the same on a
-  map that suppresses nothing; a rule, a joined condition and a rule group with the condition of a
+  map that suppresses nothing. On a map that suppresses „Zaklinanie przedmiotów”, a craftsman's
+  weapon with „płomyk” taking nothing off the creature's blow and taking it off on Las, and clothing
+  with „ciepło” warming nothing while it keeps its enchantment; a rule, a joined condition and a rule group with the condition of a
   branch passed over without the branch and on a map that suppresses its skill, with their reasons
-  and ✗.
+  and ✗. For „żar” and „szron” on such a map,
+  which no test holds, an agent compares a change with the decision:
+  - complies: a craftsman's club with „szron” taking no turn of a creature on a map that suppresses
+    „Zaklinanie przedmiotów”, and taking one on Las after it
+  - violates: such a club taking a turn there in the hands of a craftsman
 - **Origin:** none
 
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
 the pair of verb and target names the character skill the action belongs to, and an action that no character skill grows, such as moving or wandering, is common to all. Items are things of
 the world: a character eats, burns and carries what it would not make itself, and without that the
-team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”. A map can ask for a program without spells only where the spells a character has do not act on it, so the map's data name the skills it suppresses and the character stands on it as one whose archetype lacks them, as in loop, where a suppressed tree takes away both its actions and what its branches give. A condition bought in a tree follows the pattern of an action bought there, so the player learns no second one.
+team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”. A map can ask for a program without spells only where the spells a character has do not act on it, so the map's data name the skills it suppresses and the character stands on it as one whose archetype lacks them, as in loop, where a suppressed tree takes away both its actions and what its branches give. A condition bought in a tree follows the pattern of an action bought there, so the player learns no second one. On a map that suppresses enchanting the power in things is silent too, so that the map keeps asking for a program with no magic, and the piece still strikes, wears and warms as one with no enchantment, so no item is filtered. Accepted with it: the craftsman, which casts nothing, loses the power as well, so the screens have to say it (D-327, D-467), and a well prepared player gains nothing there.
 *Rejected:* no map suppressing a skill, Martwa strefa standing as a map of combat that asks for the club and the bandages at once — data alone, with no code, but the map would ask for nothing new, since Las — jar asks for the club and Las — wataha for the bandage, and no map would ask for a program without spells; cheap to undo; reading the predisposition condition as only necessary while leaving this decision's sentence unchanged — its plain reading would admit „Obchód” without buying the branch; outside a map run the editor offering such an action when any character of the team has bought the branch; the action of a branch entering the Understanding at the first purchase of the branch, as in the game this one follows — it breaks D-118; a filter on verbs — cannot express „Wytwórz”; a filter on items — an item is a thing of
-the world, not a capacity of the character; „Wytwórz — ognisko” open to every archetype — it changes the data, the tests and the curve of practice of D-495, and it gives nothing, since both archetypes have „Wytwarzanie ogniska”; for the condition of a branch, the ways weighed stand in D-772.
+the world, not a capacity of the character; „Wytwórz — ognisko” open to every archetype — it changes the data, the tests and the curve of practice of D-495, and it gives nothing, since both archetypes have „Wytwarzanie ogniska”; for the condition of a branch, the ways weighed stand in D-772; an enchanted thing acting on a map that suppresses enchanting, the spells going out and not the things — it rewards preparation and the work of two characters with no new rule, but the best answer to a map without magic is then magic brought from outside.
 
 ### D-121 — What brings each action, item and condition of the first maps into the Understanding?
 
@@ -9218,6 +9385,8 @@ The first flint crafted brings „Skrzesaj — ognisko” and „Skrzesaj”, an
 
 A piece that „Przywołaj” brings (D-775) brings into the Understanding what the same thing gathered brings, „Wytwórz” and „Mam co najmniej” included. „Rozbierz — ognisko”, „Przywołaj” and „Wielka odnowa” enter with their trees (D-195).
 
+The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
@@ -9244,34 +9413,45 @@ A piece that „Przywołaj” brings (D-775) brings into the Understanding what 
   chill bringing „Otul” with its tree, „Rzucanie czaru Otulina”, in the minute of the chill and not
   a minute before, the first finished exploration „Wyczuj” with its tree, and not again the chill's
   „Otul”, the first club crafted „Odnów” with its tree in the minute the craft ends, and the first
-  attack of a creature bringing „Zawierucha” with the tree of „Podmuch” in its minute and not „Odnów”; the first attack of the bear bringing the bear, „Żar” and „Szron” with their trees in its game minute, and that of the wolf neither spell; each
-  spell standing in the data with the event that reveals it; the first gathered berry, stick, fibre and
-  herb bringing the dried berry, the firewood, the torch and the poultice, in the data and in the
-  game minute of each discovery; the first gathered fibre bringing the fibre cap, the fibre tunic
-  and the fibre leggings as well, and the first gathered stone the stone knife, the spear, the hatchet and the flint with the club, in the data and in the game minute of the gathering; the first beaten wolf bringing the
-  skin, the fang, the fang knife, the leather tunic and the hide shield, in the data and in the game
-  minute its turns resolve, in a manual map run, and nothing again once they are known; and the
-  first beaten bear bringing its fur and the fur tunic, in the data and read through the function
-  that reads the minute; the hide carrier standing in the data with the event of a beaten wolf;
-  „Wyrzuć” standing in the data with the event of a full backpack, brought in
-  the game minute of a gathering after which the backpack holds as many pieces as its height, not
-  by one that leaves a place free, and nothing again once it is known; the skin, the fang, the fang
-  knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
-  in the backpack; the condition „Mam co najmniej” coming with the same event as „Wytwórz”, in the
-  data, with a gathered stick, a stone a patrol brings and a piece looted from a creature, and not
-  with a piece no recipe uses; the first finished „Skrzesaj” bringing „Zasil” alone, and the first gathered stone not bringing „Skrzesaj”; „Rozbierz — ognisko”, „Przywołaj” and „Wielka odnowa” entering with their trees; a summoned berry bringing „Zjedz”, „Wytwórz” and „Mam co najmniej”. For „Sytość poniżej” and the dried berry that a summoned berry brings and for what reveals the mushroom and the herb by a tile that holds them,
-  for the discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack
-  fills the backpack or a character enters a map with it full, and for the hide carrier brought in a
-  map run, which no test holds yet, an agent compares a change with the part no invariant and no
-  test holds:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear
-    beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
-    wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
-    the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
-    other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; a first berry brought by „Przywołaj” bringing „Sytość poniżej” and the dried berry
+  attack of a creature bringing „Zawierucha” with the tree of „Podmuch” in its minute and not
+  „Odnów”; the first attack of the bear bringing the bear, „Żar” and „Szron” with their trees in its
+  game minute, and that of the wolf neither spell; each spell standing in the data with the event
+  that reveals it; the first gathered berry, stick, fibre and herb bringing the dried berry, the
+  firewood, the torch and the poultice, in the data and in the game minute of each discovery; the
+  first gathered fibre bringing the fibre cap, the fibre tunic and the fibre leggings as well, and
+  the first gathered stone the stone knife, the spear, the hatchet and the flint with the club, in
+  the data and in the game minute of the gathering; the first beaten wolf bringing the skin, the
+  fang, the fang knife, the leather tunic and the hide shield, in the data and in the game minute
+  its turns resolve, in a manual map run, and nothing again once they are known; and the first
+  beaten bear bringing its fur and the fur tunic, in the data and read through the function that
+  reads the minute; the hide carrier standing in the data with the event of a beaten wolf; „Wyrzuć”
+  standing in the data with the event of a full backpack, brought in the game minute of a gathering
+  after which the backpack holds as many pieces as its height, not by one that leaves a place free,
+  and nothing again once it is known; the skin, the fang, the fang knife, the leather tunic, the
+  hide shield and the hide carrier brought by a wolf beaten with no room in the backpack; the
+  condition „Mam co najmniej” coming with the same event as „Wytwórz”, in the data, with a gathered
+  stick, a stone a patrol brings and a piece looted from a creature, and not with a piece no recipe
+  uses; the first finished „Skrzesaj” bringing „Zasil” alone, and the first gathered stone not
+  bringing „Skrzesaj”; „Rozbierz — ognisko”, „Przywołaj” and „Wielka odnowa” entering with their trees; a summoned berry bringing „Zjedz”, „Wytwórz” and „Mam co najmniej”. The first club, stone knife, spear or fang knife crafted bringing „Zaklnij
+  płomykiem”, the tree „Zaklinanie przedmiotów”, „Zaklnij żarem” and „Zaklnij szronem” in the game
+  minute the craft ends, and the first piece of clothing crafted, of each of its kinds, „Zaklnij
+  ciepłem”, the tree, „Zaklnij żarem” and „Zaklnij szronem”, are held too, as are a later first
+  piece of the other kind bringing its own action alone, a second piece of a kind bringing nothing,
+  and a hatchet and a flint bringing none of them. For „Sytość poniżej” and the dried berry that a summoned berry brings and for what reveals the mushroom and the herb by a
+  tile that holds them, for the discovery of a bear beaten in a map run, for „Wyrzuć” where the loot
+  of a beaten attack fills the backpack or a character enters a map with it full, and for the hide
+  carrier brought in a map run, which no test holds yet, an agent compares a change with the part no
+  invariant and no test holds:
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a
+    bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns
+    resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the
+    game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide
+    carrier with its other things in the game minute its turns resolve; the first flint crafted
+    bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the
+    craft ends; a first berry brought by „Przywołaj” bringing „Sytość poniżej” and the dried berry
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
-    tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it;
-    the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered
+    tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the
+    first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9298,7 +9478,7 @@ comes with the first gathered fibre and the club with the first gathered stone, 
 player learns the club where its stone is gathered. „Otul” comes with the first chill, the need it
 answers, and „Wyczuj” with the first finished exploration, the action it stands beside; „Odnów”
 comes with the first club crafted, the thing it renews, and not with the first wolf attack as in the
-predecessor game. The hatchet is made of a stone, a stick and a rope, so it comes with the first gathered stone, where its stone is gathered, as the club does. „Wyrzuć” comes with the first full backpack, the need it answers, and the hide carrier with the first beaten wolf, whose skin it is made of, as the leather tunic does. Accepted with it: a player whose backpack never fills before a death learns „Wyrzuć” only on a later map where it does. The flint is made of a stone and a stick, so it comes with the first gathered stone too, and both „Skrzesaj” with the first flint crafted, as „Opatrz” with the first bandage, so they come only once the craftsman is in the game. A craftsman who has lit a fire has to know how to feed it, while a condition on nature energy, which it has none of, would never hold for it. Accepted with it: from the meeting to the first stone in the chest the craftsman lights no fire.
+predecessor game. The hatchet is made of a stone, a stick and a rope, so it comes with the first gathered stone, where its stone is gathered, as the club does. „Wyrzuć” comes with the first full backpack, the need it answers, and the hide carrier with the first beaten wolf, whose skin it is made of, as the leather tunic does. Accepted with it: a player whose backpack never fills before a death learns „Wyrzuć” only on a later map where it does. The flint is made of a stone and a stick, so it comes with the first gathered stone too, and both „Skrzesaj” with the first flint crafted, as „Opatrz” with the first bandage, so they come only once the craftsman is in the game. A craftsman who has lit a fire has to know how to feed it, while a condition on nature energy, which it has none of, would never hold for it. Accepted with it: from the meeting to the first stone in the chest the craftsman lights no fire. The actions „Zaklnij” come with the first thing they can enchant, as „Odnów” comes with the club.
 *Rejected:* „Eksploruj” brought by the first chill — the player can do nothing until then; the
 conditions on the campfire coming with the first gathered stick, as in loop; „Energia natury
 poniżej” brought by the first finished „Zapal — ognisko” and not by a lit stick; the bandage,
@@ -9307,7 +9487,7 @@ but the player gets „Opatrz” before having a bandage and one discovery names
 the condition „Zdrowie poniżej” brought by the first bandage too — it changes D-143 and the data,
 where a thing has one revealing event today, and D-143 refused to reveal the conditions on health
 on another occasion, since it parts the player's answer from the attack that asks for it; the club
-brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo; the flint made of what lies on Las, such as sticks and fibre, and brought by the first gathered fibre — the craftsman lights a fire from the first map with fibre, but a thing of sticks and fibre is no flint, and Skraj lasu has no fibre; stone laid on Las too, thinly — it changes the numbers of Las and the measurement of Las and of every map after it, and the club and the hatchet come much earlier, dear to undo; the first finished „Skrzesaj” bringing nothing — the player is left with a campfire it cannot feed; the first finished „Skrzesaj” bringing both „Zasil” and „Energia natury poniżej”, as „Zapal” does — a condition that never works for the craftsman; for the event that brings „Żar” and „Szron”, what was weighed is unknown; for what a summoned piece brings, what was weighed is unknown.
+brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo; the flint made of what lies on Las, such as sticks and fibre, and brought by the first gathered fibre — the craftsman lights a fire from the first map with fibre, but a thing of sticks and fibre is no flint, and Skraj lasu has no fibre; stone laid on Las too, thinly — it changes the numbers of Las and the measurement of Las and of every map after it, and the club and the hatchet come much earlier, dear to undo; the first finished „Skrzesaj” bringing nothing — the player is left with a campfire it cannot feed; the first finished „Skrzesaj” bringing both „Zasil” and „Energia natury poniżej”, as „Zapal” does — a condition that never works for the craftsman; for the event that brings „Żar” and „Szron”, what was weighed is unknown; for what a summoned piece brings, what was weighed is unknown; for the events that bring the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-122 — What does a map run do, and what does the player see, when something is discovered?
 
@@ -10011,6 +10191,8 @@ A number that a stored program already holds is read by the program check as the
 
 Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack. „Napraw” names the hand first, then the wear, then the lack of the rope. „Naostrz” and „Załataj” name the place of the gear first, then the wear, then the lack in the backpack.
 
+The four actions „Zaklnij” (D-792) name first the thing to enchant, where the main hand does not hold the weapon or the character does not wear the clothing, then the enchantment the piece already carries, then the lack of the fang.
+
 „Skrzesaj” names the lack of a flint where „Zapal” names the lack of nature energy, after the lack of the pieces.
 
 „Ucisk” whose thing lies in the backpack, with full pockets, names „kieszenie pełne” and not „brakuje …”. „zdrowie pełne” stands before „kieszenie pełne”. „Załóż” of a second hatchet is refused.
@@ -10019,12 +10201,19 @@ At „Rozbierz — ognisko” and at „Przywołaj” a reason about the place, 
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561
-- **Verification:** tests: the reason about the state of things before the lack in the backpack, at healing at full health, at putting an item on and at a strike with another weapon in the main hand; for „Napraw”, the hand before the wear and the wear before the lack of the rope; for „Ucisk”, the full pockets named where its thing lies in the backpack, and full health before the full pockets; „Załóż” of a second hatchet refused; for „Naostrz” and „Załataj”, the place of the gear before the wear and the wear before the lack in the backpack; for „Skrzesaj”, the lack of the pieces before that of the flint; at „Rozbierz — ognisko” and at „Przywołaj” the reason about the place before „plecak pełny”.
+- **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792
+- **Verification:** tests: the reason about the state of things before the lack in the backpack, at
+  healing at full health, at putting an item on and at a strike with another weapon in the main
+  hand; for „Napraw”, the hand before the wear and the wear before the lack of the rope; for
+  „Ucisk”, the full pockets named where its thing lies in the backpack, and full health before the
+  full pockets; „Załóż” of a second hatchet refused; for „Naostrz” and „Załataj”, the place of the
+  gear before the wear and the wear before the lack in the backpack; for „Skrzesaj”, the lack of the
+  pieces before that of the flint; at „Rozbierz — ognisko” and at „Przywołaj” the reason about the place before „plecak pełny”. for the four actions „Zaklnij”, the thing to enchant before the
+  enchantment the piece carries, and that before the lack of the fang.
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas poniżej” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place.
-*Rejected:* „brakuje 1 × opatrunek” before „zdrowie pełne” — an order unlike that of the campfire; „Napraw — {rzecz}” with an empty hand taking the club from the backpack and repairing it, as the strike takes its weapon, with no „w ręku: nic” — a refill of the hand outside combat, an entry of the chronicle at it that D-340 does not give, a change of the verification of D-457, of middling cost to undo; one reason „nic do naprawy” for another weapon in the hand, an empty hand and a club worn by fewer than 10 blows, then the lack of the rope — a player with a club worn by 5 blows reads „nic do naprawy” and does not know how many are lacking; „Ucisk” with no pocket empty or holding its thing reading „brakuje 1 × {rzecz}” though the thing lies in the backpack — the backpack would count toward the lack only where a pocket is empty, the character loses the dressing and the player reads a reason about a lack, cheap to undo; „Ucisk” swapping, putting the item of the first pocket into the backpack and taking the thing into that pocket in the same turn — a change of the actions of combat, of the refill of an empty slot, of these reasons and of the entries of the chronicle, and of „Załóż” where it swaps too, a rule of which pocket to empty, and the hatchet back in its pocket only by a rule after the fight, though the dressing is not lost, of middling cost to undo; „Ucisk” taking the thing straight from the backpack where no pocket gives it — a change of the action of combat and of its test, the lack counted in the backpack without a pocket to refill, and a case in which „Ucisk” takes a bandage from the backpack and not from a pocket, though the dressing is not lost, cheap to undo; „Załóż” putting every further piece of a pocket item kept piece by piece into a free pocket, with „kieszenie pełne” once all are taken — the hatchets of a rule fill the pockets and „Ucisk” then dresses no wound from the backpack, cheap to undo; the refusal „już założone” following a mark of its own in the items' data in place of the mark of a kind kept piece by piece — one property more in the data with its test, cheap to undo; the entry split in two, one for the reasons of the world and the campfire and one for those of the items, the gear and the spells, each keeping the list of its words — cheaper, but the list keeps growing with each action; for the order of „Naostrz”, „Załataj” and „Skrzesaj”, what was weighed is unknown; for the order of „Rozbierz — ognisko” and „Przywołaj”, what was weighed is unknown.
+*Rejected:* „brakuje 1 × opatrunek” before „zdrowie pełne” — an order unlike that of the campfire; „Napraw — {rzecz}” with an empty hand taking the club from the backpack and repairing it, as the strike takes its weapon, with no „w ręku: nic” — a refill of the hand outside combat, an entry of the chronicle at it that D-340 does not give, a change of the verification of D-457, of middling cost to undo; one reason „nic do naprawy” for another weapon in the hand, an empty hand and a club worn by fewer than 10 blows, then the lack of the rope — a player with a club worn by 5 blows reads „nic do naprawy” and does not know how many are lacking; „Ucisk” with no pocket empty or holding its thing reading „brakuje 1 × {rzecz}” though the thing lies in the backpack — the backpack would count toward the lack only where a pocket is empty, the character loses the dressing and the player reads a reason about a lack, cheap to undo; „Ucisk” swapping, putting the item of the first pocket into the backpack and taking the thing into that pocket in the same turn — a change of the actions of combat, of the refill of an empty slot, of these reasons and of the entries of the chronicle, and of „Załóż” where it swaps too, a rule of which pocket to empty, and the hatchet back in its pocket only by a rule after the fight, though the dressing is not lost, of middling cost to undo; „Ucisk” taking the thing straight from the backpack where no pocket gives it — a change of the action of combat and of its test, the lack counted in the backpack without a pocket to refill, and a case in which „Ucisk” takes a bandage from the backpack and not from a pocket, though the dressing is not lost, cheap to undo; „Załóż” putting every further piece of a pocket item kept piece by piece into a free pocket, with „kieszenie pełne” once all are taken — the hatchets of a rule fill the pockets and „Ucisk” then dresses no wound from the backpack, cheap to undo; the refusal „już założone” following a mark of its own in the items' data in place of the mark of a kind kept piece by piece — one property more in the data with its test, cheap to undo; the entry split in two, one for the reasons of the world and the campfire and one for those of the items, the gear and the spells, each keeping the list of its words — cheaper, but the list keeps growing with each action; for the order of „Naostrz”, „Załataj” and „Skrzesaj”, what was weighed is unknown; for the order of „Rozbierz — ognisko” and „Przywołaj”, what was weighed is unknown; for the order of the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-443 — How does an action name what it acts on?
 
@@ -11704,7 +11893,7 @@ the map run suppresses, unknown; for what the archetype does not teach: such act
 
 ### D-290 — How does the pick of the rule panel group its cells?
 
-The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”. The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej. Each pick shows the names of its groups in a row over the cells of one group at a time, the group of the value the rule holds shown when the pick opens, the cells in two columns in the computer layout and in one in the phone layout.
+The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”. The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej. Each pick shows the names of its groups in a row over the cells of one group at a time, the group of the value the rule holds shown when the pick opens, the cells in two columns in the computer layout and in one in the phone layout.
 
 „Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne.
 
@@ -11715,13 +11904,20 @@ The pick of an action sets the actions in six named groups: Ruch — „Eksploru
   and in the rule panel, „Uderz” in „Żywność i walka” right after „Opatrz” and „Napraw” in
   „Wytwarzanie” right after „Wytwórz”, each one cell and not one for each target, and „Napraw” not
   beside the strike, and „Zapal”, „Zasil” and „Zjedz” one cell each too; the targets of „Uderz”,
-  „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, in the pick of its target;
-  „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”, „Żar” and „Szron” right after „Zawierucha” and before „Ucisk”,
-  „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
-  after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets; „Wyrzuć”
-  in Zbieranie right after „Obchód” in the data and in the rule panel; the conditions in the data and in the pick in the four named groups Ciało, Plecak, Teren and Inne in the order of this decision, „Mam co najmniej” right after „Zapas poniżej” and „Przeciwnik ma poniżej” in Inne, the pick of a condition opening on the group the rule holds, the names of the four groups standing in a row over the cells of that group alone; „Skrzesaj — ognisko” and „Skrzesaj” in „Ogień”, and „Naostrz” and „Załataj” in „Wytwarzanie” after „Napraw”; the places of the five actions and of the condition that branches open. For the columns of the cells of a pick, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px
-    wide
+  „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, in the pick of its target; „Iskra”,
+  „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”, „Żar” and
+  „Szron” right after „Zawierucha” and before „Ucisk”, „Załóż” still ending that group, and „Otul”,
+  „Wyczuj” and „Odnów” in „Czary”, the sixth group, after „Wytwarzanie”, in the data and in the rule
+  panel, each with its price in brackets; „Wyrzuć” in Zbieranie right after „Obchód” in the data and
+  in the rule panel; the conditions in the data and in the pick in the four named groups Ciało,
+  Plecak, Teren and Inne in the order of this decision, „Mam co najmniej” right after „Zapas
+  poniżej” and „Przeciwnik ma poniżej” in Inne, the pick of a condition opening on the group the
+  rule holds, the names of the four groups standing in a row over the cells of that group alone;
+  „Skrzesaj — ognisko” and „Skrzesaj” in „Ogień”, and „Naostrz” and „Załataj” in „Wytwarzanie” after
+  „Napraw”; the places of the five actions and of the condition that branches open. „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem” and „Zaklnij ciepłem” ending
+  „Czary” in this order, each with its price in brackets, are held too. For the columns of the cells
+  of a pick, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
   - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
@@ -11730,13 +11926,13 @@ after „Obchód” as the counterpart of gathering at the backpack.
 „Opatrz” stands beside „Zjedz”, since both care for the body of the character, and
 „Wytwórz”, which makes things of any kind, stands in a group of its own. „Ucisk” stands after „Odskocz”, with the actions of combat, and „Załóż” ends the group
 „Żywność i walka” and „Puste” stands among the conditions of the body, after
-„Energia natury”, so the pick gains no group of one action. „Uderz”, whose targets are the weapons, stands where the strike with the stick stood, and „Napraw”, which is carried out outside combat on a thing made, stands after „Wytwórz”. „Iskra”, „Podmuch” and „Zawierucha” stand with the actions of combat, after „Odskocz” and before „Ucisk”, so that „Załóż” still ends the group „Żywność i walka”, and „Żar” and „Szron”, spells of combat too, follow them; „Czary” holds the spells that belong to no other group, after „Wytwarzanie”, and Płomyk stays with the fire it lights. Accepted with it: long
+„Energia natury”, so the pick gains no group of one action. „Uderz”, whose targets are the weapons, stands where the strike with the stick stood, and „Napraw”, which is carried out outside combat on a thing made, stands after „Wytwórz”. „Iskra”, „Podmuch” and „Zawierucha” stand with the actions of combat, after „Odskocz” and before „Ucisk”, so that „Załóż” still ends the group „Żywność i walka”, and „Żar” and „Szron”, spells of combat too, follow them; „Czary” holds the spells that belong to no other group, the enchantings last, after „Wytwarzanie”, and Płomyk stays with the fire it lights. Accepted with it: long
 names of conditions wrap into two lines. Both „Skrzesaj” stand after „Zapal”, since each archetype lights a fire in its own way and the player finds the two ways side by side, and „Naostrz” and „Załataj” after „Napraw”, since all three give wear back.
 *Rejected:* the conditions in two columns, in four sections with no names parted by a line, every cell in sight at once — no cost to the product known; a select list for conditions in the panel — two clicks and the look of a form, and in
 React a new control as well, though one needed anyway for programs and the trip plan; a list of
 conditions of its own, as in loop — a second control and a second keyboard handling; „Wytwórz”
 and „Opatrz” together in a new group „Wytwarzanie i leczenie” — the same fifth group and the same
-two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Kopnij w łapę”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown.
+two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Kopnij w łapę”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-291 — Which icon stands for an action?
 
@@ -11817,20 +12013,40 @@ A click with no movement anywhere on a program rule's row, on its text and on it
 
 „Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does.
 
-In the second step of the pick of an action each target that may be picked stands with a note under its name of what the map run holds of it, whether „Objaśnienia” (D-486) is on or off: „leży na tej mapie” at a target the action seeks on the map that the map holds, „{n} w plecaku” at a target the action takes from the backpack that the backpack holds, and „brak w plecaku — reguła poczeka” at one the backpack does not hold. Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note. While the game holds no map run, and at a target of any other action, a target stands with no note, and a target that may not be picked stands greyed with its reason (D-289).
+In the second step of the pick of an action each target that may be picked stands with a note under its name of what the map run holds of it, whether „Objaśnienia” (D-486) is on or off: „leży na tej mapie” at a target the action seeks on the map that the map holds, „{n} w plecaku” at a target the action takes from the backpack that the backpack holds, and „brak w plecaku — reguła poczeka” at one the backpack does not hold. Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note. While the game holds no map run, and at a target of any other action, a target stands with no note, and a target that may not be picked stands greyed with its reason (D-289).
 
 „Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
-- **Verification:** tests: each pick changing the rule at once, and a pick of the value held changing nothing; Enter committing the number; the arrow keys moving among the cells of a grid, a greyed one reached, Enter picking and doing nothing on a greyed cell; Escape in the number field confirming the number typed; the editing opening with no pick open; a click on the row of a condition opening its pick under it, and a click on the row of the action then folding that pick and opening the pick of the action in two steps, „1 Czynność” and, for an action that takes a target, „2” under the question of the data, none for one that takes none; one pick open at a time, folded by a second click on its row or by „Gotowe z warunkiem”; no pick moving on by itself to the next field; „Gotowe”, „← Program”, Escape and „Usuń regułę” bringing back the list; during a map run the notes of the targets, „leży na tej mapie” under a target of „Idź”, „Zbierz”, „Obchód” or „Wyczuj” that the map holds, the pieces the backpack holds or „brak w plecaku — reguła poczeka” under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map run; the note of the backpack under a target of „Skrzesaj” and none under one of „Naostrz” or „Załataj”; „leży na tej mapie” under a target of „Przywołaj” that the map holds, and no note under a target of „Rzuć”. For the number confirmed by leaving its field and the tap of a real phone, an agent compares a change with the part no invariant and no test holds:
-  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule
-  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule
+- **Verification:** tests: each pick changing the rule at once, and a pick of the value held
+  changing nothing; Enter committing the number; the arrow keys moving among the cells of a grid, a
+  greyed one reached, Enter picking and doing nothing on a greyed cell; Escape in the number field
+  confirming the number typed; the editing opening with no pick open; a click on the row of a
+  condition opening its pick under it, and a click on the row of the action then folding that pick
+  and opening the pick of the action in two steps, „1 Czynność” and, for an action that takes a
+  target, „2” under the question of the data, none for one that takes none; one pick open at a time,
+  folded by a second click on its row or by „Gotowe z warunkiem”; no pick moving on by itself to the
+  next field; „Gotowe”, „← Program”, Escape and „Usuń regułę” bringing back the list; during a map
+  run the notes of the targets, „leży na tej mapie” under a target of „Idź”, „Zbierz”, „Obchód” or
+  „Wyczuj” that the map holds, the pieces the backpack holds or „brak w plecaku — reguła poczeka”
+  under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target
+  of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map
+  run; the note of the backpack under a target of „Skrzesaj” and none under one of „Naostrz” or
+  „Załataj”; „leży na tej mapie” under a target of „Przywołaj” that the map holds, and no note under a target of „Rzuć”. The targets of the four actions „Zaklnij” standing with no note are held too. For the
+  number confirmed by leaving its field and the tap of a real phone, an agent compares a change with
+  the part no invariant and no test holds:
+  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk”
+    with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap
+    with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule
+    and moving no rule
+  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a
+    tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
-*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the notes at „Przywołaj” and „Rzuć”, what was weighed is unknown.
+*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the notes at „Przywołaj” and „Rzuć”, what was weighed is unknown; for the targets of the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-308 — What state does a program rule show during a map run?
 
@@ -12152,18 +12368,45 @@ The page of a map opens with the picture of the map's region (D-272), on which s
 
 On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`. „Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data. In the computer layout „Odbiera” stands under the pair of „Teren” and „Co tu jest”, across the whole width of the left column.
 
+On a map that suppresses „Zaklinanie przedmiotów” „Odbiera” holds after the lines „gasi:” the line „zaklęte rzeczy działają tu jak zwykłe”, in `warning` too.
+
 For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione tutaj: {przedmiot}” with the item's icon for each item the condition asks for, and once under them, where no row of pieces in the backpack carries it already, „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”. Where the character picked in the card „Wyślij na wyprawę” cannot make one of them, the card says so in `warning`, as „Mag nie robi toporków, więc tej mapy nie rozwiąże.”, from what the character can do and not from the name of its archetype.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-133 · derives from D-134 · derives from D-136 · derives from D-187 · derives from D-325 · derives from D-440 · narrows D-499
-- **Verification:** tests: the picture of the region with the name of the map, the tag of its state and the name of the region; „Cel” with the short sentence from the data, a bar at zero for each requirement of the solving condition alone, in the order of the header, and the sentence of the solving condition under them, the row of the pieces with the item's icon and the sentence of the same minute on Zbocze and on no map that asks for no pieces; „Teren” with the grid, the entry, the step with its note and the minutes without fire with the temperature; „Co tu jest” with each resource's icon, name, approximate number of tiles, stock and renewal, or „nie odnawia się”, and after them each attacker with its icon, health, blow, chance, quiet time and mean gap, and the number of D-440 at the creature of the record on that map alone; „Odbiera” with the caps and a line „gasi:” for each suppressed skill in the order of the data on a map that has either alone; a part the map lacks drawn nowhere; in the computer layout „Cel” over the pair „Teren” and „Co tu jest” and „Odbiera” under the pair in the left column, and the card „Wyślij na wyprawę” in the right column; on laid maps, a bar at zero for each item made there with its icon and the sentence of the same minute once under them, or in the row of the pieces alone where the map asks pieces in the backpack too, „Odbiera” standing on a map with a list of items alone, and the card's sentence for a character whose predispositions, without the skills the map suppresses, do not let it make one of the items, with none for an action not yet discovered or for lack of material. For the roles of the marks and the two layouts, an agent compares a change with the part no test holds:
-  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on the picture; „wilk” in `danger` in „Co tu jest” of Las — głębiej, which has no section „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other
-  - violates: „czeka” in `positive` or in `discovery`; a cap or a line „gasi:” drawn in `text`; „Odbiera” standing empty on a map with no cap and no suppressed skill; „Teren” and „Co tu jest” side by side at a page area 360 px wide
+- **Verification:** tests: the picture of the region with the name of the map, the tag of its state
+  and the name of the region; „Cel” with the short sentence from the data, a bar at zero for each
+  requirement of the solving condition alone, in the order of the header, and the sentence of the
+  solving condition under them, the row of the pieces with the item's icon and the sentence of the
+  same minute on Zbocze and on no map that asks for no pieces; „Teren” with the grid, the entry, the
+  step with its note and the minutes without fire with the temperature; „Co tu jest” with each
+  resource's icon, name, approximate number of tiles, stock and renewal, or „nie odnawia się”, and
+  after them each attacker with its icon, health, blow, chance, quiet time and mean gap, and the
+  number of D-440 at the creature of the record on that map alone; „Odbiera” with the caps and a
+  line „gasi:” for each suppressed skill in the order of the data on a map that has either alone; a
+  part the map lacks drawn nowhere; in the computer layout „Cel” over the pair „Teren” and „Co tu
+  jest” and „Odbiera” under the pair in the left column, and the card „Wyślij na wyprawę” in the
+  right column; on laid maps, a bar at zero for each item made there with its icon and the sentence
+  of the same minute once under them, or in the row of the pieces alone where the map asks pieces in
+  the backpack too, „Odbiera” standing on a map with a list of items alone, and the card's sentence
+  for a character whose predispositions, without the skills the map suppresses, do not let it make
+  one of the items, with none for an action not yet discovered or for lack of material. On a map
+  that suppresses „Zaklinanie przedmiotów” the line „zaklęte rzeczy działają tu jak zwykłe” standing
+  after all lines „gasi:”, in `warning`, and no such line on a map that suppresses other skills
+  alone, are held too. For the roles of the marks and the two layouts, an agent compares a change
+  with the part no test holds:
+  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on
+    the picture; „wilk” in `danger` in „Co tu jest” of Las — głębiej, which has no section
+    „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360
+    px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other
+  - violates: „czeka” in `positive` or in `discovery`; a cap or a line „gasi:” drawn in `text`;
+    „Odbiera” standing empty on a map with no cap and no suppressed skill; „Teren” and „Co tu jest”
+    side by side at a page area 360 px wide
 - **Origin:** none
 
-*Rationale:* the player reads on the page what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The page gives a map a screen of its own: the picture of its region with its name and its state says where the player is, „Cel” comes first since what the map demands is read first, and its bars are those the header of a map run fills, so the player meets them before the map run and knows them in it. What lies on the map and what attacks there are what the character meets on it, so they stand together in „Co tu jest”, the name of an attacker in `danger`, since it may cost the character (D-39). „Odbiera” names the caps and each skill the map suppresses, so the player reads before sending a character what the map takes and which skills will not act on it, where otherwise the player would learn it only from a map run, and a map that takes nothing has no such section, as no part a map lacks stands on its page; under the pair, across the left column, it stands after both sections and leaves „Co tu jest” its width. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it say before the send that the stock counts in the minute the streak closes and is to be kept, not gathered once. The short sentence of the map's demand is written by hand for each map, short enough to read at a glance, while the whole sentence of the condition still stands under the bars. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in hours at its bar and in minutes in the sentence of the condition; the bars stand empty on the page, at zero; on a phone the page runs to several screens; a short „Odbiera” across the whole left column leaves the right half of its row empty.
-*Rejected:* the card of the predecessor game beside the catalog, with the tag of the state and „odsłania ją {mapa}” beside the name, the icon of each attacker in the heading, „Żąda” and „Teren” as tables of a label and a value in a left column and „Czyha”, „Leży tu” and „Odbiera” in a right one — no cost to the product known; the line of an attack as in the predecessor game, with the numbers of the game: „1 % szansy na minutę, potem 3 h karencji — średnio raz na ≈ 2 h” — the player sees apart how long they are safe and how often the wolf comes after it, but „≈ 2 h” is 100 minutes rounded up and „potem” does not say that the quiet time counts from the entry too; a short page with the temperature alone in „Teren” and the names alone in „Co tu jest” — less code, but the player would not read „bez ognia 33 min”, which says by itself that without supplies the fire will not be made in time, nor the strength of the wolf; the sentence of the solving condition alone, which is what Siedziba showed — nothing new to compute, but the player would still learn a map through a death; other words of the row of the pieces in the backpack and of its sentence, given by the human — no cost to the product known; a map that suppresses skills with no line „gasi: {umiejętność}” on its page — less work in the view, but the player learns of the suppression only from a map run, though the player reads what a map asks from its page before sending a character (D-325); cheap to undo; „Odbiera” as a third card of a grid of two columns, under „Teren” alone at half the width — it stands under „Teren” and not after both sections; „Odbiera” as a third column beside „Teren” and „Co tu jest” — in three narrow columns the numbers of „Co tu jest” break over many lines; for what a map keeps out, weighed on the product's own simple trials where a measure is named, whose record is not open to a reader of the repository: entry with an empty backpack — nearly all the time goes on food and fuel, and in simple trials it seldom succeeded; at most a few pieces of any kind — three ropes brought and a little food almost always sufficed for three hatchets with no fire; everything allowed to go in — the work asked on a map becomes a short assembly; a ban on material as a standing rule of every map that asks for made pieces — with more complex things, bringing in half-made parts may be necessary; for the words of the bar: „Toporek 2/3” — a player with a hatchet from the chest does not know why the count stands still; no warning of a character that cannot make the thing — the player loses several hours of game with a mage before noticing; for the sentence of the same minute on a map that asks for pieces in the backpack and made there: unknown.
+*Rationale:* the player reads on the page what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The page gives a map a screen of its own: the picture of its region with its name and its state says where the player is, „Cel” comes first since what the map demands is read first, and its bars are those the header of a map run fills, so the player meets them before the map run and knows them in it. What lies on the map and what attacks there are what the character meets on it, so they stand together in „Co tu jest”, the name of an attacker in `danger`, since it may cost the character (D-39). „Odbiera” names the caps and each skill the map suppresses, so the player reads before sending a character what the map takes and which skills will not act on it, where otherwise the player would learn it only from a map run, and a map that takes nothing has no such section, as no part a map lacks stands on its page; under the pair, across the left column, it stands after both sections and leaves „Co tu jest” its width. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it say before the send that the stock counts in the minute the streak closes and is to be kept, not gathered once. The short sentence of the map's demand is written by hand for each map, short enough to read at a glance, while the whole sentence of the condition still stands under the bars. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in hours at its bar and in minutes in the sentence of the condition; the bars stand empty on the page, at zero; on a phone the page runs to several screens; a short „Odbiera” across the whole left column leaves the right half of its row empty. The line of the enchanted things tells the player of a craftsman, which has no skill the map suppresses, that the map concerns it too.
+*Rejected:* the card of the predecessor game beside the catalog, with the tag of the state and „odsłania ją {mapa}” beside the name, the icon of each attacker in the heading, „Żąda” and „Teren” as tables of a label and a value in a left column and „Czyha”, „Leży tu” and „Odbiera” in a right one — no cost to the product known; the line of an attack as in the predecessor game, with the numbers of the game: „1 % szansy na minutę, potem 3 h karencji — średnio raz na ≈ 2 h” — the player sees apart how long they are safe and how often the wolf comes after it, but „≈ 2 h” is 100 minutes rounded up and „potem” does not say that the quiet time counts from the entry too; a short page with the temperature alone in „Teren” and the names alone in „Co tu jest” — less code, but the player would not read „bez ognia 33 min”, which says by itself that without supplies the fire will not be made in time, nor the strength of the wolf; the sentence of the solving condition alone, which is what Siedziba showed — nothing new to compute, but the player would still learn a map through a death; other words of the row of the pieces in the backpack and of its sentence, given by the human — no cost to the product known; a map that suppresses skills with no line „gasi: {umiejętność}” on its page — less work in the view, but the player learns of the suppression only from a map run, though the player reads what a map asks from its page before sending a character (D-325); cheap to undo; „Odbiera” as a third card of a grid of two columns, under „Teren” alone at half the width — it stands under „Teren” and not after both sections; „Odbiera” as a third column beside „Teren” and „Co tu jest” — in three narrow columns the numbers of „Co tu jest” break over many lines; for what a map keeps out, weighed on the product's own simple trials where a measure is named, whose record is not open to a reader of the repository: entry with an empty backpack — nearly all the time goes on food and fuel, and in simple trials it seldom succeeded; at most a few pieces of any kind — three ropes brought and a little food almost always sufficed for three hatchets with no fire; everything allowed to go in — the work asked on a map becomes a short assembly; a ban on material as a standing rule of every map that asks for made pieces — with more complex things, bringing in half-made parts may be necessary; for the words of the bar: „Toporek 2/3” — a player with a hatchet from the chest does not know why the count stands still; no warning of a character that cannot make the thing — the player loses several hours of game with a mage before noticing; for the sentence of the same minute on a map that asks for pieces in the backpack and made there: unknown; for the line of the enchanted things, what was weighed is unknown, and for what a map does to them, the ways weighed stand in D-120.
 
 ### D-328 — Does the page of a map show what the player has not discovered?
 
@@ -12829,7 +13072,7 @@ Under the scene of the screen of a map run, in one block with it, the frame „T
 
 „Załóż” alone reads otherwise, as „Zakłada {rzecz}”, {rzecz} being the name of the thing in the accusative, such as „Zakłada włócznię”.
 
-In the minutes of an attack the row holds „Walczy z wilkiem” alone, or „Walczy z” and the name of another creature, as D-147 gives, with no icon, no number of a rule, no minutes and no bar. After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`, „{archetyp} zamarzł”, „{archetyp} umarł z głodu” or „{archetyp} zginął w walce”, {archetyp} being the word by which the archetype of the character stands in the game's sentences, with a capital first letter, as „Mag zamarzł” for the mage, while the clock in the header stands at the game minute of the death, such as „Minuta 312”.
+In the minutes of an attack before the minute of its resolution the row holds „Walczy z wilkiem” alone, or „Walczy z” and the name of another creature, as D-147 gives, with no icon, no number of a rule, no minutes and no bar. After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`, „{archetyp} zamarzł”, „{archetyp} umarł z głodu” or „{archetyp} zginął w walce”, {archetyp} being the word by which the archetype of the character stands in the game's sentences, with a capital first letter, as „Mag zamarzł” for the mage, while the clock in the header stands at the game minute of the death, such as „Minuta 312”.
 
 In the program of the screen of a map run, while the row „Teraz” names a rule, the row of that rule carries the plaque „teraz”, its word and its frame in `running`, and no other row carries it. While that rule lies in a folded rule group the plaque „teraz” stands nowhere, since the heading of the group is another row, and it stands at the row of the rule once the group is unfolded.
 
@@ -12846,8 +13089,9 @@ In the program of the screen of a map run, while the row „Teraz” names a rul
   or not; its progress bar, the fill in `running` on a track in `highlight`, filling smoothly between
   the readings of the clock and jumping at each reading under the system's setting for reduced
   motion; while the character waits „Czeka — żadna reguła nie pasuje” with no
-  rule, no minutes and no bar; in every minute of an attack, the minute of its resolution included,
-  „Walczy z wilkiem” alone, and „Walczy z niedźwiedziem” alone at the bear; for „Załóż” „Zakłada” with the name of the thing in the accusative; after a completion the map's completion text; after a death its cause in
+  rule, no minutes and no bar; in every minute of an attack before the minute of its resolution
+  „Walczy z wilkiem” alone, and „Walczy z niedźwiedziem” alone at the bear, and from the resolution
+  minute the action or the wait of the character; for „Załóż” „Zakłada” with the name of the thing in the accusative; after a completion the map's completion text; after a death its cause in
   `text`, „Mag zamarzł”, „Mag umarł z głodu” or „Mag zginął w walce” for a mage and „Rzemieślnik zamarzł” and the others with the word „Rzemieślnik” for a craftsman, while the clock in the header reads the game minute of the death; the plaque „teraz” framed in `running` at the row of the rule
   „Teraz” names and at no other, none while that rule lies in a folded group. For „Czeka — pauza”,
   an agent compares a change with the part no test holds:
@@ -12860,7 +13104,9 @@ In the program of the screen of a map run, while the row „Teraz” names a rul
 
 *Rationale:* the player reads what the character does in the words of the rule that makes it do
 so, with that rule's number, so the action leads to its rule in the program, and the plaque „teraz” at that rule says the same in the program, in the same word and colour, so that the player links the row and the rule at a glance; a new player read neither what „Teraz” and „Potem” mean nor what the colours of the rules say. The word „Teraz” names its row as „Potem” names its own, and its blue is the blue of the action that runs, which the background of a running rule carries (D-40); it takes a role of its own, `running`, since no role said that an action runs now, and `chill-zone`, of the same blue, speaks of the body, so a change of either value moves only its own uses. While a map run stands paused before its first action with a rule that would win, „Czeka — pauza” says why nothing moves; with no rule that could win, the row says that. The progress bar shows at a glance how far the action has gone, which the minutes in the text say more exactly but which a player at a fast pace reads with no number; one height keeps what stands below from moving as the action changes, so the row keeps the room of the bar while it holds none. The bar of „Teraz” fills as the bar over the mage's head does (D-320), so that the two bars of one action, which stand on the screen at once, never part. The heading of a folded rule group is a row of its own, not the row of the rule, so the plaque stands at the rule's row alone. In the minutes of an attack „Potem” just below already names the combat
-rule, so the same number a second time would give the player nothing. After a death the row says why the map run ended and who died, by the word of the character's archetype, since the game has more archetypes than one. Accepted with it: the verbs stand in the masculine, which fits the mage and the craftsman, while an archetype with a feminine name would need another form. Accepted with it: two progress bars of the same action stand a few rows apart, the bar over the mage's head and the bar of „Teraz”, the one green and the other blue; while the rule lies in a folded group no sign in the program shows which rule runs, „Teraz” still giving its number and a click on it leading to the heading of its group (D-336); in combat the row leaves out what loop showed there, the
+rule, so the same number a second time would give the player nothing. The minute an attack resolves
+is none of the minutes of the fight for this row: the next action is under way in it, and where the
+game stands paused there, as at a discovery, the words of the fight would contradict the picture. After a death the row says why the map run ended and who died, by the word of the character's archetype, since the game has more archetypes than one. Accepted with it: the verbs stand in the masculine, which fits the mage and the craftsman, while an archetype with a feminine name would need another form. Accepted with it: two progress bars of the same action stand a few rows apart, the bar over the mage's head and the bar of „Teraz”, the one green and the other blue; while the rule lies in a folded group no sign in the program shows which rule runs, „Teraz” still giving its number and a click on it leading to the heading of its group (D-336); in combat the row leaves out what loop showed there, the
 number of the combat rule and the round, though the game counts no round; and the sentence of a
 completion stands twice, in „Teraz” and as the title of the window of the end of the map run (D-132).
 *Rejected:* the row with no progress bar, the minutes in its text alone saying how far the action has gone — a player at a fast pace reads no number; the row with no word „Teraz”, its place under the scene alone telling which row it is — a new player did not know what the rows under the scene mean; the words of the character's activity the header showed, such as
@@ -12873,7 +13119,7 @@ scrolling to that rule — the same number stands twice, in „Teraz” and a ro
 map run ended, so the player would have read it nowhere; „Teraz” staying on the last action after a
 death — it reads as something the mage still does, and the cause then stood nowhere else; the plaque
 „teraz” on the heading of the folded rule group that holds the rule, in the same word and colour — no
-cost to the product known; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue. For the words of „Załóż”: „Załóż — Patyk” as the row of its rule writes it — a simpler rule, but it takes back the words „Zakłada {rzecz}”, settled on purpose. For the frame of the action on the drawing of the first map run: all three frames in `divider` — the link between the drawing and „Teraz” is gone.
+cost to the product known; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue. For the words of „Załóż”: „Załóż — Patyk” as the row of its rule writes it — a simpler rule, but it takes back the words „Zakłada {rzecz}”, settled on purpose. For the frame of the action on the drawing of the first map run: all three frames in `divider` — the link between the drawing and „Teraz” is gone. For the minute an attack resolves: the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight through that minute — every player sees the contradiction after the first beaten wolf.
 
 ### D-335 — What does „Potem” say on the screen of a map run?
 
@@ -12887,9 +13133,7 @@ the state holds, and the state itself does not change. Where an attack, a discov
 or the completion of the map falls in the minutes up to that end, the end minute included, the row
 names the rule that wins now, as the background `rule-winning` shows it (D-308).
 
-In the minutes of an attack the row names the combat rule the turn would choose, as D-309 gives. In
-the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the
-action that the game started in that minute.
+In the minutes of an attack the row names the combat rule the turn would choose, as D-309 gives.
 
 The row says what comes after the action in progress, so it may name another rule than the
 background `rule-winning` of D-308 marks at the current game minute. On the screen after the end of
@@ -12907,8 +13151,7 @@ In the program of the screen of a map run, while the row „Potem” names a rul
   another where the action changes the state; no rule picked, „żadna reguła nie pasuje — postać
   stanie” in `warning`; the row at once after a change of the program during the action; an attack,
   a discovery, a death or a completion up to the end minute giving the rule that wins now; in the
-  minutes of an attack the combat rule the turn would choose; in the minute an attack resolves the
-  rule of the action started then; after a death the rule that wins at the stopped game minute, the
+  minutes of an attack the combat rule the turn would choose; after a death the rule that wins at the stopped game minute, the
   row standing after a death and after a completion; the plaque „potem” framed in `positive` at the
   row of the rule „Potem” names and at no other, none while that rule lies in a folded group and the
   plaque at its row once the group is unfolded.
@@ -12937,8 +13180,7 @@ through a death or a completion — the row would show the end before it comes; 
 worst of the forecast results — it needs the same rewinding and still errs, since the result is known
 exactly; a note saying what would be picked now, such as „Gdyby wybierał teraz: …” — it stays in step
 with the panel, but the player still does not learn what the character does after the action in
-progress; the rule after the action that starts in the minute an attack resolves — that action stands
-in no row, so the row would skip a step; the plaque „potem” on the heading of the folded rule group
+progress; in the minute an attack resolves, the rule of the action started in it, the row „Teraz” taking up that action only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the rule of that action, with the words of the fight kept in „Teraz” through that minute — every player sees the contradiction after the first beaten wolf; the plaque „potem” on the heading of the folded rule group
 that holds the rule, in the same word and colour — no cost to the product known.
 
 ### D-336 — What does a click on „Teraz” or „Potem” do?
@@ -12990,6 +13232,8 @@ min” otherwise. {n} is the whole game minutes, rounded down, left until the ch
 chilled or to starve, for Otulina those left after the game minute just ended and with „Druga skóra” its blows left, and the notes stand from game minute zero and on the screen after the end of
 a map run, on the state of its stopped game minute.
 
+After the notes of Otulina and before „bez ognia {n} min” the note under temperature reads „ciepłe ubranie {n} min” while worn enchanted clothing warms the body (D-58), {n} being the minutes left to the end of its warmth or to the break of the piece, whichever comes first, and of two such pieces those of the one that warms longer.
+
 Each of the values — temperature, satiety, health and, where the row holds it (D-178), nature energy — stands in its cell as in
 loop: its name at the left and its number at the right on one line, a bar under them and its note
 under the bar, while the backpack stays a line with no bar. The bar of satiety is empty at 0 and
@@ -13006,11 +13250,7 @@ value stands in red and its fill pulses in its own colour, on the scale the mark
 the zone it stands in, still under the system's setting for reduced motion; no fill takes the
 colour of the alarm, and nature energy has no alarm. The pulse goes on while game time stands — in
 the player's pause, at the moments of a discovery, a death and a completion, and on the screen
-after the end of a map run — though the motion of the scene then stands (D-322). The frame of the
-button of the temperature cell says what acts on the character: amber while something burns on the
-character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the
-character and its map is colder than its body, and the plain frame on a map that does
-not cool it, with no pulse, changing only when what acts on the character changes.
+after the end of a map run — though the motion of the scene then stands (D-322).
 
 The cells of temperature, satiety and nature energy are buttons that open the explanation of their
 value, and so is the health cell, which also shows a creature's blow, as D-450 gives; the cell
@@ -13039,20 +13279,16 @@ whose explanation stands open and the cell under the pointer show the name of th
   below 30 °C, with the zone it stands in named; the number of a value in `danger` below its
   threshold, temperature below 35 °C, satiety below 30 and health below 35, and that of nature energy
   never; the fill below its threshold pulsing, on the scale the marker with its zone, standing still
-  under the system's setting for reduced motion, the pulse going on while game time stands and none
-  at the frame of the temperature cell; that frame amber by a fire and while Otulina lasts, at 37,0 °C
-  too, chilled, by a fire and on a map that does not cool the body, bluish away from fire on a map
-  that cools the body and plain on a map that does not cool it, and bluish again once Otulina has
-  ended; the cells of
+  under the system's setting for reduced motion, the pulse going on while game time stands; the cells of
   temperature, satiety, health and nature energy buttons, each opening the explanation of its value,
   that of health framed in `control-border` as the others, through the real stylesheet; the name of
   the open cell and of the cell under the pointer in `text-strong`, their background unchanged. For
   the look of the notes and the height of the marker, an agent compares a change with the part no
   test holds:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
-    above them; the marker of the scale as high as the bar
+    above them; the marker of the scale as high as the bar; a tunic with „ciepło” and 40 minutes of wear left giving „ciepłe ubranie 40 min” at the start of a map run
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
-    standing out over or under the bar
+    standing out over or under the bar; „bez ognia {n} min” while a worn tunic with „ciepło” warms the body; „ciepłe ubranie” in place of the note of Otulina
 - **Origin:** none
 
 *Rationale:* the minutes stand under the value they concern and read at a fast pace; the words and
@@ -13067,12 +13303,7 @@ game does not have, is drawn so that the healthy start at 37.0 °C stands inside
 room on both sides. The alarm stands apart from the colour of a bar, so that a bar keeps saying
 which value it is, and it pulses as loop's alarm does, also while game time stands, so that in a
 pause it draws the eye as it does in loop; the threshold of health at 35 is loop's threshold of
-the view alone. The frame of the temperature cell says what warms or cools the character, amber at
-a fire and under Otulina also at full temperature, where loop shows an amber bar at a fire and under
-its wrap. Accepted with it: the bluish frame
-stands for nearly the whole map run on the maps the game has and says what „bez ognia {n} min”
-says, so only the amber stands out; a frame of a button also says that it can be clicked, so the
-coloured frame carries two things at once; the zone of overheating shows a danger the game does not
+the view alone. Accepted with it: the zone of overheating shows a danger the game does not
 have, its border is a number of the drawing alone, and the zones that work are narrower on a longer
 scale; red health below 35 looks like a rule of the game, which the game does not have; on the
 scale the zone pulses, not the value, so the same piece pulses at 33 °C and at 31 °C; in a pause
@@ -13096,16 +13327,11 @@ the name of a value — a new motion to judge by the criterion on flashing, and 
 a cell already tight on the phone; a red pulsing frame around the cell — as the sign, and every cell
 keeps room for the frame with no alarm too, which takes room in a tight row at 360 px; the marker
 alone pulsing on the scale — a thin line, seen less than loop's pulsing bar; health with no alarm —
-low health after a fight shows only by a short bar; the frame following the way the number goes,
-amber when the temperature rose in the last minute, bluish when it fell, grey when it stood — the
-game keeps the temperature of the previous minute, and at a campfire at full 37.0 °C the frame is
-grey where loop shows an amber bar; only the amber frame, with no bluish one — it stands out more,
-but without the blue that was asked about; a frame around the scale alone — thinner, and harder to
-see on a bar so thin; the open cell marked by a light frame, as the button selected in its group —
+low health after a fight shows only by a short bar; the open cell marked by a light frame, as the button selected in its group —
 the frame of the temperature cell already carries the amber or the bluish frame, so at the open cell
 of temperature one of them gives way; everything in the body row standing while game time stands, as
 the scene does (D-322), the bar in alarm standing in its full colour — in a pause the alarm draws the
-eye less than in loop.
+eye less than in loop; for the note of enchanted clothing, what was weighed is unknown.
 
 ### D-346 — How long does the pick of „Kronika” or „Teren” hold on the screen of a map run?
 
@@ -13151,8 +13377,7 @@ Whatever the scene draws is drawn for these two sizes, and its small elements, s
 the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a
 size of their own, independent of the scale of the scene, where shrunk with it they are not.
 
-The scene draws its landscape in perspective, what stands farther away in it smaller, so a pixel of
-the landscape, farther away or nearer than the character, may take an uneven number of pixels of the
+The scene draws its landscape in perspective, what stands farther away in it smaller, so a pixel of the landscape and of the weather, farther away or nearer than the character, may take an uneven number of pixels of the
 screen at all times, while the characters, the creatures, the campfire and the props keep equal pixels.
 
 - **Scope:** browser-view
@@ -13170,7 +13395,7 @@ screen at all times, while the characters, the creatures, the campfire and the p
     of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
     legible at 336 × 152 px, at a size of its own; an effect of the scene made for these two sizes;
     the berry bush, which stands farther away than the character, keeping its size and equal pixels,
-    while those of the landscape are uneven
+    while those of the landscape and of the falling snow are uneven
   - violates: a style rule that draws the scene at another multiple of its frame, such as one and a
     half times or three times; a crop that hides the mage at the edge of the forest or a creature; a
     small element of the scene shrunk with it to a size that is hard to read; an effect of the scene
@@ -13191,9 +13416,7 @@ game; two sizes leave the effects of the scene two sizes to be made for, both wh
 as legible at the smaller scene as at the larger one. The perspective is the one of the trial the
 human played, the model of the look of the scene, and it gives the landscape its depth; the figures and
 the things the player acts with keep equal pixels, so nothing that moves shakes. Accepted with it:
-pixels of the landscape are uneven all the time, and once landscapes are drawn a change of the
-perspective means setting each of them anew; a few pixels of the forest
-at the sides of the scene are cropped in the phone layout, and the scene is drawn smaller there than
+pixels of the landscape and of the weather are uneven all the time, and a change of the perspective means setting each landscape anew, save a return to one scale for all of it, at which each of them stays whole (D-622); a few pixels of the landscape at the sides of the scene are cropped in the phone layout, and the scene is drawn smaller there than
 the width of a wide phone layout would allow, since it has two sizes and no more; the place of the
 scene is counted with a classic scrollbar in the width of the window, since the width a media query
 reads includes one, so that no scrollbar crops the larger scene, and a browser that draws none, as a
@@ -13358,6 +13581,8 @@ explanation of health says what lowers health and how fast, and how fast health 
 the numbers of the game's data, the rate at which it comes back being that of the map run's
 character (D-387).
 
+While worn enchanted clothing warms the body (D-58), the explanation of temperature says after its sentence of the campfire by how much a minute and for how many minutes more, as „Ciepłe ubranie ogrzewa ciało o 0,1 °C na minutę, jeszcze przez {n} min.”, {n} being that of the note under temperature (D-337). It says nothing of that warmth under Otulina, to which it is not added, nor on a map that does not cool the body.
+
 At a creature's blow the health cell shakes and shows the fading „−{n} · {stworzenie}”, read from
 the events the simulation returned (D-04) and never at a first draw of the screen, after a reload or
 after a load: one marker for a combat, {n} being the sum of the creature's blows in it, where that
@@ -13370,29 +13595,34 @@ and the text stand where they reached, a marker that comes while it stands, as t
 blow does, standing at its first frame, and they go on when time goes on; under the system's
 setting for reduced motion the cell does not shake and the text stands still and goes.
 
-While a warm meal lasts (D-58) on a map that cools the body, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal.
+While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal. Where the worn clothing alone takes away the cap of D-58, so that the meal slows nothing, the explanation says nothing of the meal.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-04
-- **Verification:** tests: a click on the cell of temperature, satiety or nature energy opening under the cells of the body row, in the flow of the row so that it moves down what stands under the row,
-  the explanation of its value, with its threshold, what
-  happens below it and how fast the value changes, from the game's data, a second click on that cell
-  closing it, a click on another of those cells switching to its explanation, never two open at
-  once; the fall of temperature in its explanation that of the character
-  in what it wears, the words saying so where it wears a piece of clothing, the percents of its pieces
-  counted up to the cap of the body's data, the words of the map's cooling alone with nothing worn and
-  with a shield and no clothing, and an open explanation following a piece that leaves the character;
-  for a combat the one marker „−{n} · {stworzenie}” in the health cell, with the sum of the creature's blows where it is at least 2, a killing blow included, at 1×,
-  2× and 4× and none at 8× and 16×, none for a call with no blow, none at a first draw of the row or
-  at a drawing again of the same events, a new blow replacing the marker and starting the shake anew,
-  the marker gone when its animation ends; the shake and the text standing where they reached while
-  game time stands, a marker that comes then standing at its first frame, and going on when time goes
-  on; under the system's setting for reduced motion no shake and the text standing still and going;
-  a click on the health cell opening under the cells of the body row the explanation of health, with the losses
-  of chill and of hunger, the regain and the combat from the game's data, the regain that of the map
-  run's character with its bought ranks of „Szybkie gojenie” and without them on a map that
-  suppresses their skill; a second click on it closing it, and a click on another of those cells switching between its explanation and theirs; while a warm meal lasts, its sentence at the end of the explanation of temperature and its part in the fall of temperature, and neither on a map that does not cool the body.
+- **Verification:** tests: a click on the cell of temperature, satiety or nature energy opening
+  under the cells of the body row, in the flow of the row so that it moves down what stands under
+  the row, the explanation of its value, with its threshold, what happens below it and how fast the
+  value changes, from the game's data, a second click on that cell closing it, a click on another of
+  those cells switching to its explanation, never two open at once; the fall of temperature in its
+  explanation that of the character in what it wears, the words saying so where it wears a piece of
+  clothing, the percents of its pieces counted up to the cap of the body's data, the words of the
+  map's cooling alone with nothing worn and with a shield and no clothing, and an open explanation
+  following a piece that leaves the character; for a combat the one marker „−{n} · {stworzenie}” in
+  the health cell, with the sum of the creature's blows where it is at least 2, a killing blow
+  included, at 1×, 2× and 4× and none at 8× and 16×, none for a call with no blow, none at a first
+  draw of the row or at a drawing again of the same events, a new blow replacing the marker and
+  starting the shake anew, the marker gone when its animation ends; the shake and the text standing
+  where they reached while game time stands, a marker that comes then standing at its first frame,
+  and going on when time goes on; under the system's setting for reduced motion no shake and the
+  text standing still and going; a click on the health cell opening under the cells of the body row
+  the explanation of health, with the losses of chill and of hunger, the regain and the combat from
+  the game's data, the regain that of the map run's character with its bought ranks of „Szybkie
+  gojenie” and without them on a map that suppresses their skill; a second click on it closing it,
+  and a click on another of those cells switching between its explanation and theirs; while a warm meal lasts, its sentence at the end of the explanation of temperature, after that of enchanted clothing, and its part in the fall of temperature, and neither on a map that does not cool the body nor where the worn clothing alone reaches the cap. While worn
+  enchanted clothing warms the body, the explanation of temperature saying after its sentence of the
+  campfire by how much a minute and for how many minutes more, and nothing of it under Otulina, on a
+  map that does not cool the body or with unenchanted clothing.
 - **Origin:** none
 
 *Rationale:* the explanations and the blow are what loop's cells do besides their bars, and the cells
@@ -13407,7 +13637,7 @@ loop. The text fades in the same real time at every pace, so at 4× it reads as 
 Accepted with it: the sum does not say how many blows there were. Health has an explanation as the
 other values do, so that a player whose character is cold reads what lowers health and what brings
 it back; it gives the rate of the return for the map run's character, since a rank of „Szybkie
-gojenie” raises it (D-387) and the rate of the data alone would be untrue for that character.
+gojenie” raises it (D-387) and the rate of the data alone would be untrue for that character. Without the sentence of enchanted clothing the explanation would give the cooling alone while the clothing warms.
 *Rejected:* no explanation of health, the hint of the tutorial at a chill being the only word at
 the cold — nothing to build, but nothing says what lowers health; a second sentence standing by
 itself at the first chill beside that hint, in place of the explanation — two sentences about
@@ -13421,11 +13651,13 @@ cells become buttons built from the shared button, with a touch target of 48 × 
 and new texts of the explanations; a marker for each blow apart, several one
 after another, as „−7 · wilk” three times — the texts would have to be spread over time the combat
 does not have, since they come at once; the marker only at 1×, as in loop — at 2× and 4× a blow
-shows only by a shorter bar; for the sentence of the warm meal, what was weighed is unknown.
+shows only by a shorter bar; for the sentence of the warm meal, what was weighed is unknown; for the sentence of enchanted clothing, what was weighed is unknown.
 
 ### D-509 — How does the body row of a map run apply the roles of the browser view?
 
 On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`. `danger` also stands as the number of a value of the body row below its threshold, health below 35 included, and as the zone of overheating on the scale of temperature, with a contrast ratio of at least 3:1 against `panel`.
+
+The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame on a map that does not cool it, with no pulse, changing only when what acts on the character changes. The amber under such clothing is the role `warming-frame` too.
 
 The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` while nothing warms the character and its map is colder than its body, each with a contrast ratio of at least 3:1 against `panel`; that frame says what acts on the character, is no frame at a text in the sense of D-279 and takes no colour from the text inside it.
 
@@ -13436,13 +13668,33 @@ The zones of the scale in `chill-zone` and `safe-zone` have a contrast ratio of 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-44 · narrows D-39 · narrows D-40 · narrows D-42
-- **Verification:** invariants: design-token-contrast. tests: the number of a value of the body row below its threshold in `danger`, health below 35 included; the scale with its chill zone in `chill-zone`, its safe zone in `safe-zone` and its zone of overheating in `danger`, and its marker with dark sides in `scale-marker` and a light core in `text-strong`; the frame of the temperature cell in `warming-frame` by a fire and in `chill-zone` away from it on a map that cools the body; the bars of the body row filled in `positive` for health, `satiety-fill` for satiety and `text-strong` for nature energy, each on a track in `highlight`; the four cells made as buttons of the kind of a cell of the body row, the health cell among them; the pulse of a fill of the body row below its threshold from full opacity to the dim opacity and back in 1.1 s, smoothly and with no end, and none under the system's setting for reduced motion; the shake of the health cell once in 0.34 s and the fading text of a blow once in 1.3 s. An agent compares a change with the part no invariant and no test holds:
-  - complies: the frame of the temperature cell in `warming-frame` whatever the colour of the text inside it; the fill of satiety below 30 pulsing down to 40 % of its opacity on its track in `highlight`, below 3:1 in its dim phase, while its full colour keeps 3:1; a gap in `panel` between the chill zone and the safe zone;
-  - violates: the frame of the temperature cell taking the colour of the text inside it; the chill zone and the safe zone touching with no gap between them; the dim phase of the pulse of a fill at another opacity than 40 %.
+- **Verification:** invariants: design-token-contrast. tests: the number of a value of the body row
+  below its threshold in `danger`, health below 35 included; the scale with its chill zone in
+  `chill-zone`, its safe zone in `safe-zone` and its zone of overheating in `danger`, and its marker
+  with dark sides in `scale-marker` and a light core in `text-strong`; the frame of the temperature
+  cell in `warming-frame` by a fire and in `chill-zone` away from it on a map that cools the body;
+  that frame amber by a fire and while Otulina lasts, at 37.0 °C too, chilled, by a fire and on a
+  map that does not cool the body, bluish away from fire on a map that cools the body, plain on a
+  map that does not cool it and bluish again once Otulina has ended, with no pulse; the bars of the
+  body row filled in `positive` for health, `satiety-fill` for satiety and `text-strong` for nature
+  energy, each on a track in `highlight`; the four cells made as buttons of the kind of a cell of
+  the body row, the health cell among them; the pulse of a fill of the body row below its threshold
+  from full opacity to the dim opacity and back in 1.1 s, smoothly and with no end, and none under
+  the system's setting for reduced motion; the shake of the health cell once in 0.34 s and the
+  fading text of a blow once in 1.3 s. The frame amber while worn enchanted clothing warms the body,
+  at 37.0 °C too, and no longer after it, and not amber on a map that suppresses enchanting, is held
+  too. An agent compares a change with the part no invariant and no test holds:
+  - complies: the frame of the temperature cell in `warming-frame` whatever the colour of the text
+    inside it; the fill of satiety below 30 pulsing down to 40 % of its opacity on its track in
+    `highlight`, below 3:1 in its dim phase, while its full colour keeps 3:1; a gap in `panel`
+    between the chill zone and the safe zone
+  - violates: the frame of the temperature cell taking the colour of the text inside it; the chill
+    zone and the safe zone touching with no gap between them; the dim phase of the pulse of a fill
+    at another opacity than 40 %
 - **Origin:** none
 
-*Rationale:* The bars of the body row take the colours of their values, health green, satiety orange, nature energy white and temperature from blue to red through a neutral grey, so that four bars side by side tell which value each is: health takes `positive`, which already fills the bars of the game; satiety takes the orange of its own role, `satiety-fill`, which `warning` leaves to it by staying out of every bar (D-39); nature energy takes the lightest role, that of names, `text-strong` (D-40); the zone of overheating and the number of a value below its threshold take `danger`, since the character may be lost there, and low health after a fight threatens that too. The frame of the temperature cell at a fire and under Otulina takes the amber of loop's warm bar, which loop shows under its wrap as at a fire, in a role of its own, though it may share the value of `discovery`, so that `discovery` keeps saying only that something new was discovered and a change of it does not move the frame; the bluish frame takes the blue of the chill zone, which says the same thing of the body. That frame speaks of what acts on the character, as the state bar of a rule speaks of the rule, so it is no frame at a text and keeps its colour whatever the text inside it. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, so that the marker tells from the gaps between the zones (D-42), while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, the light core of the marker, as it does in the bar of nature energy (D-40), and the marker is a little wider than a bare line. The health cell is a button of the kind of the other cells, since it opens its explanation as they do (D-450). The scale, its marker and the frame of the temperature cell are parts of graphics that show a value or a state, so each takes the threshold of 3:1 against what it touches (D-42); the zones of the scale touch the background and the marker alone, so no pair of two zones is needed, which lets the blue and the red stand at the ends of one scale. The pulse of the alarm dims a fill below the threshold for a moment, as loop's alarm does, and it takes the exception since its full colour keeps the threshold and the red number and the note carry the alarm all along; the pulse and the shake of a blow move small parts of the screen, slower than the criterion on flashing counts.
-*Rejected:* unknown.
+*Rationale:* The bars of the body row take the colours of their values, health green, satiety orange, nature energy white and temperature from blue to red through a neutral grey, so that four bars side by side tell which value each is: health takes `positive`, which already fills the bars of the game; satiety takes the orange of its own role, `satiety-fill`, which `warning` leaves to it by staying out of every bar (D-39); nature energy takes the lightest role, that of names, `text-strong` (D-40); the zone of overheating and the number of a value below its threshold take `danger`, since the character may be lost there, and low health after a fight threatens that too. The frame of the temperature cell at a fire and under Otulina takes the amber of loop's warm bar, which loop shows under its wrap as at a fire, in a role of its own, though it may share the value of `discovery`, so that `discovery` keeps saying only that something new was discovered and a change of it does not move the frame; the bluish frame takes the blue of the chill zone, which says the same thing of the body. That frame speaks of what acts on the character, as the state bar of a rule speaks of the rule, so it is no frame at a text and keeps its colour whatever the text inside it. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, so that the marker tells from the gaps between the zones (D-42), while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, the light core of the marker, as it does in the bar of nature energy (D-40), and the marker is a little wider than a bare line. The health cell is a button of the kind of the other cells, since it opens its explanation as they do (D-450). The scale, its marker and the frame of the temperature cell are parts of graphics that show a value or a state, so each takes the threshold of 3:1 against what it touches (D-42); the zones of the scale touch the background and the marker alone, so no pair of two zones is needed, which lets the blue and the red stand at the ends of one scale. The pulse of the alarm dims a fill below the threshold for a moment, as loop's alarm does, and it takes the exception since its full colour keeps the threshold and the red number and the note carry the alarm all along; the pulse and the shake of a blow move small parts of the screen, slower than the criterion on flashing counts. The frame of the temperature cell says what warms or cools the character, amber at a fire, under Otulina and in enchanted clothing also at full temperature, where loop shows an amber bar at a fire and under its wrap. Accepted with it: the bluish frame stands for nearly the whole map run on the maps the game has and says what „bez ognia {n} min” says, so only the amber stands out; a frame of a button also says that it can be clicked, so the coloured frame carries two things at once.
+*Rejected:* the frame following the way the number goes, amber when the temperature rose in the last minute, bluish when it fell, grey when it stood — the game keeps the temperature of the previous minute, and at a campfire at full 37.0 °C the frame is grey where loop shows an amber bar; only the amber frame, with no bluish one — it stands out more, but without the blue that was asked about; a frame around the scale alone — thinner, and harder to see on a bar so thin; for the frame under enchanted clothing and for the rest of the decision, unknown.
 
 ### D-512 — Which role do the icons of the drawing of the game map take?
 
@@ -13894,28 +14146,18 @@ What the scene shows and how the mage, its effects and the frost on its frame mo
 
 ### D-314 — What does the background of the scene show?
 
-The background of the scene is a forest in snow, composed from the pictures of the pack Pixel Crawler
-that the predecessor game, loop, cut out, each tree standing in the scene by itself on a repeated tile
-of snow.
+The background of the scene shows the landscape of the kind of place the map is, one of twelve: the edge of the forest, the forest, the deeper forest, the pack's ground, the clearcut, the lair, the ravine, Pustkowie, the den, Martwa strefa, Zbocze and the ridge. The game's data give each map its kind, and maps of one kind share its landscape in a layout of their own.
 
-- **Scope:** browser-view
+- **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-271
-- **Verification:** tests: the forest made of six pictures of trees, each a file of its own that at
-  least one tree of the scene stands in, on one tile of snow. For what the pictures show and where
-  they come from, an agent compares a change with the part no invariant and no test holds:
-  - complies: pines, a tree and a sapling in their snow variants, cut by loop from Pixel Crawler,
-    and the tile of snow loop cut from it
-  - violates: a green forest; a tree composed from pictures cut anew from the pack's sheets
+- **Relations:** derives from D-18 · derives from D-271
+- **Verification:** tests: every map of the data with a kind of place and with a layout that holds elements, a rung taking its kind from the map that opens it, and each layout used by one map alone; the forest made of six pictures of trees, each a file of its own that at least one tree of the scene stands in, on one tile of snow. For what the landscapes of the kinds show and for the code of the view, an agent compares a change with the part no invariant and no test holds:
+  - complies: a map added to the data as a ravine, drawn with the walls, the roots and the stream of the ravine
+  - violates: Martwa strefa drawn on snow or among the trees of the forest; a map whose kind of place is named in the code of the browser view
 - **Origin:** none
 
-*Rationale:* the scene shows a forest of the same pictures as the one behind the login card, already
-cut. Trees that stand by themselves let what is farther away be smaller (D-349) and let light and
-shadow fall on each of them (D-315). Accepted with it: frost shows worse on white, and snow lies also on
-a map of 25 °C.
-*Rejected:* a green forest — another forest than the one behind the login card, and pictures cut
-from the pack's sheets; one still picture of the forest, as before — nothing farther away is smaller,
-no haze thickens with distance and no tree casts a shadow.
+*Rationale:* the maps are different places and one snowy forest hides it, in a zone of 37 °C too. A landscape for each kind tells the places apart, and the layout tells apart the maps of one kind. The things of a landscape stand in the scene by themselves, so that what is farther away can be smaller (D-349) and light and shadow fall on each of them (D-315). Accepted with it: four times the drawing that a landscape for each region would take; frost shows worse on white, and snow lies also on maps of 25 °C, the edge of the forest and the forest.
+*Rejected:* a landscape for each of the three regions — a ravine, a clearcut and a lair would still look the same; a landscape for each map — the most drawing, now and with every new map; one forest for all maps, as before — the scene does not say where the character is; one still picture for a whole landscape — nothing farther away is smaller, no haze thickens with distance and no tree casts a shadow.
 
 ### D-315 — Where does the tint of the scene's light stand?
 
@@ -13928,34 +14170,22 @@ the frost.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-314
-- **Verification:** tests: the still picture of the forest holding no colour but that of the sky and
-  those of the pictures of the snow and of the trees, so no light, shadow, haze or tint. For the
-  pictures of the snow and of the trees themselves, and for what of the drawn scene stands in the
-  light and the tint, an agent compares a change with the part no invariant and no test holds:
-  - complies: the pictures of the trees and of the snow as light as the pack's and in their colours,
-    with no tint, no shadow and no haze in them; the props, a burning and an extinguished campfire,
-    the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the
-    light and in the tint; the badge, the plaques of a discovery and the flying icon on its plaque
-    in the same colours at streak 0 and at a completion, as are the specks and the frost; the cold
-    layer over the light and the tint, and under the frost
-  - violates: a file of the forest darkened, as the picture behind the login card is, or tinted; a
-    tint drawn by putting another file in place of a picture; an extinguished campfire or the glow
+- **Relations:** derives from D-314 · derives from D-620
+- **Verification:** tests: the still picture of every kind of place holding no colour but that of the sky and those of the pictures of its kind, so no light, shadow, haze or warmth. For the pictures of the landscapes themselves, and for what of the drawn scene stands in the light and the warmth, an agent compares a change with the part no invariant and no test holds:
+  - complies: the pictures of the trees and of the snow of the forest as light as the pack's and in their colours, and those of the other landscapes in the full light of the day, with no hour, no warmth, no shadow on the ground and no haze in them; the props, a burning and an extinguished campfire,
+    the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
+    in the same colours at noon and at night, at streak 0 and at a completion, as are the specks and the frost; the cold layer over the light and the warmth, and under the frost
+  - violates: a file of a landscape darkened, as the picture behind the login card is, or tinted; a night or a warmth drawn by putting another file in place of a picture; an extinguished campfire or the glow
     of Otulina left out of the light; a plaque of a discovery, or the plaque of the flying icon,
-    that takes the hue of the light; a frost whose colour changes with the streak
+    that takes the hue of the light; a frost whose colour changes with the hour or the streak
 - **Origin:** none
 
-*Rationale:* one drawing serves every light, since the tint of the scene's light follows the streak and
-turns full gold at a completion while the files stay in full light; a tint that leaves the brightness of
-the picture as it is lets a time of day lay its own darkness over the scene later. The character, the
-creature and the dust stand in the light because figures outside it would look pasted on a tinted
-forest. The signs the player reads, the flying icon on its plaque among them, keep their colours in every
+*Rationale:* one drawing serves every map and every time of day, since the light comes from the map, the warmth follows the streak and full gold comes at a completion (D-620) while the files stay in full light. The character, the creature and the dust stand in the light because figures outside it would look pasted on a landscape in the light of its hour. The signs the player reads, the flying icon on its plaque among them, keep their colours in every
 light: each stands on its solid `panel`, so that it is read as D-320 gives. The frost lies over the light
-so that its colour is the same at every streak. Accepted with it: the red robe of the mage takes the hue of
+so that its colour is the same at every hour and every streak. Accepted with it: the red robe of the mage takes the hue of
 the gold, and the grey of an extinguished fire and of a dead mage takes the hue of the light.
-*Rejected:* a background darkened or tinted in its file — the tint would have to replace the file; a
-landscape drawn anew for each light — many files for one place; the mage and the wolf outside the tint —
-they look pasted on a tinted forest; the frost under the tint — in the gold light it loses its icy colour
+*Rejected:* a background darkened or tinted in its file — the light would have to replace the file; a
+landscape drawn anew for each light — many files for one place; the mage and the wolf outside the light — they look pasted on a landscape in the light of its hour; the frost under the light — in the gold it loses its icy colour
 and turns gold with the streak; the flying icon in the light, as before — its plaque takes the hue of the
 light.
 
@@ -13980,16 +14210,6 @@ the minutes of a combat.
 The scene is drawn anew frame by frame while time goes on, its movements at a beat of their own that
 does not follow the pace, and it stands still where D-322 says. The scuffle pictures no single blow.
 
-The tint of its light (D-315), never blue and never greying the
-scene as the pause does, follows the streak: it goes evenly from a cool grey-green at streak 0 to
-a trace of the cool tint, 20 %, at the streak the map's condition asks for, stays there while the
-streak grows on, and is full warm gold only at a completion, and it changes neither the
-brightness of the picture nor the game. A loss of the streak while the map run goes on takes
-the tint back to the cool one over 2 s as a change of the scene's state, not an effect, which in the
-player's pause and at a discovery, where time stands still (D-322), begins where the scene goes on,
-while at a death, at a completion, at the start of a map run,
-after „Restart” and after a load the tint stands at once where the streak, or the completion, puts it.
-
 While Otulina lasts the scene draws its lasting effect around the mage from the game state, and the spells of combat stay in the scuffle with no flash of their own.
 
 The figure of an archetype the player meets (D-541) stands at the stop of that discovery beside the place where the scene draws the character, on its right or, where the figure does not fit in the frame there, on its left, the two facing each other, and at „Wznów” it runs off to the right edge of the frame, as a creature that departs does. Where a creature attacks the character in the same game minute, the creature stands where it stands at every attack and the figure on the other side of the character or, where it does not fit in the frame there, behind the creature, no figure standing on another.
@@ -14004,22 +14224,15 @@ The figure of an archetype the player meets (D-541) stands at the stop of that d
   facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
   the mage by a death or a completion within its run; the wolf in the frames of its bite with a
   small cloud of dust between it and the mage; a defeated wolf falling where it stood and gone, a
-  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; the tint going evenly from 0 at streak 0 to 0.8
-  at the streak the map's condition asks for, staying there as the streak grows on and 1 at a
-  completion alone; a loss of the streak while the scene goes on taking the tint back evenly over 2 s, which in the player's pause and at a discovery begins only where the scene goes on, a
-  return cut by leaving the screen of the run over, and not played again from its start on the
-  return, and the tint standing at once at a death, a completion, a map run started and a first
-  draw; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion, the colours
-  of its tint and the spells of combat, an agent compares a change with the part no
+  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion and the spells of combat, an agent compares a change with the part no
   invariant and no test holds:
   - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's
     data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
-    its idle sheet while it scuffles; the tint never blue, never greying the scene, leaving its
-    brightness as it is and changing nothing in the game; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
+    its idle sheet while it scuffles; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
     of the wolf named in the code of the browser view; a blow shown by a flash or a mark of its own; a
     movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace; the place where the mage stands kept in the game
-    state; a tint that darkens or greys the scene or turns it blue; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
+    state; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
 - **Origin:** none
 
 *Rationale:* a landscape with depth, a light that falls on things and movements put together from parts
@@ -14033,15 +14246,7 @@ pictures stand in the game's data, as the rest of the game's content does, so th
 mislead the reading of a condition such as „Tu leży mniej niż”, as the scene of loop, which did not
 show the tile either, could; the numbers of the stock are given by the table and the line under the
 map. An extinguished campfire is the picture of a
-burning one without colour and without motion. A tint tied to the streak explains its loss with no
-text, and a tint leaves the brightness as it is, so a time of day can lay its own darkness over the
-scene later. Full gold waits for a completion, so the required streak does not look like a win, and
-the trace of the cool tint, 20 %, that stays at the required streak shows that something is still to
-be done. Blue says cold, which the frost says, and grey says that time stands still, which the pause
-says (D-322). A loss of the streak takes the tint back over 2 s because a change of the scene's state
-may last longer than an effect (D-317), and in the pause the return waits for „Wznów” so that the
-loss is seen going. Accepted with it: a change of hue is subtler than a change of brightness, and at
-16× the scene may still be turning cool when the streak grows again; at 16× the mage is often still
+burning one without colour and without motion. Accepted with it: at 16× the mage is often still
 walking when its action ends. The wolf has the creature's place in the data, as the props have, so
 that the code of the view names no creature. The combat lasts five game minutes, five seconds at 1×,
 and a fight with no picture was minutes of text alone: the creature runs in from the edge of the frame
@@ -14066,22 +14271,7 @@ scene showing the character's tile, as a sketch of the scene does, and the scene
 „Eksploruj” with no transition; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
 as the shorter of 640 ms and the time of the action — its length would follow the pace, while the
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
-follows the distance — it does not fit 16×; a night that
-brightens with the streak — it collides with a time of day added later and looks like the greyed,
-darkened pause; a cycle of day and night tied to nothing — it suggests a rule that does not exist;
-a light of the scene whose source each map picks — a mechanism for a need not yet known; mist or
-cloud at the edges of the frame that clears as the streak grows — it collides with the frost at the
-edges and hides the props at the edges at streak 0; no change of the scene with the streak — the
-loss of the streak is no longer explained without text; full gold at the required streak — on Las —
-głębiej, where the streak grows on and the map is not solved, it looks like a win that is not there;
-a tint that goes unevenly, slowly at first and fast at the end — a curve to choose and to describe,
-with little to see at 16×; a tint with no trace of the cool one at the required streak, or with 10 %
-or 35 % of it; the pair of tints from `#7d9078` to `#f2b33d` at the cover 0.50 and 0.60, from
-`#8a9a5b` to `#e9b03a` at 0.35 and 0.45, or from `#6a9a78` to `#f5c542` at 0.45 and 0.55; a return
-to the cool tint in one frame — the
-whole scene jumps at each loss; a return of up to 300 ms as an effect of an ordinary event — an
-effect on the whole scene against D-317; a return in 1 s; the
-tint at once cool at „Wznów” after a loss in the pause — the loss passes without a picture; a creature
+follows the distance — it does not fit 16×; a creature
 that stands at once beside the mage as in loop, with no run in — the player would not see where the
 creature came from; a cloud of the scuffle that covers both — at 1× neither the
 wolf nor the mage would be seen for five seconds; a cloud with flashes of the blows — a flash pictures
@@ -14095,9 +14285,8 @@ wolf gone in the minute the combat is decided — the scene would not show how t
 An effect of an ordinary event is a short sign of one event at the character or in a part of the
 scene — the flight of an icon, a cloud of dust, the run of a wolf, the outcome of a combat — and
 lasts at most 300 ms and shows no text at 8× and 16×, and an effect overdue when its turn comes is
-dropped. What the character does through an action, such as bending through a gathering or the
-scuffle through a combat, and a state of the whole scene, such as the tint, the cold layer and the
-frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
+dropped. What the character does through an action, such as the movement of a gathering or the
+scuffle through a combat, and a state of the whole scene, such as the light, the cold layer and the frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
 it. The three moments in which time stands still — a discovery, a death and the solving of a map —
 have no such limit: the effect of each plays once, and then the scene stands on its last image until
 the moment ends with „Wznów”, „Restart” or „Zakończ”, and a scene drawn again on the same moment
@@ -14106,12 +14295,14 @@ shows that image at once.
 The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts.
 
 The scene follows the system's setting for reduced motion: the frames stand
-still, every move from place to place and every change of its state shows its end at once, a short
+still, the movements of the actions stand still as pictures, every move from place to place and every change of its state shows its end at once, a short
 effect of an ordinary event appears still at its place for at most 300 ms and goes, and the effect of
 a moment shows its last image at once. The description of each movement (D-710) names the image the
 movement stands on under that setting.
 
 The scene shows no flash of its whole area.
+
+Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture.
 
 - **Scope:** browser-view
 - **Based on:** wcag-three-flashes · https://www.w3.org/TR/2024/REC-WCAG22-20241212/ § general flash and red flash thresholds — "the combined area of flashes occurring concurrently occupies no more than a total of .006 steradians within any 10 degree visual field on the screen (25% of any 10 degree visual field on the screen) at typical viewing distance" · same glossary entry, Note 1 of the WCAG text — "For general software or web content, using a 341 x 256 pixel rectangle anywhere on the displayed screen area when the content is viewed at 1024 x 768 pixels will provide a good estimate of a 10 degree visual field"; read 2026-11-12
@@ -14120,21 +14311,19 @@ The scene shows no flash of its whole area.
   its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
   when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
   after a load and at a reading that carries no attack; those effects cut by leaving the screen of
-  the run over at once, and not played again from their start on the return; the bending through a
+  the run over at once, and not played again from their start on the return; the movement of a
   gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
   a death and a completion playing once, longer than 300 ms, the scene then standing on its last
   image until the moment ends, and a scene drawn again on the same moment showing that image at
   once; the glow of Otulina standing while Otulina lasts whatever the reading, in the player's pause
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
-  of an ordinary event does; under the system's setting for reduced motion the frames still, every
-  move and the return of the tint at its end at once, a short effect standing still at its place for
+  of an ordinary event does; under the system's setting for reduced motion the frames still, every move and the return of the light after a loss of the streak at its end at once, a short effect standing still at its place for
   300 ms and then gone, and a moment on its last image at once; a described movement standing there
-  on the image its description names. For the state of the whole scene and a flash of the whole
+  on the image its description names, and the weather standing still at its first image. For the state of the whole scene, the weather and a flash of the whole
   area, an agent compares a change with the part no invariant and no test holds:
-  - complies: the tint, the cold layer and the frost changing at the rate set for each and never
-    dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
+  - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
     it is; an effect of the scene that changes a part of its area
-  - violates: an effect that lights or darkens the whole area of the scene for a moment; a cold
+  - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; a cold
     layer that comes in as a flash of the whole frame; an effect of an ordinary event added to the
     scene that lasts 500 ms
 - **Origin:** none
@@ -14155,7 +14344,7 @@ that the figure is an example of an order of magnitude, the game changed the
 character's action about 1.8 times a second at 16×, a pace the eye can follow, while text and
 anything longer than half a second could no longer be read. What the effect is, a sign of one event,
 leaves out what the character does through a whole action, which limited to 300 ms would leave the
-mage without a movement for the rest of a gathering that lasts ten seconds at 1×, and what a whole scene is in, which is no event but a state; Otulina lasts game minutes as a state of the character does, so what it shows around the mage lasts with it. The run of the
+mage without a movement for the rest of a gathering that lasts ten seconds at 1×, and what a whole scene is in, which is no event but a state, as its light and its weather are; Otulina lasts game minutes as a state of the character does, so what it shows around the mage lasts with it. The run of the
 wolf is an effect, since a combat lasts about 625 ms at 8× and 312 ms at 16×, so that a run of 640 ms
 would come after the combat it begins. Effects of different parts of the scene, such as the flight of an
 icon and the run of the wolf, play together where one reading carries both events, since a game minute
@@ -14182,7 +14371,7 @@ about 625 ms and 312 ms; a classification made anew for each kind of effect — 
 another, and the decision would gather the exceptions one by one; under the system's setting for
 reduced motion no effect of an ordinary event at all, the wolf standing at once beside the mage and
 the outcome of a combat not shown by an effect — the fewest stimuli, but a player with the setting
-would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for
+would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for the weather: none considered; for
 the image a movement stands on under that setting: unknown.
 
 ### D-318 — Where does the character go for each action?
@@ -14204,7 +14393,7 @@ With „Rozbierz — ognisko” it goes to the place of the campfire too.
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
   stands; „Zapal — Patyk”, „Zjedz — Jagoda” and a fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
-  mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
+  mage where it stands, with no movement of a gathering, as „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
   stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands; „Rozbierz — ognisko” taking the mage to the place of the campfire, and „Wielka odnowa” and „Przywołaj” leaving it where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
@@ -14216,7 +14405,7 @@ With „Rozbierz — ognisko” it goes to the place of the campfire too.
 fire it tends, the edge it sets out through, as in loop. The place is fixed for every action, also
 for those that no earlier choice named, so that later work on the scene does not rearrange the
 places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing and dressing the character's wounds happen where the mage
-stands, as eating does, and the scene holds no picture of either; so do „Otul”, „Wyczuj — {rzecz}”
+stands, as eating does, with the movement and the thing in the hand that D-720 gives each; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk. „Wyrzuć” leads nowhere
 as eating does: no prop of the scene stands for throwing a piece away, and a new place would need
 a picture.
@@ -14226,7 +14415,7 @@ campfire. The staying is one rule for every action the decision gives no place, 
 *Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
-of the scene passes, that no source asks for; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown.
+of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown.
 
 ### D-319 — How does the mage walk to its place?
 
@@ -14266,8 +14455,7 @@ on the distance — it does not fit at 16×.
 
 ### D-320 — What stands over the mage's head?
 
-Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight
-on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`, and beside them the progress bar of that action with its fill
+Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`, and beside them the progress bar of that action with its fill
 in `positive` on a track in `highlight`. While the character waits no icon, no words and no bar stand there,
 and in combat neither an icon nor words do. Under the system's setting for reduced motion the bar jumps at the
 readings of the clock instead of filling smoothly between them.
@@ -14286,10 +14474,10 @@ The fill of the bar, in `positive`, a role of the kind text, though it is no tex
   readings of the clock under the system's setting for reduced motion. For the background of the
   badge, an agent compares a change with the part no invariant and no test holds:
   - complies: the mage gathering a stick with the badge on `panel` over its head
-  - violates: the badge with no background of its own, its icon or its words standing straight on the trees
+  - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
 - **Origin:** none
 
-*Rationale:* the badge sets the sign apart from the forest, where a light tree could hide an icon
+*Rationale:* the badge sets the sign apart from the landscape, where a light tree or rock could hide an icon
 that no test would find. The bar takes `positive` in the meaning that role has in text, that
 something is active now (D-39), and its fill keeps the threshold of a part that is no text, against
 what it stands on; its track is marked, as `highlight` says (D-40), in a badge on `panel`, a block set
@@ -14297,8 +14485,7 @@ apart, and it fills
 smoothly between the readings of the clock, which come every 200 ms, by CSS, which under the system's
 setting for reduced motion gives way to a jump at each reading. The icon is the one the action has
 in the row of a rule (D-291), and the words of the action and its target stand beside it, so that a new player reads what the character does where the player looks, without knowing the icons yet, and gathering a stick tells from gathering a berry over the head. The icon takes the colour of the words beside it, `text-strong`, as an icon drawn as a mask does (D-43), the colour the action has in a running row and the icons of the drawing of the map have. Waiting lasts 0.06 s at the fastest
-pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the forest
-over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign.
+pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the landscape over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign.
 *Rejected:* the icon of the target where the action has one — „Idź — patyk” and „Zbierz — patyk”
 look alike; an icon of combat with a bar to the minute the fight is decided — an icon that later
 work on combat may drop; the bar in `text-strong` — it does not tell from the icon; the icon
@@ -14331,7 +14518,7 @@ alone — it says what the grey and „Wznów” already say.
 
 While the player's pause holds a map run, or the same pause in which the first map run of a game begins or the animation of the pick holds it, the scene is greyed with `grayscale(1) brightness(0.5)` and all its motion, the fire and the mage together, stands still.
 
-In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the forest on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the tint of the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, over the full gold of the tint. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the scuffle begins at „Wznów”.
+In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the landscape on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, in the full gold of the light. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the scuffle begins at „Wznów”.
 
 At the discovery of an archetype (D-541) the icon of the archetype comes out on a plaque as the icon of every other thing discovered does, and the figure of the archetype already stands beside the character in the frames of standing, as D-316 places it, with no run in. Where the map run ends in that game minute, the scene shows no such figure.
 
@@ -14343,8 +14530,7 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · narrows D-39 · narrows D-40
 - **Verification:** invariants: design-token-contrast. tests: the player's pause greying the scene with `grayscale(1) brightness(0.5)`,
-  the tint and the frost with it, and holding all its motion — the mage, the fire, the badge, the
-  tint, an effect that runs, the wolf and its cloud; the effect of a discovery, a death and a
+  the light and the frost with it, and holding all its motion — the mage, the fire, the badge, the return of the light after a loss of the streak, an effect that runs, the wolf and its cloud; the effect of a discovery, a death and a
   completion playing once, at the reading whose events carry the moment, and the scene then standing
   on its last image, nothing but the effect moving at its stop; at a discovery the scene in colour
   and the icon of each thing discovered that the data gives an icon, each icon once, coming out one after another and standing over the clearing until „Wznów” takes it away; after a death no badge, the
@@ -14358,13 +14544,13 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
   of a game begins or the animation of the pick holds the map run, an agent compares a change with the
   part no invariant and no test holds:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
-    after a death of cold blue, over the tint and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
+    after a death of cold blue, over the light and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
     the scene grey and the fire and the mage still, and the same scene while the animation of the
     pick plays
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
-    of the kind text; a layer after a death of cold in the cool grey-green of the tint, or over the frost; the scene in colour with the fire burning in
+    of the kind text; a layer after a death of cold in the hue of the moonlight of a night map, or over the frost; the scene in colour with the fire burning in
     the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone
 - **Origin:** none
 
@@ -14372,13 +14558,11 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
 effect of a moment moves, once and for less than three seconds. The grey, the one loop gave a paused scene, says that the game stands still, and
 a stop at a discovery stays in colour so that the moment of the reward is not dimmed. After a death
 the grey mage tells the end from a pause, and a completion shows in the scene as a stop does. The effect of each of the three moments plays once and the scene then stands on its last image, so the player who looks sees the moment arrive and the player who comes back to the screen, reloads or loads sees where it ended up, as the mage stands at once at its place (D-319), and no reload repeats a reward or kills the mage a second time. The plaques put what was discovered into the scene, where the band over the program names
-all of it, and take the badge's solid `panel` so that no icon stands straight on the trees (D-320);
-their frame in `discovery`, the colour that says in text that something new was discovered, tells a discovery from the badge of an action and keeps the threshold of a part that is no text, which `discovery` has with room, against the `panel` it stands on, and their icon takes `text-strong`, as an icon with no text beside it does (D-43). The cause of a death of cold shows in the colour of the scene, a blue
-that the tint of the light never has (D-316), while hunger does not grey the scene so that the end
+all of it, and take the badge's solid `panel` so that no icon stands straight on the landscape (D-320);
+their frame in `discovery`, the colour that says in text that something new was discovered, tells a discovery from the badge of an action and keeps the threshold of a part that is no text, which `discovery` has with room, against the `panel` it stands on, and their icon takes `text-strong`, as an icon with no text beside it does (D-43). The cause of a death of cold shows in the colour of the scene, a blue that no light and no weather of a map lays over it (D-620), while hunger does not grey the scene so that the end
 does not look like a pause. The layer is a state of the scene, which stands until the moment ends,
 and not an effect, and it keeps the picture's brightness, so no effect lights or darkens the whole
-scene for a moment. After a completion the specks go out and leave the scene in the full gold, which
-the tint already gives. Accepted with it: a player who misses the effect does not see it again at that
+scene for a moment. After a completion the specks go out and leave the scene in the full gold, which the light already has. Accepted with it: a player who misses the effect does not see it again at that
 moment; the fire stands still for seconds beside the moving effect; the first discovery of a map
 stands several plaques at once, and a discovery of conditions alone has no plaque,
 the band naming it; in the game minute of a discovery a death or a completion hides the reward of
@@ -14403,20 +14587,20 @@ together in the game minute of both — two moments in one frame; the scene aliv
 plays, the fire burning and the mage breathing — the world would move while game time stands, and the
 scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character.
 
-### D-364 — How does the mage show a gathering?
+### D-364 — How does the character show a gathering?
 
-While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side.
+While the character gathers, with „Zbierz” or „Obchód”, it repeats the movement of the resource the target names, from the moment it stands at the prop to the end of the action, at a beat that does not follow the pace, facing the prop, and with „Obchód” it walks between the repeats to another spot around the prop. The movement is a continuing occupation of the character and no effect of an ordinary event, so the limit of D-317 does not bind it.
 
-- **Scope:** browser-view
+With „Obchód” the character crosses to the other side of the prop after each repeat, and there it may cover a neighbouring prop or the campfire for a while.
+
+- **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, at each resource, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss and the fibre to its left, whatever way it walked. For the pace, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage at the sticks bending at the same beat at 1× and at 4×
-  - violates: a beat of the bend that follows the pace
+- **Verification:** tests: the character in the movement of the resource from the end of its walk to the end of the action, repeating at the movement's own beat, as a state of the action and no effect, at each resource with „Zbierz” and „Obchód” alike, and at no other action, in combat or after an end; the character facing its prop at both spots, whatever way it walked; with „Zbierz” the character staying at its spot, and with „Obchód” crossing after each repeat to the other side of the prop at the walk of D-319, facing the way it goes, and back, under reduced motion standing at the first spot; a creature that attacks, a met archetype, the end of the icon's flight, the glow of Otulina, the badge and the fall after death at the place the character has reached; the next action starting from that place with no jump; a second „Obchód” of the same resource going on where the first left off, and one after any other action beginning at the first spot; the whole figure in the frame and a part of the prop seen in every image at both spots.
 - **Origin:** none
 
-*Rationale:* the gathering is most of the time of a run, and a mage that stands through it leaves the scene with nothing to show for the longest action. The mage usually reaches the sticks and the moss walking left, so a facing that follows its walk would turn its back to a prop it reaches, and the prop's side in the data is what the player sees. Accepted with it: with „Obchód” the mage bends for forty game minutes though a patrol is a walk about the tile, and at 16× a gathering lasts 625 ms and the walk 640 ms, so the loop shows mostly from 1× to 4×.
-*Rejected:* the loop at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the mage stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the mage still walks and is dropped
+*Rationale:* the gathering is most of the time of a run, and one bend for every resource says neither what is gathered nor whether the character searches the tile or takes a single thing. The movements differ by the whole body — its height, the number of hands at work and the rhythm — since a hand takes a few pixels of the scene and a difference of the hands alone is not seen on a phone. A prop's side in the data, and not the way of the walk, turns the character to what it gathers. Two sides of the prop with a walk between them read as a patrol at a glance. Accepted with it: a character on the far side covers a neighbouring prop or a part of the campfire until it goes back, and at 16× a gathering lasts 625 ms and the walk to it 640 ms, so the movement shows mostly from 1× to 4×.
+*Rejected:* a movement at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the character stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the character still walks and is dropped; for the walk of „Obchód”: a few small steps on the same side of the prop — they cover nothing, but at 1× they are easily taken for „Zbierz”; a walk around the prop, behind it too — closest to the word „obchód”, but a character behind the prop has to be drawn in the depth of the scene, which the scene does not do, with more code and more collisions with the landscapes; the other side only where the place there is free — nothing is covered, but the sticks, the stones, the mushrooms, the moss and the fibre have no free place, so „Obchód” would look different at different resources; for the difference between the resources: one bend with the work of the hands alone differing — less work, but the difference is not seen on a phone; two movements, from the ground and from the bush, the prop telling the rest — the cheapest, but the resources would not have a movement each.
 
 ### D-365 — What flies when something is gathered?
 
@@ -14431,7 +14615,7 @@ At the end of „Przywołaj” the icon of the thing it brings flies to the mage
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
 - **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; „Obchód” sending one icon for its whole result; the end of „Przywołaj” sending the icon of the thing it brings from its prop to the mage, with no miss. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
   - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
-  - violates: the icon on a plaque with no background of its own, straight on the picture of the forest
+  - violates: the icon on a plaque with no background of its own, straight on the picture of the landscape
 - **Origin:** none
 
 *Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it. Every resource has a prop, so every icon has a thing to fly from.
@@ -14452,17 +14636,17 @@ When „Zbierz” ends with no piece more in the backpack, a cloud of dust stand
 
 ### D-367 — Which readings of the game show an effect of the end of a gathering?
 
-The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading. Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden — by leaving the screen of the run or by the end-of-run window that stands in its place (D-370) — or a new map run starts, and an effect of a gathering that comes while another still runs takes its place, while the effects of the wolf (D-316), which belong to another part of the scene, are neither taken by it nor take it.
+The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading, or, with „Obchód”, which walks between the two sides of its prop (D-364), at the place the character has reached, and the icon of D-365 goes on with a character whose „Obchód” goes on. Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden — by leaving the screen of the run or by the end-of-run window that stands in its place (D-370) — or a new map run starts, and an effect of a gathering that comes while another still runs takes its place, while the effects of the wolf (D-316), which belong to another part of the scene, are neither taken by it nor take it.
 
 „Przywołaj” counts here as a gathering, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-317 · derives from D-365 · derives from D-366
-- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again; „Przywołaj” counting as a gathering, and „Rozbierz — ognisko” shutting the effect out as an action that takes pieces out of the backpack does.
+- **Relations:** derives from D-04 · derives from D-317 · derives from D-364 · derives from D-365 · derives from D-366
+- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere, and with „Obchód” the icon landing on the character at the place it has reached, on a crossing too, and going on with it where „Obchód” goes on; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again; „Przywołaj” counting as a gathering, and „Rozbierz — ognisko” shutting the effect out as an action that takes pieces out of the backpack does.
 - **Origin:** none
 
-*Rationale:* the scene has no event of a hit or a miss, so the backpack of the previous reading and the reading now tell the result, and that holds only where one gathering ended and nothing else took pieces out of the backpack. An effect of an ordinary event is a short sign of one event, so one whose turn has passed, at a stop or among several ends, would show something that is no longer so, and the effect belongs to the mage that gathered, so it stands where that mage stood or was walking to at the previous reading.
+*Rationale:* the scene has no event of a hit or a miss, so the backpack of the previous reading and the reading now tell the result, and that holds only where one gathering ended and nothing else took pieces out of the backpack. An effect of an ordinary event is a short sign of one event, so one whose turn has passed, at a stop or among several ends, would show something that is no longer so, and the effect belongs to the mage that gathered, so it stands where that mage stood or was walking to at the previous reading. „Obchód” walks on for as long as it lasts, so there the target of a walk is no place the character is at, and an icon that did not follow it would land beside it.
 *Rejected:* unknown
 
 ### D-372 — What does the frost on the edges of the scene's frame show?
@@ -14471,31 +14655,26 @@ The scene shows frost on the edges of its frame, never over its whole area (D-31
 temperature of the character's body: none at 37 °C, growing in thickness as the body cools to
 35 °C, at 36 °C half of its full thickness, 16 pixels of the scene at its deepest while the
 character is chilled, whatever the size of the scene on the screen, and taken back as the character warms at a fire. Its inner
-edge is ragged, so its thickness is the depth of its deepest teeth, and at the first pixel of
-thickness it is the outline alone, the fill coming with the next pixels. The frost lies over the layer of the tint (D-315).
+edge is ragged, so its thickness is the depth of its deepest teeth, and where there is any frost it starts at two pixels of thickness, the outline together with the fill. The frost lies over the light of the scene (D-315).
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-271
 - **Verification:** tests: the frost's thickness in whole pixels of the scene, none at 37 °C,
-  growing evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, following the
+  growing evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, starting at 2 with the outline and the fill
+  together, following the
   body's temperature and not the streak, and taken back reading by reading as the body warms at a
-  fire. For where the frost lies on the frame, the shape of its inner edge and its place over the
-  layer of the tint, an agent compares a change with the part no invariant and no test holds:
+  fire. For where the frost lies on the frame, the shape of its inner edge and its place over the light, an agent compares a change with the part no invariant and no test holds:
   - complies: a frost on the four edges of the frame whose deepest teeth reach 8 pixels of the scene
-    from each edge at 36 °C and 16 at 35 °C; its inner edge ragged; at the first pixel of thickness
-    the outline alone, the fill coming with the next pixels; the frost in its own colours over the
-    tint, at streak 0 and at a completion alike
+    from each edge at 36 °C and 16 at 35 °C; its inner edge ragged; the frost in its own colours over the light, at streak 0 and at a completion alike
   - violates: a frost over the whole area of the scene; a frost whose inner edge is straight, every
-    part of it at the full thickness; a fill with no outline at the first pixel of thickness; a
-    frost drawn before the tint, which then colours it
+    part of it at the full thickness; a frost drawn before the light, which then colours it
 - **Origin:** none
 
 *Rationale:* the frost warns before the character starts losing health, which comes below 35 °C, and
 it fills the first minutes of a map run; a frost that is full while the
 character is chilled and goes with the warming at a fire shows the race of the fire with the cold,
-which a number in the row of the body leaves unseen. Half of the thickness is half, since the
-colours of the frost keep their opacity. Accepted with it: frost shows worse on white (D-314), and
+which a number in the row of the body leaves unseen. Half of the thickness is half, since the colours of the frost keep their opacity. The dark outline stands out from a light ground and the light fill from a dark one, so a frost that starts with both is seen from its beginning on every map, on a dark ground as a broken light line, since the fill does not lie under every place of the outline. Accepted with it: the first frost is one pixel thicker also on the light maps, where the outline alone would be seen; frost shows worse on white (D-314), and
 snow lies also on a map of 25 °C. The thickness is counted in the pixels of the scene alone, so
 it follows the scale of the scene: 32 px on the screen at the larger size of the scene and 16 px at
 the smaller (D-349).
@@ -14503,27 +14682,28 @@ the smaller (D-349).
 once; frost that goes on growing below 35 °C up to a death of cold — the temperature has no lower
 bound, so a temperature at which it is full has to be invented, and it overlaps the effect of a death
 of cold; a full thickness of 8 pixels of the scene — a half is then 4 pixels, hardly seen; half the
-opacity at the full thickness for a half — a half-transparent frost on white snow stands out still
-less.
+opacity at the full thickness for a half — a half-transparent frost on white snow stands out still less; light colours of the frost for the dark maps alone — a light outline is lost where the campfire lights the ground, and a second set of colours has to be measured at every new map; the dark outline alone at the start, as before — on the dark maps the first frost is hardly seen for one to two minutes of the game without clothes and for up to about seven with them, and so again after every warming.
 
 ### D-415 — Who picks the colours and the drawings of the scene, and who judges whether an effect is seen?
 
-The maker of a change to the scene picks the colours of its light, its effects and its frost, and judges, from the numbers and the picture the request of the change shows, whether the colour of an effect stands out from the prop it stands at and whether another element of the scene covers it; the merge does not wait for the human, who may have any of it changed afterwards. No threshold decides either, and a threshold binds only where a decision gives it, as D-271 gives the outline or the fill of the frost 3:1 against the ground it lies on. The cold layer after a death of cold (D-322) keeps the colour the human chose for it, and only the human changes it.
+The maker of a change to the scene picks the colours of its light, its weather, its effects and its frost, and judges, from the numbers and the picture the request of the change shows, whether the colour of an effect stands out from the prop it stands at and whether another element of the scene covers it; the merge does not wait for the human, who may have any of it changed afterwards. No threshold decides either, and a threshold binds only where a decision gives it, as D-271 gives the outline or the fill of the frost 3:1 against the ground it lies on. The cold layer after a death of cold (D-322) keeps the colour the human chose for it, and only the human changes it.
 
 A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271). A drawing the human chose is not changed without the human, also where it is hardly seen by night. A thing with no picture in the scene, such as the prop of a new action or a new resource, the maker draws, and the merge does not wait for the human, who may have the drawing changed afterwards.
+
+The landscapes of the other eleven kinds of place (D-314) the maker draws from the accepted description of what each of them shows, and the merge does not wait for the human, who may have any of them changed afterwards.
 
 A movement drawn for a character or a creature whose drawing the human chose enters the game without asking the human again; the request of the change shows it in motion, and the human may have it changed.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-271
+- **Relations:** derives from D-271 · derives from D-314
 - **Verification:** an agent compares a change with the decision:
-  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light changed later because the human asked for it; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
-  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion; a new resource held back from the merge until the human picks its prop; the colours of a drawing the human chose changed without the human because the figure is hardly seen by night
+  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light or of a weather changed later because the human asked for it; the landscape of the ravine drawn by the maker from its description, shown in the request and merged with no wait; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
+  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf, or a tree of the forest, replaced by a drawing the human did not choose; a merge that waits for the human's look at a landscape; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion; a new resource held back from the merge until the human picks its prop; the colours of a drawing the human chose changed without the human because the figure is hardly seen by night
 - **Origin:** none
 
-*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour or a new thing the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does. Of the sentences on a chosen drawing and on a new movement, the human confirmed on 2026-12-23 only that they always choose the drawings; that a chosen drawing is not changed without them, also where it is hardly seen by night, and that a new movement enters without asking is the answer of the day's advisor for the human.
-*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice; for the change of a chosen drawing: unknown.
+*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while the times of day, the weathers and the effects are many, and waiting for a look at each would hold back the landscapes. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light, of the weather and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws the landscapes and a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour, a landscape or a new thing the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does. Of the sentences on a chosen drawing and on a new movement, the human confirmed on 2026-12-23 only that they always choose the drawings; that a chosen drawing is not changed without them, also where it is hardly seen by night, and that a new movement enters without asking is the answer of the day's advisor for the human.
+*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene and on the landscapes waits for a look at up to fifteen times of day and weathers and at the colours of the effects; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice; for the change of a chosen drawing: unknown.
 
 ### D-540 — Which figure does the scene show?
 
@@ -14532,58 +14712,60 @@ The scene shows the character of the map run by the frames of its archetype, whi
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** tests: the character of a map run drawn in the frames of standing, running, working and dying that the data of its archetype name, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, bends there in the frames of its own sheet and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
+- **Verification:** tests: the character of a map run drawn in the frames of standing, running and dying that the data of its archetype name and gathering in a described movement put together from the parts of its archetype, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
   - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view
 - **Origin:** none
 
-*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving, working and death. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
+*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
 *Rejected:* the decisions of the scene kept for the mage alone — the work that brings the figure of each archetype would rewrite them.
 
 ### D-551 — What does the player see where the browser cannot draw the scene?
 
-Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works. Once the browser can draw the scene again, the scene comes back by itself at the current moment of the map run. The game keeps no second, simpler scene.
+Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind, with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works. Once the browser can draw the scene again, the scene comes back by itself at the current moment of the map run. The game keeps no second, simpler scene.
+
+The still picture shows the layout of the first map of its kind in the order of the game's data, so on every other map of the kind the things of the landscape may stand in other places in it than in the scene.
 
 An error in the scene's own code ends the same way and leaves the rest of the screen working, and the scene is tried again only at the next entry to the screen of a map run.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-550
-- **Verification:** tests: where the browser cannot draw the scene, the map run going on to its end, and the still picture, with nothing laid over it, and the sentence under it standing before and after that end, in full colour in the player's pause too; the scene that can be drawn again coming back by itself at the current moment; an error in the scene's own code leaving the screen standing with the still picture and the sentence, and the scene tried again only at the next entry to the screen. For the look of what stands in the place of the scene, an agent compares a change with the part no invariant and no test holds:
-  - complies: the sentence on the background of the card; the still picture showing the same trees in the same places as the scene
-  - violates: the still picture dimmed after a death; the sentence straight on the picture; the earlier scene of page elements kept as a spare
+- **Relations:** derives from D-550 · derives from D-314
+- **Verification:** tests: where the browser cannot draw the scene, the map run going on to its end, and the still picture, with nothing laid over it, and the sentence under it standing before and after that end, in full colour in the player's pause too; the scene that can be drawn again coming back by itself at the current moment; an error in the scene's own code leaving the screen standing with the still picture and the sentence, and the scene tried again only at the next entry to the screen; one still picture for each kind of place, drawn from the layout of the first map of the kind in the order of the data and holding no colour but that of the sky and those of the kind's own pictures. For the look of what stands in the place of the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first
+  - violates: the still picture of the forest on Zbocze; the still picture dimmed after a death; the sentence straight on the picture; the earlier scene of page elements kept as a spare
 - **Origin:** none
 
-*Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. Accepted with it: such a player loses the animations the earlier scene gave, and on a device that never draws the scene „now” promises an animation that does not come.
-*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; for an error in the scene's own code and for nothing laid over the still picture: unknown.
+*Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. The picture is in the full light of the day, since the light stands in no file (D-315). Accepted with it: such a player loses the animations the earlier scene gave and sees a map at night in the light of the day and without its weather, and on a device that never draws the scene „now” promises an animation that does not come.
+*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; a still picture for each map — nothing changes place when the scene comes, but 28 more pictures stand in the code of the game, by estimate 400 kB, 300 kB compressed; for an error in the scene's own code and for nothing laid over the still picture: unknown.
 
 ### D-552 — What stands in the place of the scene until its pictures have loaded?
 
-Until the pictures of the scene have loaded, the still picture of the forest that D-551 gives stands in the place of the scene, with no sentence under it. It comes with the code of the game itself, so the place of the scene is never empty.
+Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place, one of the twelve that D-551 gives, stands in the place of the scene, with no sentence under it. It comes with the code of the game itself, so the place of the scene is never empty. When the scene takes its place, nothing of the landscape moves on the first map of a kind, while on the other maps of the kind, and on those alone, the things of the landscape may change place, since the picture shows the layout of the first (D-551).
 
 Where some of the scene's pictures do not load, the game asks once more for the missing ones, and no sentence stands meanwhile. Where that fails too, the player sees the still picture with the sentence, as D-551 gives, and the game tries to load the pictures again at the next entry to the screen of a map run.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-551
-- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; the still picture standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
-  - complies: the first entry to the screen of a map run on a slow connection showing the still forest and then the scene, no tree moving at the change
-  - violates: an empty place between the still picture and the first frame of the scene; a forest that jumps to another place or size at the change
+- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; each of the twelve still pictures standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again; on a return to a map whose pictures have loaded, the scene drawn at once with no request. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the first entry to the screen of a map run on a slow connection showing the still picture of the map's kind of place and then the scene, on „Las” no tree moving at the change; on „Las — jar II” the walls and the roots of the still picture changing place when the scene comes
+  - violates: an empty place between the still picture and the first frame of the scene; a landscape that jumps to another place at the change on the first map of its kind, or to another size on any map
 - **Origin:** none
 
-*Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry, and the code of the game grows by the still picture.
-*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For what stands while the pictures load and for the still picture coming with the game's code: unknown.
+*Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry; the code of the game grows by the twelve still pictures, which the player downloads at every opening of the game, since the server forbids the browser to keep the game's files; on the maps that are not the first of their kind the things of the landscape change place when the scene comes, and a map at night darkens then.
+*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown.
 
 ### D-553 — Where do the colours and strengths of the scene's light stand?
 
-The colours and the strengths of the scene's light stand in the file of design tokens of the browser view, and the scene reads them from there. The game's data name no colour of the light.
+The colours and the strengths of the scene's light and of its weather stand in the file of design tokens of the browser view, and the scene reads them from there. The data of a map name its time of day and its weather by a word alone, and the game's data name no colour of the light or of the weather.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-43
-- **Verification:** tests: each colour and each strength of the light the scene reads coming from a custom property of its own in the file of design tokens, and a property that is missing there named by an error. For what no code reads from there, an agent compares a change with the part no invariant and no test holds:
-  - complies: the direction of the sun, which is geometry, in the code of the scene
-  - violates: a colour of the light among the scene's data or in the data of a map; the strength of the haze written as a number in the code of the scene
+- **Relations:** derives from D-43 · derives from D-620
+- **Verification:** tests: each colour and each strength of the light and of the weather the scene reads coming from a custom property of its own in the file of design tokens, and a property that is missing there named by an error; every map of the data naming its time of day and its weather by a known word. For what no code reads from there, an agent compares a change with the part no invariant and no test holds:
+  - complies: the direction of the sun, which is geometry, in the code of the scene; a map whose data say noon and falling snow, the brightness of that noon and the opacity of that snow standing in the file of tokens
+  - violates: a colour of the light or of the weather among the scene's data or in the data of a map; the strength of the haze or the opacity of the snow written as a number in the code of the scene
 - **Origin:** none
 
 *Rationale:* the colours of the game stand in one place, where one look finds them and the check of the colours reaches them; a colour among the game's data would pass that check unseen.
@@ -14600,6 +14782,55 @@ Where time stands and nothing in the scene changes, and where the scene is out o
 - **Origin:** none
 
 *Rationale:* frames drawn while nothing changes or nobody sees them would use the battery of a phone for nothing. A scene that draws no frames keeps its last image, so what the player is to see has to be drawn once when it changes.
+*Rejected:* unknown
+
+### D-620 — What gives the scene its light and its weather?
+
+The light and the weather of the scene come from the map: the game's data give each map one time of day and one weather, which stay the same through the map run and change no rule of the game. Over that light the streak lays a slight warmth that grows evenly to the streak the map's condition asks for, and full warm gold comes only at a completion. A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs.
+
+No light and no weather of a map greys the scene as the pause does or lays blue over it as a death of cold does (D-322). The warmth and the gold change the hue of the picture and leave its brightness as it is, so a completion at night stands in gold and stays dark.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-317 · derives from D-322
+- **Verification:** tests: each map's data giving one time of day and one weather, and the scene of a map opened with the look of these two; the warmth going evenly from none at streak 0 to its full strength at the streak the condition asks for and staying there, and the gold at a completion alone; the warmth going back over 2 s after a loss of the streak, the return waiting in the player's pause and at a discovery, and the warmth standing at once where it belongs at a death, at a completion, at the start of a map run, after „Restart” and after a load. For the rules of the game and the look of the picture, an agent compares a change with the part no invariant and no test holds:
+  - complies: „Las — wataha III” at night from its first game minute to its last, with the same rules as at noon; snow falling at the same steady rhythm at 1× and at 16×; a cloudy noon softer and dimmer than a clear one
+  - violates: a night that brightens as game minutes pass; a night in which a wolf attacks more often than the data of the map say; a sunset, at the full streak too, that looks like a completion; a night made by greying the finished picture, or by a layer in the blue of a death of cold; a gold that lights a night map up to the brightness of the day
+- **Origin:** none
+
+*Rationale:* a light of its own tells one map from another, and a light that turned warm with every long streak would make all maps alike. The streak keeps a trace in the picture, so its loss is still seen with no text, while its bar in the header says it exactly. Full gold waits for a completion, so the required streak does not look like a win. A step that changes the hue alone lets the hour keep its own darkness, so one time of day does not look like another at a long streak. Blue says cold, which the frost says, and grey says that time stands still, which the pause says (D-322). A loss of the streak takes the warmth back over 2 s because a change of the scene's state may last longer than an effect (D-317), and in the pause the return waits for „Wznów” so that the loss is seen going. Accepted with it: the streak shows in the scene more weakly than a tint of the whole scene would show it; a change of hue is subtler than a change of brightness, and at 16× the warmth may still be going back when the streak grows again.
+*Rejected:* a cycle of day and night — the game has no time of day, so night would suggest a rule that does not exist; the light led by the streak alone, as before — a gloomy den with a long streak looks warm; a night that brightens with the streak — it collides with the time of day of the map and looks like the greyed, darkened pause; mist or cloud at the edges of the frame that clears as the streak grows — it collides with the frost at the edges and hides the props at the edges at streak 0; no change of the scene with the streak — the loss of the streak is no longer explained without text; full gold at the required streak — on Las — głębiej, where the streak grows on and the map is not solved, it looks like a win that is not there; a change that goes unevenly with the streak, slowly at first and fast at the end — a curve to choose and to describe, with little to see at 16×; a return in one frame — the whole scene jumps at each loss; a return of up to 300 ms as an effect of an ordinary event — an effect on the whole scene against D-317; a return in 1 s; the warmth gone at once at „Wznów” after a loss in the pause — the loss passes without a picture. For the brightness left as it is: unknown.
+
+### D-621 — May two maps have the same time of day together with the same weather?
+
+Two maps of one kind of place (D-314) never have the same time of day together with the same weather (D-620), while maps of different kinds may.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-314 · derives from D-620
+- **Verification:** tests: no two maps of one kind of place in the data with the same time of day together with the same weather, and the same pair passing on maps of different kinds.
+- **Origin:** none
+
+*Rationale:* maps of one kind share a landscape, so in the same light two of them would differ only by where its things stand, while maps of different kinds are told apart by their landscapes.
+*Rejected:* no two maps of the whole game with the same pair — there are 56 pairs and some do not fit the place; a map added by data alone fails the tests until somebody finds a free pair for it, and once the pairs run out, until somebody draws a new weather; any map with any pair, with no test of the light — two maps of one place may get the same light and differ only by where the trees stand.
+
+### D-622 — How does a landscape stand in the game's data, and what does a layout keep clear?
+
+The game's data give each kind of place (D-314) its pictures, its tile of the ground and the edges of the frame by which a picture of it may leave the frame, and each map a layout of its own: a list of placed elements — far strips at the horizon, marks on the ground, standing things, side walls and the line where the ground ends — whose places are the same in every map run. An element names its picture and its place and holds no size, since the one place in the code that gives the scene its perspective (D-349) gives every size, and a landscape stays whole where that place gives all its things one scale. A layout belongs to one kind and to one map, and no two maps of one kind have the same elements in the same places.
+
+No standing thing, wall or far strip of a layout covers a character, a creature, the campfire or a prop at any place where the scene puts one, or the paths of the specks of light after a completion (D-322). Beside the campfire each layout leaves room for seven props, one for each resource, none over another and none farther away than the berry bush, of which at most six are taken on a map at once, and only marks lying flat on the ground enter that room. A landscape that cannot hold seven without losing what its kind of place shows is not drawn anew for them: its layout is named beside the check of the layouts with the part of the room it takes and the number of props it still holds, and it keeps every other rule.
+
+Each layout gives one point on the left and one on the right of the clearing, each on a standing thing, a wall or a far strip, out of which the plaques of a discovery come (D-322), and nothing in a landscape looks like a prop to gather.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349
+- **Verification:** tests: an element holding no size, drawn whole in its place at both scales, and leaving the frame only by an edge its kind allows; each layout of its map's kind and used by one map, and no two maps of one kind with the same elements in the same places; no standing thing, wall or far strip over a figure, the campfire, a prop or the paths of the specks; the room for seven props kept free of all but marks, or the part a wall takes and the number of props left named as an exception that keeps every other rule; the two points of the plaques, one on each side, each on an upright element. For how a layout comes about and what its things look like, an agent compares a change with the part no invariant and no test holds:
+  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces
+  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
+- **Origin:** none
+
+*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for seven because each of the seven resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props.
 *Rejected:* unknown
 
 ### D-640 — How are the game's own characters and animals drawn?
@@ -14621,7 +14852,7 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
 
 ### D-710 — How is a character's movement described?
 
-A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
+A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The gathering of each resource is described so and uses no sheet, while the movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
 
 The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317). The data that give an action its movement may put another thing into a hand than the description names.
 
@@ -14635,8 +14866,8 @@ Given less time than its length, the whole movement goes faster, and given more 
   - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
 
-*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
-*Rejected:* unknown
+*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running and dying for each archetype, so nothing is gained by describing these anew. One bend for every resource told nothing of what is gathered, so the gatherings are described; the bend sheets stand unused, and the game loads two pictures that nothing shows.
+*Rejected:* for the description apart from the drawing: unknown; for the bend sheets no action uses: removing them together with the change that stops using them — a change in the materials and scripts of both characters and in the drawings page, and no other action could take the sheet; keeping them for good — the game always loads two unseen pictures, and where one of them does not load there is no scene at all.
 
 ### D-711 — How does the scene draw a described movement?
 
@@ -14659,16 +14890,26 @@ The part drawings and the pictures of the held things are among the pictures the
 
 ### D-720 — How does the scene show what the character does?
 
-The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
+
+Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement and a prop of its own, so that a player who reads no word tells one of them from another at 1×. The game's data name the movement and the prop of each of these actions, and both enter the game together with the action. The four „Zaklnij” (D-792) are the exception to a movement and a prop of an action's own: all four show those of „Otul”, so neither their movement nor their prop tells them from one another or from „Otul”.
+
+The prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
+
+Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-18
-- **Verification:** invariants: scene-picture-coverage.
-- **Origin:** none
+- **Relations:** derives from D-18 · derives from D-710
+- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
+  - complies: a new resource whose movement kneels and digs with both hands, unlike every other
+  - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
+  - complies: a new action at a furnace, at which the character stands bent and works a bellows with both hands
+  - violates: a new action whose held thing is the hammer of „Wytwórz” in another colour
+- **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the exception of the four „Zaklnij”
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
-*Rejected:* none considered
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. Accepted with it: each new resource and each new action costs a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and four actions of enchanting that the picture does not tell apart.
+*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time; for the four „Zaklnij”: a movement and a prop of their own for each, since movements may repeat.
 
 ## Balance measurement
 
@@ -14757,6 +14998,8 @@ The candidate maps of a measured map are the maps that stand before it in the or
 
 Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance. On the map where the craftsman is met and on those before it such things leave the gear and the list (D-438).
 
+How the instrument enchants a thing that a program names, D-794 gives.
+
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-448 · derives from D-468 · derives from D-472 · derives from D-479
@@ -14775,15 +15018,18 @@ Where a program names in its gear or its list „Zabierz” a thing that the cra
   written for it or for a map before it solves left out of the candidates, though a program written
   for a later map solves it; and an item that no map lays and that a candidate's best program makes
   and brings out reaching the stock by a fed attempt, though that candidate's runs from an empty
-  chest bring the item its map lays; a thing the craftsman alone makes brought out as its ingredients and made from them with the middle numbers, none where one lacks or on the meeting map. For the runs of a supplier,
-  which no test holds yet, an agent compares a change with the part no test holds:
+  chest bring the item its map lays; a thing the craftsman alone makes brought out as its
+  ingredients and made from them with the middle numbers, none where one lacks or on the meeting
+  map. For an enchanted thing a program names, the list of the stock holding one fang beside the
+  fang a recipe asks, and none on the meeting map, is held too. For the runs of a supplier, which no
+  test holds yet, an agent compares a change with the part no test holds:
   - complies: a supplier whose own stock came from a fed attempt filling the chest by runs of its
     map alone
   - violates: the runs of a supplier fed in their turn by runs of its own supplier
 - **Origin:** none
 
 *Rationale:* the stock is what a player gathers on the maps before a map, by runs of the game, and never a chest given from above. A map whose best program cannot live through it from an empty chest brings out its own items only when the chest holds the supply its best program takes, so the map that supplied that program in its own measurement fills the chest before each run, as a player brings supplies there, and the closing fill puts back what the last runs of the candidate took, so the chest stands as a player's would. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, the best program of Zbocze, which takes 8 sticks and 7 berries, solved none of them from an empty chest and 4.2 % of them in its own check with that stock, so the stone of Zbocze, the one map that lays it, reached no list „Zabierz” from an empty chest, and manual runs started once from the stock that Zbocze's own measurement took out brought none either, the first run taking it whole and dying. The attempts from an empty chest stand first and a fed attempt is made only where none of them completes the list, so the stock of every list that one map completes stays as it was. Accepted with it: a fed attempt is one level deep, so a candidate whose supplier itself needs a fed supply runs only from an empty chest; a fed attempt adds runs to a measurement where it is made. The candidates are the maps that stand before the measured map in the order of the data and not only those that open it (D-438), and the gear a program names is brought out with its list, so that what the measured character wears comes from runs of the game as its stock does. A candidate is run by its best program as D-438 reads it, so that the stock of a map comes from programs that count on the maps it is brought out of. A candidate's best program can also live through its runs from an empty chest and bring out what its map lays without the thing it makes only of what its supplier brings: in the product's own measurement on the seeds 1 to 100, whose record is not open to a reader of the repository, with a program of Zbocze that made a club and the character built for Las — matecznik, those runs brought 60 stones out in 100 runs and no club, and since the stone was then held, no fed attempt was made and the club reached no list. So an item that no map lays and that a candidate's best program brings out counts as an own item of that candidate, as the stone of its map does. No reference program is a craftsman's, and the mage makes no weapon, tool or clothing, so the instrument makes such a thing itself, from what the maps before gave, as the player's craftsman does. Accepted with it: the measurement does not see the better pieces of a grown craftsman, so a map may read harder than it is for the player, while D-438 asks only whether it can be solved.
-*Rejected:* the candidates taken from the maps that open the measured map one after another alone — Las — matecznik would have to be set so that it can be solved without the club, and the hatchet would stay out of the measurement of every map that does not lie behind Zbocze; those maps widened by the maps that one of them opens — more generous than the game of a player who takes the shortest way, and it shows no character that is really built; the order of the maps kept as a number of its own in each map's data — a new number to keep and a rule to keep it; the gear of each map written by hand in the settings of the instrument — it stops checking that a map can be solved with what the maps before it gave; the program making its gear on the map — impossible on Las — matecznik, whose entry cap is 0 and which lays no stone; for the things of the craftsman: their numbers drawn by chance as a maker at the first level draws them — nearer to the game, but the result of a measurement then rests on the pieces drawn too, and its repeatability needs a seed; a craftsman built by the instrument and played by its reference programs on the maps before the measured one — the nearest to the game, but it needs reference programs of the craftsman, its survival on those maps and a much longer measurement.
+*Rejected:* the candidates taken from the maps that open the measured map one after another alone — Las — matecznik would have to be set so that it can be solved without the club, and the hatchet would stay out of the measurement of every map that does not lie behind Zbocze; those maps widened by the maps that one of them opens — more generous than the game of a player who takes the shortest way, and it shows no character that is really built; the order of the maps kept as a number of its own in each map's data — a new number to keep and a rule to keep it; the gear of each map written by hand in the settings of the instrument — it stops checking that a map can be solved with what the maps before it gave; the program making its gear on the map — impossible on Las — matecznik, whose entry cap is 0 and which lays no stone; for the things of the craftsman: their numbers drawn by chance as a maker at the first level draws them — nearer to the game, but the result of a measurement then rests on the pieces drawn too, and its repeatability needs a seed; a craftsman built by the instrument and played by its reference programs on the maps before the measured one — the nearest to the game, but it needs reference programs of the craftsman, its survival on those maps and a much longer measurement; for the enchanting of a thing, the ways weighed stand in D-794.
 
 ### D-483 — How many threads do the modes `progression` and `check-map` of the balance instrument count on?
 
@@ -14814,6 +15060,25 @@ Under the two tables of the measurement the mode always prints one line with the
 
 *Rationale:* a rule whose action the character cannot use does nothing, so a best program that holds one stands in the measurement as a weaker program than its author wrote, and nothing shows it. The rule „Ucisk” of the reference program of Las — matecznik works only because the maps before that map give the character measured there 11 points of practice of „Opatrywanie małych ran”, where 10 buys „Ucisk” (D-379, D-495, D-496), in the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository; were that practice to fall below 10, the rule would stop working with no test failing, though its working was a requirement of the task that brought the map. The check reads the content of the program and the ranks the built character holds, not what the map runs did, so it catches the whole class of such rules on every map at no cost of the gate of tests; accepted with it: a fall of that practice shows only in a full measurement, not in the gate. The line stands in every result, so each result carries the proof that the check ran and raised no false alarm, while the tables read at every rung keep their columns.
 *Rejected:* a test in the full set of tests that runs the measurement up to Las — matecznik on the seeds 1 to 500, with a foundation entry making that practice a requirement of the game — it makes one number of one map a requirement of the game and adds to every full gate, local and in CI, a measurement of several minutes to a dozen or more, which on one thread in CI risks the limit; that test and this check both — the sum of the costs of both; a third column yes or no in the second table at each map — the table read at every rung grows by a column that almost always says yes; a sentence under the tables only where a map fails — a measurement with no failure looks like one in which the check did not run, so the file carries no proof that it raised no false alarm.
+
+### D-794 — How does the balance instrument measure a map with an enchanted thing?
+
+Where a reference program names an enchanted thing, the balance instrument enchants the piece it made from the stock (D-477) as a mage at the first level does, with no branch and no chance, so it puts in „płomyk” or „ciepło”, and neither „żar” nor „szron”, which branches open (D-793). Each enchantment uses up 1 wolf's fang of the stock, so the stock brings the fang out beside the ingredients of the thing, and where the stock lacks it the program goes with the same piece unenchanted. Nature energy is no part of the stock.
+
+On a map where the things of the craftsman leave the gear and the list (D-477), the enchantment and its fang leave with them.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** derives from D-438 · derives from D-477 · derives from D-791 · derives from D-792 · derives from D-793
+- **Verification:** tests: a thing a program names enchanted taking „płomyk” or „ciepło” for one
+  fang of the stock as a mage with no branch puts it in, the stock list holding that fang, the same
+  thing going unenchanted where the stock lacks it, the enchantment and the fang leaving on the
+  meeting map with the things of the craftsman, the report naming the enchanted thing, and an
+  enchantment the instrument cannot put in being refused.
+- **Origin:** none
+
+*Rationale:* The numbers of an enchantment do not enter the game unmeasured, and a map that asks for an enchanted thing can be measured with it. The instrument makes the things of the craftsman itself, so it enchants them itself too, as weakly as a beginner does, and the fang costs it what it costs a player. Accepted with it: more code of the instrument and of its tests; the measurement sees neither „żar” nor „szron”; no map asks for an enchanted thing yet, so the shape of this may prove wrong.
+*Rejected:* the instrument learning it with the maps that ask for enchanted things — the numbers of the enchantment enter the game unmeasured, and that work carries maps and a change of the instrument at once; the instrument never learning it — such maps are measured without the thing they ask for, so the result does not say what an enchanted thing gives.
 
 ## Judging a program
 
@@ -15208,16 +15473,52 @@ Of a hatchet in a pocket of the belt the player reads how many uses it has left 
 
 Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{p} % chłodu” and of a shield „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, in the same places of the screen Postać and of the chest. A flint, which lies in the backpack, gives „Krzesiwo — {n}/{limit} użyć” in the name and the details of its tile in the chest, and „, {m} min szybciej” after it only where its piece shortens something; the backpack of a map run gives the number of flints alone.
 
+The words of an enchanted piece give its enchantment after its numbers in each of these places, as „Tłuk — 16/22 ciosów, 14 obrażeń, płomyk 4”, „żar 5 na turę” or „szron” there, and „Kaftan ze skóry — 480/900 min, −26 % chłodu, ciepło 60 min”, the whole time of the warmth. On a map that suppresses „Zaklinanie przedmiotów” (D-120) the badge of the main hand in a map run gives „tu nie działa” after it, as „szron tu nie działa”, which Postać and the chest do not.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-145 · derives from D-461 · derives from D-471 · derives from D-475
-- **Verification:** tests: the words „{Przedmiot} — {n}/{limit} ciosów” with the item's name capitalised, and none for an item that is no weapon; a club of 12 damage worn by 6 of its 20 blows reading „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece in its badge in the gear of a map run, a club of 14 damage worn by 6 of its 22 blows reading „Tłuk — 16/22 ciosów, 14 obrażeń”, the blows the stick lost and the wear of the character's counts not read, and that badge standing in the gear beside the backpack on the screen of a map run; the club in the main hand giving „Tłuk — 14/20 ciosów, 12 obrażeń” on the screen Postać in its line by the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone; the blows left of a club being its piece's own limit and wear at each reading of the state, whatever ranks of „Mocne wiązanie” the character bought and whatever the counts of the character hold, and the stick's words reading its count against the limit its data give, with no damage; a main hand with no weapon in it having no count, whatever blows the character has lost; a hatchet of 30 uses worn by 6 reading „toporek pod ręką (Toporek — 24/30 użyć)” in its badge in the gear of a map run, with no minutes, and two hatchets of different uses and wear standing apart there, each in a badge of its own, in the order of the pockets, with a bandage of the pocket between them; a hatchet of 30 uses and 4 minutes worn by 6 reading „Toporek — 24/30 użyć, 4 min szybciej”; on the screen Postać a line by the tiles for each pocket that holds a hatchet, with that hatchet's own uses and minutes, after that of „Nogi” and in the order of the pockets, and none for a pocket with a bandage; the words of a hatchet in the name of the tile of its pocket, which shows the icon of the hatchet alone, above the pick of that pocket and in the cell of that pick for a hatchet of the chest; on the screen Postać the lines of the wear in the second column of the tab, beside the tiles; a hatchet of the chest of Siedziba on a tile named with its words, its details giving the same; the words of a piece of clothing and of the shield on the screen Postać, in its line by the tiles, in the header of its pick and in the name of its tile, and on its tile in the chest of Siedziba; the words of a flint on its tile in the chest, with minutes only where it shortens. For the width of the badges of the gear of a map run, for the lines of the wear on the screen Postać in the phone layout and for a flint giving no wear in the backpack of a map run, which no test holds, an agent compares a change with the decision:
-  - complies: the badge of the main hand in the gear of a map run with a club in it giving that club's damage beside its wear as one number and standing within a page area 360 px wide; on the screen Postać the lines of the wear under the tiles of the gear in the phone layout
-  - violates: the same badge crossing its frame or scrolling the page to the side at a page area 360 px wide; the lines of the wear beside the tiles in the phone layout, the screen scrolling to the side; the wear of a flint in the badge of the backpack
+- **Relations:** derives from D-145 · derives from D-461 · derives from D-471 · derives from D-475 · derives from D-120 · derives from D-791
+- **Verification:** tests: the words „{Przedmiot} — {n}/{limit} ciosów” with the item's name
+  capitalised, and none for an item that is no weapon; a club of 12 damage worn by 6 of its 20 blows
+  reading „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece in its badge in the gear of a map
+  run, a club of 14 damage worn by 6 of its 22 blows reading „Tłuk — 16/22 ciosów, 14 obrażeń”, the
+  blows the stick lost and the wear of the character's counts not read, and that badge standing in
+  the gear beside the backpack on the screen of a map run; the club in the main hand giving „Tłuk —
+  14/20 ciosów, 12 obrażeń” on the screen Postać in its line by the tiles, in the header of its pick
+  and in the name of its tile, which shows the icon of the club alone; the blows left of a club
+  being its piece's own limit and wear at each reading of the state, whatever ranks of „Mocne
+  wiązanie” the character bought and whatever the counts of the character hold, and the stick's
+  words reading its count against the limit its data give, with no damage; a main hand with no
+  weapon in it having no count, whatever blows the character has lost; a hatchet of 30 uses worn by
+  6 reading „toporek pod ręką (Toporek — 24/30 użyć)” in its badge in the gear of a map run, with no
+  minutes, and two hatchets of different uses and wear standing apart there, each in a badge of its
+  own, in the order of the pockets, with a bandage of the pocket between them; a hatchet of 30 uses
+  and 4 minutes worn by 6 reading „Toporek — 24/30 użyć, 4 min szybciej”; on the screen Postać a
+  line by the tiles for each pocket that holds a hatchet, with that hatchet's own uses and minutes,
+  after that of „Nogi” and in the order of the pockets, and none for a pocket with a bandage; the
+  words of a hatchet in the name of the tile of its pocket, which shows the icon of the hatchet
+  alone, above the pick of that pocket and in the cell of that pick for a hatchet of the chest; on
+  the screen Postać the lines of the wear in the second column of the tab, beside the tiles; a
+  hatchet of the chest of Siedziba on a tile named with its words, its details giving the same; the
+  words of a piece of clothing and of the shield on the screen Postać, in its line by the tiles, in
+  the header of its pick and in the name of its tile, and on its tile in the chest of Siedziba; the
+  words of a flint on its tile in the chest, with minutes only where it shortens. The words of an
+  enchanted piece giving „płomyk”, „żar” per turn, „szron” or the whole time of „ciepło” after its
+  numbers are held, and „tu nie działa” in the badge of a map run on a map that suppresses
+  enchanting alone. For the width of the badges of the gear of a map run, for the lines of the wear
+  on the screen Postać in the phone layout and for a flint giving no wear in the backpack of a map
+  run, which no test holds, an agent compares a change with the decision:
+  - complies: the badge of the main hand in the gear of a map run with a club in it giving that
+    club's damage beside its wear as one number and standing within a page area 360 px wide; on the
+    screen Postać the lines of the wear under the tiles of the gear in the phone layout
+  - violates: the same badge crossing its frame or scrolling the page to the side at a page area 360
+    px wide; the lines of the wear beside the tiles in the phone layout, the screen scrolling to the
+    side; the wear of a flint in the badge of the backpack; an enchantment shown by a sign on the
+    tile of the piece; „ciepło” giving the minutes left of the map run's warmth
 - **Origin:** none
 
-*Rationale:* the player who sees how many blows the weapon in the hand has left knows when to repair it, so the choice between a repair and a new club is made by sight. The count is written „{n}/{limit}”, with a stroke, so that its words stay the same whatever the two numbers, which a count worded with „z” would not: Polish says „ze” before some numbers, such as 16 or 610. The count stands where the gear is read on each screen; on the screen Postać it stands beside the tiles and in the pick and not on the tile, since the style guide keeps a number off a tile with an icon, and the tile is a shared control whose look and states would change for it. Accepted with it: more work in the view, and on the screen Postać the count stands beside or under the tiles rather than on the tile of the hand. The count is that of the piece in the hand, since the wear and the limit of a weapon kept piece by piece are the piece's (D-471), so two clubs of the player read differently. The player who sees how many uses a hatchet has left sees its wear before the entry of its break, as with the weapon in the hand. In the gear of a map run each hatchet stands in a badge of its own, since two hatchets differ in wear, and gives its wear alone, the minutes being read where a hatchet is put on and kept; the words of a hatchet name no action, so they hold for what it shortens whatever that is. Clothing and a shield wear as a weapon does, by minutes and by blows, so the player reads them where the weapon is read, each with what it gives. A flint has no slot of the gear, so its wear is read in the chest, where each piece has a tile of its own; minutes of 0 are left out, since the player feels nothing of them.
-*Rejected:* only the entry of the chronicle at the break, as in the predecessor game — the least cost, but the player does not know when to repair and chooses between a repair and a new weapon blind; the count worded „{n} z {limit}” — before a number such as 16 or 610 Polish says „ze”, so the line reads wrongly; the same with „z” or „ze” chosen by the number — the view has to know how each number is spoken; for a flint that shortens nothing, what was weighed is unknown.
+*Rationale:* the player who sees how many blows the weapon in the hand has left knows when to repair it, so the choice between a repair and a new club is made by sight. The count is written „{n}/{limit}”, with a stroke, so that its words stay the same whatever the two numbers, which a count worded with „z” would not: Polish says „ze” before some numbers, such as 16 or 610. The count stands where the gear is read on each screen; on the screen Postać it stands beside the tiles and in the pick and not on the tile, since the style guide keeps a number off a tile with an icon, and the tile is a shared control whose look and states would change for it. Accepted with it: more work in the view, and on the screen Postać the count stands beside or under the tiles rather than on the tile of the hand. The count is that of the piece in the hand, since the wear and the limit of a weapon kept piece by piece are the piece's (D-471), so two clubs of the player read differently. The player who sees how many uses a hatchet has left sees its wear before the entry of its break, as with the weapon in the hand. In the gear of a map run each hatchet stands in a badge of its own, since two hatchets differ in wear, and gives its wear alone, the minutes being read where a hatchet is put on and kept; the words of a hatchet name no action, so they hold for what it shortens whatever that is. Clothing and a shield wear as a weapon does, by minutes and by blows, so the player reads them where the weapon is read, each with what it gives. A flint has no slot of the gear, so its wear is read in the chest, where each piece has a tile of its own; minutes of 0 are left out, since the player feels nothing of them. An enchantment stays with the piece, so it stands with the numbers of the piece, in words and with no new sign on a tile. The badge of a map run says that the power is silent there, since the craftsman, which casts nothing, loses it too, and the other screens speak of no one map.
+*Rejected:* only the entry of the chronicle at the break, as in the predecessor game — the least cost, but the player does not know when to repair and chooses between a repair and a new weapon blind; the count worded „{n} z {limit}” — before a number such as 16 or 610 Polish says „ze”, so the line reads wrongly; the same with „z” or „ze” chosen by the number — the view has to know how each number is spoken; for a flint that shortens nothing, what was weighed is unknown; for the words of an enchantment, what was weighed is unknown, and for its silence on a map, the ways weighed stand in D-120.
 
 ### D-481 — How do clothing and a shield wear?
 
@@ -15237,7 +15538,7 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
+- **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
 - **Verification:** tests: each piece of clothing worn in a map run wearing one minute in each game
   minute outside combat in which the step of the body runs, on a map that does not cool the body
   too, the minute of a death and a minute in which a walk ends included, and none in the five
@@ -15280,7 +15581,7 @@ rule for an item that breaks while the backpack holds more than it then has room
 
 ## Items kept piece by piece
 
-Which items are counted and which are kept piece by piece, where the numbers of a piece come from and which numbers it carries, in what order the chest and the backpack keep pieces, and how the screens name them.
+Which items are counted and which are kept piece by piece, where the numbers of a piece come from and which numbers it carries, how a piece is enchanted and what that gives, in what order the chest and the backpack keep pieces, and how the screens name them.
 
 ### D-469 — Which items are single pieces with numbers of their own?
 
@@ -15305,35 +15606,66 @@ The data mark for binding (D-562) only a weapon kept piece by piece. They mark f
 
 The numbers of a piece come from its maker — the character skills and the branches the character holds at the moment the piece is made — and from chance at the moment it is made or won.
 
+The numbers of a piece's enchantment (D-791) come from the branches that the mage enchanting it holds at the moment of the enchanting, never from chance, and no chance makes an enchanting fail. The piece keeps them, and a rank bought later changes no enchanted piece.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469
-- **Verification:** tests: a club made in a map run taking its numbers from the draw at the level and the ranks of its maker and from the seed of the map run, and standing last in the backpack; a piece won, which has no maker, drawn by chance alone.
+- **Verification:** tests: a club made in a map run taking its numbers from the draw at the level
+  and the ranks of its maker and from the seed of the map run, and standing last in the backpack; a
+  piece won, which has no maker, drawn by chance alone. An enchantment taking its number from the
+  data and the ranks of the one that enchants, a rank bought later changing no piece. For an
+  enchanting that chance does not touch, which no test holds, an agent compares a change with the
+  decision:
+  - complies: an enchanting that runs its whole hour putting its power into the piece whatever the
+    seed of the map run
+  - violates: a finished enchanting that chance makes fail
 - **Origin:** none
 
-*Rationale:* The two sources do not exclude each other; they complete each other.
-*Rejected:* the materials as a source, another ingredient giving another piece — in practice several similar items in the game's data.
+*Rationale:* The two sources do not exclude each other; they complete each other. The numbers of an enchantment are known beforehand, while the craftsman's work keeps its chance. Accepted with it: two mages with the same branches give the same enchantment, so there is nothing to hunt for.
+*Rejected:* the materials as a source, another ingredient giving another piece — in practice several similar items in the game's data; for an enchantment, its number drawn in a narrow interval — a random generator of its own in the saved game and a temptation to repeat, while with „płomyk” the player feels no chance and „szron” has nothing to draw, cheap to undo; an enchanting that may fail — after an hour of the game the price is lost, and a beginning mage loses it the most often, while the risk already lies in an attack, cheap to undo.
 
 ### D-471 — Which numbers does a piece of a kind kept piece by piece carry?
 
 Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands. The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece.
 
+A piece may also carry an enchantment (D-791), which is drawn at no making and no winning.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-470
-- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's, a shield's or a tool's, and no wear before it is drawn; the numbers of a piece of clothing, of a shield and of a hatchet drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the badge of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow, minute or use more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield, the minutes of a piece of clothing or the uses of a hatchet; the load keeping the numbers of a weapon, a piece of clothing, a shield and a tool at the edges of what a piece admits, and the wear of each below its blows, its minutes or its uses; the minutes a piece of clothing is worn in a map run counted at that piece, a piece of its kind carried beside it keeping its own wear, and staying with the piece as „Załóż” takes it off into the backpack, from one manual map run into the next and as it is taken off into the chest. The blows a shield takes, counted at its piece from one encounter to the next, and a shield breaking at
-  its own blows, are held as well, and so are the uses a hatchet has borne, staying with it from a
-  manual map run into the next and through the merge of a map run of an earning loop. For the carry
-  of a shield's blows through a map run, for their staying with the shield as it is taken off into
-  the chest and for the uses of the hatchet a gathering does not take, which no test holds yet, an agent
-  compares a change with the part no test holds:
+- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a
+  piece of clothing's, a shield's or a tool's, and no wear before it is drawn; the numbers of a
+  piece of clothing, of a shield and of a hatchet drawn from chance and from the level of its maker;
+  two clubs of different numbers dealing their own damage and breaking at their own blows, whatever
+  the other club of the character holds; the limit of a club read in the badge of the gear its
+  piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever
+  it stands and counted in no count of the character, a new character holding a count for the stick
+  alone; one blow, minute or use more of wear counted at the piece, which breaks where it reaches
+  the blows of a weapon or a shield, the minutes of a piece of clothing or the uses of a hatchet;
+  the load keeping the numbers of a weapon, a piece of clothing, a shield and a tool at the edges of
+  what a piece admits, and the wear of each below its blows, its minutes or its uses; the minutes a
+  piece of clothing is worn in a map run counted at that piece, a piece of its kind carried beside
+  it keeping its own wear, and staying with the piece as „Załóż” takes it off into the backpack,
+  from one manual map run into the next and as it is taken off into the chest. The blows a shield
+  takes, counted at its piece from one encounter to the next, and a shield breaking at its own
+  blows, are held as well, and so are the uses a hatchet has borne, staying with it from a manual
+  map run into the next and through the merge of a map run of an earning loop. The enchantment at
+  the piece is held: staying with it as its map run ends and it is saved, loaded and copied, two
+  pieces that differ by it alone standing as different pieces. For the carry of a shield's blows
+  through a map run, for their staying with the shield as it is taken off into the chest and for the
+  uses of the hatchet a gathering does not take, which no test holds yet, an agent compares a change
+  with the part no test holds:
   - complies: the blows a shield has taken counted at that shield, which keeps them as it is taken
-    off into the chest; a gathering with two hatchets in the pockets adding a use to the one it takes and none to the other
-  - violates: a shield taken off into the chest with the blows it took set back to nothing; a count of the uses of hatchets held by the character for their kind
+    off into the chest; a gathering with two hatchets in the pockets adding a use to the one it
+    takes and none to the other
+  - violates: a shield taken off into the chest with the blows it took set back to nothing; a count
+    of the uses of hatchets held by the character for their kind; an enchantment drawn as a club is
+    made
 - **Origin:** none
 
 *Rationale:* Every number the data give a kind kept piece by piece is the piece's, so two pieces of a kind differ in all of them and not in one, and the wear, the blows a piece has borne, is its own as its blows to bear are. Accepted with it: two numbers and the wear stand at a piece on the screen; every number the data give a kind kept piece by piece later is a number of the piece too; the spread of both numbers moves the result of a fight with the club more than the spread of one would; cheap to undo.
-*Rejected:* the blows a piece withstands alone differing between pieces, the damage staying the number of the kind, the wear counted at the piece — two clubs strike alike and differ only in how long they last, so the gain of a better piece is smaller, cheap to undo; the damage alone differing, the blows staying the number of the kind, the wear counted at the piece — a better club strikes harder but breaks after as many blows, so the stock is renewed as often whoever made the piece, cheap to undo.
+*Rejected:* the blows a piece withstands alone differing between pieces, the damage staying the number of the kind, the wear counted at the piece — two clubs strike alike and differ only in how long they last, so the gain of a better piece is smaller, cheap to undo; the damage alone differing, the blows staying the number of the kind, the wear counted at the piece — a better club strikes harder but breaks after as many blows, so the stock is renewed as often whoever made the piece, cheap to undo; for the enchantment at the piece, what was weighed is unknown.
 
 ### D-472 — How do the maker's skill and chance set a number of a piece at its making?
 
@@ -15426,6 +15758,70 @@ The bought branch „Łatanie” of „Wytwarzanie ubrań” opens „Załataj �
 
 *Rationale:* A flint wears by its lightings as a hatchet does by its gatherings, so the craftsman pays for fire with a thing it has to renew, as the mage pays with nature energy. Each of the trees of tools and of clothing has a branch after which a program can be written otherwise and not only better, as „Naprawa” is for weapons, and the two actions are cut as „Napraw” is: a piece of the gear, one material of the first maps and a part of the wear given back, once so much of it is gone that nothing given back is lost. „Załataj” leaves out the shield, which wears by blows and not by minutes. The wear of a game minute counts before the effect of an action, so a piece can break under the patching, and then there is nothing to patch. A chance is a kind of draw of its own, so it takes a generator of its own and moves no other draw (D-22). Accepted with it: both actions serve only what the character that carries them out has on itself, as „Napraw” does.
 *Rejected:* trees of tools and of clothing with branches that are numbers alone — a character of such a tree gets better numbers and no other program; for the numbers of the two actions, for the places they take their piece from and for a piece that breaks under the patching, what was weighed is unknown.
+
+### D-791 — What does the enchantment of a piece of an item give?
+
+An enchantment puts the power of a spell into a weapon kept piece by piece, „płomyk”, „żar” or „szron”, or into a piece of clothing, „ciepło”, and the power acts by itself in the hands of any character: in a weapon once an encounter, in clothing in the first minutes of a map run that D-58 gives. A map that suppresses enchanting silences the power (D-120). A shield, a tool and a counted item take no enchantment.
+
+A piece carries one enchantment for good: „płomyk” alone gives way, to „żar” or „szron”, and the power a piece carries is not put into it again, also where the mage has bought a branch since. „Odnów”, „Wielka odnowa”, „Napraw” and „Załataj” leave the enchantment as it was.
+
+The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć” with it at which nothing makes the power wait, after the damage of the blow and while the creature lives, also where the weapon breaks at that blow or is lost by the throw (D-774). One power acts in an encounter, and only a power that acted counts, so where the power of one weapon only waited, that of another acts. The acting of a power gives no practice.
+
+„Płomyk” takes 4 damage off the creature's nearest blow and acts at the blow that carries it, so it spends the one power of the encounter at once, while the weakening waits for the creature's blow, goes with it and is lost at the end of the encounter. It stands beside the waiting reduction of D-144, neither replacing the other, and is taken off after that reduction and before the shield. By itself it never brings a blow to zero: a blow that takes at least 1 after the waiting reduction takes at least 1 after „płomyk” too.
+
+„Żar” and „szron” are the effects over turns of D-140 with numbers of their own, a burning of 5 damage a turn for 4 of the creature's turns and a slowing for 1, which the branches of the spells „Żar” and „Szron” do not change, while „Podsycenie” acts on that burning too. „Żar” waits while the creature burns and „szron” while the creature is slowed or stunned, and a power that waits is not spent and acts at the first blow with the same weapon after the last turn of that effect. While such an effect of a weapon lasts, the spell of the same effect is not carried out, as while its own lasts (D-582).
+
+The numbers of the powers stand in the game's data (D-18).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-469 · derives from D-580 · derives from D-790
+- **Verification:** tests: the four powers and the kinds that take each, a shield, a tool and a
+  counted item taking none; „płomyk” alone giving way, no power put in twice; „Odnów”, „Wielka odnowa”, „Napraw” and
+  „Załataj” leaving the enchantment; a power acting at the first blow of „Uderz” or throw of „Rzuć” that does not make
+  it wait, also where the weapon breaks or is lost by the throw, not on a creature the blow beats nor at a kick or „Kontra”,
+  one in an encounter and a waiting one not counted; „płomyk” beside the waiting reduction, before
+  the shield and the third of „Kopnij w łapę” (D-771) and never to zero by itself; „żar” burning 5 for 4 turns and „szron” taking one turn
+  whatever the branches of those spells, „żar” giving no practice, each waiting as this decision
+  says; the spell of the same effect refused meanwhile; and a map that suppresses enchanting
+  silencing „płomyk” and „ciepło”. For „Podsycenie” on the burning of a weapon and for a weakening
+  that waits at the end of an encounter, which no test holds, an agent compares a change with the
+  decision:
+  - complies: „Iskra” with „Podsycenie” adding a turn to a burning that a weapon set; a weakening of
+    „płomyk” still waiting at the end of an encounter taking nothing off a blow of the next
+  - violates: „Podsycenie” leaving the burning of a weapon as it was; the weakening of „płomyk”
+    carried into the next encounter
+- **Origin:** none
+
+*Rationale:* The power acts by itself, so an enchanted piece helps whoever holds it and joins the work of the two archetypes, while the limits of once an encounter and of the first minutes of a map run keep the choice between the powers and leave the fire its place on a cold map. A piece keeps one enchantment so that two rules „Zawsze → Zaklnij” do not replace each other without end and grow practice on one thing; accepted with it: a player who wants „szron” in place of „żar” needs a new weapon. A power waits where at that moment it would give nothing, one rule for the player, since a power that was lost unseen would leave the player not knowing why. „Płomyk” is the small beginning: 4 damage off one blow helps with every weapon of the craftsman against every creature and is nowhere better than „szron”, while 6 more damage of a blow changed nothing in half of those pairs, by a calculation of the product's own people on the game's numbers, whose record is not open to a reader of the repository. „Żar” burns harder than the spell, since at the spell's 3 damage „szron” would be at least as good with every weapon. „Płomyk” adds to the waiting reduction so that it gives something also to a character with „Parowanie”, and does not bring a blow to zero by itself so that a wolf stays dangerous. Accepted with it: with a shield, which takes its own off apart, a wolf's blow falls to zero; the craftsman makes a shield that the mage cannot strengthen.
+*Rejected:* a stronger number, such as a club that strikes 3 harder — the cheapest, but the program does not change and the craftsman gives such gains already; a spell that a rule of the program sets off, such as once a map run — the most new in a program, but the craftsman then casts spells too, and the dearest; a shield enchanted too, in its strongest form the first blow of an encounter not wounding — one more action and branch, and with a strong form the wolves stop being dangerous; „płomyk” not adding to a waiting reduction, the stronger one staying — one rule for everything, but it gives nothing to a character with „Parowanie” of 4; „płomyk” adding with no limit — the wolf is at times harmless; the first blow or throw with an enchanted weapon spending the power of the whole encounter also where it did not act — a shorter rule, but neither of two powers then acts and the game does not say why; „szron” not waiting for the end of a stunning — the first blow right after „Zawierucha” always wastes the power and the game does not warn of it; for the one enchantment of a piece and for „płomyk” acting at the blow that carries it, what was weighed is unknown.
+
+### D-792 — How does a mage enchant a piece of an item, and what does it cost?
+
+The mage enchants on a map run, by a program rule and outside combat, with one action for each power: „Zaklnij płomykiem — {broń}”, „Zaklnij żarem — {broń}”, „Zaklnij szronem — {broń}” and „Zaklnij ciepłem — {ubranie}”. The targets of the first three are the weapons the game's data mark for it, each weapon kept piece by piece, and those of the last each piece of clothing. The mage enchants the weapon its main hand holds or the clothing it wears, and takes neither from the backpack.
+
+Each enchanting uses up 1 wolf's fang from the backpack and takes 40 nature energy and 60 game minutes, the same for every power and every target, also where „żar” or „szron” takes the place of „płomyk”. The fang and the energy leave in its last minute, together with the effect, so an enchanting that an attack interrupts is lost (D-20) and costs time alone. The same holds where the clothing breaks while it is enchanted: the action ends with no effect and the practice does not grow.
+
+Each finished enchanting, one that takes the place of „płomyk” included, adds one practice to „Zaklinanie przedmiotów” (D-193). These numbers stand in the game's data (D-18), and „Tańsze zaklinanie” lowers the energy (D-497).
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-20 · derives from D-71 · derives from D-193 · derives from D-790 · derives from D-791
+- **Verification:** tests: the four actions and their targets; the mage enchanting the weapon in the
+  main hand or the clothing worn; the price of one fang and 40 nature energy for every power and
+  target and 60 game minutes, both leaving in the last of them; an attack and a garment that breaks
+  costing time alone; and each finished enchanting, one that takes the place of „płomyk” included,
+  adding one practice. For the practice of an enchanting whose clothing breaks and for the piece in
+  the backpack, which no test holds, an agent compares a change with the decision:
+  - complies: a tunic that breaks while it is enchanted leaving the practice of „Zaklinanie
+    przedmiotów” as it was; „Zaklnij płomykiem — Tłuk” refused with the club in the backpack and the
+    hand empty
+  - violates: a button in Siedziba that enchants a piece; „Zaklnij płomykiem — Tłuk” taking a club
+    from the backpack; a practice added for an enchanting of a tunic that broke
+- **Origin:** none
+
+*Rationale:* Enchanting is a rule of the program, since the program is the main play of the game. It lasts long and an attack ends it, so a quiet place is a part of its price; on a map where nothing attacks, time and energy alone bound nothing, so the fang is the bound that acts everywhere. The fang is also what the fang knife is made of, and by a calculation of the product's own people on the maps' numbers, whose record is not open to a reader of the repository, the wolves met give enough for both. The price leaves at the end as that of every other action does, so an interruption costs time alone. Accepted with it: an hour takes 36 satiety, so a mage that starts the enchanting with satiety below 66 ends it hungry and loses its streak; a piece of clothing with little wear left may break in the enchanting, which the game does not say beforehand.
+*Rejected:* a button in Siedziba — quick and with no risk, but it passes over the program, the main play of the game, and the mage has energy on a map run alone, so another price and another way to practice would have to be made up; a won encounter as the condition, each creature beaten on a map run letting the mage enchant one thing — the thing has to go into the fight with the mage and may be lost with it, and on many maps an hour right after a fight always succeeds; nothing beside time and energy — the simplest, but on the easiest map almost the same as a button in Siedziba, only longer; a burning campfire as the condition — on Skraj lasu sticks lie everywhere; for the moment the fang and the energy leave and for the clothing that breaks, what was weighed is unknown.
 
 ## Catalog of items
 

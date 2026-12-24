@@ -1,5 +1,6 @@
 import { BALANCE } from "./data/balance.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
+import { clothingWarmthLeft } from "./enchanting.js";
 import { wrapLeft } from "./spells.js";
 import type { Body, DeathCause, MapRun, WarmMeal } from "./types.js";
 import { warmthAt } from "./world.js";
@@ -163,6 +164,8 @@ export type TemperatureNote =
   | { kind: "wrap-minutes"; minutes: number }
   /** Otulina of „Druga skóra” lasts: the blows it bears before it breaks (D-337). */
   | { kind: "wrap-blows"; blows: number }
+  /** Worn enchanted clothing warms: the minutes `clothingWarmthLeft` gives (D-337, D-58). */
+  | { kind: "warm-clothing"; minutes: number }
   | { kind: "minutes"; minutes: number };
 
 /** What the note under the satiety of the body row says. */
@@ -230,16 +233,24 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * The notes under the temperature and the satiety of the body row for a map run on `map`.
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
- * not cooling where the map does not cool the body below the threshold; Otulina where it lasts,
- * with its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it
- * lasts in the clothing the character wears and with its warm meal. Satiety reads starving below
- * the threshold of hunger, otherwise the minutes it lasts. The minutes are whole, rounded down by
- * the counting.
+ * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
+ * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); warm clothing where an
+ * enchanted piece worn still warms (D-337); otherwise the minutes it lasts in the clothing the
+ * character wears and with its warm meal.
+ * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
+ * are whole, rounded down by the counting.
  */
 export function needNotes(
   run: Pick<
     MapRun,
-    "body" | "character" | "campfires" | "burningItems" | "wrap" | "warmMeal"
+    | "mapId"
+    | "minute"
+    | "body"
+    | "character"
+    | "campfires"
+    | "burningItems"
+    | "wrap"
+    | "warmMeal"
   >,
   map: MapDef,
 ): NeedNotes {
@@ -257,11 +268,14 @@ export function needNotes(
       run.warmMeal,
     );
     const wrap = wrapLeft(run);
+    const clothing = clothingWarmthLeft(run);
     if (minutes === null) temperature = { kind: "not-cooling" };
     else if (wrap?.kind === "minutes")
       temperature = { kind: "wrap-minutes", minutes: wrap.minutes };
     else if (wrap?.kind === "blows")
       temperature = { kind: "wrap-blows", blows: wrap.blows };
+    else if (clothing !== null)
+      temperature = { kind: "warm-clothing", minutes: clothing };
     else temperature = { kind: "minutes", minutes };
   }
   const satiety: SatietyNote =

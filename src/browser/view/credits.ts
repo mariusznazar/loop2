@@ -409,6 +409,26 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/magnet.html",
     changes: CHANGES,
   },
+  "candle-flame": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/candle-flame.html",
+    changes: CHANGES,
+  },
+  "flaming-arrow": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/flaming-arrow.html",
+    changes: CHANGES,
+  },
+  "ice-spear": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/ice-spear.html",
+    changes: CHANGES,
+  },
+  sun: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/sun.html",
+    changes: CHANGES,
+  },
 };
 
 /**

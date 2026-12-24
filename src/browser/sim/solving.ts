@@ -1,4 +1,4 @@
-import type { MadeHereDef, MapDef } from "./data/maps.js";
+import type { MadeHereDef, MapDef } from "./data/map-defs.js";
 import type { MapRun } from "./types.js";
 import type { ItemId, MadeHereKind } from "./data/items.js";
 import { countMadeHere } from "./made-here.js";

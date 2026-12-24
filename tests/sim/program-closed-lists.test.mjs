@@ -30,6 +30,7 @@
 // - a kind listed there is accepted with its fields valid: a program of rules of every listed
 //   kind, with valid fields -- the kinds that take an item, `tend`, `pressure`, `equip` and
 //   `craft`, with the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the
+//   four enchantings, with the club and with the tunic, the
 //   verbs with a target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the
 //   berry, and `sense`, with a resource of the maps (moss) -- including all eleven condition kinds
 //   on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
@@ -158,6 +159,10 @@ const ACTION_KINDS = [
   "kickPaw",
   "summon",
   "greatRenewal",
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
 ];
 
 const ALWAYS = { kind: "always" };
@@ -213,6 +218,10 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "frost" }),
   rule(ALWAYS, { kind: "sense", resource: "moss" }),
   rule(ALWAYS, { kind: "renew", item: "club" }),
+  rule(ALWAYS, { kind: "enchantFlame", item: "club" }),
+  rule(ALWAYS, { kind: "enchantEmber", item: "club" }),
+  rule(ALWAYS, { kind: "enchantFrost", item: "club" }),
+  rule(ALWAYS, { kind: "enchantWarmth", item: "fiberTunic" }),
 ]);
 
 // Kinds no data file lists: made-up kinds, letter-case variants, names every JavaScript object

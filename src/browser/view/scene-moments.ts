@@ -8,13 +8,16 @@ import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES as CREATURE_DATA } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
+import { MAPS } from "../sim/data/maps.js";
 import { SCENE_MOMENTS } from "../sim/data/scene.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
+import type { SceneLayout } from "../sim/data/scene-landscape.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameMapRun, GameState, Understanding } from "../sim/types.js";
+import { mapLandscape } from "./map-landscape.js";
 import type { ScenePoint, SceneStanding } from "./scene-sprite.js";
 
-/** An icon of what a discovery revealed on its plaque: where the plaque stands and where it comes out of the forest. */
+/** An icon of what a discovery revealed on its plaque: where the plaque stands and where it comes out of the landscape. */
 export type ScenePlaque = {
   href: string;
   x: number;
@@ -44,9 +47,14 @@ export function iconHref(icon: string): string {
  * included, each creature and each archetype that the data gives one, each icon once however many
  * things share it.
  * What has no icon in the data, a condition or a skill tree, has no plaque; the band over the program
- * names it (D-122). The plaques stand in rows over the clearing, each row centred (D-322).
+ * names it (D-122). The plaques stand in rows over the clearing, each row centred (D-322), those of
+ * the left half of a row coming out of the left one of the two points `from`, the others out of the
+ * right one.
  */
-function plaquesOf(discovery: Understanding): ScenePlaque[] {
+function plaquesOf(
+  discovery: Understanding,
+  from: SceneLayout["plaques"],
+): ScenePlaque[] {
   const icons = new Set([
     ...discovery.actions.map((kind) => iconHref(ACTIONS[kind].icon)),
     ...discovery.items.map((id) =>
@@ -55,7 +63,7 @@ function plaquesOf(discovery: Understanding): ScenePlaque[] {
     ...discovery.creatures.map((id) => iconHref(CREATURE_DATA[id].icon)),
     ...discovery.archetypes.map((id) => iconHref(ARCHETYPES[id].icon)),
   ]);
-  const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
+  const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;
   return [...icons].map((href, index) => {
     const row = Math.floor(index / perRow);
     const inRow = Math.min(perRow, icons.size - row * perRow);
@@ -96,7 +104,10 @@ export function momentOf(
     return {
       kind: "discovery",
       key: `discovery:${run.minute}`,
-      plaques: plaquesOf(state.discovery),
+      plaques: plaquesOf(
+        state.discovery,
+        mapLandscape(MAPS[run.mapId]).layout.plaques,
+      ),
     };
   return null;
 }

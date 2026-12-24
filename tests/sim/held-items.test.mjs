@@ -289,7 +289,7 @@ const THROWER = {
 };
 
 test("the fang of a wolf beaten in the game minute the fight resolves counts in that minute, so the pieces asked are met then", () => {
-  // decision: D-71 "The loot of a creature defeated in the last combat minute enters the backpack before completion is checked (D-480)."
+  // decision: D-71 "The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked."
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   // A wolf has 24 health and a club thrown deals three times its damage, 36, so one throw beats it in
   // its first turn; the wolf leaves one fang of its row.

@@ -10,24 +10,45 @@ import {
   SCENE_EFFECTS,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
-import type { ScenePropSpot } from "../sim/data/scene.js";
+import type { ScenePropPlace, ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 
-/** The side the prop of a doing's target lies on, as the data gives it; null where it has no prop. */
-export function propSide(target: DoingTarget | null): "right" | "left" | null {
+/**
+ * The two places at the prop of a doing's target, the one the mage goes to and the one across the prop;
+ * null where the target has no prop.
+ */
+export function propPlaces(
+  target: DoingTarget | null,
+): readonly [ScenePropPlace, ScenePropPlace] | null {
   const props: Partial<Record<DoingTarget, ScenePropSpot>> = SCENE_PROPS;
-  return target === null ? null : (props[target]?.mageFaces ?? null);
+  const spot = target === null ? undefined : props[target];
+  return spot === undefined ? null : [spot, spot.across];
+}
+
+/**
+ * The side the prop of a doing's target lies on for a mage whose frame has its left edge at `mageX`, as
+ * the data give it; null where the target has no prop.
+ */
+export function propSide(
+  target: DoingTarget | null,
+  mageX: number,
+): "right" | "left" | null {
+  const places = propPlaces(target);
+  if (places === null) return null;
+  const [first, across] = places;
+  return (mageX === across.mageAt ? across : first).mageFaces;
 }
 
 /**
  * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
  * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484; mending
  * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
- * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well; and
- * taking a campfire apart, „Rozbierz — ognisko”, D-367, which puts sticks into it).
+ * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well; the
+ * four „Zaklnij”, each of which takes a wolf's fang; and taking a campfire apart, „Rozbierz — ognisko”,
+ * D-367, which puts sticks into it).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
@@ -45,6 +66,10 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
   "sharpen",
   "patch",
   "dismantleCampfire",
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
 ]);
 
 /**

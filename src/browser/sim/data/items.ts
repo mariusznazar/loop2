@@ -120,6 +120,10 @@ export type ItemDef = {
     blows: number;
   };
   /**
+   * Present for a weapon a mage can enchant (D-792), a kind kept piece by piece.
+   */
+  enchantable?: true;
+  /**
    * Present for a piece of clothing: its insulation, a whole percent from 0 to 100 (D-58), and the
    * minutes of wearing it withstands before it breaks.
    */
@@ -202,7 +206,9 @@ export type ItemDef = {
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
  * targets (D-561). `food`, `fuel`
  * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
- * carries (D-469), gives „Wyrzuć” every item (D-484).
+ * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
+ * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
+ * event of revelations.ts can name any of their items.
  */
 export type TargetProperty =
   | "keeping"
@@ -210,6 +216,8 @@ export type TargetProperty =
   | "healing"
   | "fits"
   | "weapon"
+  | "enchantable"
+  | "clothing"
   | "repair"
   | "sharpen"
   | "patch"
@@ -345,6 +353,7 @@ const ITEM_ROWS = {
     },
     fits: "mainHand",
     weapon: { damage: 12, blows: 20 },
+    enchantable: true,
     // The widths and the bonuses of the draw, which a change of data tunes (D-472, D-18).
     drawn: {
       damage: { width: 4, bonus: 1 },
@@ -462,7 +471,8 @@ const ITEM_ROWS = {
     plural: { few: "kły wilka", many: "kłów wilka" },
     icon: "saber-tooth",
     iconTitle: "Saber tooth icon",
-    description: "Ostry kieł, materiał na nóż.",
+    description:
+      "Ostry kieł, z którego robi się nóż i którym mag wiąże zaklęcie z rzeczą.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "counted",
   },
@@ -492,6 +502,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "stone", count: 2 }], minutes: 10 },
     fits: "mainHand",
     weapon: { damage: 8, blows: 30 },
+    enchantable: true,
     // The widths and the bonuses of the draw, as those of the club (D-472, D-18).
     drawn: {
       damage: { width: 4, bonus: 1 },
@@ -519,6 +530,7 @@ const ITEM_ROWS = {
     },
     fits: "mainHand",
     weapon: { damage: 14, blows: 16 },
+    enchantable: true,
     drawn: {
       damage: { width: 4, bonus: 1 },
       blows: { width: 6, bonus: 2 },
@@ -540,6 +552,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "wolfFang", count: 1 }], minutes: 10 },
     fits: "mainHand",
     weapon: { damage: 10, blows: 36 },
+    enchantable: true,
     drawn: {
       damage: { width: 4, bonus: 1 },
       blows: { width: 6, bonus: 2 },

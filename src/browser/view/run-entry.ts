@@ -7,7 +7,8 @@
  * question, to the window and to a button of the header, and carries out the focus owed to the
  * window. It tells the host of the scene, which outlives the game, when the player comes onto the
  * screen and leaves it. The screen takes its map run as a parameter and reads none by itself
- * (D-281). Nothing here runs when the module is imported.
+ * (D-281). Of the still pictures of the kinds of place it hands the screen the one of the kind of
+ * the run's map (D-551, D-552). Nothing here runs when the module is imported.
  */
 import {
   end,
@@ -25,8 +26,9 @@ import {
   suggestedProgramName,
 } from "../sim/programs.js";
 import type { GameState } from "../sim/types.js";
-import type { MapId } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import type { Chronicle } from "./chronicle.js";
+import { mapLandscape } from "./map-landscape.js";
 import { createPageLayout } from "./page-layout.js";
 import { playPickHeld } from "./pick-pause.js";
 import {
@@ -42,7 +44,17 @@ import {
   type RunScreenScene,
 } from "./run-screen.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
+import type { SceneHost } from "./scene-host.js";
 import type { StateStore } from "./state-store.js";
+
+/**
+ * The scene as the page gives it to a game: its host and the still pictures of the kinds of place,
+ * each address under the name of its file in the data. A picture left out leaves the place empty.
+ */
+export type PageScene = {
+  readonly host: SceneHost;
+  readonly stillPictures?: Readonly<Record<string, string>>;
+};
 
 export type RunEntryOptions = {
   readonly store: Pick<StateStore, "get" | "act" | "halted">;
@@ -57,13 +69,34 @@ export type RunEntryOptions = {
   /** The game's element, whose being in the page the focus owed to the window waits for. */
   readonly gameElement: HTMLElement;
   /** The scene of the page; left out, one that shows nothing. */
-  readonly scene?: RunScreenScene;
+  readonly scene?: PageScene;
 };
+
+/**
+ * The scene the screen is given: the page's host and the address of the still picture of the kind of
+ * the map of the run in `store`, empty where no run stands.
+ */
+function sceneOfRun(
+  given: PageScene,
+  store: RunEntryOptions["store"],
+): RunScreenScene {
+  // The screen is built once and outlives its map runs, so the address is found at each drawing,
+  // for the map of the run that stands then.
+  return {
+    host: given.host,
+    get stillPicture() {
+      const { run } = store.get();
+      if (run === null) return "";
+      const { kind } = mapLandscape(MAPS[run.mapId]);
+      return given.stillPictures?.[kind.still] ?? "";
+    },
+  };
+}
 
 /** Makes the entry of Przejście. */
 export function createRunEntry(options: RunEntryOptions): ScreenEntry {
   const { store, screenState } = options;
-  const scene = options.scene ?? noScene();
+  const scene = sceneOfRun(options.scene ?? noScene(), store);
   return {
     kinds: ["run"],
     lives: "always",

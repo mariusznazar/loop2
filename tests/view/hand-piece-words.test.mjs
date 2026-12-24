@@ -47,3 +47,19 @@ test("the damage takes the noun its count asks for", () => {
     "Tłuk — 20/20 ciosów, 5 obrażeń",
   );
 });
+
+// Catches an enchantment left out of the words, one written before the numbers, a number of the data
+// written in place of the one the piece holds, and a number written after „szron”, which has none to say.
+test("the words of an enchanted weapon give its power after its numbers, with the number the piece holds", () => {
+  // decision: D-467 "The words of an enchanted piece give its enchantment after its numbers in each of these places, as „Tłuk — 16/22 ciosów, 14 obrażeń, płomyk 4”, „żar 5 na turę” or „szron” there, and „Kaftan ze skóry — 480/900 min, −26 % chłodu, ciepło 60 min”, the whole time of the warmth."
+  const enchanted = (kind, value) =>
+    pieceWords({
+      ...piece("club", 14, 22, 6),
+      enchantment: { kind, value },
+    });
+  const words = "Tłuk — 16/22 ciosów, 14 obrażeń";
+  assert.equal(enchanted("flame", 4), `${words}, płomyk 4`);
+  assert.equal(enchanted("flame", 6), `${words}, płomyk 6`);
+  assert.equal(enchanted("ember", 5), `${words}, żar 5 na turę`);
+  assert.equal(enchanted("frost", 1), `${words}, szron`);
+});

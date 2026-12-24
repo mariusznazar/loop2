@@ -15,6 +15,7 @@ kodowania.
 | File                       | Status   | Decision |
 | -------------------------- | -------- | -------- |
 | `balance/engine.mjs`       | exemplar | D-437    |
+| `balance/best-share.mjs`   | copy     | —        |
 | `balance/campaign.mjs`     | copy     | —        |
 | `balance/character.mjs`    | copy     | —        |
 | `balance/check-map.mjs`    | copy     | —        |

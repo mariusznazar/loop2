@@ -670,6 +670,7 @@ async function runProgression(options, overlays) {
         holderProgramIds: options.holderPrograms,
         runProgram: measure.measureProgram,
         runStocks: measure.programStocks,
+        atOnce: options.threads,
         tuningSeeds: options.tuningSeeds,
       }),
   );

@@ -1,7 +1,7 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the documents of versions 26, 27, 28 and 29 are checked the same way, under their versions.
+// The fields of the documents of versions 26, 27, 28, 29 and 30 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
@@ -12,6 +12,7 @@ import {
   DOCUMENT_OF_27,
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
+  DOCUMENT_OF_30,
 } from "./carried-documents.mjs";
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 import { editedAt, placesIn } from "./saved-game-fixture.mjs";
@@ -114,7 +115,7 @@ const SKIPPED = [
     "game.loops.*.run.current",
   ),
   ...branches(
-    "the encounter ends with the run, the turns of its effects (`creatureEffects`) with it",
+    "the encounter ends with the run, the turns of its effects (`creatureEffects`) and the power of a blow (`power`) with it",
     "game.run.activeCombat",
     "game.run.lastCombat",
     "game.loops.*.run.activeCombat",
@@ -380,6 +381,7 @@ for (const frozen of [
   DOCUMENT_OF_27,
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
+  DOCUMENT_OF_30,
 ])
   test(
     `every field of the document of version ${frozen.version} is carried or listed as skipped`,

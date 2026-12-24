@@ -1,4 +1,5 @@
-import { MAPS, type MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
+import { MAPS } from "./data/maps.js";
 import type { MapRun } from "./types.js";
 
 /** What the count of the quiet before an attack reads of a map run. */
