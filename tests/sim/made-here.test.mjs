@@ -11,10 +11,11 @@ import {
   countMadeHere,
   countsAfterPiecesWent,
 } from "../../dist/browser/sim/made-here.js";
+import { sameHex } from "../../dist/browser/sim/hex.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
-import { stepMinute } from "../../dist/browser/sim/run.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { laidRun } from "./order-fixture.mjs";
-import { programFromRules } from "./program-fixture.mjs";
+import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 
 const IDLE = programFromRules();
 
@@ -182,6 +183,174 @@ test("on a map that is no order a making marks and counts nothing", () => {
   run = done(run, MAPS.forest, craft("rope"));
   assert.ok(!("madeHere" in run.character.backpackPieces[0]));
   assert.deepEqual(run.madeHereCounts, {});
+});
+
+const made = (kind) => ({ ...pieceOfKind(kind), madeHere: true });
+const THROWER = {
+  oneHandedCombat: { practice: 550, ranks: { weaponThrow: 1 } },
+};
+const THROW_CLUB = programFromRules({
+  condition: { kind: "always" },
+  action: { kind: "throwWeapon", item: "club" },
+});
+const BOUGHT_DISMANTLING = {
+  campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
+};
+const BOUGHT_SUMMONING = {
+  senseSpell: { practice: 70, ranks: { summoning: 1 } },
+};
+
+/**
+ * A run of `map` at its start in a fight with a wolf that its next minute resolves. A club is in the
+ * main hand when `hand` is given, and the backpack holds the clubs `pack` lists, the first one first.
+ * The wolf has 24 health and a club thrown deals 36, so one throw beats it in its first turn.
+ */
+function throwingAtWolf(map, { hand = null, pack = [] } = {}) {
+  const { run } = newMapRun(
+    map,
+    3,
+    THROW_CLUB,
+    { mapId: "forest", characterId: 1 },
+    { skills: THROWER },
+  );
+  const { gear, gearPieces, backpack } = run.character;
+  return {
+    ...run,
+    body: { ...run.body, health: 500 },
+    activeCombat: {
+      creatureId: "wolf",
+      attackMinute: run.minute,
+      resolveMinute: run.minute + 1,
+    },
+    character: {
+      ...run.character,
+      gear: { ...gear, mainHand: hand && "club" },
+      gearPieces: { ...gearPieces, mainHand: hand },
+      backpack: { ...backpack, club: pack.length },
+      backpackPieces: pack,
+    },
+  };
+}
+
+test("a club made on the map and thrown from the main hand is gone from the count of the clubs made there", () => {
+  // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
+  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  const map = order("club");
+  const before = throwingAtWolf(map, { hand: made("club") });
+  assert.equal(
+    countOf(before, "club"),
+    1,
+    "precondition: the club in the hand counts",
+  );
+  const thrown = stepMinute(before, map, THROW_CLUB).run;
+  assert.equal(thrown.character.gear.mainHand, null, "precondition: thrown");
+  assert.equal(countOf(thrown, "club"), 0);
+});
+
+test("a throw from the backpack takes the club that came first, a made one before an unmade one", () => {
+  // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
+  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  const map = order("club");
+  const before = throwingAtWolf(map, {
+    pack: [made("club"), pieceOfKind("club")],
+  });
+  assert.equal(
+    countOf(before, "club"),
+    1,
+    "precondition: the first club counts",
+  );
+  const thrown = stepMinute(before, map, THROW_CLUB).run;
+  assert.equal(thrown.character.gear.mainHand, null, "precondition: thrown");
+  assert.deepEqual(marked(thrown), [false], "the unmade club is left");
+  assert.equal(countOf(thrown, "club"), 0);
+});
+
+test("a finished „Rozbierz — ognisko” puts sticks in the backpack and leaves the count of the sticks made there as it was", () => {
+  // decision: D-68 "It stays so until the character takes it apart: „Rozbierz — ognisko”, which the bought branch „Rozbiórka” opens, takes from the tile of the character a campfire that does not burn, burnt out or not yet lit, in 10 game minutes and using nothing up."
+  const map = order("stick");
+  const { run } = newMapRun(map, 3, IDLE, { mapId: "forest", characterId: 1 });
+  const standing = {
+    ...run,
+    campfires: [{ at: run.character.at, minutesLeft: 0 }],
+    madeHereCounts: { stick: 2 },
+    character: {
+      ...run.character,
+      traits: { ...run.character.traits, carryingCapacity: 10 },
+      skills: { ...run.character.skills, ...BOUGHT_DISMANTLING },
+      backpack: { ...run.character.backpack, stick: 2 },
+    },
+  };
+  assert.equal(
+    countOf(standing, "stick"),
+    2,
+    "precondition: two sticks made there",
+  );
+  const finished = stepMinute(
+    {
+      ...standing,
+      current: {
+        activity: ruleActivity({ kind: "dismantleCampfire" }),
+        startMinute: standing.minute - 9,
+        endMinute: standing.minute + 1,
+        stepTo: null,
+      },
+    },
+    map,
+    IDLE,
+  ).run;
+  assert.equal(
+    finished.campfires.length,
+    0,
+    "precondition: the campfire taken apart",
+  );
+  assert.equal(finished.character.backpack.stick, 5);
+  assert.equal(countOf(finished, "stick"), 2);
+});
+
+test("a berry brought by „Przywołaj” leaves the count of the berries made there as it was", () => {
+  // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes"
+  const map = order("berry");
+  const { run } = newMapRun(map, 3, IDLE, { mapId: "forest", characterId: 1 });
+  const standing = {
+    ...run,
+    natureEnergy: 50,
+    madeHereCounts: { berry: 2 },
+    tiles: run.tiles.map((tile) =>
+      sameHex(tile.at, run.character.at)
+        ? { ...tile, revealed: true, stock: { berry: 3 } }
+        : tile,
+    ),
+    character: {
+      ...run.character,
+      traits: { ...run.character.traits, carryingCapacity: 10 },
+      skills: { ...run.character.skills, ...BOUGHT_SUMMONING },
+      backpack: { ...run.character.backpack, berry: 2 },
+    },
+  };
+  assert.equal(
+    countOf(standing, "berry"),
+    2,
+    "precondition: two berries made there",
+  );
+  const finished = stepMinute(
+    {
+      ...standing,
+      current: {
+        activity: ruleActivity({ kind: "summon", resource: "berry" }),
+        startMinute: standing.minute - 4,
+        endMinute: standing.minute + 1,
+        stepTo: null,
+      },
+    },
+    map,
+    IDLE,
+  ).run;
+  assert.equal(
+    finished.character.backpack.berry,
+    3,
+    "precondition: one berry brought",
+  );
+  assert.equal(countOf(finished, "berry"), 2);
 });
 
 test("a failed making changes nothing and gives back the very run it got", () => {

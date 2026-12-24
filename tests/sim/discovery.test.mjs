@@ -483,7 +483,13 @@ const ROWS = [
     }),
     // D-121: with the first piece of the stick, an item a recipe uses, comes „Wytwórz”.
     // D-772: „Rozbierz — ognisko” enters with its tree „Wytwarzanie ogniska”, which the stick reveals (D-195).
-    actions: ["craftCampfire", "lightCampfire", "lightItem", "dismantleCampfire", "craft"],
+    actions: [
+      "craftCampfire",
+      "lightCampfire",
+      "lightItem",
+      "dismantleCampfire",
+      "craft",
+    ],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stick brings the campfire and the firewood; the items of the data come first.
     items: ["firewood", "campfire"],
@@ -1038,7 +1044,15 @@ test("a gathering ending in the minute of the character's death reveals nothing,
   assert.equal(control.state.run.character.backpack.stick, 1);
   assert.deepEqual(
     discoveries(control.events).map((event) => event.actions),
-    [["craftCampfire", "lightCampfire", "lightItem", "dismantleCampfire", "craft"]],
+    [
+      [
+        "craftCampfire",
+        "lightCampfire",
+        "lightItem",
+        "dismantleCampfire",
+        "craft",
+      ],
+    ],
   );
 
   const dead = advanceMinutes(dying(0.2), 1);
