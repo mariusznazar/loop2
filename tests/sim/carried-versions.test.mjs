@@ -20,6 +20,7 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { formerIdentifier } from "../../dist/browser/sim/former-names-lookup.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { skillProgress } from "../../dist/browser/sim/skills.js";
 import {
   DOCUMENT_OF_24,
   DOCUMENT_OF_25,
@@ -329,6 +330,96 @@ test("a mage of version 29 keeps the practice and the bought ranks of the seven 
   }
   assert.deepEqual(report.emptiedTrees, []);
   assert.deepEqual(report.lost, []);
+});
+
+test("a mage of version 29 has the point of the new threshold of „Wytwarzanie ogniska” that its practice has passed", () => {
+  // Practice 900 reaches the eighth threshold, new with the branches that are no number: 8 points, of
+  // which the 2 ranks of „Oszczędne dorzucanie” (1 and 1) and one each of „Zgrabna konstrukcja” and
+  // „Szybkie dorzucanie” (1 each) spend 4.
+  const [ala] = carried(DOCUMENT_OF_29).state.team.characters;
+  assert.deepEqual(skillProgress(ala.skills, "campfireCrafting"), {
+    level: 9,
+    next: 1200,
+    points: 4,
+  });
+});
+
+/**
+ * Checks that the carrying of `document` keeps what its Understanding held of `list` at the start and
+ * adds `ids` after it, past the count of the Wiedza of the document, so not yet seen.
+ */
+function assertAddedUnseen(document, state, list, ids) {
+  const held = document.game.understanding[list];
+  const now = state.understanding[list];
+  assert.deepEqual(now.slice(0, held.length), held, list);
+  assert.deepEqual(
+    now.slice(held.length).filter((id) => ids.includes(id)),
+    ids,
+    list,
+  );
+  assert.ok(state.knowledgeSeen[list] <= held.length, `${list} unseen`);
+}
+
+/**
+ * The actions the branches that are no number open in the trees each document knows, in the order of
+ * the data: the documents of versions 24 to 28 know no tree of „Wyczucie” and of „Odnowa”.
+ */
+const OPENED_IN_OLDER = ["dismantleCampfire", "throwWeapon", "kickPaw"];
+const OPENED_ACTIONS = [
+  [DOCUMENT_OF_24, OPENED_IN_OLDER],
+  [DOCUMENT_OF_25, OPENED_IN_OLDER],
+  [DOCUMENT_OF_26, OPENED_IN_OLDER],
+  [DOCUMENT_OF_27, OPENED_IN_OLDER],
+  [DOCUMENT_OF_28, OPENED_IN_OLDER],
+  [DOCUMENT_OF_29, [...OPENED_IN_OLDER, "summon", "greatRenewal"]],
+];
+
+for (const [document, actions] of OPENED_ACTIONS) {
+  test(`a game of version ${document.version} gets the actions and the condition of the new branches of the trees it knows at the end of their lists, unseen`, () => {
+    // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens"
+    const { state } = carried(document);
+    assertAddedUnseen(document, state, "actions", actions);
+    assertAddedUnseen(document, state, "conditions", ["attackPossibleWithin"]);
+  });
+}
+
+test("a game that knows no tree of „Wyczucie” gets no „Przywołaj”", () => {
+  const document = edited(DOCUMENT_OF_29, (game) => {
+    const { understanding } = game;
+    understanding.trees = understanding.trees.filter(
+      (tree) => tree !== "senseSpell",
+    );
+    understanding.actions = understanding.actions.filter(
+      (action) => action !== "sense",
+    );
+    delete game.team.characters[0].skills.senseSpell;
+  });
+  const { understanding } = carried(document).state;
+  assert.equal(understanding.trees.includes("senseSpell"), false);
+  assert.equal(understanding.actions.includes("summon"), false);
+  assert.equal(understanding.actions.includes("greatRenewal"), true);
+});
+
+test("a game that knows no creature and no tree of „Unik przed ciosem” gets no „Napaść możliwa za mniej niż”", () => {
+  // Any held creature adds that tree (D-143), so the game holds none, and no action or practice that
+  // grows it.
+  const document = edited(DOCUMENT_OF_29, (game) => {
+    const { understanding } = game;
+    understanding.creatures = [];
+    understanding.trees = understanding.trees.filter(
+      (tree) => tree !== "dodging",
+    );
+    understanding.actions = understanding.actions.filter(
+      (action) => action !== "dodge",
+    );
+    delete game.team.characters[0].skills.dodging;
+  });
+  const { understanding } = carried(document).state;
+  assert.equal(understanding.trees.includes("dodging"), false);
+  assert.equal(
+    understanding.conditions.includes("attackPossibleWithin"),
+    false,
+  );
 });
 
 /**

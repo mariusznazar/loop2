@@ -211,6 +211,44 @@ test("a document of the current version loads into the state it describes", () =
     DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
     "precondition: the Understanding holds „Mam co najmniej”",
   );
+  // The seven branches that are no number (D-772), the actions and the condition they open in a
+  // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
+  const [alaOfDocument] = DOCUMENT.game.team.characters;
+  const bought = Object.values(alaOfDocument.skills).flatMap((skill) =>
+    Object.keys(skill.ranks),
+  );
+  for (const branch of [
+    "dismantling",
+    "warmMeal",
+    "pawKick",
+    "vigilance",
+    "weaponThrow",
+    "summoning",
+    "greatRenewing",
+  ])
+    assert.ok(bought.includes(branch), `precondition: ${branch} is bought`);
+  const rules = DOCUMENT.game.programs.flatMap((entry) =>
+    entry.program.groups.flatMap((group) => group.rules),
+  );
+  for (const kind of [
+    "dismantleCampfire",
+    "kickPaw",
+    "throwWeapon",
+    "summon",
+    "greatRenewal",
+  ])
+    assert.ok(
+      rules.some((rule) => rule.action.kind === kind),
+      `precondition: a program holds ${kind}`,
+    );
+  assert.ok(
+    rules.some((rule) => rule.condition.kind === "attackPossibleWithin"),
+    "precondition: a program holds „Napaść możliwa za mniej niż”",
+  );
+  const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
+    (turn) => turn.characterAction?.action.kind,
+  );
+  assert.ok(fought.includes("kickPaw") && fought.includes("throwWeapon"));
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -290,9 +328,9 @@ test("the server's save of the current version loads into the game it holds, its
 test("a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   const lengths = {
-    trees: 16,
-    actions: 18,
-    conditions: 10,
+    trees: 19,
+    actions: 23,
+    conditions: 11,
     items: 8,
     creatures: 1,
   };
@@ -1625,11 +1663,11 @@ const CRAFTED = {
     (document.game.team.characters[0].skills.exploration.ranks.longStep = 0),
   "a fractional rank": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks.practicedStep = 1.5),
-  // Jedzenie 15 gives one point, enough for Szybki posiłek, yet its tree is not known.
+  // Krzesanie ognia 2 gives one point, enough for Wprawne krzesanie, yet its tree is not known.
   "a rank bought in a tree the Understanding lacks": (document) =>
-    (document.game.team.characters[1].skills.eating = {
-      practice: 15,
-      ranks: { quickMeal: 1 },
+    (document.game.team.characters[1].skills.fireStriking = {
+      practice: 2,
+      ranks: { quickFlint: 1 },
     }),
   "ranks with an own __proto__": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks = JSON.parse(
@@ -3466,6 +3504,8 @@ test("the document of the current version holds counts of blows, a strike that b
       ["strike", true, false],
       ["pressure", false, false],
       ["pressure", true, false],
+      ["kickPaw", false, false],
+      ["throwWeapon", false, false],
     ],
   );
   for (const backpack of [state.run.character.backpack, result.backpack])

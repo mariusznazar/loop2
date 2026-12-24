@@ -44,7 +44,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 16 trees, 18 actions, 10 conditions, 8 items and 1 creature.
+ * which are 19 trees, 23 actions, 11 conditions, 8 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -212,11 +212,36 @@ export const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "frost" },
                 },
+                {
+                  id: 7,
+                  condition: { kind: "attackPossibleWithin", value: 40 },
+                  action: { kind: "dismantleCampfire" },
+                },
+                {
+                  id: 8,
+                  condition: { kind: "always" },
+                  action: { kind: "kickPaw" },
+                },
+                {
+                  id: 9,
+                  condition: { kind: "always" },
+                  action: { kind: "throwWeapon", item: "club" },
+                },
+                {
+                  id: 10,
+                  condition: { kind: "always" },
+                  action: { kind: "summon", resource: "berry" },
+                },
+                {
+                  id: 11,
+                  condition: { kind: "always" },
+                  action: { kind: "greatRenewal" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 7,
+          nextRuleId: 12,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -237,6 +262,9 @@ export const DOCUMENT = {
         "oneHandedCombat",
         "kicking",
         "dodging",
+        "eating",
+        "senseSpell",
+        "renewSpell",
         "tending",
         "weaponCrafting",
         "toolCrafting",
@@ -262,6 +290,11 @@ export const DOCUMENT = {
         "craft",
         "equip",
         "pressure",
+        "dismantleCampfire",
+        "throwWeapon",
+        "kickPaw",
+        "summon",
+        "greatRenewal",
         "repair",
         "wrap",
       ],
@@ -275,6 +308,7 @@ export const DOCUMENT = {
         "opponentHealthBelow",
         "natureEnergyBelow",
         "emptyPlace",
+        "attackPossibleWithin",
         "itemAtLeast",
       ],
       items: [
@@ -303,8 +337,8 @@ export const DOCUMENT = {
           skills: {
             exploration: { practice: 50, ranks: { practicedStep: 2 } },
             smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
-            campfireCrafting: { practice: 12, ranks: {} },
-            eating: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
+            eating: { practice: 80, ranks: { warmMeal: 1 } },
             flameSpell: { practice: 6, ranks: { quickHand: 1 } },
             emberSpell: {
               practice: 130,
@@ -314,9 +348,11 @@ export const DOCUMENT = {
               practice: 130,
               ranks: { longerFrost: 1, brittleIce: 1 },
             },
-            oneHandedCombat: { practice: 31, ranks: {} },
-            kicking: { practice: 0, ranks: {} },
-            dodging: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 100, ranks: { weaponThrow: 1 } },
+            kicking: { practice: 60, ranks: { pawKick: 1 } },
+            dodging: { practice: 35, ranks: { vigilance: 1 } },
+            senseSpell: { practice: 70, ranks: { summoning: 1 } },
+            renewSpell: { practice: 35, ranks: { greatRenewing: 1 } },
             tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
           },
           generation: 2,
@@ -694,8 +730,8 @@ export const DOCUMENT = {
         skills: {
           exploration: { practice: 50, ranks: { practicedStep: 2 } },
           smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
-          campfireCrafting: { practice: 12, ranks: {} },
-          eating: { practice: 0, ranks: {} },
+          campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
+          eating: { practice: 80, ranks: { warmMeal: 1 } },
           flameSpell: { practice: 6, ranks: { quickHand: 1 } },
           emberSpell: {
             practice: 130,
@@ -705,9 +741,11 @@ export const DOCUMENT = {
             practice: 130,
             ranks: { longerFrost: 1, brittleIce: 1 },
           },
-          oneHandedCombat: { practice: 31, ranks: {} },
-          kicking: { practice: 0, ranks: {} },
-          dodging: { practice: 0, ranks: {} },
+          oneHandedCombat: { practice: 100, ranks: { weaponThrow: 1 } },
+          kicking: { practice: 60, ranks: { pawKick: 1 } },
+          dodging: { practice: 35, ranks: { vigilance: 1 } },
+          senseSpell: { practice: 70, ranks: { summoning: 1 } },
+          renewSpell: { practice: 35, ranks: { greatRenewing: 1 } },
           tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
         },
         id: 1,
@@ -806,8 +844,8 @@ export const DOCUMENT = {
         result: {
           practice: { oneHandedCombat: 2, tending: 2 },
           characterHealth: 100,
-          creatureHealth: 12,
-          outcome: "creatureDeparted",
+          creatureHealth: 0,
+          outcome: "creatureDefeated",
           exchanges: [
             {
               creatureEffects: {
@@ -897,8 +935,40 @@ export const DOCUMENT = {
                 broke: false,
               },
             },
+            {
+              creatureAction: {
+                kind: "strike",
+                damage: 7,
+                characterHealth: 93,
+              },
+              characterAction: {
+                ruleId: 9,
+                action: { kind: "kickPaw" },
+                refill: false,
+                damage: 0,
+                creatureHealth: 12,
+                characterHealth: 93,
+                broke: false,
+              },
+            },
+            {
+              creatureAction: {
+                kind: "strike",
+                damage: 5,
+                characterHealth: 88,
+              },
+              characterAction: {
+                ruleId: 10,
+                action: { kind: "throwWeapon", item: "club" },
+                refill: false,
+                damage: 36,
+                creatureHealth: 0,
+                characterHealth: 88,
+                broke: false,
+              },
+            },
           ],
-          ruleStarts: { 3: 2, 7: 1, 8: 2 },
+          ruleStarts: { 3: 2, 7: 1, 8: 2, 9: 1, 10: 1 },
           gear: {
             mainHand: "club",
             secondHand: null,
