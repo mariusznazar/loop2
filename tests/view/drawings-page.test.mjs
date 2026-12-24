@@ -12,6 +12,7 @@ import {
 } from "./page-document.mjs";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
@@ -49,6 +50,12 @@ const landscapeOf = (id) => {
   };
 };
 
+/** The hour of a map as the data name it. */
+const hourOf = (id) => {
+  const { time, weather } = GAME_DRAWINGS.maps[id];
+  return { time, weather };
+};
+
 /** A variant of `identifier` with a file for each part of its sheets, but for the parts `without` names. */
 function variantOf(kind, identifier, label, sheets, without = []) {
   return {
@@ -75,7 +82,7 @@ function variantOf(kind, identifier, label, sheets, without = []) {
 function fakeBrowser({ noContext = false, noStage = false } = {}) {
   const stages = [];
   const copies = [];
-  let latest = { landscape: null, warmth: null };
+  let latest = { landscape: null, hour: null, warmth: null };
   const context = { isContextLost: () => false, getExtension: () => null };
   return {
     stages,
@@ -96,6 +103,7 @@ function fakeBrowser({ noContext = false, noStage = false } = {}) {
           parts.canvas.height = size.height;
           latest = {
             landscape: parts.landscape,
+            hour: parts.look.hour,
             warmth: shown.strengths.warmth,
           };
         },
@@ -160,7 +168,12 @@ async function mount(
   { data = GAME_DRAWINGS, variants = [], loadPicture } = {},
 ) {
   const deps = {
-    ...sceneSurroundings(),
+    ...sceneSurroundings({
+      readLook: (hour) => ({
+        hour: hour && { time: hour.time, weather: hour.weather },
+        moving: null,
+      }),
+    }),
     // Every canvas that the page gives the unit is in sight at once.
     watchSight: (told) => ({
       add: (canvas) => told(new Map([[canvas, true]])),
@@ -352,7 +365,7 @@ test("the trial's row stands at both characters in both sizes, with a gap at a v
     assert.ok(existsSync(new URL(file, OWN_PICTURES)), file);
   }));
 
-test("the map reaches every row but the backgrounds, and the streak reaches all of them", () =>
+test("the map gives its landscape and light to every row but the backgrounds, and the streak reaches all of them", () =>
   withPage(async ({ window, document, root }) => {
     const browser = fakeBrowser();
     browser.penOn(window);
@@ -385,6 +398,14 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
       landscapeOf(OPENING_MAP),
       "the first map stands at the start",
     );
+    assert.ok(
+      [...before].every(
+        ([canvas, copy]) =>
+          isBackground(canvas) ||
+          isDeepStrictEqual(copy.hour, hourOf(OPENING_MAP)),
+      ),
+      "its light stands at the start",
+    );
 
     const select = document.querySelector("select.select-list");
     await inAct(() => {
@@ -399,11 +420,21 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
           before.get(canvas).landscape,
           "a background keeps its own map",
         );
+        assert.deepEqual(
+          afterMap.get(canvas).hour,
+          before.get(canvas).hour,
+          "a background keeps its own light",
+        );
       } else {
         assert.deepEqual(
           afterMap.get(canvas).landscape,
           landscapeOf(SECOND_MAP),
           "a figure or thing takes the chosen map",
+        );
+        assert.deepEqual(
+          afterMap.get(canvas).hour,
+          hourOf(SECOND_MAP),
+          "and its light",
         );
       }
     }

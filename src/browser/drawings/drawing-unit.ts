@@ -2,7 +2,7 @@
  * What draws the cells of the drawings page (D-600): the stage of the game draws the whole frame on a
  * canvas that stands in no page, and in the same task the crop of a drawing is copied from it onto the
  * plain canvas the page shows. A browser keeps few contexts of WebGL and takes the oldest away over its
- * limit, so there are three at most: one for each size, kept open on the landscape of the chosen map,
+ * limit, so there are three at most: one for each size, kept open on the landscape and light of the chosen map,
  * and one for the backgrounds, given back after each round of them. All the unit takes from the browser
  * comes in as arguments. Nothing runs when the module is imported.
  */
@@ -14,12 +14,16 @@ import type { SceneFigure, SceneShown } from "../view/scene-timeline.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
 import type {
   Stage,
-  StageLandscape,
   StageOpener,
   StageParts,
   StagePictures,
 } from "../view/stage.js";
-import type { Crop, DrawingCell, DrawingRow } from "./drawings-list.js";
+import type {
+  Crop,
+  DrawingCell,
+  DrawingRow,
+  MapScene,
+} from "./drawings-list.js";
 import { motionFrames } from "./motion.js";
 import type { MovementDrawing } from "./movement-rows.js";
 
@@ -46,8 +50,8 @@ export type DrawingSurroundings = Pick<
   ) => SightWatch;
 };
 
-/** The landscape everything but the backgrounds stands on, and the warmth of the streak all are shown at. */
-export type DrawingChoice = { landscape: StageLandscape; warmth: number };
+/** The map everything but the backgrounds stands on, and the warmth of the streak all are shown at. */
+export type DrawingChoice = MapScene & { warmth: number };
 
 /** What decides whether the page shows the drawings or its sentence in their place. */
 export type DrawingNews =
@@ -97,10 +101,11 @@ class DrawingUnavailableError extends Error {
 }
 
 /** All that a picture of a cell depends on; the same picture need not be drawn twice. */
-type Instant = {
+type Instant = MapScene & {
   /** Of the sheet, or the place of the image among those of a described movement. */
   frame: number;
-  landscape: StageLandscape;
+  /** The time the weather is drawn at, 0 where it stands (D-317). */
+  weatherTime: number;
   warmth: number;
   density: number;
 };
@@ -117,6 +122,8 @@ type Due = { placed: Placed; instant: Instant };
 const same = (one: Instant | null, other: Instant): boolean =>
   one?.frame === other.frame &&
   one.landscape === other.landscape &&
+  one.hour === other.hour &&
+  one.weatherTime === other.weatherTime &&
   one.warmth === other.warmth &&
   one.density === other.density;
 
@@ -142,10 +149,10 @@ function figuresOf(
   });
 }
 
-/** The cell as the scene would show it alone, with all but the warmth of the streak at rest. */
+/** The cell as the scene would show it alone, with all but the warmth and the weather at rest. */
 function shownOf(
   { cell: { drawing } }: DrawingPlace,
-  { frame, warmth }: Instant,
+  { frame, warmth, weatherTime }: Instant,
 ): SceneShown {
   const things: SceneShown["things"] = [];
   if (drawing.kind === "movement") things.push(...figuresOf(drawing, frame));
@@ -155,7 +162,7 @@ function shownOf(
     const facing = { faces: "right", mirrored: false } as const;
     things.push({ picture, frame, x, y, ...facing, grey, mark });
   }
-  return shownAtRest(things, warmth);
+  return { ...shownAtRest(things, warmth), weatherTime };
 }
 
 /**
@@ -198,7 +205,7 @@ function openSurface(
   const context = canvas.getContext("webgl2", STAGE_CONTEXT);
   if (context === null) throw new DrawingUnavailableError("WebGL 2");
   let stage: Stage | null = null;
-  let landscape: StageLandscape | null = null;
+  let standsOn: MapScene | null = null;
   let closed = false;
 
   // The stage tells of the context while it stands, once the library has made its state anew, so that
@@ -219,12 +226,14 @@ function openSurface(
     old?.release();
   };
 
-  const stageOn = (asked: StageLandscape): Stage | null => {
-    if (stage !== null && landscape === asked) return stage;
+  const stageOn = (asked: MapScene): Stage | null => {
+    const { landscape, hour } = asked;
+    if (standsOn?.landscape === landscape && standsOn.hour === hour && stage)
+      return stage;
     release();
-    landscape = asked;
+    standsOn = asked;
     const { pictures } = deps;
-    const look = deps.readLook();
+    const look = deps.readLook(hour);
     const parts = { canvas, context, pictures, look, landscape, ...told };
     stage = deps.openStage(parts);
     if (stage === null && !context.isContextLost())
@@ -235,7 +244,7 @@ function openSurface(
   return {
     draw({ placed, instant }) {
       const { scale, crop } = placed;
-      stageOn(instant.landscape)?.draw(shownOf(placed, instant), {
+      stageOn(instant)?.draw(shownOf(placed, instant), {
         width: SCENE.width * scale,
         height: SCENE.height * scale,
         density: instant.density,
@@ -341,9 +350,11 @@ function createSurfaces(deps: DrawingUnitDeps, changed: () => void) {
   return {
     /** Whether drawings can be drawn now. */
     ready: () => !ended && lost.size === 0,
-    draw(due: readonly Due[]): void {
+    /** Draws what `list` gives; an error of it is one of the drawing too. */
+    draw(list: () => readonly Due[]): void {
       calling = true;
       try {
+        const due = list();
         const figures = due.filter(({ placed }) => !isBackground(placed));
         if (figures.every((one) => drawOn(sizeOf(one.placed.scale), one)))
           drawRound(due.filter(({ placed }) => isBackground(placed)));
@@ -364,6 +375,13 @@ export function createDrawingUnit(
   let choice = first;
   const all = new Map<HTMLCanvasElement, Placed>();
   let asked: number | null = null;
+  /** Told once for each hour, whose look the stylesheet of the page holds. */
+  const movingHours = new Map<MapScene["hour"], boolean>();
+  function weatherMoves(hour: MapScene["hour"]): boolean {
+    const moving = movingHours.get(hour) ?? deps.readLook(hour).moving !== null;
+    movingHours.set(hour, moving);
+    return moving;
+  }
   const surfaces = createSurfaces(deps, () => {
     // A context that comes back is empty, and the browser may have lost the canvases with it.
     for (const placed of all.values()) placed.drawn = null;
@@ -383,10 +401,15 @@ export function createDrawingUnit(
       const shown = frames.get(row) ?? motionFrames(row, now, reducedMotion);
       frames.set(row, shown);
       const { drawing } = cell;
+      // A background stands in its own map's light, with its weather as under reduced motion.
+      const background = drawing.kind === "landscape";
+      const { landscape, hour } = background ? drawing : choice;
+      const moving = !background && !reducedMotion && weatherMoves(hour);
       const instant: Instant = {
         frame: shown[row.cells.indexOf(cell)] ?? 0,
-        landscape:
-          drawing.kind === "landscape" ? drawing.landscape : choice.landscape,
+        landscape,
+        hour,
+        weatherTime: moving ? now : 0,
         warmth: choice.warmth,
         density,
       };
@@ -401,9 +424,12 @@ export function createDrawingUnit(
     asked = null;
     if (!surfaces.ready() || !deps.tabInFront.value()) return;
     const reducedMotion = deps.reducedMotion.value();
-    surfaces.draw(dueNow(reducedMotion));
+    surfaces.draw(() => dueNow(reducedMotion));
     if (reducedMotion || !surfaces.ready()) return;
-    if (![...all.values()].some((one) => one.inSight && moves(one))) return;
+    const goesOn = (one: Placed): boolean =>
+      one.inSight &&
+      (moves(one) || (!isBackground(one) && weatherMoves(choice.hour)));
+    if (![...all.values()].some(goesOn)) return;
     asked ??= deps.requestFrame(() => {
       asked = null;
       draw();

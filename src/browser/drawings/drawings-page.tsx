@@ -132,7 +132,7 @@ function useDrawingUnit(
 
 type PageProps = {
   deps: DrawingsPageDeps;
-  /** The maps to choose from; their landscapes stay the same objects, since the unit compares them. */
+  /** The maps to choose from; their landscapes and hours stay the same objects, which the unit compares. */
   maps: readonly DrawnMap[];
   groups: readonly DrawingGroup[];
 };
@@ -140,8 +140,11 @@ type PageProps = {
 function Page({ deps, maps, groups }: PageProps) {
   const [map, setMap] = useState(maps[0].key);
   const [warmth, setWarmth] = useState(0);
-  const { landscape } = maps.find(({ key }) => key === map) ?? maps[0];
-  const choice = useMemo(() => ({ landscape, warmth }), [landscape, warmth]);
+  const { landscape, hour } = maps.find(({ key }) => key === map) ?? maps[0];
+  const choice = useMemo(
+    () => ({ landscape, hour, warmth }),
+    [landscape, hour, warmth],
+  );
   const [cannotDraw, setCannotDraw] = useState(false);
   const unit = useDrawingUnit(deps, groups, choice, setCannotDraw);
   return (

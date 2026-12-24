@@ -29,6 +29,9 @@ import type {
 } from "../sim/data/scene.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
 import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
+import { mapLandscape } from "../view/map-landscape.js";
+import type { LandscapeTables } from "../view/map-landscape.js";
+import type { SceneHour } from "../view/scene-look.js";
 import { GAME_MOVEMENTS } from "../view/scene-movement.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
@@ -70,7 +73,12 @@ export type DrawingsData = Omit<MovementRowsData, "names"> & {
   dust: ScenePicture;
   kinds: Readonly<Partial<Record<string, SceneKind>>>;
   layouts: Readonly<Partial<Record<string, SceneLayout>>>;
-  maps: Readonly<Record<string, Pick<MapDef, "name" | "kind" | "layout">>>;
+  maps: Readonly<
+    Record<
+      string,
+      Pick<MapDef, "name" | "kind" | "layout" | "time" | "weather">
+    >
+  >;
   names: {
     characters: Named;
     creatures: Named;
@@ -115,10 +123,10 @@ export type SpriteDrawing = {
   mark?: SceneMark;
 };
 
-export type LandscapeDrawing = {
-  kind: "landscape";
-  landscape: StageLandscape;
-};
+/** What a map gives the stage: its landscape and the hour that lights it (D-620). */
+export type MapScene = { landscape: StageLandscape; hour: SceneHour };
+
+export type LandscapeDrawing = MapScene & { kind: "landscape" };
 
 /** A picture of a drawing: the `href` the scene's code asks for and the address the page loads. */
 export type PictureLoad = { href: string; address: string };
@@ -446,7 +454,7 @@ function dustGroup(
 
 function landscapeCell(
   label: string,
-  landscape: StageLandscape,
+  { landscape, hour }: MapScene,
   addressOf: (picture: ScenePicture) => string,
 ): DrawingCell {
   const { kind, layout } = landscape;
@@ -461,7 +469,7 @@ function landscapeCell(
   ]);
   return {
     label,
-    drawing: { kind: "landscape", landscape },
+    drawing: { kind: "landscape", landscape, hour },
     loads: [...pictures].map((picture) => ({
       href: spriteOf(picture).href,
       address: addressOf(picture),
@@ -470,12 +478,12 @@ function landscapeCell(
 }
 
 /**
- * A variant of a landscape: the present layout on the present ground, each of its elements with the
- * variant's picture. That picture names the variant's address as its file, so the scene's code asks for
+ * A variant of a landscape: the present layout on the present ground, in the light of the map that
+ * gives the layout, each of its elements with the variant's picture. That picture names the variant's address as its file, so the scene's code asks for
  * it under `/sprites/`, and the cell's loads say where it is.
  */
 function variantLandscapeCell(
-  { kind, layout }: StageLandscape,
+  { landscape: { kind, layout }, hour }: MapScene,
   variant: Variant,
 ): DrawingCell {
   const swapped = new Map<string, ScenePicture>();
@@ -500,13 +508,16 @@ function variantLandscapeCell(
   return landscapeCell(
     variant.label,
     {
-      kind,
-      layout: {
-        ...layout,
-        strips: redrawn(layout.strips),
-        marks: redrawn(layout.marks),
-        things: redrawn(layout.things),
-        walls: redrawn(layout.walls),
+      hour,
+      landscape: {
+        kind,
+        layout: {
+          ...layout,
+          strips: redrawn(layout.strips),
+          marks: redrawn(layout.marks),
+          things: redrawn(layout.things),
+          walls: redrawn(layout.walls),
+        },
       },
     },
     (picture) =>
@@ -514,20 +525,21 @@ function variantLandscapeCell(
   );
 }
 
-/** A map whose place is drawn: its key and name in the data and the landscape it is shown in. */
-export type DrawnMap = { key: string; name: string; landscape: StageLandscape };
+/** A map whose place is drawn: its key and name in the data and what it gives the stage. */
+export type DrawnMap = MapScene & { key: string; name: string };
 
 /**
  * The maps whose kind and layout are both drawn, in the order of the data. A map without them is left
  * out, not shown in the landscape that stands in for it in the game, which would be another map's.
  */
 export function drawnMaps({ kinds, layouts, maps }: DrawingsData): DrawnMap[] {
-  return Object.entries(maps).flatMap(([key, { name, ...map }]) => {
-    const kind = own(kinds, map.kind);
-    const layout = own(layouts, map.layout);
-    return kind !== undefined && layout !== undefined
-      ? [{ key, name, landscape: { kind, layout } }]
-      : [];
+  // Partial only so that a map left out can be told; the maps taken are those the tables hold.
+  const tables = { kinds, layouts } as LandscapeTables;
+  return Object.entries(maps).flatMap(([key, map]) => {
+    if (!own(kinds, map.kind) || !own(layouts, map.layout)) return [];
+    const { name, time, weather } = map;
+    const landscape = mapLandscape(map, tables);
+    return [{ key, name, landscape, hour: { time, weather } }];
   });
 }
 
@@ -546,13 +558,13 @@ function landscapeGroup(
     ({ landscape }) => landscape.kind === kind,
   );
   const cells = drawn.map((map) =>
-    landscapeCell(map.name, map.landscape, (picture) => spriteOf(picture).href),
+    landscapeCell(map.name, map, (picture) => spriteOf(picture).href),
   );
   const [first] = drawn;
   if (first !== undefined)
     cells.push(
       ...variantsOf(variants, "landscapes", identifier).map((variant) =>
-        variantLandscapeCell(first.landscape, variant),
+        variantLandscapeCell(first, variant),
       ),
     );
   return {
