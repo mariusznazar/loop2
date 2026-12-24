@@ -457,6 +457,7 @@ function fallenThing(
  * The character in the movement the data give its doing, on the way or at the place. The frames of a
  * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
  * they never jump, and the sheets face right. A described movement counts from a start of its own.
+ * `lyingSide`, the side a beaten creature lies on, turns it ahead of its walk and its prop (D-316).
  */
 function characterThing(
   drawing: SceneDrawing,
@@ -464,7 +465,7 @@ function characterThing(
   shown: Shown,
   instant: SceneInstant,
   turnedTo: Facing | null,
-  lying: CreatureId | null,
+  lyingSide: Facing | null,
   data: MovementData,
 ): SceneThing | SceneFigure {
   const { mage } = drawing;
@@ -480,9 +481,8 @@ function characterThing(
     ? propSide(mage.doing?.target ?? null, shown.x)
     : null;
   // The memory turns the character at its next reading, and here it has already arrived.
-  const atPlace =
-    phase === "place" ? standingFaces(drawing, shown, lying) : null;
-  const faces = toProp ?? turnedTo ?? atPlace ?? shown.facing;
+  const atPlace = phase === "place" ? standingFaces(drawing, shown) : null;
+  const faces = lyingSide ?? toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet")
     return sheetThing(mage[movement.sheet], shown.start, instant, place);
@@ -659,7 +659,7 @@ export function sceneAt(
         shown,
         instant,
         figure.mageFaces,
-        beaten,
+        lying?.place.side ?? null,
         data,
       ));
   const fight = turns?.things ?? standingCreature(drawing, memory, instant);

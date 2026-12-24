@@ -219,16 +219,15 @@ export function heldWhereItFought(
 
 /**
  * The way the mage standing still turns: toward the creature that attacks, else the way the place its
- * action leads it to has it face (D-720), though not while the creature `lying` lies where they fought;
- * null where neither says one.
+ * action leads it to has it face (D-720); null where neither says one. A creature that lies beaten turns
+ * the mage ahead of this, where the scene is drawn (D-316).
  */
 export function standingFaces(
   drawing: SceneDrawing,
   mage: Shown,
-  lying: CreatureId | null,
 ): Facing | null {
   const { goal } = drawing.mage;
-  const place = goal.kind === "at" && lying === null ? goal.faces : undefined;
+  const place = goal.kind === "at" ? goal.faces : undefined;
   return creatureStands(drawing, mage)?.side ?? place ?? null;
 }
 
@@ -245,7 +244,7 @@ function facingAfter(
   const toMet = metFigure(drawing, mage, lying)?.mageFaces;
   if (toMet) return toMet;
   if (mage.from !== null) return mage.x > mage.from ? "right" : "left";
-  return standingFaces(drawing, mage, lying) ?? mage.facing;
+  return standingFaces(drawing, mage) ?? mage.facing;
 }
 
 /**

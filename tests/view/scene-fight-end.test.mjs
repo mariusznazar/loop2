@@ -211,6 +211,69 @@ test("a mage that fought at the right edge faces the lying wolf until „Wznów�
   }
 });
 
+/** A scene that watched a fight caught at the prop of `resource` end in a discovery, `next` following. */
+function endedAtProp(resource, next, reducedMotion) {
+  const gathering = acting({ kind: "gather", resource });
+  const start = withRun(doing(gathering.activity.action), { minute: 1 });
+  const attack = withRun(start, {
+    minute: 2,
+    current: null,
+    activeCombat: COMBAT,
+    lastCombat: { ...COMBAT, result: null },
+  });
+  const end = discovery(after("creatureDefeated", { current: acting(next) }));
+  const scene = sceneOf(start, { turns: NONE, reducedMotion })
+    .tells(TURNS)
+    .read(1000, attack, ATTACKED)
+    .tells(NONE)
+    .read(6000, end, events("creatureDefeated", "discovery"), 6000);
+  return { scene, end };
+}
+
+/** The place of the character, the way it faces and the left edge of the lying wolf's frame. */
+function facing(scene, ms) {
+  const shown = scene.at(ms, 9000);
+  const { x, faces } = characterOf(shown);
+  return [x, faces, wolfOf(shown).x];
+}
+
+test("a wolf that lies turns the character ahead of the walk its next action would start", () => {
+  // decision: D-316 "While a defeated creature lies on the last image of a moment, the character faces it, also where its next action would turn it the other way."
+  for (const reducedMotion of [false, true]) {
+    // Caught at the berry bush, the wolf lies on the left; „Eksploruj” leads to the right edge.
+    const { scene } = endedAtProp("berry", EXPLORE, reducedMotion);
+    assert.deepEqual(facing(scene, 6000), [224, "left", 165]);
+  }
+});
+
+test("a wolf that lies turns the character ahead of the prop it goes on gathering at", () => {
+  // decision: D-316 "While a defeated creature lies on the last image of a moment, the character faces it, also where its next action would turn it the other way."
+  const places = {
+    berry: [224, "left", 165],
+    moss: [32, "right", 91],
+    fiber: [14, "right", 73],
+    herb: [187, "right", 246],
+  };
+  for (const [resource, expected] of Object.entries(places)) {
+    for (const reducedMotion of [false, true]) {
+      const gather = { kind: "gather", resource };
+      const { scene, end } = endedAtProp(resource, gather, reducedMotion);
+      assert.deepEqual(facing(scene, 6000), expected, resource);
+      const loaded = sceneOf(end, { turns: NONE, reducedMotion });
+      assert.deepEqual(facing(loaded, 0), expected, `${resource}, loaded`);
+    }
+  }
+});
+
+test("a wolf that lies turns the character of a scene drawn first at the moment", () => {
+  // decision: D-316 "While a defeated creature lies on the last image of a moment, the character faces it, also where its next action would turn it the other way."
+  for (const reducedMotion of [false, true]) {
+    const end = discovery(after("creatureDefeated"));
+    const scene = sceneOf(end, { turns: NONE, reducedMotion });
+    assert.deepEqual(facing(scene, 0), [275, "left", 216]);
+  }
+});
+
 test("the wolf lies also where the fall had no time in the fight", () => {
   // decision: D-316 "The fall of a defeated creature ends before the effect of a discovery or of a completion begins, and where the fight left no time for the fall, the creature lies there at once."
   const scene = ended("creatureDefeated", {
