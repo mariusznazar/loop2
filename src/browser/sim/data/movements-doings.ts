@@ -848,4 +848,9 @@ export const DOING_PLAYS = {
   wrap: { movements: "wrap" },
   sense: { movements: "sense" },
   renew: { movements: "renew" },
+  // The four „Zaklnij” repeat the movement of „Otul”, with its thing (D-720).
+  enchantFlame: { movements: "wrap" },
+  enchantEmber: { movements: "wrap" },
+  enchantFrost: { movements: "wrap" },
+  enchantWarmth: { movements: "wrap" },
 } as const satisfies Plays<keyof typeof DOING_MOVEMENTS>;

@@ -1356,7 +1356,7 @@ The game's credits hold, for every pack of pictures under `assets/sprites/` whos
 
 ## scene-picture-coverage
 
-Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering that no other resource and no other action names. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement that no other action names, and a held thing that no other of them names.
+Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering that no other resource and no other action names. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement that no other action names, and a held thing that no other of them names. The four „Zaklnij” are the exception D-720 gives: each names in those data a movement and a held thing, which need not be its own.
 
 - **Method:** test
 - **Rests on:** none

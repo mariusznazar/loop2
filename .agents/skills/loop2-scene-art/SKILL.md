@@ -251,7 +251,7 @@ Each resource is gathered in a movement of its own (D-720, D-364), so a new reso
 movement, another doing that plays a movement of gathering, and a shift of a part of a pixel.
 
 Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement and a held thing of its
-own (D-720), so a new action adds:
+own (D-720), save the four „Zaklnij”, which repeat those of „Otul”; so a new action adds:
 
 1. a described movement in `DOING_MOVEMENTS`, unlike every other in the whole body, with `still` naming
    an image that shows the thing. It repeats, but where the action is one short gesture;
@@ -266,7 +266,8 @@ movement; an image whose thing lies over the face names another `order` or the o
 the action hides on a phone what stands higher than the mage's hat, so a raised thing stays below it.
 Sparks and flames in the hand flash at most three times a second.
 
-`tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own.
+`tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own, the four
+„Zaklnij” aside, which it asks for a movement and a thing.
 
 ### A thing in a hand
 
