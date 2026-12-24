@@ -9,6 +9,7 @@ import {
   unknownPlace,
 } from "./character.js";
 import { itemTargets, takesItem } from "./action-targets.js";
+import { attackPossibleWithin } from "./attack-cooldown.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
@@ -88,6 +89,9 @@ export type RunView = Pick<
   | "hasNatureEnergy"
   | "wrap"
   | "mapId"
+  | "minute"
+  | "attackCooldownStart"
+  | "lastCombat"
 > & {
   /**
    * The effects that stay on the creature, at most one of a kind, in a turn of an encounter; absent
@@ -370,6 +374,8 @@ export function conditionHolds(
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
       return campfireHere(run) === undefined;
+    case "attackPossibleWithin":
+      return attackPossibleWithin(run, condition.value);
   }
 }
 

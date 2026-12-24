@@ -1,3 +1,4 @@
+import { minutesToPossibleAttack } from "./attack-cooldown.js";
 import { paidNatureEnergy } from "./body.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { combatDamage, natureEnergyCost } from "./program.js";
@@ -214,18 +215,10 @@ export function struckWrap(wrap: Wrap | null): Wrap | null {
   return left.blows > 1 ? { kind: "lasting", blowsLeft: left.blows - 1 } : null;
 }
 
-/**
- * Whether the cooldown of an attacker of `cooldownMinutes` has passed in the map run's minute (D-142):
- * more than the whole of it since its start, or, after an encounter that „Podmuch” ended in flight,
- * more than half of it, by the same strict comparison.
- */
+/** Whether the cooldown of an attacker of `cooldownMinutes` has passed in the map run's minute (D-142). */
 export function attackCooldownPassed(
   run: Pick<MapRun, "minute" | "attackCooldownStart" | "lastCombat">,
   cooldownMinutes: number,
 ): boolean {
-  const fled = run.lastCombat?.result?.outcome === "characterFled";
-  return (
-    run.minute - run.attackCooldownStart >
-    (fled ? cooldownMinutes / 2 : cooldownMinutes)
-  );
+  return minutesToPossibleAttack(run, cooldownMinutes) === 0;
 }

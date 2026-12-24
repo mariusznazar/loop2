@@ -44,7 +44,9 @@ export type Condition =
   | { kind: "opponentHealthBelow"; value: number }
   | { kind: "awayFromCampfire" }
   /** „Puste — {miejsce}”: holds where the place of the gear it names holds nothing (D-459). */
-  | { kind: "emptyPlace"; place: GearPlace };
+  | { kind: "emptyPlace"; place: GearPlace }
+  /** „Napaść możliwa za mniej niż”: holds while fewer minutes are left to the first possible attack (D-376). */
+  | { kind: "attackPossibleWithin"; value: number };
 
 /**
  * A list of conditions with one connective (D-491): „wszystkie” or „którykolwiek”. A list among its

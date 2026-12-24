@@ -253,15 +253,16 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
         value: number,
       };
     }
-    // The body's conditions, nature energy's and those on the campfire name nothing: the
-    // simulation reads the character's body and energy, and the campfire on its tile or the
-    // nearest one.
+    // The body's conditions, nature energy's, those on the campfire and on the next attack name
+    // nothing: the simulation reads the character's body and energy, the campfire on its tile or
+    // the nearest one, and the quiet of the map run.
     case "temperatureBelow":
     case "satietyBelow":
     case "natureEnergyBelow":
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":
+    case "attackPossibleWithin":
       return {
         kind: value.kind,
         value: reading.number(value.kind, value.value),
