@@ -51,8 +51,8 @@ export function ruleSigns(state: GameState): RuleSigns | null {
 /**
  * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run.
  * „Teraz”, in this precedence: after a death its cause; after a completion the completion with the
- * text of the map; from the minute of an attack through the minute of its resolution, also where an
- * ordinary action starts in the latter, the creature fought; otherwise the action under way, as the
+ * text of the map; from the minute of an attack through the minute before its resolution, the
+ * creature fought; otherwise, from the resolution minute on, the action under way, as the
  * pick that started it left it in `current` (D-147). The game minutes left to an action run from
  * the game minute of the map run to its end, so a paused map run reads as a running one at the same
  * minute; a wait names no rule and no minutes.
@@ -61,9 +61,7 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * it holds, up to the minute the action under way ends, and reading the pick there; the state is
  * not changed. Where an attack, a discovery, a death or the completion falls in those minutes, or
  * the map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row
- * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309). In the
- * minute an attack resolves, where „Teraz” still reads the fight, it is the rule of the action that
- * started in that minute.
+ * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309).
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const known = forecasts.get(state);
@@ -90,12 +88,6 @@ function nextLine(
     ? { kind: "rule", ruleId: winner.id, action: { ...winner.action } }
     : { kind: "none" };
   if (mapRunEnded(run) || run.activeCombat) return winnerNow;
-  if (
-    run.lastCombat?.result &&
-    run.lastCombat.resolveMinute === run.minute &&
-    current?.startMinute === run.minute
-  )
-    return pickedLine(current);
   const minutes = current ? current.endMinute - run.minute : 0;
   if (!current || minutes < 1) return winnerNow;
   const forecast = advanceMinutes(state, minutes);

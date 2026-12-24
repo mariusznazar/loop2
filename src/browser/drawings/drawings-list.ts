@@ -9,6 +9,8 @@ import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
+import { MAPS } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import { DOING_KINDS } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import {
@@ -25,8 +27,11 @@ import type {
   ScenePicture,
   SceneSpot,
 } from "../sim/data/scene.js";
-import { SCENE_LANDSCAPES } from "../sim/data/scene-landscape.js";
-import type { SceneLandscape } from "../sim/data/scene-landscape.js";
+import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
+import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
+import { mapLandscape } from "../view/map-landscape.js";
+import type { LandscapeTables } from "../view/map-landscape.js";
+import type { SceneHour } from "../view/scene-look.js";
 import { GAME_MOVEMENTS } from "../view/scene-movement.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
@@ -66,7 +71,14 @@ export type DrawingsData = Omit<MovementRowsData, "names"> & {
   props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
   fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
   dust: ScenePicture;
-  landscapes: Readonly<Record<string, SceneLandscape>>;
+  kinds: Readonly<Partial<Record<string, SceneKind>>>;
+  layouts: Readonly<Partial<Record<string, SceneLayout>>>;
+  maps: Readonly<
+    Record<
+      string,
+      Pick<MapDef, "name" | "kind" | "layout" | "time" | "weather">
+    >
+  >;
   names: {
     characters: Named;
     creatures: Named;
@@ -84,7 +96,9 @@ export const GAME_DRAWINGS: DrawingsData = {
   props: SCENE_PROPS,
   fire: SCENE_FIRE,
   dust: SCENE_DUST,
-  landscapes: SCENE_LANDSCAPES,
+  kinds: SCENE_KINDS,
+  layouts: SCENE_LAYOUTS,
+  maps: MAPS,
   ...GAME_MOVEMENTS,
   figures: ARCHETYPE_FIGURES,
   names: {
@@ -109,10 +123,10 @@ export type SpriteDrawing = {
   mark?: SceneMark;
 };
 
-export type LandscapeDrawing = {
-  kind: "landscape";
-  landscape: StageLandscape;
-};
+/** What a map gives the stage: its landscape and the hour that lights it (D-620). */
+export type MapScene = { landscape: StageLandscape; hour: SceneHour };
+
+export type LandscapeDrawing = MapScene & { kind: "landscape" };
 
 /** A picture of a drawing: the `href` the scene's code asks for and the address the page loads. */
 export type PictureLoad = { href: string; address: string };
@@ -440,16 +454,22 @@ function dustGroup(
 
 function landscapeCell(
   label: string,
-  landscape: LandscapeDrawing["landscape"],
+  { landscape, hour }: MapScene,
   addressOf: (picture: ScenePicture) => string,
 ): DrawingCell {
+  const { kind, layout } = landscape;
   const pictures = new Set([
-    landscape.snow,
-    ...landscape.trees.map((tree) => tree.picture),
+    kind.ground,
+    ...[
+      ...layout.strips,
+      ...layout.marks,
+      ...layout.things,
+      ...layout.walls,
+    ].map((element) => element.picture),
   ]);
   return {
     label,
-    drawing: { kind: "landscape", landscape },
+    drawing: { kind: "landscape", landscape, hour },
     loads: [...pictures].map((picture) => ({
       href: spriteOf(picture).href,
       address: addressOf(picture),
@@ -458,19 +478,18 @@ function landscapeCell(
 }
 
 /**
- * A variant of a landscape: its trees at the places, the mirroring and the snow of the present one.
- * A tree's picture names the variant's address as its file, so the scene's code asks for it under
- * `/sprites/`, and the cell's loads say where it is.
+ * A variant of a landscape: the present layout on the present ground, in the light of the map that
+ * gives the layout, each of its elements with the variant's picture. That picture names the variant's
+ * address as its file, so the scene's code asks for it under `/sprites/`, and the cell's loads say
+ * where it is.
  */
 function variantLandscapeCell(
-  present: SceneLandscape,
+  { landscape: { kind, layout }, hour }: MapScene,
   variant: Variant,
 ): DrawingCell {
   const swapped = new Map<string, ScenePicture>();
   const missing: string[] = [];
-  for (const [key, { file }] of Object.entries<ScenePicture>(
-    present.treePictures,
-  )) {
+  for (const [key, { file }] of Object.entries(kind.pictures)) {
     const found = fileOf(variant, key);
     if (found === undefined) {
       missing.push(key);
@@ -480,36 +499,82 @@ function variantLandscapeCell(
     swapped.set(file, { file: address, width, height, frames });
   }
   if (missing.length > 0) return gap(variant, missing);
-  const trees = present.trees.map((tree) => ({
-    ...tree,
-    picture: swapped.get(tree.picture.file) ?? tree.picture,
-  }));
+  const redrawn = <Element extends { picture: ScenePicture }>(
+    elements: readonly Element[],
+  ): Element[] =>
+    elements.map((element) => ({
+      ...element,
+      picture: swapped.get(element.picture.file) ?? element.picture,
+    }));
   return landscapeCell(
     variant.label,
-    { trees, snow: present.snow },
+    {
+      hour,
+      landscape: {
+        kind,
+        layout: {
+          ...layout,
+          strips: redrawn(layout.strips),
+          marks: redrawn(layout.marks),
+          things: redrawn(layout.things),
+          walls: redrawn(layout.walls),
+        },
+      },
+    },
     (picture) =>
-      picture === present.snow ? spriteOf(picture).href : picture.file,
+      picture === kind.ground ? spriteOf(picture).href : picture.file,
   );
 }
 
-/** A background is shown in the whole frame: its trees and snow reach from edge to edge. */
+/** A map whose place is drawn: its key and name in the data and what it gives the stage. */
+export type DrawnMap = MapScene & { key: string; name: string };
+
+/**
+ * The maps whose kind and layout are both in the tables, in the order of the data; a map without them
+ * is left out. The game's own tables hold every kind and layout, so only tables made up for a test
+ * leave a map out.
+ */
+export function drawnMaps({ kinds, layouts, maps }: DrawingsData): DrawnMap[] {
+  // Partial only so that a map left out can be told; the maps taken are those the tables hold.
+  const tables = { kinds, layouts } as LandscapeTables;
+  return Object.entries(maps).flatMap(([key, map]) => {
+    if (!own(kinds, map.kind) || !own(layouts, map.layout)) return [];
+    const { name, time, weather } = map;
+    const landscape = mapLandscape(map, tables);
+    return [{ key, name, landscape, hour: { time, weather } }];
+  });
+}
+
+/**
+ * The backgrounds of one kind of place: a cell for each of its maps whose layout is drawn, in the
+ * order of the data, then the variants, each in the layout of the first of those maps. A background
+ * is shown in the whole frame: its elements and ground reach from edge to edge.
+ */
 function landscapeGroup(
   identifier: string,
-  present: SceneLandscape,
+  kind: SceneKind,
+  data: DrawingsData,
   variants: readonly Variant[],
 ): DrawingGroup {
-  const cells = [
-    landscapeCell(PRESENT_LABEL, present, (picture) => spriteOf(picture).href),
-    ...variantsOf(variants, "landscapes", identifier).map((variant) =>
-      variantLandscapeCell(present, variant),
-    ),
-  ];
+  const drawn = drawnMaps(data).filter(
+    ({ landscape }) => landscape.kind === kind,
+  );
+  const cells = drawn.map((map) =>
+    landscapeCell(map.name, map, (picture) => spriteOf(picture).href),
+  );
+  const [first] = drawn;
+  if (first !== undefined)
+    cells.push(
+      ...variantsOf(variants, "landscapes", identifier).map((variant) =>
+        variantLandscapeCell(first, variant),
+      ),
+    );
   return {
     kind: "landscapes",
     identifier,
-    label: present.name,
+    label: kind.name,
     crop: FRAME_CROP,
-    rows: [{ kind: "landscapes", key: identifier, label: present.name, cells }],
+    rows: [{ kind: "landscapes", key: identifier, label: kind.name, cells }],
   };
 }
 
@@ -530,8 +595,10 @@ export function drawingsList(
     ),
     fireGroup(data, variants),
     dustGroup(data, variants),
-    ...Object.entries(data.landscapes).map(([identifier, landscape]) =>
-      landscapeGroup(identifier, landscape, variants),
+    ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>
+      kind === undefined
+        ? []
+        : [landscapeGroup(identifier, kind, data, variants)],
     ),
   ];
 }

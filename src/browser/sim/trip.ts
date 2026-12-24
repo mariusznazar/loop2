@@ -1,6 +1,6 @@
 import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import { workingEntries } from "./gone-parts.js";
 import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
 import type {

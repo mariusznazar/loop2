@@ -75,8 +75,8 @@ test("the root keeps its class, is hidden from assistive technology and marks ho
 // from a screen reader, page elements or a grey left over the still picture, and a still picture
 // left once the scene is drawn.
 test("the still picture stands alone while the scene waits, with the sentence under it where it cannot be drawn, and goes once it is drawn", async () => {
-  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
-  // decision: D-552 "Until the pictures of the scene have loaded, the still picture of the forest that D-551 gives stands in the place of the scene, with no sentence under it."
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind, with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
+  // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place, one of the twelve that D-551 gives, stands in the place of the scene, with no sentence under it."
   await withPage(async (page) => {
     const flight = { x: 100, y: 90, href: "/icons/grab.svg", opacity: 1 };
     const fake = fakeHost("waiting", { ...BADGE_AT, flight });

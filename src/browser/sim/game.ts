@@ -36,7 +36,8 @@ import {
   suppressedOn,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
-import { MAPS, type MapDef, type MapId } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { type MapDef } from "./data/map-defs.js";
 import { checkProgram } from "./program-check.js";
 import {
   emptyProgram,

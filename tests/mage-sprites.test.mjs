@@ -522,11 +522,11 @@ for (const [archetype, character] of [
     );
     const named = Object.values(parts).reduce(
       (sum, drawings) => sum + Object.keys(drawings).length,
-      Object.values(torso).flat().length,
+      Object.keys(torso).length,
     );
     assert.equal(named, cells.length);
     for (const { at, part, drawing, points } of cells) {
-      const drawn = part === "torso" ? torso[drawing][0] : parts[part][drawing];
+      const drawn = part === "torso" ? torso[drawing] : parts[part][drawing];
       const name = `${part} ${drawing}`;
       assert.deepEqual(
         Object.fromEntries(

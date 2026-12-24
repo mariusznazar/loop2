@@ -17,7 +17,12 @@ import { scuffleCloud } from "./scene-fight.js";
 import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
 import { propSide } from "./scene-gathering.js";
-import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
+import {
+  creatureStands,
+  standingFaces,
+  walkEnded,
+  warmthReturned,
+} from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import {
@@ -28,6 +33,7 @@ import {
 } from "./scene-movement.js";
 import type { HeldThings, MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
+import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
@@ -41,7 +47,7 @@ export const FRAME_MS = 160;
 /** How long a short effect of an ordinary event lasts, in milliseconds, at every pace (D-317). */
 export const EFFECT_MS = 300;
 
-/** How long a plaque of a discovery takes to come out of the forest, in milliseconds. */
+/** How long a plaque of a discovery takes to come out of the landscape, in milliseconds. */
 const PLAQUE_MS = 600;
 
 /** How long after the plaque before it the next one comes out, in milliseconds. */
@@ -50,8 +56,8 @@ const PLAQUE_GAP_MS = 150;
 /** How long a speck of light of a completion rises after its delay, in milliseconds. */
 const SPECK_MS = 1800;
 
-/** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
-const TINT_RETURN_MS = 2000;
+/** How long the warmth takes to return to a lower one after a loss of the streak, in milliseconds (D-620). */
+const WARMTH_RETURN_MS = 2000;
 
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
@@ -61,7 +67,7 @@ export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
  * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
- * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ * the ground and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
  */
 export type SceneMark = "full-flame" | "small-flame" | "dust";
 
@@ -104,8 +110,8 @@ export type SceneShown = {
   things: (SceneThing | SceneFigure)[];
   /** The thing of `things` that is the character; null where the scene shows none. */
   character: SceneThing | SceneFigure | null;
-  /** The tint from 0, cool, to 1, warm; the cold layer from 0 to 1; the frost in the scene's pixels. */
-  strengths: { tint: number; cold: number; frost: number };
+  /** The warmth and the gold from 0 to 1; the cold layer from 0 to 1; the frost in the scene's pixels. */
+  strengths: { warmth: number; gold: number; cold: number; frost: number };
   /** The glow of Otulina around the character, drawn under it; null while Otulina does not last. */
   glow: SceneGlow | null;
   /** The specks of light of a completion that show, over everything but the page's elements. */
@@ -121,6 +127,11 @@ export type SceneShown = {
   moves: boolean;
   /** The moment time at which the effect of the moment ends; null while none plays. */
   momentEnds: number | null;
+  /**
+   * The time the weather is drawn at, in real milliseconds: the scene time, and 0 under reduced motion,
+   * where the weather stands still as a picture (D-317).
+   */
+  weatherTime: number;
 };
 
 /**
@@ -136,7 +147,7 @@ export type SceneGlow = {
 };
 
 /** A speck of light, a square of one pixel of the scene at its left edge `x` and its top `y`. */
-export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y" | "shade">;
+export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y">;
 
 /** The picture alone of what is drawn with it. */
 function pictureOf({ href, width, height, frames }: SceneSprite): SceneSprite {
@@ -185,28 +196,40 @@ export function reachedAt(memory: SceneMemory, instant: SceneInstant): number {
     : characterX(memory.shown, instant);
 }
 
-/** Whether the return to a cooler tint that started at `start` is still on its way at the instant. */
-function tintOnTheWay(start: number, instant: SceneInstant): boolean {
-  return !instant.reducedMotion && sinceStart(start, instant) < TINT_RETURN_MS;
+/** Whether the return of the warmth that started at `start` is still on its way at the instant. */
+function warmthOnTheWay(start: number, instant: SceneInstant): boolean {
+  return (
+    !instant.reducedMotion && sinceStart(start, instant) < WARMTH_RETURN_MS
+  );
+}
+
+/** The memory with the character where its round has brought it at the instant. */
+function onRound(memory: SceneMemory, instant: SceneInstant): SceneMemory {
+  const { shown } = memory;
+  if (shown === null || memory.round === null) return memory;
+  const round = roundAt(memory.round, instant);
+  return { ...memory, round, shown: shownOnRound(shown, round, instant) };
 }
 
 /**
- * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
+ * The memory with the character where its round has brought it, and a walk and a return of the warmth
+ * ended that are over at the instant. It is taken before
  * each advance: the memory by itself ends neither, and a character it holds to be walking would
- * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
+ * not turn to a creature that attacks, nor a warmth it holds to be returning start a new return.
  */
 export function walkSettled(
-  memory: SceneMemory,
+  before: SceneMemory,
   instant: SceneInstant,
 ): SceneMemory {
-  const { shown, tint } = memory;
+  const memory = onRound(before, instant);
+  const { shown, warmth } = memory;
   const walked =
     shown === null || onTheWay(shown, instant)
       ? memory
       : walkEnded(memory, shown.walk);
-  return tint === null || tintOnTheWay(tint.start, instant)
+  return warmth === null || warmthOnTheWay(warmth.start, instant)
     ? walked
-    : tintReturned(walked, tint.serial);
+    : warmthReturned(walked, warmth.serial);
 }
 
 /** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
@@ -306,16 +329,22 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
 /**
  * The icon of a gathered resource on its way from where it was gathered to the mage, in an arc: across
  * evenly, and eased up to a peak above the higher of its two ends and down again. Under reduced motion it
- * stands where it lands (D-317, D-365).
+ * stands where it lands (D-317, D-365). It follows a mage that goes on its round, to land where it is.
  */
 function flightOf(
   memory: SceneMemory,
+  character: SceneThing | SceneFigure,
   instant: SceneInstant,
 ): SceneIcon | null {
   const { shown, start } = memory.effects;
   const share = effectShare(start, instant);
   if (shown?.kind !== "flight" || share === null) return null;
-  const { from, to, href } = shown;
+  const { from, href } = shown;
+  const { round } = memory;
+  const to =
+    round === null || instant.scene < round.start
+      ? shown.to
+      : { ...shown.to, x: character.x + SCENE_EFFECTS.body.x };
   if (instant.reducedMotion) return { href, x: to.x, y: to.y, opacity: 1 };
   const fromY = from.y - to.y;
   const peak = Math.min(fromY, 0) - SCENE_EFFECTS.arc;
@@ -422,7 +451,10 @@ function figureThings(
   shown: Shown,
   instant: SceneInstant,
 ): { things: SceneThing[]; mageFaces: Facing | null } {
-  const mage = onTheWay(shown, instant) ? shown : { x: shown.x, from: null };
+  const mage =
+    onTheWay(shown, instant) && memory.round === null
+      ? shown
+      : { x: characterX(shown, instant), from: null };
   const standing = metFigure(drawing, mage);
   const things =
     standing === null
@@ -533,15 +565,20 @@ function characterThing(
   data: MovementData,
 ): SceneThing | SceneFigure {
   const { mage } = drawing;
+  const phase = onTheWay(shown, instant) ? "way" : "place";
   const { movement, held, turnsToProp, start, givenMs } = movementNow(
     mage.figure,
     memory.doing,
-    onTheWay(shown, instant) ? "way" : "place",
+    phase,
     shown.arrives,
     data,
   );
-  const toProp = turnsToProp ? propSide(mage.doing?.target ?? null) : null;
-  const faces = toProp ?? turnedTo ?? shown.facing;
+  const toProp = turnsToProp
+    ? propSide(mage.doing?.target ?? null, shown.x)
+    : null;
+  // The memory turns the character at its next reading, and here it has already arrived.
+  const atPlace = phase === "place" ? standingFaces(drawing, shown) : null;
+  const faces = toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet") {
     const picture = mage[movement.sheet];
@@ -576,7 +613,7 @@ function badgePlace(
 
 /**
  * The plaques of a discovery `passed` milliseconds into its effect or, at null, at their places. They
- * come out one after another, each from the forest to its place and fading in, eased out; before its
+ * come out one after another, each from the landscape to its place and fading in, eased out; before its
  * turn a plaque stands unseen where it comes from (D-322).
  */
 function plaquesAt(
@@ -605,10 +642,10 @@ function specksAt(
   passed: number | null,
 ): SceneSpeckShown[] {
   if (moment?.kind !== "completion" || passed === null) return [];
-  return moment.specks.flatMap(({ x, y, rise, delay, shade }) => {
+  return moment.specks.flatMap(({ x, y, rise, delay }) => {
     const share = (passed - delay) / SPECK_MS;
     return share >= 0 && share < 1
-      ? [{ x, y: y - Math.floor(share * rise), shade }]
+      ? [{ x, y: y - Math.floor(share * rise) }]
       : [];
   });
 }
@@ -621,16 +658,16 @@ function coldOf(drawing: SceneDrawing, passed: number | null): number {
 }
 
 /**
- * The tint at the instant: on a return, on its way from the tint it started at to the one the memory
- * shows, evenly; otherwise the one the memory shows (D-316).
+ * The warmth at the instant: on a return, on its way from the warmth it started at to the one the
+ * memory shows, evenly; otherwise the one the memory shows (D-620).
  */
-function tintAt(memory: SceneMemory, instant: SceneInstant): number {
-  const { tint } = memory;
-  if (tint === null) return 0;
-  if (tint.from === null || !tintOnTheWay(tint.start, instant))
-    return tint.shown;
-  const share = sinceStart(tint.start, instant) / TINT_RETURN_MS;
-  return tint.from + (tint.shown - tint.from) * share;
+function warmthAt(memory: SceneMemory, instant: SceneInstant): number {
+  const { warmth } = memory;
+  if (warmth === null) return 0;
+  if (warmth.from === null || !warmthOnTheWay(warmth.start, instant))
+    return warmth.shown;
+  const share = sinceStart(warmth.start, instant) / WARMTH_RETURN_MS;
+  return warmth.from + (warmth.shown - warmth.from) * share;
 }
 
 /**
@@ -683,10 +720,11 @@ function stillEffectStands(
  */
 export function sceneAt(
   drawing: SceneDrawing | null,
-  memory: SceneMemory,
+  kept: SceneMemory,
   instant: SceneInstant,
   data: MovementData = GAME_MOVEMENTS,
 ): SceneShown | null {
+  const memory = onRound(kept, instant);
   const { shown } = memory;
   if (drawing === null || shown === null) return null;
   const figure = figureThings(drawing, memory, shown, instant);
@@ -709,7 +747,8 @@ export function sceneAt(
     ],
     character,
     strengths: {
-      tint: tintAt(memory, instant),
+      warmth: warmthAt(memory, instant),
+      gold: drawing.gold,
       cold: coldOf(drawing, moment.passed),
       frost: drawing.frost,
     },
@@ -717,7 +756,7 @@ export function sceneAt(
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),
-      flight: flightOf(memory, instant),
+      flight: flightOf(memory, character, instant),
       plaques:
         drawing.moment?.kind === "discovery"
           ? plaquesAt(drawing.moment.plaques, moment.passed)
@@ -728,5 +767,28 @@ export function sceneAt(
       (drawing.standing === "going" &&
         (!instant.reducedMotion || stillEffectStands(memory, instant))),
     momentEnds: moment.ends,
+    weatherTime: instant.reducedMotion ? 0 : instant.scene,
+  };
+}
+
+/**
+ * What the scene shows with the things given at the share of the streak given, and all else at rest: no
+ * cold, no frost, no glow, no specks, nothing over the canvas and the weather at time 0. For whoever
+ * draws drawings with no map run behind them.
+ */
+export function shownAtRest(
+  things: SceneShown["things"],
+  streakShare: number,
+): SceneShown {
+  return {
+    things,
+    character: null,
+    strengths: { warmth: streakShare, gold: 0, cold: 0, frost: 0 },
+    glow: null,
+    specks: [],
+    elements: { badge: null, flight: null, plaques: [] },
+    moves: false,
+    momentEnds: null,
+    weatherTime: 0,
   };
 }

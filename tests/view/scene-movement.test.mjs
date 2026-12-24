@@ -170,6 +170,22 @@ test("the character turns to the prop only while the play's movement plays at th
   assert.equal(choose(plays, gather, "way").turnsToProp, false);
 });
 
+test("the character walks across the prop only at the place, and a target's row can keep it on one side", () => {
+  // decision: D-18 "A new movement of a character is added by a change of data alone"
+  const plays = {
+    craft: {
+      movements: "everywhere",
+      walksAcross: true,
+      targets: { moss: { walksAcross: false } },
+    },
+  };
+  const across = (target, phase) =>
+    choose(plays, { kind: "craft", target }, phase).walksAcross;
+  assert.equal(across("stick", "place"), true);
+  assert.equal(across("stick", "way"), false);
+  assert.equal(across("moss", "place"), false);
+});
+
 for (const kind of ["kick", "hitTaken"]) {
   test(`a play added by data gives ${kind} its movement`, () => {
     // decision: D-18 "A new movement of a character is added by a change of data alone"
@@ -181,7 +197,7 @@ for (const kind of ["kick", "hitTaken"]) {
 }
 
 test("a doing with no play, and no doing at all, run on the way and stand at the place", () => {
-  const nothing = { held: {}, turnsToProp: false };
+  const nothing = { held: {}, turnsToProp: false, walksAcross: false };
   for (const doing of [{ kind: "eat", target: null }, null]) {
     assert.deepEqual(choose({}, doing, "way"), { movement: RUN, ...nothing });
     assert.deepEqual(choose({}, doing, "place"), {
@@ -198,6 +214,7 @@ test("a figure that lacks a drawing of the movement runs or stands as with no pl
     movement: STAND,
     held: {},
     turnsToProp: false,
+    walksAcross: false,
   });
   assert.equal(choose(plays, gather, "way", lacking).movement, RUN);
 });

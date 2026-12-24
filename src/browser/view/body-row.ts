@@ -7,7 +7,7 @@ import {
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS } from "../sim/data/items.js";
-import type { MapDef } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import { tenths } from "../sim/element-words.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";

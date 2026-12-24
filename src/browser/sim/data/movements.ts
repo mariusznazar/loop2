@@ -11,6 +11,11 @@ import {
   type QuarterTurns,
 } from "./figure-parts.js";
 import type { ItemId } from "./items.js";
+import { DOING_MOVEMENTS, DOING_PLAYS } from "./movements-doings.js";
+import {
+  GATHERING_MOVEMENTS,
+  GATHERING_TARGETS,
+} from "./movements-gathering.js";
 import type { ResourceId } from "./resources.js";
 
 /** The hand of the near arm and the hand of the far one. */
@@ -94,6 +99,8 @@ export const MOVEMENTS = {
   stand: { kind: "sheet", sheet: "idle" },
   run: { kind: "sheet", sheet: "run", when: "way" },
   bend: { kind: "sheet", sheet: "bend" },
+  ...GATHERING_MOVEMENTS,
+  ...DOING_MOVEMENTS,
 } as const satisfies Movements;
 
 /** The states of a doing that are no action. */
@@ -122,6 +129,11 @@ export type PlayRow<Id extends string = string> = {
   things?: Partial<Record<Hand, ThingId>>;
   /** Whether the character turns to the prop of its target while the movement plays at the place. */
   turnsToProp?: boolean;
+  /**
+   * Whether the character, after each repeat of the movement at the place, walks across the prop of its
+   * target and repeats it there. The movement is a described one that repeats.
+   */
+  walksAcross?: boolean;
 };
 
 /** The row of a kind of doing for any target, and the rows that change it for single targets. */
@@ -134,6 +146,16 @@ export type Plays<Id extends string = string> = Partial<
 >;
 
 export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
-  gather: { movements: "bend", turnsToProp: true },
-  patrol: { movements: "bend", turnsToProp: true },
+  gather: {
+    movements: "stand",
+    turnsToProp: true,
+    targets: GATHERING_TARGETS,
+  },
+  patrol: {
+    movements: "stand",
+    turnsToProp: true,
+    walksAcross: true,
+    targets: GATHERING_TARGETS,
+  },
+  ...DOING_PLAYS,
 };

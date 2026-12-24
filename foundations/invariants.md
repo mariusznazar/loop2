@@ -614,6 +614,16 @@ The server of the drawings page listens on 127.0.0.1 alone and serves only files
 - **Part:** build-tools
 - **Violated:** no
 
+## gate-parts
+
+Every test file that `npm test` without arguments runs, the foundation check and the check of the instruction files belong to a part of `npm test`.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-77
+- **Part:** build-tools
+- **Violated:** no
+
 ## node-test-selection
 
 Every `*.test.mjs` file under `tests/` is selected for execution by `npm test`.
@@ -1346,7 +1356,7 @@ The game's credits hold, for every pack of pictures under `assets/sprites/` whos
 
 ## scene-picture-coverage
 
-Every resource that the game's data hold names in those data a picture for the scene that no other of them names.
+Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering that no other resource and no other action names. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement that no other action names, and a held thing that no other of them names.
 
 - **Method:** test
 - **Rests on:** none

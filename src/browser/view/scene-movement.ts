@@ -66,6 +66,8 @@ export type Choice = {
   held: HeldThings;
   /** Whether the character turns to the prop of the doing's target. */
   turnsToProp: boolean;
+  /** Whether it walks across the prop after each repeat. */
+  walksAcross: boolean;
 };
 
 /**
@@ -155,6 +157,7 @@ export function chooseMovement(
     movement: phase === "way" ? movements.run : movements.stand,
     held: {},
     turnsToProp: false,
+    walksAcross: false,
   };
   const row = doing === null ? null : rowFor(plays, doing);
   if (row === null) return usual;
@@ -170,6 +173,7 @@ export function chooseMovement(
     movement,
     held,
     turnsToProp: phase === "place" && row.turnsToProp === true,
+    walksAcross: phase === "place" && row.walksAcross === true,
   };
 }
 
