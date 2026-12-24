@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import {
+  CREATURE_BOXES,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
 } from "../../dist/browser/sim/data/creature-movements.js";
@@ -173,4 +174,30 @@ test("a row that repeats starts again after its last image", () => {
   assert.equal(movementLength(runIn), 640);
   assert.equal(movementImage(runIn, 640).frame, 0);
   assert.equal(movementImage(runIn, 800).frame, 1);
+});
+
+/** The bounds of the figure in pixels of a frame, with the right and bottom edges left out. */
+const boundsOf = (pixels) => {
+  const inked = pixels.flatMap((row, y) =>
+    row.flatMap(([, , , alpha], x) => (alpha > 0 ? [{ x, y }] : [])),
+  );
+  return {
+    left: Math.min(...inked.map(({ x }) => x)),
+    right: Math.max(...inked.map(({ x }) => x)) + 1,
+    top: Math.min(...inked.map(({ y }) => y)),
+    bottom: Math.max(...inked.map(({ y }) => y)) + 1,
+  };
+};
+
+test("each creature has the box of its figure standing, measured on its first idle frame", () => {
+  assert.deepEqual(
+    Object.keys(CREATURE_BOXES).toSorted(),
+    Object.keys(CREATURES).toSorted(),
+  );
+  for (const [creature, box] of Object.entries(CREATURE_BOXES))
+    assert.deepEqual(
+      box,
+      boundsOf(framePixels(SCENE_CREATURES[creature].idle, 0)),
+      creature,
+    );
 });

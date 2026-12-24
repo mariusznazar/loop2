@@ -1,12 +1,18 @@
 /**
  * What the drawings page shows (D-600): a pure function of the data the scene draws from and of the
  * variants found, which returns the groups of the page, each with its rows, their cells and the crop
- * of the group. It knows no character, creature or prop by name, so whatever the data give appears by
+ * of the group. It knows no character, creature, spell or thing by name, so whatever the data give appears by
  * itself. Nothing runs when the module is imported.
  */
+import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import {
+  CREATURE_MOVEMENTS,
+  CREATURE_POSES,
+} from "../sim/data/creature-movements.js";
 import { CREATURES } from "../sim/data/creatures.js";
+import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
@@ -34,6 +40,8 @@ import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-timeline.js";
 import type { StageLandscape } from "../view/stage.js";
+import { creatureRows, signRows, spellRows, weaponRows } from "./clip-rows.js";
+import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";
 import { movementRows } from "./movement-rows.js";
 import type { MovementDrawing, MovementRowsData } from "./movement-rows.js";
 
@@ -61,25 +69,26 @@ type Sheets = Readonly<Record<string, ScenePicture>>;
 type Named = Readonly<Record<string, { name: string }>>;
 
 /** The data the scene draws from and the names it gives what it draws. */
-export type DrawingsData = Omit<MovementRowsData, "names"> & {
-  characters: Readonly<Record<string, Sheets>>;
-  creatures: Readonly<Record<string, Sheets>>;
-  sinks: Readonly<Record<string, number>>;
-  props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
-  fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
-  dust: ScenePicture;
-  kinds: Readonly<Partial<Record<string, SceneKind>>>;
-  layouts: Readonly<Partial<Record<string, SceneLayout>>>;
-  maps: Readonly<Record<string, Pick<MapDef, "name" | "kind" | "layout">>>;
-  names: {
-    characters: Named;
-    creatures: Named;
-    resources: Named;
-    items: Named;
-    doings: Named;
-    campfire: { name: string; extinguished: { name: string } };
+export type DrawingsData = Omit<MovementRowsData, "names"> &
+  Omit<ClipData, "names" | "things"> & {
+    characters: Readonly<Record<string, Sheets>>;
+    creatures: Readonly<Record<string, Sheets>>;
+    sinks: Readonly<Record<string, number>>;
+    props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
+    fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
+    dust: ScenePicture;
+    kinds: Readonly<Partial<Record<string, SceneKind>>>;
+    layouts: Readonly<Partial<Record<string, SceneLayout>>>;
+    maps: Readonly<Record<string, Pick<MapDef, "name" | "kind" | "layout">>>;
+    names: {
+      characters: Named;
+      creatures: Named;
+      resources: Named;
+      items: ClipData["names"]["items"];
+      doings: Named;
+      campfire: { name: string; extinguished: { name: string } };
+    };
   };
-};
 
 export const GAME_DRAWINGS: DrawingsData = {
   characters: SCENE_MAGES,
@@ -93,6 +102,11 @@ export const GAME_DRAWINGS: DrawingsData = {
   maps: MAPS,
   ...GAME_MOVEMENTS,
   figures: ARCHETYPE_FIGURES,
+  poses: CREATURE_POSES,
+  creatureMovements: CREATURE_MOVEMENTS,
+  spells: SPELL_PICTURES,
+  signs: EFFECT_SIGNS,
+  actions: ACTIONS,
   names: {
     characters: ARCHETYPES,
     creatures: CREATURES,
@@ -126,15 +140,15 @@ export type PictureLoad = { href: string; address: string };
 /** A drawing under its label, or the gap a variant leaves, naming the files that are missing. */
 export type DrawingCell = { label: string } & (
   | {
-      drawing: SpriteDrawing | LandscapeDrawing | MovementDrawing;
+      drawing: SpriteDrawing | LandscapeDrawing | MovementDrawing | ClipDrawing;
       loads: readonly PictureLoad[];
     }
   | { missing: readonly string[] }
 );
 
 /**
- * One motion of a figure, one described movement of a character, one state of a thing or one
- * background: the present drawing first. `kind` is
+ * One motion of a figure, one movement of a character or a creature, one state of a thing, one picture
+ * of a fight, one weapon or one background: the present drawing first. `kind` is
  * the kind of the group it belongs to, since a creature and a character share their motions' names and
  * not their tempos (D-600).
  */
@@ -148,7 +162,7 @@ export type DrawingRow = {
 /** The part of the frame a group is shown in, in the scene's pixels. */
 export type Crop = { x: number; y: number; width: number; height: number };
 
-/** One character, creature, thing or background with its variants. */
+/** One character, creature, thing, table of a fight or background with its variants. */
 export type DrawingGroup = {
   kind: DrawingKind;
   identifier: string;
@@ -198,6 +212,15 @@ function boxesOf({ cells }: DrawingRow) {
         y,
         ...drawing.figure.frame,
       }));
+    if (drawing.kind === "clip")
+      return drawing.clip.images.flatMap(({ sprites }) =>
+        sprites.map(({ x, y, picture }) => ({
+          x,
+          y,
+          width: picture.width,
+          height: picture.height,
+        })),
+      );
     return [];
   });
 }
@@ -296,8 +319,8 @@ function cellsOf(
 }
 
 /**
- * A character or a creature: a row for each motion of its present sheets, and for a character the
- * rows of the described movements after them.
+ * A character or a creature: a row for each motion of its present sheets, and after them the rows of
+ * its movements: the described ones of a character, or the creature's own.
  */
 function figureGroup(
   kind: "characters" | "creatures",
@@ -328,14 +351,11 @@ function figureGroup(
   );
   const labels = found.map((variant) => variant.label);
   const stands = { middle: MIDDLE, line: SCENE.groundLine };
-  const described =
+  const movements =
     kind === "characters"
-      ? movementRows(data, identifier, labels, stands).map((row) => ({
-          kind,
-          ...row,
-        }))
-      : [];
-  const rows = [...sheetRows, ...described];
+      ? movementRows(data, identifier, labels, stands)
+      : creatureRows(data, identifier, found);
+  const rows = [...sheetRows, ...movements.map((row) => ({ kind, ...row }))];
   return {
     kind,
     identifier,
@@ -442,6 +462,20 @@ function dustGroup(
   return thingGroup("dust", DUST_LABEL, MIDDLE, [
     { kind: "things", key: "picture", label: DUST_LABEL, cells },
   ]);
+}
+
+/** The pictures of a fight's own tables and the weapons, a group of rows each; none where empty. */
+function fightGroups(data: DrawingsData): DrawingGroup[] {
+  const groups: [string, string, ClipRow[]][] = [
+    ["spells", "czary", spellRows(data)],
+    ["signs", "znaki", signRows(data)],
+    ["weapons", "broń", weaponRows(data)],
+  ];
+  return groups.flatMap(([identifier, label, rows]) => {
+    if (rows.length === 0) return [];
+    const kinded = rows.map((row) => ({ kind: "things" as const, ...row }));
+    return [thingGroup(identifier, label, MIDDLE, kinded)];
+  });
 }
 
 function landscapeCell(
@@ -581,6 +615,7 @@ export function drawingsList(
     ),
     fireGroup(data, variants),
     dustGroup(data, variants),
+    ...fightGroups(data),
     ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>
       kind === undefined
         ? []

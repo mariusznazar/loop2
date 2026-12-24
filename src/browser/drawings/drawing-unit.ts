@@ -98,7 +98,7 @@ class DrawingUnavailableError extends Error {
 
 /** All that a picture of a cell depends on; the same picture need not be drawn twice. */
 type Instant = {
-  /** Of the sheet, or the place of the image among those of a described movement. */
+  /** Of the sheet, or the place of the image among those of a described movement or a clip. */
   frame: number;
   landscape: StageLandscape;
   warmth: number;
@@ -124,10 +124,13 @@ const isBackground = ({ cell }: DrawingPlace): boolean =>
   cell.drawing.kind === "landscape";
 
 /** Whether a later instant can show another frame of the cell. */
-const moves = ({ cell: { drawing } }: DrawingPlace): boolean =>
-  drawing.kind === "movement"
-    ? drawing.movement.images.length > 1
-    : drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1;
+const moves = ({ cell: { drawing } }: DrawingPlace): boolean => {
+  if (drawing.kind === "movement") return drawing.movement.images.length > 1;
+  if (drawing.kind === "clip") return drawing.clip.images.length > 1;
+  return (
+    drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1
+  );
+};
 
 /** The figure of a described movement in one of its images, once at each place it stands (D-711). */
 function figuresOf(
@@ -149,6 +152,13 @@ function shownOf(
 ): SceneShown {
   const things: SceneShown["things"] = [];
   if (drawing.kind === "movement") things.push(...figuresOf(drawing, frame));
+  if (drawing.kind === "clip")
+    things.push(
+      ...drawing.clip.images[frame].sprites.map((sprite) => ({
+        ...sprite,
+        grey: false,
+      })),
+    );
   if (drawing.kind === "sprite") {
     const { picture, x, y, grey, mark } = drawing;
     // As its sheet is drawn, so it is never turned over.

@@ -208,3 +208,28 @@ test("the cells of a row of a described movement share one clock, and a gap amon
     ],
   );
 });
+
+test("a cell of a clip moves by its own time and stands on its still image under reduced motion", () => {
+  // Three images, 100 ms a beat and the middle one of two beats, as of a described movement.
+  const clip = {
+    label: "clip",
+    loads: [],
+    drawing: {
+      kind: "clip",
+      clip: {
+        images: [{}, { beats: 2 }, {}],
+        beatMs: 100,
+        repeats: false,
+        still: 1,
+      },
+    },
+  };
+  assert.deepEqual(imagesAt([clip], [0, 100, 300, 1400, 1500]), [
+    [0],
+    [1],
+    [2],
+    [0],
+    [1],
+  ]);
+  assert.deepEqual(imagesAt([clip], [900], true), [[1]]);
+});

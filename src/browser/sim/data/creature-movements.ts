@@ -21,6 +21,19 @@ export const CREATURE_POSES: Record<CreatureId, ScenePicture> = {
   fox: { file: "fox-poses.png", width: 64, height: 64, frames: 11 },
 };
 
+/**
+ * The box of each creature standing, in pixels of its first idle frame, with the right and bottom edges
+ * left out. The places of a spell and a sign on a creature are shares of it (D-833).
+ */
+export const CREATURE_BOXES: Record<
+  CreatureId,
+  { left: number; right: number; top: number; bottom: number }
+> = {
+  wolf: { left: 1, right: 63, top: 0, bottom: 32 },
+  bear: { left: 2, right: 62, top: 11, bottom: 60 },
+  fox: { left: 7, right: 63, top: 17, bottom: 48 },
+};
+
 export type CreatureImage = {
   /** One of the creature's sheets in `SCENE_CREATURES`, or `poses`, its sheet in `CREATURE_POSES`. */
   sheet: keyof SceneCreatureSheets | "poses";
