@@ -4,6 +4,7 @@
  * reduced motion come in from the host, which says when a reading is taken and when what runs ends.
  */
 import type { GameEvent } from "../sim/run.js";
+import { encounterTurns } from "../sim/run-readouts.js";
 import type { GameState } from "../sim/types.js";
 import {
   advanceMemory,
@@ -12,6 +13,7 @@ import {
   runsEnded,
 } from "./scene-memory.js";
 import type { MomentShown, SceneMemory } from "./scene-memory.js";
+import { GAME_MOVEMENTS } from "./scene-movement.js";
 import { sceneDrawing } from "./scene-picture.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import type { SceneInstant } from "./scene-thing.js";
@@ -41,6 +43,29 @@ export function createReadings(
     };
   }
 
+  /**
+   * The memory after the reading of `state`. The turns of a fight are asked for here, at a reading and
+   * never at a frame, since counting them passes the minutes of the fight.
+   */
+  function advanced(
+    before: SceneMemory,
+    state: GameState,
+    events: readonly GameEvent[],
+    now: SceneInstant,
+    late = 0,
+  ): SceneMemory {
+    return advanceMemory(
+      before,
+      state,
+      drawing,
+      events,
+      () => reachedAt(before, now),
+      { ...now, late },
+      GAME_MOVEMENTS,
+      encounterTurns(state),
+    );
+  }
+
   return {
     /** Takes a reading; false where it brings nothing new. */
     take(state: GameState, events: readonly GameEvent[]): boolean {
@@ -55,14 +80,21 @@ export function createReadings(
         before = firstMemory(state, []);
       else before = walkSettled(memory, now);
       drawing = sceneDrawing(state);
-      const reached = () => reachedAt(before, now);
-      memory = advanceMemory(before, state, drawing, events, reached, now);
+      memory = advanced(before, state, events, now);
       passed = now.scene;
       goingSince = drawing?.standing === "going" ? now.moment : null;
       return true;
     },
+    /**
+     * Ends what runs and reads the same state again, so that a fight has its plan and its view at the
+     * very next frame, and at the stop of its attack its turns still wait for „Wznów” (D-831).
+     */
     endRuns() {
-      if (memory !== null) memory = runsEnded(memory);
+      if (memory === null) return;
+      const now = instant();
+      const ended = walkSettled(runsEnded(memory), now);
+      const { lastState, seenEvents } = ended;
+      memory = advanced(ended, lastState, seenEvents, now, now.scene - passed);
     },
     /** The moment whose effect plays; null where none does. */
     playing(): MomentShown | null {

@@ -542,7 +542,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
   /** Ends what runs, after the screen is told of a moment that cannot go on. */
   function endRuns(): void {
     ends.follow();
-    readings.endRuns();
+    guard.run(() => readings.endRuns());
   }
 
   /** A change of the setting in either direction plays nothing again (D-317). */
@@ -598,7 +598,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
       if (moved === null || !take(state, events)) return;
       ends.follow();
       // An effect whose turn comes while the scene is hidden is overdue at the return (D-317).
-      if (sight.hidden()) readings.endRuns();
+      if (sight.hidden()) guard.run(() => readings.endRuns());
       if (moved.value) conditionChanged();
       else draw();
     },

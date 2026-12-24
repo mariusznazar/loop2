@@ -124,6 +124,9 @@ export type SceneMemory = {
   turnsTold: boolean;
 };
 
+/** The times of a reading; `late` is how long the scene has gone on since its state was returned. */
+export type ReadingTimes = SceneTimes & { late?: number };
+
 /**
  * A reading as the memory takes it: the game state, the scene's drawing of it, the events of the
  * simulation call, whether they are new to the scene, whether a map run started among them, the times
@@ -135,7 +138,7 @@ type Reading = {
   events: readonly GameEvent[];
   fresh: boolean;
   started: boolean;
-  times: SceneTimes;
+  times: ReadingTimes;
   data: MovementData;
   turns: EncounterTurns | undefined;
 };
@@ -487,7 +490,7 @@ function combatUnderWay({
 
 /** The fight under way as its plan takes it. */
 function fightRead(
-  { state, turns, data }: Reading,
+  { state, turns, data, times }: Reading,
   run: GameMapRun,
   combat: ActiveCombat,
 ): FightRead {
@@ -497,7 +500,8 @@ function fightRead(
     turns: fightTurns(looks, combat.creatureId, data),
     leftMs:
       (leftMinutes * 1000 - state.realMsCarry) /
-      (BALANCE.gameMinutesPerRealSecond * state.pace),
+        (BALANCE.gameMinutesPerRealSecond * state.pace) -
+      (times.late ?? 0),
     minutes: combat.resolveMinute - combat.attackMinute,
     pace: state.pace,
   };
@@ -646,7 +650,7 @@ export function advanceMemory(
   drawing: SceneDrawing | null,
   events: readonly GameEvent[],
   reached: () => number,
-  times: SceneTimes,
+  times: ReadingTimes,
   data: MovementData = GAME_MOVEMENTS,
   turns?: EncounterTurns,
 ): SceneMemory {
