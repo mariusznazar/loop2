@@ -184,11 +184,11 @@ for (const [where, ms, x] of PLACES) {
     });
     const attack = { kind: "attacked", minute: 3, creature: "wolf" };
     const scene = sceneOf(doing(PATROL)).read(ms, fight, [attack]);
-    // Its frame starts 2 pixels from column 44 of the character's.
+    // Its frame starts 14 pixels from column 44 of the character's.
     const wolf = (at) =>
       scene.at(at).things.find((thing) => fileOf(thing).startsWith("wolf"));
-    assert.equal(wolf(ms + 300).x, x + 47);
-    assert.equal(wolf(ms + 4000).x, x + 47);
+    assert.equal(wolf(ms + 300).x, x + 59);
+    assert.equal(wolf(ms + 4000).x, x + 59);
     assert.deepEqual(placeOf(scene, ms + 4000), [x, "right"]);
   });
 
