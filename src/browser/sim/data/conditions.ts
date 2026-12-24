@@ -231,7 +231,7 @@ export const CONDITIONS = {
     group: "other",
     target: "none",
     description:
-      "Spełniony, gdy do chwili, od której napaść jest możliwa, zostało mniej minut, niż podano.",
+      "Spełniony, gdy do chwili, od której stworzenie może napaść, zostało mniej minut, niż podano.",
     place: 2,
     revealedBy: { kind: "treeDiscovered", skill: "dodging" },
     unit: "min",
