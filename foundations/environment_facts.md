@@ -1437,6 +1437,12 @@ With Origin Cache Control enabled, as it is on every Free, Pro and Business plan
 
 - **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
 
+## esbuild-metafile-inputs
+
+The metafile of a bundle esbuild 0.28.2 makes lists under `inputs` every file reached from the bundle's entry points through the imports esbuild resolves to a file, save the sources esbuild makes itself and marks to be left out, such as its runtime.
+
+- **Source:** https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/internal/bundler/bundler.go § findReachableFiles — "// Find all files reachable from all entry points. This order should be" · "// Include this file and all files it imports" · "if record.SourceIndex.IsValid() {" · "visit(record.SourceIndex.GetIndex())" · "// Include all files reachable from any entry point" · § Bundle.Compile — "allReachableFiles := findReachableFiles(files, b.entryPoints)" · "metafileJSON = b.generateMetadataJSON(outputFiles, allReachableFiles, &options)" · § Bundle.generateMetadataJSON — "for _, sourceIndex := range allReachableFiles {" · "if b.files[sourceIndex].inputFile.OmitFromSourceMapsAndMetafile {" · "sb.WriteString(file.jsonMetadataChunk)" · § ScanBundle — "source, ast, ok := globalRuntimeCache.parseRuntime(&options)" · "OmitFromSourceMapsAndMetafile: true,"; read 2026-12-24
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
