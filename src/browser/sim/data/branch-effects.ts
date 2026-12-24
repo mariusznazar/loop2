@@ -73,6 +73,11 @@ export type BranchEffect =
         | "renewBlows";
       amount: number;
     }
+  /**
+   * What the ranks add to the number a „Zaklnij” puts into a piece, by `amount` for each rank of the
+   * one that enchants (D-793): the damage „płomyk” takes off a blow and the minutes of the warmth.
+   */
+  | { kind: "flameWeakening" | "warmthMinutes"; amount: number }
   | { kind: "lastingWrap"; blows: number }
   | { kind: "cleanFlame" | "scout" | "firstStrike" }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */

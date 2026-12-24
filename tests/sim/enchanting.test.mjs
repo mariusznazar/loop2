@@ -167,7 +167,18 @@ test("an enchanting names the thing first, then the enchantment it carries, then
 
 test("„żar” and „szron” take the place of „płomyk” alone, and no power is put in twice", () => {
   // decision: D-791 "A piece carries one enchantment for good: „płomyk” alone gives way, to „żar” or „szron”, and the power a piece carries is not put into it again, also where the mage has bought a branch since."
-  const holding = (piece) => at({ gearPieces: { mainHand: piece } });
+  // „Żar w broni” and „Szron w broni” open their actions (D-793).
+  const holding = (piece) => {
+    const run = at({ gearPieces: { mainHand: piece } });
+    const enchanting = {
+      practice: 0,
+      ranks: { weaponEmber: 1, weaponFrost: 1 },
+    };
+    return {
+      ...run,
+      character: { ...run.character, skills: { enchanting } },
+    };
+  };
   const refused = "już zaklęte: tłuk";
   const flame = holding(club(power("flame", 4)));
   assert.equal(actionRefusal(flame, FLAME), refused);

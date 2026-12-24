@@ -9,6 +9,7 @@ import {
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import type { ItemId } from "./data/items.js";
 import { wearLimit, type Enchantment, type Piece } from "./pieces.js";
+import { skillBonus } from "./skills.js";
 import type { Action, MapRun, RunCharacter, WeaponPower } from "./types.js";
 
 /** An action „Zaklnij” with its target. */
@@ -161,14 +162,23 @@ export function enchantRefusal(
     : lacking(character.backpack, ENCHANTING_PIECE);
 }
 
+/** The number a piece gets from `power` as the ranks of the one that enchants give it now (D-470). */
+function powerValue(
+  skills: RunCharacter["skills"],
+  power: EnchantmentKind,
+): number {
+  const def = ENCHANTMENTS[power];
+  return def.value + ("raisedBy" in def ? skillBonus(skills, def.raisedBy) : 0);
+}
+
 /**
- * The backpack and the pieces of the gear after „Zaklnij” put its power, with its base number, into
- * the piece and the fang left the backpack; null where it cannot be carried out, in the cases
+ * The backpack and the pieces of the gear after „Zaklnij” put its power, with the number the
+ * character's ranks give it now, into the piece and the fang left the backpack; null where it cannot be carried out, in the cases
  * `enchantRefusal` names, a garment that broke in the minutes of the enchanting among them. The
  * inputs are not changed.
  */
 export function enchanted(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack">,
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "skills">,
   action: EnchantingAction,
 ): Pick<RunCharacter, "backpack" | "gearPieces"> | null {
   if (enchantRefusal(character, action) !== null) return null;
@@ -184,7 +194,10 @@ export function enchanted(
       ...character.gearPieces,
       [slot]: {
         ...character.gearPieces[slot]!,
-        enchantment: { kind: power, value: ENCHANTMENTS[power].value },
+        enchantment: {
+          kind: power,
+          value: powerValue(character.skills, power),
+        },
       },
     },
   };

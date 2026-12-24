@@ -557,7 +557,8 @@ export const ACTIONS = {
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
   // The four „Zaklnij” put a power into their target (D-792). Until they have icons of their own they
-  // show that of „Odnów”. „Zaklnij żarem” and „Zaklnij szronem” come with „Zaklnij płomykiem”.
+  // show that of „Odnów”. „Zaklnij żarem” and „Zaklnij szronem” come with the tree of the skill that
+  // the four grow (D-195).
   enchantFlame: {
     label: "Zaklnij płomykiem",
     question: "Co zakląć?",
@@ -582,7 +583,7 @@ export const ACTIONS = {
     itemTargets: { property: "enchantable" },
     natureEnergy: 40,
     enchants: "ember",
-    revealedBy: { kind: "craftedAny", property: "enchantable" },
+    revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",
     description:
@@ -597,7 +598,7 @@ export const ACTIONS = {
     itemTargets: { property: "enchantable" },
     natureEnergy: 40,
     enchants: "frost",
-    revealedBy: { kind: "craftedAny", property: "enchantable" },
+    revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",
     description:

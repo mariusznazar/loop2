@@ -9,6 +9,7 @@ import {
   type BranchEffect,
   type UnitForms,
 } from "./branch-effects.js";
+import { ENCHANTING_BRANCHES, ENCHANTING_SKILL } from "./enchanting.js";
 import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
 
@@ -190,6 +191,7 @@ const skills = {
     grownBy: [{ action: "frost" }],
     thresholds: [5, 15, 30, 55, 90],
   },
+  enchanting: ENCHANTING_SKILL,
 } as const;
 
 export type SkillId = keyof typeof skills;
@@ -845,6 +847,7 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "slowedDamage", actions: ["spark"], amount: 3 },
   },
+  ...ENCHANTING_BRANCHES,
 } as const satisfies Record<string, BranchDef>;
 
 export type BranchId = keyof typeof BRANCHES;

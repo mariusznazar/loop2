@@ -489,3 +489,36 @@ test("made-up former names: two items merged into one at the bound stop at it an
   );
   assert.equal(answer.state.team.chest.pieces.rope, MAX);
 });
+
+const ENCHANTING_DISCOVERED = ["enchantFlame", "enchantEmber", "enchantFrost"];
+
+test("a game of version 29 that holds „Odnów” gets „Zaklnij płomykiem”, the tree, „żarem” and „szronem”, not „ciepłem”, and its mages the skill with no practice", () => {
+  // decision: D-548 "The crafting of one named item is such an event of an entry too: an action held that the data reveal by that crafting proves that the player crafted the item, so carrying adds also what the same crafting reveals"
+  const document = edited(DOCUMENT_OF_29, (game) => {
+    game.understanding.actions.push("renew");
+  });
+  const { state } = carried(document);
+  assert.deepEqual(
+    state.understanding.actions.filter((kind) => kind.startsWith("enchant")),
+    ENCHANTING_DISCOVERED,
+  );
+  assert.ok(state.understanding.trees.includes("enchanting"));
+  const [ala, , ewa] = state.team.characters;
+  assert.deepEqual(ala.skills.enchanting, { practice: 0, ranks: {} });
+  assert.equal(ewa.skills.enchanting, undefined);
+});
+
+test("„Zaklnij płomykiem” held without „Odnów” brings no „Odnów”", () => {
+  // decision: D-548 "An action that the data reveal by the crafting of any item of a list proves no item of it, and an item held proves no crafting."
+  const document = edited(DOCUMENT_OF_29, (game) => {
+    game.understanding.actions.push("enchantFlame");
+  });
+  assert.equal(
+    document.game.understanding.actions.includes("renew"),
+    false,
+    "precondition: the document holds no „Odnów”",
+  );
+  const { actions } = carried(document).state.understanding;
+  assert.ok(actions.includes("enchantFlame"), "precondition: it is held");
+  assert.equal(actions.includes("renew"), false);
+});
