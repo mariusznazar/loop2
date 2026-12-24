@@ -20,7 +20,6 @@
 import {
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useSyncExternalStore,
 } from "react";
@@ -407,16 +406,11 @@ export function ProgramPanelView({
   // The sentence, not the row: the row carries the mark of its amber bar in the same attribute (D-527).
   const advice = advisedGroup(content.program, folded);
   const wasEditing = useRef(false);
-  const place = shown.kind === "saved" ? `saved:${shown.programId}` : "copy";
-  const groups = useMemo(
-    () => content.program.groups.map((group) => group.id),
-    [content.program],
-  );
   useEffect(() => {
     const closed = wasEditing.current && !editingStands;
     wasEditing.current = editingStands;
-    hints?.report({ shared: { owner: mode, place, groups, advice, closed } });
-  }, [hints, mode, place, groups, advice, editingStands]);
+    hints?.report({ shared: { owner: mode, advice, closed } });
+  }, [hints, mode, advice, editingStands]);
   useEffect(
     () => () => hints?.report({ shared: { owner: mode, advice: null } }),
     [hints, mode],
