@@ -14,7 +14,8 @@ const game = withLocalGame(async () => {
 
 /**
  * Scrolls what scrolls in the window to `part` of its way, 0 to 1, and reads where the heading
- * stands, how far there is to scroll and each text of the window that „✕” lies on.
+ * stands, how far there is to scroll and each line of text of the window that „✕” lies on, with the
+ * sizes of the two and of their overlap, of which none is allowed.
  */
 function atPart(window, part) {
   return window.evaluate((block, share) => {
@@ -30,6 +31,7 @@ function atPart(window, part) {
     const button = close.getBoundingClientRect();
     const view = scroller.getBoundingClientRect();
     const under = [];
+    const at = (from, to) => `${from.toFixed(1)}–${to.toFixed(1)}`;
     const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     for (let text = texts.nextNode(); text; text = texts.nextNode()) {
       if (close.contains(text) || text.textContent.trim() === "") continue;
@@ -42,13 +44,16 @@ function atPart(window, part) {
         const bottom = inside
           ? Math.min(line.bottom, view.bottom)
           : line.bottom;
-        if (
-          Math.min(bottom, button.bottom) - Math.max(top, button.top) > 0.5 &&
-          Math.min(line.right, button.right) -
-            Math.max(line.left, button.left) >
-            0.5
-        )
-          under.push(text.textContent);
+        const width =
+          Math.min(line.right, button.right) - Math.max(line.left, button.left);
+        const height =
+          Math.min(bottom, button.bottom) - Math.max(top, button.top);
+        if (width > 0 && height > 0)
+          under.push(
+            `„${text.textContent}” x ${at(line.left, line.right)} y ${at(top, bottom)}, ` +
+              `„✕” x ${at(button.left, button.right)} y ${at(button.top, button.bottom)}, ` +
+              `overlap ${width.toFixed(1)} × ${height.toFixed(1)} px, allowed 0 × 0 px`,
+          );
       }
     }
     return {
@@ -83,8 +88,16 @@ for (const layout of Object.keys(LAYOUTS))
         ["end", 1],
       ]) {
         const read = await atPart(window, share);
-        assert.deepEqual(read.under, [], `text under „✕” at the ${name}`);
-        assert.equal(read.heading, start.heading, `the heading at the ${name}`);
+        const where = `headquarters, ${layout} layout, the list at its ${name}`;
+        assert.equal(
+          read.under.map((found) => `${where}: ${found}`).join("\n"),
+          "",
+        );
+        assert.equal(
+          read.heading,
+          start.heading,
+          `${where}: the top of the heading, measured and allowed in px`,
+        );
       }
     });
   });
