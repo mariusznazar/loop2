@@ -9723,7 +9723,7 @@ subject to the same reset on a change of a rule's content.
 - **Origin:** none
 
 *Rationale:* The count is the sign that a program rule is dead — one standing too low is caught
-by one above it and stays silent for a whole map run, giving no other sign of it. The game's whole diagnostics stands on the same program giving the same result. A bare „1×” reads as a limit of one. A new player had no information about how the program works, so the line over the rules says both that they are checked from the top and which rule wins, the first group and the first rule in it whose condition holds, on Programy too, where the player writes them. A folded rule group says nothing without the sum of its rules. A program rule whose content changed is
+by one above it and stays silent for a whole map run, and the mark of its fault with the explanation under it is the one sign of it (D-305). The game's whole diagnostics stands on the same program giving the same result. A bare „1×” reads as a limit of one. A new player had no information about how the program works, so the line over the rules says both that they are checked from the top and which rule wins, the first group and the first rule in it whose condition holds, on Programy too, where the player writes them. A folded rule group says nothing without the sum of its rules. A program rule whose content changed is
 another program rule, so its count starts again, while its group and its place arrange when the
 same rule can act. Keeping the last run's counts lets the player inspect the program after that
 run ends, whichever way it ends, the run that solved a map included. Accepted with it: a count
