@@ -177,7 +177,7 @@ export type ProgramPanel = {
 
 const NO_GROUPS: readonly GroupId[] = [];
 
-/** The mark of the row whose rule the advice of a common condition speaks of first (D-810). */
+/** The mark of the sentence of the rule that the advice of a common condition speaks of first (D-810). */
 const SHARED_RULE_MARK: HintElement = "sharedRule";
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
@@ -401,8 +401,9 @@ export function ProgramPanelView({
       />
     ) : null;
 
-  // The advice of a common condition (D-810) goes to the tracker with the closing of an editing, and the row of
-  // its first rule carries the mark the step lights up; a panel that leaves the screen takes its advice away.
+  // The advice of a common condition (D-810) goes to the tracker with the closing of an editing, and the sentence
+  // of its first rule carries the mark the step lights up; a panel that leaves the screen takes its advice away.
+  // The sentence, not the row: the row carries the mark of its amber bar in the same attribute (D-527).
   const advice = advisedGroup(content.program, folded);
   const wasEditing = useRef(false);
   useEffect(() => {
@@ -415,15 +416,15 @@ export function ProgramPanelView({
     [hints, mode],
   );
   useLayoutEffect(() => {
-    const row =
+    const sentence =
       advice === null
         ? null
         : editing.current?.querySelector<HTMLElement>(
-            `[data-rule="${advice.firstRuleId}"]`,
+            `[data-rule="${advice.firstRuleId}"] .rule-sentence`,
           );
-    if (!row || row.hasAttribute(TUTORIAL_MARKS.element)) return undefined;
-    row.setAttribute(TUTORIAL_MARKS.element, SHARED_RULE_MARK);
-    return () => row.removeAttribute(TUTORIAL_MARKS.element);
+    if (!sentence) return undefined;
+    sentence.setAttribute(TUTORIAL_MARKS.element, SHARED_RULE_MARK);
+    return () => sentence.removeAttribute(TUTORIAL_MARKS.element);
   }, [advice, editingStands, content.program]);
 
   const head =
