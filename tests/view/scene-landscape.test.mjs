@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
@@ -80,6 +81,57 @@ test("the forest stands in the tables of the landscapes: its kind, and a layout 
     plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   });
   assert.equal(SCENE_FOREST.length, 22);
+});
+
+/** The fields an element of each list of a layout may hold: its picture and its place. */
+const ELEMENT_FIELDS = {
+  strips: ["mirrored", "picture", "x", "y"],
+  marks: ["far", "mirrored", "near", "picture", "x"],
+  things: ["mirrored", "picture", "x", "y"],
+  walls: ["mirrored", "picture", "side", "y"],
+};
+
+/** The elements that hold another field, or a picture of another size than the one of their kind. */
+const elementsWithSize = (kinds, layouts) =>
+  Object.entries(layouts).flatMap(([of, layout]) =>
+    Object.entries(ELEMENT_FIELDS).flatMap(([list, fields]) =>
+      layout[list]
+        .filter(
+          (element) =>
+            !isDeepStrictEqual(Object.keys(element).sort(), fields) ||
+            !Object.values(kinds[layout.kind].pictures).some((picture) =>
+              isDeepStrictEqual(picture, element.picture),
+            ),
+        )
+        .map(({ picture }) => `${of}: ${picture.file} in ${list}`),
+    ),
+  );
+
+test("no strip, mark, thing or wall of any layout holds a size", () => {
+  // decision: D-622 "An element names its picture and its place and holds no size"
+  assert.deepEqual(elementsWithSize(SCENE_KINDS, SCENE_LAYOUTS), []);
+  const reed = { file: "reed.png", width: 10, height: 20, frames: 1 };
+  const kinds = { bog: { pictures: { reed } } };
+  const upright = { picture: reed, x: 10, y: 100, mirrored: false };
+  const elements = {
+    strips: upright,
+    marks: { picture: reed, x: 10, near: 110, far: 100, mirrored: false },
+    things: upright,
+    walls: { picture: reed, side: "left", y: 100, mirrored: false },
+  };
+  for (const [list, element] of Object.entries(elements)) {
+    const withElement = (held) => ({
+      bog1: { ...madeUpLayout([]), [list]: [held] },
+    });
+    assert.deepEqual(elementsWithSize(kinds, withElement(element)), []);
+    for (const sized of [
+      { ...element, scale: 0.8 },
+      { ...element, picture: { ...reed, width: 8 } },
+    ])
+      assert.deepEqual(elementsWithSize(kinds, withElement(sized)), [
+        `bog1: reed.png in ${list}`,
+      ]);
+  }
 });
 
 /** The maps whose layout belongs to another kind than theirs. */
