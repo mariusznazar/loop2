@@ -181,7 +181,7 @@ test("a weapon enchanted on a map run of an older save is its character's enchan
   // invariant: saved-game-reader
   const enchanted = club({ kind: "frost", value: 1 });
   const document = structuredClone(DOCUMENT);
-  document.version = 29;
+  document.version = 30;
   const [character] = document.game.team.characters;
   assert.equal(document.game.run.character.id, character.id, "precondition");
   character.gear.mainHand = "club";

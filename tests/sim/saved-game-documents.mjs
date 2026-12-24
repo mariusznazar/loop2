@@ -24,6 +24,8 @@ function ended(game) {
   game.discovery = null;
   game.realMsCarry = 0;
   game.run.current = null;
+  // An ended run keeps its faults only as an outing (`RuleFaults`); the documents of this file end without a fault.
+  game.ruleFaults = { rules: {}, outing: null };
 }
 
 /** The run's map solved and completed by its character, with the deposit at the completion. */

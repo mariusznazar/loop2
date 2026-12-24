@@ -69,6 +69,18 @@ export function finishGathering(
   };
 }
 
+/**
+ * How many pieces one gathering takes from its tile at once, before the tile's stock and the room of
+ * the backpack cap it: `PATROL_LIMIT` for a patrol, one piece and one more for each gather-amount
+ * bonus of `skills` otherwise (D-120).
+ */
+export function gatheringAmount(
+  skills: CharacterSkills,
+  patrol: boolean,
+): number {
+  return patrol ? PATROL_LIMIT : 1 + skillBonus(skills, "gatherAmount");
+}
+
 /** The draw of the gathering and the piece it may move into the backpack (`finishGathering`). */
 function gatherPieces(
   state: Gathering,
@@ -96,7 +108,7 @@ function gatherPieces(
   const amount = Math.min(
     pieces,
     backpackRoom(character),
-    patrol ? PATROL_LIMIT : 1 + skillBonus(skills, "gatherAmount"),
+    gatheringAmount(skills, patrol),
   );
   return {
     tiles: state.tiles.map((tile) =>

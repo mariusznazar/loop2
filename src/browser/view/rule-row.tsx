@@ -2,10 +2,11 @@
  * The row of a rule and the header of a group in the list of rules (D-288, D-296, D-306), with the
  * parts only they draw; a press on either may become its drag (`rule-drag.ts`). It is kept apart from
  * `rule-list.tsx` so that the rows can change on their own, and it imports nothing from that file
- * (D-425): what both use is defined here. A row and a header hold no button but the header's
- * collapser, and none stands as open, since the editing takes the place of the list (D-288, D-308).
+ * (D-425): what both use is defined here. A row holds no button but the mark of its fault (D-305), a
+ * header holds none but its collapser, and none stands as open, since the editing takes the place of the
+ * list (D-288, D-308).
  */
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import type {
   CSSProperties,
   KeyboardEvent,
@@ -17,6 +18,7 @@ import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
+import type { RuleFault } from "../sim/rule-faults.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
   GameState,
@@ -40,6 +42,13 @@ import {
   groupSummary,
   type SentencePiece,
 } from "./rule-sentence.js";
+import {
+  causeOf,
+  FaultExplanation,
+  FaultMark,
+  faultWords,
+  GroupFaultMark,
+} from "./rule-fault.js";
 import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
@@ -267,6 +276,22 @@ export type ListParts = {
   pick: PickMarks | null;
   /** The rule whose amber bar carries the mark of the step „Pomarańczowy pasek” (D-527); null where none does. */
   amber: RuleId | null;
+  /** The program the rows draw: a covered rule's explanation quotes the row of the rule that covers it. */
+  program: Program;
+  /** The standing marks of the rules, each with its fault (`standingMarks`); empty where none stands (D-305). */
+  faults: Record<RuleId, RuleFault>;
+  /** The name of the character the explanations of the faults give. */
+  name: string;
+  /** The rule whose explanation is unfolded, or null where none is (one at a time). */
+  openFault: RuleId | null;
+  /** Unfolds the explanation of a rule's fault, or folds it where it stands. */
+  toggleFault: (id: RuleId) => void;
+  /** The rules set apart by „Pokaż obie reguły” while its explanation stands (D-811); empty where none is. */
+  apart: readonly RuleId[];
+  /** Sets the rule of an explanation and its cause apart, unfolding the groups of both (D-811). */
+  showBoth: (id: RuleId) => void;
+  /** Unfolds a folded group and the explanation of its first rule with a fault (the mark of its header). */
+  openGroupFault: (groupId: GroupId) => void;
   drag: RuleDrag;
   /** The ref of a control the focus may need to reach, kept under its key while it stands. */
   track: (key: string) => (element: HTMLElement | null) => void;
@@ -321,14 +346,23 @@ function Grip() {
  */
 function RuleSide({
   plaqueWords,
+  mark,
   time,
   count,
 }: {
   plaqueWords: string[];
+  /** The mark of the rule's fault, or null where it stands none (D-305). */
+  mark: ReactNode;
   time: string | null;
   count: number | null;
 }) {
-  if (plaqueWords.length === 0 && time === null && count === null) return null;
+  if (
+    plaqueWords.length === 0 &&
+    mark === null &&
+    time === null &&
+    count === null
+  )
+    return null;
   return (
     <span className="rule-side">
       {plaqueWords.length === 0 ? null : (
@@ -343,6 +377,7 @@ function RuleSide({
           ))}
         </span>
       )}
+      {mark}
       {time === null ? null : <span className="rule-time">{time}</span>}
       {count === null ? null : (
         <span className="rule-count">{countText(count)}</span>
@@ -368,6 +403,12 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
   const { state, counts, signs, drag, track, onOpen, pick } = parts;
   const each = group.rules[index];
   const mark = pick?.marks.get(`rule:${each.id}`);
+  const fault: RuleFault | undefined = parts.faults[each.id];
+  const explained = fault !== undefined && parts.openFault === each.id;
+  const words =
+    fault === undefined
+      ? null
+      : faultWords(parts.program, each.id, fault, parts.name);
   const plaqueWords = [
     parts.plaques.now === each.id ? "teraz" : null,
     parts.plaques.next === each.id ? "potem" : null,
@@ -391,75 +432,97 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
           ? " running"
           : "";
   return (
-    <li
-      className={`rule-list-row${standing}${
-        judged === undefined ? "" : ` bar-${judged.bar}`
-      }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}`}
-      data-rule={each.id}
-      {...(parts.amber === each.id
-        ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
-        : {})}
-      tabIndex={0}
-      ref={track(`rule:${each.id}:open`)}
-      onClick={(event) => {
-        if (clickedBare(event)) openRule();
-      }}
-      onKeyDown={(event) => {
-        if (!asksToOpen(event)) return;
-        event.preventDefault();
-        openRule();
-      }}
-      onPointerDown={(event) =>
-        drag.press(event, { kind: "rule", id: each.id })
-      }
-    >
-      {pick === null || mark === undefined ? null : (
-        <PickLight key={pick.round} mark={mark} />
-      )}
-      <RowText onOpen={openRule}>
-        <Grip />
-        <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
-        <span className="rule-sentence">
-          <span className="rule-condition">
-            <SentenceParts pieces={conditionParts(each.condition)} />
-          </span>
-          <span className="rule-line">
-            <span className="rule-arrow">→</span>
-            <span className="rule-line-text rule-line-flow">
-              {isGonePart(each.action) ? (
-                <span className="rule-action rule-gone">
-                  {actionSentence(each.action)}
-                </span>
-              ) : (
-                <span className="rule-action">
-                  <span
-                    className="icon-mask"
-                    aria-hidden="true"
-                    style={
-                      {
-                        "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
-                      } as CSSProperties
-                    }
-                  />
-                  {actionSentence(each.action)}
-                </span>
-              )}
-              {reason == null ? null : (
-                <span className="rule-reason">{reason}</span>
-              )}
-              {pick === null || mark === undefined ? null : (
-                <PickWords key={pick.round} mark={mark} />
-              )}
+    <Fragment>
+      <li
+        className={`rule-list-row${standing}${
+          judged === undefined ? "" : ` bar-${judged.bar}`
+        }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}${
+          parts.apart.includes(each.id) ? " rule-apart" : ""
+        }`}
+        data-rule={each.id}
+        {...(parts.amber === each.id
+          ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
+          : {})}
+        tabIndex={0}
+        ref={track(`rule:${each.id}:open`)}
+        onClick={(event) => {
+          if (clickedBare(event)) openRule();
+        }}
+        onKeyDown={(event) => {
+          if (!asksToOpen(event)) return;
+          event.preventDefault();
+          openRule();
+        }}
+        onPointerDown={(event) =>
+          drag.press(event, { kind: "rule", id: each.id })
+        }
+      >
+        {pick === null || mark === undefined ? null : (
+          <PickLight key={pick.round} mark={mark} />
+        )}
+        <RowText onOpen={openRule}>
+          <Grip />
+          <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
+          <span className="rule-sentence">
+            <span className="rule-condition">
+              <SentenceParts pieces={conditionParts(each.condition)} />
+            </span>
+            <span className="rule-line">
+              <span className="rule-arrow">→</span>
+              <span className="rule-line-text rule-line-flow">
+                {isGonePart(each.action) ? (
+                  <span className="rule-action rule-gone">
+                    {actionSentence(each.action)}
+                  </span>
+                ) : (
+                  <span className="rule-action">
+                    <span
+                      className="icon-mask"
+                      aria-hidden="true"
+                      style={
+                        {
+                          "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
+                        } as CSSProperties
+                      }
+                    />
+                    {actionSentence(each.action)}
+                  </span>
+                )}
+                {reason == null ? null : (
+                  <span className="rule-reason">{reason}</span>
+                )}
+                {pick === null || mark === undefined ? null : (
+                  <PickWords key={pick.round} mark={mark} />
+                )}
+              </span>
             </span>
           </span>
-        </span>
-        <RuleSide
-          plaqueWords={plaqueWords}
-          time={time}
-          count={counts === null ? null : (counts[each.id] ?? 0)}
+          <RuleSide
+            plaqueWords={plaqueWords}
+            mark={
+              fault === undefined ? null : (
+                <FaultMark
+                  id={each.id}
+                  open={explained}
+                  onToggle={() => parts.toggleFault(each.id)}
+                />
+              )
+            }
+            time={time}
+            count={counts === null ? null : (counts[each.id] ?? 0)}
+          />
+        </RowText>
+      </li>
+      {explained && words !== null ? (
+        <FaultExplanation
+          id={each.id}
+          words={words}
+          onBoth={
+            causeOf(fault) === null ? null : () => parts.showBoth(each.id)
+          }
         />
-      </RowText>
-    </li>
+      ) : null}
+    </Fragment>
   );
 }
 
@@ -479,6 +542,10 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const { counts, folded, signs, drag, track, onOpen, edits, pick } = parts;
   const summary = groupSummary(group, counts);
   const isFolded = folded.includes(group.id);
+  // The mark stands in a folded header only, when one of the group's rules has a fault (D-305).
+  const groupFault = isFolded
+    ? group.rules.find((each) => parts.faults[each.id] !== undefined)
+    : undefined;
   const openGroup = () => onOpen({ groupId: group.id, ruleId: null });
   const bar = signs?.judgement.groups[group.id];
   const mark = pick?.marks.get(`group:${group.id}`);
@@ -524,6 +591,11 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
               <span className="rule-list-size">
                 {ruleCountText(summary.ruleCount)}
               </span>
+              {groupFault === undefined ? null : (
+                <GroupFaultMark
+                  onToggle={() => parts.openGroupFault(group.id)}
+                />
+              )}
               {summary.executed === null ? null : (
                 <span className="rule-list-count">
                   {countText(summary.executed)}

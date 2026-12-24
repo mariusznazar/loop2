@@ -17,9 +17,16 @@
  * panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
  * first map run (D-482). Nothing runs when the module is imported.
  */
-import { useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import type { HintElement } from "../sim/data/hints.js";
+import { standingMarks } from "../sim/fault-marks.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
 import { mapRunEnded } from "../sim/run-end.js";
@@ -43,6 +50,7 @@ import {
   type PanelActions,
   type ShownProgram,
 } from "./program-panel-parts.js";
+import { markedName } from "./rule-fault.js";
 import { RuleListView } from "./rule-list.js";
 import { RulePanelView } from "./rule-panel.js";
 import { useDescribed } from "./rule-editing.js";
@@ -52,6 +60,7 @@ import {
 } from "./run-screen-reading.js";
 import { TripPlanView } from "./trip-plan.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { advisedGroup } from "./tutorial-shared.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the panel's controls ask for; the game view turns each into a simulation call. */
@@ -167,6 +176,9 @@ export type ProgramPanel = {
 };
 
 const NO_GROUPS: readonly GroupId[] = [];
+
+/** The mark of the sentence of the rule that the advice of a common condition speaks of first (D-810). */
+const SHARED_RULE_MARK: HintElement = "sharedRule";
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
 const NO_QUESTION: RunScreenReading = {
@@ -389,6 +401,32 @@ export function ProgramPanelView({
       />
     ) : null;
 
+  // The advice of a common condition (D-810) goes to the tracker with the closing of an editing, and the sentence
+  // of its first rule carries the mark the step lights up; a panel that leaves the screen takes its advice away.
+  // The sentence, not the row: the row carries the mark of its amber bar in the same attribute (D-527).
+  const advice = advisedGroup(content.program, folded);
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    const closed = wasEditing.current && !editingStands;
+    wasEditing.current = editingStands;
+    hints?.report({ shared: { owner: mode, advice, closed } });
+  }, [hints, mode, advice, editingStands]);
+  useEffect(
+    () => () => hints?.report({ shared: { owner: mode, advice: null } }),
+    [hints, mode],
+  );
+  useLayoutEffect(() => {
+    const sentence =
+      advice === null
+        ? null
+        : editing.current?.querySelector<HTMLElement>(
+            `[data-rule="${advice.firstRuleId}"] .rule-sentence`,
+          );
+    if (!sentence) return undefined;
+    sentence.setAttribute(TUTORIAL_MARKS.element, SHARED_RULE_MARK);
+    return () => sentence.removeAttribute(TUTORIAL_MARKS.element);
+  }, [advice, editingStands, content.program]);
+
   const head =
     mode === "run" ? (
       <RunHead
@@ -446,6 +484,8 @@ export function ProgramPanelView({
             legend={copyShown && described}
             pick={copyShown ? pick : null}
             copyOfRun={mode === "run" && copyShown}
+            faults={standingMarks(state, shown)}
+            name={markedName(state)}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}

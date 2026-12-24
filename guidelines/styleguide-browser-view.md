@@ -1108,9 +1108,12 @@ układu komputera zostają takie, jakie są.
   przycisku — trzyma minimum (D-396). To jedyny wyjątek od minimum: D-47 liczy każdy odnośnik jako
   kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
 - Wiersz, który otwiera się dotknięciem, otwiera się dotknięciem w dowolnym miejscu poza
-  swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wiersz reguły nie
-  ma przycisków, a nagłówek grupy ma tylko zwijak: przesuwanie i usuwanie stoją w edycji, więc
-  chybione dotknięcie niczego nie przesuwa ani nie usuwa (D-288).
+  swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wyjątkiem jest pole
+  dotyku znaku „!” wiersza reguły: stoi w prawej kolumnie, gdzie żaden tekst nie jest dotykany,
+  a dotknięcie w nim tylko rozwija wyjaśnienie i niczego nie zmienia (D-305). Wiersz reguły nie
+  ma przycisku poza znakiem wyjaśnienia (D-305), a nagłówek grupy ma tylko zwijak i, gdy grupa
+  jest zwinięta, ten znak: przesuwanie i usuwanie stoją w edycji, więc chybione dotknięcie niczego
+  nie przesuwa ani nie usuwa (D-288).
 
 Przegląd zmiany czyta każdą kontrolkę zmienionego ekranu wobec minimum, w pomiarze z
 `.claude/skills/loop2-play/SKILL.md` (lista `touchAreasSmallerThan48`), i każdą czynność wobec
@@ -1578,19 +1581,19 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** Tło `highlight` pod kursorem na wierszu reguły, która wygrywa; „Usuń warunek” w wierszu warunku obok jego zdania.
 
-Pliki: lista `src/browser/view/rule-list.tsx` z wierszem i nagłówkiem `src/browser/view/rule-row.tsx` i przeciąganiem `src/browser/view/rule-drag.ts`; edycja `src/browser/view/rule-editing.tsx` z `src/browser/view/rule-panel.tsx`, warunkiem `src/browser/view/condition-field.tsx` i wyborami `src/browser/view/rule-pick.tsx`; arkusz `src/browser/program-panel.css` — wiersze, ramki warunku i nawiasu, układ telefonu.
+Pliki: lista `src/browser/view/rule-list.tsx` z wierszem i nagłówkiem `src/browser/view/rule-row.tsx` i przeciąganiem `src/browser/view/rule-drag.ts`; edycja `src/browser/view/rule-editing.tsx` z `src/browser/view/rule-panel.tsx`, warunkiem `src/browser/view/condition-field.tsx` i wyborami `src/browser/view/rule-pick.tsx`; arkusz `src/browser/program-panel.css` — wiersze, ramki warunku i nawiasu, układ telefonu. Znak wyjaśnienia i jego wyjaśnienie: `src/browser/view/rule-fault.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Wiersz reguły ma trzy stopnie jasności: warunek w `text`, „→” i numer w `text-label`, czynność w `text-strong` w wadze `--font-weight-emphasis`, za nią powód, gdy reguła nie może ruszyć, w `warning`; czas (D-293) i „Wykonano {n}×” (D-93) stoją w kolumnie po prawej wiersza, w `text-label` w rozmiarze podpisu. Powód: warunek jest treścią do przeczytania, nie dopiskiem (D-40), a długie zdanie łamie się obok kolumny, nie spycha jej pod siebie.
+- Wiersz reguły ma trzy stopnie jasności: warunek w `text`, „→” i numer w `text-label`, czynność w `text-strong` w wadze `--font-weight-emphasis`, za nią powód, gdy reguła nie może ruszyć, w `warning`; czas (D-293), „Wykonano {n}×” (D-93) i znak wyjaśnienia (D-305) stoją w kolumnie po prawej wiersza, w `text-label` w rozmiarze podpisu, a znak w swojej roli (poniżej). Powód: warunek jest treścią do przeczytania, nie dopiskiem (D-40), a długie zdanie łamie się obok kolumny, nie spycha jej pod siebie.
 - Numer reguły i grupy stoi w kolumnie o najmniejszej szerokości `--space-xl`, a zdanie obok niej. Powód: zdanie każdej reguły i grupy zaczyna się w tym samym miejscu.
 - Pasek stanu kopii przejścia stoi po lewej każdego wiersza i nagłówka, w grubości `--bar-width`, wcięty razem z wierszami, więc paski grupy i jej reguł stoją w dwóch kolumnach; wiersz pod kursorem stoi na `highlight`, o ile nie ma tła stanu. Powód: pasek grupy i pasek reguły czyta się osobno, a tło stanu mówi o regule (D-308).
-- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
+- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, a w zwiniętej grupie ze znakiem wyjaśnienia (D-305) znak przed sumą „Wykonano”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
 - Reguły grupy, jej „+ reguła” i „Pusta grupa — przepuszcza dalej.” (D-301) stoją wcięte o `--space-m`, w telefonie o `--space-s`; wiersze rozdziela linia `divider` o grubości `--frame-width`, a grupy taka linia z odstępem `--space-l` po ostatniej części grupy i `--space-m` nad nagłówkiem, oba należące do grupy. Powód: widać, gdzie kończy się reguła, a reguła przeciągnięta nad odstępem ląduje w grupie.
 - Napis „tu wyląduje” stoi na prawym końcu swojej linii w `text-strong` na `panel`. Powód: wiersz pod napisem nie prześwituje.
 - Zdanie „Zmiana zeruje passę tego przejścia.” (D-302) stoi na dole edycji kopii nad przyciskami; na mapie, która jest zamówieniem, stoi w tym miejscu zdanie „Zmiana zeruje passę i licznik zamówienia.” (D-302), a „Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.” pod warunkiem grupy, oba w `text-secondary`. Powód: oba są wyjaśnieniem (D-40).
@@ -1602,6 +1605,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Po „W nawias” wiersza i przesunięciu wiersz zostaje otwarty na tym samym polu w nowym miejscu, a fokus idzie na jego „⋯”, po „W nawias” listy — na ten przycisk w nowym miejscu. Po usunięciu fokus dostaje wiersz na miejscu usuniętej części, inaczej wiersz przed nią, inaczej „+ warunek” jej listy, a usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu; po zdjęciu samych nawiasów fokus idzie na pierwszy wiersz, który nawias trzymał. Fokus czeka, aż edycja narysuje nowy program. Powód: reguła Focus does not fall to the page.
 - Element, którego gra już nie ma (D-547), stoi na swoim miejscu z napisem „nie działa w tej wersji: {nazwa}”, a jego reguła jest pomijana. W wierszu reguły i w nagłówku grupy napis stoi w `warning` (`rule-gone`), bez ikony i czasu, a powodu nie powtarza się obok, bo sam już mówi, co nie działa. W polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Na liście wyprawy pozycja pokazuje napis w `warning` (`trip-gone`) z liczbą, strzałkami i przyciskiem usunięcia. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
+- Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Stoi w kolumnie po prawej wiersza, obok czasu i „Wykonano {n}×”, a w nagłówku zwiniętej grupy przed jej sumą „Wykonano”, gdy któraś z jej reguł ma znak. Nie bierze `accent` (D-499) ani tła stanu reguły, `rule-winning` ani `rule-running` (D-308); pod kursorem ma tło `highlight` jak każdy wspólny przycisk. Czytnik ekranu czyta jego słowa tak, że mówi, co się rozwinie, i czy wyjaśnienie stoi otwarte (`aria-expanded`). Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
+- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
+- Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku. Kliknięcie w niego rozwija grupę i wyjaśnienie pierwszej od góry reguły ze znakiem; przy rozwiniętej grupie nagłówek znaku nie pokazuje, bo stoi przy każdej regule osobno. Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie (D-295, D-305).
+- Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
+- „Pokaż obie reguły” wyróżnia oba wiersze, reguły ze znakiem i regułę, która jest jej przyczyną, obrysem w `warning` wewnątrz ich krawędzi, nigdy tłem, więc tło wiersza, który wygrywa, i jego belka zostają widoczne. Obrys trwa, aż wyjaśnienie zostanie zwinięte. Obrys nie jest ramką przy tekście w sensie D-279, bo mówi o regułach, nie o tekście w wierszu. `warning` ma już co najmniej 4,5:1 na pięciu tłach, więc obrys nie dokłada pary do sprawdzenia. Powód: tło wiersza mówi o stanie reguły (D-308), a obrys w `accent` byłby zaproszeniem do działania, którego tu nie ma (D-811, D-499).
+- Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
 
 ### Hints of the tutorial
 
