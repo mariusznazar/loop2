@@ -79,8 +79,8 @@ const skills = {
   },
   kicking: {
     name: "Kopanie",
-    grownBy: [{ action: "kick" }],
-    thresholds: [10, 30, 60, 105],
+    grownBy: [{ action: "kick" }, { action: "kickPaw" }],
+    thresholds: [10, 30, 60, 105, 170, 260],
   },
   dodging: {
     name: "Unik przed ciosem",
@@ -405,6 +405,7 @@ export const BRANCHES = {
     effect: { kind: "weakening", actions: ["kick"], amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
   },
+  pawKick: BRANCHES_WITHOUT_NUMBER.pawKick,
   agileDodge: {
     skill: "dodging",
     tier: 1,

@@ -15,7 +15,8 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature.
+ * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature; an
+ * action whose combat holds `leaves` alone deals no damage.
  */
 export type CombatEffect = (
   | { damage: number }
@@ -27,14 +28,18 @@ export type CombatEffect = (
 ) & { leaves?: LastingEffect };
 
 /**
- * An effect that stays on the creature for `turns` of its turns (D-140): a stun takes them, a burn
- * takes `damage` health in each, a slow takes every other one. `recast` says what a second cast does
- * while the effect lasts: it sets the turns anew, or it cannot be carried out.
+ * An effect that stays on the creature (D-140). For `turns` of its turns a stun takes them, a burn
+ * takes `damage` health in each and a slow takes every other one. A cut of its blows has no number of
+ * turns and lasts to the end of the fight: each blow loses the strength the creature's data give it
+ * divided by `divisor`, rounded down (D-771). `recast` says what a second cast does while the effect
+ * lasts: it sets the effect anew, or it cannot be carried out.
  */
-export type LastingEffect = {
-  turns: number;
-  recast: "refreshes" | "refused";
-} & ({ kind: "stun" } | { kind: "burn"; damage: number } | { kind: "slow" });
+export type LastingEffect = { recast: "refreshes" | "refused" } & (
+  | { kind: "stun"; turns: number }
+  | { kind: "burn"; turns: number; damage: number }
+  | { kind: "slow"; turns: number }
+  | { kind: "blowCut"; divisor: number }
+);
 
 export type ActionDef = {
   label: string;
@@ -367,6 +372,23 @@ export const ACTIONS = {
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
     description: "W walce kopie stworzenie, bez żadnej broni.",
+  },
+  // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
+  // striking weaker by a third of its blow to the end of the fight (D-771). Its icon is borrowed from
+  // „Kopnij”.
+  kickPaw: {
+    label: "Kopnij w łapę",
+    group: "foodAndCombat",
+    status: "Kopie w łapę",
+    minutes: null,
+    revealedBy: { kind: "treeDiscovered", skill: "kicking" },
+    combat: {
+      leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
+    },
+    icon: "boot-kick",
+    iconTitle: "Boot kick icon",
+    description:
+      "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
   },
   dodge: {
     label: "Odskocz",

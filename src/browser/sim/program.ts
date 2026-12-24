@@ -733,6 +733,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return patchRefusal(run.character, action.item);
     case "strike":
     case "kick":
+    case "kickPaw":
     case "dodge":
     case "pressure":
     case "spark":

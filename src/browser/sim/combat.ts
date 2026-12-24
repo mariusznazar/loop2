@@ -3,6 +3,7 @@ import { copyGearPieces, copyPiece } from "./character.js";
 import {
   actsFirst,
   castInCombat,
+  cutBlow,
   type Fight,
   isCombatSpell,
   leftOn,
@@ -132,7 +133,8 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 
 /**
  * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
- * pending reduction and then the shield's reduction, its damage floored at zero, one practice of the
+ * pending reduction, then the shield's reduction and last the cut of „Kopnij w łapę” (`cutBlow`, D-771),
+ * its damage floored at zero, one practice of the
  * dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
  * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
  * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
@@ -155,7 +157,11 @@ function creatureAction(
     0,
     creature.strikeDamage - fight.pendingReduction,
   );
-  const damage = Math.max(0, afterDodge - shieldReduction(fight.character));
+  const damage = cutBlow(
+    fight.lasting,
+    creature.strikeDamage,
+    Math.max(0, afterDodge - shieldReduction(fight.character)),
+  );
   const characterHealth = Math.max(0, fight.characterHealth - damage);
   const dodged =
     fight.pendingDodge &&
@@ -248,7 +254,8 @@ function counterDamage(
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
  * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
- * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144). Whatever the action,
+ * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144); „Kopnij w łapę” deals
+ * no damage, wears nothing and gives one practice of its tree (D-771). Whatever the action,
  * it then leaves on the creature the lasting effect its data give it (D-140).
  */
 function characterTurn(
@@ -334,6 +341,12 @@ function characterTurn(
         pendingReduction:
           effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
         pendingDodge: true,
+      };
+    } else if (!("strikes" in effect)) {
+      // An action that only leaves its effect, „Kopnij w łapę”: no damage, one practice of its tree.
+      next = {
+        ...fight,
+        practice: practiced(fight.practice, action.kind),
       };
     } else {
       throw new Error("combat: selected strike has no weapon to strike with");

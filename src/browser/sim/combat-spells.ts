@@ -34,13 +34,14 @@ export type Fight = {
 };
 
 /**
- * The lasting effects on a creature, at most one of a kind; `turns` of each are those still to come,
- * and `takesNext` says whether slowing takes the next of them, every other one counted from the cast.
+ * The lasting effects on a creature, at most one of a kind; `turns` of each that has them are those
+ * still to come, and `takesNext` says whether slowing takes the next of them, every other one counted from the cast.
  */
 export type LastingEffects = {
   stun?: Extract<LastingEffect, { kind: "stun" }>;
   burn?: Extract<LastingEffect, { kind: "burn" }>;
   slow?: Extract<LastingEffect, { kind: "slow" }> & { takesNext: boolean };
+  blowCut?: Extract<LastingEffect, { kind: "blowCut" }>;
 };
 
 /**
@@ -144,8 +145,8 @@ function raisedBy(leaves: LastingEffect, skills: CharacterSkills) {
 /**
  * The start of a turn of the creature under its lasting effects (D-140): the fire takes its damage
  * before the creature does anything, its health never below 0; a stun takes the turn, and slowing its
- * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect has one
- * turn fewer to come afterwards. A creature the fire beat does nothing and no other effect counts the
+ * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect with a
+ * number of turns has one fewer to come afterwards, and the cut of the blows stays. A creature the fire beat does nothing and no other effect counts the
  * turn. `effects` is what the record holds of burning and slowing, absent where neither acted.
  */
 export function startedTurn(fight: Fight): {
@@ -153,7 +154,7 @@ export function startedTurn(fight: Fight): {
   lost: boolean;
   effects: CombatCreatureEffects | undefined;
 } {
-  const { stun, burn, slow } = fight.lasting;
+  const { stun, burn, slow, blowCut } = fight.lasting;
   const effects: CombatCreatureEffects = {};
   let { creatureHealth } = fight;
   if (burn !== undefined) {
@@ -165,6 +166,7 @@ export function startedTurn(fight: Fight): {
   if (creatureHealth === 0)
     return { fight: { ...fight, creatureHealth }, lost: false, effects };
   const lasting: LastingEffects = {};
+  if (blowCut !== undefined) lasting.blowCut = blowCut;
   if (stun !== undefined && stun.turns > 1)
     lasting.stun = { ...stun, turns: stun.turns - 1 };
   if (burn !== undefined && burn.turns > 1)
@@ -184,6 +186,21 @@ export function startedTurn(fight: Fight): {
     lost: stun !== undefined || slow?.takesNext === true,
     effects: burn === undefined && slow === undefined ? undefined : effects,
   };
+}
+
+/**
+ * The damage of a blow of `strength` that would take `damage` after the waiting reduction and the
+ * shield, under the cut of the creature's blows (D-771): the cut takes its part of `strength`, rounded
+ * down, and never the last point of the blow.
+ */
+export function cutBlow(
+  lasting: LastingEffects,
+  strength: number,
+  damage: number,
+): number {
+  const { blowCut } = lasting;
+  if (blowCut === undefined || damage === 0) return damage;
+  return Math.max(1, damage - Math.floor(strength / blowCut.divisor));
 }
 
 /**
