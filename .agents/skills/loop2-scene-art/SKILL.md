@@ -111,7 +111,7 @@ A task goes through as many steps as its picture needs; most stop at the second.
 Each check gives numbers and an image for the description of the request, and the maker of the
 change judges from them; the merge does not wait for the human, who may have any of it changed
 afterwards (D-415). A check sets no threshold: a threshold binds only where a decision gives one, as D-271
-gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
+gives the frost 3:1 against the ground, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
 1. **The scale of a new drawing against the mage or the wolf.** Measure the figure each frame draws,

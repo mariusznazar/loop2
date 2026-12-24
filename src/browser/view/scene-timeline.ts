@@ -62,7 +62,7 @@ export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
  * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
- * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ * the ground and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
  */
 export type SceneMark = "full-flame" | "small-flame" | "dust";
 
