@@ -116,7 +116,7 @@ const placed = ({ picture, frame, x, y, mirrored }) => [
 ];
 
 test("through a fight of three turns each side shows the picture of its step, and no cloud", () => {
-  // decision: D-830 "The scene shows the turns one after another"
+  // decision: D-830 "Through the minutes of a fight the scene shows its real turns one after another"
   const scene = attacked();
   // The steps of a turn are its last 800 ms: the bite first, then the kick.
   for (const end of [2866.7, 4433.4, 6000]) {
@@ -188,7 +188,7 @@ test("the wolf runs in from the right edge in 300 ms divided by the pace, to the
 });
 
 test("a wolf that stands on the left runs in from the left edge and the mage turns to it", () => {
-  // decision: D-316 "it runs in from the edge of the frame on the side it stands on"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on"
   // The mage at the right edge, 275; the wolf's frame starts at 216, and at its run's start at -64.
   const scene = attacked(THREE_KICKS, { from: doing(EXPLORE) });
   const at = (ms) => {
@@ -260,7 +260,7 @@ test("after a change of the program the turns from the changed one show the new 
 });
 
 test("under reduced motion each step is a still picture, the wolf at its place from the attack", () => {
-  // decision: D-317 "under that setting the movements of a fight stand still as pictures"
+  // decision: D-317 "The blows and spells of a fight flash at most three times in a second, and under that setting the movements of a fight stand still as pictures."
   const scene = attacked(THREE_KICKS, { reducedMotion: true });
   assert.deepEqual(wolf(scene.at(1100)), ["wolf-idle.png", 0, 203]);
   // The two stills share the turn from 1300 to 2866.7.
