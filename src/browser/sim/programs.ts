@@ -1,6 +1,7 @@
 import type { GameResult } from "./game.js";
 import { checkProgram } from "./program-check.js";
 import type { GameEvent } from "./run.js";
+import { nothingCounted } from "./made-here.js";
 import { mapRunEnded } from "./run-end.js";
 import type {
   CharacterId,
@@ -402,10 +403,10 @@ export function zeroCounts(program: Program): GameState["ruleCounts"] {
  * The state with the map run's copy replaced by `program`, already checked: the counts are
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
  * and in order with its identity, name, condition and rules, and the identity counters — the
- * streak and the beaten attacks of a map run not ended become 0, paused or not, and a streak that
- * stood above zero is reported as one event of its loss, at the map run's minute. A
- * trip-plan-only change leaves that progress and the counts. The copy's program number and base
- * stay.
+ * streak and the beaten attacks of a map run not ended become 0, paused or not, nothing made there
+ * counts any more (`nothingCounted`, D-131), and a streak that stood above zero is reported as one
+ * event of its loss, at the map run's minute. A trip-plan-only change leaves that progress and the
+ * counts. The copy's program number and base stay.
  */
 export function withCopyProgram(
   state: GameState,
@@ -434,9 +435,10 @@ export function withCopyProgram(
       ...state,
       ruleCounts: reconcileCounts(state.ruleCounts, run.copy.program, program),
       run: {
-        ...run,
+        ...(zeroed
+          ? { ...nothingCounted(run), streak: 0, defeatedAttacks: 0 }
+          : run),
         copy: { ...run.copy, program },
-        ...(zeroed && { streak: 0, defeatedAttacks: 0 }),
       },
     },
     events,
@@ -560,9 +562,9 @@ export function saveCopyAsNewProgram(
 
 /**
  * Discards the changes of the map run's copy: the copy becomes its base, as an edit of the copy
- * does — the counts are reconciled and the streak and the beaten attacks of a map run not ended
- * become 0 where the copy changes, a streak above zero being reported as its loss. Allowed also in a
- * map run ended in death or a completion. Throws
+ * does — the counts are reconciled and, where the copy changes in a map run not ended, the streak
+ * and the beaten attacks become 0 and nothing made there counts any more, a streak above zero being
+ * reported as its loss. Allowed also in a map run ended in death or a completion. Throws
  * without a map run, without unsaved changes and with the copy's program gone.
  */
 export function discardCopyChanges(state: GameState): GameResult {
@@ -576,10 +578,10 @@ export function discardCopyChanges(state: GameState): GameResult {
 
 /**
  * Switches the character of the map run to the program numbered `programId`: the map run gets a
- * fresh copy record of that program, the streak and the beaten attacks become 0, every count of
- * the new copy's rules starts from zero and the character's program used last becomes it. The seed,
- * the minute, the map, the body, the backpack, the action in progress and the pause, a pause at a
- * discovery included, stay as they are. A streak above zero is reported as its loss, at the map
+ * fresh copy record of that program, the streak and the beaten attacks become 0, nothing made
+ * there counts any more (D-131), every count of the new copy's rules starts from zero and the
+ * character's program used last becomes it. The seed, the minute, the map, the body, the backpack
+ * with its pieces, the action in progress and the pause, a pause at a discovery included, stay. A streak above zero is reported as its loss, at the map
  * run's minute. Throws without a map run, with a map run ended in death or
  * a completion, on a program not on the list and on the program the copy belongs to.
  */
@@ -601,7 +603,7 @@ export function switchProgram(
         [run.character.id]: chosen.id,
       },
       run: {
-        ...run,
+        ...nothingCounted(run),
         copy: {
           program: chosen.program,
           programId: chosen.id,

@@ -56,7 +56,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 28,
+  version: 29,
   game: {
     programs: [
       {
@@ -753,7 +753,12 @@ export const DOCUMENT = {
         },
         wear: { stick: 1 },
         backpackPieces: [
-          { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+          {
+            kind: "club",
+            numbers: { damage: 13, blows: 24 },
+            wear: 0,
+            madeHere: true,
+          },
           {
             kind: "stoneHatchet",
             numbers: { shortening: 4, uses: 30 },
@@ -772,6 +777,7 @@ export const DOCUMENT = {
           back: null,
         },
       },
+      madeHereCounts: { rope: 1 },
       body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
       hasNatureEnergy: true,
@@ -933,13 +939,19 @@ export const DOCUMENT = {
           },
           wear: { stick: 1 },
           backpackPieces: [
-            { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+            {
+              kind: "club",
+              numbers: { damage: 13, blows: 24 },
+              wear: 0,
+              madeHere: true,
+            },
           ],
           gearPieces: {
             mainHand: {
               kind: "club",
               numbers: { damage: 12, blows: 20 },
               wear: 3,
+              madeHere: true,
             },
             secondHand: null,
             head: null,
@@ -1444,7 +1456,7 @@ export const DOCUMENT = {
               hideShield: 0,
               bandage: 0,
               stone: 0,
-              rope: 0,
+              rope: 1,
               club: 0,
               stoneHatchet: 0,
               flint: 0,
@@ -1468,6 +1480,7 @@ export const DOCUMENT = {
                 kind: "club",
                 numbers: { damage: 14, blows: 23 },
                 wear: 9,
+                madeHere: true,
               },
               secondHand: null,
               head: null,
@@ -1479,6 +1492,7 @@ export const DOCUMENT = {
               back: null,
             },
           },
+          madeHereCounts: { rope: 1 },
           body: { temperature: 36.6, satiety: 90.5, health: 100 },
           natureEnergy: 100,
           hasNatureEnergy: true,
@@ -1581,7 +1595,7 @@ export const DOCUMENT = {
                 hideShield: 0,
                 bandage: 0,
                 stone: 0,
-                rope: 0,
+                rope: 1,
                 club: 0,
                 stoneHatchet: 0,
                 flint: 0,
@@ -1593,6 +1607,7 @@ export const DOCUMENT = {
                   kind: "club",
                   numbers: { damage: 14, blows: 23 },
                   wear: 9,
+                  madeHere: true,
                 },
                 secondHand: null,
                 head: null,
@@ -1670,7 +1685,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 28,
+  version: 29,
   game: {
     programs: [
       {
@@ -2039,6 +2054,7 @@ export const HEADQUARTERS = {
               back: null,
             },
           },
+          madeHereCounts: {},
           body: { temperature: 36.6, satiety: 90.5, health: 100 },
           natureEnergy: 100,
           hasNatureEnergy: false,

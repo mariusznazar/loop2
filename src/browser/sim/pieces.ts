@@ -31,12 +31,22 @@ export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 /**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
  * the blows, the minutes or the uses it has already borne, which counts at the piece (D-471).
+ * `madeHere` stands only on a piece of a map run that „Wytwórz” finished in that map run, on a map
+ * that asks for its item (D-136).
  */
 export type Piece = {
   kind: PieceKind;
   numbers: PieceNumbers;
   wear: number;
+  madeHere?: true;
 };
+
+/** A copy of `piece` without the mark of a piece made here (D-136); the piece given is not changed. */
+export function withoutMadeMark(piece: Piece): Piece {
+  const unmarked = { ...piece };
+  delete unmarked.madeHere;
+  return unmarked;
+}
 
 /**
  * The properties of a row that give a kind kept piece by piece its numbers, of which its row holds
@@ -236,7 +246,9 @@ export function madeInBackpack(
 
 /**
  * Whether two pieces, or two empty places, are the same: both none, or the same kind, numbers and wear.
- * A piece and none are never the same.
+ * A piece and none are never the same. The mark `madeHere` is not compared: pieces are compared
+ * outside a map run and between the gear a run leaves and the character's, where the mark is no part
+ * of what a piece is.
  */
 export function samePiece(left: Piece | null, right: Piece | null): boolean {
   if (left === null || right === null) return left === right;
@@ -295,8 +307,9 @@ export function movedToBackpack(
  * The pieces of the chest after a completion deposits `loot`: the pieces the chest held, then, for
  * each entry of a kind kept piece by piece, in the order of the entries, the pieces of that kind that
  * came first to the backpack, as the last pieces of the chest, in their order; the newer pieces of
- * the backpack are not brought and so are lost with it (D-179, D-183, D-474). The pieces given are
- * not changed.
+ * the backpack are not brought and so are lost with it (D-179, D-183, D-474). Each piece that comes
+ * loses the mark of a piece made here, which belongs to its map run alone (D-136). The pieces given
+ * are not changed.
  */
 export function movedToChest(
   chestPieces: readonly Piece[],
@@ -308,7 +321,7 @@ export function movedToChest(
   for (const { item, count } of loot) {
     if (!keptPieceByPiece(item)) continue;
     const split = firstOfKind(left, item, count);
-    chest.push(...split.taken);
+    chest.push(...split.taken.map(withoutMadeMark));
     left = split.left;
   }
   return chest;
