@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { choiceOf } from "./fight-kinds.mjs";
 
@@ -16,6 +17,9 @@ const targetsOf = ({ itemTargets, question }) => {
   return question === undefined ? [null] : Object.keys(RESOURCES);
 };
 
+/** The sheets that show no action: the character standing, and bending at anything whatever. */
+const NOT_SHOWN = [MOVEMENTS.stand, MOVEMENTS.bend];
+
 // invariant: scene-picture-coverage
 test("every action of the game plays a movement of the data, whatever it is done to", () => {
   const actions = Object.entries(ACTIONS);
@@ -24,9 +28,8 @@ test("every action of the game plays a movement of the data, whatever it is done
     const targets = targetsOf(action);
     assert.ok(targets.length > 0, `precondition: ${kind} has a target`);
     for (const target of targets)
-      assert.equal(
-        choiceOf(kind, target).movement.kind,
-        "described",
+      assert.ok(
+        !NOT_SHOWN.includes(choiceOf(kind, target).movement),
         `the action ${kind} on ${target} has no movement in the scene; ` +
           'the section "Movements" of the skill loop2-scene-art says how to add one',
       );

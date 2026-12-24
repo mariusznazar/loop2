@@ -363,24 +363,9 @@ const NAMED = [
   ...INTERFACE_ICONS,
 ];
 
-// The credits of the packs of the scene's pictures, which follow the icons' lines (D-271,
-// `sprite-credits`): what the pack is for, the title, author and licence the pack's page on OpenGameArt
-// gives, and the change the files of the game made to it, with its page and its licence linked. Of the
-// two packs of the pictures only the dust's, Smoke & Fire Animated Particle [16x16], asks for one.
-const PACK_LINES = [
-  "Kurz: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
-];
-const PACK_PAGES = [
-  "https://opengameart.org/content/smoke-fire-animated-particle-16x16",
-];
-// The licence of each pack's line, as its link's text and its address.
-const PACK_LICENCES = [
-  { name: "CC BY 3.0", url: "http://creativecommons.org/licenses/by/3.0/" },
-];
-
 test("the section credits the campfire's icon, by Lorc, after the five items' icons", () => {
   const items = itemsOf(sectionMarkup());
-  assert.equal(items.length, NAMED.length + PACK_LINES.length);
+  assert.equal(items.length, NAMED.length);
   assert.equal(
     textOfMarkup(items[CAMPFIRE_AT]),
     "ognisko: „Campfire icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
@@ -535,7 +520,7 @@ test("the section credits the archetypes' icons, the mage's cultist and the craf
   assert.match(textOfMarkup(items[at + 2]), /^szukanie mapy albo zasobu: /);
 });
 
-test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the dust's", () => {
+test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
@@ -552,10 +537,10 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
   );
   assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
-  assert.match(textOfMarkup(items[at + 2]), /^Kurz: /);
+  assert.equal(items.length, at + 2);
 });
 
-test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the dust's", () => {
+test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and last", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
   // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
   const items = itemsOf(sectionMarkup());
@@ -683,43 +668,18 @@ test("the section is the row of a folded collapser named Autorzy grafiki with it
   assert.doesNotMatch(markup, /\son[a-z]+=|<script/i, "no script");
   assert.equal(
     itemsOf(markup).length,
-    NAMED.length + PACK_LINES.length,
+    NAMED.length,
     "every credit stands in the markup while the section is folded",
   );
 });
 
 test("each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit", () => {
   const items = itemsOf(sectionMarkup());
-  assert.equal(items.length, NAMED.length + PACK_LINES.length);
+  assert.equal(items.length, NAMED.length);
   NAMED.forEach((named, i) => {
     assert.equal(
       textOfMarkup(items[i]),
       `${named.name}: „${TITLES[named.icon]}”, ${ICON_CREDITS[named.icon].author}, game-icons.net, CC BY 3.0, ${changesOf(named.icon)}`,
-    );
-  });
-});
-
-// invariant: sprite-credits
-test("the section's last line credits the pack of the dust: what it is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked", () => {
-  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
-  const items = itemsOf(sectionMarkup()).slice(NAMED.length);
-  assert.equal(items.length, PACK_LINES.length);
-  items.forEach((item, i) => {
-    // React writes the ampersand of the title as an entity, as markup does.
-    assert.equal(textOfMarkup(item).replaceAll("&amp;", "&"), PACK_LINES[i]);
-    const links = [...item.matchAll(/<a ([^>]*)>(.*?)<\/a>/g)];
-    assert.deepEqual(
-      links.map((link) => [link[1], link[2]]),
-      [
-        [
-          `href="${PACK_PAGES[i]}" target="_blank" rel="noopener noreferrer"`,
-          "opengameart.org",
-        ],
-        [
-          `href="${PACK_LICENCES[i].url}" target="_blank" rel="noopener noreferrer"`,
-          PACK_LICENCES[i].name,
-        ],
-      ],
     );
   });
 });
@@ -734,14 +694,12 @@ const SPRITES = fileURLToPath(
 const OWN_DRAWING = "the game's own drawings";
 
 /**
- * Where the scene's pictures come from (D-271), the two packs and the game's own drawings, and whether
- * a credit is asked for: Pixel Crawler asks for none but of a project with a saxophone solo, which the
- * game has not (environment fact pixel-crawler-terms), the dust's is under CC BY 3.0
- * (smoke-fire-particle-licence), and the game's own drawings are of no pack.
+ * Where the scene's pictures come from (D-271), the pack and the game's own drawings, and whether a
+ * credit is asked for: Pixel Crawler asks for none but of a project with a saxophone solo, which the game
+ * has not (environment fact pixel-crawler-terms), and the game's own drawings are of no pack.
  */
 const SPRITE_PACKS = {
   "Pixel Crawler": { asksForCredit: false },
-  "Smoke & Fire Animated Particle [16x16]": { asksForCredit: true },
   [OWN_DRAWING]: { asksForCredit: false },
 };
 
@@ -756,7 +714,7 @@ const PACK_OF_SPRITE = {
   "bear-idle.png": OWN_DRAWING,
   "bear-poses.png": OWN_DRAWING,
   "bear-run.png": OWN_DRAWING,
-  "berry-bush.png": "Pixel Crawler",
+  "berry-bush.png": OWN_DRAWING,
   "camp-clearing.png": "Pixel Crawler",
   "chest.png": "Pixel Crawler",
   "craftsman-bend.png": OWN_DRAWING,
@@ -765,11 +723,11 @@ const PACK_OF_SPRITE = {
   "craftsman-parts.png": OWN_DRAWING,
   "craftsman-run.png": OWN_DRAWING,
   "dry-grass.png": OWN_DRAWING,
-  "dust.png": "Smoke & Fire Animated Particle [16x16]",
+  "dust.png": OWN_DRAWING,
   "fight-signs.png": OWN_DRAWING,
   "fight-spells.png": OWN_DRAWING,
-  "fire-small.png": "Pixel Crawler",
-  "fire.png": "Pixel Crawler",
+  "fire-small.png": OWN_DRAWING,
+  "fire.png": OWN_DRAWING,
   "forest-ground.png": "Pixel Crawler",
   "forest-pine-low.png": "Pixel Crawler",
   "forest-pine-low2.png": "Pixel Crawler",
@@ -784,12 +742,10 @@ const PACK_OF_SPRITE = {
   "fox-poses.png": OWN_DRAWING,
   "fox-run.png": OWN_DRAWING,
   "held-bandage.png": OWN_DRAWING,
-  "held-basket.png": OWN_DRAWING,
   "held-belt.png": OWN_DRAWING,
   "held-bell.png": OWN_DRAWING,
   "held-berry-bite.png": OWN_DRAWING,
   "held-bowl.png": OWN_DRAWING,
-  "held-brushwood.png": OWN_DRAWING,
   "held-burning-branch.png": OWN_DRAWING,
   "held-cloth-piece.png": OWN_DRAWING,
   "held-cord-ball.png": OWN_DRAWING,
@@ -824,12 +780,12 @@ const PACK_OF_SPRITE = {
   "mage-idle.png": OWN_DRAWING,
   "mage-parts.png": OWN_DRAWING,
   "mage-run.png": OWN_DRAWING,
-  "moss.png": "Pixel Crawler",
+  "moss.png": OWN_DRAWING,
   "mushrooms.png": OWN_DRAWING,
   "region-las.png": "Pixel Crawler",
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",
-  "sticks.png": "Pixel Crawler",
+  "sticks.png": OWN_DRAWING,
   "stones.png": OWN_DRAWING,
   "wolf-bite.png": OWN_DRAWING,
   "wolf-death.png": OWN_DRAWING,
@@ -868,8 +824,8 @@ const packFilesOfOwnKinds = (kinds) =>
 
 /**
  * The pack of each sprite file as the list of the sprite files in README.md names it: point 2 of the
- * list ("First run") has one sentence for each pack and one for the game's own drawings, and a file named
- * in a sentence comes from the source that sentence is about.
+ * list ("First run") tells of the pack first and then, in one sentence, of the game's own drawings, and a file named
+ * in a part comes from the source that part is about.
  */
 function originsInReadme(readme) {
   const point = readme.match(/^2\. The graphics in `assets\/sprites\/`.*$/m);
@@ -879,7 +835,7 @@ function originsInReadme(readme) {
   );
   const packs = {};
   for (const sentence of point[0].split(
-    /(?=The second pack is |The own drawings of the game are )/,
+    /(?=The own drawings of the game are )/,
   )) {
     const named = sentence.startsWith("The own drawings of the game are ")
       ? [OWN_DRAWING]
@@ -899,7 +855,7 @@ const README = readFileSync(
 );
 
 // invariant: sprite-credits
-test("each PNG file directly in assets/sprites is assigned to one of the two packs or to the game's own drawings, or named in the data as an own drawing of a kind of place, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
+test("each PNG file directly in assets/sprites is assigned to a pack or to the game's own drawings, or named in the data as an own drawing of a kind of place, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
   // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   assert.ok(spriteFiles.length > 0, "no sprite files found");
   const origins = originsOf(SCENE_KINDS);
@@ -976,27 +932,29 @@ test("each region of the data has its picture file in assets/sprites, Las, Zbocz
   }
 });
 
+/** The packs that a file of `origins` comes from, that ask for a credit and that no line of `lines` names. */
+const uncredited = (packs, origins, lines) =>
+  [...new Set(Object.values(origins))].filter(
+    (pack) =>
+      packs[pack].asksForCredit &&
+      !lines.some((line) => line.includes(`„${pack}”`)),
+  );
+
 // invariant: sprite-credits
 test("each pack with a file in assets/sprites whose licence asks for a credit has a line among the credits of the section, and a pack without one fails by name", () => {
   // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
-  // Precondition: the credited pack has a file, so the check below has something to ask about.
-  const packsInUse = new Set(
-    spriteFiles.map((name) => PACK_OF_SPRITE[name]).filter(Boolean),
-  );
-  assert.ok(packsInUse.has("Smoke & Fire Animated Particle [16x16]"));
-  // React writes the ampersand of a title as an entity, as markup does.
-  const lines = itemsOf(sectionMarkup()).map((item) =>
-    textOfMarkup(item).replaceAll("&amp;", "&"),
-  );
+  const lines = itemsOf(sectionMarkup()).map(textOfMarkup);
   assert.deepEqual(
-    [...packsInUse].filter(
-      (pack) =>
-        SPRITE_PACKS[pack].asksForCredit &&
-        !lines.some((line) => line.includes(`„${pack}”`)),
-    ),
+    uncredited(SPRITE_PACKS, originsOf(SCENE_KINDS), lines),
     [],
     "packs whose licence asks for a credit with no line among the credits of the section",
   );
+  // No pack in use asks for a credit, so a made one shows that the check names a pack with no line.
+  const packs = { ...SPRITE_PACKS, "Made pack": { asksForCredit: true } };
+  const origins = { ...originsOf(SCENE_KINDS), "made.png": "Made pack" };
+  assert.deepEqual(uncredited(packs, origins, lines), ["Made pack"]);
+  const credited = [...lines, "Kurz: „Made pack”, Ala"];
+  assert.deepEqual(uncredited(packs, origins, credited), []);
 });
 
 test("the section links each icon's page and the licence, each opening in a new tab without opener or referrer", () => {

@@ -78,8 +78,8 @@ A task goes through as many steps as its picture needs; most stop at the second.
    ```
 
 5. **The game's own drawing.** A picture of the game is its own drawing and no further pack comes in
-   (D-271): the packs the game already uses stay until the human chooses the own drawing that takes
-   the place of their picture. A variant waits for that choice in `assets/sprite-variants/` (D-601),
+   (D-271): a picture of the pack the game still uses, Pixel Crawler, stays until the human chooses the
+   own drawing that takes its place. A variant waits for that choice in `assets/sprite-variants/` (D-601),
    as its `README.md` gives.
 
 6. **A thing with no picture yet.** A thing with no picture in the scene, such as the prop of a new
@@ -92,8 +92,8 @@ A task goes through as many steps as its picture needs; most stop at the second.
    ```
 
    - Look first at the things that stand beside it: `grid.mjs to-grid` of `moss.png`, `sticks.png` or
-     `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 34, a dark outline of one pixel
-     and four to six colours.
+     `berry-bush.png` shows their size, 12 to 27 px high beside a mage of 34, a dark outline of one pixel
+     and four to eight colours.
    - Give it a shape no other thing has, not a colour alone, and draw no light of a fire and no shadow on
      the ground, which the scene lays (D-315).
    - Look at it on the ground of the kinds of place it may stand in, snow and bare ground alike, at both
@@ -246,26 +246,27 @@ number opens (D-772), outside a fight and in it, stand in `src/browser/sim/data/
 A movement that does not repeat fits into the time left of its doing where that is shorter than its
 length, and otherwise stands on its last image; a repeating one keeps its beat at every pace.
 
-Each resource is gathered in a movement of its own (D-720, D-364), so a new resource adds one:
+Each resource is gathered in a described movement, at a prop that no other resource has (D-720, D-364).
+Resources may share a movement, so a new resource adds its row in `GATHERING_TARGETS`, which „Zbierz” and
+„Obchód” both take, naming a movement of `GATHERING_MOVEMENTS`. Where none of them suits it, add one that
+repeats: a hand takes a few pixels and a difference of the hands alone is not seen on a phone, so make it
+differ in the height of the body, the number of hands at work or the rhythm. Its images together last at
+most about 1.8 s, so that it shows whole at 4×, and `still` names the image that says what the character
+does.
 
-1. a described movement that repeats in `GATHERING_MOVEMENTS`, unlike every other in the height of the
-   body, the number of hands at work or the rhythm, since a hand takes a few pixels and a difference
-   of the hands alone is not seen on a phone. Its images together last at most about 1.8 s, so that it
-   shows whole at 4×, and `still` names the image that says what the character does;
-2. its row in `GATHERING_TARGETS`, which „Zbierz” and „Obchód” both take.
+`tests/view/gathering-movements.test.mjs` names a resource that lacks a movement, and a shift of a part of
+a pixel.
 
-`tests/view/gathering-movements.test.mjs` names a resource that lacks one, two resources with one
-movement, another doing that plays a movement of gathering, and a shift of a part of a pixel.
+Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement (D-720). Actions may share
+a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź” and „Idź — ognisko”
+go in the ordinary step, the sheet `run`, with empty hands. A new action adds its row in `DOING_PLAYS`,
+under the kind of the action, and, where no movement of the data suits it:
 
-Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement and a held thing of its
-own (D-720), save the four „Zaklnij”, which repeat those of „Otul”; so a new action adds:
-
-1. a described movement in `DOING_MOVEMENTS`, unlike every other in the whole body, with `still` naming
-   an image that shows the thing. It repeats, but where the action is one short gesture;
-2. its row in `DOING_PLAYS`, under the kind of the action. `when: "both"` in the movement plays it on
-   the way too, in place of the run;
-3. the picture of the thing and its row in `DOING_THINGS` in `src/browser/sim/data/things-doings.ts`
-   ("A thing in a hand" below), unlike every other in its shape and not in its colour alone.
+1. a described movement in `DOING_MOVEMENTS`, with `still` naming an image that shows the thing in the
+   hand, if there is one. It repeats, but where the action is one short gesture. `when: "both"` in the
+   movement plays it on the way too, in place of the run;
+2. where the movement holds a thing the data lack, its picture and its row in `DOING_THINGS` in
+   `src/browser/sim/data/things-doings.ts` ("A thing in a hand" below).
 
 A character that stands at the right edge of the scene has 29 pixels from its middle to the frame, so
 what tells the action fits there. The hand and the thing leave the face free in at least a part of the
@@ -273,8 +274,7 @@ movement; an image whose thing lies over the face names another `order` or the o
 the action hides on a phone what stands higher than the mage's hat, so a raised thing stays below it.
 Sparks and flames in the hand flash at most three times a second.
 
-`tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own, the four
-„Zaklnij” aside, which it asks for a movement and a thing.
+`tests/view/doing-movements.test.mjs` names an action that lacks a movement.
 
 ### A thing in a hand
 
@@ -459,7 +459,9 @@ After Mariusz chooses one variant, the change that brings the chosen drawing int
 the other variants of that drawing from the repository, in the same change. Until he chooses, all
 variants stay, including when he asks for more. If none of them convinces him, the present drawing stays
 in the game and the variants stay until he says that he wants none; then the change that makes that
-decision removes them. A rejected version is found again in the history of git.
+decision removes them. A rejected version is found again in the history of git. The variants `a`, `b` and
+`c` of the forest are an exception (D-601): Las keeps its present forest, and the three stay for future
+maps.
 
 A copy of the page for the lab (`lab.mariusznazar.com`) is made only when Mariusz asks for it or agrees
 to it. No task cycle makes it on its own.

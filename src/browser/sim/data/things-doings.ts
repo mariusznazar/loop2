@@ -18,16 +18,6 @@ export const DOING_THINGS = {
     straight: { cell: 0, grip: { x: 4, y: 17 } },
     slanted: { cell: 1, grip: { x: 12, y: 12 } },
   },
-  basket: {
-    picture: { file: "held-basket.png", width: 12, height: 10, frames: 1 },
-    straight: { cell: 0, grip: { x: 5, y: 1 } },
-    slanted: { cell: 0, grip: { x: 5, y: 1 } },
-  },
-  brushwood: {
-    picture: { file: "held-brushwood.png", width: 25, height: 11, frames: 1 },
-    straight: { cell: 0, grip: { x: 14, y: 8 } },
-    slanted: { cell: 0, grip: { x: 14, y: 8 } },
-  },
   sack: {
     picture: { file: "held-sack.png", width: 17, height: 18, frames: 2 },
     straight: { cell: 0, grip: { x: 5, y: 0 } },

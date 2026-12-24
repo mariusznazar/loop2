@@ -77,17 +77,17 @@ const flightAt = (scene, ms) => scene.at(ms).elements.flight;
 test("a gathering that puts a piece more in the backpack sends the resource's icon from its prop to the mage, in an arc", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
-  // The mage's frame at 42: the icon starts at the middle of the sticks, 91 and 125.5, lands on the
+  // The mage's frame at 42: the icon starts at the middle of the sticks, 91 and 125, lands on the
   // mage's body at 74 and 118, and rises 6 above the landing, the higher of the two, at the half.
   const scene = gathered(STICKS, { before: 0, after: 1 });
   const at = (ms) => flightAt(scene, ms);
   assert.equal(at(1000).href, "/icons/wood-stick.svg");
   assert.equal(at(1000).opacity, 1);
   near(at(1000).x, 91, "starts at the sticks");
-  near(at(1000).y, 125.5, "starts at the sticks");
+  near(at(1000).y, 125, "starts at the sticks");
   // Across it goes evenly; up and down eased, as „ease-out” and „ease-in” of CSS give at their halves.
   near(at(1075).x, 86.75, "across, a quarter");
-  near(at(1075).y, 116.26, "eased out on the way up");
+  near(at(1075).y, 116.1, "eased out on the way up");
   near(at(1150).x, 82.5, "across, the half");
   near(at(1150).y, 112, "the peak");
   near(at(1225).x, 78.25, "across, three quarters");
@@ -142,8 +142,8 @@ test("„Zbierz” that ends with no new piece puts a cloud of dust at the prop,
   assert.deepEqual([dust.x, dust.y, dust.mirrored], [83, 134, false]);
   assert.equal(flightAt(scene, 1000), null);
   assert.deepEqual(
-    [1000, 1037, 1038, 1150, 1299].map((ms) => dustOf(scene.at(ms))[0].frame),
-    [0, 0, 1, 4, 7],
+    [1000, 1042, 1043, 1150, 1299].map((ms) => dustOf(scene.at(ms))[0].frame),
+    [0, 0, 1, 3, 6],
   );
 });
 

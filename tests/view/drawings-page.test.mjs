@@ -24,10 +24,6 @@ const { createNoVariantsPage } = await import(
 const { GAME_DRAWINGS } = await import(
   new URL("drawings/drawings-list.js", DRAWINGS_MODULES)
 );
-const { PACK_CREDITS } = await import(
-  new URL("view/credits.js", DRAWINGS_MODULES)
-);
-
 const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
 const MAGE = "elementalMage";
@@ -441,24 +437,12 @@ test("the maps to choose from are those of the data whose kind and layout are dr
     );
   }));
 
-test("the foot credits the packs in the game's form and links the licence of three.js", () =>
+test("the foot links the licence of three.js", () =>
   withPage(async ({ window, document, root }) => {
     const browser = fakeBrowser();
     browser.penOn(window);
     await mount(root, browser);
 
-    const items = [...document.querySelectorAll(".drawings-credits li")];
-    assert.equal(items.length, PACK_CREDITS.length, "one line for each pack");
-    PACK_CREDITS.forEach((pack, index) => {
-      assert.equal(
-        items[index].textContent,
-        `${pack.name}: „${pack.title}”, ${pack.author}, ${pack.sourceSite}, ${pack.licenceName}, ${pack.changes}`,
-      );
-      const links = [...items[index].querySelectorAll("a")].map((a) =>
-        a.getAttribute("href"),
-      );
-      assert.deepEqual(links, [pack.sourceUrl, pack.licenceUrl]);
-    });
     const licence = document.querySelector(
       '.drawings-licence a[href="three-LICENSE.txt"]',
     );

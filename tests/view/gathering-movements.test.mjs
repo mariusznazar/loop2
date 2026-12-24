@@ -9,34 +9,15 @@ import {
   movementLength,
 } from "../../dist/browser/view/scene-movement.js";
 
-const GATHERINGS = ["gather", "patrol"];
 const resources = Object.keys(RESOURCES);
 
 const movementOf = (kind, target) =>
   chooseMovement(MOVEMENTS, PLAYS, { kind, target }, "place", () => false)
     .movement;
 
-/** What a movement shows and at what beat, whatever its name: a copy under another name is the same. */
-const shownBy = ({ images, beatMs }) => JSON.stringify([images, beatMs]);
-
-/** The names of the movements a play can show: of its row and of each target's, on the way and at the place. */
-const movementsOf = ({ targets = {}, ...row }) =>
-  [row, ...Object.values(targets)]
-    .flatMap(({ movements = [] }) => movements)
-    .flatMap((named) =>
-      typeof named === "string" ? named : Object.values(named),
-    );
-
 // invariant: scene-picture-coverage
-test("every resource is gathered in a movement of its own, which no other resource and no other action plays", () => {
+test("every resource is gathered in a described movement that repeats", () => {
   // decision: D-720 "The game's data name the movement and the prop of each resource"
-  const taken = new Map(
-    Object.entries(PLAYS)
-      .filter(([kind]) => !GATHERINGS.includes(kind))
-      .flatMap(([kind, play]) =>
-        movementsOf(play).map((id) => [shownBy(MOVEMENTS[id]), kind]),
-      ),
-  );
   for (const resource of resources) {
     const movement = movementOf("gather", resource);
     assert.ok(
@@ -44,13 +25,6 @@ test("every resource is gathered in a movement of its own, which no other resour
       `the resource ${resource} has no movement of gathering that repeats; ` +
         'the section "Movements" of the skill loop2-scene-art says how to add one',
     );
-    const other = taken.get(shownBy(movement));
-    assert.equal(
-      other,
-      undefined,
-      `${resource} is gathered in the movement of ${other}`,
-    );
-    taken.set(shownBy(movement), resource);
   }
 });
 
