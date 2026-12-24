@@ -1,0 +1,61 @@
+✔ every creature has a row for each thing it does or meets in a fight (5.9495ms)
+✔ every image of every row is a frame of that creature's own sheets, moved by whole pixels (1.0379ms)
+✔ a bite that takes no health looks different from one that takes it (0.6014ms)
+✖ each creature is known by a picture of its own in each thing it does or meets in a turn (1149.5966ms)
+✖ a creature's poses stand in frames of its own size, on the row its feet stand on (2.2552ms)
+✔ a row is timed by the beats of its images, as a character's movement is (0.6546ms)
+✔ a row that repeats starts again after its last image (0.3992ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1467.9967
+
+✖ failing tests:
+
+test at tests\view\creature-movements.test.mjs:94:1
+✖ each creature is known by a picture of its own in each thing it does or meets in a turn (1149.5966ms)
+  AssertionError [ERR_ASSERTION]: bear: bite in biteHeldOff
+      at TestContext.<anonymous> (file:///tests/view/creature-movements.test.mjs:121:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\creature-movements.test.mjs:128:1
+✖ a creature's poses stand in frames of its own size, on the row its feet stand on (2.2552ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'bear',
+  -   'fox',
+      'wolf'
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/view/creature-movements.test.mjs:129:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'wolf' ],
+    expected: [ 'bear', 'fox', 'wolf' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

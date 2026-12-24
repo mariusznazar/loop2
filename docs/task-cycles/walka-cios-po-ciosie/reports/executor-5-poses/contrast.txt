@@ -1,0 +1,70 @@
+== bear #171216
+effect colours: 1
+ground assets/sprites/forest-scene.png@60,140 = #bccae5
+  #171216: 11.21:1
+  lowest: #171216 at 11.21:1
+ground assets/sprites/forest-scene.png@200,130 = #bccae5
+  #171216: 11.21:1
+  lowest: #171216 at 11.21:1
+prop assets/sprites/dust.png@8,8 = #614941
+  #171216: 2.24:1
+  lowest: #171216 at 2.24:1
+prop assets/sprites/mage-idle.png@32,45 = #b97f62
+  #171216: 5.53:1
+  lowest: #171216 at 5.53:1
+== bear #66544c
+effect colours: 1
+ground assets/sprites/forest-scene.png@60,140 = #bccae5
+  #66544c: 4.33:1
+  lowest: #66544c at 4.33:1
+ground assets/sprites/forest-scene.png@200,130 = #bccae5
+  #66544c: 4.33:1
+  lowest: #66544c at 4.33:1
+prop assets/sprites/dust.png@8,8 = #614941
+  #66544c: 1.16:1
+  lowest: #66544c at 1.16:1
+prop assets/sprites/mage-idle.png@32,45 = #b97f62
+  #66544c: 2.14:1
+  lowest: #66544c at 2.14:1
+== bear #857063
+effect colours: 1
+ground assets/sprites/forest-scene.png@60,140 = #bccae5
+  #857063: 2.83:1
+  lowest: #857063 at 2.83:1
+ground assets/sprites/forest-scene.png@200,130 = #bccae5
+  #857063: 2.83:1
+  lowest: #857063 at 2.83:1
+prop assets/sprites/dust.png@8,8 = #614941
+  #857063: 1.77:1
+  lowest: #857063 at 1.77:1
+prop assets/sprites/mage-idle.png@32,45 = #b97f62
+  #857063: 1.40:1
+  lowest: #857063 at 1.40:1
+== fox #e58a42
+effect colours: 1
+ground assets/sprites/forest-scene.png@60,140 = #bccae5
+  #e58a42: 1.58:1
+  lowest: #e58a42 at 1.58:1
+ground assets/sprites/forest-scene.png@200,130 = #bccae5
+  #e58a42: 1.58:1
+  lowest: #e58a42 at 1.58:1
+prop assets/sprites/dust.png@8,8 = #614941
+  #e58a42: 3.17:1
+  lowest: #e58a42 at 3.17:1
+prop assets/sprites/mage-idle.png@32,45 = #b97f62
+  #e58a42: 1.28:1
+  lowest: #e58a42 at 1.28:1
+== fox #fdfaf4
+effect colours: 1
+ground assets/sprites/forest-scene.png@60,140 = #bccae5
+  #fdfaf4: 1.58:1
+  lowest: #fdfaf4 at 1.58:1
+ground assets/sprites/forest-scene.png@200,130 = #bccae5
+  #fdfaf4: 1.58:1
+  lowest: #fdfaf4 at 1.58:1
+prop assets/sprites/dust.png@8,8 = #614941
+  #fdfaf4: 7.94:1
+  lowest: #fdfaf4 at 7.94:1
+prop assets/sprites/mage-idle.png@32,45 = #b97f62
+  #fdfaf4: 3.21:1
+  lowest: #fdfaf4 at 3.21:1
