@@ -477,6 +477,36 @@ The page of Lorc's icon `frozen-orb` on game-icons.net names the icon "Frozen or
 
 - **Source:** https://game-icons.net/1x1/lorc/frozen-orb.html (archived: https://web.archive.org/web/20260924202133/https://game-icons.net/1x1/lorc/frozen-orb.html, 2026-09-24) § heading — "Frozen orb icon"; read 2026-12-23
 
+## game-icons-crowbar-title
+
+The page of Delapouite's icon `crowbar` on game-icons.net names the icon "Crowbar icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/crowbar.html (archived: https://web.archive.org/web/20260905081451/https://game-icons.net/1x1/delapouite/crowbar.html, 2026-09-05) § heading — "Crowbar icon"; read 2026-12-24
+
+## game-icons-foot-trip-title
+
+The page of Lorc's icon `foot-trip` on game-icons.net names the icon "Foot trip icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/foot-trip.html (archived: https://web.archive.org/web/20260622013714/https://game-icons.net/1x1/lorc/foot-trip.html, 2026-06-22) § heading — "Foot trip icon"; read 2026-12-24
+
+## game-icons-anvil-impact-title
+
+The page of Lorc's icon `anvil-impact` on game-icons.net names the icon "Anvil impact icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/anvil-impact.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/anvil-impact.html, 2026-10-25) § heading — "Anvil impact icon"; read 2026-12-24
+
+## game-icons-thrown-knife-title
+
+The page of Lorc's icon `thrown-knife` on game-icons.net names the icon "Thrown knife icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/thrown-knife.html (archived: https://web.archive.org/web/20250814211602/https://game-icons.net/1x1/lorc/thrown-knife.html, 2025-08-14) § heading — "Thrown knife icon"; read 2026-12-24
+
+## game-icons-magnet-title
+
+The page of Lorc's icon `magnet` on game-icons.net names the icon "Magnet icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/magnet.html (archived: https://web.archive.org/web/20260801161256/https://game-icons.net/1x1/lorc/magnet.html, 2026-08-01) § heading — "Magnet icon"; read 2026-12-24
+
 ## eslint-recommended-rules
 
 The `recommended` set in @eslint/js 10.0.1 contains the following rules, each at `error` with no configured options: `constructor-super`, `for-direction`, `getter-return`, `no-async-promise-executor`, `no-case-declarations`, `no-class-assign`, `no-compare-neg-zero`, `no-cond-assign`, `no-const-assign`, `no-constant-binary-expression`, `no-constant-condition`, `no-control-regex`, `no-debugger`, `no-delete-var`, `no-dupe-args`, `no-dupe-class-members`, `no-dupe-else-if`, `no-dupe-keys`, `no-duplicate-case`, `no-empty`, `no-empty-character-class`, `no-empty-pattern`, `no-empty-static-block`, `no-ex-assign`, `no-extra-boolean-cast`, `no-fallthrough`, `no-func-assign`, `no-global-assign`, `no-import-assign`, `no-invalid-regexp`, `no-irregular-whitespace`, `no-loss-of-precision`, `no-misleading-character-class`, `no-new-native-nonconstructor`, `no-nonoctal-decimal-escape`, `no-obj-calls`, `no-octal`, `no-prototype-builtins`, `no-redeclare`, `no-regex-spaces`, `no-self-assign`, `no-setter-return`, `no-shadow-restricted-names`, `no-sparse-arrays`, `no-this-before-super`, `no-unassigned-vars`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-finally`, `no-unsafe-negation`, `no-unsafe-optional-chaining`, `no-unused-labels`, `no-unused-private-class-members`, `no-unused-vars`, `no-useless-assignment`, `no-useless-backreference`, `no-useless-catch`, `no-useless-escape`, `no-with`, `preserve-caught-error`, `require-yield`, `use-isnan`, `valid-typeof`.
