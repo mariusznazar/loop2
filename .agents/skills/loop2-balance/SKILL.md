@@ -468,15 +468,17 @@ take hold can pass every test and still move what a map measures.
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a map
-candidate by candidate, and the measurement of a map with its opener's character beside the maps that
-follow the opener. A map waits for every map before it, since it is measured with what they gave, so
-`progression` measures the maps one after another; the stocks and the programs of the next map go to
-the threads before the measurements with an opener's character, which no map waits for. The manual
-runs of one candidate do not depend on the take list, so one line of them serves the stocks of every
-program of the map, each stock the one its list would get alone. Of the measurement of a map with its
-opener's character only the best program counting on the map is read, so the programs written for a
-later map are left out of it. The other commands count on one thread. The result is the same on any
+its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a
+map candidate by candidate, and the measurement of a map with its opener's character beside the maps
+that follow the opener. A map waits for every map before it, since it is measured with what they
+gave, so `progression` measures the maps one after another; the stocks and the programs of the next
+map go to the threads before the measurements with an opener's character, which no map waits for.
+The manual runs of one candidate do not depend on the take list, so one line of them serves the
+stocks of every program of the map, each stock the one its list would get alone. Of the measurement
+of a map with its opener's character only the best share among the programs counting on the map is
+read, so the programs written for a later map are left out of it, and a program is counted no
+further once its failures leave it no way past the best share found so far
+(`balance/best-share.mjs`). The other commands count on one thread. The result is the same on any
 number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
@@ -539,8 +541,9 @@ a map's programs were brought out together.
   gives another character (above), about 3 min 30 s.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds, measured before the change. The
   second table adds one more measurement of each map that another map opens, from its opener's
-  character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-  prints the rows of `forest` only.
+  character, cut short for the programs that can no longer have the best share: a run that names
+  `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
+  only.
 
 A measurement on 19 threads does not run 19 times faster than on one. On this computer worker threads
 of one process count about three times the work of one thread, and no more at 19 threads than at 8:
