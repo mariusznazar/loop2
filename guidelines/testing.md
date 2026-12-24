@@ -327,6 +327,11 @@ pliki `tests/sim/*.test.mjs` poza `tests/sim/rules.test.mjs`, który sprawdza te
 Wynik w konsoli pokazuje plik i wiersz ocalałej zmiany; raport JSON trafia
 do `.runs/stryker/mutation.json`, a kopie robocze do `.stryker-tmp/`.
 Krok `buildCommand` kompiluje przerobione źródła raz na przebieg.
+Najpierw narzędzie puszcza wszystkie swoje pliki testów jeden po drugim na
+nieprzerobionej grze, także dla zakresu jednej funkcji; na komputerze zajętym
+inną pracą trwało to 13 minut, a przy domyślnym limicie narzędzia, 5 minutach,
+przebieg kończył się błędem, zanim sprawdził jakąkolwiek zmianę. Limit tego kroku,
+60 minut, daje pole `dryRunTimeoutMinutes` w `stryker.config.json`.
 W tym przebiegu biorą udział tylko pliki `tests/sim/*.test.mjs` poza
 `tests/sim/rules.test.mjs`; nie biorą udziału pliki `tests/view/`,
 `tests/balance/` i pozostałe pliki `*.test.mjs` ani żaden test Pythona, więc
@@ -387,7 +392,7 @@ pilnuje żaden mechanizm, a limit nie obejmuje testów bez imitacji dokumentu.
 
 ### Test files in the gate
 
-- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-690 · D-950
+- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-690 · D-950 · D-951
 - **Invariant:** node-test-selection · focused-test-execution · mutation-test-selection · gate-parts
 - **Good:** Nowy plik ma potwierdzone uruchomienie w `npm test`.
 - **Bad:** Plik leży poza wzorcami polecenia, lecz jego obecność jest traktowana jak pokrycie.
@@ -400,12 +405,22 @@ Node i przed testami Pythona, po jednym naraz (D-405); inny katalog testów Node
 wchodzi do wzorców. Brakującą przeglądarkę pobiera przebieg, który jej
 potrzebuje, także przebieg jednego pliku; gdy pobrać się nie da, przebieg pada,
 a w katalogu bez testów w przeglądarce nic się nie pobiera (D-690).
-Pythonowy runner
-the-way znajduje katalogi mające śledzony przez git i obecny plik `test_*.py`,
-a następnie uruchamia w nich odkrywanie testów unittest. Nowy plik Pythona
+Bramka znajduje katalogi mające śledzony przez git i obecny plik `test_*.py`
+i puszcza je wszystkie naraz, każdy przez runner the-way, który odkrywa w nim
+testy unittest; katalog `tests/invariants` dzieli sama między procesy. Nowy plik Pythona
 biegnie w bramce, gdy git go śledzi, także w nowym katalogu; plik jeszcze
 nieśledzony nie biegnie, więc sama nazwa ani obecność na dysku nie jest
 dowodem wykonania.
+
+Pliki `tests/invariants` idą w kilku procesach naraz, domyślnie w 4 (D-951);
+proces bierze następny plik, gdy skończy poprzedni. Inną liczbę daje zmienna
+środowiska `LOOP2_INVARIANT_PROCESSES`: 1 puszcza test po teście i bierze
+najmniej pamięci, więc ustaw ją niżej, gdy na komputerze pracuje kilka sesji.
+Test niezmiennika biegnie więc obok innych: pisze tylko w swoim katalogu
+tymczasowym albo w kopii drzewa i bierze port od systemu. Pliki, które proszą o
+Dockera wywołaniem `require_daemon`, bramka sama puszcza w jednym procesie,
+jeden po drugim. Raport katalogu podaje czas każdego pliku, a jego ostatnie
+wiersze liczbę testów całego katalogu.
 
 Pełny przebieg dzieli się na części, żeby na GitHubie szedł na kilku maszynach
 naraz (D-950): `npm test -- --part <nazwa>` uruchamia jedną, a co do której
@@ -541,6 +556,7 @@ może pokazywać rzeczywiście różne ryzyka.
 - `.github/workflows/tests.yml`
 - `tests/quality/test_ci_workflow.py`
 - `tests/quality/test_gate_parts.py`
+- `tests/quality/test_invariant_processes.py`
 - `scripts/docker_gate.py`
 - `tests/quality/docker_standin.py`
 - `tests/quality/test_docker_gate.py`
