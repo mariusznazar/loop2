@@ -1,0 +1,14 @@
+✔ every resource of the data has a prop of its own, whose picture is no other resource's, in its file and in its pixels (20.0094ms)
+✔ the size of each prop in the data is the size of its file, one still frame (8.6741ms)
+✔ no two props touch, also of resources no map holds together, and none touches the fire or the waiting mage (1.5222ms)
+✔ every prop stands between the line of the berry bush and the mage's line, clear of the frost at the sides (0.4914ms)
+✔ the mage at a prop reaches it and leaves a part of it seen while it bends, and a creature fits in the frame on the mage's right (0.4382ms)
+✔ the scene of each map shows the props of the resources the map holds and no others, each at its place (10.7328ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 364.5925
