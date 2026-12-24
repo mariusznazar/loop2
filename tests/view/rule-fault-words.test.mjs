@@ -184,7 +184,6 @@ test("where the rule and its group both have a condition, the quote joins them w
 });
 
 test("a group condition that is a list joined with „lub” is quoted in round brackets, as the row writes it", () => {
-  // decision: D-288 "Rows of the program editor write a list in round brackets, its connective between the parts."
   const fault = { kind: "covered", by: "wander" };
   const covering = {
     condition: stickAtLeast(3),

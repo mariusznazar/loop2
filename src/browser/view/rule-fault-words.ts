@@ -133,7 +133,15 @@ function coveringCondition(covering: CoveringRow): {
   );
   if (shown.length === 0)
     return { text: conditionSentence(covering.condition), bare: true };
-  return { text: shown.map(conditionSentence).join(" i "), bare: false };
+  return { text: shown.map(joinedSentence).join(" i "), bare: false };
+}
+
+/** A list joined with „lub” is set in round brackets, as the row writes it (D-288); other conditions stand bare. */
+function joinedSentence(condition: JoinedCondition): string {
+  const text = conditionSentence(condition);
+  return "parts" in condition && condition.connective === "any"
+    ? `(${text})`
+    : text;
 }
 
 /** A covered rule: the covering rule is above it and wins whenever this one could go. */

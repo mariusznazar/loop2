@@ -58,7 +58,7 @@ export type ActionDef = {
   /**
    * How the action adds an item to the backpack: `gathers` takes pieces from the character's tile,
    * `makes` makes its item target, `putsBack` puts back the piece that lay in the place of its target,
-   * and `none` is every other action. Required, so a new kind says it here (settlement 7).
+   * and `none` is every other action. Required, so a new kind says it here.
    */
   addsToBackpack: BackpackSource;
   /**
