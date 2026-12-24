@@ -15,29 +15,41 @@ import type { GroupId, Program } from "../sim/types.js";
  */
 export type SharedReport = {
   readonly owner: string;
+  /** The program the panel shows: a saved program's number, or the copy of a run. */
+  readonly place?: string;
+  /** The groups the program holds now. */
+  readonly groups?: readonly GroupId[];
   readonly advice: SharedCondition | null;
   readonly closed?: boolean;
 };
 
-/** The advice held, and the panel that reported it. */
+/** The advice held, the panel that reported it and the program it was reported for. */
 export type SharedHeld = {
   readonly owner: string;
+  readonly place?: string;
   readonly advice: SharedCondition;
 };
 
 /**
  * The advice the held state takes after `report`: a closed editing with advice begins it, and a report of the
- * panel that holds it moves it to the new advice, or ends it with none. A report of another panel that holds
- * no advice leaves it as it is.
+ * panel that holds it ends it with no advice, or keeps it while its program is shown and its group stands
+ * (D-525). The advice moves on only where its group is gone, so a step waits for its group rather than
+ * taking the advice of another one. A report of another panel that holds no advice leaves it as it is.
  */
 export function nextShared(
   held: SharedHeld | null,
   report: SharedReport,
 ): SharedHeld | null {
   if (report.advice === null) return held?.owner === report.owner ? null : held;
-  if (report.closed === true || held?.owner === report.owner)
-    return { owner: report.owner, advice: report.advice };
-  return held;
+  if (report.closed === true)
+    return { owner: report.owner, place: report.place, advice: report.advice };
+  if (held?.owner !== report.owner) return held;
+  const stays =
+    held.place !== report.place ||
+    (report.groups ?? []).includes(held.advice.groupId);
+  return stays
+    ? held
+    : { owner: report.owner, place: report.place, advice: report.advice };
 }
 
 /** Whether two advices say the same, so that the step that shows one shows the other. */
