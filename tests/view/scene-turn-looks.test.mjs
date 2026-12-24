@@ -243,6 +243,23 @@ test("a creature that loses its turn goes on losing it while the character acts,
   ]);
 });
 
+test("„Szron” that slows the creature in the turn it is cast in takes that turn, and one cast at a stunned creature does not", () => {
+  // decision: D-831 "Where the character acts first and its spell takes the turn of the creature away in that same turn, the creature stands still until the spell and shows the loss from the spell on."
+  const looks = looksOf(
+    [
+      turn(LOST, did(FROST), slow(true, false)),
+      turn(bite(), did(KICK), slow(false, true)),
+      turn(LOST, did(GALE)),
+      turn(LOST, did(FROST), slow(false, false)),
+    ],
+    { characterFirst: true },
+  );
+  assert.deepEqual(
+    looks.map(({ steps }) => steps[0].answer),
+    ["stands", "stands", "stands", "losingTurn"],
+  );
+});
+
 test("a second „Zawierucha” during the stun counts its two turns anew", () => {
   const looks = looksOf([
     turn(bite(), did(GALE)),

@@ -22,6 +22,9 @@ export type Sign = LastingEffect["kind"];
 /** The order the signs stand in a look, so that equal sets of them are equal. */
 const SIGNS: readonly Sign[] = ["stun", "burn", "slow"];
 
+/** The effects that take turns of the creature, the very next one first. */
+const TAKES_TURNS: readonly Sign[] = ["stun", "slow"];
+
 export type CreatureStep = {
   side: "creature";
   action: CombatCreatureAction["kind"];
@@ -113,7 +116,10 @@ function characterStep(
   const def = ACTIONS[record.action.kind] as ActionDef;
   const leaves = def.combat?.leaves;
   const takesThisTurn =
-    characterFirst && leaves?.kind === "stun" && !standing.signs.has("stun");
+    characterFirst &&
+    leaves !== undefined &&
+    TAKES_TURNS.includes(leaves.kind) &&
+    !standing.signs.has("stun");
   if (leaves !== undefined) {
     standing.signs.add(leaves.kind);
     standing.ending.delete(leaves.kind);
