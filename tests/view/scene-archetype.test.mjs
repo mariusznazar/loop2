@@ -126,12 +126,12 @@ test("the craftsman stands on the left where the figure does not fit on the righ
 test("with a wolf attacking in the same minute the craftsman stands on the other side of the mage, or behind the wolf where that side has no room", () => {
   // decision: D-316 "Where a creature attacks the character in the same game minute, the creature stands where it stands at every attack and the figure on the other side of the character or, where it does not fit in the frame there, behind the creature"
   const state = meeting(EXPLORE, attack);
-  // The wolf's frame is 64 wide: right of a mage at 42 it starts at 89, left of one at 275 at 228.
+  // The wolf's frame is 64 wide: right of a mage at 42 it starts at 101, left of one at 275 at 216.
   for (const [mageX, x, faces, mageFaces] of [
     [42, 14, "right", "right"],
-    [RIGHT_EDGE, 181, "right", "left"],
-    // No room on the left of a mage at 0, and the wolf from 47 to 110: behind it.
-    [0, 94, "left", "right"],
+    [RIGHT_EDGE, 169, "right", "left"],
+    // No room on the left of a mage at 0, and the wolf from 59 to 122: behind it.
+    [0, 106, "left", "right"],
   ]) {
     const memory = standingAt(mageX, state);
     const figure = figureOf(state, memory);

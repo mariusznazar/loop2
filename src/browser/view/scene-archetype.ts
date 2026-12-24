@@ -3,7 +3,7 @@
  * D-322, D-541): beside the place where the scene draws the mage, which its memory keeps as the start
  * of a walk held at the stop, or else the place it stands at. The figures are told apart by the envelope
  * of columns `SCENE_FIGHT.mageFigure`, which the figure of every archetype lies within, and they stand
- * the creature's gap apart. Pure; nothing runs when the module is imported.
+ * `SCENE_FIGHT.metGap` apart, closer than a creature does. Pure; nothing runs when the module is imported.
  */
 import { SCENE, SCENE_FIGHT } from "../sim/data/scene.js";
 import { creaturePlace } from "./scene-fight.js";
@@ -43,20 +43,20 @@ function beside(
   mageX: number,
   width: number,
 ): { x: number; fits: boolean } {
-  const { mageFigure, gap } = SCENE_FIGHT;
+  const { mageFigure, metGap } = SCENE_FIGHT;
   const mirroredLeft = width - 1 - mageFigure.right;
   const mirroredRight = width - 1 - mageFigure.left;
   if (side === "right") {
-    const x = mageX + mageFigure.right + 1 + gap - mirroredLeft;
+    const x = mageX + mageFigure.right + 1 + metGap - mirroredLeft;
     return { x, fits: x + mirroredRight < SCENE.width };
   }
-  const x = mageX + mirroredLeft - gap - mageFigure.right - 1;
+  const x = mageX + mirroredLeft - metGap - mageFigure.right - 1;
   return { x, fits: x + mageFigure.left >= 0 };
 }
 
 /**
  * The left edge of the met figure's frame where a creature attacks in the same minute: on the mage's
- * other side, or, where the figure does not fit there, behind the creature, the creature's gap from
+ * other side, or, where the figure does not fit there, behind the creature, `SCENE_FIGHT.metGap` from
  * its frame.
  */
 function withCreature(
@@ -69,11 +69,11 @@ function withCreature(
   const other = creature.side === "right" ? "left" : "right";
   const across = beside(other, mageX, width);
   if (across.fits) return { x: across.x, side: other };
-  const { mageFigure, gap } = SCENE_FIGHT;
+  const { mageFigure, metGap } = SCENE_FIGHT;
   const x =
     creature.side === "right"
-      ? creature.x + creatureWidth + gap - (width - 1 - mageFigure.right)
-      : creature.x - gap - mageFigure.right - 1;
+      ? creature.x + creatureWidth + metGap - (width - 1 - mageFigure.right)
+      : creature.x - metGap - mageFigure.right - 1;
   return { x, side: creature.side };
 }
 

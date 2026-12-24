@@ -65,7 +65,7 @@ const FIGURES = {
   left:
     Math.min(...Object.values(SCENE_PROPS).map(({ mageAt }) => mageAt)) +
     FIGURE.left -
-    SCENE_FIGHT.gap -
+    SCENE_FIGHT.metGap -
     FIGURE.width,
   right: SCENE.width,
   line: SCENE.groundLine,
@@ -77,6 +77,25 @@ const decoded = new Map();
 function spritePixels(file) {
   if (!decoded.has(file)) decoded.set(file, decodePng(file).pixels);
   return decoded.get(file);
+}
+
+/** The filled pixels of a picture placed in the scene, as keys, each cell of it `width` wide. */
+export function filledAt(
+  { file, width, height },
+  cell,
+  left,
+  top,
+  place = (x, y) => [x, y],
+) {
+  const pixels = spritePixels(file);
+  const filled = [];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (pixels[y][cell * width + x][3] > 0) {
+        const [right, down] = place(x, y);
+        filled.push([left + right, top + down]);
+      }
+  return filled;
 }
 
 const named = ({ picture, x, side, y, near }) =>

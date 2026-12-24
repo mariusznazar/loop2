@@ -1733,15 +1733,17 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
 });
 
 // D-316. Catches a wolf on the wrong side, one that overlaps the figure of the mage, leaves a different
-// gap from the data's or leaves the picture, at each place the mage stands at as the data of the scene
-// holds them: the props' places, the fire's, the clearing and the right edge. The mage's figure is taken as
-// the data's envelope of columns from its frame's left edge, and when it faces left, the mirror of them
-// about the frame's middle, so the envelope at the right edge starts 19 columns in.
-test("the wolf stands on the right of the mage at each place the data gives but the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
+// gap from the data's or leaves the picture, at the places of the data of the scene: the props' first
+// places, the fire's, the clearing and the right edge. The mage's figure is taken as the data's envelope of
+// columns from its frame's left edge, and when it faces left, the mirror of them about the frame's middle,
+// so the envelope at the right edge starts 19 columns in. The frame fits on the right only from a place
+// of 213 or less, so at the berry bush the wolf stands on the left, as at the right edge.
+test("the wolf stands on the right of the mage at each place the data gives but the berry bush and the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
   // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   const { gap, mageFigure } = SCENE_FIGHT;
+  const { berry, ...others } = SCENE_PROPS;
   const right = [
-    ...Object.values(SCENE_PROPS).map((prop) => prop.mageAt),
+    ...Object.values(others).map((prop) => prop.mageAt),
     SCENE_FIRE.mageAt,
     SCENE.clearingX,
   ];
@@ -1755,11 +1757,18 @@ test("the wolf stands on the right of the mage at each place the data gives but 
     );
     assert.ok(place.x + 64 <= SCENE_WIDTH, `mage at ${x}: inside the picture`);
   }
+  for (const x of [berry.mageAt, SCENE.rightEdgeX]) {
+    const place = creaturePlace(x, MAGE_WIDTH, 64, SCENE_WIDTH);
+    assert.equal(place.side, "left", `mage at ${x}`);
+    assert.equal(
+      place.x + 64 + gap,
+      x + (MAGE_WIDTH - 1 - mageFigure.right),
+      `mage at ${x}: the gap, the figure mirrored`,
+    );
+    assert.ok(place.x >= 0, `mage at ${x}: inside the picture`);
+  }
   const edge = creaturePlace(SCENE.rightEdgeX, MAGE_WIDTH, 64, SCENE_WIDTH);
-  assert.equal(edge.side, "left");
   const figureLeft = SCENE.rightEdgeX + (MAGE_WIDTH - 1 - mageFigure.right);
-  assert.equal(edge.x + 64 + gap, figureLeft, "the gap, the figure mirrored");
-  assert.ok(edge.x >= 0, "inside the picture");
   // The gap of the cloud's middle lies between the figure and the wolf on either side.
   assert.equal(
     creaturePlace(144, MAGE_WIDTH, 64, SCENE_WIDTH).middle,
@@ -1775,10 +1784,10 @@ test("the cloud of the scuffle stands over the middle of the gap, its bottom 3 a
   const right = scuffleCloud(creaturePlace(144, 64, 64, 336), cloud);
   assert.deepEqual(
     [right.x, right.y, right.width, right.height],
-    [182, 133, 16, 16],
+    [188, 133, 16, 16],
   );
   const left = scuffleCloud(creaturePlace(275, 64, 64, 336), cloud);
-  assert.equal(left.x, 285);
+  assert.equal(left.x, 279);
 });
 
 const ATTACKED = { kind: "attacked", minute: FIGHT_FROM, creature: "wolf" };
@@ -1832,14 +1841,14 @@ test("the wolf falls where it stood when defeated and runs off to the right edge
   assert.equal(down.faces, "left");
   assert.deepEqual(
     [down.sprite.href, down.sprite.x, down.sprite.y, down.sprite.frames],
-    ["/sprites/wolf-death.png", 191, 136, 4],
+    ["/sprites/wolf-death.png", 203, 136, 4],
   );
   const out = run("creatureDeparted");
   assert.equal(out.kind, "creatureOut");
   assert.equal(out.faces, "right");
   assert.deepEqual(
     [out.sprite.href, out.sprite.x, out.run, out.sprite.frames],
-    ["/sprites/wolf-run.png", 191, 336 - 191, 5],
+    ["/sprites/wolf-run.png", 203, 336 - 203, 5],
   );
   assert.equal(run("characterDied"), null, "the mage's death");
   assert.equal(
@@ -1856,7 +1865,7 @@ test("the wolf falls where it stood when defeated and runs off to the right edge
   );
   // On the left of the mage, at the right edge, the wolf faces right where it falls.
   assert.equal(run("creatureDefeated", 275).faces, "right");
-  assert.equal(run("creatureDefeated", 275).sprite.x, 228);
+  assert.equal(run("creatureDefeated", 275).sprite.x, 216);
 });
 
 const BEAR_FIGHT = {
