@@ -62,14 +62,18 @@ export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
  * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
- * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ * the snow and have embers; dust, which throws no shadow; the picture of a spell or the sign of a lasting
+ * effect, which throw none either and stand in the air in the plane of the characters. Only the timeline
+ * sets it, from the data.
  */
-export type SceneMark = "full-flame" | "small-flame" | "dust";
+export type SceneMark =
+  "full-flame" | "small-flame" | "dust" | "spell" | "sign";
 
 /**
  * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
- * whether its picture has to be turned over for that. `mark` is set on a flame and on dust only.
+ * whether its picture has to be turned over for that. `mark` is set on a flame, dust, a spell and a sign
+ * only.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -84,6 +88,14 @@ export type SceneThing = {
 };
 
 /**
+ * A layer of a figure. With `part`, counted in the cell as drawn, only those pixels of the cell show, at
+ * the place where they stand in the whole layer: a half of a weapon that broke.
+ */
+export type SceneLayer = FigureLayer & {
+  part?: { left: number; top: number; width: number; height: number };
+};
+
+/**
  * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
  * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
  * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
@@ -93,7 +105,7 @@ export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
   width: number;
   height: number;
   sink: number;
-  layers: readonly FigureLayer[];
+  layers: readonly SceneLayer[];
 };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */

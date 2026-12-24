@@ -246,3 +246,28 @@ test("a flame and dust under a made-up address throw no shadow, and a grey flame
     [false, false, false, true, true],
   );
 });
+
+// Pictures of a spell and of a sign: each card ends above the ground line, where they stand in the air.
+const airborne = (mark) => ({ ...made(MADE_STONE, mark), y: 100 });
+
+// Catches a mark of a spell or a sign that the stage takes for a prop or for a flame.
+test("a spell and a sign throw no shadow and light nothing", () => {
+  const things = [airborne("spell"), airborne("sign")];
+  for (const card of cardsOf(things)) {
+    assert.equal(card.castShadow, false);
+    assert.equal(uniformsOf(card).emberLight.value, 0);
+    assert.equal(uniformsOf(card).greyShare.value, 0);
+  }
+  assert.equal(lightOf(things), 0);
+});
+
+// The stage lights a card as the snow of the line its plane stands on; the ground line of the characters
+// is at depth 0, and a plane of a line farther back would be lit as the snow there.
+test("a spell and a sign in the air stand in the plane of the characters, at their place on the frame", () => {
+  for (const card of cardsOf([airborne("spell"), airborne("sign")])) {
+    assert.ok(Math.abs(card.position.z) < 1e-9, `${card.position.z}`);
+    // The lower edge stays on row 100, 36 rows above the ground line.
+    assert.ok(Math.abs(card.position.y - 36) < 1e-9, `${card.position.y}`);
+    assert.ok(Math.abs(card.scale.y - 20) < 1e-9, `${card.scale.y}`);
+  }
+});

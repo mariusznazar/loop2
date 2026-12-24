@@ -247,6 +247,105 @@ for (const [name, turns, mirrored, size, shown] of [
   });
 }
 
+// Cell 1 of the arm's picture, a part of it: the card shows the part alone, where it lies in the cell.
+// Mirrored first and turned after, so the rows of the cell turn into columns of the card.
+const HALF = 0.5;
+
+for (const [name, turns, mirrored, part, place, shown] of [
+  [
+    "as drawn",
+    0,
+    false,
+    { left: 0, top: 2, width: 8, height: 2 },
+    [102, 110, 125, 127],
+    [
+      [L, HALF],
+      [R, HALF],
+      [L, LOW],
+      [R, LOW],
+    ],
+  ],
+  [
+    "mirrored, at the left end of the cell as drawn",
+    0,
+    true,
+    { left: 0, top: 0, width: 2, height: 4 },
+    [108, 110, 123, 127],
+    [
+      [0.625, TOP],
+      [L, TOP],
+      [0.625, LOW],
+      [L, LOW],
+    ],
+  ],
+  [
+    "turned once",
+    1,
+    false,
+    { left: 0, top: 2, width: 8, height: 2 },
+    [104, 106, 123, 131],
+    [
+      [R, HALF],
+      [R, LOW],
+      [L, HALF],
+      [L, LOW],
+    ],
+  ],
+  [
+    "turned twice",
+    2,
+    false,
+    { left: 0, top: 2, width: 2, height: 2 },
+    [108, 110, 123, 125],
+    [
+      [0.625, LOW],
+      [L, LOW],
+      [0.625, HALF],
+      [L, HALF],
+    ],
+  ],
+  [
+    "mirrored and turned thrice",
+    3,
+    true,
+    { left: 0, top: 0, width: 2, height: 1 },
+    [105, 106, 129, 131],
+    [
+      [0.625, 0.75],
+      [0.625, TOP],
+      [L, 0.75],
+      [L, TOP],
+    ],
+  ],
+]) {
+  // Catches a card that shows the whole cell, or another part of it, or stands where the whole cell would.
+  test(`a piece ${name} shows its own part of the cell at its place`, () => {
+    const piece = layer(ARM, 2, 3, { cell: 1, turns, mirrored, part });
+    const [card] = drawn({ things: [figureOf([piece])] });
+    const { left, right, top, bottom } = placeOf(card);
+    assert.deepEqual([left + 1 / 64, right + 1 / 64, top, bottom], place);
+    assert.deepEqual(corners(card), shown);
+  });
+}
+
+// Catches pieces drawn with the geometry of the whole cell, or of the other half.
+test("two halves of one cell and the whole cell are three different pictures", () => {
+  const half = (top) => ({ left: 0, top, width: 8, height: 2 });
+  const [whole, upper, lower] = drawn({
+    things: [
+      figureOf([
+        layer(ARM, 0, 0),
+        layer(ARM, 0, 0, { part: half(0) }),
+        layer(ARM, 0, 0, { part: half(2) }),
+      ]),
+    ],
+  }).map(corners);
+  assert.deepEqual(upper[2], [0, 0.5]);
+  assert.deepEqual(lower[0], [0, 0.5]);
+  assert.deepEqual(whole[0], [0, 1]);
+  assert.deepEqual(whole[2], [0, 0]);
+});
+
 test("the glow lies right under the thing named as the character, under all its layers", () => {
   // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head"
   const character = figureOf([layer(ARM, 8, 3), layer(BODY, 4, 6)]);
