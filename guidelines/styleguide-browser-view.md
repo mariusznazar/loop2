@@ -1491,6 +1491,8 @@ Blok, który leży nad ekranem bez warstwy pod sobą — menu „Konto” (regu�
 
 Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło; zamknięty kliknięciem poza nim zostawia fokus tam, gdzie padło kliknięcie, a temu, co go otworzyło, gdy to miejsce fokusu nie przyjmuje (reguła Focus does not fall to the page).
 
+„✕” bloku nad ekranem nie leży na tekście, który się pod nim przewija: to, co dzieli z nim wiersz, stoi w miejscu razem z nim, a przewija się tylko to, co niżej. Powód: zasłoniętego końca wiersza, jak adresu licencji w „Autorzy grafiki”, nie da się przeczytać ani dotknąć.
+
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”. Zamyka się też przy przewinięciu strony i przy zmianie układu na szerokości 1280 px. Po „✕”, Escape albo dotknięciu warstwy fokus wraca na kafel, który go otworzył (reguła Focus does not fall to the page).
 
 ### Section headings, group headings and cards
