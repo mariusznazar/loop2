@@ -178,6 +178,7 @@ test("the numbers of a gathering rule and of its group bound it together", async
       5,
     ],
     ["no number at all", bounded(ALWAYS, ALWAYS), null],
+    ["„Mam co najmniej” is no number", bounded(ALWAYS, atLeast(1)), null],
   ];
   for (const [name, program, number] of cases)
     await t.test(name, () => {
@@ -198,7 +199,10 @@ test("a gathering rule that cannot start gathers nothing, so the game is silent"
       "covered by a wandering above",
       oneGroup(crafting, rule(ALWAYS, WANDER), gather(4)),
     ],
-    ["of a branch not bought", oneGroup(crafting, rule(stockBelow(4), PATROL))],
+    [
+      "of a branch not bought",
+      oneGroup(campfire(atLeast(20)), rule(stockBelow(4), PATROL)),
+    ],
     ["not there", oneGroup(crafting)],
     [
       "one of them with no limit",
@@ -213,10 +217,16 @@ test("a gathering rule that cannot start gathers nothing, so the game is silent"
     const program = oneGroup(crafting, gather(0), gather(4));
     assert.deepEqual(faultsOf(program)[1], threshold(6, 4, 3));
   });
+  await t.test("an unbought patrol does not raise the bound", () => {
+    const program = oneGroup(crafting, gather(4), rule(stockBelow(2), PATROL));
+    assert.deepEqual(faultsOf(program)[1], threshold(6, 4, 2));
+  });
 });
 
 test("a „Mam co najmniej” of the rule or of its group is named before the action", async (t) => {
   const explore = (condition) => oneGroup(gather(4), rule(condition, EXPLORE));
+  const mossPatrol = { kind: "patrol", resource: "moss" };
+  const unbought = oneGroup(gather(4), rule(atLeast(6), mossPatrol));
   const cases = [
     ["in the rule", explore(atLeast(6)), threshold(6, 4, 1, "rule")],
     [
@@ -248,16 +258,16 @@ test("a „Mam co najmniej” of the rule or of its group is named before the ac
       explore(all(atLeast(6), satietyBelow(0))),
       undefined,
     ],
-    [
-      "of a rule with a reason of its own",
-      oneGroup(gather(4), rule(atLeast(6), PATROL)),
-      undefined,
-    ],
+    ["of a rule with a reason of its own", unbought, undefined],
   ];
   for (const [name, program, expected] of cases)
     await t.test(name, () => {
       assert.deepEqual(faultsOf(program)[2], expected);
     });
+  await t.test("of the same rule once its branch is bought", () => {
+    const faults = faultsOf(unbought, { skills: gathering("patrol") });
+    assert.deepEqual(faults[2], threshold(6, 4, 1, "rule"));
+  });
 });
 
 /** Runs `body` with `key` of `row` set to `value`, a row of the game data as it may one day stand. */
@@ -418,6 +428,18 @@ test("a threshold is in sight once no rule gathers the item and only those piece
     withTorchOf({ stick: 3, wolfHide: 1 }, () => {
       assert.equal(inSight(torch, 2, runWith({ stick: 2 })), false);
       assert.equal(inSight(torch, 2, runWith({ stick: 2, wolfHide: 1 })), true);
+    });
+  });
+  await t.test("another lacking item is still gathered", () => {
+    const moss = { kind: "gather", resource: "moss" };
+    const torch = oneGroup(
+      gather(3),
+      rule(stockBelow(3, "moss"), moss),
+      rule(ALWAYS, craft("torch")),
+    );
+    withTorchOf({ stick: 6, moss: 6 }, () => {
+      assert.equal(inSight(torch, 3, runWith({ stick: 3, moss: 1 })), false);
+      assert.equal(inSight(torch, 3, runWith({ stick: 3, moss: 3 })), true);
     });
   });
 });
