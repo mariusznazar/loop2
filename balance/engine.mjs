@@ -456,14 +456,12 @@ export function solvedShareOf(solved, runs) {
 }
 
 /**
- * The summary of a list of `runOnce` results: how many ended solved, in death and at the cap, the
- * share solved in percent, the distribution of the minutes of the solved ones, the deaths by cause,
- * the minute of the first fire, and what a solved map run gathered, carried and brought out on
- * average.
+ * How the map runs of a list of results ended: how many solved, in death and at the cap, the share
+ * solved in percent, the distribution of the minutes of the solved ones and the deaths by cause. It
+ * reads of a result its outcome, its minute and its cause alone.
  */
-export function summarize(results) {
+export function summarizeEnds(results) {
   const solved = results.filter((result) => result.outcome === "solved");
-  const withFire = results.filter((result) => result.firstFire !== null);
   return {
     runs: results.length,
     solved: solved.length,
@@ -471,6 +469,18 @@ export function summarize(results) {
     solveMinute: distribution(solved.map((result) => result.minute)),
     deaths: deathsByCause(results),
     capped: results.filter((result) => result.outcome === "cap").length,
+  };
+}
+
+/**
+ * The summary of a list of `runOnce` results: how they ended (`summarizeEnds`), the minute of the first
+ * fire, and what a solved map run gathered, carried and brought out on average.
+ */
+export function summarize(results) {
+  const solved = results.filter((result) => result.outcome === "solved");
+  const withFire = results.filter((result) => result.firstFire !== null);
+  return {
+    ...summarizeEnds(results),
     firstFire: distribution(withFire.map((result) => result.firstFire)),
     noFire: results.length - withFire.length,
     practicePerSolved: meanOf(solved, (result) => result.practice),

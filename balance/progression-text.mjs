@@ -112,12 +112,27 @@ export function rulesLine(maps) {
   return `Every rule of the best program usable by the character built for its map: ${checked}, ${verdict}.\n`;
 }
 
+/** The rows the first and the third table show, those of the comparisons after `rows` where they are not among them. */
+function shownRows(rows, comparisons) {
+  const others = comparisons
+    .flatMap((comparison) => comparison.rows)
+    .filter(
+      (row) =>
+        !rows.some(
+          ({ mapId, programId }) =>
+            mapId === row.mapId && programId === row.programId,
+        ),
+    );
+  return [...rows, ...others];
+}
+
 /**
- * The one line that names, for each row whose runs wore an enchanted thing, the map, the label of the
- * program, the thing and its power; empty where no row has one (D-794).
+ * The one line that names, for each row of the first and the third table whose runs wore an enchanted
+ * thing, the map, the label of the program, the thing and its power, a row that stands in both tables
+ * once; empty where no row has one (D-794).
  */
-export function enchantedLine(rows) {
-  const parts = rows
+export function enchantedLine(rows, comparisons) {
+  const parts = shownRows(rows, comparisons)
     .filter((row) => row.enchanted !== undefined)
     .map((row) => {
       const things = Object.entries(row.enchanted)

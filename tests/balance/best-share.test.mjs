@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestShareOf } from "../../balance/best-share.mjs";
+import { bestShareOf, countedWhole } from "../../balance/best-share.mjs";
 import {
   measureProgram,
   measureProgression,
@@ -157,4 +157,101 @@ test("with the opener's character a program that solves nothing is not counted o
     rows.map((row) => row.runs),
     [24, 24],
   );
+});
+
+// Catches a program stopped while it can still draw, a group whose best program was ruled out by one of
+// another group, and a program alone in its group cut short.
+test("the programs counted whole are those with the best share of each group, a draw included, and one that stands alone in a group, while one that can no longer match is not counted to the end", async () => {
+  const solved = { ...SOLVED, draws: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12] };
+  const { countedOn, countSolved } = counter(solved);
+  const programIds = Object.keys(solved);
+  const whole = await countedWhole({
+    programIds,
+    groups: [programIds, ["fades", "steady"], ["never"]],
+    first: "steady",
+    seeds: SEEDS,
+    countSolved,
+    step: 1,
+  });
+  assert.deepEqual(whole, ["never", "startsBadly", "steady", "draws"]);
+  assert.ok(countedOn.fades.length < SEEDS.length);
+});
+
+// 1498 and 1499 of 1500 are both 99.9 %, and 1497 is 99.8 %.
+test("a program that solves a seed fewer but has the same rounded share is counted whole", async () => {
+  const seeds = seedRange(1, 1500);
+  const but = (...failed) => seeds.filter((seed) => !failed.includes(seed));
+  const solved = { one: but(1500), two: but(1, 2), three: but(3, 4, 5) };
+  const { countedOn, countSolved } = counter(solved);
+  const whole = await countedWhole({
+    programIds: Object.keys(solved),
+    groups: [Object.keys(solved)],
+    first: "one",
+    seeds,
+    countSolved,
+  });
+  assert.deepEqual(whole, ["one", "two"]);
+  assert.ok(countedOn.three.length < seeds.length);
+});
+
+// Catches a contest that chooses before it has taken in what is there: which seeds were counted depends
+// on the order of the answers, so it would ask for seeds the finished one could leave out.
+// invariant: balance-instrument-threads
+test("a contest over the results of a finished one asks for nothing and gives the same, whatever order the answers came in", async () => {
+  const seeds = seedRange(1, 60);
+  const solved = {
+    never: [],
+    fades: seeds.slice(0, 30),
+    startsBadly: seeds.slice(12),
+    good: seeds.filter((seed) => seed % 5 > 0),
+    drawn: seeds.slice(0, 48),
+  };
+  const programIds = Object.keys(solved);
+  const contests = {
+    best: (options) => bestShareOf({ programIds, seeds, ...options }),
+    whole: (options) =>
+      countedWhole({
+        programIds,
+        seeds,
+        groups: [programIds, ["fades", "never"], ["fades"]],
+        ...options,
+      }),
+  };
+  for (const [name, contest] of Object.entries(contests))
+    for (const atOnce of [1, 2, 5]) {
+      const { countedOn, countSolved } = counter(solved);
+      const waiting = [];
+      const finished = contest({
+        first: "good",
+        atOnce,
+        step: 3,
+        countSolved: (programId, some) =>
+          new Promise((resolve) =>
+            waiting.push(() => resolve(countSolved(programId, some))),
+          ),
+      });
+      while (waiting.length > 0) {
+        waiting.pop()();
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      const result = await finished;
+      if (name === "best") assert.equal(result, 80);
+      else
+        for (const best of ["startsBadly", "good", "drawn", "fades"])
+          assert.ok(result.includes(best), best);
+      assert.ok(countedOn.never.length < seeds.length, "precondition");
+      const again = await contest({
+        first: "good",
+        atOnce: 3,
+        heldBy: (programId) =>
+          seeds.map((seed) =>
+            countedOn[programId].includes(seed)
+              ? solved[programId].includes(seed)
+              : undefined,
+          ),
+        countSolved: (programId, some) =>
+          assert.fail(`${programId} is asked for ${some}`),
+      });
+      assert.deepEqual(again, result, `${name}, ${atOnce} at once`);
+    }
 });

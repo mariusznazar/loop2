@@ -27,13 +27,15 @@ import { runSeeds } from "./engine.mjs";
 import { balanceRuns } from "./loop.mjs";
 import { watched } from "./map-watch.mjs";
 import {
+  RANKS,
   measureProgram,
   programRow,
   programStocks,
-  programStocksInput,
+  programStocksBy,
+  rankOfRuns,
   seedRunsOf,
 } from "./progression.mjs";
-import { STOCK_CHUNKS, stockSteps } from "./stock.mjs";
+import { STOCK_CHUNKS } from "./stock.mjs";
 
 /** The free memory a measurement leaves to the rest of the computer: 4 GB, counted as 4 × 1024³ bytes. */
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
@@ -98,13 +100,6 @@ export function threadLines(plan) {
     : [];
   return [...warning, `balance: counting on ${threadsText(plan.threads)}`];
 }
-
-/**
- * The ranks of the chunks waiting for a worker, the lower first: the attempts of a stock, which the map
- * runs of its programs wait for; the map runs of a map, which the maps after it wait for; and the map
- * runs of a map measured with the character of the map that opens it, which no other map waits for.
- */
-export const RANKS = { stock: 0, map: 1, opener: 2 };
 
 /**
  * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args, rank, played)`
@@ -203,25 +198,9 @@ async function measureProgramInChunks(run, sizes, measurement) {
     seedRunsOf(measurement, stock),
     measurement.seeds,
     sizes.runs,
-    measurement.withOpener ? RANKS.opener : RANKS.map,
+    rankOfRuns(measurement),
   );
   return programRow(measurement, stock, results);
-}
-
-/**
- * What `programStocks` gives, counted in chunks by `run`: each batch of chunks that `stockSteps` asks
- * for, side by side and before the map runs that wait for them, its results handed back in their order.
- */
-async function programStocksInChunks(run, measurement) {
-  const steps = stockSteps(programStocksInput(measurement));
-  let step = steps.next();
-  while (!step.done)
-    step = steps.next(
-      await Promise.all(
-        step.value.map(({ name, args }) => run(name, args, RANKS.stock)),
-      ),
-    );
-  return step.value;
 }
 
 /**
@@ -278,7 +257,9 @@ export async function withThreads(
       measureProgram: (measurement) =>
         measureProgramInChunks(pool.run, sizes, measurement),
       programStocks: (measurement) =>
-        programStocksInChunks(pool.run, measurement),
+        programStocksBy(measurement, (name, args) =>
+          pool.run(name, args, RANKS.stock),
+        ),
       measureRow: (options) => measureRowInChunks(pool.run, sizes, options),
     });
   } finally {
