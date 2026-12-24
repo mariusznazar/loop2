@@ -145,7 +145,7 @@ function cellBar(id: BodyCellId, meter: BodyMeter): CellBar {
 /**
  * The parts of a cell as the shared control draws them, with its states as marks for run-screen.css:
  * `alarm` for a value below its threshold, `note-danger` for „marznie” and „głoduje”, and
- * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-337, D-509).
+ * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-509).
  */
 function cellParts(cell: BodyRowCell): CellParts {
   const marks = [

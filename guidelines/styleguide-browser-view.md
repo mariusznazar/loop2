@@ -608,8 +608,8 @@ Kontrolki odstępujące od tej listy stanów:
 - `src/browser/view/controls/react-button.tsx`
   — przycisk komórki wiersza ciała, rodzaj `value-cell` (D-44, D-337, D-450): default — bez
   własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text-strong`,
-  dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać (D-337,
-  D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
+  dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać
+  (D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
   nazwa wartości jaśnieje do `text-strong`, a tło i ramka zostają bez zmiany; tak samo wygląda
   komórka, której objaśnienie stoi otwarte (`aria-expanded`), więc komórka pod kursorem i komórka
   otwarta wyglądają tak samo, a którą otwarto, mówi objaśnienie pod wierszem. Visible focus —
@@ -1857,6 +1857,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
 - Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
+- W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
 - Warstwy sceny od dołu: na płótnie niebo, śnieg i drzewa od najdalszego z cieniami; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, spotkana postać archetypu, poświata Otuliny, mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711; poświata leży wtedy pod wszystkimi, także pod dalszą ręką) i obłok szamotaniny; na tym mgła (dopiero za najdalszym rekwizytem i ogniskiem), poświata jasnych miejsc i rozmycie góry, dalej odcień, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Powód: odcień barwi to, co pod nim, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo nie zasłania figury, ognia ani rekwizytu.
