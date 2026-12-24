@@ -29,10 +29,12 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-clearcut.ts` | copy | — |
 | `src/browser/sim/data/landscape-dead-zone.ts` | copy | — |
 | `src/browser/sim/data/landscape-deep.ts` | copy | — |
+| `src/browser/sim/data/landscape-den.ts` | copy | — |
 | `src/browser/sim/data/landscape-edge.ts` | copy | — |
 | `src/browser/sim/data/landscape-lair.ts` | copy | — |
 | `src/browser/sim/data/landscape-pack.ts` | copy | — |
 | `src/browser/sim/data/landscape-ravine.ts` | copy | — |
+| `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |

@@ -5,10 +5,12 @@
 import { CLEARCUT, CLEARCUT_LAYOUTS } from "./landscape-clearcut.js";
 import { DEAD_ZONE, DEAD_ZONE_LAYOUTS } from "./landscape-dead-zone.js";
 import { DEEP_FOREST, DEEP_FOREST_LAYOUTS } from "./landscape-deep.js";
+import { DEN, DEN_LAYOUTS } from "./landscape-den.js";
 import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
 import { LAIR, LAIR_LAYOUTS } from "./landscape-lair.js";
 import { PACK_GROUND, PACK_GROUND_LAYOUTS } from "./landscape-pack.js";
 import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
+import { WASTELAND, WASTELAND_LAYOUTS } from "./landscape-wasteland.js";
 import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
 
@@ -154,6 +156,8 @@ const DRAWN_KINDS = {
   clearcut: CLEARCUT,
   lair: LAIR,
   ravine: RAVINE,
+  wasteland: WASTELAND,
+  den: DEN,
   deadZone: DEAD_ZONE,
 } as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
 
@@ -191,5 +195,7 @@ export const SCENE_LAYOUTS: Readonly<
   ...CLEARCUT_LAYOUTS,
   ...LAIR_LAYOUTS,
   ...RAVINE_LAYOUTS,
+  ...WASTELAND_LAYOUTS,
+  ...DEN_LAYOUTS,
   ...DEAD_ZONE_LAYOUTS,
 };
