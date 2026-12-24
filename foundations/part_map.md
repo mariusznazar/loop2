@@ -28,7 +28,6 @@ The part draws the game's screens in the browser, sends the browser's requests t
   assets/fonts/**
   assets/sprites/**
   assets/sprite-variants/**
-  src/browser/drawings/*.png
   src/browser/view/screen-address.ts
   src/browser/view/email-confirmation.ts
   src/browser/view/password-reset.ts

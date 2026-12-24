@@ -127,7 +127,19 @@ test("the names of the present data label the groups and their motions", () => {
   assert.equal(mage.label, "Mag żywiołów");
   assert.deepEqual(
     mage.rows.map((row) => row.label),
-    ["postój", "bieg", "schylanie", "śmierć"],
+    [
+      "postój",
+      "bieg",
+      "schylanie",
+      "śmierć",
+      "Zbierz · patyk, Obchód · patyk",
+      "Zbierz · jagoda, Obchód · jagoda",
+      "Zbierz · mech, Obchód · mech",
+      "Zbierz · włókno, Obchód · włókno",
+      "Zbierz · kamień, Obchód · kamień",
+      "Zbierz · grzyb, Obchód · grzyb",
+      "Zbierz · zioło, Obchód · zioło",
+    ],
   );
   const wolf = groupOf(list, "creatures", "wolf");
   assert.equal(wolf.label, "wilk");
@@ -625,27 +637,6 @@ test("a figure that lacks a drawing or a thing is a gap that names it", () => {
       { label: "obecny", missing: ["rzecz ladle"] },
     ],
   );
-});
-
-test("the trial's row stands last at each character, under its own label, with its own thing", () => {
-  const data = {
-    ...moving(...SWING_AT_GATHER),
-    trial: {
-      movement: movement({ near: null }),
-      play: { things: { near: "probe" } },
-      things: { probe: thing("probe.png") },
-      label: "ruch próbny",
-    },
-  };
-  for (const identifier of [MAGE, "craftsman"]) {
-    const rows = movementRows(data, [], identifier);
-    assert.deepEqual(
-      rows.map((row) => row.label),
-      ["Zbierz", "ruch próbny"],
-    );
-    const loads = rows[1].cells[0].loads.map((load) => load.href);
-    assert.ok(loads.includes("/sprites/probe.png"));
-  }
 });
 
 test("every picture the scene loads is on the list, also with a play that names a described movement", () => {

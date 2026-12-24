@@ -41,6 +41,7 @@ import {
   sceneEffect,
 } from "../../dist/browser/view/scene-gathering.js";
 import { chooseMovement } from "../../dist/browser/view/scene-movement.js";
+import { GATHERING_MOVEMENTS } from "../../dist/browser/sim/data/movements-gathering.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import { createOverlay } from "../../dist/browser/view/stage-overlay.js";
 import {
@@ -134,11 +135,11 @@ function doing(action, patch = {}) {
 
 const goalOf = (state) => sceneDrawing(state).mage.goal;
 const doingOf = (state) => sceneDrawing(state).mage.doing;
-// What the one place picks for the mage at the place of its doing, were its figure to lack every
-// described movement, so that only a movement of a sheet is picked.
+// What the one place picks for the mage at the place of its doing.
 const picked = (state) =>
-  chooseMovement(MOVEMENTS, PLAYS, doingOf(state), "place", () => true);
-const bends = (state) => picked(state).movement === MOVEMENTS.bend;
+  chooseMovement(MOVEMENTS, PLAYS, doingOf(state), "place", () => false);
+const gathers = (state) =>
+  Object.values(GATHERING_MOVEMENTS).includes(picked(state).movement);
 const at = (x) => ({ kind: "at", place: { x, y: GROUND } });
 const STAYS = { kind: "stays" };
 
@@ -501,15 +502,15 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   );
 });
 
-test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and neither bends the mage", () => {
+test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and neither has the movement of a gathering", () => {
   // decision: D-320 "Over the mage's head stands a badge"
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
   assert.equal(craft.badge.href, "/icons/claw-hammer.svg");
-  assert.equal(bends(doing({ kind: "craft", item: "bandage" })), false);
+  assert.equal(gathers(doing({ kind: "craft", item: "bandage" })), false);
   const tend = sceneDrawing(doing({ kind: "tend", item: "bandage" }));
   assert.equal(tend.badge.href, "/icons/bandage-roll.svg");
-  assert.equal(bends(doing({ kind: "tend", item: "bandage" })), false);
+  assert.equal(gathers(doing({ kind: "tend", item: "bandage" })), false);
 });
 
 test("the progress is 0 at the start of the action, 0.45 midway with a carry, and 1 at its end", () => {
@@ -711,11 +712,11 @@ test("the mage's third sheet, the bend, and the cloud of dust come from the data
   });
 });
 
-test("the mage bends while it gathers, whichever the target, and at nothing else", () => {
-  // decision: D-364 "While the mage gathers"
+test("the character has the movement of a gathering while it gathers, whichever the target, and at nothing else", () => {
+  // decision: D-364 "While the character gathers"
   for (const resource of Object.keys(SCENE_PROPS)) {
-    assert.equal(bends(doing({ kind: "gather", resource })), true, resource);
-    assert.equal(bends(doing({ kind: "patrol", resource })), true, resource);
+    assert.equal(gathers(doing({ kind: "gather", resource })), true, resource);
+    assert.equal(gathers(doing({ kind: "patrol", resource })), true, resource);
   }
   for (const action of [
     { kind: "explore" },
@@ -723,10 +724,10 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     { kind: "kick" },
     { kind: "craftCampfire" },
   ])
-    assert.equal(bends(doing(action)), false, action.kind);
-  assert.equal(bends(withRun(sent(), { current: null })), false, "combat");
+    assert.equal(gathers(doing(action)), false, action.kind);
+  assert.equal(gathers(withRun(sent(), { current: null })), false, "combat");
   assert.equal(
-    bends(
+    gathers(
       doing(
         { kind: "gather", resource: "stick" },
         { death: { minute: 3, cause: "cold" } },
@@ -736,7 +737,7 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     "dead",
   );
   assert.equal(
-    bends(
+    gathers(
       doing(
         { kind: "gather", resource: "stick" },
         { completion: { minute: 3 } },
@@ -993,11 +994,13 @@ test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the
   );
 });
 
-test("the bending mage faces its prop: the sticks and the bush lie to its right, the moss and the fibre to its left", () => {
-  // decision: D-364 "It faces the prop of what it gathers"
-  const facing = (action) => {
+test("the gathering mage faces its prop: the sticks and the bush lie to its right, the moss and the fibre to its left, and each on the other side from across it", () => {
+  // decision: D-364 "While the character gathers"
+  const facing = (action, mageX = goalOf(doing(action)).place?.x) => {
     const state = doing(action);
-    return picked(state).turnsToProp ? propSide(doingOf(state).target) : null;
+    return picked(state).turnsToProp
+      ? propSide(doingOf(state).target, mageX)
+      : null;
   };
   assert.equal(facing({ kind: "gather", resource: "stick" }), "right");
   assert.equal(facing({ kind: "gather", resource: "berry" }), "right");
@@ -1005,21 +1008,27 @@ test("the bending mage faces its prop: the sticks and the bush lie to its right,
   assert.equal(facing({ kind: "gather", resource: "moss" }), "left");
   assert.equal(facing({ kind: "gather", resource: "fiber" }), "left");
   assert.equal(facing({ kind: "explore" }), null);
+  const across = (resource) => SCENE_PROPS[resource].across.mageAt;
+  const patrol = (resource) =>
+    facing({ kind: "patrol", resource }, across(resource));
+  assert.equal(patrol("stick"), "left");
+  assert.equal(patrol("moss"), "right");
 });
 
 // Derived from the places of the data, not from its `mageFaces`: the envelope of a standing character is
 // columns 20 to 44 of its 64-pixel frame, so its middle is `SCENE.mageMiddle` right of the frame's edge, and a prop
 // whose middle is to the right of it lies on the mage's right.
 test("each prop's facing is the side its middle lies on, from the places of the data", () => {
-  // decision: D-364 "It faces the prop of what it gathers"
+  // decision: D-364 "While the character gathers"
   for (const [resource, prop] of Object.entries(SCENE_PROPS)) {
-    const mageMiddle = prop.mageAt + SCENE.mageMiddle;
     const propMiddle = prop.place.x + prop.picture.width / 2;
-    assert.equal(
-      prop.mageFaces,
-      propMiddle > mageMiddle ? "right" : "left",
-      resource,
-    );
+    for (const { mageAt, mageFaces } of [prop, prop.across])
+      assert.equal(
+        mageFaces,
+        propMiddle > mageAt + SCENE.mageMiddle ? "right" : "left",
+        resource,
+      );
+    assert.notEqual(prop.mageFaces, prop.across.mageFaces, resource);
   }
 });
 

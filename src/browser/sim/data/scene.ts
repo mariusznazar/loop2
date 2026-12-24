@@ -26,13 +26,23 @@ export type SceneSpot = {
 };
 
 /**
- * A prop and the way the bending mage faces at it: the side of the mage on which the prop lies, as
+ * A prop and the way the gathering mage faces at it: the side of the mage on which the prop lies, as
  * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
  * 25 pixels wide, which holds each character standing: at the sticks (frame 42) it spans 62 to 86 and
  * the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the moss
  * (frame 32) 52 to 76 and the moss 40 to 51, which lies to its left.
  */
-export type ScenePropSpot = SceneSpot & { mageFaces: "right" | "left" };
+export type ScenePropSpot = SceneSpot &
+  ScenePropPlace & {
+    /**
+     * The place on the prop's other side, where a character that walks across repeats its movement. The
+     * character may stand there over another prop or the campfire.
+     */
+    across: ScenePropPlace;
+  };
+
+/** A place of the mage at a prop: the left edge of its frame and the side the prop lies on. */
+export type ScenePropPlace = { mageAt: number; mageFaces: "right" | "left" };
 
 /**
  * The size of one pixel of a picture of the game on the screen, in CSS pixels, at the size the picture is
@@ -70,8 +80,8 @@ export const SCENE = {
  * its frame size. Both characters' sheets are the game's own drawings, joined from their parts by
  * `scripts/mage-sprites.mjs` and `scripts/craftsman-sprites.mjs` (D-539). The frames of the mage's bend
  * sheet are the full bend, the half bend, the standing frame and the half bend again, so that a loop of
- * them bends and rises; the craftsman's bend sheet is six frames. Each starts on a full bend, the frame
- * the sheet stands on where the system's setting asks for no motion. The death sheet
+ * them bends and rises; the craftsman's bend sheet is six frames. No action shows a bend sheet now, since
+ * each resource is gathered in a described movement (D-710). The death sheet
  * of the mage is six frames in which it falls and lies, the last frame the mage lying down, which is where
  * the sheet stands once it has played and wherever the scene shows the last image of a death at once
  * (D-322). The craftsman's death sheet has its own frame count, eight, as the data below gives it.
@@ -180,7 +190,7 @@ export const SCENE_CREATURES = {
  * figures start within three columns of their frames' edge, the nose first, but the fox's starts seven
  * columns into its frame, so the fox stands about ten pixels from the mage. A creature stands on the right
  * of the mage where its frame then lies inside the scene, as it does at every place the mage stands at but
- * the right edge, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
+ * the right edge and the far side of the berry bush, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
  * over the gap, its middle on the gap's middle and its bottom edge `cloudUp` pixels above the ground
  * line. `sink` is how many rows below the ground line the bottom edge of a creature's frame stands, so
  * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's 4
@@ -338,7 +348,9 @@ export const SCENE_MOMENTS = {
  * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
  * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
- * mushroom or the herb stands between the two and hides neither whole.
+ * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
+ * where a part of the prop stays seen in every image of its movement: at the fibre as far left as the
+ * frame lets it.
  */
 export const SCENE_PROPS = {
   stick: {
@@ -346,42 +358,49 @@ export const SCENE_PROPS = {
     place: { x: 80, y: 132 },
     mageAt: 42,
     mageFaces: "right",
+    across: { mageAt: 77, mageFaces: "left" },
   },
   berry: {
     picture: { file: "berry-bush.png", width: 29, height: 27, frames: 1 },
     place: { x: 252, y: 122 },
     mageAt: 224,
     mageFaces: "right",
+    across: { mageAt: 256, mageFaces: "left" },
   },
   moss: {
     picture: { file: "moss.png", width: 12, height: 9, frames: 1 },
     place: { x: 40, y: 128 },
     mageAt: 32,
     mageFaces: "left",
+    across: { mageAt: -5, mageFaces: "right" },
   },
   fiber: {
     picture: { file: "dry-grass.png", width: 18, height: 22, frames: 1 },
     place: { x: 17, y: 126 },
     mageAt: 14,
     mageFaces: "left",
+    across: { mageAt: -17, mageFaces: "right" },
   },
   stone: {
     picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
     place: { x: 104, y: 130 },
     mageAt: 63,
     mageFaces: "right",
+    across: { mageAt: 99, mageFaces: "left" },
   },
   mushroom: {
     picture: { file: "mushrooms.png", width: 16, height: 16, frames: 1 },
     place: { x: 233, y: 132 },
     mageAt: 191,
     mageFaces: "right",
+    across: { mageAt: 225, mageFaces: "left" },
   },
   herb: {
     picture: { file: "herb.png", width: 16, height: 19, frames: 1 },
     place: { x: 192, y: 130 },
     mageAt: 187,
     mageFaces: "left",
+    across: { mageAt: 150, mageFaces: "right" },
   },
 } as const satisfies Record<ResourceId, ScenePropSpot>;
 
