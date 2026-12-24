@@ -67,13 +67,17 @@ const MARSH_OWN = ownOf("marsh");
 const DUNES_OWN = ownOf("dunes");
 
 /**
- * What a map of the made-up marsh needs in the game, whose plays gather in described movements, so that
- * the parts are in it. The still picture of the kind is not one of it.
+ * What a map of the made-up marsh needs in the game, whose plays are described movements, so that the
+ * parts and the things they put into a hand are in it. The still picture of the kind is not one of it.
  */
 const GAME_SET = [
   ...COMMON,
   "/sprites/mage-parts.png",
   "/sprites/craftsman-parts.png",
+  "/sprites/held-weapons.png",
+  "/sprites/held-bandage.png",
+  "/sprites/held-poultice.png",
+  "/sprites/held-belt.png",
   ...MARSH_OWN,
 ];
 

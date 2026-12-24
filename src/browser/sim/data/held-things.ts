@@ -1,6 +1,7 @@
 /**
  * The things a hand can hold (D-711), by their identifiers, apart from the figures that hold them.
- * One sheet holds them all, two cells for a thing.
+ * The weapons share one sheet, two cells for each; a thing that is never shown aslant, or looks the
+ * same both ways, names one cell twice.
  */
 import type { CellPixel, HeldThing, Things } from "./figures.js";
 import type { ScenePicture } from "./scene.js";
@@ -31,4 +32,19 @@ export const THINGS: Things = {
   stoneKnife: weapon(4, { x: 9, y: 7 }, { x: 7, y: 7 }),
   spear: weapon(6, { x: 9, y: 9 }, { x: 7, y: 7 }),
   fangKnife: weapon(8, { x: 8, y: 7 }, { x: 7, y: 7 }),
+  bandage: {
+    picture: { file: "held-bandage.png", width: 8, height: 14, frames: 1 },
+    straight: { cell: 0, grip: { x: 4, y: 3 } },
+    slanted: { cell: 0, grip: { x: 4, y: 3 } },
+  },
+  poultice: {
+    picture: { file: "held-poultice.png", width: 11, height: 12, frames: 1 },
+    straight: { cell: 0, grip: { x: 5, y: 1 } },
+    slanted: { cell: 0, grip: { x: 5, y: 1 } },
+  },
+  belt: {
+    picture: { file: "held-belt.png", width: 7, height: 20, frames: 1 },
+    straight: { cell: 0, grip: { x: 3, y: 6 } },
+    slanted: { cell: 0, grip: { x: 3, y: 6 } },
+  },
 };
