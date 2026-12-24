@@ -178,7 +178,10 @@ test("„Pokaż obie reguły” sets the rule and its cause apart, and only them
     await inAct(() => press(bothButtonOf(explanationAfter(shown.element, 2))));
     assert.ok(rowOf(shown.element, 2).classList.contains("rule-apart"));
     assert.ok(rowOf(shown.element, 1).classList.contains("rule-apart"));
-    assert.equal(rowOf(shown.element, 3).classList.contains("rule-apart"), false);
+    assert.equal(
+      rowOf(shown.element, 3).classList.contains("rule-apart"),
+      false,
+    );
   }));
 
 test("„Pokaż obie reguły” unfolds the folded group of the cause", async () =>
@@ -197,6 +200,12 @@ test("the setting apart goes when the explanation is folded", async () =>
     await inAct(() => press(markIn(rowOf(shown.element, 2))));
     await inAct(() => press(bothButtonOf(explanationAfter(shown.element, 2))));
     await inAct(() => press(markIn(rowOf(shown.element, 2))));
-    assert.equal(rowOf(shown.element, 2).classList.contains("rule-apart"), false);
-    assert.equal(rowOf(shown.element, 1).classList.contains("rule-apart"), false);
+    assert.equal(
+      rowOf(shown.element, 2).classList.contains("rule-apart"),
+      false,
+    );
+    assert.equal(
+      rowOf(shown.element, 1).classList.contains("rule-apart"),
+      false,
+    );
   }));

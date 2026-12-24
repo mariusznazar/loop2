@@ -195,12 +195,13 @@ for (const layout of Object.keys(LAYOUTS)) {
         .first();
       // Catches the mark drawn as ordinary text: it speaks of something that will not be done, in `warning` (D-305).
       const [drawn, warning] = await mark.evaluate((button) => {
-        const probe = document.createElement("span");
+        const page = button.ownerDocument;
+        const probe = page.createElement("span");
         probe.style.color = "var(--warning)";
-        document.body.append(probe);
+        page.body.append(probe);
         const read = [
-          getComputedStyle(button).color,
-          getComputedStyle(probe).color,
+          page.defaultView.getComputedStyle(button).color,
+          page.defaultView.getComputedStyle(probe).color,
         ];
         probe.remove();
         return read;
@@ -222,7 +223,9 @@ for (const layout of Object.keys(LAYOUTS)) {
       const count = page.locator(`${OPEN_SCREEN} .rule-list-count`).first();
       assert.equal(
         await count.evaluate(
-          (each) => getComputedStyle(each, "::before").content,
+          (each) =>
+            each.ownerDocument.defaultView.getComputedStyle(each, "::before")
+              .content,
         ),
         '"·"',
       );
