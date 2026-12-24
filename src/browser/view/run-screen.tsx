@@ -94,7 +94,7 @@ const NO_WINDOW: RunScreenReading = {
 
 /**
  * The scene as the screen is given it: the host of the page (D-407) and the address of the still
- * picture of the forest, which the host does not hold (D-552).
+ * picture of the kind of the run's map, which the host does not hold (D-552).
  */
 export type RunScreenScene = {
   readonly host: SceneHost;

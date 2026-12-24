@@ -11,6 +11,7 @@ import {
   withPage,
 } from "./page-document.mjs";
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
@@ -26,15 +27,30 @@ const { GAME_DRAWINGS } = await import(
 const { PACK_CREDITS } = await import(
   new URL("view/credits.js", DRAWINGS_MODULES)
 );
-const { SCENE_TINT } = await import(
-  new URL("sim/data/scene.js", DRAWINGS_MODULES)
-);
 
 const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
 const MAGE = "elementalMage";
 const MAGE_SHEETS = GAME_DRAWINGS.characters[MAGE];
-const [FIRST_MAP, SECOND_MAP] = Object.keys(GAME_DRAWINGS.landscapes);
+// The map the data give first, which the page opens on, then one of the forest and one of the ravine,
+// the kinds of place the cases tell apart.
+const OPENING_MAP = "forestEdge";
+const FIRST_MAP = "forest";
+const SECOND_MAP = "forestRavine";
+/** The landscape of a map as the data name it by its kind and its layout. */
+const landscapeOf = (id) => {
+  const { kind, layout } = GAME_DRAWINGS.maps[id];
+  return {
+    kind: GAME_DRAWINGS.kinds[kind],
+    layout: GAME_DRAWINGS.layouts[layout],
+  };
+};
+
+/** The hour of a map as the data name it. */
+const hourOf = (id) => {
+  const { time, weather } = GAME_DRAWINGS.maps[id];
+  return { time, weather };
+};
 
 /** A variant of `identifier` with a file for each part of its sheets, but for the parts `without` names. */
 function variantOf(kind, identifier, label, sheets, without = []) {
@@ -62,7 +78,7 @@ function variantOf(kind, identifier, label, sheets, without = []) {
 function fakeBrowser({ noContext = false, noStage = false } = {}) {
   const stages = [];
   const copies = [];
-  let latest = { landscape: null, tint: null };
+  let latest = { landscape: null, hour: null, warmth: null };
   const context = { isContextLost: () => false, getExtension: () => null };
   return {
     stages,
@@ -81,7 +97,11 @@ function fakeBrowser({ noContext = false, noStage = false } = {}) {
         draw(shown, size) {
           parts.canvas.width = size.width;
           parts.canvas.height = size.height;
-          latest = { landscape: parts.landscape, tint: shown.strengths.tint };
+          latest = {
+            landscape: parts.landscape,
+            hour: parts.look.hour,
+            warmth: shown.strengths.warmth,
+          };
         },
         release() {
           stage.released = true;
@@ -144,7 +164,12 @@ async function mount(
   { data = GAME_DRAWINGS, variants = [], loadPicture } = {},
 ) {
   const deps = {
-    ...sceneSurroundings(),
+    ...sceneSurroundings({
+      readLook: (hour) => ({
+        hour: hour && { time: hour.time, weather: hour.weather },
+        moving: null,
+      }),
+    }),
     // Every canvas that the page gives the unit is in sight at once.
     watchSight: (told) => ({
       add: (canvas) => told(new Map([[canvas, true]])),
@@ -297,7 +322,7 @@ test("a variant that lacks a part shows a gap with its words and no picture", ()
     );
   }));
 
-test("the map reaches every row but the backgrounds, and the streak reaches all of them", () =>
+test("the map gives its landscape and light to every row but the backgrounds, and the streak reaches all of them", () =>
   withPage(async ({ window, document, root }) => {
     const browser = fakeBrowser();
     browser.penOn(window);
@@ -313,16 +338,30 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
       "every canvas is drawn at the start",
     );
     for (const copy of before.values()) {
-      assert.equal(copy.tint, 0, "the streak starts at 0");
+      assert.equal(copy.warmth, 0, "the streak starts at 0");
     }
+    const { landscape } = before.get(
+      canvases.find((canvas) => !isBackground(canvas)),
+    );
     assert.equal(
       [...before]
         .filter(([canvas]) => !isBackground(canvas))
-        .every(
-          ([, copy]) => copy.landscape === GAME_DRAWINGS.landscapes[FIRST_MAP],
-        ),
+        .every(([, copy]) => copy.landscape === landscape),
       true,
+      "one landscape stands under all of them",
+    );
+    assert.deepEqual(
+      landscape,
+      landscapeOf(OPENING_MAP),
       "the first map stands at the start",
+    );
+    assert.ok(
+      [...before].every(
+        ([canvas, copy]) =>
+          isBackground(canvas) ||
+          isDeepStrictEqual(copy.hour, hourOf(OPENING_MAP)),
+      ),
+      "its light stands at the start",
     );
 
     const select = document.querySelector("select.select-list");
@@ -338,11 +377,21 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
           before.get(canvas).landscape,
           "a background keeps its own map",
         );
+        assert.deepEqual(
+          afterMap.get(canvas).hour,
+          before.get(canvas).hour,
+          "a background keeps its own light",
+        );
       } else {
-        assert.equal(
+        assert.deepEqual(
           afterMap.get(canvas).landscape,
-          GAME_DRAWINGS.landscapes[SECOND_MAP],
+          landscapeOf(SECOND_MAP),
           "a figure or thing takes the chosen map",
+        );
+        assert.deepEqual(
+          afterMap.get(canvas).hour,
+          hourOf(SECOND_MAP),
+          "and its light",
         );
       }
     }
@@ -350,13 +399,13 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
     const required = [...document.querySelectorAll("button")].find(
       (button) => button.textContent === "wymagana",
     );
-    assert.ok(required, "the streak switch offers the required tint");
+    assert.ok(required, "the streak switch offers the required warmth");
     await press(required);
     const afterStreak = lastCopies(browser);
     for (const canvas of canvases) {
       assert.equal(
-        afterStreak.get(canvas).tint,
-        SCENE_TINT.requiredShare,
+        afterStreak.get(canvas).warmth,
+        1,
         "the streak reaches every row",
       );
       assert.equal(
@@ -365,6 +414,31 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
         "the streak keeps each map",
       );
     }
+  }));
+
+// Catches a choice that offers a map whose place is not drawn yet, or that offers one map for a kind.
+test("the maps to choose from are those of the data whose kind and layout are drawn, in its order", () =>
+  withPage(async ({ window, document, root }) => {
+    const browser = fakeBrowser();
+    browser.penOn(window);
+    const { maps } = GAME_DRAWINGS;
+    const data = {
+      ...GAME_DRAWINGS,
+      maps: {
+        second: { ...maps[SECOND_MAP], name: "Jar zmyślony" },
+        noKind: { ...maps[FIRST_MAP], name: "Bez miejsca", kind: "fen" },
+        noLayout: { ...maps[FIRST_MAP], name: "Bez układu", layout: "fen1" },
+        first: { ...maps[FIRST_MAP], name: "Las zmyślony" },
+        again: { ...maps[FIRST_MAP], name: "Las drugi" },
+      },
+    };
+    await mount(root, browser, { data });
+    assert.deepEqual(
+      [...document.querySelectorAll("select.select-list option")].map(
+        (option) => option.textContent,
+      ),
+      ["Jar zmyślony", "Las zmyślony", "Las drugi"],
+    );
   }));
 
 test("the foot credits the packs in the game's form and links the licence of three.js", () =>

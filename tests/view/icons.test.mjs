@@ -11,12 +11,13 @@ import {
   ICON_SOURCE_COMMIT,
   SEARCH_ICON,
 } from "../../dist/browser/view/credits.js";
-import * as maps from "../../dist/browser/sim/data/maps.js";
+import * as maps from "../../dist/browser/sim/data/map-defs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { SCENE_KINDS } from "../../dist/browser/sim/data/scene-landscape.js";
 import { CreditsSection } from "../../dist/browser/view/credits-section.js";
 
 const ICONS = fileURLToPath(new URL("../../assets/icons/", import.meta.url));
@@ -711,6 +712,9 @@ const SPRITES = fileURLToPath(
   new URL("../../assets/sprites/", import.meta.url),
 );
 
+/** The source of a picture drawn for this game, beside the packs; it owes no credit. */
+const OWN_DRAWING = "the game's own drawings";
+
 /**
  * Where the scene's pictures come from (D-271), the two packs and the game's own drawings, and whether
  * a credit is asked for: Pixel Crawler asks for none but of a project with a saxophone solo, which the
@@ -720,27 +724,28 @@ const SPRITES = fileURLToPath(
 const SPRITE_PACKS = {
   "Pixel Crawler": { asksForCredit: false },
   "Smoke & Fire Animated Particle [16x16]": { asksForCredit: true },
-  "the game's own drawings": { asksForCredit: false },
+  [OWN_DRAWING]: { asksForCredit: false },
 };
 
 /**
  * The source of each PNG file directly in assets/sprites/: its pack, or the game's own drawings. A new
- * file is added here with what it was made from, which is how the credits come to be asked about it.
+ * file is added here with what it was made from, which is how the credits come to be asked about it. The
+ * own drawings of a kind of place do not stand here: the data of the kind name them (D-622).
  */
 const PACK_OF_SPRITE = {
-  "bear-bite.png": "the game's own drawings",
-  "bear-death.png": "the game's own drawings",
-  "bear-idle.png": "the game's own drawings",
-  "bear-run.png": "the game's own drawings",
+  "bear-bite.png": OWN_DRAWING,
+  "bear-death.png": OWN_DRAWING,
+  "bear-idle.png": OWN_DRAWING,
+  "bear-run.png": OWN_DRAWING,
   "berry-bush.png": "Pixel Crawler",
   "camp-clearing.png": "Pixel Crawler",
   "chest.png": "Pixel Crawler",
-  "craftsman-bend.png": "the game's own drawings",
-  "craftsman-death.png": "the game's own drawings",
-  "craftsman-idle.png": "the game's own drawings",
-  "craftsman-parts.png": "the game's own drawings",
-  "craftsman-run.png": "the game's own drawings",
-  "dry-grass.png": "the game's own drawings",
+  "craftsman-bend.png": OWN_DRAWING,
+  "craftsman-death.png": OWN_DRAWING,
+  "craftsman-idle.png": OWN_DRAWING,
+  "craftsman-parts.png": OWN_DRAWING,
+  "craftsman-run.png": OWN_DRAWING,
+  "dry-grass.png": OWN_DRAWING,
   "dust.png": "Smoke & Fire Animated Particle [16x16]",
   "fire-small.png": "Pixel Crawler",
   "fire.png": "Pixel Crawler",
@@ -752,58 +757,58 @@ const PACK_OF_SPRITE = {
   "forest-sapling-snow.png": "Pixel Crawler",
   "forest-scene.png": "Pixel Crawler",
   "forest-tree-snow.png": "Pixel Crawler",
-  "fox-bite.png": "the game's own drawings",
-  "fox-death.png": "the game's own drawings",
-  "fox-idle.png": "the game's own drawings",
-  "fox-run.png": "the game's own drawings",
-  "held-bandage.png": "the game's own drawings",
-  "held-basket.png": "the game's own drawings",
-  "held-belt.png": "the game's own drawings",
-  "held-berry-bite.png": "the game's own drawings",
-  "held-bowl.png": "the game's own drawings",
-  "held-brushwood.png": "the game's own drawings",
-  "held-burning-branch.png": "the game's own drawings",
-  "held-cloth-piece.png": "the game's own drawings",
-  "held-cord-ball.png": "the game's own drawings",
-  "held-corded-handle.png": "the game's own drawings",
-  "held-dowsing-rod.png": "the game's own drawings",
-  "held-dry-grass.png": "the game's own drawings",
-  "held-fire-steel.png": "the game's own drawings",
-  "held-hammer.png": "the game's own drawings",
-  "held-hatchet.png": "the game's own drawings",
-  "held-hearth-ring.png": "the game's own drawings",
-  "held-hearth-stone.png": "the game's own drawings",
-  "held-light-orb.png": "the game's own drawings",
-  "held-light-ribbon.png": "the game's own drawings",
-  "held-needle.png": "the game's own drawings",
-  "held-palm-flame.png": "the game's own drawings",
-  "held-plain-handle.png": "the game's own drawings",
-  "held-poultice.png": "the game's own drawings",
-  "held-sack.png": "the game's own drawings",
-  "held-split-log.png": "the game's own drawings",
-  "held-spyglass.png": "the game's own drawings",
-  "held-staff.png": "the game's own drawings",
-  "held-tinder-branch.png": "the game's own drawings",
-  "held-whetstone.png": "the game's own drawings",
-  "held-wood-block.png": "the game's own drawings",
-  "herb.png": "the game's own drawings",
+  "fox-bite.png": OWN_DRAWING,
+  "fox-death.png": OWN_DRAWING,
+  "fox-idle.png": OWN_DRAWING,
+  "fox-run.png": OWN_DRAWING,
+  "held-bandage.png": OWN_DRAWING,
+  "held-basket.png": OWN_DRAWING,
+  "held-belt.png": OWN_DRAWING,
+  "held-berry-bite.png": OWN_DRAWING,
+  "held-bowl.png": OWN_DRAWING,
+  "held-brushwood.png": OWN_DRAWING,
+  "held-burning-branch.png": OWN_DRAWING,
+  "held-cloth-piece.png": OWN_DRAWING,
+  "held-cord-ball.png": OWN_DRAWING,
+  "held-corded-handle.png": OWN_DRAWING,
+  "held-dowsing-rod.png": OWN_DRAWING,
+  "held-dry-grass.png": OWN_DRAWING,
+  "held-fire-steel.png": OWN_DRAWING,
+  "held-hammer.png": OWN_DRAWING,
+  "held-hatchet.png": OWN_DRAWING,
+  "held-hearth-ring.png": OWN_DRAWING,
+  "held-hearth-stone.png": OWN_DRAWING,
+  "held-light-orb.png": OWN_DRAWING,
+  "held-light-ribbon.png": OWN_DRAWING,
+  "held-needle.png": OWN_DRAWING,
+  "held-palm-flame.png": OWN_DRAWING,
+  "held-plain-handle.png": OWN_DRAWING,
+  "held-poultice.png": OWN_DRAWING,
+  "held-sack.png": OWN_DRAWING,
+  "held-split-log.png": OWN_DRAWING,
+  "held-spyglass.png": OWN_DRAWING,
+  "held-staff.png": OWN_DRAWING,
+  "held-tinder-branch.png": OWN_DRAWING,
+  "held-whetstone.png": OWN_DRAWING,
+  "held-wood-block.png": OWN_DRAWING,
+  "herb.png": OWN_DRAWING,
   "login-backdrop.png": "Pixel Crawler",
-  "mage-bend.png": "the game's own drawings",
-  "mage-death.png": "the game's own drawings",
-  "mage-idle.png": "the game's own drawings",
-  "mage-parts.png": "the game's own drawings",
-  "mage-run.png": "the game's own drawings",
+  "mage-bend.png": OWN_DRAWING,
+  "mage-death.png": OWN_DRAWING,
+  "mage-idle.png": OWN_DRAWING,
+  "mage-parts.png": OWN_DRAWING,
+  "mage-run.png": OWN_DRAWING,
   "moss.png": "Pixel Crawler",
-  "mushrooms.png": "the game's own drawings",
+  "mushrooms.png": OWN_DRAWING,
   "region-las.png": "Pixel Crawler",
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",
   "sticks.png": "Pixel Crawler",
-  "stones.png": "the game's own drawings",
-  "wolf-bite.png": "the game's own drawings",
-  "wolf-death.png": "the game's own drawings",
-  "wolf-idle.png": "the game's own drawings",
-  "wolf-run.png": "the game's own drawings",
+  "stones.png": OWN_DRAWING,
+  "wolf-bite.png": OWN_DRAWING,
+  "wolf-death.png": OWN_DRAWING,
+  "wolf-idle.png": OWN_DRAWING,
+  "wolf-run.png": OWN_DRAWING,
 };
 
 const spriteFiles = readdirSync(SPRITES, { withFileTypes: true })
@@ -811,16 +816,35 @@ const spriteFiles = readdirSync(SPRITES, { withFileTypes: true })
   .map((entry) => entry.name)
   .sort();
 
+/** The files that a kind of place names in the data: its pictures, its tile and its still picture. */
+const filesOfKind = ({ pictures, ground, still }) => [
+  ...Object.values(pictures).map(({ file }) => file),
+  ground.file,
+  still,
+];
+
+/** The own drawings of the game: every file a kind of place names, but those of the forest, which is a pack's. */
+const ownDrawings = (kinds) =>
+  Object.entries(kinds)
+    .filter(([id]) => id !== "forest")
+    .flatMap(([, kind]) => filesOfKind(kind));
+
+/** Where each sprite file comes from: the packs' files as listed, and the own drawings of the kinds. */
+const originsOf = (kinds) => ({
+  ...PACK_OF_SPRITE,
+  ...Object.fromEntries(ownDrawings(kinds).map((file) => [file, OWN_DRAWING])),
+});
+
+/** The files of a pack that a kind of place other than the forest names. */
+const packFilesOfOwnKinds = (kinds) =>
+  ownDrawings(kinds).filter((file) => Object.hasOwn(PACK_OF_SPRITE, file));
+
 /**
  * The pack of each sprite file as the list of the sprite files in README.md names it: point 2 of the
  * list ("First run") has one sentence for each pack and one for the game's own drawings, and a file named
  * in a sentence comes from the source that sentence is about.
  */
-function packOfSpriteInReadme() {
-  const readme = readFileSync(
-    fileURLToPath(new URL("../../README.md", import.meta.url)),
-    "utf8",
-  );
+function originsInReadme(readme) {
   const point = readme.match(/^2\. The graphics in `assets\/sprites\/`.*$/m);
   assert.ok(
     point,
@@ -828,11 +852,11 @@ function packOfSpriteInReadme() {
   );
   const packs = {};
   for (const sentence of point[0].split(
-    /(?=The second pack is |Besides the packs, )/,
+    /(?=The second pack is |The own drawings of the game are )/,
   )) {
-    const named = Object.keys(SPRITE_PACKS).filter((pack) =>
-      sentence.includes(pack),
-    );
+    const named = sentence.startsWith("The own drawings of the game are ")
+      ? [OWN_DRAWING]
+      : Object.keys(SPRITE_PACKS).filter((pack) => sentence.includes(pack));
     assert.equal(named.length, 1, `packs named in: ${sentence.slice(0, 60)}`);
     for (const [, name] of sentence.matchAll(
       /`assets\/sprites\/([^`/]+\.png)`/g,
@@ -842,22 +866,67 @@ function packOfSpriteInReadme() {
   return packs;
 }
 
+const README = readFileSync(
+  fileURLToPath(new URL("../../README.md", import.meta.url)),
+  "utf8",
+);
+
 // invariant: sprite-credits
-test("each PNG file directly in assets/sprites is assigned to one of the two packs or to the game's own drawings, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it", () => {
+test("each PNG file directly in assets/sprites is assigned to one of the two packs or to the game's own drawings, or named in the data as an own drawing of a kind of place, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
   // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   assert.ok(spriteFiles.length > 0, "no sprite files found");
+  const origins = originsOf(SCENE_KINDS);
   assert.deepEqual(
-    spriteFiles.filter((name) => !Object.hasOwn(PACK_OF_SPRITE, name)),
+    spriteFiles.filter((name) => !Object.hasOwn(origins, name)),
     [],
-    "files of assets/sprites with no pack assigned in PACK_OF_SPRITE",
+    "files of assets/sprites with no pack assigned in PACK_OF_SPRITE and named by no kind of place",
   );
   for (const [name, pack] of Object.entries(PACK_OF_SPRITE))
     assert.ok(Object.hasOwn(SPRITE_PACKS, pack), `${name}: pack ${pack}`);
   assert.deepEqual(
-    packOfSpriteInReadme(),
-    PACK_OF_SPRITE,
-    "the pack each sprite file has in the list of README.md, against PACK_OF_SPRITE",
+    originsInReadme(README),
+    origins,
+    "the origin each sprite file has in the list of README.md, against PACK_OF_SPRITE and the kinds of place",
   );
+});
+
+// A kind of place that exists only for these tests, with own drawings.
+const BOG = {
+  pictures: { reed: { file: "bog-reed.png" } },
+  ground: { file: "bog-ground.png" },
+  still: "bog-scene.png",
+};
+
+// invariant: sprite-credits
+test("a kind of place other than the forest names only own drawings, so a picture of a pack in it is refused", () => {
+  // decision: D-271 "The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings"
+  assert.deepEqual(packFilesOfOwnKinds(SCENE_KINDS), []);
+  const withForest = (bog) => ({ ...SCENE_KINDS, bog });
+  assert.deepEqual(packFilesOfOwnKinds(withForest(BOG)), []);
+  assert.deepEqual(
+    packFilesOfOwnKinds(
+      withForest({
+        ...BOG,
+        pictures: { ...BOG.pictures, pine: { file: "forest-pine-low.png" } },
+        ground: { file: "forest-ground.png" },
+        still: "forest-scene.png",
+      }),
+    ),
+    ["forest-pine-low.png", "forest-ground.png", "forest-scene.png"],
+  );
+});
+
+// invariant: sprite-credits
+test("the pictures, the tile and the still picture of a kind of place are own drawings by the data alone, and README.md has to name each of them as one", () => {
+  const origins = originsOf({ ...SCENE_KINDS, bog: BOG });
+  assert.notDeepEqual(originsInReadme(README), origins);
+  const sentence =
+    " The own drawings of the game are `assets/sprites/bog-reed.png`, `assets/sprites/bog-ground.png` and `assets/sprites/bog-scene.png`.";
+  const named = README.replace(
+    /^2\. The graphics in `assets\/sprites\/`.*$/m,
+    (point) => point + sentence,
+  );
+  assert.deepEqual(originsInReadme(named), origins);
 });
 
 // invariant: sprite-credits

@@ -180,8 +180,9 @@ function setUp(t) {
 async function standing(t, state) {
   const bench = setUp(t);
   bench.enter();
-  await bench.arrive();
+  // The reading names the map, whose pictures the host then asks for.
   bench.host.read(state, []);
+  await bench.arrive();
   // Precondition: the scene is drawn.
   assert.ok(bench.drawn().length > 0);
   assert.equal(bench.condition(), "drawn");
@@ -208,8 +209,8 @@ test("the context is asked for again at each entry, and a failed try again write
   const bench = setUp(t);
   bench.faults.noContext = true;
   bench.enter();
-  await bench.arrive();
   bench.host.read(doing(STICKS), []);
+  await bench.arrive();
   bench.again();
   assert.equal(bench.condition(), "not-drawn");
   assert.equal(bench.lines.length, 1);
@@ -261,6 +262,7 @@ test("a canvas on which the stage cannot draw is not drawn, as one without a con
   const bench = setUp(t);
   bench.faults.noStage = true;
   bench.enter();
+  bench.host.read(doing(STICKS), []);
   await bench.arrive();
   assert.equal(bench.condition(), "not-drawn");
   assert.deepEqual(bench.lines, [lineOf("webgl-unavailable")]);
@@ -544,16 +546,19 @@ const UNSEEN = {
   },
   "the context is lost": async (bench) => {
     bench.enter();
+    bench.host.read(doing(STICKS), []);
     await bench.arrive();
     bench.stage().parts.onLost();
   },
   "motion is reduced": async (bench) => {
     bench.enter();
+    bench.host.read(doing(STICKS), []);
     await bench.arrive();
     bench.reducedMotion.set(true);
   },
   "the scene has failed": async (bench) => {
     bench.enter();
+    bench.host.read(doing(STICKS), []);
     await bench.arrive();
     bench.stage().parts.onFailed(new Error());
   },

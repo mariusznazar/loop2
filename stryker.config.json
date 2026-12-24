@@ -110,6 +110,7 @@
       "tests/sim/made-here-leaves.test.mjs",
       "tests/sim/made-here-reset.test.mjs",
       "tests/sim/map-card.test.mjs",
+      "tests/sim/map-landscapes.test.mjs",
       "tests/sim/map-run-layout.test.mjs",
       "tests/sim/map-run-repeatability.test.mjs",
       "tests/sim/map-run-tiles.test.mjs",

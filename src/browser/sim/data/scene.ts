@@ -215,9 +215,10 @@ export const SCENE_FIGHT = {
 
 /**
  * The cloud of dust of a missed gathering and of a scuffle: the eight cells of smoke of the pack Smoke &
- * Fire Animated Particle [16x16] in a row, recoloured to the browns of the scene (D-271). A miss plays it
- * once, from the whole cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a
- * scuffle plays it again and again at the beat of the frames for as long as the fight lasts.
+ * Fire Animated Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so
+ * that one of the two stands out on light ground and on dark (D-271). A miss plays it once, from the whole
+ * cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a scuffle plays it again
+ * and again at the beat of the frames for as long as the fight lasts.
  */
 export const SCENE_DUST = {
   file: "dust.png",
@@ -267,29 +268,18 @@ export const SCENE_FIRE = {
 } as const satisfies SceneSpot & ScenePropPlace & { low: SceneLowFlame };
 
 /**
- * The tint of the scene's light follows the streak (D-315, D-316): from the cool tint at streak 0 to
- * the warm one, which is full only at a completion. `requiredShare` is the part of the way from the
- * cool tint to the warm one that the streak the map's solving condition asks for reaches, the rest, a
- * trace of the cool tint, staying until a completion; a streak above the required one stays there.
- */
-export const SCENE_TINT = {
-  requiredShare: 0.8,
-} as const;
-
-/**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the
  * temperature the body starts with and the greatest at the chill, below which the body is chilled, and
  * for that long as the body stays chilled. `thickness` is the frost's greatest thickness, in the
- * scene's pixels.
+ * scene's pixels, and `first` the thickness it starts at: one pixel would be its outline alone, which
+ * is not seen on a dark ground (D-372).
  */
 export const SCENE_FROST = {
   none: BALANCE.body.startTemperature,
   full: BALANCE.body.chilledBelow,
+  first: 2,
   thickness: 16,
 } as const;
-
-/** The shade of a speck of light, named by its role in the effect, `bright` or `faint`, which picks its colour token. */
-export type SceneSpeckShade = "bright" | "faint";
 
 /**
  * A speck of light after a completion (D-322): a square of one pixel of the scene that starts at `x`
@@ -301,18 +291,16 @@ export type SceneSpeck = {
   y: number;
   rise: number;
   delay: number;
-  shade: SceneSpeckShade;
 };
 
 /**
  * Where the three moments in which time stands still stand in the scene, in the scene's pixels (D-322).
  * At a discovery the icons of what was discovered stand each on a plaque in a row over the clearing,
  * the middle of the first row at `centreX` and the middle of its plaques on the line `y`, `perRow` to a
- * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. A
- * plaque comes out of the forest from the crown of a tall pine of the forest, `from`: the left half
- * of a row from the left one, the right half from the right one. After a completion the specks of
- * light rise over the open snow of the clearing, where the ground is the snow alone and a speck stands
- * out from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
+ * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. The
+ * points a plaque comes out of belong to the layout of the map. After a completion the specks of light
+ * rise over the open ground of the clearing, where every layout leaves the ground alone so that a speck
+ * stands out from it (D-622): columns 104 to 248, from line 113 to the ground line.
  * They are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
  */
 export const SCENE_MOMENTS = {
@@ -322,33 +310,32 @@ export const SCENE_MOMENTS = {
     step: 22,
     perRow: 8,
     rowStep: 22,
-    from: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
   specks: [
-    { x: 104, y: 127, rise: 12, delay: 0, shade: "bright" },
-    { x: 110, y: 131, rise: 17, delay: 700, shade: "faint" },
-    { x: 116, y: 135, rise: 20, delay: 400, shade: "bright" },
-    { x: 122, y: 130, rise: 15, delay: 100, shade: "faint" },
-    { x: 128, y: 134, rise: 13, delay: 800, shade: "bright" },
-    { x: 134, y: 129, rise: 14, delay: 500, shade: "faint" },
-    { x: 140, y: 133, rise: 18, delay: 200, shade: "bright" },
-    { x: 146, y: 128, rise: 13, delay: 900, shade: "faint" },
-    { x: 152, y: 132, rise: 14, delay: 600, shade: "bright" },
-    { x: 158, y: 127, rise: 12, delay: 300, shade: "faint" },
-    { x: 164, y: 135, rise: 22, delay: 0, shade: "bright" },
-    { x: 170, y: 130, rise: 16, delay: 700, shade: "faint" },
-    { x: 176, y: 134, rise: 15, delay: 400, shade: "bright" },
-    { x: 182, y: 129, rise: 14, delay: 100, shade: "faint" },
-    { x: 188, y: 133, rise: 19, delay: 800, shade: "bright" },
-    { x: 194, y: 128, rise: 13, delay: 500, shade: "faint" },
-    { x: 200, y: 132, rise: 16, delay: 200, shade: "bright" },
-    { x: 206, y: 127, rise: 12, delay: 900, shade: "faint" },
-    { x: 212, y: 135, rise: 21, delay: 600, shade: "bright" },
-    { x: 218, y: 130, rise: 12, delay: 300, shade: "faint" },
-    { x: 224, y: 134, rise: 17, delay: 0, shade: "bright" },
-    { x: 230, y: 128, rise: 13, delay: 700, shade: "faint" },
-    { x: 236, y: 133, rise: 18, delay: 400, shade: "bright" },
-    { x: 242, y: 127, rise: 14, delay: 100, shade: "faint" },
+    { x: 104, y: 127, rise: 12, delay: 0 },
+    { x: 110, y: 131, rise: 17, delay: 700 },
+    { x: 116, y: 135, rise: 20, delay: 400 },
+    { x: 122, y: 130, rise: 15, delay: 100 },
+    { x: 128, y: 134, rise: 13, delay: 800 },
+    { x: 134, y: 129, rise: 14, delay: 500 },
+    { x: 140, y: 133, rise: 18, delay: 200 },
+    { x: 146, y: 128, rise: 13, delay: 900 },
+    { x: 152, y: 132, rise: 14, delay: 600 },
+    { x: 158, y: 127, rise: 12, delay: 300 },
+    { x: 164, y: 135, rise: 22, delay: 0 },
+    { x: 170, y: 130, rise: 16, delay: 700 },
+    { x: 176, y: 134, rise: 15, delay: 400 },
+    { x: 182, y: 129, rise: 14, delay: 100 },
+    { x: 188, y: 133, rise: 19, delay: 800 },
+    { x: 194, y: 128, rise: 13, delay: 500 },
+    { x: 200, y: 132, rise: 16, delay: 200 },
+    { x: 206, y: 127, rise: 12, delay: 900 },
+    { x: 212, y: 135, rise: 21, delay: 600 },
+    { x: 218, y: 130, rise: 12, delay: 300 },
+    { x: 224, y: 134, rise: 17, delay: 0 },
+    { x: 230, y: 128, rise: 13, delay: 700 },
+    { x: 236, y: 133, rise: 18, delay: 400 },
+    { x: 242, y: 127, rise: 14, delay: 100 },
   ],
 } as const satisfies {
   discovery: {
@@ -357,7 +344,6 @@ export const SCENE_MOMENTS = {
     step: number;
     perRow: number;
     rowStep: number;
-    from: Record<"left" | "right", { x: number; y: number }>;
   };
   specks: readonly SceneSpeck[];
 };
@@ -429,8 +415,8 @@ export const SCENE_PROPS = {
  * clearing, with the campfire in the middle of it, the chest to the right of the fire and, to its left,
  * the characters at the camp, standing in a row away from the fire in the order of creation
  * (D-54). The clearing is the pack Pixel Crawler's snow ground composed with its pines and saplings,
- * as the forest of the scene is (D-314), in full light and with no tint (D-315), and as wide as the
- * widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
+ * as the forest of the scene is (D-314), in full light, since the light and the warmth of a map fall
+ * on the scene alone (D-315), and as wide as the widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
  * picture, the rectangle 26 × 21 at 179, 75 of the pack's sheet of interior props with every pixel moved
  * unchanged, the same at every count of what it holds (D-271). The fire is
  * the burning fire of the scene (`SCENE_FIRE`), always burning, and a character stands in its idle sheet

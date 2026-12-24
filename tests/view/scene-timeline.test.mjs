@@ -516,6 +516,34 @@ test("under reduced motion everything stands at its place at once on its first f
   assert.equal(scene.character(3010).x, AT_EDGE, "not on the way");
 });
 
+// --- the time of the weather -----------------------------------------------------------------------
+
+test("the time of the weather is the scene time, which its caller holds at a stop, and never the moment time", () => {
+  const going = doing(STICKS);
+  for (const [name, state] of Object.entries({
+    going,
+    pause: { ...going, paused: true },
+    discovery: { ...going, paused: true, discovery: completeRevelation() },
+    death: withRun(going, { death: { minute: 4, cause: "cold" } }),
+    completion: withRun(going, { completion: { minute: 4 } }),
+  })) {
+    const scene = sceneOf(state);
+    assert.deepEqual(
+      [scene.at(0), scene.at(1000), scene.at(1000, 5000)].map(
+        (shown) => shown.weatherTime,
+      ),
+      [0, 1000, 1000],
+      name,
+    );
+  }
+});
+
+test("under reduced motion the weather stands at time 0", () => {
+  // decision: D-317 "Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture."
+  const scene = sceneOf(doing(STICKS), { reducedMotion: true });
+  for (const ms of [0, 1000, 9000]) assert.equal(scene.at(ms).weatherTime, 0);
+});
+
 test("a game with no map run shows nothing", () => {
   assert.equal(sceneOf(newKnowingGame()).at(0), null);
 });

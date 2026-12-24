@@ -7,7 +7,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { readDrawingVariants } from "../scripts/drawing-variants.mjs";
 
 // The data the variants are read against: the motions of each figure, the parts of the things, the
-// props' keys and the trees of the landscape. The names are the game's own, written out here.
+// props' keys and the pictures of the kind of place. The names are the game's own, written out here.
 const KNOWN = {
   characters: {
     elementalMage: ["idle", "run", "bend", "death"],
