@@ -106,6 +106,7 @@ test("a beaten wolf with room puts its skin and its fang into the backpack in th
 // Catches a completion checked before the loot enters the backpack. No map of the data asks for a piece
 // of loot, so a solving condition that does is laid on Las.
 test("the loot of a beaten wolf can complete the map in the minute its turns resolve", () => {
+  // decision: D-71 "The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked."
   const asking = {
     ...MAPS.forest,
     solving: { backpackItem: { item: "wolfHide", count: 1 } },
