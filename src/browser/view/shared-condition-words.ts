@@ -11,7 +11,10 @@ const RULES_PLACEHOLDER = "{reguły}";
 const CONDITION_PLACEHOLDER = "{warunek}";
 
 /** The number of the rules as a word where it is three or four, else as digits. */
-const NUMBER_WORDS: Partial<Record<number, string>> = { 3: "Trzy", 4: "Cztery" };
+const NUMBER_WORDS: Partial<Record<number, string>> = {
+  3: "Trzy",
+  4: "Cztery",
+};
 
 /** The start and the end name their rules by their place in the group, in the form their count takes. */
 const ORDINALS = {
