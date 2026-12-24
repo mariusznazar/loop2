@@ -104,6 +104,19 @@ export type RuleListProps = {
 const NO_FAULTS: Record<RuleId, RuleFault> = {};
 const NO_APART: RuleId[] = [];
 
+/**
+ * The bottom of the lowest bar of tabs that sticks to the top of the window and so hides what lies under it
+ * (`.tab-bar`, sticky at the top in the phone layout); 0 where no bar sticks there.
+ */
+function stuckBarBottom(): number {
+  let bottom = 0;
+  for (const bar of document.querySelectorAll<HTMLElement>(".tab-bar")) {
+    const box = bar.getBoundingClientRect();
+    if (box.top <= 1 && box.bottom > bottom) bottom = box.bottom;
+  }
+  return bottom;
+}
+
 /** The groups that hold one of the rules `ids`. */
 function groupsHolding(program: Program, ids: RuleId[]): GroupId[] {
   return program.groups
@@ -269,7 +282,7 @@ export function RuleListView({
     }
   }, [faults, openFault]);
 
-  // Both rows of the pair in sight where they fit the window, otherwise the cause alone (D-811).
+  // Both rows of the pair in sight where they fit below the bar of tabs, otherwise the cause alone.
   useEffect(() => {
     const pair = pendingScroll.current;
     if (pair === null) return;
@@ -283,8 +296,11 @@ export function RuleListView({
     const rows = [of, cause].map((row) => row.getBoundingClientRect());
     const top = Math.min(...rows.map((box) => box.top));
     const bottom = Math.max(...rows.map((box) => box.bottom));
-    if (bottom - top <= window.innerHeight)
-      window.scrollBy({ top: (top + bottom) / 2 - window.innerHeight / 2 });
+    const barBottom = stuckBarBottom();
+    if (bottom - top <= window.innerHeight - barBottom)
+      window.scrollBy({
+        top: (top + bottom) / 2 - (barBottom + window.innerHeight) / 2,
+      });
     else cause.scrollIntoView({ block: "center" });
   }, [folded, apartPair]);
 
