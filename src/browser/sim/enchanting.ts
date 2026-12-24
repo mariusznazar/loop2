@@ -1,7 +1,21 @@
+import { fitsSlot, gearSlots, holds, itemName, lacking } from "./character.js";
 import type { Fight } from "./combat-spells.js";
-import { ENCHANTMENTS } from "./data/enchanting.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
+import {
+  ENCHANTING_PIECE,
+  ENCHANTMENTS,
+  type EnchantmentKind,
+} from "./data/enchanting.js";
+import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
+import type { ItemId } from "./data/items.js";
 import { wearLimit, type Enchantment, type Piece } from "./pieces.js";
-import type { MapRun, WeaponPower } from "./types.js";
+import type { Action, MapRun, RunCharacter, WeaponPower } from "./types.js";
+
+/** An action „Zaklnij” with its target. */
+export type EnchantingAction = Extract<
+  Action,
+  { kind: "enchantFlame" | "enchantEmber" | "enchantFrost" | "enchantWarmth" }
+>;
 
 /** The power a piece carries now (D-791), none for no piece and for a piece with none. */
 export function powerOf(piece: Piece | null): Enchantment | undefined {
@@ -98,4 +112,80 @@ export function clothingWarmth(
   return clothingWarmthLeft(run) === null
     ? 0
     : ENCHANTMENTS.warmth.degreesPerMinute;
+}
+
+/** The power the data of an action „Zaklnij” name. */
+function powerPutBy(action: EnchantingAction): EnchantmentKind {
+  return (ACTIONS[action.kind] as ActionDef).enchants!;
+}
+
+/**
+ * The slot of the piece of `item` that a mage can put `power` into: the main hand for a weapon, the
+ * slot it is worn in for a piece of clothing; null where the character holds or wears no such piece.
+ */
+function enchantedSlot(
+  character: Pick<RunCharacter, "gear">,
+  power: EnchantmentKind,
+  item: ItemId,
+): GearSlot | null {
+  const slots: GearSlot[] =
+    ENCHANTMENTS[power].into === "weapon"
+      ? [WIELDING_SLOT]
+      : gearSlots().filter((slot) => fitsSlot(item, slot));
+  return slots.find((slot) => character.gear[slot] === item) ?? null;
+}
+
+/** Whether a piece that carries `held` takes `power`: „płomyk” alone gives way (D-791). */
+function givesWay(held: Enchantment, power: EnchantmentKind): boolean {
+  return held.kind === "flame" && (power === "ember" || power === "frost");
+}
+
+/**
+ * Why „Zaklnij” cannot enchant its target now (D-792, D-380): null where it can. The reasons come in
+ * this order: no weapon of the target in the main hand or no clothing of it worn, „nic do
+ * zaklęcia”; an enchantment on the piece that does not give way, „już zaklęte: {rzecz}”; then the
+ * lack of the fang in the backpack.
+ */
+export function enchantRefusal(
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack">,
+  action: EnchantingAction,
+): string | null {
+  const power = powerPutBy(action);
+  const slot = enchantedSlot(character, power, action.item);
+  if (slot === null) return "nic do zaklęcia";
+  const held = powerOf(character.gearPieces[slot]);
+  if (held !== undefined && !givesWay(held, power))
+    return `już zaklęte: ${itemName(action.item)}`;
+  return holds(character.backpack, ENCHANTING_PIECE)
+    ? null
+    : lacking(character.backpack, ENCHANTING_PIECE);
+}
+
+/**
+ * The backpack and the pieces of the gear after „Zaklnij” put its power, with its base number, into
+ * the piece and the fang left the backpack; null where it cannot be carried out, in the cases
+ * `enchantRefusal` names, a garment that broke in the minutes of the enchanting among them. The
+ * inputs are not changed.
+ */
+export function enchanted(
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack">,
+  action: EnchantingAction,
+): Pick<RunCharacter, "backpack" | "gearPieces"> | null {
+  if (enchantRefusal(character, action) !== null) return null;
+  const power = powerPutBy(action);
+  const slot = enchantedSlot(character, power, action.item)!;
+  const { item, count } = ENCHANTING_PIECE;
+  return {
+    backpack: {
+      ...character.backpack,
+      [item]: character.backpack[item] - count,
+    },
+    gearPieces: {
+      ...character.gearPieces,
+      [slot]: {
+        ...character.gearPieces[slot]!,
+        enchantment: { kind: power, value: ENCHANTMENTS[power].value },
+      },
+    },
+  };
 }

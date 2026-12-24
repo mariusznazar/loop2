@@ -28,6 +28,10 @@ export const MINUTES_BY_ACTION = {
   flintItem: 0,
   sharpen: 0,
   patch: 0,
+  enchantFlame: 0,
+  enchantEmber: 0,
+  enchantFrost: 0,
+  enchantWarmth: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -1174,6 +1178,10 @@ export const DOCUMENT = {
         flintItem: 0,
         sharpen: 0,
         patch: 0,
+        enchantFlame: 0,
+        enchantEmber: 0,
+        enchantFrost: 0,
+        enchantWarmth: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },

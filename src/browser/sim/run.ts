@@ -180,6 +180,10 @@ function startActivity(
       case "wrap":
       case "sense":
       case "renew":
+      case "enchantFlame":
+      case "enchantEmber":
+      case "enchantFrost":
+      case "enchantWarmth":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":

@@ -21,3 +21,6 @@ export const ENCHANTMENTS = {
 >;
 
 export type EnchantmentKind = keyof typeof ENCHANTMENTS;
+
+/** What each enchanting uses up from the backpack, the same for every power and target (D-792). */
+export const ENCHANTING_PIECE = { item: "wolfFang", count: 1 } as const;

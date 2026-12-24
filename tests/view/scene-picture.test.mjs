@@ -460,8 +460,9 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   );
   // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil”, „Wyrzuć” and „Skrzesaj”, the
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
-  // the hatchet for „Naostrz” and the tunic for „Załataj”; the words of the badge read the target of every action
-  // that names one, so each is given the one it names.
+  // the hatchet for „Naostrz” and the tunic for „Załataj” and „Zaklnij ciepłem”, the club for the other three
+  // „Zaklnij”; the words of the badge read the target of every action that names one, so each is given the one
+  // it names.
   const TARGETS = {
     lightItem: "stick",
     flintItem: "stick",
@@ -476,6 +477,10 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     renew: "club",
     sharpen: "stoneHatchet",
     patch: "fiberTunic",
+    enchantFlame: "club",
+    enchantEmber: "club",
+    enchantFrost: "club",
+    enchantWarmth: "fiberTunic",
   };
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)
