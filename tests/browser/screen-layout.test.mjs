@@ -97,7 +97,11 @@ function farProgram() {
   return {
     groups: [
       group(1, "A", [rule(1, WANDER)]),
-      group(2, "B", [gatherBelow(10, 3), gatherBelow(11, 4), gatherBelow(12, 5)]),
+      group(2, "B", [
+        gatherBelow(10, 3),
+        gatherBelow(11, 4),
+        gatherBelow(12, 5),
+      ]),
       group(3, "C", [rule(2, EXPLORE)]),
     ],
     tripPlan: { take: [], bring: [] },
@@ -266,22 +270,38 @@ for (const layout of Object.keys(LAYOUTS)) {
   });
 }
 
-
 for (const layout of Object.keys(LAYOUTS)) {
   // Catches a cause that a pair set apart puts under the bar of tabs, which stays on top of the window.
   test(`the cause of a pair set apart stays in sight under the bar of tabs in the ${layout} layout`, async () => {
     // decision: D-811 "„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the row of that rule and the row of the rule that is the cause apart with an outline in `warning` inside the edge of each row, until the explanation is folded, and changes the background of neither row."
     await game.onPage({ layout, player: withFar }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.run);
-      await page.locator(`${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`).first().click();
-      await page.locator(`${OPEN_SCREEN} [data-rule="2"] .rule-fault-mark button`).click();
+      await page
+        .locator(
+          `${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`,
+        )
+        .first()
+        .click();
+      await page
+        .locator(`${OPEN_SCREEN} [data-rule="2"] .rule-fault-mark button`)
+        .click();
       await page.getByRole("button", { name: "Pokaż obie reguły" }).click();
       await settled(page);
-      const hit = await page.locator(`${OPEN_SCREEN} [data-rule="1"]`).evaluate((row) => {
-        const box = row.getBoundingClientRect();
-        return row.contains(document.elementFromPoint(box.left + 60, (box.top + box.bottom) / 2));
-      });
-      assert.ok(hit, "the middle of the cause's row is hidden by another element, the bar of tabs in the phone layout");
+      const hit = await page
+        .locator(`${OPEN_SCREEN} [data-rule="1"]`)
+        .evaluate((row) => {
+          const box = row.getBoundingClientRect();
+          return row.contains(
+            document.elementFromPoint(
+              box.left + 60,
+              (box.top + box.bottom) / 2,
+            ),
+          );
+        });
+      assert.ok(
+        hit,
+        "the middle of the cause's row is hidden by another element, the bar of tabs in the phone layout",
+      );
     });
   });
 }

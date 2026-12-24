@@ -43,7 +43,11 @@ test("a report of the holding panel whose group is gone takes the advice of the 
     groups: [2],
     advice: advice(2),
   });
-  assert.deepEqual(next, { owner: "programs", place: "saved:1", advice: advice(2) });
+  assert.deepEqual(next, {
+    owner: "programs",
+    place: "saved:1",
+    advice: advice(2),
+  });
 });
 
 test("a closed editing begins the advice it reports, whatever is held", () => {
@@ -54,5 +58,9 @@ test("a closed editing begins the advice it reports, whatever is held", () => {
     advice: advice(2),
     closed: true,
   });
-  assert.deepEqual(next, { owner: "programs", place: "saved:1", advice: advice(2) });
+  assert.deepEqual(next, {
+    owner: "programs",
+    place: "saved:1",
+    advice: advice(2),
+  });
 });
