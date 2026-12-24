@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import { clothingWarmthLeft } from "../../dist/browser/sim/enchanting.js";
 import {
   newBackpack,
   newGear,
@@ -408,4 +409,79 @@ test("„Kruchy lód” adds no damage to „Iskra” on a slowed wolf on Martwa
 
   assert.equal(damage(DEAD_ZONE), 6);
   assert.equal(damage(RAVINE), 9);
+});
+
+/** A club of 12 damage with „płomyk” of 4, and a tunic of 20 percent with „ciepło” of 60 minutes. */
+const FLAME_CLUB = {
+  kind: "club",
+  numbers: { damage: 12, blows: 22 },
+  wear: 0,
+  enchantment: { kind: "flame", value: 4 },
+};
+const WARM_TUNIC = {
+  kind: "fiberTunic",
+  numbers: { insulation: 20, minutes: 480 },
+  wear: 0,
+  enchantment: { kind: "warmth", value: 60 },
+};
+/** The skills of a craftsman: no spell and no enchanting. */
+const CRAFTSMAN = bought("weaponCrafting", 35, {});
+
+/** A map run of `mapId` whose craftsman holds the flame club and wears the warm tunic. */
+const enchantedThings = (mapId, fields) =>
+  standing(mapId, {
+    skills: CRAFTSMAN,
+    natureEnergy: 0,
+    character: {
+      gear: { ...newGear(), mainHand: "club", torso: "fiberTunic" },
+      gearPieces: {
+        ...newGearPieces(),
+        mainHand: FLAME_CLUB,
+        torso: WARM_TUNIC,
+      },
+    },
+    fields,
+  });
+
+// Catches the power of a weapon acting on a map that suppresses enchanting, for a character that has no
+// skill the map takes away, and a power silent on another map.
+test("a craftsman's club with „płomyk” gives no power in a fight on Martwa strefa and takes 4 off the wolf's blow on Las", () => {
+  // decision: D-120 "Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchanted piece (D-791) does not act there either, in a weapon or in clothing, whichever character uses the piece, and the piece keeps its enchantment, whose power acts again on another map."
+  const fought = (mapId) =>
+    resolveCombat(
+      enchantedThings(mapId),
+      "wolf",
+      programFromRules(rule({ kind: "strike", item: "club" })),
+    );
+  const onDeadZone = fought(DEAD_ZONE);
+  const onForest = fought("forest");
+  const firstBlows = (result) =>
+    result.exchanges.slice(0, 2).map((turn) => turn.creatureAction.damage);
+
+  assert.deepEqual(firstBlows(onDeadZone), [7, 7]);
+  assert.equal(onDeadZone.exchanges[0].characterAction.power, undefined);
+  assert.equal(onForest.exchanges[0].characterAction.power, "flame");
+  assert.deepEqual(firstBlows(onForest), [7, 3]);
+});
+
+// Catches warm clothing that warms the body on a map that suppresses enchanting, one that stays silent
+// on another map, and an enchantment taken off the piece.
+test("a craftsman's warm tunic warms nothing on Martwa strefa and 0.1 °C a minute on Las", () => {
+  // decision: D-120 "Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchanted piece (D-791) does not act there either, in a weapon or in clothing, whichever character uses the piece, and the piece keeps its enchantment, whose power acts again on another map."
+  const cold = { body: { temperature: 34, satiety: 100, health: 100 } };
+  const after = (mapId) =>
+    stepMinute(enchantedThings(mapId, cold), MAPS[mapId], IDLE).run;
+
+  assert.equal(clothingWarmthLeft(enchantedThings(DEAD_ZONE)), null);
+  assert.equal(clothingWarmthLeft(enchantedThings("forest")), 60);
+  assert.equal(after(DEAD_ZONE).body.temperature, 34);
+  // Las, at 25 °C, cools a tunic of 20 percent by 0.0192 a minute, and the warmth adds 0.1.
+  assert.equal(
+    Math.round(after("forest").body.temperature * 1e4) / 1e4,
+    34.0808,
+  );
+  assert.deepEqual(
+    after(DEAD_ZONE).character.gearPieces.torso.enchantment,
+    WARM_TUNIC.enchantment,
+  );
 });

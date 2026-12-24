@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -118,18 +118,19 @@ test("new characters own independent zero practice and empty ranks, with level o
 });
 
 test("all cumulative thresholds of D-495 grant exactly one point and level each, then stop", () => {
+  // decision: D-495 "Seven of these skills give a level and a point at two amounts more, in the same data"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450, 680, 980],
-    campfireCrafting: [20, 55, 110, 190, 300, 450, 650],
+    campfireCrafting: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
     flameSpell: [2, 6, 14, 30, 60],
     exploration: [15, 45, 100, 200, 340, 540, 820],
-    oneHandedCombat: [15, 40, 100, 300, 550, 870],
-    kicking: [10, 30, 60, 105],
-    dodging: [4, 15, 35, 65],
-    eating: [15, 40, 80, 140, 230],
+    oneHandedCombat: [15, 40, 100, 300, 550, 870, 1270, 1760],
+    kicking: [10, 30, 60, 105, 170, 260],
+    dodging: [4, 15, 35, 65, 110, 175],
+    eating: [15, 40, 80, 140, 230, 360, 540],
     tending: [10, 28, 60, 110, 180, 275, 400, 560, 760],
     weaponCrafting: [3, 8, 15, 25, 40, 60, 85, 115],
     toolCrafting: [5, 12, 22, 35, 55, 80, 110, 145, 185],
@@ -138,10 +139,11 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     wrapSpell: [5, 15, 35, 80, 140, 220],
     sparkSpell: [10, 30, 70, 130, 220],
     gustSpell: [5, 15, 30, 55, 90],
-    senseSpell: [10, 30, 70, 130, 220, 340],
-    renewSpell: [5, 15, 35, 80, 140],
+    senseSpell: [10, 30, 70, 130, 220, 340, 500, 710],
+    renewSpell: [5, 15, 35, 80, 140, 220, 325],
     emberSpell: [5, 15, 30, 55, 90],
     frostSpell: [5, 15, 30, 55, 90],
+    enchanting: [1, 3, 6, 10, 16, 24],
   };
   for (const [id, thresholds] of Object.entries(expected)) {
     thresholds.forEach((threshold, index) => {
@@ -162,6 +164,21 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
   }
 });
 
+test("the branches of „Zaklinanie przedmiotów” stand in tiers 1 to 5, with their prices and the points they give", () => {
+  // decision: D-496 "„Zaklinanie przedmiotów” holds „Mocniejszy płomyk” 1, „Dłuższe ciepło” 2, „Żar w broni” 3, „Szron w broni” 4 and „Tańsze zaklinanie” 5, in the same data."
+  // decision: D-793 "Each rank of a branch below gives the effect named, and the ranks of a branch cost the points listed, in order: „Mocniejszy płomyk” 1 more damage that „płomyk” takes off the creature's blow, prices 1, 1; „Dłuższe ciepło” 30 more minutes of the warmth of clothing, price 1. „Żar w broni” and „Szron w broni” cost 2 each and give no number"
+  const enchanting = Object.entries(BRANCHES)
+    .filter(([, branch]) => branch.skill === "enchanting")
+    .map(([id, branch]) => [id, branch.tier, branch.costs]);
+  assert.deepEqual(enchanting, [
+    ["strongerWeaponFlame", 1, [1, 1]],
+    ["longerClothingWarmth", 2, [1]],
+    ["weaponEmber", 3, [2]],
+    ["weaponFrost", 4, [2]],
+    ["cheaperEnchanting", 5, [1, 1]],
+  ]);
+});
+
 test("purchases charge successive costs in one skill, cannot overspend or exceed rank, and never affect another character", () => {
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
@@ -177,7 +194,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    4,
+    5,
   );
   state = buyBranch(state, 1, "neatConstruction").state;
   assert.equal(
@@ -186,7 +203,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    2,
+    3,
   );
   assert.equal(buyBranch(state, 1, "neatConstruction").state, state);
   state = buyBranch(state, 1, "carefulFeeding").state;
@@ -197,7 +214,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    0,
+    1,
   );
   assert.equal(buyBranch(state, 1, "carefulFeeding").state, state);
   assert.deepEqual(state.team.characters[1], original.team.characters[1]);

@@ -106,6 +106,7 @@ const CAMPFIRE_AND_BACKPACK = [
   "flintCampfire",
   "flintItem",
   "feedCampfire",
+  "dismantleCampfire",
   "eat",
 ];
 /** The actions of the campfire that name nothing; the three verbs with a target are not among them (D-443). */
@@ -853,6 +854,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "opponentHealthBelow",
     "awayFromCampfire",
     "emptyPlace",
+    "attackPossibleWithin",
   ]);
   assert.deepEqual(actionKinds, [
     "explore",
@@ -865,7 +867,9 @@ test("every program the editor builds passes setProgram, before sending and duri
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
     "strike",
+    "throwWeapon",
     "kick",
+    "kickPaw",
     "dodge",
     "spark",
     "gust",
@@ -880,7 +884,13 @@ test("every program the editor builds passes setProgram, before sending and duri
     "patch",
     "wrap",
     "sense",
+    "summon",
     "renew",
+    "greatRenewal",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
   ]);
 
   // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
@@ -914,7 +924,8 @@ test("every program the editor builds passes setProgram, before sending and duri
         if (
           actionKind === "craft" ||
           actionKind === "tend" ||
-          actionKind === "renew"
+          actionKind === "renew" ||
+          actionKind.startsWith("enchant")
         )
           for (const item of ITEMS_LISTED)
             keep(withActionItem(program, 1, last, item));
@@ -1153,6 +1164,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
           "Skrzesaj",
           "Zasil",
+          "Rozbierz — ognisko",
         ],
       ],
       [
@@ -1161,7 +1173,9 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Zjedz",
           "Opatrz",
           "Uderz",
+          "Rzuć",
           "Kopnij",
+          "Kopnij w łapę",
           "Odskocz",
           "Iskra (10 energii natury)",
           "Podmuch (20 energii natury)",
@@ -1178,7 +1192,13 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
         [
           "Otul (25 energii natury)",
           "Wyczuj (10 energii natury)",
+          "Przywołaj (35 energii natury)",
           "Odnów (15 energii natury)",
+          "Wielka odnowa (30 energii natury)",
+          "Zaklnij płomykiem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij żarem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij szronem (1 kieł wilka, 40 energii natury)",
+          "Zaklnij ciepłem (1 kieł wilka, 40 energii natury)",
         ],
       ],
     ],
@@ -1227,7 +1247,10 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
           "Z dala od — ognisko",
         ],
       ],
-      ["Inne", ["Zawsze", "Przeciwnik ma poniżej"]],
+      [
+        "Inne",
+        ["Zawsze", "Przeciwnik ma poniżej", "Napaść możliwa za mniej niż"],
+      ],
     ],
   );
   assert.deepEqual(

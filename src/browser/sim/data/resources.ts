@@ -8,7 +8,10 @@ export type ResourceDef = {
   gender: Gender;
   /** The accusative of the name, as it follows „bierze” and „zakłada”. */
   accusative: string;
-  /** The instrumental of the name; the paragraph of a fight names the weapon of a blow by it. */
+  /**
+   * The instrumental of the name; the paragraph of a fight names the weapon of a blow or a throw by
+   * it.
+   */
   instrumental: string;
   /**
    * The plural forms of the name, for a count: `few` follows 2 to 4 (and 22 to 24, and so on, but

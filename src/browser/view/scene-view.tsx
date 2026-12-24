@@ -2,10 +2,10 @@
  * The place of the scene on the screen of a map run (D-320 to D-322, D-349, D-551, D-552): while the
  * canvas of the scene's host shows the scene, the elements of the page over it, which are the flying
  * icon on its plaque, the plaques of a discovery and the badge over the character's head; otherwise
- * the still picture of the forest, and under it, where the scene cannot be drawn, the sentence that
- * says so. The component draws no part of the scene itself: it hands the host the empty place and
- * each reading of the game, and puts the page elements where the host's last frame has them, as
- * percentages of the frame, with no animation of their own.
+ * the still picture of the landscape of the map's kind, and under it, where the scene cannot be drawn,
+ * the sentence that says so. The component draws no part of the scene itself: it hands the host the
+ * empty place and each reading of the game, and puts the page elements where the host's last frame has
+ * them, as percentages of the frame, with no animation of their own.
  *
  * The scene is a picture: no element of it takes the keyboard or a click and it is hidden from
  * assistive technology (D-321), and no text stands on it but the words of the badge. The sentence
@@ -35,7 +35,7 @@ export type SceneViewProps = {
   state: GameState;
   /** The events of the simulation call that returned `state`; none where drawn again from that call. */
   events?: readonly GameEvent[];
-  /** The address of the still picture of the forest, which comes with the game's code (D-552). */
+  /** The address of the still picture of the map's kind, which comes with the game's code (D-552). */
   stillPicture: string;
 };
 

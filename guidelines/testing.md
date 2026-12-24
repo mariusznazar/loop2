@@ -327,6 +327,11 @@ pliki `tests/sim/*.test.mjs` poza `tests/sim/rules.test.mjs`, który sprawdza te
 Wynik w konsoli pokazuje plik i wiersz ocalałej zmiany; raport JSON trafia
 do `.runs/stryker/mutation.json`, a kopie robocze do `.stryker-tmp/`.
 Krok `buildCommand` kompiluje przerobione źródła raz na przebieg.
+Najpierw narzędzie puszcza wszystkie swoje pliki testów jeden po drugim na
+nieprzerobionej grze, także dla zakresu jednej funkcji; na komputerze zajętym
+inną pracą trwało to 13 minut, a przy domyślnym limicie narzędzia, 5 minutach,
+przebieg kończył się błędem, zanim sprawdził jakąkolwiek zmianę. Limit tego kroku,
+60 minut, daje pole `dryRunTimeoutMinutes` w `stryker.config.json`.
 W tym przebiegu biorą udział tylko pliki `tests/sim/*.test.mjs` poza
 `tests/sim/rules.test.mjs`; nie biorą udziału pliki `tests/view/`,
 `tests/balance/` i pozostałe pliki `*.test.mjs` ani żaden test Pythona, więc
@@ -387,7 +392,7 @@ pilnuje żaden mechanizm, a limit nie obejmuje testów bez imitacji dokumentu.
 
 ### Test files in the gate
 
-- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-690 · D-950
+- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-690 · D-950 · D-951
 - **Invariant:** node-test-selection · focused-test-execution · mutation-test-selection · gate-parts
 - **Good:** Nowy plik ma potwierdzone uruchomienie w `npm test`.
 - **Bad:** Plik leży poza wzorcami polecenia, lecz jego obecność jest traktowana jak pokrycie.
@@ -400,12 +405,23 @@ Node i przed testami Pythona, po jednym naraz (D-405); inny katalog testów Node
 wchodzi do wzorców. Brakującą przeglądarkę pobiera przebieg, który jej
 potrzebuje, także przebieg jednego pliku; gdy pobrać się nie da, przebieg pada,
 a w katalogu bez testów w przeglądarce nic się nie pobiera (D-690).
-Pythonowy runner
-the-way znajduje katalogi mające śledzony przez git i obecny plik `test_*.py`,
-a następnie uruchamia w nich odkrywanie testów unittest. Nowy plik Pythona
+Bramka znajduje katalogi mające śledzony przez git i obecny plik `test_*.py`
+i puszcza je wszystkie naraz, każdy przez runner the-way, który odkrywa w nim
+testy unittest; katalog `tests/invariants` dzieli sama między procesy. Nowy plik Pythona
 biegnie w bramce, gdy git go śledzi, także w nowym katalogu; plik jeszcze
 nieśledzony nie biegnie, więc sama nazwa ani obecność na dysku nie jest
 dowodem wykonania.
+
+Pliki `tests/invariants` idą w kilku procesach naraz, domyślnie w 4 (D-951);
+proces bierze następny plik, gdy skończy poprzedni, a najdłuższy plik,
+`LONGEST_INVARIANTS` w `scripts/test.py`, rusza na początku. Inną liczbę daje
+zmienna środowiska `LOOP2_INVARIANT_PROCESSES`: 1 puszcza test po teście i
+bierze najmniej pamięci, więc ustaw ją niżej, gdy na komputerze pracuje kilka
+sesji. Test niezmiennika biegnie więc obok innych: pisze tylko w swoim katalogu
+tymczasowym albo w kopii drzewa i bierze port od systemu. Pliki, które proszą o
+Dockera wywołaniem `require_daemon`, bramka sama puszcza w jednym procesie,
+jeden po drugim. Raport katalogu podaje czas każdego pliku, a jego ostatnie
+wiersze liczbę testów całego katalogu, z pominiętymi i z porażkami oczekiwanymi.
 
 Pełny przebieg dzieli się na części, żeby na GitHubie szedł na kilku maszynach
 naraz (D-950): `npm test -- --part <nazwa>` uruchamia jedną, a co do której
@@ -441,7 +457,7 @@ mutacyjnego ma osobną kontrolę `tests/quality/test_mutation_test_selection.py`
 ### unit test
 
 - **Purpose:** Reguły symulacji, logika widoku i obliczenia przyrządu pomiarowego balansu na zbudowanej symulacji w pamięci, także kilku funkcji razem; bez sieci, plików danych testu, procesów i przeglądarki. Import zbudowanego modułu nie jest operacją na danych testowych w pliku. Test ekranu w React idzie na jsdom przez `tests/view/page-document.mjs` i bierze z niego `assert`, tak samo pomocnik na jsdom. Ręczny model dokumentu ani jsdom nie dowodzi prawdziwych zdarzeń, fokusu ani SVG. (D-81, D-88, D-264, D-268)
-- **Files:** `tests/sim/`, `tests/view/` i `tests/balance/`, pliki `*.test.mjs`, bez `tests/view/page-document.test.mjs`, `tests/view/memory-limit.test.mjs`, `tests/view/drawings-list.test.mjs`, `tests/view/drawings-motion.test.mjs`, `tests/view/drawings-page.test.mjs`, `tests/view/drawings-unit.test.mjs`, `tests/sim/map-run-repeatability.test.mjs`, `tests/balance/threads.test.mjs` i `tests/balance/campaign.test.mjs`, które uruchamiają procesy (integration test); poziomu nie wyznacza katalog. Testy zbudowanej gry stoją w Node, nie w Pythonie (D-83). Włączanie do bramki opisuje Test files in the gate. (D-83)
+- **Files:** `tests/sim/`, `tests/view/` i `tests/balance/`, pliki `*.test.mjs`, bez `tests/view/page-document.test.mjs`, `tests/view/memory-limit.test.mjs`, `tests/view/drawings-list.test.mjs`, `tests/view/drawings-motion.test.mjs`, `tests/view/drawings-page.test.mjs`, `tests/view/drawings-unit.test.mjs`, `tests/sim/map-run-repeatability.test.mjs`, `tests/balance/threads.test.mjs`, `tests/balance/campaign.test.mjs`, `tests/balance/fingerprint.test.mjs` i `tests/balance/saved-progression.test.mjs`, które uruchamiają procesy, `tests/balance/quick-progression.test.mjs`, który liczy szybki pomiar w wątkach roboczych przyrządu balansu, `tests/balance/map-watch.test.mjs`, który uruchamia wątki robocze, i `tests/balance/lines.test.mjs`, który czyta zapisy z dysku (integration test); poziomu nie wyznacza katalog. Testy zbudowanej gry stoją w Node, nie w Pythonie (D-83). Włączanie do bramki opisuje Test files in the gate. (D-83)
 - **Shape:** Nazwa opisuje zachowanie i warunek; przygotowanie, działanie, sprawdzenie; jedno zachowanie, ewentualnie tabela jawnie nazwanych wariantów. Bez odtwarzania algorytmu produktu i wybierania oczekiwania po wyniku. (D-78)
 - **Doubles:** Brak zależności zewnętrznych do zastąpienia; kod pod testem i generator gry pozostają rzeczywiste. Własne zastępniki dokumentu tracą tylko pliki testów ekranów w React; test innego ekranu zachowuje swój. (D-84, D-264)
 - **Data:** Każdy przypadek ma własne dane, które zmienia; wspólne tylko niemodyfikowane dane i przygotowanie. Wartość rozstrzygająca oczekiwanie stoi w przypadku. (D-73)
@@ -453,7 +469,7 @@ mutacyjnego ma osobną kontrolę `tests/quality/test_mutation_test_selection.py`
 ### integration test
 
 - **Purpose:** Konkretna operacja lub połączenie na prawdziwych plikach, lokalnym HTTP lub procesach, także kontrola plików repozytorium skryptem; start gotowej aplikacji należy do smoke test. (D-81)
-- **Files:** `tests/http.test.mjs`, `tests/transport.test.mjs`, `tests/account-storage.test.mjs`, `tests/account-mail.test.mjs`, `tests/passwords.test.mjs`, `tests/account-api.test.mjs`, `tests/password-measurement.test.mjs`, `tests/craftsman-sprites.test.mjs` (uruchamia polecenie sklejające rzemieślnika z części jako proces potomny, `spawnSync`, na kopii w katalogu tymczasowym, i porównuje pliki rzemieślnika w `assets/sprites/` z tym, co skrypt robi z materiałów w repozytorium), `tests/forest-scene.test.mjs` (uruchamia polecenie rysujące nieruchomy obraz lasu jako proces potomny, `spawnSync`, do katalogu tymczasowego i porównuje jego piksele z obrazem w repozytorium), `tests/mage-sprites.test.mjs` (uruchamia polecenie sklejające maga z części jako proces potomny, `spawnSync`, na kopii w katalogu tymczasowym, sprawdza sklejanie i odmowy na małych figurach i porównuje pliki maga w `assets/sprites/` z tym, co skrypt robi z materiałów w repozytorium), `tests/account-backup.test.mjs`, `tests/account-database-check.test.mjs`, `tests/account-owner.test.mjs` (baza i polecenie `account-role` na prawdziwych plikach SQLite), `tests/owner-routes.test.mjs` (trasy panelu właściciela na prawdziwym HTTP i SQLite), `tests/drawings-server.test.mjs` (serwer strony rysunków na prawdziwym HTTP, na 127.0.0.1), `tests/drawing-variants.test.mjs` (czyta warianty rysunków z plików w katalogu tymczasowym), `tests/png-check.test.mjs` (czytnik PNG z pikselami na bajtach w pamięci, bez procesu potomnego), `tests/view/drawings-list.test.mjs`, `tests/view/drawings-motion.test.mjs`, `tests/view/drawings-page.test.mjs` i `tests/view/drawings-unit.test.mjs` (kompilują moduły strony jako proces potomny, `spawnSync`, przez `tests/view/drawings-modules.mjs`), `tests/view/own-save-server.test.mjs` (zapis gry przez zapisujący przeglądarki na prawdziwym HTTP i SQLite) i `tests/view/memory-limit.test.mjs` (uruchamia procesy potomne, które limit zabija, i czyta pliki testów), `tests/view/page-document.test.mjs` (uruchamia procesy potomne, `spawnSync`, których limit pamięci dotyczy), `tests/sim/map-run-repeatability.test.mjs` (uruchamia drugą symulację w osobnym procesie Node, `spawnSync`), `tests/balance/threads.test.mjs` (uruchamia polecenie przyrządu balansu jako proces potomny, `spawnSync`, i wątki robocze), `tests/balance/campaign.test.mjs` (uruchamia powrót gracza z kampanii przyrządu balansu w osobnym procesie Node z limitem czasu, `spawnSync`) oraz przypadki `test_*.py` w `tests/invariants/`, `tests/quality/`, `tests/deploy/` i `tests/agent_workflow/`, zgodnie z zasobami, które sprawdzają: pliki, konfigurację, git, procesy i kontenery, a w `tests/invariants/` także test izolacji symulacji `tests/invariants/test_simulation_isolation.py` (D-393), który uruchamia zbudowaną symulację w odciętym środowisku. Włączanie do bramki opisuje Test files in the gate. (D-83)
+- **Files:** `tests/http.test.mjs`, `tests/transport.test.mjs`, `tests/account-storage.test.mjs`, `tests/account-mail.test.mjs`, `tests/passwords.test.mjs`, `tests/account-api.test.mjs`, `tests/password-measurement.test.mjs`, `tests/craftsman-sprites.test.mjs` (uruchamia polecenie sklejające rzemieślnika z części jako proces potomny, `spawnSync`, na kopii w katalogu tymczasowym, i porównuje pliki rzemieślnika w `assets/sprites/` z tym, co skrypt robi z materiałów w repozytorium), `tests/scene-stills.test.mjs` (uruchamia polecenie rysujące nieruchome obrazy rodzajów miejsc jako proces potomny, `spawnSync`, do katalogu tymczasowego i porównuje ich piksele z obrazami w repozytorium), `tests/mage-sprites.test.mjs` (uruchamia polecenie sklejające maga z części jako proces potomny, `spawnSync`, na kopii w katalogu tymczasowym, sprawdza sklejanie i odmowy na małych figurach i porównuje pliki maga w `assets/sprites/` z tym, co skrypt robi z materiałów w repozytorium), `tests/account-backup.test.mjs`, `tests/account-database-check.test.mjs`, `tests/account-owner.test.mjs` (baza i polecenie `account-role` na prawdziwych plikach SQLite), `tests/owner-routes.test.mjs` (trasy panelu właściciela na prawdziwym HTTP i SQLite), `tests/drawings-server.test.mjs` (serwer strony rysunków na prawdziwym HTTP, na 127.0.0.1), `tests/drawing-variants.test.mjs` (czyta warianty rysunków z plików w katalogu tymczasowym), `tests/png-check.test.mjs` (czytnik PNG z pikselami na bajtach w pamięci, bez procesu potomnego), `tests/view/drawings-list.test.mjs`, `tests/view/drawings-motion.test.mjs`, `tests/view/drawings-page.test.mjs` i `tests/view/drawings-unit.test.mjs` (kompilują moduły strony jako proces potomny, `spawnSync`, przez `tests/view/drawings-modules.mjs`), `tests/view/own-save-server.test.mjs` (zapis gry przez zapisujący przeglądarki na prawdziwym HTTP i SQLite) i `tests/view/memory-limit.test.mjs` (uruchamia procesy potomne, które limit zabija, i czyta pliki testów), `tests/view/page-document.test.mjs` (uruchamia procesy potomne, `spawnSync`, których limit pamięci dotyczy), `tests/sim/map-run-repeatability.test.mjs` (uruchamia drugą symulację w osobnym procesie Node, `spawnSync`), `tests/balance/threads.test.mjs` (uruchamia polecenie przyrządu balansu jako proces potomny, `spawnSync`, i wątki robocze), `tests/balance/campaign.test.mjs` (uruchamia powrót gracza z kampanii przyrządu balansu w osobnym procesie Node z limitem czasu, `spawnSync`), `tests/balance/fingerprint.test.mjs` (czyta kod gry i przyrządu z kopii drzewa w katalogu tymczasowym, a listę ładowanych plików bierze od esbuilda, który biegnie jako proces potomny), `tests/balance/map-watch.test.mjs` (liczy porcje wypraw w wątkach roboczych przyrządu balansu), `tests/balance/lines.test.mjs` (zapisuje i czyta zapisy wyników przyrządu balansu w katalogu tymczasowym), `tests/balance/quick-progression.test.mjs` (liczy szybki pomiar map w wątkach roboczych przyrządu balansu i bierze odcisk z plików gry), `tests/balance/saved-progression.test.mjs` (uruchamia polecenie przyrządu balansu jako proces potomny, `spawnSync`, z zapisami wyników w katalogu tymczasowym) oraz przypadki `test_*.py` w `tests/invariants/`, `tests/quality/`, `tests/deploy/` i `tests/agent_workflow/`, zgodnie z zasobami, które sprawdzają: pliki, konfigurację, git, procesy i kontenery, a w `tests/invariants/` także test izolacji symulacji `tests/invariants/test_simulation_isolation.py` (D-393), który uruchamia zbudowaną symulację w odciętym środowisku. Włączanie do bramki opisuje Test files in the gate. (D-83)
 - **Shape:** as in `unit test`. (D-78)
 - **Doubles:** Rzeczywista zależność, gdy jest szybka, powtarzalna i prosta, potem działające uproszczenie, potem podstawiona odpowiedź lub kontrola wywołania; obce typy za własnym adapterem. Nie zastępuj kodu pod testem; wywołanie sprawdzaj tylko dla skutku widocznego poza produktem; jedyny wyjątek (D-422) to przypadek „a failed renewal after an answer that has ended writes one line of the session and calls no destroy on the response” w `tests/http.test.mjs`, który sprawdza wywołanie `destroy` na prawdziwej odpowiedzi, nie jej skutek, bo urwania odpowiedzi nie widać na Windowsie, na którym biegnie bramka. Błąd plików lub HTTP sprawdzaj na prawdziwych plikach tymczasowych lub lokalnym serwerze; podstawiona odpowiedź dowodzi reakcji na błąd, nie zastąpionej operacji. Wysyłkę poczty sprawdzaj na prawdziwym serwerze SMTP na pętli zwrotnej, uruchamianym w teście na porcie 0, zamykanym po każdym przypadku także po porażce i z certyfikatem testowym, któremu przypadek ufa przez szew nadawcy bez wyłączania weryfikacji; trasy wysyłające pocztę sprawdzaj z podstawionym nadawcą wiadomości, który zapisuje wiadomości i zwraca wynik wybrany przez przypadek albo nie odpowiada: dowodzi on reakcji trasy, nie wysłania ani dostarczenia. Żaden test nie łączy się z prawdziwym Outsiderem (D-163). Skrypt kopii bazy sprawdzaj z podstawionymi narzędziami (`docker`, `age`, `rsync`, `flock`, `pusher`, `date`) przez szew `tests/deploy/backup_script_support.py`: dowodzą one kolejności kroków i reakcji skryptu na każdą porażkę, nie przesłania pliku ani dostarczenia wiadomości; żaden test nie łączy się ze Strychem ani z prawdziwym `pusher` (D-235). Skrypt czuwania `deploy/loop2-watch` sprawdzaj z podstawionymi `docker`, `pusher`, `flock` i `date` przez szew `tests/deploy/watch_script_support.py`, który stoi na szwie skryptu kopii: dowodzą one reakcji skryptu na odpowiedź, nie dostarczenia wiadomości ani tego, co prawdziwe `inspect` i `logs` Dockera zwracają; żaden test nie łączy się z prawdziwym `pusher` (D-235). Test, który potrzebuje demona Dockera, prosi o niego bramkę przez `docker_gate.require_daemon` i nie trzyma własnego sprawdzenia demona; bramka włącza wtedy zatrzymany Docker Desktop. Samą bramkę sprawdzaj z podstawionym `docker` (`tests/quality/docker_standin.py`): dowodzi jej reakcji, nie prawdziwego startu. (D-73, D-84, D-163, D-235, D-356, D-390, D-422)
 - **Data:** as in `unit test`; wspólny niemodyfikowany serwer lub kopia zbudowanej aplikacji są dozwolone. (D-73)
@@ -541,6 +557,7 @@ może pokazywać rzeczywiście różne ryzyka.
 - `.github/workflows/tests.yml`
 - `tests/quality/test_ci_workflow.py`
 - `tests/quality/test_gate_parts.py`
+- `tests/quality/test_invariant_processes.py`
 - `scripts/docker_gate.py`
 - `tests/quality/docker_standin.py`
 - `tests/quality/test_docker_gate.py`
@@ -568,7 +585,7 @@ może pokazywać rzeczywiście różne ryzyka.
 - `tests/account-api.test.mjs`
 - `tests/password-measurement.test.mjs`
 - `tests/craftsman-sprites.test.mjs`
-- `tests/forest-scene.test.mjs`
+- `tests/scene-stills.test.mjs`
 - `tests/mage-sprites.test.mjs`
 - `tests/node-script-support.mjs`
 - `tests/startup.test.mjs`

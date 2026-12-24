@@ -25,14 +25,17 @@ import {
 } from "./check-map.mjs";
 import { runSeeds } from "./engine.mjs";
 import { balanceRuns } from "./loop.mjs";
+import { watched } from "./map-watch.mjs";
 import {
+  RANKS,
   measureProgram,
   programRow,
   programStocks,
-  programStocksInput,
+  programStocksBy,
+  rankOfRuns,
   seedRunsOf,
 } from "./progression.mjs";
-import { STOCK_CHUNKS, stockSteps } from "./stock.mjs";
+import { STOCK_CHUNKS } from "./stock.mjs";
 
 /** The free memory a measurement leaves to the rest of the computer: 4 GB, counted as 4 × 1024³ bytes. */
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
@@ -47,6 +50,17 @@ export const CHUNKS = {
   runSeeds,
   balanceRuns,
 };
+
+/**
+ * What the chunk `name` of `CHUNKS` gives for `args`; and where `played` names the maps its runs are made
+ * on, `{ result, marked }`, counted under the watch over the others (`balance/map-watch.mjs`). A worker
+ * counts by it as the calling thread does.
+ */
+export function countChunk({ name, args, played }) {
+  const count = () => CHUNKS[name](args);
+  return played === undefined ? count() : watched(played, count);
+}
+
 /** The seeds of the map runs a chunk counts, at the most. */
 export const RUN_SEEDS_PER_CHUNK = 25;
 /** The seeds of the earning loops of a row of the map check a chunk counts, at the most. */
@@ -88,16 +102,9 @@ export function threadLines(plan) {
 }
 
 /**
- * The ranks of the chunks waiting for a worker, the lower first: the attempts of a stock, which the map
- * runs of its programs wait for; the map runs of a map, which the maps after it wait for; and the map
- * runs of a map measured with the character of the map that opens it, which no other map waits for.
- */
-export const RANKS = { stock: 0, map: 1, opener: 2 };
-
-/**
- * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args, rank)` hands one
- * chunk to the first free worker and gives a promise of its result, the chunks waiting by their rank of
- * `RANKS`, a map's by default, and of one rank in the order they came; `close()` ends every worker. A
+ * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args, rank, played)`
+ * hands one chunk to the first free worker and gives a promise of what `countChunk` gives, the chunks
+ * waiting by their rank of `RANKS`, a map's by default, and of one rank in the order they came; `close()` ends every worker. A
  * chunk that throws rejects its promise with the error; a worker that fails outside a chunk rejects
  * every chunk not yet answered, and each later one.
  */
@@ -114,7 +121,7 @@ function startPool(threads, overlays) {
       const worker = idle.pop();
       const chunk = queue.shift();
       busy.set(worker, chunk);
-      worker.postMessage({ name: chunk.name, args: chunk.args });
+      worker.postMessage(chunk.message);
     }
   };
   const fail = (error) => {
@@ -146,11 +153,15 @@ function startPool(threads, overlays) {
     idle.push(worker);
     return worker;
   });
-  const run = (name, args, rank = RANKS.map) =>
+  const run = (name, args, rank = RANKS.map, played = undefined) =>
     failure !== null
       ? Promise.reject(failure)
       : new Promise((resolve, reject) => {
-          waiting[rank].push({ name, args, resolve, reject });
+          waiting[rank].push({
+            message: { name, args, played },
+            resolve,
+            reject,
+          });
           dispatch();
         });
   const close = async () => {
@@ -187,25 +198,9 @@ async function measureProgramInChunks(run, sizes, measurement) {
     seedRunsOf(measurement, stock),
     measurement.seeds,
     sizes.runs,
-    measurement.withOpener ? RANKS.opener : RANKS.map,
+    rankOfRuns(measurement),
   );
   return programRow(measurement, stock, results);
-}
-
-/**
- * What `programStocks` gives, counted in chunks by `run`: each batch of chunks that `stockSteps` asks
- * for, side by side and before the map runs that wait for them, its results handed back in their order.
- */
-async function programStocksInChunks(run, measurement) {
-  const steps = stockSteps(programStocksInput(measurement));
-  let step = steps.next();
-  while (!step.done)
-    step = steps.next(
-      await Promise.all(
-        step.value.map(({ name, args }) => run(name, args, RANKS.stock)),
-      ),
-    );
-  return step.value;
 }
 
 /**
@@ -233,6 +228,10 @@ async function measureRowInChunks(run, sizes, options) {
  * the instrument counted on threads; on more, each is counted in chunks by a pool of that many worker
  * threads, each with the `overlays` laid, which ends when `work` has ended, the chunks at most `sizes`
  * seeds: `runs` of map runs and `loops` of earning loops. Gives what `work` gives.
+ *
+ * Beside them `work` is given `count(name, args, { rank, played })`, a promise of what `countChunk` gives
+ * for one chunk, counted in the calling thread on one thread and else by the pool, waiting there by its
+ * `rank`. The three measurements do not go through the watch.
  */
 export async function withThreads(
   {
@@ -244,6 +243,8 @@ export async function withThreads(
 ) {
   if (threads <= 1)
     return work({
+      count: async (name, args, { played } = {}) =>
+        countChunk({ name, args, played }),
       measureProgram: async (measurement) => measureProgram(measurement),
       programStocks: async (measurement) => programStocks(measurement),
       measureRow: async (options) => measureRow(options),
@@ -251,10 +252,14 @@ export async function withThreads(
   const pool = startPool(threads, overlays);
   try {
     return await work({
+      count: (name, args, { rank, played } = {}) =>
+        pool.run(name, args, rank, played),
       measureProgram: (measurement) =>
         measureProgramInChunks(pool.run, sizes, measurement),
       programStocks: (measurement) =>
-        programStocksInChunks(pool.run, measurement),
+        programStocksBy(measurement, (name, args) =>
+          pool.run(name, args, RANKS.stock),
+        ),
       measureRow: (options) => measureRowInChunks(pool.run, sizes, options),
     });
   } finally {

@@ -276,7 +276,12 @@ test("a click on the row of a condition unfolds under it the names of the four g
       ],
       ["Liczba", "Cel warunku"],
     ],
-    [ALWAYS, "Inne", ["Zawsze", "Przeciwnik ma poniżej"], []],
+    [
+      ALWAYS,
+      "Inne",
+      ["Zawsze", "Przeciwnik ma poniżej", "Napaść możliwa za mniej niż"],
+      [],
+    ],
   ]) {
     await withPage(async (page) => {
       await mountPanel(page, programWith(held, EXPLORE));
@@ -492,6 +497,7 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
       "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
       "Skrzesaj",
       "Zasil",
+      "Rozbierz — ognisko",
     ]);
     assert.deepEqual(
       (await names("Żywność i walka")).map((name) =>
@@ -501,7 +507,9 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
         "Zjedz",
         "Opatrz",
         "Uderz",
+        "Rzuć",
         "Kopnij",
+        "Kopnij w łapę",
         "Odskocz",
         "Iskra",
         "Podmuch",
@@ -521,7 +529,13 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",
       "Wyczuj (10 energii natury)",
+      "Przywołaj (35 energii natury)",
       "Odnów (15 energii natury)",
+      "Wielka odnowa (30 energii natury)",
+      "Zaklnij płomykiem (1 kieł wilka, 40 energii natury)",
+      "Zaklnij żarem (1 kieł wilka, 40 energii natury)",
+      "Zaklnij szronem (1 kieł wilka, 40 energii natury)",
+      "Zaklnij ciepłem (1 kieł wilka, 40 energii natury)",
     ]);
     assert.equal(shownPills(page.root, ACTION_GROUPS).join(), "Czary");
     await press(pill(page.root, "Ruch"));
@@ -859,9 +873,9 @@ test("in a map run the targets of „Idź”, „Zbierz”, „Obchód” and �
 });
 
 // Breaks: a count of pieces that is not the backpack's, „brak w plecaku” at a target the backpack
-// holds, no note at „Załóż”, or a note at „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”.
-test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” none", async () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+// holds, no note at „Załóż”, or a note at „Uderz”, „Napraw”, „Odnów”, „Zaklnij”, „Ucisk” or „Wytwórz”.
+test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” none", async () => {
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
   const pieces = {
     stick: 3,
     berry: 0,
@@ -917,6 +931,10 @@ test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zj
     { kind: "strike", item: "stick" },
     { kind: "repair", item: "club" },
     { kind: "renew", item: "club" },
+    { kind: "enchantFlame", item: "club" },
+    { kind: "enchantEmber", item: "club" },
+    { kind: "enchantFrost", item: "club" },
+    { kind: "enchantWarmth", item: "fiberTunic" },
     { kind: "pressure", item: "bandage" },
     { kind: "craft", item: "rope" },
   ]) {

@@ -31,7 +31,7 @@ const understanding = (trees) => ({
 // data, and a row that shows points or a waiting mark at practice 0.
 test("each of the five spell trees from „Otulina” to „Odnowa” stands on the screen Postać as a row at level 1 with its first threshold", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(skilled("wrapSpell"), "wrapSpell", {}), {
     name: "Rzucanie czaru Otulina",
     level: "poziom 1",
@@ -78,7 +78,7 @@ test("each of the five spell trees from „Otulina” to „Odnowa” stands on 
 // name, and a bar that is not full, or still shows a next threshold, after the last one.
 test("a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   // 15 practice of Podmuch reaches the thresholds 5 and 15: level 3 and two points, and 15 of the 30 the next asks.
   assert.deepEqual(treeRow(skilled("gustSpell", 15), "gustSpell", {}), {
     name: "Rzucanie czaru Podmuch",
@@ -259,8 +259,8 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
       ["Rzucanie czaru Otulina", "4 gałęzie"],
       ["Rzucanie czaru Iskra", "3 gałęzie"],
       ["Rzucanie czaru Podmuch", "3 gałęzie"],
-      ["Rzucanie czaru Wyczucie", "3 gałęzie"],
-      ["Rzucanie czaru Odnowa", "2 gałęzie"],
+      ["Rzucanie czaru Wyczucie", "4 gałęzie"],
+      ["Rzucanie czaru Odnowa", "3 gałęzie"],
     ],
   );
   assert.deepEqual(
@@ -389,6 +389,7 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
             ],
           },
         ],
+        ["Przywołanie", "1 stopień", "3 pkt", null],
         [
           "Tańsze wyczucie",
           "2 stopnie",
@@ -416,6 +417,7 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
             ],
           },
         ],
+        ["Wielka odnowa", "1 stopień", "3 pkt", null],
         [
           "Szybka odnowa",
           "2 stopnie",
@@ -527,6 +529,79 @@ test("the trees of „Żar” and „Szron” stand in the screen Wiedza with ti
           ["Kruchy lód", "3 pkt", null],
         ],
       ],
+    ],
+  );
+});
+
+// Catches the tree of enchanting standing before another tree on Wiedza, a branch of it missing or out
+// of order, a number other than the data's at a tile of its steps, and tiles under a branch with no
+// number.
+test("the tree „Zaklinanie przedmiotów” stands last in the screen Wiedza with its five branches, the two with no number with no tiles of steps", () => {
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data"
+  // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
+  const trees = knownTrees(understanding(["enchanting", "frostSpell"]));
+  assert.deepEqual(
+    trees.map((tree) => [tree.name, tree.branches]),
+    [
+      ["Rzucanie czaru Szron", "3 gałęzie"],
+      ["Zaklinanie przedmiotów", "5 gałęzi"],
+    ],
+  );
+  assert.deepEqual(
+    trees[1].branchList.map((branch) => [
+      branch.name,
+      branch.costs,
+      branch.values && [
+        branch.values.without,
+        ...branch.values.steps.map((step) => step.value),
+      ],
+    ]),
+    [
+      [
+        "Mocniejszy płomyk",
+        "1 · 1 pkt",
+        ["4 obrażenia mniej", "5 obrażeń mniej", "6 obrażeń mniej"],
+      ],
+      ["Dłuższe ciepło", "1 pkt", ["60 min", "90 min"]],
+      ["Żar w broni", "2 pkt", null],
+      ["Szron w broni", "2 pkt", null],
+      [
+        "Tańsze zaklinanie",
+        "1 · 1 pkt",
+        ["40 energii natury", "35 energii natury", "30 energii natury"],
+      ],
+    ],
+  );
+});
+
+// Catches a first threshold of the enchanting other than 1, a value or a price of its branches other
+// than the data's, and a before-and-after value at a branch with no number.
+test("the tree „Zaklinanie przedmiotów” reads its row on the screen Postać and its five branches, the two with no number a price alone", () => {
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
+  const mage = skilled("enchanting");
+  assert.deepEqual(treeRow(mage, "enchanting", {}), {
+    name: "Zaklinanie przedmiotów",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 1",
+    points: null,
+    waiting: null,
+  });
+  assert.deepEqual(
+    [
+      branchWords(mage, "strongerWeaponFlame"),
+      branchWords(mage, "longerClothingWarmth"),
+      branchWords(mage, "weaponEmber"),
+      branchWords(mage, "weaponFrost"),
+      branchWords(mage, "cheaperEnchanting"),
+    ],
+    [
+      "Mocniejszy płomyk 0/2 — Płomyk w broni mocniej osłabia cios stworzenia · teraz 4 obrażenia mniej → po kupnie 5 obrażeń mniej · cena 1",
+      "Dłuższe ciepło 0/1 — Ciepło w ubraniu trwa dłużej · teraz 60 min → po kupnie 90 min · cena 1",
+      "Żar w broni 0/1 — Pozwala zakląć broń żarem, który podpala stworzenie · cena 2",
+      "Szron w broni 0/1 — Pozwala zakląć broń szronem, który odbiera stworzeniu turę · cena 2",
+      "Tańsze zaklinanie 0/2 — Zaklinanie kosztuje mniej energii natury · teraz 40 energii natury → po kupnie 35 energii natury · cena 1",
     ],
   );
 });

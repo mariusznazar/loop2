@@ -118,7 +118,8 @@ test("the first finished exploration brings Wyczuj with its tree in its minute, 
   assert.ok(explored.state.understanding.actions.includes("sense"));
 });
 
-test("the first club crafted brings Odnów with its tree, in the minute the craft ends", () => {
+test("the first club crafted brings Odnów and Zaklnij płomykiem with their trees, in the minute the craft ends", () => {
+  // decision: D-121 "The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”."
   // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // Breaks: Odnów missing from the club's craft, brought by the wolf instead, or without its tree.
@@ -127,8 +128,15 @@ test("the first club crafted brings Odnów with its tree, in the minute the craf
   const found = discoveries(crafted.events);
   assert.equal(found.length, 1);
   assert.equal(found[0].minute, 1);
-  assert.deepEqual(found[0].actions, ["renew"]);
-  assert.deepEqual(found[0].trees, ["renewSpell"]);
+  // The club is a weapon that can be enchanted too, the first one crafted here.
+  assert.deepEqual(found[0].actions, [
+    "renew",
+    "greatRenewal",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+  ]);
+  assert.deepEqual(found[0].trees, ["renewSpell", "enchanting"]);
   assert.deepEqual(found[0].items, []);
   assert.ok(crafted.state.understanding.actions.includes("renew"));
 });

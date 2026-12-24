@@ -16,7 +16,7 @@ that moment fails; with the start inside the gate's question, no command of the 
 
 A start that did not finish in the limit is written to a state file named by the environment
 variable `LOOP2_DOCKER_RUN_STATE`. `scripts/test.py` gives one file to a whole run (`shared_state`),
-and the processes the run starts, one for each directory of Python tests, inherit the variable, so
+and the processes the run starts, one or more for each directory of Python tests, inherit the variable, so
 every later test of the run is skipped at once and the run waits at most once. A process that finds
 no variable makes a file of its own for itself and the processes it starts.
 

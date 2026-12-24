@@ -1,5 +1,5 @@
-// What a thing of the scene says that it is: a flame or dust, by its mark, and what the stage makes of
-// the mark. The timeline sets the marks from the data; the stage reads them, not the address of the file,
+// What a thing of the scene says that it is: a flame, dust, a spell or a sign, by its mark, and what the
+// stage makes of the mark. The timeline sets the marks from the data; the stage reads them, not the address of the file,
 // so a campfire or dust under another address shines and throws shadows as the present ones do. Every
 // address, length and mark is written out here.
 import assert from "node:assert/strict";
@@ -90,14 +90,6 @@ test("the dust of a miss is marked dust", () => {
   assert.equal(dust.mark, "dust");
 });
 
-test("the cloud of a scuffle is marked dust", () => {
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
-  const cloud = sceneOf(inCombat())
-    .at(0)
-    .things.find((thing) => fileOf(thing) === "dust.png");
-  assert.equal(cloud.mark, "dust");
-});
-
 test("the props, the character, the creature and the figure of a meeting carry no mark", () => {
   const shown = sceneOf(doing(EXPLORE)).at(0);
   const others = shown.things.filter(
@@ -106,7 +98,7 @@ test("the props, the character, the creature and the figure of a meeting carry n
   assert.ok(others.length > 0);
   assert.ok(others.every((thing) => thing.mark === undefined));
   assert.equal(characterOf(shown).mark, undefined);
-  const wolf = sceneOf(inCombat())
+  const wolf = sceneOf(inCombat(), { turns: { kind: "mapSolvedFirst" } })
     .at(0)
     .things.find((thing) => CREATURE.test(fileOf(thing)));
   assert.equal(wolf.mark, undefined);
@@ -141,8 +133,14 @@ const LOOK = {
 };
 
 const LANDSCAPE = {
-  trees: [{ picture: MADE_TREE, x: 50, y: 90, mirrored: false }],
-  snow: MADE_SNOW,
+  kind: { ground: MADE_SNOW },
+  layout: {
+    strips: [],
+    marks: [],
+    things: [{ picture: MADE_TREE, x: 50, y: 90, mirrored: false }],
+    walls: [],
+    groundEnd: null,
+  },
 };
 
 /** The set of pictures the stage is given: the made-up ones, each named by its file. */
@@ -240,4 +238,29 @@ test("a flame and dust under a made-up address throw no shadow, and a grey flame
     [full, small, dust, grey, stone].map((card) => card.castShadow),
     [false, false, false, true, true],
   );
+});
+
+// Pictures of a spell and of a sign: each card ends above the ground line, where they stand in the air.
+const airborne = (mark) => ({ ...made(MADE_STONE, mark), y: 100 });
+
+// Catches a mark of a spell or a sign that the stage takes for a prop or for a flame.
+test("a spell and a sign throw no shadow and light nothing", () => {
+  const things = [airborne("spell"), airborne("sign")];
+  for (const card of cardsOf(things)) {
+    assert.equal(card.castShadow, false);
+    assert.equal(uniformsOf(card).emberLight.value, 0);
+    assert.equal(uniformsOf(card).greyShare.value, 0);
+  }
+  assert.equal(lightOf(things), 0);
+});
+
+// The stage lights a card as the snow of the line its plane stands on; the ground line of the characters
+// is at depth 0, and a plane of a line farther back would be lit as the snow there.
+test("a spell and a sign in the air stand in the plane of the characters, at their place on the frame", () => {
+  for (const card of cardsOf([airborne("spell"), airborne("sign")])) {
+    assert.ok(Math.abs(card.position.z) < 1e-9, `${card.position.z}`);
+    // The lower edge stays on row 100, 36 rows above the ground line.
+    assert.ok(Math.abs(card.position.y - 36) < 1e-9, `${card.position.y}`);
+    assert.ok(Math.abs(card.scale.y - 20) < 1e-9, `${card.scale.y}`);
+  }
 });

@@ -477,6 +477,60 @@ The page of Lorc's icon `frozen-orb` on game-icons.net names the icon "Frozen or
 
 - **Source:** https://game-icons.net/1x1/lorc/frozen-orb.html (archived: https://web.archive.org/web/20260924202133/https://game-icons.net/1x1/lorc/frozen-orb.html, 2026-09-24) § heading — "Frozen orb icon"; read 2026-12-23
 
+## game-icons-crowbar-title
+
+The page of Delapouite's icon `crowbar` on game-icons.net names the icon "Crowbar icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/crowbar.html (archived: https://web.archive.org/web/20260905081451/https://game-icons.net/1x1/delapouite/crowbar.html, 2026-09-05) § heading — "Crowbar icon"; read 2026-12-24
+
+## game-icons-foot-trip-title
+
+The page of Lorc's icon `foot-trip` on game-icons.net names the icon "Foot trip icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/foot-trip.html (archived: https://web.archive.org/web/20260622013714/https://game-icons.net/1x1/lorc/foot-trip.html, 2026-06-22) § heading — "Foot trip icon"; read 2026-12-24
+
+## game-icons-anvil-impact-title
+
+The page of Lorc's icon `anvil-impact` on game-icons.net names the icon "Anvil impact icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/anvil-impact.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/anvil-impact.html, 2026-10-25) § heading — "Anvil impact icon"; read 2026-12-24
+
+## game-icons-thrown-knife-title
+
+The page of Lorc's icon `thrown-knife` on game-icons.net names the icon "Thrown knife icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/thrown-knife.html (archived: https://web.archive.org/web/20250814211602/https://game-icons.net/1x1/lorc/thrown-knife.html, 2025-08-14) § heading — "Thrown knife icon"; read 2026-12-24
+
+## game-icons-magnet-title
+
+The page of Lorc's icon `magnet` on game-icons.net names the icon "Magnet icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/magnet.html (archived: https://web.archive.org/web/20260801161256/https://game-icons.net/1x1/lorc/magnet.html, 2026-08-01) § heading — "Magnet icon"; read 2026-12-24
+
+## game-icons-candle-flame-title
+
+The page of Lorc's icon `candle-flame` on game-icons.net names the icon "Candle flame icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/candle-flame.html (archived: https://web.archive.org/web/20260924202636/https://game-icons.net/1x1/lorc/candle-flame.html, 2026-09-24) § heading — "Candle flame icon"; read 2026-12-24
+
+## game-icons-flaming-arrow-title
+
+The page of Lorc's icon `flaming-arrow` on game-icons.net names the icon "Flaming arrow icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/flaming-arrow.html (archived: https://web.archive.org/web/20250820191647/https://game-icons.net/1x1/lorc/flaming-arrow.html, 2025-08-20) § heading — "Flaming arrow icon"; read 2026-12-24
+
+## game-icons-ice-spear-title
+
+The page of Lorc's icon `ice-spear` on game-icons.net names the icon "Ice spear icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/ice-spear.html (archived: https://web.archive.org/web/20260618170847/https://game-icons.net/1x1/lorc/ice-spear.html, 2026-06-18) § heading — "Ice spear icon"; read 2026-12-24
+
+## game-icons-sun-title
+
+The page of Lorc's icon `sun` on game-icons.net names the icon "Sun icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/sun.html (archived: https://web.archive.org/web/20261011103800/https://game-icons.net/1x1/lorc/sun.html, 2026-10-11) § heading — "Sun icon"; read 2026-12-24
+
 ## eslint-recommended-rules
 
 The `recommended` set in @eslint/js 10.0.1 contains the following rules, each at `error` with no configured options: `constructor-super`, `for-direction`, `getter-return`, `no-async-promise-executor`, `no-case-declarations`, `no-class-assign`, `no-compare-neg-zero`, `no-cond-assign`, `no-const-assign`, `no-constant-binary-expression`, `no-constant-condition`, `no-control-regex`, `no-debugger`, `no-delete-var`, `no-dupe-args`, `no-dupe-class-members`, `no-dupe-else-if`, `no-dupe-keys`, `no-duplicate-case`, `no-empty`, `no-empty-character-class`, `no-empty-pattern`, `no-empty-static-block`, `no-ex-assign`, `no-extra-boolean-cast`, `no-fallthrough`, `no-func-assign`, `no-global-assign`, `no-import-assign`, `no-invalid-regexp`, `no-irregular-whitespace`, `no-loss-of-precision`, `no-misleading-character-class`, `no-new-native-nonconstructor`, `no-nonoctal-decimal-escape`, `no-obj-calls`, `no-octal`, `no-prototype-builtins`, `no-redeclare`, `no-regex-spaces`, `no-self-assign`, `no-setter-return`, `no-shadow-restricted-names`, `no-sparse-arrays`, `no-this-before-super`, `no-unassigned-vars`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-finally`, `no-unsafe-negation`, `no-unsafe-optional-chaining`, `no-unused-labels`, `no-unused-private-class-members`, `no-unused-vars`, `no-useless-assignment`, `no-useless-backreference`, `no-useless-catch`, `no-useless-escape`, `no-with`, `preserve-caught-error`, `require-yield`, `use-isnan`, `valid-typeof`.
@@ -632,6 +686,12 @@ StrykerJS 10.0.0 supports `node:test` through its TAP runner and runs `buildComm
 StrykerJS 10.0.0 takes a suffix of a `--mutate` pattern as a mutation range only where it gives both a start line and an end line, and mutates only code that lies wholly inside the range.
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/core/src/fs/project-reader.ts § MUTATION_RANGE_REGEX — "export const MUTATION_RANGE_REGEX = /(.*?):((\d+)(?::(\d+))?-(\d+)(?::(\d+))?)$/;"; read 2026-12-23 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/instrumenter/src/transformers/babel-transformer.ts § shouldMutate — "mutateDescription.some((range) => locationIncluded(range, path.node.loc!), ))"; read 2026-12-23
+
+## stryker-initial-test-run
+
+StrykerJS 10.0.0 limits its initial test run to 5 minutes unless its configuration gives another limit, and its TAP runner runs the test files of that run one after another.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § dryRunTimeoutMinutes — "Default: 5" · § dryRunTimeoutMinutes — "Use this option to configure an absolute timeout for the initial test run."; read 2026-12-24 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.run — "for (const testFile of testFiles) {" · § TapTestRunner.run — "const { testResult, coverage } = await this.runFile( testFile, testOptions, );"; read 2026-12-24
 
 ## typescript-nocheck-support
 
@@ -1376,6 +1436,12 @@ The `etag` package makes the entity tag of a file's stats from the file's size a
 With Origin Cache Control enabled, as it is on every Free, Pro and Business plan, Cloudflare preserves an origin's `private` in `Cache-Control` where a Browser Cache TTL is set.
 
 - **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
+
+## esbuild-metafile-inputs
+
+The metafile of a bundle esbuild 0.28.2 makes lists under `inputs` every file reached from the bundle's entry points through the imports esbuild resolves to a file, save the sources esbuild makes itself and marks to be left out, such as its runtime.
+
+- **Source:** https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/internal/bundler/bundler.go § findReachableFiles — "// Find all files reachable from all entry points. This order should be" · "// Include this file and all files it imports" · "if record.SourceIndex.IsValid() {" · "visit(record.SourceIndex.GetIndex())" · "// Include all files reachable from any entry point" · § Bundle.Compile — "allReachableFiles := findReachableFiles(files, b.entryPoints)" · "metafileJSON = b.generateMetadataJSON(outputFiles, allReachableFiles, &options)" · § Bundle.generateMetadataJSON — "for _, sourceIndex := range allReachableFiles {" · "if b.files[sourceIndex].inputFile.OmitFromSourceMapsAndMetafile {" · "sb.WriteString(file.jsonMetadataChunk)" · § ScanBundle — "source, ast, ok := globalRuntimeCache.parseRuntime(&options)" · "OmitFromSourceMapsAndMetafile: true,"; read 2026-12-24
 
 ## Withdrawn identifiers
 

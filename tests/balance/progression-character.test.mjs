@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSkills, seedRange, sweep } from "../../balance/engine.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
-import { withThings } from "../../balance/character.mjs";
+import { standingThings, withThings } from "../../balance/character.mjs";
 import { makeState } from "../../balance/engine.mjs";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
   measureProgram,
   measureProgression,
   programStocksInput,
+  renderProgression,
+  seedRunsOf,
   skillsFor,
 } from "../../balance/progression.mjs";
 import {
@@ -526,12 +528,16 @@ test("a map measured with the character of an opener that is the meeting map goe
 test("a candidate goes with the things of its gear made from the chest where it stands after the meeting map, and without them on the meeting map", () => {
   const restore = applyOverlay({ MAPS: MAPS_LAID });
   try {
-    const goes = (mapId) =>
-      withThings(makeState({ chest: { stone: 1, stick: 1, fiber: 3 } }), {
-        mapId,
-        program: PROGRAMS.gearSticks,
-        gear: ["club"],
-      }).team;
+    const goes = (mapId) => {
+      const named = { mapId, program: PROGRAMS.gearSticks, gear: ["club"] };
+      return withThings(
+        makeState({ chest: { stone: 1, stick: 1, fiber: 3 } }),
+        {
+          ...named,
+          standing: standingThings(named),
+        },
+      ).team;
+    };
     assert.equal(goes("gearField").characters[0].gear.mainHand, "club");
     assert.equal(goes("gearField").chest.pieces.fiber, 0);
     assert.equal(goes("slope").characters[0].gear.mainHand, null);
@@ -541,7 +547,204 @@ test("a candidate goes with the things of its gear made from the chest where it 
   }
 });
 
-test("needs of no reference program, of a branch or an item the data lack, and of gear its slots cannot hold are refused before any measurement", async () => {
+/** The holder wears a club with „płomyk”. */
+const FLAME_CLUB = {
+  gearHolder: { gear: ["club"], enchanted: { club: "flame" } },
+};
+/** Stone, stick and fibre for the two clubs the holder's gear and list name, and two more sticks. */
+const CLUB_STOCK = { stone: 2, stick: 4, fiber: 6 };
+const PLAIN_CLUB = {
+  kind: "club",
+  numbers: { damage: 12, blows: 20 },
+  wear: 0,
+};
+const FLAMED_CLUB = {
+  ...PLAIN_CLUB,
+  enchantment: { kind: "flame", value: 4 },
+};
+
+// Catches an enchantment not put in, put into the list's piece too, and a fang not used up or used twice.
+// decision: D-794 "Each enchantment uses up 1 wolf's fang of the stock, so the stock brings the fang out beside the ingredients of the thing, and where the stock lacks it the program goes with the same piece unenchanted."
+test("a club made from the stock is enchanted for one fang, and without a fang is worn as made", async () => {
+  await withMadeUp(FLAME_CLUB, () => {
+    const made = runFromRaw("gearField", { ...CLUB_STOCK, wolfFang: 2 });
+    assert.deepEqual(made.gearPieces.mainHand, FLAMED_CLUB);
+    assert.deepEqual(made.takenPieces, [PLAIN_CLUB]);
+    const runs = seedRunsOf(
+      { mapId: "gearField", programId: "gearHolder", practiceIn: {} },
+      { chest: { ...CLUB_STOCK, wolfFang: 2 }, chestPieces: [] },
+    );
+    assert.equal(runs.chest.wolfFang, 1);
+    const plain = runFromRaw("gearField", CLUB_STOCK);
+    assert.deepEqual(plain.gearPieces.mainHand, PLAIN_CLUB);
+  });
+});
+
+// Catches a fang spent on the caller's own piece where the stock gave none of the named one.
+test("a club the stock did not make, given by the caller, is not enchanted", async () => {
+  await withMadeUp(FLAME_CLUB, () => {
+    const runs = seedRunsOf(
+      {
+        mapId: "gearField",
+        programId: "gearHolder",
+        practiceIn: {},
+        gear: { mainHand: "club" },
+      },
+      { chest: { wolfFang: 1 }, chestPieces: [] },
+    );
+    assert.equal(runs.gearPieces.mainHand.enchantment, undefined);
+    assert.equal(runs.chest.wolfFang, 1);
+  });
+});
+
+// Catches „ciepło” not put into clothing.
+test("a leather tunic made from the stock is enchanted with 60 minutes of warmth", async () => {
+  const needs = {
+    gearHolder: {
+      gear: ["leatherTunic"],
+      enchanted: { leatherTunic: "warmth" },
+    },
+  };
+  await withMadeUp(needs, () => {
+    const made = runFromRaw("gearField", { wolfHide: 2, wolfFang: 1 });
+    assert.deepEqual(made.gearPieces.torso.enchantment, {
+      kind: "warmth",
+      value: 60,
+    });
+  });
+});
+
+// Catches a stock that does not aim at the fang, one that counts the fang of a fang knife's recipe
+// as that of its enchantment, and a fang gathered for where the things do not stand.
+// decision: D-794 "On a map where the things of the craftsman leave the gear and the list (D-477), the enchantment and its fang leave with them."
+test("the list a stock is gathered for holds one fang for each enchantment beside the fang of a recipe, and none on the meeting map", async () => {
+  const takes = (needs, mapId) =>
+    withMadeUp(needs, () =>
+      programStocksInput({
+        programIds: ["gearHolder"],
+        mapId,
+        practiceIn: {},
+        candidates: [],
+      }).takes.at(0),
+    );
+  assert.deepEqual(await takes(FLAME_CLUB, "gearField"), [
+    { item: "stone", count: 2 },
+    { item: "stick", count: 4 },
+    { item: "fiber", count: 6 },
+    { item: "wolfFang", count: 1 },
+  ]);
+  const knife = {
+    gearHolder: { gear: ["fangKnife"], enchanted: { fangKnife: "flame" } },
+  };
+  assert.deepEqual(await takes(knife, "gearField"), [
+    { item: "stone", count: 1 },
+    { item: "stick", count: 3 },
+    { item: "fiber", count: 3 },
+    { item: "wolfFang", count: 2 },
+  ]);
+  assert.deepEqual(await takes(FLAME_CLUB, "slope"), [
+    { item: "stick", count: 2 },
+  ]);
+  await withMadeUp(FLAME_CLUB, () => {
+    const meeting = runFromRaw("slope", { wolfFang: 1 });
+    assert.equal(meeting.gear.mainHand, null);
+  });
+  await withMadeUp(knife, () => {
+    const oneFang = runFromRaw("gearField", { wolfFang: 1 });
+    assert.equal(oneFang.gear.mainHand, "fangKnife");
+    assert.equal(oneFang.gearPieces.mainHand.enchantment, undefined);
+  });
+});
+
+// Catches a candidate of a fed attempt going with its thing unenchanted, or spending a fang on it at
+// each of its runs.
+test("a candidate that goes with its things enchants them from the chest once", () => {
+  const restore = applyOverlay({ MAPS: MAPS_LAID });
+  try {
+    const named = {
+      mapId: "gearField",
+      program: PROGRAMS.gearSticks,
+      gear: ["club"],
+      enchanted: { club: "flame" },
+    };
+    const candidate = { ...named, standing: standingThings(named) };
+    const goes = withThings(
+      makeState({ chest: { stone: 1, stick: 1, fiber: 3, wolfFang: 2 } }),
+      candidate,
+    );
+    const { gearPieces } = goes.team.characters[0];
+    assert.deepEqual(gearPieces.mainHand, FLAMED_CLUB);
+    assert.equal(goes.team.chest.pieces.wolfFang, 1);
+    assert.equal(
+      withThings(goes, candidate).team.chest.pieces.wolfFang,
+      1,
+      "the next run",
+    );
+  } finally {
+    restore();
+  }
+});
+
+// Catches a thing worn with no fang reported as enchanted, and the report silent on what was.
+test("the report names the thing worn enchanted, and none where the stock lacked the fang", async () => {
+  const stock = (chest) => ({
+    runs: 1,
+    complete: true,
+    chest,
+    chestPieces: [],
+    mapId: "gearWorkshop",
+  });
+  const measure = (chest) =>
+    withMadeUp(FLAME_CLUB, () =>
+      measureProgram({
+        mapId: "gearField",
+        programId: "gearHolder",
+        practiceIn: {},
+        candidates: [],
+        seeds: [1],
+        labels: { gearHolder: "P99" },
+        stock: stock(chest),
+      }),
+    );
+  const flamed = await measure({ ...CLUB_STOCK, wolfFang: 1 });
+  assert.deepEqual(flamed.row.enchanted, { club: "flame" });
+  const plain = await measure(CLUB_STOCK);
+  assert.equal(plain.row.enchanted, undefined);
+  const text = (row) =>
+    renderProgression({ seeds: [1], rows: [row], maps: [] });
+  assert.ok(text(flamed.row).includes("P99: tłuk (flame)"), text(flamed.row));
+  assert.ok(!text(plain.row).includes("tłuk"), text(plain.row));
+});
+
+// Catches an enchantment put in where the program names none. The club of the program of Las —
+// matecznik is made of a stone, a stick and three fibres.
+test("a standing program that names no enchantment keeps its fang and wears its club as made", () => {
+  const runs = seedRunsOf(
+    { mapId: "forestLair", programId: "forestLairClub", practiceIn: {} },
+    { chest: { stone: 1, stick: 1, fiber: 3, wolfFang: 1 }, chestPieces: [] },
+  );
+  assert.deepEqual(runs.gearPieces.mainHand, PLAIN_CLUB);
+  assert.equal(runs.chest.wolfFang, 1);
+});
+
+// Catches a new program that the instrument measures on the wrong map, or without the enchantment its
+// needs name, so the enchanted thing never reaches its map run.
+test("the two programs that wear an enchanted thing name their map, their branches, their gear and their enchantment", () => {
+  assert.equal(REFERENCE_PROGRAM_MAPS.forestLairFlameClub, "forestLair");
+  assert.deepEqual(REFERENCE_PROGRAM_NEEDS.forestLairFlameClub, {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["club", "bandage", "bandage", "bandage"],
+    enchanted: { club: "flame" },
+  });
+  assert.equal(REFERENCE_PROGRAM_MAPS.slopeRidgeWarmTunic, "slopeRidge");
+  assert.deepEqual(REFERENCE_PROGRAM_NEEDS.slopeRidgeWarmTunic, {
+    branches: ["strongerSpark"],
+    gear: ["leatherTunic"],
+    enchanted: { leatherTunic: "warmth" },
+  });
+});
+
+test("needs of no reference program, of a branch or an item the data lack, and of gear its slots cannot hold, and an enchantment the instrument cannot put in are refused before any measurement", async () => {
   const refused = [
     [{ noSuchProgram: {} }, /no reference program noSuchProgram/],
     [{ gearHolder: { branches: ["noSuchBranch"] } }, /no branch noSuchBranch/],
@@ -553,6 +756,31 @@ test("needs of no reference program, of a branch or an item the data lack, and o
         gearHolder: { gear: ["bandage", "bandage", "bandage", "poultice"] },
       },
       /no slot .* poultice/,
+    ],
+    [
+      { gearHolder: { gear: ["club"], enchanted: { fangKnife: "flame" } } },
+      /gearHolder enchants fangKnife, which is not in its gear/,
+    ],
+    [
+      { gearHolder: { enchanted: { club: "flame" } } },
+      /gearHolder enchants club, which is not in its gear/,
+    ],
+    [
+      { gearHolder: { gear: ["club"], enchanted: { club: "ember" } } },
+      /cannot put ember into club/,
+    ],
+    [
+      { gearHolder: { gear: ["club"], enchanted: { club: "warmth" } } },
+      /cannot put warmth into club/,
+    ],
+    [
+      {
+        gearHolder: {
+          gear: ["leatherTunic"],
+          enchanted: { leatherTunic: "noSuchPower" },
+        },
+      },
+      /cannot put noSuchPower into leatherTunic/,
     ],
   ];
   for (const [needs, pattern] of refused)

@@ -1,5 +1,5 @@
 // The moments in which time stands still, the light of the scene and the glow of Otulina, one time after
-// another in milliseconds: the scene time for the tint, the moment time for the effect of a moment.
+// another in milliseconds: the scene time for the warmth, the moment time for the effect of a moment.
 // Every place, strength and length is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -64,7 +64,7 @@ const LAST_PLAQUES = [
   [198, 56, 1],
 ];
 
-test("the plaques of a discovery come out of the forest one after another, 600 ms each and 150 ms apart", () => {
+test("the plaques of a discovery come out of the landscape one after another, 600 ms each and 150 ms apart", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const scene = discovery();
   const start = after(scene, 0);
@@ -218,7 +218,6 @@ test("the specks of a completion rise by whole pixels, each for 1800 ms after it
   assert.deepEqual(speckAt(after(scene, 0), 104), {
     x: 104,
     y: 127,
-    shade: "bright",
   });
   assert.equal(speckAt(after(scene, 149), 104).y, 127);
   assert.equal(speckAt(after(scene, 150), 104).y, 126);
@@ -228,7 +227,6 @@ test("the specks of a completion rise by whole pixels, each for 1800 ms after it
   assert.deepEqual(speckAt(after(scene, 700), 110), {
     x: 110,
     y: 131,
-    shade: "faint",
   });
   assert.equal(after(scene, 900).specks.length, 24);
   assert.equal(after(scene, 2699).momentEnds, 3200);
@@ -240,11 +238,11 @@ test("the specks of a completion rise by whole pixels, each for 1800 ms after it
   );
 });
 
-test("a completion shows the character in colour in the full warm tint", () => {
+test("a completion shows the character in colour in full gold", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const shown = after(completion(), 9000);
   assert.equal(characterOf(shown).grey, false);
-  assert.equal(shown.strengths.tint, 1);
+  assert.equal(shown.strengths.gold, 1);
 });
 
 // --- when a moment plays ---------------------------------------------------------------------------
@@ -358,10 +356,6 @@ test("under reduced motion the scene moves while a short effect stands, so that 
       still(carrying(doing(STICKS), 0), carrying(doing(STICKS), 1), [ENDED]),
     "a cloud of dust": () =>
       still(carrying(doing(STICKS), 2), carrying(doing(STICKS), 2), [ENDED]),
-    "the fall of a creature": () =>
-      still(fighting(), fought("creatureDefeated"), [
-        { kind: "combatEnded", minute: 186, outcome: "creatureDefeated" },
-      ]),
     "the run off of a creature": () =>
       still(fighting(), fought("creatureDeparted"), [
         { kind: "combatEnded", minute: 186, outcome: "creatureDeparted" },
@@ -382,75 +376,88 @@ test("under reduced motion the scene moves while a short effect stands, so that 
   assert.equal(still(doing(STICKS), doing(EXPLORE)).at(1000).moves, false);
 });
 
-// --- the tint --------------------------------------------------------------------------------------
+// --- the warmth and the gold---------------------------------------------------------------------------
 
 const lit = (streak, patch = {}, state = {}) => ({
   ...withRun(going(), { streak, ...patch }),
   ...state,
 });
-const tintAt = (scene, ms) => scene.at(ms).strengths.tint;
+const warmthAt = (scene, ms) => scene.at(ms).strengths.warmth;
+const goldAt = (scene, ms) => scene.at(ms).strengths.gold;
 
-test("the tint goes from 0 at streak 0 to 0.8 at the required streak, stays there and is 1 only at a completion", () => {
-  // decision: D-316 "The tint of its light (D-315), never blue and never greying the scene as the pause does, follows the streak"
+test("the warmth goes from 0 at streak 0 to 1 at the required streak and stays there, and the gold is 1 only at a completion", () => {
+  // decision: D-620 "Over that light the streak lays a slight warmth that grows evenly to the streak the map's condition asks for, and full warm gold comes only at a completion."
   assert.deepEqual(
-    [0, 120, 240, 480, 700].map((streak) => tintAt(sceneOf(lit(streak)), 0)),
-    [0, 0.2, 0.4, 0.8, 0.8],
+    [0, 120, 240, 480, 700].map((streak) => {
+      const scene = sceneOf(lit(streak));
+      return [warmthAt(scene, 0), goldAt(scene, 0)];
+    }),
+    [
+      [0, 0],
+      [0.25, 0],
+      [0.5, 0],
+      [1, 0],
+      [1, 0],
+    ],
   );
   const full = lit(480, { completion: { minute: 480 } });
-  assert.equal(tintAt(sceneOf(full), 0), 1);
+  assert.equal(warmthAt(sceneOf(full), 0), 1);
+  assert.equal(goldAt(sceneOf(full), 0), 1);
 });
 
-test("a loss of the streak returns the tint evenly over 2 s, and a rise meanwhile does not start it over", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+test("a loss of the streak returns the warmth evenly over 2 s, and a rise meanwhile does not start it over", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   const scene = sceneOf(lit(480)).read(1000, lit(0));
-  near(tintAt(scene, 1000), 0.8, "starts where it was");
-  near(tintAt(scene, 1500), 0.6, "a quarter");
-  near(tintAt(scene, 2000), 0.4, "the half");
+  near(warmthAt(scene, 1000), 1, "starts where it was");
+  near(warmthAt(scene, 1500), 0.75, "a quarter");
+  near(warmthAt(scene, 2000), 0.5, "the half");
   scene.read(2000, lit(48));
-  near(tintAt(scene, 2000), 0.44, "the half of the way to the new goal");
-  near(tintAt(scene, 3000), 0.08, "there");
-  near(tintAt(scene, 9000), 0.08, "stays");
+  near(warmthAt(scene, 2000), 0.55, "the half of the way to the new goal");
+  near(warmthAt(scene, 3000), 0.1, "there");
+  near(warmthAt(scene, 9000), 0.1, "stays");
 });
 
 test("after a return has run out, a rise stands at once and the next loss returns again", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   const scene = sceneOf(lit(480)).read(1000, lit(0));
   scene.read(5000, lit(240));
-  near(tintAt(scene, 5000), 0.4, "the rise");
+  near(warmthAt(scene, 5000), 0.5, "the rise");
   scene.read(6000, lit(0));
-  near(tintAt(scene, 7000), 0.2, "half way of the new return");
+  near(warmthAt(scene, 7000), 0.25, "half way of the new return");
 });
 
-test("a loss in the pause or at a discovery returns the tint only where the scene goes on", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+test("a loss in the pause or at a discovery returns the warmth only where the scene goes on", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   for (const stop of [
     { paused: true },
     { paused: true, discovery: completeRevelation() },
   ]) {
     const scene = sceneOf(lit(480)).read(1000, lit(0, {}, stop));
-    near(tintAt(scene, 1000), 0.8, "held");
+    near(warmthAt(scene, 1000), 1, "held");
     scene.read(1000, lit(0));
-    near(tintAt(scene, 2000), 0.4, "half way from where the scene went on");
+    near(warmthAt(scene, 2000), 0.5, "half way from where the scene went on");
   }
 });
 
-test("a pause holds a return of the tint where it is", () => {
+test("a pause holds a return of the warmth where it is", () => {
   // decision: D-322 "While the player's pause holds a map run"
   const scene = sceneOf(lit(480)).read(1000, lit(0));
   scene.read(2000, lit(0, {}, { paused: true }));
-  near(tintAt(scene, 2000), 0.4, "held");
+  near(warmthAt(scene, 2000), 0.5, "held");
   assert.equal(scene.at(2000).moves, false);
 });
 
-test("at a death, a completion, a map run started, a cut and under reduced motion the tint stands at once", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+test("at a death, a completion, a map run started, a cut and under reduced motion the warmth stands at once", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   const before = lit(480);
   const lost = (state, events = [], options = {}) =>
     sceneOf(before, options).read(1000, state, events);
   const stands = (scene, value, name) =>
-    assert.equal(tintAt(scene, 1000), value, name);
+    assert.equal(warmthAt(scene, 1000), value, name);
   stands(lost(lit(0, { death: { minute: 480, cause: "cold" } })), 0, "death");
-  stands(lost(lit(480, { completion: { minute: 480 } })), 1, "completion");
+  const completed = lost(lit(480, { completion: { minute: 480 } }));
+  stands(completed, 1, "completion");
+  assert.equal(goldAt(completed, 1000), 1);
   const restarted = restart(before);
   stands(lost(restarted.state, restarted.events), 0, "a map run started");
   stands(lost(lit(0)).cut(), 0, "a cut");
@@ -462,14 +469,14 @@ test("at a death, a completion, a map run started, a cut and under reduced motio
 const chilled = (temperature) =>
   withRun(going(), { body: { ...sent().run.body, temperature } });
 
-test("the frost is none at 37 °C, 8 pixels at 36 °C and the whole 16 at 35 °C and below, reading by reading", () => {
+test("the frost is none at 37 °C, 2 pixels at its start, 8 at 36 °C and the whole 16 at 35 °C and below, reading by reading", () => {
   // decision: D-372 "The scene shows frost on the edges of its frame"
   const scene = sceneOf(chilled(35));
   const read = (temperature) =>
     scene.read(0, chilled(temperature)).at(0).strengths.frost;
   assert.deepEqual(
-    [34, 35, 35.5, 36, 36.5, 37].map(read),
-    [16, 16, 12, 8, 4, 0],
+    [34, 35, 35.5, 36, 36.5, 36.93, 37].map(read),
+    [16, 16, 12, 8, 4, 2, 0],
   );
 });
 

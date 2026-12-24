@@ -24,6 +24,7 @@ import {
   type HintScreen,
 } from "../sim/data/hints.js";
 import { markHintShown, restoreHints, standingSteps } from "../sim/hints.js";
+import type { SharedCondition } from "../sim/shared-condition.js";
 import type { GameState } from "../sim/types.js";
 import { inCamp } from "./character-status.js";
 import type { Screen } from "./screen-address.js";
@@ -34,6 +35,12 @@ import {
   rulesInCopy,
   stateMomentLasts,
 } from "./tutorial-moments.js";
+import {
+  nextShared,
+  sameAdvice,
+  type SharedHeld,
+  type SharedReport,
+} from "./tutorial-shared.js";
 
 /** The hint that stands now. */
 export type StandingHint = {
@@ -42,6 +49,8 @@ export type StandingHint = {
   readonly step?: number;
   /** For a step of a later moment and the animation of the pick, the element it stands at. */
   readonly element?: HintElement;
+  /** For the step of the advice of a common condition, the advice it speaks of (D-810). */
+  readonly advice?: SharedCondition;
 };
 
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */
@@ -63,6 +72,8 @@ export type TutorialFacts = {
 /** A report of a screen or of the layer: the facts it changes, and the elements it shows or hides. */
 export type TutorialReport = Partial<TutorialFacts> & {
   readonly elements?: Partial<Record<HintElement, boolean>>;
+  /** The advice of a common condition the program panel holds now (D-810). */
+  readonly shared?: SharedReport;
 };
 
 export type TutorialTracker = {
@@ -168,7 +179,7 @@ function secondPlaceOf(def: HintDef) {
 /** The element an occasion stands at: none for a path and a window, which need none on the screen. */
 function elementOf(occasion: Occasion): HintElement | undefined {
   const { def } = occasion;
-  if (def.kind !== "step" && def.kind !== "animation") return undefined;
+  if (def.kind === "steps" || def.kind === WINDOW_KIND) return undefined;
   const second = secondPlaceOf(def);
   return occasion.second && second !== undefined ? second.element : def.element;
 }
@@ -185,6 +196,35 @@ function stepPlaces(path: HintPath, state: GameState): number[] {
   return standingSteps(path, rulesInCopy(state) > 0).map((step) =>
     path.steps.indexOf(step),
   );
+}
+
+/**
+ * The hint of a moment that is no path, as it stands: the element it stands at, and for the advice of a common
+ * condition the advice the program panel holds (D-810).
+ */
+function standingOf(occasion: Occasion, held: SharedHeld | null): StandingHint {
+  const element = elementOf(occasion);
+  const advice = occasion.def.kind === "advice" ? held?.advice : undefined;
+  return {
+    id: occasion.id,
+    ...(element === undefined ? {} : { element }),
+    ...(advice === undefined ? {} : { advice }),
+  };
+}
+
+/**
+ * „{n} z {m}” of the step that stands in the path it stands in, from the paths that have begun to stand; null
+ * where no step of a path stands.
+ */
+function stepCounterOf(
+  standing: StandingHint | null,
+  progress: ReadonlyMap<HintId, Going>,
+): StepCounter | null {
+  const going =
+    standing?.step === undefined ? undefined : progress.get(standing.id);
+  return going === undefined
+    ? null
+    : { number: going.plan.indexOf(going.at) + 1, of: going.plan.length };
 }
 
 /** A path that has begun to stand: the place of its step that stands, and the places of its steps. */
@@ -270,6 +310,7 @@ type Memory = {
   /** The occasions whose moment has begun. */
   readonly begun: ReadonlyMap<string, number>;
   readonly firstRun: boolean;
+  readonly shared: SharedHeld | null;
 };
 
 /** Whether the moment of `occasion` lasts in `state` with what the tracker remembers. */
@@ -298,6 +339,8 @@ function momentLasts(
       );
     case "skillsTab":
       return facts.skillsEntry;
+    case "sharedCondition":
+      return memory.shared !== null;
     case "firstBracket":
       return facts.bracketEditing;
     default:
@@ -341,7 +384,8 @@ function sameStanding(
       other !== null &&
       one.id === other.id &&
       one.step === other.step &&
-      one.element === other.element)
+      one.element === other.element &&
+      sameAdvice(one.advice, other.advice))
   );
 }
 
@@ -422,6 +466,8 @@ export function createTutorialTracker(
   const progress = new Map<HintId, Going>();
   /** The first map run goes on: one „Wejdź” started, with no stop since, or one a reload left. */
   let firstRun = leftByReload(game.get());
+  /** The advice of a common condition the program panel holds, and the panel that holds it (D-810). */
+  let held: SharedHeld | null = null;
   /** Where the registry last told the player is; null before it has told. */
   let place: Place | null = null;
   let holder: Occasion | null = null;
@@ -429,7 +475,14 @@ export function createTutorialTracker(
   const { subscribe, changed } = listening();
 
   const lasts = (occasion: Occasion, state: GameState): boolean =>
-    momentLasts(occasion, state, { facts, picked, place, begun, firstRun });
+    momentLasts(occasion, state, {
+      facts,
+      picked,
+      place,
+      begun,
+      firstRun,
+      shared: held,
+    });
 
   /** The moment of `occasion` is over: a hint that stood there counts, and a path left halfway goes. */
   function ended(occasion: Occasion): void {
@@ -485,8 +538,7 @@ export function createTutorialTracker(
       progress.set(id, going);
       return { id, step: going.at };
     }
-    const element = elementOf(occasion);
-    return element === undefined ? { id } : { id, element };
+    return standingOf(occasion, held);
   }
 
   /**
@@ -554,7 +606,8 @@ export function createTutorialTracker(
     subscribe,
     standing: () => snapshot,
     report(report) {
-      const { elements, ...changes } = report;
+      const { elements, shared, ...changes } = report;
+      if (shared !== undefined) held = nextShared(held, shared);
       const before = facts.pickedAction;
       facts = { ...facts, ...changes };
       for (const [element, shown] of Object.entries(elements ?? {}))
@@ -622,12 +675,6 @@ export function createTutorialTracker(
           : { ...place, screen };
       settle();
     },
-    stepCounter() {
-      const going =
-        snapshot?.step === undefined ? undefined : progress.get(snapshot.id);
-      return going === undefined
-        ? null
-        : { number: going.plan.indexOf(going.at) + 1, of: going.plan.length };
-    },
+    stepCounter: () => stepCounterOf(snapshot, progress),
   };
 }

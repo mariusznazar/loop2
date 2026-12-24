@@ -1,6 +1,6 @@
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS } from "./data/items.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import { sameHex } from "./hex.js";
 import type { BurningItem, Campfire, Hex, Tile } from "./types.js";
 

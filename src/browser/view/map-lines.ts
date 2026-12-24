@@ -1,8 +1,10 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
-import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
+import { type MapDef } from "../sim/data/map-defs.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { SKILLS } from "../sim/data/skills.js";
+import { silencesPowers } from "../sim/enchanting.js";
 import { canSendMap } from "../sim/game.js";
 import {
   expectedTiles,
@@ -323,7 +325,8 @@ export function attackerLines(
 /**
  * The lines of „Odbiera” (D-327): the entry cap and the exit cap, the sentence of the items that do not
  * go in (D-188), and after them „gasi: {umiejętność}”
- * for each skill the map suppresses, in the order of the map's data, with the skill's name from the data;
+ * for each skill the map suppresses, in the order of the map's data, with the skill's name from the data,
+ * and after those, on a map that silences the powers in things (D-120), the line of the enchanted things;
  * each on its own line in `warning`. A cap the map does not set gives no line, and a zero cap counts. Pure.
  */
 export function capLines(map: MapDef): PageLine[] {
@@ -336,5 +339,10 @@ export function capLines(map: MapDef): PageLine[] {
   if (keptOut !== null) lines.push({ text: keptOut, warning: true });
   for (const skill of map.suppresses ?? [])
     lines.push({ text: `gasi: ${SKILLS[skill].name}`, warning: true });
+  if (silencesPowers(map.suppresses ?? []))
+    lines.push({
+      text: "zaklęte rzeczy działają tu jak zwykłe",
+      warning: true,
+    });
   return lines;
 }

@@ -44,7 +44,7 @@ import {
 import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import { RESET_HAPPENED } from "./previous-save-lines.js";
 import type { PageSentenceValue } from "./page-sentences.js";
-import type { RunScreenScene } from "./run-screen.js";
+import type { PageScene } from "./run-entry.js";
 import {
   createSceneHost,
   pageSurroundings,
@@ -71,8 +71,8 @@ const CONFIRMING_ADDRESS = "Potwierdzanie adresu…";
  */
 type Page = GameActsPage & {
   readonly address: PageAddress;
-  /** The one host of the scene and the still picture of the forest, for each game (D-551, D-552). */
-  readonly scene: RunScreenScene;
+  /** The one host of the scene and the still pictures, for each game (D-551, D-552). */
+  readonly scene: PageScene;
   readonly lastResort: LastResort;
 };
 
@@ -442,7 +442,7 @@ function pageSceneHost(): SceneHost {
  * its waiting and its sentence; the bar sends „Wyślij ponownie” itself, starting with the outcome
  * of the registration's message where the sign-in followed one (D-157).
  * The page makes one host of the scene, `sceneHost`, outside every game view, and gives it with the
- * still picture to each game it builds, so games built one after another share it (D-407).
+ * still pictures to each game it builds, so games built one after another share them (D-407).
  * One transition runs at a time, and an answer that comes after the page moved on is ignored.
  *
  * What the page shows is one value of three kinds — the waiting screen, the card, the game with its
@@ -500,7 +500,7 @@ export function startApp(
   root: HTMLElement,
   client: AccountClient = createAccountClient(),
   address: PageAddress = browserAddress(),
-  stillPicture = "",
+  stillPictures: Readonly<Record<string, string>> = {},
   sceneHost: SceneHost = pageSceneHost(),
 ): void {
   // The places of the page and what they show: the header with the bar and the row of the failure,
@@ -566,7 +566,7 @@ export function startApp(
     memory,
     client,
     address,
-    scene: { host: sceneHost, stillPicture },
+    scene: { host: sceneHost, stillPictures },
     lastResort,
     calls: {
       expire: () => expire(page),

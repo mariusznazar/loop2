@@ -2,7 +2,7 @@
 // count as made in a map run, what making and losing pieces do to them, and what is left when the
 // count ends.
 import type { ItemId } from "./data/items.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import { keptPieceByPiece, withoutMadeMark, type Piece } from "./pieces.js";
 import type { GearPieces, MapRun, RunCharacter } from "./types.js";
 

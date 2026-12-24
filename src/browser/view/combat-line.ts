@@ -21,6 +21,7 @@ import type {
   CombatOutcome,
   Condition,
   LastCombat,
+  WeaponPower,
 } from "../sim/types.js";
 
 /** The item a turn's action names: the piece it takes from the backpack or breaks. */
@@ -38,12 +39,20 @@ const BROKE: Record<Gender, string> = {
   plural: "pękły",
 };
 
+/** The sentence of each power of a weapon, before the accusative of the creature's name (D-147). */
+const POWER_ACTED: Record<WeaponPower, string> = {
+  flame: "Płomyk z broni oślepia",
+  ember: "Broń podpala",
+  frost: "Broń mrozi",
+};
+
 /**
  * The words of the refill of an empty slot that a turn of combat takes its piece from (D-457): the
  * words of the place the action takes its piece from, the place of its item target for „Ucisk” and
- * the main hand for a strike, which takes its weapon from there (D-456), with the accusative of the
- * name of the item the action names, from its data, where the words mark it (D-340). Used by the paragraph of an
- * encounter and by the chronicle alike, so they name the same place and the same piece.
+ * the main hand for a strike or a throw, which take their weapon from there (D-456, D-774), with the
+ * accusative of the name of the item the action names, from its data, where the words mark it
+ * (D-340). Used by the paragraph of an encounter and by the chronicle alike, so they name the same
+ * place and the same piece.
  */
 export function refillWords(action: CombatCharacterAction["action"]): string {
   const def: ActionDef = ACTIONS[action.kind];
@@ -152,12 +161,13 @@ function creatureTurnWords(
 
 /**
  * The words of the character's action of a turn: the refill of its empty slot, the action with its
- * outcome, and the break of the weapon the strike caused (D-457, D-147, D-340). Each row begins with
- * the word of the character's archetype.
+ * outcome, the power of the weapon that acted at the strike, and the break of the weapon the strike
+ * caused (D-457, D-147, D-340). Each row of an action or a refill begins with the word of the
+ * character's archetype.
  */
 function characterTurnWords(
   character: CombatCharacterAction,
-  creature: { name: string; health: number },
+  creature: { name: string; accusative: string; health: number },
   words: ArchetypeWords,
 ): string[] {
   const actions: string[] = [];
@@ -180,15 +190,19 @@ function characterTurnWords(
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();
-    // An ordinary blow names its weapon; a kick and a spell use none (D-147, D-444).
+    // An ordinary blow and a throw name their weapon; a kick and a spell use none (D-147, D-444).
     const weapon =
-      character.action.kind === "strike"
+      character.action.kind === "strike" ||
+      character.action.kind === "throwWeapon"
         ? ` ${ITEMS[character.action.item].instrumental}`
         : "";
     actions.push(
       `${words.capital} ${action}${weapon}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
     );
   }
+  // The record holds a power only where it acted, so one that waited is not told (D-791).
+  if (character.power)
+    actions.push(`${POWER_ACTED[character.power]} ${creature.accusative}`);
   // The break follows the strike that caused it, before the next turn (D-147, D-340).
   if (character.broke) actions.push(breakWords(character.action));
   return actions;

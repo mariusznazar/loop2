@@ -44,7 +44,9 @@ export type Condition =
   | { kind: "opponentHealthBelow"; value: number }
   | { kind: "awayFromCampfire" }
   /** „Puste — {miejsce}”: holds where the place of the gear it names holds nothing (D-459). */
-  | { kind: "emptyPlace"; place: GearPlace };
+  | { kind: "emptyPlace"; place: GearPlace }
+  /** „Napaść możliwa za mniej niż”: holds while fewer minutes are left to the first possible attack (D-376). */
+  | { kind: "attackPossibleWithin"; value: number };
 
 /**
  * A list of conditions with one connective (D-491): „wszystkie” or „którykolwiek”. A list among its
@@ -78,6 +80,8 @@ export type Action =
   | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
   | { kind: "lightCampfire" }
+  /** „Rozbierz — ognisko”: takes the campfire of the tile, which does not burn, apart (D-68). */
+  | { kind: "dismantleCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
   | { kind: "lightItem"; item: ItemId }
   /** „Skrzesaj — ognisko”: lights the campfire with a use of the flint of the backpack (D-560). */
@@ -91,7 +95,11 @@ export type Action =
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }
+  /** „Rzuć — {broń}”: in a combat turn throws the weapon of the main hand, which is lost (D-774). */
+  | { kind: "throwWeapon"; item: ItemId }
   | { kind: "kick" }
+  /** „Kopnij w łapę”: in a combat turn weakens every later blow of the creature, with no damage (D-771). */
+  | { kind: "kickPaw" }
   | { kind: "dodge" }
   /** „Ucisk — {rzecz}”: in a combat turn uses up a piece of the item from a pocket and heals (D-144). */
   | { kind: "pressure"; item: ItemId }
@@ -118,8 +126,20 @@ export type Action =
   | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
+  /** „Przywołaj — {jedzenie}”: brings a piece of the food from a revealed tile within reach of „Wyczuj” (D-775). */
+  | { kind: "summon"; resource: ResourceId }
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
-  | { kind: "renew"; item: ItemId };
+  | { kind: "renew"; item: ItemId }
+  /** „Wielka odnowa”: mends the weapon and the shield in the hands down to half of their wear (D-773). */
+  | { kind: "greatRenewal" }
+  /**
+   * „Zaklnij płomykiem”, „żarem”, „szronem” and „ciepłem”: put the power of a spell into the weapon in
+   * the main hand or into the clothing worn (D-792).
+   */
+  | {
+      kind: "enchantFlame" | "enchantEmber" | "enchantFrost" | "enchantWarmth";
+      item: ItemId;
+    };
 
 /**
  * What stands in a program where an element the game no longer has stood (D-547): its former name,
@@ -223,10 +243,15 @@ export type Wrap =
   | { kind: "timed"; minutesLeft: number }
   | { kind: "lasting"; blowsLeft: number };
 
+/** A warm meal that lasts on a map run (D-58): the whole game minutes left of it, from 1. */
+export type WarmMeal = { minutesLeft: number };
+
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind =
   | "strike"
+  | "throwWeapon"
   | "kick"
+  | "kickPaw"
   | "dodge"
   | "pressure"
   | "spark"
@@ -234,6 +259,9 @@ export type CombatVerbKind =
   | "gale"
   | "ember"
   | "frost";
+
+/** The powers a weapon takes (D-791). */
+export type WeaponPower = "flame" | "ember" | "frost";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
@@ -260,6 +288,11 @@ export type CombatCharacterAction = {
    * false for every other action.
    */
   broke: boolean;
+  /**
+   * The power of the weapon that acted at this blow (D-791); present only at that blow, a strike that
+   * left the creature alive.
+   */
+  power?: WeaponPower;
 };
 
 /**
@@ -485,6 +518,8 @@ export type MapRun = {
    * from the map run before (D-58).
    */
   wrap: Wrap | null;
+  /** The warm meal that lasts; none at the start of every map run, as no Otulina is (D-58). */
+  warmMeal: WarmMeal | null;
   /** None at start. */
   campfires: Campfire[];
   /** None at start. */
@@ -824,4 +859,22 @@ export type GameState = {
    * none shown and not brought back in a new game.
    */
   hints: { shown: HintId[]; restored: boolean };
+  /** The faults of rules this game holds; none in a new game. */
+  ruleFaults: RuleFaults;
+};
+
+/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, or its stock threshold is too low. */
+export type RuleFaultReason = "contradictory" | "covered" | "threshold";
+
+/** A fault of a rule: its reason and the real milliseconds it has waited, from 0 to 15 000 (15 000 means the mark stands). */
+export type KeptRuleFault = { reason: RuleFaultReason; waitedMs: number };
+
+/**
+ * The faults of rules a game holds, by rule identity, and the map run that ended with them: the map
+ * and the character of that run, or null while no run has ended with a fault. No explanation and no
+ * number of a fault is stored, since the program gives them.
+ */
+export type RuleFaults = {
+  rules: Record<RuleId, KeptRuleFault>;
+  outing: { map: MapId; character: CharacterId } | null;
 };

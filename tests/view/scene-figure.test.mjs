@@ -5,11 +5,8 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
-import {
-  ARCHETYPE_FIGURES,
-  CREATURE_FIGURES,
-  THINGS,
-} from "../../dist/browser/sim/data/figures.js";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
+import { THINGS } from "../../dist/browser/sim/data/held-things.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   figureLayers,
@@ -501,42 +498,6 @@ test("a thing with no row is lacking only in the hand of an arm drawn apart", ()
   );
 });
 
-test("the torso part of a movement moves the wolf, drawn as its file holds it facing left", () => {
-  // decision: D-711 "An animal takes from a description what its own frames allow."
-  const { wolf } = CREATURE_FIGURES;
-  const lunge = imageOf(
-    { torso: { drawing: "leaning" }, nearArm: { drawing: "bent", turns: 1 } },
-    { shift: { forward: 3, up: 0 }, things: { near: { drawing: "straight" } } },
-  );
-  const held = { near: "club" };
-  assert.deepEqual(lacked(wolf, held, imageOf(), lunge), []);
-  const seen = (image, faces) =>
-    layersOf(wolf, image, faces, held).map(
-      ({ picture: { file }, ...layer }) => ({
-        file,
-        ...layer,
-      }),
-    );
-  const standing = { file: "wolf-idle.png", cell: 0, y: 0, turns: 0 };
-  assert.deepEqual(seen(imageOf(), "left"), [
-    { ...standing, x: 0, mirrored: false },
-  ]);
-  assert.deepEqual(seen(imageOf(), "right"), [
-    { ...standing, x: 0, mirrored: true },
-  ]);
-  const leaning = { file: "wolf-bite.png", cell: 2, y: 0, turns: 0 };
-  assert.deepEqual(seen(lunge, "left"), [
-    { ...leaning, x: -3, mirrored: false },
-  ]);
-  assert.deepEqual(seen(lunge, "right"), [
-    { ...leaning, x: 3, mirrored: true },
-  ]);
-  assert.deepEqual(
-    lacked(wolf, {}, imageOf({ torso: { drawing: "stooped" } })),
-    [{ part: "torso", drawing: "stooped" }],
-  );
-});
-
 const spriteFiles = readdirSync(
   new URL("../../assets/sprites/", import.meta.url),
 );
@@ -673,10 +634,7 @@ test("no play of the game's data lacks a drawing at any archetype", () => {
   }
 });
 
-for (const [name, figure] of Object.entries({
-  ...ARCHETYPE_FIGURES,
-  ...CREATURE_FIGURES,
-}))
+for (const [name, figure] of Object.entries(ARCHETYPE_FIGURES))
   test(`every cell of the figure ${name} is in its file, its points on filled pixels and its box around them`, () => {
     const cells = [
       ...Object.values(figure.torso),
@@ -693,11 +651,3 @@ for (const [name, figure] of Object.entries({
         assert.deepEqual(box, boundsOf(source, filled), source.file);
     }
   });
-
-test("every held thing is in its file, its grips on filled pixels", () => {
-  for (const [name, { picture: source, straight, slanted }] of Object.entries(
-    THINGS,
-  ))
-    for (const { cell, grip } of [straight, slanted])
-      assert.ok(filledIn(source, cell)(grip.x, grip.y), name);
-});

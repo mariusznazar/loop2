@@ -172,16 +172,22 @@ D-272), są tokenami `src/browser/tokens.css` (`--portrait-card-*`, `--portrait-
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby, a nazwę pliku arkusza stania i jego
 klatkę 64 px bierze z danych gry, z `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia
 (D-446, D-272, D-43).
-Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu odcienia i efektów odkrycia, śmierci i rozwiązania), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
+Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu ciepła passy, efektów odkrycia, śmierci i rozwiązania, ruchu kamery i tur walki), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
 (płynnej zmiany długości, pulsu, drgania i gaśnięcia napisu ciosu) i arkusza od dołu Siedziby ani dwóch
-szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czasy ruchu sceny stoją w
-`src/browser/view/scene-timeline.ts`, czas dojścia maga w `src/browser/view/scene-movement.ts`, a rytm
-ruchu z opisu w jego danych w plikach `src/browser/sim/data/movements*.ts` (D-710); czasy pasków i wiersza ciała oraz szarość pauzy w regułach
+szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czas klatki arkusza i czas krótkiego
+efektu zwykłego zdarzenia stoją w `src/browser/view/scene-thing.ts`, czasy plakietek odkrycia, drobinek
+rozwiązania i powrotu ciepła w `src/browser/view/scene-timeline.ts`, czas dojścia maga
+w `src/browser/view/scene-movement.ts`, czas ruchu kamery w `src/browser/view/scene-closer-view.ts`,
+czasy walki (wbiegania, najkrótszej tury i okna błysków) w `src/browser/view/scene-fight-plan.ts`,
+rytm ruchu z opisu postaci w jego danych w plikach `src/browser/sim/data/movements*.ts` (D-710),
+rytm ruchów zwierząt w `src/browser/sim/data/creature-movements.ts` (D-834), obrazów zaklęć i znaków
+skutków w `src/browser/sim/data/fight-effects.ts`, a ruch pogody w
+`src/browser/view/stage-weather.ts`; czasy pasków i wiersza ciała oraz szarość pauzy w regułach
 `src/browser/run-screen.css`, arkusz od dołu w `src/browser/over-screen.css`; szarość martwego maga i
 wygasłego ogniska w `src/browser/view/stage-things.ts`; grubość szronu w pikselach sceny liczy
 `src/browser/view/scene-picture.ts`, a okresy jego zębów i kryształków stoją w
 `src/browser/view/stage-overlay.ts`. Źródła są w komentarzach przy tych regułach i stałych. Światło
-sceny ma kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
+i pogoda sceny mają kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
 nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 
 ### Visible focus
@@ -608,8 +614,8 @@ Kontrolki odstępujące od tej listy stanów:
 - `src/browser/view/controls/react-button.tsx`
   — przycisk komórki wiersza ciała, rodzaj `value-cell` (D-44, D-337, D-450): default — bez
   własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text-strong`,
-  dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać (D-337,
-  D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
+  dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać
+  (D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
   nazwa wartości jaśnieje do `text-strong`, a tło i ramka zostają bez zmiany; tak samo wygląda
   komórka, której objaśnienie stoi otwarte (`aria-expanded`), więc komórka pod kursorem i komórka
   otwarta wyglądają tak samo, a którą otwarto, mówi objaśnienie pod wierszem. Visible focus —
@@ -745,8 +751,8 @@ makiety:
   pod formularzem i linii wybranej zakładki, z podglądu wariantów karty
   z 2026-11-02 — wybór Mariusza z tego podglądu z datą wyboru;
 - dla wartości, których loop nie pokazała, a które Mariusz wybrał z podglądu wartości wyglądu
-  sceny — chłodny i ciepły odcień światła sceny z ich kryciami oraz wypełnienie, obrys
-  i kryształki szronu — wybór Mariusza z tego podglądu, wariant A odcieni i wariant FA szronu,
+  sceny — kolor pełnego złota ukończonej mapy oraz wypełnienie
+  i kryształki szronu — wybór Mariusza z tego podglądu, ciepły koniec wariantu A i wariant FA szronu,
   z datą wyboru, 2026-11-11;
 - dla wartości, których żadne źródło nie ustala, a które zaproponowano na zrzutach sceny trzech chwil,
   gdy czas stoi, a Mariusz wybrał, przyjmując propozycję bez zmian — chłodna warstwa po śmierci
@@ -853,11 +859,16 @@ osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żad
 wariantu rysunku nie zawiera. Pokazuje:
 
 - na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, i przełącznik passy:
-  „0”, na którym strona się otwiera, albo wartość, której wymaga mapa
-  (`SCENE_TINT.requiredShare`);
+  „0”, na którym strona się otwiera, albo „wymagana”, z pełnym ciepłem
+  wymaganej passy (D-620);
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
-- wiersz tła idzie za passą, nie za mapą;
+- wiersz tła idzie za passą, nie za mapą: każda jego komórka to krajobraz jednej mapy
+  w jej własnej porze dnia i pogodzie, a wariant krajobrazu bierze porę i pogodę pierwszej
+  mapy swojego rodzaju;
+- pozostałe rysunki sceny w krajobrazie, świetle i pogodzie wybranej mapy; ruchoma
+  pogoda rusza się pod nimi, a w tłach i pod ograniczeniem ruchu stoi. Powód: rysunek
+  ocenia się w tym świetle, w którym pokazuje go gra (D-620);
 - wiersz z jedną komórką może stać obok drugiego;
 - lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
   słowem, że brakuje; bez rysunku;
@@ -866,7 +877,7 @@ wariantu rysunku nie zawiera. Pokazuje:
 
 Na stronie nie ma ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
 plakietki odkrycia i plakietki nad głową), szronu, poświaty, drobinek światła ani
-pełnego złota rozwiązanej mapy. Nie ma też nieruchomego obrazka lasu. Powód: strona
+pełnego złota rozwiązanej mapy. Nie ma też nieruchomych obrazków krajobrazów. Powód: strona
 pokazuje rysunki sceny, a ikony interfejsu mają własne wielkości i nie są rysunkami sceny.
 
 Rysunki strony rysuje kod sceny (`openStage` z `src/browser/view/stage.ts`), więc wariant
@@ -1102,9 +1113,12 @@ układu komputera zostają takie, jakie są.
   przycisku — trzyma minimum (D-396). To jedyny wyjątek od minimum: D-47 liczy każdy odnośnik jako
   kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
 - Wiersz, który otwiera się dotknięciem, otwiera się dotknięciem w dowolnym miejscu poza
-  swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wiersz reguły nie
-  ma przycisków, a nagłówek grupy ma tylko zwijak: przesuwanie i usuwanie stoją w edycji, więc
-  chybione dotknięcie niczego nie przesuwa ani nie usuwa (D-288).
+  swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wyjątkiem jest pole
+  dotyku znaku „!” wiersza reguły: stoi w prawej kolumnie, gdzie żaden tekst nie jest dotykany,
+  a dotknięcie w nim tylko rozwija wyjaśnienie i niczego nie zmienia (D-305). Wiersz reguły nie
+  ma przycisku poza znakiem wyjaśnienia (D-305), a nagłówek grupy ma tylko zwijak i, gdy grupa
+  jest zwinięta, ten znak: przesuwanie i usuwanie stoją w edycji, więc chybione dotknięcie niczego
+  nie przesuwa ani nie usuwa (D-288).
 
 Przegląd zmiany czyta każdą kontrolkę zmienionego ekranu wobec minimum, w pomiarze z
 `.claude/skills/loop2-play/SKILL.md` (lista `touchAreasSmallerThan48`), i każdą czynność wobec
@@ -1491,6 +1505,8 @@ Blok, który leży nad ekranem bez warstwy pod sobą — menu „Konto” (regu�
 
 Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło; zamknięty kliknięciem poza nim zostawia fokus tam, gdzie padło kliknięcie, a temu, co go otworzyło, gdy to miejsce fokusu nie przyjmuje (reguła Focus does not fall to the page).
 
+„✕” bloku nad ekranem nie leży na tekście, który się pod nim przewija: to, co dzieli z nim wiersz, stoi w miejscu razem z nim, a przewija się tylko to, co niżej. Powód: zasłoniętego końca wiersza, jak adresu licencji w „Autorzy grafiki”, nie da się przeczytać ani dotknąć.
+
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”. Zamyka się też przy przewinięciu strony i przy zmianie układu na szerokości 1280 px. Po „✕”, Escape albo dotknięciu warstwy fokus wraca na kafel, który go otworzył (reguła Focus does not fall to the page).
 
 ### Section headings, group headings and cards
@@ -1570,19 +1586,19 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** Tło `highlight` pod kursorem na wierszu reguły, która wygrywa; „Usuń warunek” w wierszu warunku obok jego zdania.
 
-Pliki: lista `src/browser/view/rule-list.tsx` z wierszem i nagłówkiem `src/browser/view/rule-row.tsx` i przeciąganiem `src/browser/view/rule-drag.ts`; edycja `src/browser/view/rule-editing.tsx` z `src/browser/view/rule-panel.tsx`, warunkiem `src/browser/view/condition-field.tsx` i wyborami `src/browser/view/rule-pick.tsx`; arkusz `src/browser/program-panel.css` — wiersze, ramki warunku i nawiasu, układ telefonu.
+Pliki: lista `src/browser/view/rule-list.tsx` z wierszem i nagłówkiem `src/browser/view/rule-row.tsx` i przeciąganiem `src/browser/view/rule-drag.ts`; edycja `src/browser/view/rule-editing.tsx` z `src/browser/view/rule-panel.tsx`, warunkiem `src/browser/view/condition-field.tsx` i wyborami `src/browser/view/rule-pick.tsx`; arkusz `src/browser/program-panel.css` — wiersze, ramki warunku i nawiasu, układ telefonu. Znak wyjaśnienia i jego wyjaśnienie: `src/browser/view/rule-fault.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Wiersz reguły ma trzy stopnie jasności: warunek w `text`, „→” i numer w `text-label`, czynność w `text-strong` w wadze `--font-weight-emphasis`, za nią powód, gdy reguła nie może ruszyć, w `warning`; czas (D-293) i „Wykonano {n}×” (D-93) stoją w kolumnie po prawej wiersza, w `text-label` w rozmiarze podpisu. Powód: warunek jest treścią do przeczytania, nie dopiskiem (D-40), a długie zdanie łamie się obok kolumny, nie spycha jej pod siebie.
+- Wiersz reguły ma trzy stopnie jasności: warunek w `text`, „→” i numer w `text-label`, czynność w `text-strong` w wadze `--font-weight-emphasis`, za nią powód, gdy reguła nie może ruszyć, w `warning`; czas (D-293), „Wykonano {n}×” (D-93) i znak wyjaśnienia (D-305) stoją w kolumnie po prawej wiersza, w `text-label` w rozmiarze podpisu, a znak w swojej roli (poniżej). Powód: warunek jest treścią do przeczytania, nie dopiskiem (D-40), a długie zdanie łamie się obok kolumny, nie spycha jej pod siebie.
 - Numer reguły i grupy stoi w kolumnie o najmniejszej szerokości `--space-xl`, a zdanie obok niej. Powód: zdanie każdej reguły i grupy zaczyna się w tym samym miejscu.
 - Pasek stanu kopii przejścia stoi po lewej każdego wiersza i nagłówka, w grubości `--bar-width`, wcięty razem z wierszami, więc paski grupy i jej reguł stoją w dwóch kolumnach; wiersz pod kursorem stoi na `highlight`, o ile nie ma tła stanu. Powód: pasek grupy i pasek reguły czyta się osobno, a tło stanu mówi o regule (D-308).
-- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
+- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, a w zwiniętej grupie ze znakiem wyjaśnienia (D-305) znak przed sumą „Wykonano”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
 - Reguły grupy, jej „+ reguła” i „Pusta grupa — przepuszcza dalej.” (D-301) stoją wcięte o `--space-m`, w telefonie o `--space-s`; wiersze rozdziela linia `divider` o grubości `--frame-width`, a grupy taka linia z odstępem `--space-l` po ostatniej części grupy i `--space-m` nad nagłówkiem, oba należące do grupy. Powód: widać, gdzie kończy się reguła, a reguła przeciągnięta nad odstępem ląduje w grupie.
 - Napis „tu wyląduje” stoi na prawym końcu swojej linii w `text-strong` na `panel`. Powód: wiersz pod napisem nie prześwituje.
 - Zdanie „Zmiana zeruje passę tego przejścia.” (D-302) stoi na dole edycji kopii nad przyciskami; na mapie, która jest zamówieniem, stoi w tym miejscu zdanie „Zmiana zeruje passę i licznik zamówienia.” (D-302), a „Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.” pod warunkiem grupy, oba w `text-secondary`. Powód: oba są wyjaśnieniem (D-40).
@@ -1594,6 +1610,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Po „W nawias” wiersza i przesunięciu wiersz zostaje otwarty na tym samym polu w nowym miejscu, a fokus idzie na jego „⋯”, po „W nawias” listy — na ten przycisk w nowym miejscu. Po usunięciu fokus dostaje wiersz na miejscu usuniętej części, inaczej wiersz przed nią, inaczej „+ warunek” jej listy, a usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu; po zdjęciu samych nawiasów fokus idzie na pierwszy wiersz, który nawias trzymał. Fokus czeka, aż edycja narysuje nowy program. Powód: reguła Focus does not fall to the page.
 - Element, którego gra już nie ma (D-547), stoi na swoim miejscu z napisem „nie działa w tej wersji: {nazwa}”, a jego reguła jest pomijana. W wierszu reguły i w nagłówku grupy napis stoi w `warning` (`rule-gone`), bez ikony i czasu, a powodu nie powtarza się obok, bo sam już mówi, co nie działa. W polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Na liście wyprawy pozycja pokazuje napis w `warning` (`trip-gone`) z liczbą, strzałkami i przyciskiem usunięcia. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
+- Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Stoi w kolumnie po prawej wiersza, obok czasu i „Wykonano {n}×”, a w nagłówku zwiniętej grupy przed jej sumą „Wykonano”, gdy któraś z jej reguł ma znak. Nie bierze `accent` (D-499) ani tła stanu reguły, `rule-winning` ani `rule-running` (D-308); pod kursorem ma tło `highlight` jak każdy wspólny przycisk. Czytnik ekranu czyta jego słowa tak, że mówi, co się rozwinie, i czy wyjaśnienie stoi otwarte (`aria-expanded`). Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
+- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
+- Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku. Kliknięcie w niego rozwija grupę i wyjaśnienie pierwszej od góry reguły ze znakiem; przy rozwiniętej grupie nagłówek znaku nie pokazuje, bo stoi przy każdej regule osobno. Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie (D-295, D-305).
+- Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
+- „Pokaż obie reguły” wyróżnia oba wiersze, reguły ze znakiem i regułę, która jest jej przyczyną, obrysem w `warning` wewnątrz ich krawędzi, nigdy tłem, więc tło wiersza, który wygrywa, i jego belka zostają widoczne. Obrys trwa, aż wyjaśnienie zostanie zwinięte. Obrys nie jest ramką przy tekście w sensie D-279, bo mówi o regułach, nie o tekście w wierszu. `warning` ma już co najmniej 4,5:1 na pięciu tłach, więc obrys nie dokłada pary do sprawdzenia. Powód: tło wiersza mówi o stanie reguły (D-308), a obrys w `accent` byłby zaproszeniem do działania, którego tu nie ma (D-811, D-499).
+- Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
 
 ### Hints of the tutorial
 
@@ -1845,29 +1867,35 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555
+- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835
 - **Invariant:** none
-- **Good:** Plakietka nad głową maga nad odcieniem, w swoich kolorach.
-- **Bad:** Szron pod odcieniem.
+- **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
+- **Bad:** Szron pod ciepłem i złotem sceny.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts` i `src/browser/view/scene-movement.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, krajobraz i światło mapy `src/browser/view/map-landscape.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts`, `src/browser/view/scene-thing.ts` i `src/browser/view/scene-movement.ts`, walka `src/browser/view/scene-fight*.ts` (plan tur, klatka walki i to, co scena z niej pokazuje), kamera `src/browser/view/scene-closer-view.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
 - Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
+- W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
-- Warstwy sceny od dołu: na płótnie niebo, śnieg i drzewa od najdalszego z cieniami; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, spotkana postać archetypu, poświata Otuliny, mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711; poświata leży wtedy pod wszystkimi, także pod dalszą ręką) i obłok szamotaniny; na tym mgła (dopiero za najdalszym rekwizytem i ogniskiem), poświata jasnych miejsc i rozmycie góry, dalej odcień, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Powód: odcień barwi to, co pod nim, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo nie zasłania figury, ognia ani rekwizytu.
-- Odcień to krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`: kolor to mieszanka tokenów `--scene-tint-*` w OKLCH, a krycie idzie liniowo, oba w proporcji siły odcienia; każdy piksel przesuwa się ku niemu i zachowuje luminancję WCAG, a chłodna warstwa leży nad nim wzorem trybu mieszania „color” z CSS. Utrata passy prowadzi odcień równo od tego, jaki stał, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a odcień nie zmienia jasności obrazu (D-316).
-- Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce arkusza stania, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi jak stworzenie, które odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
-- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i odcieniu sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
-- Szron płótno rysuje na samym końcu, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia; obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, odcienia, chłodnej warstwy albo wykończenia, która zmienia śnieg albo niebo, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu i nieba (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
-- Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
+- Warstwy sceny od dołu: na płótnie niebo; dalekie pasy; podłoże; ślady na podłożu; stojące rzeczy i boczne ściany od najdalszych, z cieniami; pasma mgły albo pyłu z pogody; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, w walce obrazy zaklęcia i znaki skutków, spotkana postać archetypu, poświata Otuliny i mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711, z rzeczą w ręce jako jednym z nich; połówki broni, która pękła, i broń w locie rzutu leżą za figurą, a poświata pod wszystkimi, także pod nimi i pod dalszą ręką); nad nimi ziarna śniegu albo pyłu; na tak narysowanym obrazie poświata jasnych miejsc i rozmycie góry, dalej ciepło albo złoto, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Mgła, która gęstnieje z odległością, i zamglenie dalekich pasów należą do rysowania krajobrazu, a drżenie gorącego powietrza rusza tylko krajobrazem. Powód: ciepło i złoto barwią to, co pod nimi, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo ani skała nie zasłania figury, ognia ani rekwizytu (D-622).
+- Walkę scena pokazuje turami, które zachodzą, ruchami obu stron: postaci z opisu (`src/browser/sim/data/movements-fight.ts`), stworzenia z klatek jego arkuszy (`src/browser/sim/data/creature-movements.ts`), z obrazami zaklęć i znakami skutków, które trwają przez tury albo do końca walki (`src/browser/sim/data/fight-effects.ts`), tymi samymi po mocy zaklętej broni, od chwili trafienia i bez błysku. Postać trzyma rzecz, którą uderza, rzuca albo opatruje ranę, a rzucona broń leci z ręki do stworzenia. Co zajmuje turę, ile trwa i co widać przy krótkim czasie, mówią D-830–D-833. Powód: walka pokazuje, co robi program (D-830).
+- Kamera w walce pokazuje mniejszy prostokąt kadru, powiększony 1,28 raza na cały obraz, więc wszystko w scenie rośnie o tyle samo; dolna krawędź prostokąta leży na dolnej krawędzi kadru, a jego środek na środku między obiema stronami, w granicach kadru. Każdy ruch kamery trwa 400 ms czasu rzeczywistego w każdym tempie, zaczyna i kończy wolno, rusza od tego, co widać w tej chwili, i stoi w pauzie gracza; na przystanku kamera wraca razem z efektem chwili. Po wczytaniu gry albo powrocie na ekran w trakcie walki stoi od razu blisko, a pod ograniczeniem ruchu zawsze pokazuje cały kadr. Rozmycie góry obrazu i drżenie gorącego powietrza liczą się w liniach płótna, więc dostają pokazywany prostokąt; szron i drobinki światła nie ruszają się z kamerą. Powód: D-835; krajobraz jest sprawdzony dla jednego miejsca kamery (D-622).
+- Ikona zebranej rzeczy leci między miejscami, w których widać rekwizyt i postać, w swojej wielkości, a plakietki odkrycia stoją w swoich miejscach kadru. Plakietka nad głową stoi tylko przy zwykłym widoku: w walce jej nie ma (D-320), a w powrocie kamery, najwyżej 400 ms, czeka, aż kamera wróci. Powód: idąc za głową, ruszałaby się z kamerą, a stojąc w zwykłym miejscu w czasie powrotu, zasłaniałaby twarz.
+- Obraz sceny nie trzęsie się przy ciosach. Powód: cios czyta się z ruchu obu stron (D-833).
+- Ciepło passy i złoto ukończenia to jeden krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`, a złoto stoi w miejscu ciepła: kolor to token `--scene-warmth` albo `--scene-gold`, krycie z tokenu idzie liniowo w proporcji siły, a krycie ciepła daje pora dnia; każdy piksel przesuwa odcień wzorem trybu mieszania „color” z CSS i odzyskuje swoją luminancję WCAG, a chłodna warstwa leży nad tym tym samym wzorem, bez przywracania luminancji. Utrata passy prowadzi ciepło równo od tego, jakie stało, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a ciepło i złoto nie zmieniają jasności obrazu (D-620).
+- Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce arkusza stania, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
+- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i cieple sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
+- Szron płótno rysuje po wykończeniu obrazu, pod samymi drobinkami światła, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia, od dwóch pikseli grubości, obrys razem z wypełnieniem (D-372); obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, pogody, ciepła, złota, chłodnej warstwy, wykończenia albo krajobrazu, która zmienia to, co leży pod szronem, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: na jasnym tle szron odcina obrys, a na ciemnym wypełnienie, z 3:1 (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
+- Nieruchomy obrazek krajobrazu rodzaju miejsca mapy stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy. Pokazuje układ pierwszej mapy tego rodzaju, w pełnym świetle dnia, bez pory, pogody, rekwizytów i ogniska (D-551), a składa go `scripts/scene-stills.mjs`. Gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
 - Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
 - Zbieranie każdego zasobu to osobny ruch z opisu w `src/browser/sim/data/movements-gathering.ts`, wspólny dla „Zbierz” i „Obchodu”, a jako obraz pod ograniczeniem ruchu wskazuje ten, po którym widać, co postać robi. Powód: pod ograniczeniem ruchu postać stoi na tym jednym obrazie (D-317, D-364).
-- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
+- Każda czynność poza walką i zbieraniem ma w `src/browser/sim/data/movements-doings.ts`, a otwierana przez gałąź bez liczby w `src/browser/sim/data/movements-branches.ts`, własny ruch, różny od innych całym ciałem, a w `src/browser/sim/data/things-doings.ts` własną rzecz w ręce, różną kształtem, nie samym kolorem; obraz pod ograniczeniem ruchu pokazuje tę rzecz. Wyjątkiem są cztery „Zaklnij”, które powtarzają ruch i rzecz „Otul” (D-720). Rzecz, która ma wyglądać na świecącą, nie daje światła, a iskry i płomienie w ręce błyskają najwyżej trzy razy na sekundę. Powód: w telefonie same dłonie mają kilka pikseli, a czynność ma być do poznania bez czytania (D-720).
+- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
 - Efekt chwili, w której czas stoi, liczy się z czasu tej chwili, a ostatni obraz to ten sam opis bez efektu; chwilę czyta się ze zdarzeń wywołania (D-04), a o końcu efektu gospodarz sceny mówi ekranowi po zegarze, bez rysowania klatek. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
 - Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. U postaci bez energii natury karty są trzy: w komputerze w jednej linii po równo, w telefonie temperatura z sytością w parze, a zdrowie samo pod nimi, na całą szerokość wiersza; każda para bierze tyle szerokości, ile ma kart. Powód: tak rysuje makieta; zdrowie samo w parze połowy wiersza nie bierze (D-178, D-509).
 - Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).
@@ -1886,6 +1914,26 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Korzeń okna końca to `section` z `role="dialog"`, `aria-labelledby` tytułu i `tabIndex` −1, który bierze fokus raz, przy otwarciu; część przewijana ma `tabIndex` 0; bez `aria-modal` i bez pułapki fokusu. Powód: Escape działa po kliknięciu w okno, klawiatura przewija część bez kontrolek, pasek menu zostaje osiągalny.
 - Strona wszystkich stanów nie ma próbki okna końca, tylko jego przyciski. Powód: treść okna to stan gry (D-45).
 - Układ telefonu świata — karty z otwartym objaśnieniem i napisem ciosu, plakietki plecaka i wyposażenia — sprawdza przy 360 px pomiar `.claude/skills/loop2-play/SKILL.md`. Powód: jsdom układu telefonu nie stosuje.
+- Na każdej mapie z nocą, także dodanej później, postać i jej ruch są czytelne na telefonie; agent sprawdza to na zrzucie w szerokości telefonu. Powód: noc zaciemnia scenę, a telefon pokazuje ją mniejszą (D-349); żaden test tego nie sprawdza.
+- Śnieg pada — „prószy śnieg”, „gęsty śnieg” albo „zawieja” — tylko na mapie, na której jest najwyżej 7 °C, także na mapie dodanej później. Powód: padający śnieg na cieplejszej mapie przeczyłby jej temperaturze.
+- Każdy układ krajobrazu zostawia miejsce na siedem rekwizytów, po jednym na surowiec, w kolumnach 16–319 i liniach 122–151 kadru: nie wchodzi w nie nic, co stoi, ani daleki pas, a ślady leżące płasko mogą; na mapie stoi naraz najwyżej sześć rekwizytów. Krajobraz, który nie pomieści siedmiu bez utraty tego, co pokazuje jego rodzaj, nie jest dla nich rysowany od nowa: jego układ, z zajętymi kolumnami i liczbą miejsc, stoi w liście `ROOM_EXCEPTIONS` w `tests/view/layout-rules.mjs`, a pozostałe reguły układu dalej spełnia. Powód: zasłonięty rekwizyt to rzecz, której zbierania gracz nie widzi (D-622).
+
+Co pokazuje każdy z dwunastu rodzajów miejsc i na jakim podłożu stoi (D-314). Powód: poprawka krajobrazu bez tego opisu postawiłaby na Pustkowiu śnieg.
+
+| Rodzaj miejsca | Co widać                                                                                  | Podłoże                                             |
+| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Skraj lasu     | rzadkie młode drzewa po jednej stronie, po drugiej otwarta łąka i niska linia lasu daleko | śnieg w łatach, spod niego sucha trawa              |
+| Las            | drzewa paczki ustawione w głąb                                                            | śnieg                                               |
+| Głębszy las    | grube pnie ucięte górną krawędzią kadru, za nimi ciemna ściana świerków                   | śnieg                                               |
+| Wataha         | wydeptana polana, wielki głaz, kości i ślady łap                                          | śnieg zadeptany                                     |
+| Wyręb          | pniaki, leżące kłody i stos drewna, prześwit, ściana lasu daleko                          | śnieg z trocinami                                   |
+| Matecznik      | powalone drzewa, wielkie wykroty z korzeniami, ciemna jama pod jednym z nich              | śnieg i ciemna ściółka                              |
+| Jar            | strome ściany po obu stronach, zwisające korzenie, wąski pas nieba, zamarznięty strumień  | śnieg na dnie, ściany z gołej ziemi                 |
+| Pustkowie      | pusty, płaski horyzont, pojedyncze suche drzewa                                           | sucha rdzawa ziemia ze szronem, bez śniegu          |
+| Legowisko      | skalny występ z ciemnym wejściem do jaskini, kości                                        | sucha rdzawa ziemia ze szronem                      |
+| Martwa strefa  | zwęglone pnie, szczeliny w ziemi                                                          | spękana popielata ziemia, ani śladu śniegu i szronu |
+| Zbocze         | stok wznoszący się w tle, skały i karłowate sosny                                         | śnieg z wystającą skałą                             |
+| Grań           | wąski grzbiet, za nim przepaść i dalekie szczyty, żadnych drzew                           | goła skała, lód i nawiany śnieg                     |
 
 ### The list of accounts
 

@@ -2,12 +2,13 @@
 // „Teraz” and „Potem”, and the turns of the attack under way. They read the state and change
 // nothing, so they change with the screen and not with the commands of `game.ts`, from which they
 // take only the span of the game, to read ahead.
+import { attackContext } from "./combat.js";
 import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf } from "./understanding.js";
-import { CREATURES } from "./data/creatures.js";
+import { BALANCE } from "./data/balance.js";
 import type { CombatResult, GameMapRun, GameState, RuleId } from "./types.js";
 
 /**
@@ -32,15 +33,9 @@ export type RuleSigns = {
 export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
   if (!run) return null;
-  const combat = run.activeCombat
-    ? {
-        health: run.body.health,
-        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
-      }
-    : undefined;
   const judgement = judgeProgram(run, run.copy.program, {
     reach: reachOf(state),
-    combat,
+    combat: attackContext(run),
   });
   const current = run.current;
   const carried =
@@ -57,8 +52,8 @@ export function ruleSigns(state: GameState): RuleSigns | null {
 /**
  * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run.
  * „Teraz”, in this precedence: after a death its cause; after a completion the completion with the
- * text of the map; from the minute of an attack through the minute of its resolution, also where an
- * ordinary action starts in the latter, the creature fought; otherwise the action under way, as the
+ * text of the map; from the minute of an attack through the minute before its resolution, the
+ * creature fought; otherwise, from the resolution minute on, the action under way, as the
  * pick that started it left it in `current` (D-147). The game minutes left to an action run from
  * the game minute of the map run to its end, so a paused map run reads as a running one at the same
  * minute; a wait names no rule and no minutes.
@@ -67,9 +62,7 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * it holds, up to the minute the action under way ends, and reading the pick there; the state is
  * not changed. Where an attack, a discovery, a death or the completion falls in those minutes, or
  * the map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row
- * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309). In the
- * minute an attack resolves, where „Teraz” still reads the fight, it is the rule of the action that
- * started in that minute.
+ * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309).
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const known = forecasts.get(state);
@@ -96,12 +89,6 @@ function nextLine(
     ? { kind: "rule", ruleId: winner.id, action: { ...winner.action } }
     : { kind: "none" };
   if (mapRunEnded(run) || run.activeCombat) return winnerNow;
-  if (
-    run.lastCombat?.result &&
-    run.lastCombat.resolveMinute === run.minute &&
-    current?.startMinute === run.minute
-  )
-    return pickedLine(current);
   const minutes = current ? current.endMinute - run.minute : 0;
   if (!current || minutes < 1) return winnerNow;
   const forecast = advanceMinutes(state, minutes);
@@ -131,11 +118,13 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
 
 /**
  * What the attack under way comes to: the turns with their outcome, or none of them because the map
- * is solved in an earlier minute of the attack (D-71), or no attack under way.
+ * is solved in an earlier minute of the attack (D-71), or none counted yet because the attack ends
+ * farther away than a fight lasts, or no attack under way.
  */
 export type EncounterTurns =
   | { kind: "turns"; result: CombatResult }
   | { kind: "mapSolvedFirst" }
+  | { kind: "notYet" }
   | { kind: "noEncounter" };
 
 /**
@@ -143,8 +132,24 @@ export type EncounterTurns =
  * its first turn in whichever of its minutes it is asked. The state is not changed.
  */
 export function encounterTurns(state: GameState): EncounterTurns {
+  const known = countedTurns.get(state);
+  if (known !== undefined) return known;
+  const turns = countTurns(state);
+  countedTurns.set(state, turns);
+  return turns;
+}
+
+/** The turns of each state asked for, counted once, as the forecasts above are. */
+const countedTurns = new WeakMap<GameState, EncounterTurns>();
+
+/** The turns `encounterTurns` gives, counted by passing the minutes of the attack. */
+function countTurns(state: GameState): EncounterTurns {
   const run = state.run;
   if (!run?.activeCombat || mapRunEnded(run)) return { kind: "noEncounter" };
+  // A saved game changed by hand may end its fight at any minute (D-386), and passing all the
+  // minutes up to it would hang the page.
+  if (run.activeCombat.resolveMinute - run.minute > BALANCE.combatMinutes)
+    return { kind: "notYet" };
   // The game's own minutes, so that the turns read the campfires and the tiles as they will stand
   // in the minute of the turns (D-141); one by one, since a span stops at a discovery.
   let passed = state;

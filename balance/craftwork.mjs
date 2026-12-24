@@ -1,12 +1,16 @@
 // The craftsman's things of the balance instrument (D-477): which things are the work of an archetype
 // other than the measured one, on which maps they stand (D-438), what a list needs raw for them, and
-// their making from a stock. Each thing is read from the data: it is the work of another archetype
-// where no skill of the measured archetype grows its making and a skill of another one does. Nothing
-// here writes a file, reads the clock or draws a number, and the values given are not changed.
+// their making from a stock, and the enchanting of a worn one as a mage at the first level does it
+// (D-794). Each thing is read from the data: it is the work of another archetype where no skill of the
+// measured archetype grows its making and a skill of another one does. Nothing here writes a file,
+// reads the clock or draws a number, and the values given are not changed.
 
+import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
+import { BRANCHES } from "../dist/browser/sim/data/skills.js";
+import { enchanted } from "../dist/browser/sim/enchanting.js";
 import {
   keptPieceByPiece,
   movedToBackpack,
@@ -120,4 +124,37 @@ export function makeFromStock(stock, list, archetype) {
     }
   }
   return state;
+}
+
+/** The action „Zaklnij” that puts in `power` and that no branch opens, or undefined (D-794). */
+function firstLevelAction(power) {
+  const opened = Object.values(BRANCHES).map(({ effect }) =>
+    effect.kind === "action" ? effect.action : undefined,
+  );
+  return Object.keys(ACTIONS).find(
+    (kind) => ACTIONS[kind].enchants === power && !opened.includes(kind),
+  );
+}
+
+/** Whether a mage at the first level can put `power` into a piece of `item` (D-794). */
+export function canEnchant(item, power) {
+  const kind = firstLevelAction(power);
+  return (
+    kind !== undefined &&
+    ITEMS[item][ACTIONS[kind].itemTargets.property] !== undefined
+  );
+}
+
+/**
+ * The `gearPieces` of a character and the `chest` counts once `power` is put into its worn piece of
+ * `item` with the fang of the chest, by the game's own `enchanted`, as a mage with no branch does it;
+ * null where the chest lacks the fang or the piece is not worn or takes no power. `power` is one
+ * `canEnchant` allows.
+ */
+export function enchantWith({ gear, gearPieces }, chest, item, power) {
+  const made = enchanted(
+    { gear, gearPieces, backpack: chest, skills: {} },
+    { kind: firstLevelAction(power), item },
+  );
+  return made && { gearPieces: made.gearPieces, chest: made.backpack };
 }

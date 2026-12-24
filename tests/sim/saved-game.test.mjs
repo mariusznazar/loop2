@@ -211,6 +211,44 @@ test("a document of the current version loads into the state it describes", () =
     DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
     "precondition: the Understanding holds „Mam co najmniej”",
   );
+  // The seven branches that are no number (D-772), the actions and the condition they open in a
+  // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
+  const [alaOfDocument] = DOCUMENT.game.team.characters;
+  const bought = Object.values(alaOfDocument.skills).flatMap((skill) =>
+    Object.keys(skill.ranks),
+  );
+  for (const branch of [
+    "dismantling",
+    "warmMeal",
+    "pawKick",
+    "vigilance",
+    "weaponThrow",
+    "summoning",
+    "greatRenewing",
+  ])
+    assert.ok(bought.includes(branch), `precondition: ${branch} is bought`);
+  const rules = DOCUMENT.game.programs.flatMap((entry) =>
+    entry.program.groups.flatMap((group) => group.rules),
+  );
+  for (const kind of [
+    "dismantleCampfire",
+    "kickPaw",
+    "throwWeapon",
+    "summon",
+    "greatRenewal",
+  ])
+    assert.ok(
+      rules.some((rule) => rule.action.kind === kind),
+      `precondition: a program holds ${kind}`,
+    );
+  assert.ok(
+    rules.some((rule) => rule.condition.kind === "attackPossibleWithin"),
+    "precondition: a program holds „Napaść możliwa za mniej niż”",
+  );
+  const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
+    (turn) => turn.characterAction?.action.kind,
+  );
+  assert.ok(fought.includes("kickPaw") && fought.includes("throwWeapon"));
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -235,9 +273,21 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 29 is the current version since the raise, so 28, 27, 26, 25, 24, 23, 22, 21, 20, 19 and 14
-  // are other ones.
+  // D-206: 32 is the current version since the raise, so 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19
+  // and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 31 }), {
+    ok: false,
+    reason: "version",
+  });
+  assert.deepEqual(loadSavedGame({ ...save, version: 30 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 28 }), {
+    ok: false,
+    reason: "version",
+  });
+  assert.deepEqual(loadSavedGame({ ...save, version: 29 }), {
     ok: false,
     reason: "version",
   });
@@ -286,9 +336,9 @@ test("the server's save of the current version loads into the game it holds, its
 test("a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   const lengths = {
-    trees: 16,
-    actions: 18,
-    conditions: 10,
+    trees: 19,
+    actions: 23,
+    conditions: 11,
     items: 8,
     creatures: 1,
   };
@@ -339,6 +389,8 @@ function dead(
   document.game.realMsCarry = 0;
   document.game.run.death = { minute: 212, cause: "cold" };
   document.game.run.deathSettlement = settlement;
+  // The outing is null while no run has ended with a fault (`RuleFaults`), and these documents end without one.
+  document.game.ruleFaults = { rules: {}, outing: null };
 }
 
 /**
@@ -350,6 +402,7 @@ function firstCompletion(document) {
   document.game.paused = false;
   document.game.realMsCarry = 0;
   document.game.run.completion = { minute: 212 };
+  document.game.ruleFaults = { rules: {}, outing: null };
   document.game.run.deposited = [];
 }
 
@@ -469,6 +522,7 @@ test("a map run that ended comes back as it ended", () => {
     document.game.realMsCarry = 0;
     completingItsMap(document);
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     // Out of the frozen bring list, in its order, each at most its count (D-179).
     document.game.run.deposited = [
       { item: "berry", count: 2 },
@@ -516,6 +570,7 @@ test("a map run of a map its character has completed comes back marked, and its 
     document.game.run.solvedMapRun = true;
     document.game.run.characterCompletedMap = true;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
   });
   assert.deepEqual(loadSavedGame(completed), {
@@ -537,6 +592,7 @@ test("a map run of a map its character has completed comes back marked, and its 
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
   });
   assert.deepEqual(loadSavedGame(first), { ok: true, state: first.game });
@@ -602,12 +658,91 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 });
 
 // invariant: save-version
+test("the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing", () => {
+  const loaded = loadSavedGame(DOCUMENT);
+  assert.equal(loaded.ok, true);
+  assert.deepEqual(loaded.state.ruleFaults, DOCUMENT.game.ruleFaults);
+  const ended = changed((document) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: document.game.run.character.id },
+    };
+  });
+  assert.deepEqual(
+    loadSavedGame(ended).state.ruleFaults,
+    ended.game.ruleFaults,
+  );
+});
+
+test("a game with no map run and no faults loads, a fault with no map run and no outing is refused as shape, and a mark with its outing loads", () => {
+  const headquarters = (faults) =>
+    changed((document) => (document.game.ruleFaults = faults), HEADQUARTERS);
+  assert.equal(
+    loadSavedGame(headquarters({ rules: {}, outing: null })).ok,
+    true,
+  );
+  assertRefused(
+    "a fault below 15 000 ms with no map run",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 7500 } },
+      outing: null,
+    }),
+    "shape",
+  );
+  assertRefused(
+    "a fault at 15 000 ms with no map run and no outing",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: null,
+    }),
+    "shape",
+  );
+  // After „Zakończ” no map run stands, the counts stay beside their program, and the mark keeps its outing.
+  const afterEnd = headquarters({
+    rules: { 1: { reason: "covered", waitedMs: 15000 } },
+    outing: {
+      map: "forestDeep",
+      character: HEADQUARTERS.game.team.characters[0].id,
+    },
+  });
+  assert.deepEqual(
+    loadSavedGame(afterEnd).state.ruleFaults,
+    afterEnd.game.ruleFaults,
+  );
+  // With no run, the map and the character of the outing are checked against the data and the team alone.
+  const absentCharacter = 9;
+  assert.equal(
+    HEADQUARTERS.game.team.characters.some((c) => c.id === absentCharacter),
+    false,
+  );
+  assertRefused(
+    "an outing of a map the data lack, with no map run",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: {
+        map: "nowhere",
+        character: HEADQUARTERS.game.team.characters[0].id,
+      },
+    }),
+    "shape",
+  );
+  assertRefused(
+    "an outing of a character the team lacks, with no map run",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: absentCharacter },
+    }),
+    "shape",
+  );
+});
+
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 28 is the current version, so 27 and the earlier ones stand in for another one.
+  // D-206: 32 is the current version, so 31 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -701,6 +836,18 @@ const DOCUMENT_OF_VERSION = {
   },
   28: {
     version: 28,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  29: {
+    version: 29,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  30: {
+    version: 30,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  31: {
+    version: 31,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -1197,6 +1344,102 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.ruleCounts = null;
+    document.game.ruleFaults = { rules: {}, outing: null };
+  },
+  // The faults of rules (D-206): exactly the keys `rules` and `outing`, each entry exactly `reason` and `waitedMs`.
+  "the faults without their outing": (document) =>
+    delete document.game.ruleFaults.outing,
+  "the faults without their rules": (document) =>
+    delete document.game.ruleFaults.rules,
+  "the faults with a key added": (document) =>
+    (document.game.ruleFaults.extra = null),
+  "a fault with a key added": (document) =>
+    (document.game.ruleFaults.rules[1].extra = 1),
+  "a fault without its waited time": (document) =>
+    delete document.game.ruleFaults.rules[1].waitedMs,
+  "a fault without its reason": (document) =>
+    delete document.game.ruleFaults.rules[1].reason,
+  // The reasons are the closed list: contradictory, covered and threshold.
+  "a fault with a reason off the list": (document) =>
+    (document.game.ruleFaults.rules[1].reason = "late"),
+  "a fault with its reason as a number": (document) =>
+    (document.game.ruleFaults.rules[1].reason = 1),
+  // A waited time is a finite number from 0 to 15 000.
+  "a fault waited as text": (document) =>
+    (document.game.ruleFaults.rules[1].waitedMs = "7500"),
+  "a fault waited as no number": (document) =>
+    (document.game.ruleFaults.rules[1].waitedMs = null),
+  "a fault waited for an infinite time": (document) =>
+    (document.game.ruleFaults.rules[3].waitedMs = Infinity),
+  "a fault waited above 15 000 ms": (document) =>
+    (document.game.ruleFaults.rules[1].waitedMs = 15001),
+  "a fault waited below 0 ms": (document) =>
+    (document.game.ruleFaults.rules[3].waitedMs = -1),
+  // A fault belongs to a rule the counts hold, and to none while the counts are null.
+  "a fault of a rule the counts lack": (document) =>
+    (document.game.ruleFaults.rules[7] = {
+      reason: "covered",
+      waitedMs: 15000,
+    }),
+  "a fault by a key that is no rule identity": (document) =>
+    (document.game.ruleFaults.rules.first = {
+      reason: "covered",
+      waitedMs: 15000,
+    }),
+  "faults while the counts are null": (document) => {
+    document.game.run = null;
+    document.game.paused = false;
+    document.game.realMsCarry = 0;
+    document.game.discovery = null;
+    document.game.ruleCounts = null;
+    document.game.countsProgram = null;
+  },
+  // An entry below 15 000 ms stands only while the map run goes on; the outing is set only once the run ended, and with an entry.
+  "a fault below 15 000 ms after a map run that ended": (document) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "covered", waitedMs: 7500 } },
+      outing: { map: "forestDeep", character: document.game.run.character.id },
+    };
+  },
+  "an outing during a map run": (document) =>
+    (document.game.ruleFaults.outing = {
+      map: "forestDeep",
+      character: document.game.run.character.id,
+    }),
+  "an outing with no fault": (document) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: {},
+      outing: { map: "forestDeep", character: document.game.run.character.id },
+    };
+  },
+  "no outing after a map run that ended with a fault at 15 000 ms": (
+    document,
+  ) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: null,
+    };
+  },
+  // The run that ended stands in the document: its outing names its map and its character, no others.
+  "an outing of another map than the ended run's": (document) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forest", character: document.game.run.character.id },
+    };
+  },
+  "an outing of another character than the ended run's": (document) => {
+    dead(document);
+    const other = document.game.team.characters.find(
+      (character) => character.id !== document.game.run.character.id,
+    ).id;
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: other },
+    };
   },
   // Trip plans and the transfers of a map run (D-179, D-181).
   "a program without its trip plan": (document) =>
@@ -1229,12 +1472,14 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
   },
   "a deposit of an item the frozen bring plan lacks": (document) => {
     completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [{ item: "moss", count: 1 }];
   },
   "a deposit above its planned count": (document) => {
@@ -1242,6 +1487,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [{ item: "stick", count: 21 }];
   },
   "a deposit out of the frozen bring plan's order": (document) => {
@@ -1249,6 +1495,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [
       { item: "stick", count: 4 },
       { item: "berry", count: 2 },
@@ -1259,6 +1506,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [{ item: "berry", count: 0 }];
   },
   // The mark of the map run and the solved maps (D-55, D-189).
@@ -1279,6 +1527,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
   },
   "a marked completion without its deposit": (document) => {
@@ -1287,6 +1536,7 @@ const CRAFTED = {
     document.game.realMsCarry = 0;
     document.game.run.solvedMapRun = true;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
   },
   // The settlement of a death (D-221, D-190): null exactly when the map run has no death, a closed
   // list of kinds, each with exactly its keys, and a generation from 2 up to the current one of the
@@ -1306,6 +1556,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
     document.game.run.deathSettlement = { kind: "resurrectionUsed" };
   },
@@ -1374,6 +1625,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
     document.game.run.deathSettlement = { kind: "noPractice" };
   },
@@ -1617,11 +1869,11 @@ const CRAFTED = {
     (document.game.team.characters[0].skills.exploration.ranks.longStep = 0),
   "a fractional rank": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks.practicedStep = 1.5),
-  // Jedzenie 15 gives one point, enough for Szybki posiłek, yet its tree is not known.
+  // Krzesanie ognia 2 gives one point, enough for Wprawne krzesanie, yet its tree is not known.
   "a rank bought in a tree the Understanding lacks": (document) =>
-    (document.game.team.characters[1].skills.eating = {
-      practice: 15,
-      ranks: { quickMeal: 1 },
+    (document.game.team.characters[1].skills.fireStriking = {
+      practice: 2,
+      ranks: { quickFlint: 1 },
     }),
   "ranks with an own __proto__": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks = JSON.parse(
@@ -1834,6 +2086,7 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [];
   },
   // The run number from 1, and completions a count below it.
@@ -2419,6 +2672,15 @@ Object.assign(CRAFTED, {
       characterAction: null,
       refill: true,
     }),
+  // The power of a weapon (D-791): a key only a blow holds whose power acted.
+  "a power that no weapon takes": (document) =>
+    (fought(document).exchanges[0].characterAction.power = "warmth"),
+  "a power of none": (document) =>
+    (fought(document).exchanges[0].characterAction.power = null),
+  "a power on an action that is no strike": (document) =>
+    (fought(document).exchanges[1].characterAction.power = "flame"),
+  "a power at a blow that left the creature no health": (document) =>
+    (fought(document).exchanges[0].characterAction.creatureHealth = 0),
   // „Załóż” in a turn of a combat record: its item a stick or a bandage as in any program, no refill
   // and no damage, since it takes a piece from the backpack into a slot and deals nothing.
   "a turn of „Załóż” with damage": (document) =>
@@ -3444,8 +3706,8 @@ test("the document of the current version holds counts of blows, a strike that b
   assert.deepEqual(state.run.character.wear, { stick: 1 });
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });
   const { result } = state.run.lastCombat;
-  assert.deepEqual(result.wear, { stick: 1 });
-  // The first strike broke its stick; the second took another stick into the empty hand.
+  assert.deepEqual(result.wear, { stick: 0 });
+  // Both strikes broke their stick, so the throw took a club from the backpack into the empty hand.
   assert.deepEqual(
     result.exchanges.map(({ characterAction }) => [
       characterAction.action.kind,
@@ -3455,9 +3717,11 @@ test("the document of the current version holds counts of blows, a strike that b
     [
       ["strike", true, true],
       ["equip", false, false],
-      ["strike", true, false],
+      ["strike", true, true],
       ["pressure", false, false],
       ["pressure", true, false],
+      ["kickPaw", false, false],
+      ["throwWeapon", true, false],
     ],
   );
   for (const backpack of [state.run.character.backpack, result.backpack])
@@ -3538,6 +3802,7 @@ test("the record loads back whole from a map run that goes on, one that died and
     document.game.realMsCarry = 0;
     completingItsMap(document);
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [{ item: "berry", count: 2 }];
   });
   for (const [name, document] of Object.entries({ going, died, completed })) {
@@ -3633,6 +3898,7 @@ test("a completion depositing exactly the planned counts loads", () => {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
+    document.game.ruleFaults = { rules: {}, outing: null };
     document.game.run.deposited = [
       { item: "berry", count: 5 },
       { item: "stick", count: 20 },
@@ -3655,6 +3921,7 @@ test("a completion of a marked run depositing its planned counts loads, and a de
       document.game.run.solvedMapRun = true;
       document.game.run.characterCompletedMap = true;
       document.game.run.completion = { minute: 212 };
+      document.game.ruleFaults = { rules: {}, outing: null };
       document.game.run.deposited = deposited;
     });
   const exact = marked([

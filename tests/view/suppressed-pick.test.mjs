@@ -30,6 +30,17 @@ const SPELLS = [
   "gust",
   "sense",
   "renew",
+  "enchantFlame",
+  "enchantWarmth",
+];
+/** The ranks that open „Zaklnij żarem” and „Zaklnij szronem”, the branch actions of the enchanting. */
+const ENCHANTING_BOUGHT = { enchanting: { weaponEmber: 1, weaponFrost: 1 } };
+/** The four actions „Zaklnij” of the skill „Zaklinanie przedmiotów”. */
+const ENCHANTINGS = [
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
 ];
 
 /** A game of one character, whose Understanding holds everything, with the maps that open both runs solved. */
@@ -79,6 +90,19 @@ test("in a map run on Martwa strefa the actions of the suppressed spells stand g
   }
   assert.deepEqual(standing(cells, "explore"), [false, null]);
   assert.deepEqual(standing(cells, "kick"), [false, null]);
+});
+
+// Catches one of the four „Zaklnij” left open on a map that suppresses the enchanting, or greyed on one
+// that does not.
+test("with their branches bought the four „Zaklnij” stand greyed „wygaszone na tej mapie” on Martwa strefa and open on Las — jar", () => {
+  // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
+  const dead = actionCells(running(DEAD_ZONE, ENCHANTING_BOUGHT));
+  const ravine = actionCells(running(RAVINE, ENCHANTING_BOUGHT));
+
+  for (const kind of ENCHANTINGS) {
+    assert.deepEqual(standing(dead, kind), [true, SUPPRESSED], kind);
+    assert.deepEqual(standing(ravine, kind), [false, null], kind);
+  }
 });
 
 // Catches the reason of the map standing before the reason of the branch, and a bought branch action of

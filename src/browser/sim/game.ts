@@ -1,4 +1,12 @@
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
+import {
+  faultSearch,
+  faultsAfterMinute,
+  faultsAtRunEnd,
+  noFaults,
+  rejudgedFaults,
+  startedFaults,
+} from "./fault-marks.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
@@ -28,7 +36,8 @@ import {
   suppressedOn,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
-import { MAPS, type MapDef, type MapId } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { type MapDef } from "./data/map-defs.js";
 import { checkProgram } from "./program-check.js";
 import {
   emptyProgram,
@@ -206,7 +215,7 @@ function startRun(
     },
   );
   return {
-    state: {
+    state: startedFaults({
       ...state,
       ruleCounts: countStarts(zeroCounts(copy.program), started.events),
       countsProgram: null,
@@ -233,7 +242,7 @@ function startRun(
       paused: false,
       discovery: null,
       realMsCarry: 0,
-    },
+    }),
     events: [{ kind: "mapRunStarted", seed }, ...started.events],
   };
 }
@@ -262,6 +271,7 @@ export function newGame(madeAtMs = 0): GameState {
     knowledgeSeen: understandingCounts(newUnderstanding()),
     ruleCounts: null,
     countsProgram: null,
+    ruleFaults: noFaults(),
     team: {
       characters: [],
       chest: { pieces: {} },
@@ -311,13 +321,13 @@ export function setProgram(state: GameState, program: Program): GameResult {
   const edited = teamProgram(state);
   const checked = checkProgram(program, null, edited.program);
   return {
-    state: {
+    state: rejudgedFaults({
       ...state,
       programs: withProgramContent(state.programs, edited.id, checked),
       ...(state.countsProgram === edited.id && {
         ruleCounts: reconcileCounts(state.ruleCounts, edited.program, checked),
       }),
-    },
+    }),
     events: [],
   };
 }
@@ -467,24 +477,28 @@ export function restart(state: GameState): GameResult {
  * identity where the two have the same condition and action, else it stands at 0, whatever group or
  * place either holds; where the program is gone the counts are cleared. A run ended before its
  * completion and a death gives its gear to the character, and its carried items are lost (D-183);
- * at a completion the gear and the bring list went already.
+ * at a completion the gear and the bring list went already. The entries of the faults stand as marks
+ * beside that program, judged by its saved rules, and go with it (D-305).
  */
 export function end(state: GameState): GameResult {
   const run = requireRun(state, "end");
   const owner = programById(state.programs, run.copy.programId);
   return {
-    state: {
+    state: rejudgedFaults({
       ...state,
       team: teamAtRunStop(state),
       ruleCounts: owner
         ? reconcileCounts(state.ruleCounts, run.copy.program, owner.program)
         : null,
       countsProgram: owner ? owner.id : null,
+      ruleFaults: owner
+        ? faultsAtRunEnd(state.ruleFaults.rules, run)
+        : noFaults(),
       run: null,
       paused: false,
       discovery: null,
       realMsCarry: 0,
-    },
+    }),
     events: [{ kind: "mapRunEnded" }],
   };
 }
@@ -655,17 +669,15 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (span.revealed)
     next = { ...next, discovery: span.revealed, paused: !mapRunEnded(run) };
   if (run.completion) next = completionSettled(next, run, map);
-  return {
-    state: { ...next, ruleCounts: countStarts(next.ruleCounts, span.events) },
-    events: span.events,
-  };
+  return { state: next, events: span.events };
 }
 
 /** What a span of game minutes leaves, before its map run is put back into the game state. */
 type Span = {
   /**
-   * The game state as the discoveries of the span left it: the Understanding, and the programs and
-   * the counts where the first chill wrote its rule; its map run is still the one before the span.
+   * The game state as the span left it: the counts and the entries of the faults, the Understanding
+   * as its discoveries left it, and the programs where the first chill wrote its rule; its map run is
+   * still the one before the span.
    */
   state: GameState;
   /** The map run after the last minute of the span. */
@@ -704,6 +716,7 @@ function passMinutes(
     );
   let program = programNow();
   let revealed: Understanding | null = null;
+  let faults = faultSearch(state, start, copy.program);
   for (let minute = 0; minute < minutes; minute += 1) {
     const stepped = minuteBeforePick(run, map);
     events.push(...stepped.events);
@@ -748,6 +761,16 @@ function passMinutes(
     events.push(...ending);
     record = nextRecord(record, run, finished.run);
     run = finished.run;
+    const counted = countStarts(current.ruleCounts, [
+      ...stepped.events,
+      ...finished.events,
+    ]);
+    ({ state: current, search: faults } = faultsAfterMinute(
+      { ...current, ruleCounts: counted },
+      run,
+      copy.program,
+      faults,
+    ));
     if (mapRunEnded(run) || revealed) break;
   }
   return { state: current, run, record, copy, revealed, events };

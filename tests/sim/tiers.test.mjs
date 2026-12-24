@@ -54,6 +54,7 @@ const TIERS = {
   campfireCrafting: [
     ["carefulFeeding", 1],
     ["neatConstruction", 2],
+    ["dismantling", 4],
     ["quickFeeding", 6],
   ],
   exploration: [
@@ -69,19 +70,23 @@ const TIERS = {
   ],
   oneHandedCombat: [
     ["strongerStrike", 1],
+    ["weaponThrow", 4],
     ["parry", 5],
   ],
   kicking: [
     ["heavierKick", 1],
     ["legSweep", 4],
+    ["pawKick", 4],
   ],
   dodging: [
     ["agileDodge", 1],
     ["counter", 4],
+    ["vigilance", 4],
   ],
   eating: [
     ["quickMeal", 1],
     ["nourishingMeal", 4],
+    ["warmMeal", 4],
   ],
   tending: [
     ["strongerRoll", 1],
@@ -132,10 +137,12 @@ const TIERS = {
   senseSpell: [
     ["furtherSense", 1],
     ["widerSense", 3],
+    ["summoning", 4],
     ["cheaperSense", 6],
   ],
   renewSpell: [
     ["deeperRenew", 1],
+    ["greatRenewing", 4],
     ["quickRenew", 5],
   ],
   emberSpell: [
@@ -147,6 +154,13 @@ const TIERS = {
     ["cheaperFrost", 1],
     ["longerFrost", 2],
     ["brittleIce", 5],
+  ],
+  enchanting: [
+    ["strongerWeaponFlame", 1],
+    ["longerClothingWarmth", 2],
+    ["weaponEmber", 3],
+    ["weaponFrost", 4],
+    ["cheaperEnchanting", 5],
   ],
 };
 
@@ -179,7 +193,7 @@ test("every branch of the data holds a whole tier from level 1", () => {
 
 test("the first tier is reached at practice 0, and a tier opens at the threshold that gives its level", () => {
   // decision: D-494 "The level comes from practice and never from the points spent, a skill whose first threshold the practice has not reached standing at level 1"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const cases = [
     // [skill, branch, practice, reached]
     ["smallItemGathering", "keenEye", 0, true],
@@ -191,6 +205,10 @@ test("the first tier is reached at practice 0, and a tier opens at the threshold
     ["smallItemGathering", "fullHand", 160, true],
     ["tending", "quickHealing", 59, false],
     ["tending", "quickHealing", 60, true],
+    ["enchanting", "weaponEmber", 2, false],
+    ["enchanting", "weaponEmber", 3, true],
+    ["enchanting", "cheaperEnchanting", 9, false],
+    ["enchanting", "cheaperEnchanting", 10, true],
   ];
   for (const [skill, branch, practice, reached] of cases) {
     assert.equal(
@@ -203,7 +221,7 @@ test("the first tier is reached at practice 0, and a tier opens at the threshold
 
 test("a rank of a tier of level 4 is refused at level 3 with the points to pay it, and bought at level 4", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const atLevelThree = characterAt("tending", 59);
   assert.equal(
     skillProgress(atLevelThree.team.characters[0].skills, "tending").level,
@@ -231,7 +249,7 @@ test("a rank of a tier of level 4 is refused at level 3 with the points to pay i
 test("the purchase refuses a branch whose tier is not reached although its points pay it, and buys it at the tier", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives, and below that level the game refuses the rank as it refuses one that the points do not pay"
   // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   const below = characterAt("exploration", 199);
   assert.equal(
     skillProgress(below.team.characters[0].skills, "exploration").points,

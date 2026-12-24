@@ -450,25 +450,37 @@ function timeShare(results) {
   );
 }
 
+/** The share of `runs` map runs that `solved` of them are, in percent with one decimal, or null for no run. */
+export function solvedShareOf(solved, runs) {
+  return runs === 0 ? null : Math.round((solved / runs) * 1000) / 10;
+}
+
 /**
- * The summary of a list of `runOnce` results: how many ended solved, in death and at the cap, the
- * share solved in percent, the distribution of the minutes of the solved ones, the deaths by cause,
- * the minute of the first fire, and what a solved map run gathered, carried and brought out on
- * average.
+ * How the map runs of a list of results ended: how many solved, in death and at the cap, the share
+ * solved in percent, the distribution of the minutes of the solved ones and the deaths by cause. It
+ * reads of a result its outcome, its minute and its cause alone.
+ */
+export function summarizeEnds(results) {
+  const solved = results.filter((result) => result.outcome === "solved");
+  return {
+    runs: results.length,
+    solved: solved.length,
+    solvedShare: solvedShareOf(solved.length, results.length),
+    solveMinute: distribution(solved.map((result) => result.minute)),
+    deaths: deathsByCause(results),
+    capped: results.filter((result) => result.outcome === "cap").length,
+  };
+}
+
+/**
+ * The summary of a list of `runOnce` results: how they ended (`summarizeEnds`), the minute of the first
+ * fire, and what a solved map run gathered, carried and brought out on average.
  */
 export function summarize(results) {
   const solved = results.filter((result) => result.outcome === "solved");
   const withFire = results.filter((result) => result.firstFire !== null);
   return {
-    runs: results.length,
-    solved: solved.length,
-    solvedShare:
-      results.length === 0
-        ? null
-        : Math.round((solved.length / results.length) * 1000) / 10,
-    solveMinute: distribution(solved.map((result) => result.minute)),
-    deaths: deathsByCause(results),
-    capped: results.filter((result) => result.outcome === "cap").length,
+    ...summarizeEnds(results),
     firstFire: distribution(withFire.map((result) => result.firstFire)),
     noFire: results.length - withFire.length,
     practicePerSolved: meanOf(solved, (result) => result.practice),

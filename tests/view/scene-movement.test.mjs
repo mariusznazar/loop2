@@ -284,3 +284,59 @@ test("the list leaves out a movement's own thing that every play replaces", () =
     [{ near: "club" }, { near: "axe" }],
   );
 });
+
+/** A table of things as these functions read it: which identifiers have a picture. */
+const things = { club: {}, axe: {} };
+const withThings = (plays, target) =>
+  chooseMovement(
+    movements,
+    plays,
+    { kind: "strike", target },
+    "place",
+    nothingLacking,
+    things,
+  );
+
+test("a hand the play gives to the thing of the doing holds the thing of its target", () => {
+  const plays = { strike: { movements: "give", targetInHand: "near" } };
+  assert.deepEqual(withThings(plays, "club").held, {
+    near: "club",
+    far: "cloth",
+  });
+  assert.deepEqual(withThings(plays, "axe").held, {
+    near: "axe",
+    far: "cloth",
+  });
+});
+
+test("a target with no picture among the things leaves that hand empty and the movement plays", () => {
+  // decision: D-832 "A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same."
+  // The movement's own stick does not stand in for the thing.
+  const plays = { strike: { movements: "swing", targetInHand: "near" } };
+  for (const target of ["moss", null]) {
+    const choice = withThings(plays, target);
+    assert.equal(choice.movement, movements.swing);
+    assert.deepEqual(choice.held, {});
+  }
+});
+
+test("the list holds one entry for each thing that can fill the hand, and one for the empty hand", () => {
+  const plays = { strike: { movements: "swing", targetInHand: "near" } };
+  assert.deepEqual(
+    playedMovements(movements, plays, things).map(({ held, by }) => ({
+      held,
+      by,
+    })),
+    [
+      { held: {}, by: [{ kind: "strike", target: null, phase: null }] },
+      {
+        held: { near: "club" },
+        by: [{ kind: "strike", target: "club", phase: null }],
+      },
+      {
+        held: { near: "axe" },
+        by: [{ kind: "strike", target: "axe", phase: null }],
+      },
+    ],
+  );
+});

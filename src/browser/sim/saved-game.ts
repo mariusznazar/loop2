@@ -4,8 +4,10 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
+import { ENCHANTMENTS } from "./data/enchanting.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
-import { MAPS, type MapDef, type MapId } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { type MapDef } from "./data/map-defs.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
   BRANCHES,
@@ -22,6 +24,7 @@ import {
   listWithoutHoles,
   ownData,
 } from "./document-checks.js";
+import { FAULT_WAIT_MS } from "./fault-marks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
@@ -33,7 +36,9 @@ import {
 import {
   keptPieceByPiece,
   pieceNumberNames,
+  takesEnchantment,
   wearLimit,
+  type Enchantment,
   type Piece,
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
@@ -84,6 +89,9 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  KeptRuleFault,
+  RuleFaultReason,
+  RuleFaults,
   RuleId,
   RunCharacter,
   RunRecord,
@@ -92,6 +100,8 @@ import type {
   Tile,
   TripEntry,
   Understanding,
+  WarmMeal,
+  WeaponPower,
   Wear,
   Wrap,
 } from "./types.js";
@@ -107,7 +117,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 29;
+export const SAVED_GAME_VERSION = 32;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -348,7 +358,9 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
 const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   strike: true,
+  throwWeapon: true,
   kick: true,
+  kickPaw: true,
   dodge: true,
   pressure: true,
   spark: true,
@@ -368,6 +380,12 @@ function isCombatVerb(
 function isTurnAction(value: Action): value is CombatCharacterAction["action"] {
   return isCombatVerb(value) || value.kind === "equip";
 }
+
+const WEAPON_POWERS: Record<WeaponPower, true> = {
+  flame: true,
+  ember: true,
+  frost: true,
+};
 
 /** The actions that move the character to a neighbouring tile, so their activity holds its target. */
 const MOVES: Partial<Record<Action["kind"], true>> = {
@@ -493,6 +511,65 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
   for (const [key, ruleCount] of entries(value))
     counts[identityKey(key)] = count(ruleCount);
   return counts;
+}
+
+const FAULT_REASONS: Record<RuleFaultReason, true> = {
+  contradictory: true,
+  covered: true,
+  threshold: true,
+};
+
+/** The map and the character of the run that ended with the faults, or none; a character of the team. */
+function outingOf(
+  value: unknown,
+  characters: ReadonlyMap<CharacterId, Character>,
+): RuleFaults["outing"] {
+  if (value === null) return null;
+  const read = fields(value, ["map", "character"]);
+  const character = identity(read.character);
+  if (!characters.has(character)) refuse();
+  return { map: oneOf(read.map, MAPS), character };
+}
+
+/**
+ * The faults of rules (D-206): each entry a rule of the counts the game holds, with its reason and a
+ * waited time that is a finite number from 0 to 15 000 ms, and below 15 000 only while a map run goes
+ * on. The outing is set only once a map run has ended with a fault, and while none stands it is null,
+ * so the faults and the outing agree as fields of one document (D-213). Entries never name a rule the
+ * counts lack, since the counts belong to the program the faults were read from.
+ */
+function ruleFaults(
+  value: unknown,
+  counts: Record<RuleId, number> | null,
+  run: GameMapRun | null,
+  characters: ReadonlyMap<CharacterId, Character>,
+): RuleFaults {
+  const read = fields(value, ["rules", "outing"]);
+  const running = run !== null && !mapRunEnded(run);
+  const rules: Record<RuleId, KeptRuleFault> = {};
+  for (const [key, entry] of entries(read.rules)) {
+    const rule = identityKey(key);
+    if (counts === null || !Object.hasOwn(counts, rule)) refuse();
+    const fault = fields(entry, ["reason", "waitedMs"]);
+    const waitedMs = finite(fault.waitedMs, 0);
+    if (waitedMs > FAULT_WAIT_MS || (waitedMs < FAULT_WAIT_MS && !running))
+      refuse();
+    rules[rule] = { reason: oneOf(fault.reason, FAULT_REASONS), waitedMs };
+  }
+  const held = Object.keys(rules).length > 0;
+  const outing = outingOf(read.outing, characters);
+  if (outing !== null) {
+    // The outing is of the run that ended with the faults; after „Zakończ” no run stands, and the outing stays.
+    if (!held || running) refuse();
+    if (
+      run !== null &&
+      (run.mapId !== outing.map || run.character.id !== outing.character)
+    )
+      refuse();
+  } else if (held && !running) {
+    refuse();
+  }
+  return { rules, outing };
 }
 
 function hex(value: unknown): Hex {
@@ -732,13 +809,32 @@ const PIECE_NUMBER_BOUNDS: Record<
   uses: { least: 1, most: Number.MAX_SAFE_INTEGER },
 };
 
+/** The keys a piece holds outside a map run: the enchantment (D-791) only where it has one. */
+function pieceKeys(
+  object: object,
+): ("kind" | "numbers" | "wear" | "enchantment")[] {
+  const keys = ["kind", "numbers", "wear"] as const;
+  return Object.hasOwn(object, "enchantment")
+    ? [...keys, "enchantment"]
+    : [...keys];
+}
+
+/** The enchantment of a piece of the item: a power of the data that goes into it, and its number. */
+function enchantment(value: unknown, item: ItemId): Enchantment {
+  const read = fields(value, ["kind", "value"]);
+  const kind = oneOf(read.kind, ENCHANTMENTS);
+  if (!takesEnchantment(item, kind)) refuse();
+  return { kind, value: integer(read.value, 1) };
+}
+
 /**
  * A piece (D-469, D-471) of a kind the data mark as kept piece by piece, with exactly the numbers
- * its kind names, each within its bounds, and its wear, from 0 and below the number it breaks at
- * (`wearLimit`).
+ * its kind names, each within its bounds, its wear, from 0 and below the number it breaks at
+ * (`wearLimit`), and the enchantment it may hold (D-791).
  */
 export function piece(value: unknown): Piece {
-  const read = fields(value, ["kind", "numbers", "wear"]);
+  const object = plainObject(value);
+  const read = fields(object, pieceKeys(object));
   const kind = oneOf(read.kind, ITEMS);
   if (!keptPieceByPiece(kind)) refuse();
   const names = pieceNumberNames(kind);
@@ -752,7 +848,10 @@ export function piece(value: unknown): Piece {
   }
   const wear = count(read.wear);
   if (wear >= wearLimit({ kind, numbers })) refuse();
-  return { kind, numbers, wear };
+  const held = Object.hasOwn(object, "enchantment")
+    ? { enchantment: enchantment(read.enchantment, kind) }
+    : {};
+  return { kind, numbers, wear, ...held };
 }
 
 /**
@@ -763,9 +862,7 @@ function runPiece(value: unknown): Piece {
   const object = plainObject(value);
   if (!Object.hasOwn(object, "madeHere")) return piece(object);
   const { madeHere, ...rest } = fields(object, [
-    "kind",
-    "numbers",
-    "wear",
+    ...pieceKeys(object),
     "madeHere",
   ]);
   if (madeHere !== true) refuse();
@@ -864,6 +961,18 @@ const WRAPS: { [K in Wrap["kind"]]: (value: unknown) => Wrap } = {
 function wrap(value: unknown): Wrap | null {
   if (value === null) return null;
   return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](value);
+}
+
+/**
+ * The warm meal that lasts, or none (D-58): its whole minutes left, from 1. How long a meal lasts is
+ * not compared, since a change of the data would otherwise refuse a save the game itself wrote
+ * (D-213, D-386).
+ */
+function warmMeal(value: unknown): WarmMeal | null {
+  if (value === null) return null;
+  return {
+    minutesLeft: identity(fields(value, ["minutesLeft"]).minutesLeft),
+  };
 }
 
 /** Nature energy from 0; above the cap of the data it reads as full (D-386). */
@@ -982,13 +1091,16 @@ const CREATURE_ACTIONS: {
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
  * character holds. Its damage and marks agree with its own kind, as fields of one record that read
- * no game data (D-213): „Załóż” deals none (D-144) and only a strike breaks a weapon (D-145). What
+ * no game data (D-213): „Załóż” deals none (D-144), only a strike breaks a weapon (D-145), and only a
+ * strike or a throw that left the creature alive holds the power of a weapon (D-791, D-774). What
  * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
  * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
  * save the game itself wrote (D-213).
  */
 function characterAction(value: unknown): CombatCharacterAction {
-  const read = fields(value, [
+  const object = plainObject(value);
+  const powered = Object.hasOwn(object, "power");
+  const keys = [
     "ruleId",
     "action",
     "refill",
@@ -996,21 +1108,27 @@ function characterAction(value: unknown): CombatCharacterAction {
     "creatureHealth",
     "characterHealth",
     "broke",
-  ]);
+  ] as const;
+  const read = fields(object, powered ? [...keys, "power" as const] : keys);
   const acted = action(read.action);
   if (!isTurnAction(acted)) refuse();
   const damage = finite(read.damage, 0);
   if (acted.kind === "equip" && damage !== 0) refuse();
   const broke = flag(read.broke);
   if (broke && acted.kind !== "strike") refuse();
+  const creatureHealth = finite(read.creatureHealth, 0);
+  const power = powered ? oneOf(read.power, WEAPON_POWERS) : undefined;
+  const strikes = acted.kind === "strike" || acted.kind === "throwWeapon";
+  if (power && (!strikes || creatureHealth === 0)) refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
     refill: flag(read.refill),
     damage,
-    creatureHealth: finite(read.creatureHealth, 0),
+    creatureHealth,
     characterHealth: finite(read.characterHealth, 0),
     broke,
+    ...(power && { power }),
   };
 }
 
@@ -1334,6 +1452,7 @@ const MAP_RUN_KEYS = [
   "hasNatureEnergy",
   "figure",
   "wrap",
+  "warmMeal",
   "campfires",
   "burningItems",
   "current",
@@ -1508,6 +1627,7 @@ function plainMapRun(
     hasNatureEnergy: flag(read.hasNatureEnergy),
     figure: archetypeFigure(read.figure, onMap),
     wrap: wrap(read.wrap),
+    warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
     current,
@@ -1754,6 +1874,7 @@ const GAME_KEYS = [
   "knowledgeSeen",
   "ruleCounts",
   "countsProgram",
+  "ruleFaults",
   "team",
   "nextCharacterId",
   "run",
@@ -1903,6 +2024,7 @@ function game(value: unknown): GameState {
     knowledgeSeen: knowledgeSeen(read.knowledgeSeen, known),
     ruleCounts: counts,
     countsProgram,
+    ruleFaults: ruleFaults(read.ruleFaults, counts, run, records.characters),
     team: theTeam,
     nextCharacterId,
     run,

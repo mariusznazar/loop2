@@ -41,7 +41,10 @@ export type ScenePropSpot = SceneSpot &
     across: ScenePropPlace;
   };
 
-/** A place of the mage at a prop: the left edge of its frame and the side the prop lies on. */
+/**
+ * A place of the mage at a prop or at the campfire: the left edge of its frame and the side on which
+ * what it stands at lies.
+ */
 export type ScenePropPlace = { mageAt: number; mageFaces: "right" | "left" };
 
 /**
@@ -73,6 +76,8 @@ export const SCENE = {
    * the frame of 336; the envelope of columns 20 to 44 ends at 319, with 16 pixels to spare.
    */
   rightEdgeX: 275,
+  /** The way the mage faces where it stands there: off the frame, where its way leads. */
+  rightEdgeFaces: "right",
 } as const;
 
 /**
@@ -148,7 +153,7 @@ export const SCENE_GLOWS = {
  * edge; the wolf's feet stand on that edge, the bear's and the fox's stand above it in their own sheets, by the
  * rows `SCENE_FIGHT.sink` gives for each. Their pictures are the game's own drawings (D-271), all side
  * views in the frames of the scene, facing left: the idle sheet is the creature standing, the run sheet
- * serves the creature that runs in and runs off, the bite sheet loops while the creature fights, starting
+ * serves the creature that runs in and runs off, the bite sheet holds the images of its bite, starting
  * on the frame the idle sheet is, and the death sheet is the four frames in which it falls and lies, the
  * last frame the creature lying down. A creature stands on the right of the mage, so the sheets face left
  * and are mirrored where it stands on the left.
@@ -186,33 +191,34 @@ export const SCENE_CREATURES = {
  * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
  * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
  * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
- * frame starts `gap` pixels from the envelope on the creature's side. Standing, the wolf's and the bear's
- * figures start within three columns of their frames' edge, the nose first, but the fox's starts seven
- * columns into its frame, so the fox stands about ten pixels from the mage. A creature stands on the right
- * of the mage where its frame then lies inside the scene, as it does at every place the mage stands at but
- * the right edge and the far side of the berry bush, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
- * over the gap, its middle on the gap's middle and its bottom edge `cloudUp` pixels above the ground
- * line. `sink` is how many rows below the ground line the bottom edge of a creature's frame stands, so
- * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's 4
- * rows above it and the fox's 16 rows above it in their own sheets.
+ * frame starts `gap` pixels from the envelope on the creature's side. The gap keeps the muzzle of the
+ * creature off the hat of a mage lying dead, which reaches column 54 of its frame, and the fox off the
+ * mushroom in a fight at the herb; a blow bridges it by a shift in its own movement. A creature stands on
+ * the right of the mage where its frame then lies inside the scene, the character's frame beginning at
+ * 213 px or less, and on the left where it does not: at the right edge, at both places of the berry bush
+ * and at the far place of the mushroom. `metGap` is the gap of the figure of an archetype met on a map
+ * (D-316), which is no fight, so it stands close. `sink` is how many rows below the ground line the
+ * bottom edge of a creature's frame stands, so that its feet stand on the line: the wolf's feet are on
+ * the bottom row of its frame, the bear's 4 rows above it and the fox's 16 rows above it in their own
+ * sheets.
  */
 export const SCENE_FIGHT = {
   mageFigure: { left: 20, right: 44 },
-  gap: 2,
-  cloudUp: 3,
+  gap: 14,
+  metGap: 2,
   sink: { wolf: 0, bear: 4, fox: 16 },
 } as const satisfies {
   mageFigure: { left: number; right: number };
   gap: number;
-  cloudUp: number;
+  metGap: number;
   sink: Record<CreatureId, number>;
 };
 
 /**
- * The cloud of dust of a missed gathering and of a scuffle: the eight cells of smoke of the pack Smoke &
- * Fire Animated Particle [16x16] in a row, recoloured to the browns of the scene (D-271). A miss plays it
- * once, from the whole cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a
- * scuffle plays it again and again at the beat of the frames for as long as the fight lasts.
+ * The cloud of dust of a missed gathering: the eight cells of smoke of the pack Smoke & Fire Animated
+ * Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so that one of the two
+ * stands out on light ground and on dark (D-271). A miss plays it once, from the whole cloud to its last
+ * scraps, within the 300 ms of an effect of an ordinary event.
  */
 export const SCENE_DUST = {
   file: "dust.png",
@@ -254,36 +260,26 @@ export const SCENE_FIRE = {
   picture: { file: "fire.png", width: 32, height: 32, frames: 4 },
   place: { x: 124, y: 132 },
   mageAt: 80,
+  mageFaces: "right",
   low: {
     picture: { file: "fire-small.png", width: 32, height: 32, frames: 4 },
     lastMinutes: 20,
   },
-} as const satisfies SceneSpot & { low: SceneLowFlame };
-
-/**
- * The tint of the scene's light follows the streak (D-315, D-316): from the cool tint at streak 0 to
- * the warm one, which is full only at a completion. `requiredShare` is the part of the way from the
- * cool tint to the warm one that the streak the map's solving condition asks for reaches, the rest, a
- * trace of the cool tint, staying until a completion; a streak above the required one stays there.
- */
-export const SCENE_TINT = {
-  requiredShare: 0.8,
-} as const;
+} as const satisfies SceneSpot & ScenePropPlace & { low: SceneLowFlame };
 
 /**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the
  * temperature the body starts with and the greatest at the chill, below which the body is chilled, and
  * for that long as the body stays chilled. `thickness` is the frost's greatest thickness, in the
- * scene's pixels.
+ * scene's pixels, and `first` the thickness it starts at: one pixel would be its outline alone, which
+ * is not seen on a dark ground (D-372).
  */
 export const SCENE_FROST = {
   none: BALANCE.body.startTemperature,
   full: BALANCE.body.chilledBelow,
+  first: 2,
   thickness: 16,
 } as const;
-
-/** The shade of a speck of light, named by its role in the effect, `bright` or `faint`, which picks its colour token. */
-export type SceneSpeckShade = "bright" | "faint";
 
 /**
  * A speck of light after a completion (D-322): a square of one pixel of the scene that starts at `x`
@@ -295,18 +291,16 @@ export type SceneSpeck = {
   y: number;
   rise: number;
   delay: number;
-  shade: SceneSpeckShade;
 };
 
 /**
  * Where the three moments in which time stands still stand in the scene, in the scene's pixels (D-322).
  * At a discovery the icons of what was discovered stand each on a plaque in a row over the clearing,
  * the middle of the first row at `centreX` and the middle of its plaques on the line `y`, `perRow` to a
- * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. A
- * plaque comes out of the forest from the crown of a tall pine of the forest, `from`: the left half
- * of a row from the left one, the right half from the right one. After a completion the specks of
- * light rise over the open snow of the clearing, where the ground is the snow alone and a speck stands
- * out from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
+ * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. The
+ * points a plaque comes out of belong to the layout of the map. After a completion the specks of light
+ * rise over the open ground of the clearing, where every layout leaves the ground alone so that a speck
+ * stands out from it (D-622): columns 104 to 248, from line 113 to the ground line.
  * They are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
  */
 export const SCENE_MOMENTS = {
@@ -316,33 +310,32 @@ export const SCENE_MOMENTS = {
     step: 22,
     perRow: 8,
     rowStep: 22,
-    from: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
   specks: [
-    { x: 104, y: 127, rise: 12, delay: 0, shade: "bright" },
-    { x: 110, y: 131, rise: 17, delay: 700, shade: "faint" },
-    { x: 116, y: 135, rise: 20, delay: 400, shade: "bright" },
-    { x: 122, y: 130, rise: 15, delay: 100, shade: "faint" },
-    { x: 128, y: 134, rise: 13, delay: 800, shade: "bright" },
-    { x: 134, y: 129, rise: 14, delay: 500, shade: "faint" },
-    { x: 140, y: 133, rise: 18, delay: 200, shade: "bright" },
-    { x: 146, y: 128, rise: 13, delay: 900, shade: "faint" },
-    { x: 152, y: 132, rise: 14, delay: 600, shade: "bright" },
-    { x: 158, y: 127, rise: 12, delay: 300, shade: "faint" },
-    { x: 164, y: 135, rise: 22, delay: 0, shade: "bright" },
-    { x: 170, y: 130, rise: 16, delay: 700, shade: "faint" },
-    { x: 176, y: 134, rise: 15, delay: 400, shade: "bright" },
-    { x: 182, y: 129, rise: 14, delay: 100, shade: "faint" },
-    { x: 188, y: 133, rise: 19, delay: 800, shade: "bright" },
-    { x: 194, y: 128, rise: 13, delay: 500, shade: "faint" },
-    { x: 200, y: 132, rise: 16, delay: 200, shade: "bright" },
-    { x: 206, y: 127, rise: 12, delay: 900, shade: "faint" },
-    { x: 212, y: 135, rise: 21, delay: 600, shade: "bright" },
-    { x: 218, y: 130, rise: 12, delay: 300, shade: "faint" },
-    { x: 224, y: 134, rise: 17, delay: 0, shade: "bright" },
-    { x: 230, y: 128, rise: 13, delay: 700, shade: "faint" },
-    { x: 236, y: 133, rise: 18, delay: 400, shade: "bright" },
-    { x: 242, y: 127, rise: 14, delay: 100, shade: "faint" },
+    { x: 104, y: 127, rise: 12, delay: 0 },
+    { x: 110, y: 131, rise: 17, delay: 700 },
+    { x: 116, y: 135, rise: 20, delay: 400 },
+    { x: 122, y: 130, rise: 15, delay: 100 },
+    { x: 128, y: 134, rise: 13, delay: 800 },
+    { x: 134, y: 129, rise: 14, delay: 500 },
+    { x: 140, y: 133, rise: 18, delay: 200 },
+    { x: 146, y: 128, rise: 13, delay: 900 },
+    { x: 152, y: 132, rise: 14, delay: 600 },
+    { x: 158, y: 127, rise: 12, delay: 300 },
+    { x: 164, y: 135, rise: 22, delay: 0 },
+    { x: 170, y: 130, rise: 16, delay: 700 },
+    { x: 176, y: 134, rise: 15, delay: 400 },
+    { x: 182, y: 129, rise: 14, delay: 100 },
+    { x: 188, y: 133, rise: 19, delay: 800 },
+    { x: 194, y: 128, rise: 13, delay: 500 },
+    { x: 200, y: 132, rise: 16, delay: 200 },
+    { x: 206, y: 127, rise: 12, delay: 900 },
+    { x: 212, y: 135, rise: 21, delay: 600 },
+    { x: 218, y: 130, rise: 12, delay: 300 },
+    { x: 224, y: 134, rise: 17, delay: 0 },
+    { x: 230, y: 128, rise: 13, delay: 700 },
+    { x: 236, y: 133, rise: 18, delay: 400 },
+    { x: 242, y: 127, rise: 14, delay: 100 },
   ],
 } as const satisfies {
   discovery: {
@@ -351,7 +344,6 @@ export const SCENE_MOMENTS = {
     step: number;
     perRow: number;
     rowStep: number;
-    from: Record<"left" | "right", { x: number; y: number }>;
   };
   specks: readonly SceneSpeck[];
 };
@@ -423,8 +415,8 @@ export const SCENE_PROPS = {
  * clearing, with the campfire in the middle of it, the chest to the right of the fire and, to its left,
  * the characters at the camp, standing in a row away from the fire in the order of creation
  * (D-54). The clearing is the pack Pixel Crawler's snow ground composed with its pines and saplings,
- * as the forest of the scene is (D-314), in full light and with no tint (D-315), and as wide as the
- * widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
+ * as the forest of the scene is (D-314), in full light, since the light and the warmth of a map fall
+ * on the scene alone (D-315), and as wide as the widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
  * picture, the rectangle 26 × 21 at 179, 75 of the pack's sheet of interior props with every pixel moved
  * unchanged, the same at every count of what it holds (D-271). The fire is
  * the burning fire of the scene (`SCENE_FIRE`), always burning, and a character stands in its idle sheet

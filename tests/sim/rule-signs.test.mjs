@@ -1020,9 +1020,9 @@ test("Teraz names a wait without a rule or minutes, and Potem names no rule", ()
   });
 });
 
-test("Teraz names the creature fought in every minute of an attack, the minute of the attack and the minute of the resolution included, though an ordinary action starts in the latter", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
-  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
+test("Teraz names the creature fought from the minute of an attack through the minute before its resolution, and from the resolution minute the action started in it", () => {
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-334 "In the minutes of an attack before the minute of its resolution the row holds „Walczy z wilkiem” alone"
   let state = fighting(KICK_OR_WANDER);
   assert.equal(state.run.minute, 181, "precondition: the minute of the attack");
   for (let minute = 181; minute <= 185; minute += 1) {
@@ -1035,8 +1035,14 @@ test("Teraz names the creature fought in every minute of an attack, the minute o
   assert.equal(state.run.death, null, "precondition");
   assert.equal(state.run.current.startMinute, 186, "precondition");
   assert.equal(state.run.current.activity.ruleId, 12, "precondition");
-  assert.deepEqual(nowAndNext(state).now, NOW_WOLF);
-  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight"
+  assert.equal(state.run.current.endMinute, 191, "precondition");
+  assert.deepEqual(nowAndNext(state).now, {
+    kind: "action",
+    ruleId: 12,
+    action: act("wander"),
+    minutesLeft: 5,
+    minutes: 5,
+  });
   assert.deepEqual(nowAndNext(state).next, {
     kind: "rule",
     ruleId: 12,
@@ -1048,13 +1054,29 @@ test("Teraz names the creature fought in every minute of an attack, the minute o
     kind: "action",
     ruleId: 12,
     action: act("wander"),
-    minutesLeft: after.run.current.endMinute - 187,
-    minutes: after.run.current.endMinute - 186,
+    minutesLeft: 4,
+    minutes: 5,
+  });
+});
+
+test("in the minute an attack resolves with no rule that can start, Teraz reads the wait and Potem names none", () => {
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-334 "In the minutes of an attack before the minute of its resolution the row holds „Walczy z wilkiem” alone"
+  const resolved = advanceMinutes(
+    fighting([group(1, ALWAYS, [rule(11, ALWAYS, act("kick"))])]),
+    5,
+  ).state;
+  assert.equal(resolved.run.minute, 186, "precondition: the resolution minute");
+  assert.equal(resolved.run.activeCombat, null, "precondition");
+  assert.equal(resolved.run.current.activity.kind, "wait", "precondition");
+  assert.deepEqual(nowAndNext(resolved), {
+    now: { kind: "wait" },
+    next: { kind: "none" },
   });
 });
 
 test("Teraz names the cause of a death of cold, of hunger and in combat", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   assert.deepEqual(nowAndNext(diedOfCold()).now, {
     kind: "death",
@@ -1087,7 +1109,7 @@ test("Teraz names the cause of a death of cold, of hunger and in combat", () => 
 });
 
 test("a death after an encounter names its cause, not the fight", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   const state = fighting(KICK_OR_WANDER);
   const resolved = advanceMinutes(state, 5).state;
@@ -1109,8 +1131,8 @@ test("a death after an encounter names its cause, not the fight", () => {
 
 test("Teraz names the completion with the text of the map, also while an action goes on and in a resolution minute", () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
-  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-334 "In the minutes of an attack before the minute of its resolution the row holds „Walczy z wilkiem” alone"
   const started = sentWith([group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])]);
   const completed = {
     ...started,
@@ -1336,7 +1358,6 @@ test("a wait names the pick of the next minute, which differs from the rule that
 
 test("after a won fight an action that starts later names the rule the pick takes when it ends, not the action itself", () => {
   // decision: D-335 "The rule is counted on a copy of the state rewound to the minute the action ends"
-  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the action that the game started in that minute"
   // The fight's result stays in the map run after its resolution minute (D-147). In the minute 206 the
   // explore that started at 186 has ended and the wander starts; the row must name what the pick takes
   // when that wander ends, the explore on the tile the wander reached, and not the wander itself.
@@ -1378,8 +1399,8 @@ test("after a won fight an action that starts later names the rule the pick take
   });
 });
 
-test("the minute an attack resolves names the rule of the action that started in it, though the forecast from the next minute names another", () => {
-  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the action that the game started in that minute"
+test("in the minute an attack resolves, Potem names the rule the pick takes when the action started in it ends", () => {
+  // decision: D-335 "The rule is counted on a copy of the state rewound to the minute the action ends"
   // The explore that starts at the resolution minute, minute 186, ends in 20 minutes; the wander the
   // pick takes then is not the rule the action at 186 carries.
   let state = fighting([
@@ -1394,10 +1415,15 @@ test("the minute an attack resolves names the rule of the action that started in
   assert.equal(state.run.activeCombat, null, "precondition");
   assert.equal(state.run.current.startMinute, 186, "precondition");
   assert.equal(state.run.current.activity.ruleId, 7, "precondition");
-  assert.deepEqual(nowAndNext(state).next, {
-    kind: "rule",
-    ruleId: 7,
-    action: act("explore"),
+  assert.deepEqual(nowAndNext(state), {
+    now: {
+      kind: "action",
+      ruleId: 7,
+      action: act("explore"),
+      minutesLeft: 20,
+      minutes: 20,
+    },
+    next: { kind: "rule", ruleId: 8, action: act("wander") },
   });
 });
 
@@ -1468,7 +1494,7 @@ test("an attack drawn from the generator before the end of the action gives the 
 });
 
 test("Potem names no rule where none wins, in the minutes of an attack too", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   const idle = sentWith([group(1, ALWAYS, [rule(7, NEVER, act("explore"))])]);
   assert.deepEqual(nowAndNext(idle).next, { kind: "none" });
@@ -1479,7 +1505,7 @@ test("Potem names no rule where none wins, in the minutes of an attack too", () 
 });
 
 test("in the minutes of an attack Potem names the combat rule the turn would choose, not the rule an ordinary pick would take", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   const state = fighting([
     group(1, ALWAYS, [

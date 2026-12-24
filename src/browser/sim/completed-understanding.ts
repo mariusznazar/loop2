@@ -1,5 +1,6 @@
 // The Understanding a carried game holds (D-118, D-195, D-548): the held one joined with that of a new
-// game, then completed by what follows from the discovery itself, repeated until nothing new comes.
+// game, then completed by what follows from the discovery itself and from a crafting a held action
+// proves, repeated until nothing new comes.
 import { ACTIONS } from "./data/actions.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CAMPFIRE } from "./data/campfire.js";
@@ -46,9 +47,30 @@ function joined(held: readonly string[], more: readonly string[]): string[] {
   return [...held, ...more.filter((id) => !held.includes(id))];
 }
 
-/** Whether the event of an entry is the discovery of an entry already held (D-195, D-548). */
-function revealedByHeld(revelation: Revelation | undefined, lists: Lists) {
+/** The items the player has crafted for sure: those a held action is revealed by the crafting of (D-548). */
+function provenCrafted(source: RevealingSource, lists: Lists): string[] {
+  return lists.actions.flatMap((id) => {
+    const revelation = revealedOf(source.actions[id] ?? {});
+    return revelation?.kind === "crafted" ? [revelation.item] : [];
+  });
+}
+
+/**
+ * Whether the event of an entry is the discovery of an entry already held, or a crafting that a held
+ * action proves (D-195, D-548).
+ */
+function revealedByHeld(
+  revelation: Revelation | undefined,
+  lists: Lists,
+  source: RevealingSource,
+) {
   switch (revelation?.kind) {
+    case "crafted":
+      return provenCrafted(source, lists).includes(revelation.item);
+    case "craftedAny":
+      return provenCrafted(source, lists).some(
+        (item) => revelation.property in (source.items[item] ?? {}),
+      );
     case "treeDiscovered":
       return lists.trees.includes(revelation.skill);
     case "attacked":
@@ -65,16 +87,17 @@ function revealedByHeld(revelation: Revelation | undefined, lists: Lists) {
   }
 }
 
-/** The ids of one list of the data that enter now, in the order of the data. */
+/** The ids of one list of the data of `source` that enter now, in the order of the data. */
 function entering(
-  data: Readonly<Record<string, Revealable>>,
-  held: readonly string[],
+  list: "actions" | "conditions" | "items" | "creatures",
   lists: Lists,
+  source: RevealingSource,
 ): string[] {
-  return Object.entries(data)
+  const held = lists[list];
+  return Object.entries(source[list])
     .filter(
       ([id, entry]) =>
-        !held.includes(id) && revealedByHeld(revealedOf(entry), lists),
+        !held.includes(id) && revealedByHeld(revealedOf(entry), lists, source),
     )
     .map(([id]) => id);
 }
@@ -94,19 +117,10 @@ function followingFrom(lists: Lists, source: RevealingSource): Lists {
     .map(([id]) => id);
   return {
     trees: joined(lists.trees, trees),
-    actions: joined(
-      lists.actions,
-      entering(source.actions, lists.actions, lists),
-    ),
-    conditions: joined(
-      lists.conditions,
-      entering(source.conditions, lists.conditions, lists),
-    ),
-    items: joined(lists.items, entering(source.items, lists.items, lists)),
-    creatures: joined(
-      lists.creatures,
-      entering(source.creatures, lists.creatures, lists),
-    ),
+    actions: joined(lists.actions, entering("actions", lists, source)),
+    conditions: joined(lists.conditions, entering("conditions", lists, source)),
+    items: joined(lists.items, entering("items", lists, source)),
+    creatures: joined(lists.creatures, entering("creatures", lists, source)),
     archetypes: lists.archetypes,
   };
 }
@@ -120,7 +134,10 @@ function sizeOf(lists: Lists): number {
  * start, so the condition „Zawsze” and the action „Eksploruj” are in it), then completed until a
  * round adds nothing. Only a tree that a held pair of verb and target grows enters, and only an entry
  * whose event is the discovery of a held entry, an attack of any creature among these events, which
- * any held creature proves (D-548); no other event adds anything. Inputs are not changed.
+ * any held creature proves, or a crafting that a held action proves: an action revealed by the crafting
+ * of one named item proves that item crafted, while neither an action revealed by the crafting of any
+ * item of a list nor a held item proves a crafting (D-548). No other event adds anything. Inputs are not
+ * changed.
  */
 export function completedUnderstanding(
   held: Understanding,

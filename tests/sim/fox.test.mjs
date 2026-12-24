@@ -59,6 +59,7 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.deepEqual(withoutDescription(CREATURES.fox), {
     name: "lis",
+    accusative: "lisa",
     nameWith: "lisem",
     icon: "fox-head",
     iconTitle: "Fox head icon",
@@ -87,12 +88,20 @@ test("the first attack of the fox reveals the fox with the set of combat, alone 
   assert.deepEqual(foxAttack.understanding.creatures, ["fox"]);
   assert.deepEqual(foxAttack.revealed.actions, [
     "strike",
+    "throwWeapon",
     "kick",
+    "kickPaw",
     "dodge",
     "spark",
     "gust",
     "gale",
     "equip",
+  ]);
+  assert.deepEqual(foxAttack.revealed.conditions, [
+    "healthBelow",
+    "opponentHealthBelow",
+    "emptyPlace",
+    "attackPossibleWithin",
   ]);
   assert.deepEqual(foxAttack.revealed.items, []);
   const wolfAttack = discover(

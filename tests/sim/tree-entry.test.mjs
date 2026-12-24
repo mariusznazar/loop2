@@ -198,7 +198,13 @@ test("the tree „Wytwarzanie narzędzi” enters with the rope, its first pair,
   // The fibre is a piece a recipe uses, so with the rope it brings „Wytwórz”, and the pairs enter at once.
   // „Naostrz” and „Załataj” come with the trees of tools and of clothing, which the rope and the garments
   // open (D-121). „Napraw” does not come with the fibre; it enters with the first stone (D-121).
-  assert.deepEqual(withoutVerb.revealed.actions, ["craft", "sharpen", "patch"]);
+  // The torch's tree „Wytwarzanie ogniska” brings „Rozbierz — ognisko” with it (D-772, D-195).
+  assert.deepEqual(withoutVerb.revealed.actions, [
+    "dismantleCampfire",
+    "craft",
+    "sharpen",
+    "patch",
+  ]);
   assert.deepEqual(withoutVerb.revealed.trees, [
     "campfireCrafting",
     "toolCrafting",

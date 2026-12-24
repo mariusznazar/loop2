@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 
 const TOKENS = readFileSync(
   new URL("../../src/browser/tokens.css", import.meta.url),
@@ -14,95 +15,100 @@ function token(name) {
   return match[1];
 }
 
-/** The contrast ratio of two colours, as WCAG 2.2 defines it (1.4.11 asks 3:1 of a graphic). */
-function contrast(a, b) {
-  const luminance = (hex) => {
-    const channel = (at) => {
-      const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
-      return value <= 0.04045
-        ? value / 12.92
-        : ((value + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+/** The relative luminance of a colour, from 0 to 1, as WCAG 2.2 defines it. */
+function luminance(hex) {
+  const channel = (at) => {
+    const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   };
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
 
-// The condition of D-271 for the frost: it stands out from the ground it lies on, the snow and at the top
-// of the frame the sky, by 3:1. The colours are fixed literals: the darkest and the lightest snow and sky
-// of each state, measured on 2026-12-23 in screenshots of the built game at density 1, the clock held, at
-// both sizes of the scene. Measured at 37 °C, where no frost stands, is every pixel of snow and of sky
-// within the outer 16 pixels of the scene; after a death of cold, where the frost always stands, the
-// snow and sky in sight within 24 pixels of the frame's edges. Trees are left out, with a margin of one
-// pixel of the screenshot around them, as are the props and the figures, which are neither. A death of
-// cold ends the streak, so the cold layer meets the cool tint alone.
+/** The contrast ratio of two luminances, as WCAG 2.2 defines it (1.4.11 asks 3:1 of a graphic). */
+function ratio(a, b) {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** The contrast ratio of two colours. */
+const contrast = (a, b) => ratio(luminance(a), luminance(b));
+
+// The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
+// fixed literals, measured on 2026-12-24 in screenshots of the built game at density 1, the clock held, at
+// both sizes of the scene, with the drawing of the frost taken out of the page so that the ground under it
+// is seen. For each map that can have frost and each state stands the one colour, of every pixel within the
+// outer 16 pixels of the scene, at which the better of the outline and the fill is lowest: of the ground, the
+// sky and whatever stands there, trunks, walls and props, with the shadow, the fog, the falling snow or the
+// dust, without a campfire and with one in full flame. At 37 °C the body does not cool, so Martwa strefa has no frost.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
-// light: a change to a token of the light, the tint or the finish passes unseen, and its author measures
-// the colours again.
-const colours = (snow, sky) => ({ snow, sky });
-
-/** Where the frost may be one pixel thick, so that its outline stands alone. */
-const AT_THE_EDGE = {
-  "streak 0": colours(["#869eab", "#bfcecf"], ["#8f938e", "#afb2b0"]),
-  "streak 0, full flame": colours(
-    ["#869eab", "#e6e3dc"],
-    ["#8f938e", "#afb2b0"],
-  ),
-  "half of the required streak": colours(
-    ["#8f9e99", "#c7cdbd"],
-    ["#97937d", "#b7b29f"],
-  ),
-  "half of the required streak, full flame": colours(
-    ["#8f9e99", "#ede2ca"],
-    ["#97937d", "#b7b29f"],
-  ),
-  "required streak": colours(["#a29a81", "#d9caa6"], ["#a78f66", "#c7ae87"]),
-  "required streak, full flame": colours(
-    ["#a29a81", "#f9dfc3"],
-    ["#a78f66", "#c7ae87"],
-  ),
-  completion: colours(["#ae9777", "#e2c7a2"], ["#b28b5c", "#d2aa7e"]),
-  "completion, full flame": colours(
-    ["#ae9777", "#fadecb"],
-    ["#b28b5c", "#d2aa7e"],
-  ),
+// light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
+// of a map passes unseen, and its author measures the colours again.
+const STATES = [
+  "streak 0",
+  "the full streak",
+  "completion",
+  "after a death of cold",
+];
+const WORST_GROUND = {
+  forestEdge: ["#8490a3", "#ab877e", "#b68733", "#7d8fba"],
+  forest: ["#9a8b99", "#ad8684", "#b8873c", "#7c8ccc"],
+  forestDeep: ["#978c95", "#b3856f", "#b68734", "#7c8dc8"],
+  forestPack: ["#b0829a", "#bf7e7d", "#ba8540", "#8a89c9"],
+  forestDeep2: ["#938e8e", "#9f8b84", "#b3883b", "#708fcd"],
+  forestDeep3: ["#b28389", "#c37d73", "#bc843a", "#878bc2"],
+  forestDeep4: ["#ad8493", "#b98087", "#bc843c", "#8889cd"],
+  forestClearcut: ["#8a8f9e", "#a18a88", "#b3883c", "#748ece"],
+  forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
+  wasteland: ["#8e8e9c", "#a48986", "#c1822d", "#7e8dc6"],
+  wastelandDen: ["#a9887c", "#c97c56", "#c1822c", "#858cbf"],
+  wastelandDen2: ["#c08152", "#ba835f", "#b88630", "#7e8fb9"],
+  wasteland2: ["#c27e6c", "#ce7864", "#c1822f", "#9787bb"],
+  wasteland3: ["#c67c6a", "#d37657", "#c08234", "#9788b4"],
+  slope: ["#8c8e9f", "#a38988", "#b4873d", "#738ecf"],
+  slopeRidge: ["#8a8dad", "#ad858b", "#b78640", "#788cd4"],
+  slopeRidge2: ["#888fa2", "#a08a8b", "#b3883e", "#748ece"],
+  slopeRidge3: ["#91907f", "#aa896a", "#b58833", "#788fbf"],
+  slope2: ["#8e8d93", "#ba846a", "#b38639", "#778ec9"],
+  slope3: ["#9a8d8e", "#ac887c", "#b88739", "#7f90c7"],
+  forestLair: ["#928d9a", "#af8582", "#b5873c", "#7e8cca"],
+  forestRavine: ["#af876b", "#b6846b", "#b88636", "#7a8dcb"],
+  forestRavine2: ["#b78464", "#b18578", "#b88637", "#7d8dc7"],
+  forestRavine3: ["#af829c", "#bf7e7e", "#bc843d", "#8889cd"],
+  forestPack2: ["#a5888c", "#b78371", "#ba8538", "#7f8dc3"],
+  forestPack3: ["#76968a", "#ac886e", "#b18937", "#7c8ec2"],
 };
 
-/** After a death of cold the frost is at its thickest, so its outline and its fill both stand. */
-const AFTER_A_DEATH_OF_COLD = {
-  "death of cold": colours(["#7b9cd5", "#b9cce7"], ["#8199ca", "#a1b2d8"]),
-  "death of cold, full flame": colours(
-    ["#7b9cd5", "#e7eaef"],
-    ["#8199ca", "#a1b2d8"],
-  ),
-};
-
-/** Each measured colour of the states, with a name for the message of a failure. */
-const measured = (states) =>
-  Object.entries(states).flatMap(([state, grounds]) =>
-    Object.entries(grounds).flatMap(([ground, ends]) =>
-      ends.map((colour) => [`${state}, ${ground} ${colour}`, colour]),
+// The frost is never its outline alone or its fill alone (D-372), so one of the two is enough on any
+// ground. Each test below asks for the better of the two.
+const better = (ground) =>
+  Math.max(
+    ...["--scene-frost-outline", "--scene-frost-fill"].map((name) =>
+      ratio(luminance(token(name)), ground),
     ),
   );
 
-test("the frost's outline alone stands out from the snow and the sky at the edge of the frame, 3:1 at least", () => {
+test("the outline or the fill of the frost stands out from a ground of any luminance, 3:1 at least", () => {
   // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
-  const outline = token("--scene-frost-outline");
-  for (const [name, colour] of measured(AT_THE_EDGE))
-    assert.ok(
-      contrast(outline, colour) >= 3,
-      `${name}: ${contrast(outline, colour)}`,
-    );
+  for (let step = 0; step <= 1000; step++)
+    assert.ok(better(step / 1000) >= 3, `luminance ${step / 1000}`);
 });
 
-test("after a death of cold the outline or the fill of the frost stands out from the snow and the sky, 3:1 at least", () => {
+test("the outline or the fill of the frost stands out from the measured ground of every map, 3:1 at least", () => {
   // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
-  const frost = [token("--scene-frost-outline"), token("--scene-frost-fill")];
-  for (const [name, colour] of measured(AFTER_A_DEATH_OF_COLD)) {
-    const best = Math.max(...frost.map((part) => contrast(part, colour)));
-    assert.ok(best >= 3, `${name}: ${best}`);
-  }
+  for (const [map, colours] of Object.entries(WORST_GROUND))
+    for (const [index, state] of STATES.entries()) {
+      const contrastThere = better(luminance(colours[index]));
+      assert.ok(
+        contrastThere >= 3,
+        `${map}, ${state}, ${colours[index]}: ${contrastThere}`,
+      );
+    }
+});
+
+test("every map on which a body cools has its measured ground", () => {
+  const cooling = Object.keys(MAPS).filter(
+    (map) => MAPS[map].ambientTemperature < 37,
+  );
+  assert.deepEqual(Object.keys(WORST_GROUND).sort(), cooling.sort());
 });
 
 // A hand check of the helper on two colours whose ratio was measured outside it: 3.21 on the snow

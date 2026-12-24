@@ -18,6 +18,11 @@ export const opponentBelow = (value) => ({
   value,
 });
 export const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
+export const itemAtLeast = (item, value) => ({
+  kind: "itemAtLeast",
+  item,
+  value,
+});
 export const hereBelow = (resource, value) => ({
   kind: "hereBelow",
   resource,
@@ -1199,24 +1204,26 @@ export const wastelandDenFrost = denProgram([[always, frost], ...SPARK_FIGHT]);
 
 /**
  * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
- * carrier and two for the tunic that the maps after it wear. It makes neither; the balance instrument
+ * carrier and two for the tunic that the maps after it wear, and one of their fangs, which the stock keeps
+ * for the enchantment of that tunic on Zbocze — grań (D-794). It makes neither; the balance instrument
  * makes both from these hides (D-477). It lives with „Otul” and no campfire
- * and fights as `wastelandDenFight` does. It throws out the fangs of the wolves, which keeps room in the
- * backpack. It takes eight berries and two sticks, gathers up to as many of each and up to three fibres,
- * and wears nothing.
+ * and fights as `wastelandDenFight` does. It keeps one fang of the wolves and throws out the rest, which
+ * keeps room in the backpack. It takes eight berries and two sticks, gathers up to as many of each and up
+ * to three fibres, and wears nothing.
  */
 export const forestClearcutMaker = program({
   take: [
     ["berry", 8],
     ["stick", 2],
   ],
-  bring: [["wolfHide", 4], ...ALL_OUT],
+  bring: [["wolfHide", 4], ["wolfFang", 1], ...ALL_OUT],
   groups: clearcutMakerGroups(),
 });
 
 /**
  * The groups of the maker of Las — wyręb. Where `bandages` is given, the group of dressing and the group
- * of making a bandage stand below the loot and above the gathering of stock.
+ * of making a bandage stand below the loot and above the gathering of stock. The loot keeps one fang of
+ * the wolves, the one that the program brings out, and throws out each further fang.
  */
 function clearcutMakerGroups({ bandages = false } = {}) {
   return [
@@ -1227,7 +1234,7 @@ function clearcutMakerGroups({ bandages = false } = {}) {
       when: temperatureBelow(36.5),
       rules: [[always, wrap]],
     },
-    { name: "Łup", rules: [[always, drop("wolfFang")]] },
+    { name: "Łup", rules: [[itemAtLeast("wolfFang", 2), drop("wolfFang")]] },
     ...(bandages ? [DRESSING, MAKING_BANDAGES] : []),
     {
       name: "Zapasy",
@@ -1248,7 +1255,7 @@ function clearcutMakerGroups({ bandages = false } = {}) {
 /**
  * For Las — wyręb II: `forestClearcutMaker` that dresses below 70 health with a bandage and, while it
  * holds none, makes one from the moss of the map, gathering the moss and walking to moss it knows. It
- * brings four wolf hides and up to three bandages out. Its dressing and its making of bandages grow
+ * brings four wolf hides, one wolf fang and up to three bandages out. Its dressing and its making of bandages grow
  * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
  * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
  * It takes one stick from the chest and leaves the other sticks there for the club of the maps after it.
@@ -1261,7 +1268,7 @@ export const forestClearcut2Bandages = program({
     ["berry", 8],
     ["stick", 1],
   ],
-  bring: [["wolfHide", 4], ["bandage", 3], ...ALL_OUT],
+  bring: [["wolfHide", 4], ["wolfFang", 1], ["bandage", 3], ...ALL_OUT],
   groups: clearcutMakerGroups({ bandages: true }),
 });
 
@@ -1384,6 +1391,13 @@ export const slopeRidgeFire = ridgeProgram();
 export const slopeRidgeTunic = ridgeProgram();
 
 /**
+ * `ridgeProgram` that wears „kaftan ze skóry” enchanted with „ciepło”, and no „Druga skóra”, as its needs
+ * below name (D-794): with „Druga skóra” the warmth would add nothing, since „Otul” then does not pass
+ * with time.
+ */
+export const slopeRidgeWarmTunic = ridgeProgram();
+
+/**
  * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand and a
  * bandage in each of the three pockets, as its needs below name, and strikes the bear with the club
  * first, with „Iskra” where it cannot strike with the club, with a stick where it has no energy for the
@@ -1398,48 +1412,59 @@ export const slopeRidgeTunic = ridgeProgram();
  * instrument makes it from the ingredients of the stock, by the recipes, since no map lays the club
  * (D-477).
  */
-export const forestLairClub = program({
-  take: [["stone", 1]],
-  bring: ALL_OUT,
-  groups: [
-    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
-    {
-      name: "Walka",
-      rules: [
-        [healthBelow(50), pressure("bandage")],
-        [always, strikeWith("club")],
-        ...SPARK_FIGHT,
-      ],
-    },
-    {
-      name: "Otul",
-      when: temperatureBelow(36.5),
-      rules: [[always, wrap]],
-    },
-    DRESSING,
-    {
-      name: "Opatrunki",
-      when: itemBelow("bandage", 1),
-      rules: [
-        [always, craft("bandage")],
-        [itemBelow("moss", 2), gather("moss")],
-        [itemBelow("moss", 2), walkTo("moss")],
-      ],
-    },
-    {
-      name: "Zapasy",
-      rules: [
-        [always, explore],
-        [itemBelow("berry", 8), gather("berry")],
-        [itemBelow("stick", 2), gather("stick")],
-        [itemBelow("berry", 8), walkTo("berry")],
-        [itemBelow("stick", 2), walkTo("stick")],
-        [itemBelow("berry", 8), wander],
-        [itemBelow("stick", 2), wander],
-      ],
-    },
-  ],
-});
+export const forestLairClub = lairClubProgram();
+
+/**
+ * `forestLairClub` with its club enchanted by „płomyk”, as its needs below name (D-794): the same rules and
+ * the same list of what it takes, written once in `lairClubProgram`.
+ */
+export const forestLairFlameClub = lairClubProgram();
+
+/** The rules and the trip plan of the programs of Las — matecznik that wear a club. */
+function lairClubProgram() {
+  return program({
+    take: [["stone", 1]],
+    bring: ALL_OUT,
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      {
+        name: "Walka",
+        rules: [
+          [healthBelow(50), pressure("bandage")],
+          [always, strikeWith("club")],
+          ...SPARK_FIGHT,
+        ],
+      },
+      {
+        name: "Otul",
+        when: temperatureBelow(36.5),
+        rules: [[always, wrap]],
+      },
+      DRESSING,
+      {
+        name: "Opatrunki",
+        when: itemBelow("bandage", 1),
+        rules: [
+          [always, craft("bandage")],
+          [itemBelow("moss", 2), gather("moss")],
+          [itemBelow("moss", 2), walkTo("moss")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [itemBelow("berry", 8), gather("berry")],
+          [itemBelow("stick", 2), gather("stick")],
+          [itemBelow("berry", 8), walkTo("berry")],
+          [itemBelow("stick", 2), walkTo("stick")],
+          [itemBelow("berry", 8), wander],
+          [itemBelow("stick", 2), wander],
+        ],
+      },
+    ],
+  });
+}
 
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
@@ -1482,7 +1507,9 @@ export const REFERENCE_PROGRAMS = {
   slopeStoneCarrier,
   slopeRidgeFire,
   slopeRidgeTunic,
+  slopeRidgeWarmTunic,
   forestLairClub,
+  forestLairFlameClub,
   forestClearcut2Bandages,
   slopeBandages,
   wastelandDenEmber,
@@ -1539,7 +1566,9 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeStoneCarrier: "slope",
   slopeRidgeFire: "slopeRidge",
   slopeRidgeTunic: "slopeRidge",
+  slopeRidgeWarmTunic: "slopeRidge",
   forestLairClub: "forestLair",
+  forestLairFlameClub: "forestLair",
   wastelandDenEmber: "wastelandDen",
   wastelandDenFrost: "wastelandDen",
   ravineFrostEmber: "forestRavine",
@@ -1547,10 +1576,12 @@ export const REFERENCE_PROGRAM_MAPS = {
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
- * `branches`, the identifiers of the passive branches it needs, those that open no action, and `gear`,
- * the items it wears. A program that needs neither has no entry, and either list may be left out. The
- * balance instrument's mode `progression` buys the branches from the character's practice and puts the
- * gear on from the stock it brings out for the program (`balance/character.mjs`).
+ * `branches`, the identifiers of the passive branches it needs, those that open no action, `gear`,
+ * the items it wears, and `enchanted`, the power put into each of those items it wears enchanted, by
+ * item (D-794). A program that needs none of the three has no entry, and each may be left out. The
+ * balance instrument's mode `progression` buys the branches from the character's practice, puts the
+ * gear on from the stock it brings out for the program and enchants it with a fang of that stock
+ * (`balance/character.mjs`).
  */
 export const REFERENCE_PROGRAM_NEEDS = {
   wastelandCleanFlame: { branches: ["cleanFlame"] },
@@ -1574,9 +1605,19 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["secondSkin", "strongerSpark"],
     gear: ["leatherTunic"],
   },
+  slopeRidgeWarmTunic: {
+    branches: ["strongerSpark"],
+    gear: ["leatherTunic"],
+    enchanted: { leatherTunic: "warmth" },
+  },
   forestLairClub: {
     branches: ["secondSkin", "strongerSpark"],
     gear: ["club", "bandage", "bandage", "bandage"],
+  },
+  forestLairFlameClub: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["club", "bandage", "bandage", "bandage"],
+    enchanted: { club: "flame" },
   },
   wastelandDenEmber: { branches: ["strongerSpark"] },
   wastelandDenFrost: { branches: ["strongerSpark"] },

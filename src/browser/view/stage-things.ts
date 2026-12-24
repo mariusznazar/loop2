@@ -1,9 +1,11 @@
 /**
  * What stands in the scene on the stage: the props, the campfire, the dust, the creature, the met
- * archetype, the glow of Otulina, the character and the cloud of a scuffle, each a card with its picture.
+ * archetype, the glow of Otulina, the character, the pictures of the spells, the signs of the lasting
+ * effects and the pieces of a broken weapon, each a card with its picture.
  * They are drawn after the landscape in the order the timeline gives, with no test for depth, so no tree
  * covers any of them. A card has the place and the size the scene's pixels give it however far away it
- * stands, so its pixels stay equal (D-349). A figure of layers is a card for each layer, all in the plane
+ * stands, so its pixels stay equal while the camera is not closer (D-349). A figure of layers is a card for
+ * each layer, all in the plane
  * of the line the figure stands on (D-711).
  */
 import {
@@ -18,15 +20,16 @@ import {
 import type { Scene, Texture } from "three";
 import type { QuarterTurns } from "../sim/data/figure-parts.js";
 import { SCENE } from "../sim/data/scene.js";
-import type { FigureLayer } from "./scene-figure.js";
+import {
+  USUAL_VIEW,
+  placeInFrame,
+  placeInScene,
+  type ViewRect,
+} from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
-import { spriteOf } from "./scene-sprite.js";
-import type {
-  SceneFigure,
-  SceneGlow,
-  SceneShown,
-  SceneThing,
-} from "./scene-timeline.js";
+import { spriteOf, type ScenePoint } from "./scene-sprite.js";
+import type { SceneGlow, SceneShown } from "./scene-timeline.js";
+import type { SceneFigure, SceneLayer, SceneThing } from "./scene-thing.js";
 import { groundPlace } from "./stage-camera.js";
 import { EDGE_SETTLED, textureOf } from "./stage-landscape.js";
 import { lightFromGround, replacedIn } from "./stage-light.js";
@@ -54,14 +57,25 @@ type Card = Pick<SceneThing, "x" | "y" | "mirrored"> & {
   geometry: PlaneGeometry;
   material: CardMaterial;
   throwsShadow: boolean;
+  /** Stands in the plane of the characters, however high its lower edge is. */
+  inAir?: boolean;
 };
 
 /** Where the card of a thing of one picture lies in it: nowhere else than the thing itself. */
 const WHOLE = { x: 0, y: 0 };
 
+/** The part of a cell that is all of it, in shares of the cell. */
+const ALL = { left: 0, top: 0, width: 1, height: 1 };
+
+/** A rectangle of a cell, in shares of the cell as drawn. */
+type Share = typeof ALL;
+
 export type StageThings = {
-  /** Sets the cards for one instant; `pixel` is how many pixels of the canvas one pixel of the scene takes. */
-  show: (shown: SceneShown, pixel: number) => void;
+  /**
+   * Sets the cards for one instant; `pixel` is how many pixels of the canvas one pixel of the frame takes,
+   * and `view` the rectangle of the scene the frame shows, the whole of it without one.
+   */
+  show: (shown: SceneShown, pixel: number, view?: ViewRect) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
 };
@@ -115,15 +129,16 @@ function materialOf(
 }
 
 /**
- * A card of one unit that shows one frame of a sheet, its zero in the middle of its lower edge. The frame
- * is mirrored first and turned after, by quarter turns against the clock, by which corner of the cell goes
- * to which corner of the card, so no pixel is made anew (D-711).
+ * A card of one unit that shows one frame of a sheet, or the `share` of the frame, its zero in the middle of
+ * its lower edge. The frame is mirrored first and turned after, by quarter turns against the clock, by
+ * which corner of the cell goes to which corner of the card, so no pixel is made anew (D-711).
  */
 function frameGeometry(
   frame: number,
   frames: number,
   turns: QuarterTurns,
   mirrored: boolean,
+  share: Share,
 ): PlaneGeometry {
   const geometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const uv = geometry.getAttribute("uv");
@@ -137,8 +152,10 @@ function frameGeometry(
       [1 - right, 1 - down],
       [down, 1 - right],
     ][turns];
-    const inFrame = mirrored ? 1 - across : across;
-    uv.setXY(corner, (frame + inFrame) / frames, 1 - below);
+    const inPart = mirrored ? 1 - across : across;
+    const inFrame = share.left + inPart * share.width;
+    const fromTop = share.top + below * share.height;
+    uv.setXY(corner, (frame + inFrame) / frames, 1 - fromTop);
   }
   return geometry;
 }
@@ -176,6 +193,26 @@ function glowTexture(
   return texture;
 }
 
+/**
+ * Where the part of a layer lies in its cell as mirrored and turned, from the left and top of that cell,
+ * and its size there.
+ */
+function partAsSeen(
+  { picture, turns, mirrored }: SceneLayer,
+  { left, top, width, height }: NonNullable<SceneLayer["part"]>,
+) {
+  const [w, h] = [picture.width, picture.height];
+  const from = mirrored ? w - left - width : left;
+  const [right, under] = [w - from - width, h - top - height];
+  const [x, y, across, down] = [
+    [from, top, width, height],
+    [top, right, height, width],
+    [right, under, width, height],
+    [under, from, height, width],
+  ][turns];
+  return { x, y, width: across, height: down };
+}
+
 /** The value under the key, made at its first use. */
 function kept<Value>(
   values: Map<string, Value>,
@@ -189,18 +226,32 @@ function kept<Value>(
   return made;
 }
 
+/** The place of the scene nearest to the given one that the view shows on a whole pixel of the canvas. */
+function onWholePixel(
+  place: ScenePoint,
+  pixel: number,
+  view: ViewRect,
+): ScenePoint {
+  const { x, y } = placeInFrame(place, view);
+  const whole = (at: number) => Math.round(at * pixel) / pixel;
+  return placeInScene({ x: whole(x), y: whole(y) }, view);
+}
+
 /**
  * Puts a card at its place. The edges of its thing are rounded to whole pixels of the canvas, so a figure
  * on its way keeps equal pixels, and the card lies whole pixels of the scene from them, so no layer of a
  * figure parts from another. What stands below the ground line, such as the sheet of a creature with empty rows
  * under its feet, stands in the plane of the characters and only reaches lower.
  */
-function setCard(mesh: Mesh, card: Card, pixel: number): void {
+function setCard(mesh: Mesh, card: Card, pixel: number, view: ViewRect): void {
   const { width, height, mirrored } = card;
-  const x = Math.round(card.x * pixel) / pixel - EDGE_SETTLED + card.inThing.x;
-  const stood = Math.round(card.y * pixel) / pixel;
+  const whole = onWholePixel(card, pixel, view);
+  const x = whole.x - EDGE_SETTLED + card.inThing.x;
+  const stood = whole.y;
   const y = stood + card.inThing.y;
-  const line = Math.min(stood, SCENE.groundLine);
+  const line = card.inAir
+    ? SCENE.groundLine
+    : Math.min(stood, SCENE.groundLine);
   const { position, perPixel } = groundPlace(x + width / 2, line);
   mesh.geometry = card.geometry;
   mesh.material = card.material;
@@ -227,10 +278,14 @@ export function addThings(
     frames: number,
     turns: QuarterTurns = 0,
     mirrored = false,
-  ) =>
-    kept(geometries, `${frame}/${frames} ${turns} ${mirrored}`, () =>
-      frameGeometry(frame, frames, turns, mirrored),
+    share: Share = ALL,
+  ) => {
+    const { left, top, width, height } = share;
+    const key = `${frame}/${frames} ${turns} ${mirrored} ${left},${top},${width},${height}`;
+    return kept(geometries, key, () =>
+      frameGeometry(frame, frames, turns, mirrored, share),
     );
+  };
 
   function pictureMaterial(href: string, grey: boolean, embers: boolean) {
     const map = kept(textures, href, () => textureOf(href, pictures));
@@ -253,31 +308,40 @@ export function addThings(
     const embers = !grey && (mark === "full-flame" || mark === "small-flame");
     const material = pictureMaterial(href, grey, embers);
     const geometry = geometryOf(frame, frames);
-    // Flames and dust let the light through, so they throw no shadow. A grey fire is out: its stones and
-    // wood shade the snow as any prop does.
+    // Flames and dust let the light through, and a spell and a sign are no solid things, so they throw no
+    // shadow. A grey fire is out: its stones and wood shade the ground as any prop does.
     const throwsShadow = grey || mark === undefined;
+    const inAir = mark === "spell" || mark === "sign";
     return {
       ...{ x, y, inThing: WHOLE, width, height },
-      ...{ mirrored, geometry, material, throwsShadow },
+      ...{ mirrored, geometry, material, throwsShadow, inAir },
     };
   }
 
   /** The card of a layer. Its cell is turned and mirrored by the card's picture, never by the card. */
-  function layerCard(figure: SceneFigure, layer: FigureLayer): Card {
+  function layerCard(figure: SceneFigure, layer: SceneLayer): Card {
     const { picture, cell, turns } = layer;
-    const sideways = turns % 2 === 1;
-    const width = sideways ? picture.height : picture.width;
-    const height = sideways ? picture.width : picture.height;
+    const part = layer.part ?? {
+      ...{ left: 0, top: 0 },
+      ...{ width: picture.width, height: picture.height },
+    };
+    const seen = partAsSeen(layer, part);
+    const share = {
+      left: part.left / picture.width,
+      top: part.top / picture.height,
+      width: part.width / picture.width,
+      height: part.height / picture.height,
+    };
     // The frame reaches `sink` rows below the line the figure stands on.
     const top = figure.sink - figure.height;
     return {
       x: figure.x,
       y: figure.y,
-      inThing: { x: layer.x, y: top + layer.y + height },
-      width,
-      height,
+      inThing: { x: layer.x + seen.x, y: top + layer.y + seen.y + seen.height },
+      width: seen.width,
+      height: seen.height,
       mirrored: false,
-      geometry: geometryOf(cell, picture.frames, turns, layer.mirrored),
+      geometry: geometryOf(cell, picture.frames, turns, layer.mirrored, share),
       material: pictureMaterial(spriteOf(picture).href, false, false),
       throwsShadow: true,
     };
@@ -318,7 +382,7 @@ export function addThings(
   }
 
   return {
-    show(shown, pixel) {
+    show(shown, pixel, view = USUAL_VIEW) {
       const cards = cardsOf(shown);
       while (meshes.length < cards.length) {
         const mesh = new Mesh();
@@ -329,7 +393,7 @@ export function addThings(
       meshes.forEach((mesh, index) => {
         const card = cards.at(index);
         mesh.visible = card !== undefined;
-        if (card !== undefined) setCard(mesh, card, pixel);
+        if (card !== undefined) setCard(mesh, card, pixel, view);
       });
     },
     release() {

@@ -182,8 +182,8 @@ function fedRuns({ candidate, practice, maxRuns }, start) {
  * made once for every entry. The candidate's runs, each fill and the closing fill are each at most
  * `maxRuns`, and a fill that ends short of its target ends the candidate's runs. Each run has the
  * program and ranks of its map and is seeded by its place among the runs of the attempt. A run of the
- * candidate goes with the craftsman's things its program names, made from the chest (`withThings`),
- * where its map stands after the meeting map. Gives the
+ * candidate goes with its `standing` things, the craftsman's things its program names that stand on its
+ * map, made from the chest (`withThings`). Gives the
  * attempts in the order of `entries`, each of the shape of an attempt on the candidate's map, with the
  * supplier's map as `feederMapId`.
  */
@@ -299,9 +299,9 @@ export function* stockSteps({
   const open = takes.filter((_, index) => stocks[index] === null);
   if (open.length === 0) return stocks;
   const shared = { practice, gear, maxRuns };
-  const byCandidate = yield candidates.map((candidate) => ({
+  const byCandidate = yield candidates.map(({ mapId, program, branches }) => ({
     name: "stockAttempts",
-    args: { ...shared, takes: open, candidate },
+    args: { ...shared, takes: open, candidate: { mapId, program, branches } },
   }));
   const nearest = open.map((take, at) =>
     bestAttempt(
@@ -339,8 +339,9 @@ export function* stockSteps({
 
 /**
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
- * `candidates` (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best,
- * `branches` the passive branches and `gear` the gear it names), with the character's `practice`, one
+ * `candidates` (`{ mapId, program, branches, gear, enchanted, standing, feed }`, each map solved, each
+ * program its best, `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it
+ * names, `standing` the craftsman's things that stand on its map), with the character's `practice`, one
  * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling thread.
  */
 export function stocksFor(options) {
@@ -355,8 +356,10 @@ export function stocksFor(options) {
 
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best, `branches` the
- * passive branches and `gear` the gear it names), with the character's `practice`: the attempt on one
+ * (`{ mapId, program, branches, gear, enchanted, standing, feed }`, each map solved, each program its
+ * best, `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it names,
+ * `standing` the craftsman's things that stand on its map), with the character's `practice`: the
+ * attempt on one
  * map from an empty chest that holds the whole list in the fewest runs, the earliest of equals. Only
  * where none holds
  * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best

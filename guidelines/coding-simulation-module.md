@@ -14,7 +14,9 @@ wytyczne kodowania.
 
 Zmiana symulacji, która nie ma zmieniać rozgrywki — przeniesienie kodu między
 plikami, przebudowa funkcji — dowodzi tego identycznym wynikiem pełnego pomiaru
-`progression` przed nią i po niej; jak, mówi sekcja „Changes that need a full
+`progression --full` przed nią i po niej; szybki pomiar, domyślny, tu nie
+wystarcza. Za „przed” może służyć zapisany pełny pomiar, gdy zgadzają się oba
+jego odciski, gry i przyrządu. Jak to zrobić, mówi sekcja „Changes that need a
 measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 
 ## Files of this kind
@@ -22,7 +24,9 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | File                                         | Status      | Decision |
 | -------------------------------------------- | ----------- | -------- |
 | `src/browser/sim/action-targets.ts`          | copy        | —        |
+| `src/browser/sim/attack-cooldown.ts`         | copy        | —        |
 | `src/browser/sim/body.ts`                    | copy        | —        |
+| `src/browser/sim/branch-actions.ts`          | copy        | —        |
 | `src/browser/sim/carried-numbers.ts`         | copy        | —        |
 | `src/browser/sim/carried-outings.ts`         | copy        | —        |
 | `src/browser/sim/carried-programs.ts`        | copy        | —        |
@@ -36,6 +40,8 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/completed-understanding.ts` | copy        | —        |
 | `src/browser/sim/document-checks.ts`         | copy        | —        |
 | `src/browser/sim/element-words.ts`           | copy        | —        |
+| `src/browser/sim/enchanting.ts`              | copy        | —        |
+| `src/browser/sim/fault-marks.ts`             | copy        | —        |
 | `src/browser/sim/first-rule.ts`              | copy        | —        |
 | `src/browser/sim/former-names-lookup.ts`     | copy        | —        |
 | `src/browser/sim/game.ts`                    | exemplar    | D-35     |
@@ -64,11 +70,14 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/random.ts`                  | copy        | —        |
 | `src/browser/sim/reset-scope.ts`             | copy        | —        |
 | `src/browser/sim/resurrection.ts`            | copy        | —        |
+| `src/browser/sim/rule-conditions.ts`         | copy        | —        |
+| `src/browser/sim/rule-faults.ts`             | copy        | —        |
 | `src/browser/sim/run-end.ts`                 | copy        | —        |
 | `src/browser/sim/run-readouts.ts`            | copy        | —        |
 | `src/browser/sim/run-record.ts`              | copy        | —        |
 | `src/browser/sim/run.ts`                     | copy        | —        |
 | `src/browser/sim/safe-moment.ts`             | copy        | —        |
+| `src/browser/sim/shared-condition.ts`        | copy        | —        |
 | `src/browser/sim/skills.ts`                  | do not copy | —        |
 | `src/browser/sim/solving.ts`                 | copy        | —        |
 | `src/browser/sim/spells.ts`                  | copy        | —        |

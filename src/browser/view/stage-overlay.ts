@@ -1,8 +1,8 @@
 /**
- * What the stage draws last, over the tint and the cold layer: the frost on the edges of the frame and,
- * over it, the specks of light of a completion (D-315, D-372). Both are squares of whole pixels of the
- * scene on its grid, sharp and in the colours of their tokens, with no light, fog, glow or blur. The
- * shape of the frost is geometry and stands here.
+ * What the stage draws last, over the warmth, the gold and the cold layer: the frost on the edges of the
+ * frame and, over it, the specks of light of a completion (D-315, D-372). Both are squares of whole
+ * pixels of the scene on its grid, sharp and in the colours of their tokens, with no light, fog, glow or
+ * blur. The shape of the frost and that of a speck are geometry and stand here.
  */
 import {
   DataTexture,
@@ -15,7 +15,7 @@ import {
 import type { WebGLRenderer } from "three";
 import { SCENE } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
-import type { SceneShown } from "./scene-timeline.js";
+import type { SceneShown, SceneSpeckShown } from "./scene-timeline.js";
 
 /**
  * The teeth of the frost's inner edge along one edge of the frame, each row of teeth as one period of
@@ -92,6 +92,19 @@ function paint(picture: DataView, x: number, y: number, colour: number): void {
   picture.setUint32(pixel * 4, colour * 256 + 255);
 }
 
+/**
+ * Paints a speck: a light pixel and, at its right, a dark one. On dark ground the light one stands out
+ * and on light ground the dark one, so the specks need no word of the ground they rise over.
+ */
+function paintSpeck(
+  picture: DataView,
+  { x, y }: SceneSpeckShown,
+  { light, dark }: SceneLook["specks"],
+): void {
+  paint(picture, x, y, light);
+  paint(picture, x + 1, y, dark);
+}
+
 export type StageOverlay = {
   /** Draws the frost and the specks of one instant over what stands on the canvas. */
   draw: (shown: Pick<SceneShown, "strengths" | "specks">) => void;
@@ -145,8 +158,7 @@ export function createOverlay(
         if (thickness !== frosted) paintFrost(thickness);
         pixels.set(frost);
         const picture = new DataView(pixels.buffer);
-        for (const { x, y, shade } of specks)
-          paint(picture, x, y, look.specks[shade]);
+        for (const speck of specks) paintSpeck(picture, speck, look.specks);
         texture.needsUpdate = true;
         painted = asked;
       }

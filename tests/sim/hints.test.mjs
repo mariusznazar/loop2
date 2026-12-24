@@ -177,6 +177,7 @@ const KIND_OF = {
   copyChange: "step",
   ruleCannotStart: "step",
   pickAnimation: "animation",
+  sharedCondition: "advice",
 };
 const MOMENT_OF = {
   headquartersSteps: { kind: "visit", screen: "headquarters" },
@@ -192,6 +193,7 @@ const MOMENT_OF = {
   copyChange: { kind: "copyChanged" },
   ruleCannotStart: { kind: "ruleCannotStart" },
   pickAnimation: { kind: "copyTwoRules" },
+  sharedCondition: { kind: "sharedCondition" },
 };
 
 // every text part of every hint, wherever the data hold one
@@ -213,7 +215,7 @@ function allTexts(hint) {
   return texts;
 }
 
-test("the data hold the thirteen hints of the new tutorial, each of its kind and at its moment", () => {
+test("the data hold the fourteen hints of the new tutorial, each of its kind and at its moment", () => {
   // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
   assert.deepEqual(Object.keys(HINTS).sort(), Object.keys(KIND_OF).sort());
   for (const id of Object.keys(KIND_OF)) {
@@ -531,7 +533,7 @@ test("a part carries a role only where the table puts one: Teraz, Potem, stoi, n
   ]);
 });
 
-test("the name enters a text only as {imię}, in the nominative, and the data hold no counter placeholder", () => {
+test("the name enters a text only as {imię}, in the nominative, the advice of a common condition only with its two placeholders, and the data hold no counter placeholder", () => {
   // decision: D-530 "The character's name enters a text of the tutorial (D-482) only in the nominative, and the text holds no word that changes with the sex of the character or of the player, the game declining no name the player types."
   const strings = [];
   (function collect(value) {
@@ -543,7 +545,10 @@ test("the name enters a text only as {imię}, in the nominative, and the data ho
   })(HINTS);
   for (const text of strings) {
     for (const placeholder of text.match(/\{[^}]*\}/g) ?? []) {
-      assert.equal(placeholder, "{imię}", `placeholder in „${text}”`);
+      assert.ok(
+        ["{imię}", "{reguły}", "{warunek}"].includes(placeholder),
+        `placeholder in „${text}”`,
+      );
     }
     assert.ok(!/\bAl[aią]\b/.test(text), `no sample name in „${text}”`);
   }

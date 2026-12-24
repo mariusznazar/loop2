@@ -46,7 +46,9 @@ export function propSide(
  * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
  * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484; mending
  * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
- * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well).
+ * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well; the
+ * four „Zaklnij”, each of which takes a wolf's fang; and taking a campfire apart, „Rozbierz — ognisko”,
+ * D-367, which puts sticks into it).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
@@ -63,6 +65,11 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
   "repair",
   "sharpen",
   "patch",
+  "dismantleCampfire",
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
 ]);
 
 /**
@@ -79,7 +86,8 @@ export type SceneEffect =
  * this one and the events the simulation returned with it (D-04), the mage standing with its frame's
  * left edge at `mageX`; null where the reading shows none. The scene has no event of a hit or a
  * miss, so the backpack tells: a gathering that put a piece of its resource into it hit, and „Zbierz”
- * that put none missed (D-66). „Obchód” never shows a miss. A reading of a map run started has no
+ * that put none missed (D-66). „Obchód” never shows a miss, and „Przywołaj”, which brings its piece as
+ * a gathering does, shows a flight only (D-365). A reading of a map run started has no
  * previous reading of it, and a reading that carries more than one end of a gathering, as after a tab
  * left in the background, carries effects that are all overdue, so it shows none (D-317); nor does a
  * reading in which an action that takes pieces out of the backpack also ended, since the backpack's
@@ -99,7 +107,11 @@ export function sceneEffect(
   const ends = events.flatMap((e) => {
     if (e.kind !== "activityFinished" || e.activity.kind !== "rule") return [];
     const { action } = e.activity;
-    return action.kind === "gather" || action.kind === "patrol" ? [action] : [];
+    return action.kind === "gather" ||
+      action.kind === "patrol" ||
+      action.kind === "summon"
+      ? [action]
+      : [];
   });
   if (ends.length !== 1) return null;
   // The end of an action that takes pieces out of the backpack in the same reading leaves only a net
@@ -114,7 +126,8 @@ export function sceneEffect(
   const { kind, resource } = ends[0];
   const gained =
     run.character.backpack[resource] > was.character.backpack[resource];
-  if (!gained && kind === "patrol") return null;
+  // A miss is shown for „Zbierz” alone: „Obchód” never shows one, and „Przywołaj” has no miss (D-365).
+  if (!gained && kind !== "gather") return null;
   const { place, picture } = SCENE_PROPS[resource];
   const middle = place.x + picture.width / 2;
   if (!gained)

@@ -145,7 +145,7 @@ function cellBar(id: BodyCellId, meter: BodyMeter): CellBar {
 /**
  * The parts of a cell as the shared control draws them, with its states as marks for run-screen.css:
  * `alarm` for a value below its threshold, `note-danger` for „marznie” and „głoduje”, and
- * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-337, D-509).
+ * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-509).
  */
 function cellParts(cell: BodyRowCell): CellParts {
   const marks = [
@@ -259,14 +259,20 @@ export function BodyRowCells({
   // A character without nature energy has three cells (D-178): the second pair holds health alone, and
   // the row's class `three` gives the first pair the width of its two cells (run-screen.css).
   const pairs = [cells.slice(0, 2), cells.slice(2)];
-  // The explanation speaks of the character as the map of the run lets its skills act (D-120).
+  // The explanation speaks of the character as the map of the run lets its skills act (D-120), and of
+  // the warm meal that the run holds, which takes its share of the cooling (D-58, D-450).
   const explanation =
     open === null
       ? null
-      : bodyExplanation(open, map, {
-          ...run.character,
-          skills: skillsOn(run.character.skills, run.mapId),
-        });
+      : bodyExplanation(
+          open,
+          map,
+          {
+            ...run.character,
+            skills: skillsOn(run.character.skills, run.mapId),
+          },
+          run,
+        );
   const toggle = (id: BodyCellId) =>
     setOpen((current) => (current === id ? null : id));
   return (

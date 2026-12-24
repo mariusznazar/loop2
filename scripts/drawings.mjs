@@ -54,7 +54,7 @@ function compile(root) {
 }
 
 // What the data know of each thing a variant can stand for: its parts, by kind and key.
-function knownParts({ characters, creatures, props, landscapes }) {
+function knownParts({ characters, creatures, props, kinds }) {
   const keysOf = (record, parts) =>
     Object.fromEntries(
       Object.entries(record).map(([key, value]) => [
@@ -67,7 +67,7 @@ function knownParts({ characters, creatures, props, landscapes }) {
     creatures: keysOf(creatures, (sheets) => sheets),
     things: { campfire: ["full", "low"], dust: ["picture"] },
     props: Object.keys(props),
-    landscapes: keysOf(landscapes, (landscape) => landscape.treePictures),
+    landscapes: keysOf(kinds, (kind) => kind.pictures),
   };
 }
 

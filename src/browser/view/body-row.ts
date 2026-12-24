@@ -6,18 +6,21 @@ import {
 } from "../sim/body.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { ITEMS } from "../sim/data/items.js";
-import type { MapDef } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
+import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
+import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
-import type { Body, MapRun, RunCharacter } from "../sim/types.js";
+import type { Body, MapRun, RunCharacter, WarmMeal } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import {
+  coolingTakenAway,
   insulatedCooling,
   nothingWorn,
   type Worn,
-  wornInsulation,
 } from "../sim/worn.js";
 
 /**
@@ -62,8 +65,8 @@ export type BodyNote = { text: string; danger: boolean };
 
 /**
  * The words of the note under temperature: „marznie” in `danger`, otherwise „przy ogniu”, „nie
- * stygnie”, „otulina {n} min”, „otulina, {n} ciosów” or „bez ognia {n} min” in `text-secondary`
- * (D-337). Pure.
+ * stygnie”, „otulina {n} min”, „otulina, {n} ciosów”, „ciepłe ubranie {n} min” or „bez ognia {n}
+ * min” in `text-secondary` (D-337). Pure.
  */
 export function temperatureNoteText(note: TemperatureNote): BodyNote {
   switch (note.kind) {
@@ -77,6 +80,8 @@ export function temperatureNoteText(note: TemperatureNote): BodyNote {
       return { text: `otulina ${note.minutes} min`, danger: false };
     case "wrap-blows":
       return { text: `otulina, ${note.blows} ciosów`, danger: false };
+    case "warm-clothing":
+      return { text: `ciepłe ubranie ${note.minutes} min`, danger: false };
     case "minutes":
       return { text: `bez ognia ${note.minutes} min`, danger: false };
   }
@@ -112,7 +117,7 @@ export type BodyMeter =
   | { kind: "bar"; share: number }
   | { kind: "scale"; share: number; zone: TemperatureZone };
 
-/** What acts on the character, as the frame of the temperature cell says it (D-337). */
+/** What acts on the character, as the frame of the temperature cell says it (D-509). */
 export type TemperatureFrame = "warming" | "cooling" | "plain";
 
 /** A cell of the body row as it is drawn: name and number apart, meter, alarm, note and frame. */
@@ -166,14 +171,19 @@ function zoneOf(temperature: number): TemperatureZone {
 }
 
 /**
- * What acts on the character, for the frame of the temperature cell (D-337): warming while
- * something burns on the character's tile or Otulina lasts, whatever the temperature, otherwise
+ * What acts on the character, for the frame of the temperature cell (D-509): warming while
+ * something burns on the character's tile, Otulina lasts or worn enchanted clothing warms, whatever
+ * the temperature, otherwise
  * cooling where the map is colder than its body, and plain where it is not. The frame speaks of the
  * map, so the step of the body it asks is given no warmth and nothing worn, though the step of a map
  * run cools by what the clothing worn leaves of the map's cooling (D-58). Pure.
  */
 function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
-  if (warmthAt(run, run.character.at) > 0 || wrapLeft(run) !== null)
+  if (
+    warmthAt(run, run.character.at) > 0 ||
+    wrapLeft(run) !== null ||
+    clothingWarmthLeft(run) !== null
+  )
     return "warming";
   const cooled = bodyMinute(run.body, 0, map).body.temperature;
   return cooled < run.body.temperature ? "cooling" : "plain";
@@ -269,12 +279,44 @@ function wearsClothing(worn: Worn): boolean {
   );
 }
 
+/** What of a map run the explanation of temperature reads for what warms the character. */
+export type WarmedRun = Pick<
+  MapRun,
+  "mapId" | "minute" | "character" | "wrap" | "warmMeal"
+>;
+
+/**
+ * The sentence of the worn enchanted clothing that warms in `run`, led by its space; empty where
+ * none warms and under Otulina, to whose warmth it is not added (D-450).
+ */
+function clothingSentence(run: WarmedRun | undefined): string {
+  if (run === undefined || wrapLeft(run) !== null) return "";
+  const minutes = clothingWarmthLeft(run);
+  return minutes === null
+    ? ""
+    : ` Ciepłe ubranie ogrzewa ciało o ${plain(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
+}
+
+/**
+ * The sentence of the warm `meal`, led by its space; empty where none lasts and where the clothing
+ * `worn` alone reaches the cap of D-58, so that the meal slows nothing (D-450).
+ */
+function mealSentence(worn: Worn, meal: WarmMeal | null): string {
+  if (
+    meal === null ||
+    coolingTakenAway(worn, meal) === coolingTakenAway(worn, null)
+  )
+    return "";
+  return ` Po ciepłym posiłku ciało jeszcze przez ${meal.minutesLeft} min stygnie o ${BRANCHES.warmMeal.effect.percent} % wolniej.`;
+}
+
 /**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
  * data and, for temperature, of the map's and of the clothing `character` wears, none by default: the
  * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
- * clothing the words say so. For health, what lowers it and how fast, outside combat and in it, and
+ * clothing the words say so. On a map that cools the body the fall counts the warm meal of `run`,
+ * where it is given, and the words then tell the warmth of its enchanted clothing and the meal. For health, what lowers it and how fast, outside combat and in it, and
  * how fast it comes back: the data's regain with the ranks bought in the `skills` of `character`,
  * none where it is given no skills (D-387). The skills count as given, so the caller leaves out those
  * the map of the run suppresses (D-120). Pure.
@@ -283,24 +325,29 @@ export function bodyExplanation(
   id: BodyCellId,
   map: MapDef,
   character: Worn & Partial<Pick<RunCharacter, "skills">> = nothingWorn(),
+  run?: WarmedRun,
 ): string {
   const rules = BALANCE.body;
   switch (id) {
     case "temperature": {
+      const meal = run?.warmMeal ?? null;
       const mapCooling = Number(
         (
           rules.coolingPerDegreeBelow *
           Math.max(0, rules.startTemperature - map.ambientTemperature)
         ).toFixed(6),
       );
-      const cooling = insulatedCooling(mapCooling, wornInsulation(character));
+      const cooling = insulatedCooling(
+        mapCooling,
+        coolingTakenAway(character, meal),
+      );
       const clothed = wearsClothing(character)
         ? " w tym, co postać ma na sobie"
         : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${plain(map.ambientTemperature)} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":

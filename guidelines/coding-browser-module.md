@@ -53,6 +53,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |
 | `src/browser/view/knowledge-screen.tsx`            | copy        | —        |
 | `src/browser/view/last-resort.ts`                  | copy        | —        |
+| `src/browser/view/map-landscape.ts`                | copy        | —        |
 | `src/browser/view/map-lines.ts`                    | copy        | —        |
 | `src/browser/view/maps-entry.ts`                   | copy        | —        |
 | `src/browser/view/maps-screen.tsx`                 | copy        | —        |
@@ -72,6 +73,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/program-panel.tsx`               | copy        | —        |
 | `src/browser/view/programs-entry.ts`               | do not copy | —        |
 | `src/browser/view/rule-editing.tsx`                | do not copy | —        |
+| `src/browser/view/rule-fault-words.ts`             | copy        | —        |
+| `src/browser/view/rule-fault.tsx`                  | copy        | —        |
 | `src/browser/view/rule-list.tsx`                   | do not copy | —        |
 | `src/browser/view/rule-panel.tsx`                  | copy        | —        |
 | `src/browser/view/rule-picks.ts`                   | copy        | —        |
@@ -83,7 +86,11 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/run-screen.tsx`                  | copy        | —        |
 | `src/browser/view/scene-actions.ts`                | copy        | —        |
 | `src/browser/view/scene-archetype.ts`              | copy        | —        |
+| `src/browser/view/scene-closer-view.ts`            | copy        | —        |
 | `src/browser/view/scene-depth.ts`                  | copy        | —        |
+| `src/browser/view/scene-fight-plan.ts`             | copy        | —        |
+| `src/browser/view/scene-fight-frame.ts`            | copy        | —        |
+| `src/browser/view/scene-fight-shown.ts`            | copy        | —        |
 | `src/browser/view/scene-fight.ts`                  | copy        | —        |
 | `src/browser/view/scene-figure.ts`                 | copy        | —        |
 | `src/browser/view/scene-gathering.ts`              | copy        | —        |
@@ -94,13 +101,17 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-movement.ts`               | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
 | `src/browser/view/scene-pictures.ts`               | copy        | —        |
+| `src/browser/view/scene-readings.ts`               | copy        | —        |
 | `src/browser/view/scene-round.ts`                  | copy        | —        |
 | `src/browser/view/scene-sheet.tsx`                 | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
+| `src/browser/view/scene-thing.ts`                  | copy        | —        |
 | `src/browser/view/scene-timeline.ts`               | copy        | —        |
+| `src/browser/view/scene-turn-looks.ts`             | copy        | —        |
 | `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
+| `src/browser/view/shared-condition-words.ts`       | copy        | —        |
 | `src/browser/view/stage-camera.ts`                 | copy        | —        |
 | `src/browser/view/stage-finish.ts`                 | copy        | —        |
 | `src/browser/view/stage-landscape.ts`              | copy        | —        |
@@ -448,8 +459,10 @@ zdań nad grą albo w karcie; zdania o utracie stoją, aż gracz je zamknie (D-4
 D-286, D-96).
 
 `startApp` tworzy też jednego gospodarza sceny (`createSceneHost` z `scene-host.ts`),
-poza każdym widokiem gry, i podaje go razem z adresem nieruchomego obrazka jako
-`scene` przez `createGameView` i `createRunEntry` do ekranu Przejście, więc gry
+poza każdym widokiem gry, i podaje go razem z adresami nieruchomych obrazków miejsc,
+każdy pod nazwą swojego pliku, jako `scene` (typ `PageScene` z `run-entry.ts`) przez
+`createGameView` do `createRunEntry`. Wpis wybiera z nich obrazek rodzaju miejsca mapy
+i oddaje go z gospodarzem ekranowi Przejście, więc gry
 budowane jedna po drugiej dzielą jego płótno i obrazy (D-407). `createGameView`
 woła jego `newGame()`, wpis Przejścia `enter()` i `leave()` tam, gdzie mówi o tym
 stanowi ekranu, oraz `leave()` przy `dispose()`, a ekran `cover()` i oddaje jego

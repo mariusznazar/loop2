@@ -57,6 +57,19 @@ function overlayFile(name) {
 const SWEEP_FLAGS = ["--map", "forest", "--program", "forestBest"];
 
 /**
+ * A result of the full measurement without the two lines of fingerprints that end it, which
+ * `tests/balance/saved-progression.test.mjs` checks.
+ */
+function withoutFingerprints(printed) {
+  const at = printed.indexOf("\nFingerprint of the game: ");
+  assert.match(
+    printed.slice(at),
+    /^\nFingerprint of the game: .*\nFingerprint of the instrument: .*\n$/,
+  );
+  return printed.slice(0, at);
+}
+
+/**
  * Runs `work` with a renewal of one use longer than any run, so no spent use returns in it and the
  * spent start differs from the full start for a death with practice; the overlay is restored once
  * `work` has ended.
@@ -720,6 +733,7 @@ test("the progression command prints the measurement's table and sentence, and w
     "forest",
     "--programs",
     "forestBest,emptyProgram",
+    "--full",
   ]).options;
   const plain = await runCommand("progression", given);
   assert.deepEqual(plain.files, []);
@@ -730,12 +744,12 @@ test("the progression command prints the measurement's table and sentence, and w
       programIds: ["forestBest", "emptyProgram"],
     }),
   );
-  assert.equal(plain.printed, expected);
+  assert.equal(withoutFingerprints(plain.printed), expected);
   assert.ok(plain.printed.startsWith("| Map | Program |"));
   const target = path.join("somewhere", "progression.md");
   const written = await runCommand("progression", { ...given, out: target });
   assert.equal(written.printed, "");
-  assert.deepEqual(written.files, [{ path: target, content: expected }]);
+  assert.deepEqual(written.files, [{ path: target, content: plain.printed }]);
 });
 
 test("the progression command reads tuning seeds, needs --maps with them, and no other command takes the flag", async () => {
@@ -772,6 +786,7 @@ test("the progression command with tuning seeds prints the measurement made with
     "forest",
     "--programs",
     "forestBest,emptyProgram",
+    "--full",
   ]).options;
   const expected = renderProgression(
     await measureProgression({
@@ -781,7 +796,10 @@ test("the progression command with tuning seeds prints the measurement made with
       programIds: ["forestBest", "emptyProgram"],
     }),
   );
-  assert.equal((await runCommand("progression", given)).printed, expected);
+  assert.equal(
+    withoutFingerprints((await runCommand("progression", given)).printed),
+    expected,
+  );
 });
 
 test("the progression command reads the program of a wall's thing, and no other command takes the flag", () => {
@@ -815,6 +833,7 @@ test("the progression command with the program of a wall's thing prints the meas
     "forestBest,forestLoopWithStock",
     "--thing-program",
     "forestLoopWithStock",
+    "--full",
   ]).options;
   const expected = renderProgression(
     await measureProgression({
@@ -829,7 +848,10 @@ test("the progression command with the program of a wall's thing prints the meas
     6,
     "precondition: the measurement gives the third table and its sentence, under the line of the check of the rules",
   );
-  assert.equal((await runCommand("progression", given)).printed, expected);
+  assert.equal(
+    withoutFingerprints((await runCommand("progression", given)).printed),
+    expected,
+  );
 });
 
 test("the program of a wall's thing is refused without the walls of --maps, where it is no reference program, where --programs leaves it out, and where it is the only program", async () => {
@@ -917,9 +939,16 @@ test("the progression command with programs that hold the wall's thing prints th
     renderProgression(await measureProgression(measurement)),
     "precondition: the holder changes what the measurement prints",
   );
-  const given = parseArgs([...argv, "--holder-programs", "forestBest"]);
+  const given = parseArgs([
+    ...argv,
+    "--holder-programs",
+    "forestBest",
+    "--full",
+  ]);
   assert.equal(
-    (await runCommand("progression", given.options)).printed,
+    withoutFingerprints(
+      (await runCommand("progression", given.options)).printed,
+    ),
     expected,
   );
 });

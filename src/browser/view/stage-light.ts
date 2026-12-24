@@ -1,8 +1,9 @@
 /**
- * The light of the scene on the stage: the daylight, the light of the burning campfire, the shadows on the
- * snow and the fog behind the clearing. Colours and strengths come from the look (D-553); where the light
- * comes from, how far it reaches and the kind of shadow are geometry and stand here. A picture is flat, so
- * the light changes the colours of its pixels and never their places.
+ * The light of the scene on the stage: the light of the hour of its map, by night that of the moon, the
+ * light of the burning campfire, the shadows on the ground and the fog behind the clearing. Colours and
+ * strengths come from the look (D-553); where the light comes from, how far it reaches and the kind of
+ * shadow are geometry and stand here. A picture is flat, so the light changes the colours of its pixels
+ * and never their places.
  */
 import {
   AmbientLight,
@@ -21,7 +22,8 @@ import type {
 import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
 import { depthOfLine } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
-import type { SceneShown, SceneThing } from "./scene-timeline.js";
+import type { SceneShown } from "./scene-timeline.js";
+import type { SceneThing } from "./scene-thing.js";
 import { groundPlace } from "./stage-camera.js";
 import type { StageLandscape, StageParts } from "./stage.js";
 
@@ -29,28 +31,31 @@ import type { StageLandscape, StageParts } from "./stage.js";
 const STRENGTH_LENGTH = 16;
 
 /**
- * Where the sun stands, seen from the scene: to the right and on the side of the camera, so that shadows
- * fall to the left and away, and low enough for them to come out from behind what throws them.
+ * Where the sun or the moon stands, seen from the scene: to the right and on the side of the camera, so
+ * that shadows fall to the left and away, and low enough for them to come out from behind what throws them.
  */
 const SUN = new Vector3(1.3, 1, 0.9).normalize();
 
-/** How far from the middle of the ground the sun is set; every tree is nearer to the ground than that. */
+/** How far from the middle of the ground the sun is set; everything that throws a shadow is nearer to the ground than that. */
 const SUN_DISTANCE = 1000;
 
 /** The kind of shadow: soft at its edge, drawn from a picture of so many pixels, blurred over some of them. */
 const SHADOW = { width: 2048, height: 1024, radius: 2 };
 
 /**
- * The light of the fire hangs so far above it that the snow around takes it at a slant and the lit place
+ * The light of the fire hangs so far above it that the ground around takes it at a slant and the lit place
  * has no hard middle. From `range` on there is none of it.
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
 
+/** The props and the fire where the scene puts them. */
+const PLACED = [SCENE_FIRE, ...Object.values(SCENE_PROPS)];
+
 /** The farthest line of the ground on which a prop or the fire stands. */
-const FARTHEST_THING_LINE = Math.min(
-  SCENE_FIRE.place.y,
-  ...Object.values(SCENE_PROPS).map(({ place }) => place.y),
-);
+const FARTHEST_THING_LINE = Math.min(...PLACED.map(({ place }) => place.y));
+
+/** The nearest whole line of the ground behind every shadow of a prop or of the fire. */
+const LINE_BEHIND_SHADOWS = lineBehindShadows();
 
 export type StageLight = {
   /** Sets the light of the fire for one instant. */
@@ -77,10 +82,10 @@ export function replacedIn(text: string, mark: string, by: string): string {
 }
 
 /**
- * Makes the shader of an upright picture light it as the snow it stands on: each column of it takes the
+ * Makes the shader of an upright picture light it as the ground it stands on: each column of it takes the
  * light of the ground right under it, whatever its sheet has below its feet. By its own face a flat
  * picture would take nothing of a light behind it, so a figure in front of the fire would stay cold, and
- * its colours would part from those of the snow.
+ * its colours would part from those of the ground.
  */
 export function lightFromGround(
   shader: Pick<WebGLProgramParametersWithUniforms, "vertexShader">,
@@ -102,12 +107,30 @@ export function drawShadows(renderer: WebGLRenderer): void {
   renderer.shadowMap.type = PCFShadowMap;
 }
 
-/** Fits the picture of the shadows to the ground in the frame, from the farthest tree to the lower edge. */
+function lineBehindShadows(): number {
+  const farthest = Math.max(
+    ...PLACED.map(({ picture, place }) => {
+      const height = picture.height * groundPlace(0, place.y).perPixel;
+      return depthOfLine(place.y) + (height * SUN.z) / SUN.y;
+    }),
+  );
+  let line = FARTHEST_THING_LINE;
+  while (depthOfLine(line) < farthest) line--;
+  return line;
+}
+
+/**
+ * Fits the picture of the shadows to the ground in the frame, from the lower edge to the farthest thing or
+ * wall of the layout, and at least as far as the shadows of the props reach.
+ */
 function fitShadows(
   sun: DirectionalLight,
-  trees: StageLandscape["trees"],
+  { things, walls }: StageLandscape["layout"],
 ): void {
-  const far = Math.min(...trees.map(({ y }) => y));
+  const far = Math.min(
+    LINE_BEHIND_SHADOWS,
+    ...[...things, ...walls].map(({ y }) => y),
+  );
   const corners = [far, SCENE.height].flatMap((line) =>
     [0, SCENE.width].map((x) => groundPlace(x, line).position),
   );
@@ -128,7 +151,7 @@ function fitShadows(
 /** The sun, whose light alone the shadows take away. */
 function sunOf(
   { daylightSide, shadowStrength }: SceneLook,
-  trees: StageLandscape["trees"],
+  layout: StageLandscape["layout"],
 ): DirectionalLight {
   const sun = new DirectionalLight(daylightSide.colour, daylightSide.strength);
   sun.position.copy(SUN).multiplyScalar(SUN_DISTANCE);
@@ -136,7 +159,7 @@ function sunOf(
   sun.shadow.intensity = shadowStrength;
   sun.shadow.mapSize.set(SHADOW.width, SHADOW.height);
   sun.shadow.radius = SHADOW.radius;
-  fitShadows(sun, trees);
+  fitShadows(sun, layout);
   return sun;
 }
 
@@ -165,9 +188,9 @@ export function addLight(
   { look, landscape }: Pick<StageParts, "look" | "landscape">,
 ): StageLight {
   const { daylightAbove, firelight } = look;
-  // The snow throws the light of the sky back, so it comes from all sides alike.
+  // The ground throws the light of the sky back, so it comes from all sides alike.
   const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
-  const sun = sunOf(look, landscape.trees);
+  const sun = sunOf(look, landscape.layout);
   const fire = new PointLight(
     firelight.colour,
     0,

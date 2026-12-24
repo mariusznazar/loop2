@@ -31,7 +31,7 @@ with it standard output holds the result alone.
 | `campaign` | Plays one player from an empty account through the game's own actions | header and summary; with `--out` also the log of each campaign |
 | `programs` | Lists the reference programs in the words the game shows the player, each headed by its label `P1`, `P2`... and its identifier: the key to the labels of the map check's table | the list; with `--out DIR` one `<identifier>.json` per program and one file of all of them in words |
 | `check-map` | Checks the maps an overlay adds against every reference program (below) | one Markdown table |
-| `progression` | Measures each map of the game against every reference program, from what the maps before it gave, with no earning loop (below) | one Markdown table, one sentence under it, a second table that sets each map beside its opener, and one line under it with the result of the check of the rules; with `--thing-program` a third table, the comparison of each wall, and one sentence under it |
+| `progression` | Measures each map of the game against the reference programs, from what the maps before it gave, with no earning loop (below): the quick measurement, or with `--full` the full one | one Markdown table (quick: the best program of each map; full: every program), one sentence under it, a second table that sets each map beside its opener, and one line under it with the result of the check of the rules; with `--thing-program` a third table, the comparison of each wall, and one sentence under it; full: two fingerprint lines last |
 | `help` | Lists each command's flags | the usage text |
 
 Each command takes only its own flags. A flag of another command, a missing value, a repeated flag
@@ -94,6 +94,10 @@ or an unknown name stops the command with a sentence on standard error and exit 
   measurement, and are left out only of the row without the thing (below). The command stops where one
   of them is no reference program, where it is the thing program, where `--programs` leaves it out, or
   where no program besides the thing program and these is left for that row.
+- `--full`: for `progression` only, takes no value: the full measurement (below, "The quick and the
+  full measurement"). Without it the measurement is the quick one.
+- `--saved <dir>`: for the quick `progression` only, the directory of saved results (below, the same
+  section). It does not go with `--full`.
 - `--jobs <N>`: for `check-map` and `progression` only, the number of threads the measurement counts
   on, a whole number of 1 or more (below, "Threads").
 - `--out <path>`: writes the result to that file and prints nothing (for `programs`, a directory).
@@ -129,7 +133,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (45 programs, about 1
+   It prints one row for each map the overlay adds and each reference program (47 programs, about 1
    minute 20 seconds for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`,
    or write the table with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
@@ -183,11 +187,13 @@ the maps before it gave, with no earning loop. `progression` measures that for t
 npm run --silent balance -- progression --out .runs/<name>.md
 ```
 
-It measures every reference program on each map on seeds 1-500, the map counting by its best
+It measures the reference programs on each map on seeds 1-500, the map counting by its best
 program, the one that solves the largest share of the seeds among the programs written for that map or
-for a map before it in the order of the data (D-438, below, "What a reference program names"). A
-program written for a later map is measured and printed on the map too, and counts for nothing there:
-neither as its best program nor in what the map gives the maps after it. Each map is measured from the state the
+for a map before it in the order of the data (D-438, below, "What a reference program names"), a draw
+going to the fewer median game minutes and then to the earlier place in the list of programs. A
+program written for a later map counts for nothing on the map: neither as its best program nor in what
+the map gives the maps after it; the full measurement measures and prints it there all the same, and
+the quick one does not play it there. Each map is measured from the state the
 maps before it give. The maps before a map are those that stand before it in the order of the rows of
 the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not (D-438), so Zbocze
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
@@ -221,20 +227,27 @@ map and on every map after it in the order of the data, so a program written for
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
 counts every program.
 
-A reference program names the passive branches and the gear it needs in `REFERENCE_PROGRAM_NEEDS`,
-another export of the same file, by the program's identifier; the program itself
+A reference program names the passive branches, the gear and the enchantments it needs in
+`REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
 stays a program of the game:
 
 ```js
 export const REFERENCE_PROGRAM_NEEDS = {
-  <program identifier>: { branches: ["<branch id>"], gear: ["<item id>", "<item id>"] },
+  <program identifier>: {
+    branches: ["<branch id>"],
+    gear: ["<item id>", "<item id>"],
+    enchanted: { "<item id of the gear>": "<flame or warmth>" },
+  },
 };
 ```
 
-A program that needs neither has no entry, and either list may be left out. `progression` alone reads
+A program that needs none of these has no entry, and each key may be left out. `progression` alone reads
 it. Before any measurement it refuses an entry of no reference program, a branch or an item the game's
 data lack, and gear that the slots of a character cannot hold at once, such as two items of one hand,
-more items of the pockets than there are pockets, or an item that fits no slot.
+more items of the pockets than there are pockets, or an item that fits no slot. It refuses too an
+enchantment of an item outside the program's gear, and one a mage at the first level cannot put into
+the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, and neither `ember` nor
+`frost`, which branches open (D-794).
 
 - **Branches.** The passive branches named are bought with the game's `buyBranch` in one pass with the
   branches that open an action of the program's rules, in the order of the branches' data, each branch
@@ -263,10 +276,21 @@ more items of the pockets than there are pockets, or an item that fits no slot.
   opener takes the opener's stock, so it goes without the things where the opener is the meeting map
   or stands before it. `balance/craftwork.mjs` reads from the data which items these are and which map
   is the meeting map.
+- **Enchantments.** A thing the instrument made from the stock and put on takes the power
+  `enchanted` names for it, as a mage at the first level puts it: with the base numbers of the game's
+  data, no branch and no chance, through the game's own function (D-794). Each enchantment uses up one
+  wolf's fang of the stock, so the stock aims at one more fang for each, beside the ingredients of the
+  things, and counts apart the fang a recipe asks, as that of the fang knife. Without a fang in the
+  stock there is no enchantment, and the program goes with the same piece unenchanted; the stock is
+  then "not gathered in full". Nature energy is no part of the stock. Where the thing leaves the gear
+  and the list, its enchantment and fang leave with it. A thing the stock did not give, such as one
+  `--gear` puts on, is not enchanted by a map run of the measurement. Under the sentence of the first
+  table, a line names each thing worn enchanted, with its map and the program's label.
 - **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
-  program names, made from the chest, where the candidate's map stands after the meeting map.
+  program names, made from the chest and enchanted where it names an enchantment and the chest holds a
+  fang, where the candidate's map stands after the meeting map.
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -291,8 +315,9 @@ sticks and berries of its supplier keep alive.
 
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
-runs, the deaths by cause and the runs at the cap. Under it stands one sentence that says with what
-each map was measured and how many manual runs its stock took.
+runs, the deaths by cause and the runs at the cap. The quick measurement gives it one row a map, the
+best program's, and the full one a row for every map and program. Under it stands one sentence that
+says with what each map was measured and how many manual runs its stock took.
 
 Then comes a second table, with a row for each map whose rows the first table holds, every map of the
 game or those `--maps` names: the map, its best share
@@ -369,9 +394,9 @@ labels alone, since the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice, the ranks each
 program buys from it and the gear it names, put on from its stock, on the check's seeds, and both take the stock of their program from the
 candidates of the check: the maps that stand before the wall in the order of the game maps' data and
-that can be solved, each with its best program (D-468). So the two rows are the rows of
-those two programs in the first table's measurement of the map, and the comparison makes no map run of
-its own. A map that no program counting on it solves is no candidate, also where a program written for
+that can be solved, each with its best program (D-468). So the two rows are what the full measurement's
+first table prints of those two programs on the map, each on every seed, in the quick measurement too.
+A map that no program counting on it solves is no candidate, also where a program written for
 a later map solves it, since the stock is brought out by manual runs of solved maps alone, and no map
 that stands after the wall is one. So a run that names only
 `forestRavine` measures every map that stands before Las — jar in the data and then Las — jar, and
@@ -380,9 +405,77 @@ stock came from and the manual runs that the stock took; where a fed attempt gav
 the map and the supplier that fed it. The comparison is no requirement of the game (D-449): it goes
 into the request for the merge as a table, and nothing is tuned to it.
 
+## The quick and the full measurement
+
+`progression` makes one of two measurements (D-980):
+
+| | Quick, the default | Full, `--full` |
+|---|---|---|
+| Plays | on each map the programs that count there; one stops only once it could no longer match the best share, were it to solve every seed left | every program on every map to the last seed |
+| First table | one row a map, its best program | a row for every map and program |
+| Fingerprint lines | on standard error, before it counts | under the tables, in the result |
+| Saved results | takes and writes them with `--saved` | takes none and writes none; `--full` with `--saved` is refused |
+
+On one commit both give the same second table, sentence on the stocks, line of the rules and best row
+of each map, to the character. The best program of the quick one has every seed counted, a program
+that can still draw plays on, and a map nobody solves is counted whole. With `--thing-program` both
+rows of each wall are counted on every seed.
+
+### Saved results
+
+With `--saved <dir>` the quick measurement takes a result from the directory only where the
+fingerprint of everything it was counted from agrees: the code of the game a map run loads, the code
+of the instrument, the game's data after the overlays, the program, the seed and the starting character
+(D-981). A changed map or program leaves the results that used neither in use; a change of comments
+alone in a loaded file counts as a change of code. A damaged or cut record counts as absent. After the
+measurement one line on standard error says what was taken and counted:
+
+```
+balance: saved results: map runs 341870 taken, 0 counted, 0 of those not saved; stock attempts 7111 taken, 0 counted, 0 of those not saved
+```
+
+A second measurement of an unchanged tree with the same flags counts nothing, unless a number of unsaved
+ones stands above zero, which says that the game began to read something the fingerprint does not
+cover. The instrument makes the directory and refuses a path that cannot be one. It holds one
+`<key>.record` file a start, the file last-best.json, a hint for the order of play alone, and a `.tmp`
+file where a write failed. The instrument deletes nothing there; deleting the whole directory is always safe.
+
+The saved results and the files of full measurements are shared by all worktrees and lie in the main
+checkout, under its ignored `.runs/`: `.runs/pomiary/saved/` for `--saved`, and `.runs/pomiary/full/`
+for the full ones, each named with the commit it was measured on, `progression-<commit>.txt`. From any
+worktree the main checkout is the parent of the common git directory:
+
+```sh
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
+npm run --silent balance -- progression --full --out "$main/.runs/pomiary/full/progression-$(git rev-parse --short=8 HEAD).txt"
+```
+
+### Fingerprints
+
+Both measurements give two lines, `Fingerprint of the game: <digest>` and
+`Fingerprint of the instrument: <digest>`. The first covers the game's code a map run loads, its data
+after the overlays, the programs measured and the choice of maps, programs, seeds, tuning seeds, gear,
+thing program and holders; the second the code of `balance/` and the version of Node.js. The number of
+threads is in neither. Where one cannot be made, its line says `No fingerprint of ...`, why, and that
+the file cannot serve as the "before" of a rebuild. Two such lines are no agreement, also where they
+read alike.
+
+A result that the instrument cannot put into a fingerprint, or that read more of a map not played than
+its fingerprint covers, is not saved, so it is counted anew each time. Four things no check of a run sees, so a full measurement
+stands behind them:
+
+- code of the game that computes a value from `MAPS` while it loads and keeps it, or reads only the
+  list or the number of the maps (a test of the balance part fails for such a loaded file);
+- code that takes from another map's resources more than which resources exist, such as which map a
+  resource lies on: the review of a change of the simulation holds this one;
+- a build made in the same worktree while a measurement starts;
+- a record and its digest edited by hand.
+
 ## Adding a rung of the ladder and checking it
 
-A rung is a game map that differs from the map that opens it by its numbers alone and that the ladder
+A rung is a game map that differs from the map that opens it by its numbers and by the look of its
+scene alone — its layout of the landscape, its time of day and its weather — and that the ladder
 mechanism makes from a row naming that map (D-448, D-464). It stands
 in the game maps' data, `src/browser/sim/data/maps.ts`, as a row of its own (D-464), and the game
 takes everything the row does not give from the map that opens it, save the figure of an archetype,
@@ -392,7 +485,9 @@ which no rung carries (D-464). To add a rung:
    already opens, and after the line of rungs that grows from that map. The line of rungs is the
    rungs that map opens, each followed by the rungs they open in turn. Where the opener opens no map
    yet, the row goes right after the opener.
-2. The row names the map that opens it (`opensAfter`) and gives only the numbers in which it differs:
+2. The row names the map that opens it (`opensAfter`), gives its own layout of the landscape, time of
+   day and weather (`layout`, `time`, `weather`, all three required; it cannot give the kind of
+   place) and gives only the numbers in which it differs:
    the grid (`width`, `height`), `entrance`, `ambientTemperature`, `stepMinutes`, the caps of what is
    carried in and out (`carryIn`, `carryOut`), the resources and attackers, each matched to the
    opener's by identifier and given only the numbers that change, and the solving condition's numbers
@@ -409,11 +504,12 @@ which no rung carries (D-464). To add a rung:
 Then check the rung before it enters the game through a merge:
 
 ```sh
-npm run --silent balance -- progression --out .runs/<name>.md
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
 ```
 
-Run it on the data of the branch, with no overlay, every reference program and the seeds 1-500 that
-are the default. The rung passes where all three hold:
+Run it on the data of the branch, with no overlay, without `--programs` and on the seeds 1-500 that
+are the default; the quick measurement is enough. The rung passes where all three hold:
 
 - its `Can be solved` is `yes`: its best program solves one seed or more of the 500;
 - its `Harder than the opener` is `yes`;
@@ -426,28 +522,29 @@ npm run --silent balance -- progression --maps forestDeep2 --tuning-seeds 1-100 
 ```
 
 The run still measures every map that stands before the rung in the data, on the seeds 1-500, so the
-rung and the map that opens it are measured with the same character as in the full run: the same best
-programs of the maps before them, the same practice and the same stock. Only the rung and its opener
-are measured on the seeds 1-100. Their shares then differ from those of the full run by the seeds
+rung and the map that opens it are measured with the same character as in the run over every map: the
+same best programs of the maps before them, the same practice and the same stock. Only the rung and its
+opener are measured on the seeds 1-100. Their shares then differ from those of that run by the seeds
 alone: for a share near 50 %, a share on 100 seeds drawn at random from the 500 lies within about 9
 percentage points either way of the share on all 500 in about 19 draws of 20 (two standard
 deviations), and nearer 0 % or 100 % within less. The seeds 1-100 are one fixed slice of the 500, not a
 draw, so read the 9 points as the size of the spread to expect, not as a bound. Do not narrow with `--seeds 1-100`: it measures the maps before the rung on those seeds too, so
 their best programs, the practice their first solvings pay and the stocks they bring out can differ
-from the full run's, and the rung is read with another character. Make one full run with every map
-and the seeds 1-500 at the end. Where the rung fails, change its numbers only as far as the check
+from those of the run over every map, and the rung is read with another character. At the end make one
+run over every map on the seeds 1-500, without `--maps` and `--tuning-seeds`. Where the rung fails, change its numbers only as far as the check
 needs, and say in the request for the merge which numbers changed and why. The description of that
 request holds the two tables with their labels `P1`, `P2`... only; the programs and the attempts stay
 with the agent (D-428, D-429).
 
-## Changes that need a full measurement before the merge
+## Changes that need a measurement before the merge
 
 A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498, D-562, D-581), of healing — the items that heal, „Opatrz”, „Ucisk” and the
+D-495, D-496, D-497, D-498, D-562, D-581, D-772, D-793), of healing — the items that heal, „Opatrz”, „Ucisk” and the
 health a character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`,
-needs before its merge one full run of `progression`, as a new rung does above, in which every map passes
-every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
-the second table names no map. Such a change can move what the character built for a later map holds,
+needs before its merge one run of `progression` over every map, as a new rung does above, in which
+every map passes every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and
+the line under the second table names no map. The quick measurement is enough, also with `--saved`,
+since it says of each condition what the full one says. Such a change can move what the character built for a later map holds,
 as the practice that buys „Ucisk” for the reference program of Las — matecznik, with no test of the
 gate failing.
 
@@ -460,23 +557,48 @@ does not change, and a reference program beyond what the change itself changes, 
 rule binds every such change, also a later one.
 
 A change of the simulation that is not to change how the game plays — code moved from one file to
-another, a function rebuilt — shows that it changes none by one full run of `progression` before it
-and one after it, every map, seed and reference program as by default, whose results are identical.
-The tests of the gate alone do not show it: a change of the order in which a game minute's effects
-take hold can pass every test and still move what a map measures.
+another, a function rebuilt — shows that it changes none by one full measurement (`--full`) before it
+and one after it, every map, seed and reference program as by default, whose results are identical in
+everything above the two fingerprint lines. The quick measurement does not do: a program that does not
+show in it can run code that no best program runs. The tests of the gate alone do not show it either: a
+change of the order in which a game minute's effects take hold can pass every test and still move what
+a map measures. A kept file of `.runs/pomiary/full/` serves as the "before" where both its fingerprint
+lines equal those of the base; a quick measurement on the base writes them to standard error before it
+counts, and may be stopped there. A line that says there is no fingerprint agrees with nothing.
+
+### Who makes the full measurement
+
+A merge does not wait for a full measurement. The day's advisor (`doradca dnia`, a skill of the
+author's that lies outside this repository) makes one at night when at least one merge of a change that
+needs a measurement, those of this section and a new rung, has landed since the last full one. Where
+the day's advisor does not run, the session that closes the project makes it at the latest: a project is
+not closed without a full measurement of the state it closes.
+
+Each full measurement is made so:
+
+1. the quick measurement with `--saved` on the same commit first;
+2. then the full one, into `.runs/pomiary/full/`;
+3. then the comparison of both: the second table, the sentence on the stocks, the line of the rules and
+   each map's best row, which stands in the full first table to the character.
+
+A difference between the two, or a map that fails, becomes a new task. After a difference delete the
+directory of saved results before the next measurement.
 
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a map
-candidate by candidate, and the measurement of a map with its opener's character beside the maps that
-follow the opener. A map waits for every map before it, since it is measured with what they gave, so
-`progression` measures the maps one after another; the stocks and the programs of the next map go to
-the threads before the measurements with an opener's character, which no map waits for. The manual
-runs of one candidate do not depend on the take list, so one line of them serves the stocks of every
-program of the map, each stock the one its list would get alone. Of the measurement of a map with its
-opener's character only the best program counting on the map is read, so the programs written for a
-later map are left out of it. The other commands count on one thread. The result is the same on any
+its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a
+map candidate by candidate, and the measurement of a map with its opener's character beside the maps
+that follow the opener. A map waits for every map before it, since it is measured with what they
+gave, so `progression` measures the maps one after another; the stocks and the programs of the next
+map go to the threads before the measurements with an opener's character, which no map waits for.
+The manual runs of one candidate do not depend on the take list, so one line of them serves the
+stocks of every program of the map, each stock the one its list would get alone. Of the measurement
+of a map with its opener's character only the best share among the programs counting on the map is
+read, so the programs written for a later map are left out of it, and a program is counted no
+further once its failures leave it no way past the best share found so far
+(`balance/best-share.mjs`). The quick measurement stops a program in a map's own measurement too (above,
+"The quick and the full measurement"). The other commands count on one thread. The result is the same on any
 number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
@@ -506,7 +628,8 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 - Standard output: the result alone, with `--silent`.
 - Standard error: for `check-map` and `progression`, the line of the threads and, where `--jobs`
-  goes beyond the memory budget, the warning before it.
+  goes beyond the memory budget, the warning before it; for the quick `progression`, then the two
+  fingerprint lines before it counts and, with `--saved`, the line of the saved results after it.
 - A file: `--out <path>` writes the result there and prints nothing. Use a path outside the tracked
   files, under `.runs/` where git ignores it. The instrument writes into the repository only where a
   flag names a path in it, so keep such a path out of tracked directories.
@@ -515,35 +638,53 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-The times of `progression` below were measured once each, through `npm run` (the build of about two
-seconds included), on this computer: 20 logical processors (6 performance cores of two threads each and
-8 efficiency cores) and 32 GB of memory, about 13 GB of it free, on 19 threads, the default, one run
-after another with no other measurement or test beside them; a browser and a notes app stayed open, a
-browser process taking up to about one core at times. The figures before the change were measured
-just before those after it, in the same conditions, by the instrument as it stood before the stocks of
-a map's programs were brought out together.
+`progression` over every map, the 29 maps of the game with the 47 reference programs, on seeds 1-500
+and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
+computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
+32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
+measured. The times are of the clock and of the processor time of the whole process tree, the build
+included.
+
+| Measurement | Clock | Processor time |
+|---|---|---|
+| quick, without `--saved` | 12 min 10 s | 5835 s |
+| quick, with an empty directory of saved results, which it fills | 13 min 20 s | 6212 s |
+| quick, with the complete saved results of the same tree | 15 s | 22 s |
+| full | 34 min 45 s | 14801 s |
+
+The quick one that filled the directory counted 341870 map runs and 7111 stock attempts and left 56 MB
+in 3407 files. A change of the game's code that a map run loads, or of the instrument's code, makes the
+next quick measurement count everything anew. Run a measurement in the background and note its time.
+
+Each time of the table comes from one run, on a shared computer whose load was not measured. Two runs
+of the same work have differed by about a third, so a ratio of two of these times is uncertain by that
+much.
+
+The other times below were taken through `npm run` (the build of about two seconds included), once
+each, on the same computer, on 19 threads, the default, about 13 GB of memory free, with no other
+measurement or test beside them; a browser and a notes app stayed open. Those of `progression` come
+from an instrument that played every program to the last seed, also with the opener's character, and
+were not measured since. Where a time says "before the stocks were brought out together", the
+instrument brought out the stocks of a map's programs one by one.
 
 - A `sweep` of 500 seeds takes a few seconds.
 - `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 42 reference
-  programs took 1 min 20 s on 19 threads, measured before the change, through `npm run`; with 30
+  programs took 1 min 20 s on 19 threads, before the stocks were brought out together; with 30
   programs it took 56 seconds, and on one thread 284 seconds.
-- A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 42 reference
-  programs, took 6 min 36 s. The run before the change was stopped unfinished after 33 min, counting
-  on one core at its end; earlier it had taken 26 min 1 s beside other tests. Run it in the
-  background and note its time.
 - A run narrowed to one map still measures every map that stands before it in the data, so a map
-  that stands late takes a large part of the full run's time: `--maps forestLair`, the 21st of the
-  29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the change).
+  that stands late takes a large part of the time of the whole measurement: `--maps forestLair`, the
+  21st of the 29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the stocks were brought out together).
 - Tuning: `--maps deadZone --tuning-seeds 1-100`, 22 maps on seeds 1-500 and Martwa strefa and Las —
   jar on 1-100, took about 4 min, measured outside `npm run`; `--maps deadZone --seeds 1-100`, which
   gives another character (above), about 3 min 30 s.
-- `progression --maps forest` on seeds 1-100 took about 9 seconds, measured before the change. The
-  second table adds one more measurement of each map that another map opens, from its opener's
-  character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-  prints the rows of `forest` only.
+- `progression --maps forest` on seeds 1-100 took about 9 seconds, before the stocks were brought
+  out together. The second table adds one more measurement of each map that another map opens, from
+  its opener's character, cut short for the programs that can no longer have the best share: a run
+  that names `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows
+  of `forest` only.
 
 A measurement on 19 threads does not run 19 times faster than on one. On this computer worker threads
 of one process count about three times the work of one thread, and no more at 19 threads than at 8:
 chunks of 25 map runs went at about 4 a second on one thread, 14 on 8 threads and 13 on 19. A
-measurement beside other work gets less. Most of a full run is the maps one after another, each
+measurement beside other work gets less. Most of a measurement is the maps one after another, each
 waiting for the maps before it.

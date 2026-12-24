@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { advanceMinutes } from "../../dist/browser/sim/game.js";
+import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
 import { knownGame } from "./known-game.mjs";
 import {
@@ -17,6 +19,15 @@ import {
   withLocalGame,
 } from "./local-game.mjs";
 import { chosen, openTabs, SCREENS } from "./screens.mjs";
+import {
+  ALWAYS,
+  COVERED,
+  EXPLORE,
+  gatherBelow,
+  rule,
+  sent,
+  WANDER,
+} from "../sim/fault-marks-fixture.mjs";
 
 const MEASURE = new URL(
   "../../.claude/skills/loop2-play/phone-measure.js",
@@ -73,11 +84,47 @@ async function faults(page, layout, screen, part) {
 const measured = (found) => assert.equal(found.join("\n"), "");
 
 const state = knownGame();
+// A made state with a standing fault: the covered rule of `COVERED`, 15 real seconds into the run (D-305).
+// The hints are shown, as in `knownGame`, so no tutorial layer covers the screen.
+const faulty = {
+  ...advanceMinutes(sent(COVERED), 40).state,
+  hints: { shown: Object.keys(HINTS), restored: false },
+};
+/** Three groups: rule 1 alone, three gathering rules, then the covered rule 2. */
+function farProgram() {
+  const group = (id, name, rules) => ({ id, name, condition: ALWAYS, rules });
+  return {
+    groups: [
+      group(1, "A", [rule(1, WANDER)]),
+      group(2, "B", [
+        gatherBelow(10, 3),
+        gatherBelow(11, 4),
+        gatherBelow(12, 5),
+      ]),
+      group(3, "C", [rule(2, EXPLORE)]),
+    ],
+    tripPlan: { take: [], bring: [] },
+    nextGroupId: 4,
+    nextRuleId: 13,
+  };
+}
+
+// The covered rule 2 three rules under the rule 1 that covers it: the pair the tab bar can hide.
+const far = {
+  ...advanceMinutes(sent(farProgram()), 60).state,
+  hints: { shown: Object.keys(HINTS), restored: false },
+};
 let owner;
+let withFault;
+let withFar;
 const game = withLocalGame(async () => {
   owner = await game.newPlayer();
   game.operate("account-role", "owner", owner.email);
   await owner.putState(state);
+  withFault = await game.newPlayer();
+  await withFault.putState(faulty);
+  withFar = await game.newPlayer();
+  await withFar.putState(far);
 });
 
 /** Opens the pick of the action of the first rule whose action takes a target, so both steps stand. */
@@ -143,6 +190,30 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
   });
 
+  // Catches a long text of „Teraz” cut at the top of its row or lying over its border on a phone,
+  // which only a browser lays out. The text is put in the page, so that no name of the data decides
+  // what is measured.
+  if (layout === "phone")
+    test("a text of Teraz longer than two lines stays inside its row on a phone", async () => {
+      // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+      await game.onPage({ layout, player: owner }, async ({ page }) => {
+        await openGame(page, game.origin(), SCREENS.run);
+        const row = page.locator(`${OPEN_SCREEN} .now-row`);
+        const height = (await row.boundingBox()).height;
+        await row.locator(".now-text").evaluate((text) => {
+          text.textContent = "a long name of an action ".repeat(6);
+        });
+        await settled(page);
+        const frame = await row.boundingBox();
+        const text = await row.locator(".now-text").boundingBox();
+        assert.equal(frame.height, height, "the height of the row");
+        assert.ok(
+          text.y >= frame.y && text.y + text.height <= frame.y + frame.height,
+          `the text from ${text.y}, ${text.height} high, in the row from ${frame.y}, ${frame.height} high`,
+        );
+      });
+    });
+
   // Catches a form of the card that no signed-in screen shows.
   test(`every form of the login card fits the ${layout} layout`, async () => {
     // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
@@ -167,6 +238,93 @@ for (const layout of Object.keys(LAYOUTS)) {
       await page.getByLabel("Nowe hasło").waitFor();
       await look("„Ustaw nowe hasło”");
       measured(found);
+    });
+  });
+}
+
+for (const layout of Object.keys(LAYOUTS)) {
+  // Catches a mark or an explanation that widens its row, or a touch field under 48 px in the phone layout.
+  test(`the run with a mark standing and its explanation unfolded fits the ${layout} layout`, async () => {
+    // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide, a value taken from Android's accessibility guidance, and a control drawn smaller holds it by the area that takes its touch."
+    // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+    // decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, for a covered rule once it would start but for the rule above, and for a threshold once no rule gathers a missing item any more and the rule would start but for the missing pieces alone."
+    await game.onPage({ layout, player: withFault }, async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.run);
+      const mark = page
+        .locator(`${OPEN_SCREEN} .rule-fault-mark button`)
+        .first();
+      // Catches the mark drawn as ordinary text: it speaks of something that will not be done, in `warning` (D-305).
+      const [drawn, warning] = await mark.evaluate((button) => {
+        const page = button.ownerDocument;
+        const probe = page.createElement("span");
+        probe.style.color = "var(--warning)";
+        page.body.append(probe);
+        const read = [
+          page.defaultView.getComputedStyle(button).color,
+          page.defaultView.getComputedStyle(probe).color,
+        ];
+        probe.remove();
+        return read;
+      });
+      assert.equal(drawn, warning);
+      await mark.click();
+      await page
+        .locator(`${OPEN_SCREEN} .rule-fault-explain`)
+        .first()
+        .waitFor();
+      measured(await faults(page, layout, "run", "the explanation of a mark"));
+      // Catches the mark of a folded header losing the „·” before the count, or lying over the header (D-305, D-396).
+      await page
+        .locator(
+          `${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`,
+        )
+        .first()
+        .click();
+      const count = page.locator(`${OPEN_SCREEN} .rule-list-count`).first();
+      assert.equal(
+        await count.evaluate(
+          (each) =>
+            each.ownerDocument.defaultView.getComputedStyle(each, "::before")
+              .content,
+        ),
+        '"·"',
+      );
+      measured(await faults(page, layout, "run", "a folded group with a mark"));
+    });
+  });
+}
+
+for (const layout of Object.keys(LAYOUTS)) {
+  // Catches a cause that a pair set apart puts under the bar of tabs, which stays on top of the window.
+  test(`the cause of a pair set apart stays in sight under the bar of tabs in the ${layout} layout`, async () => {
+    await game.onPage({ layout, player: withFar }, async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.run);
+      await page
+        .locator(
+          `${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`,
+        )
+        .first()
+        .click();
+      await page
+        .locator(`${OPEN_SCREEN} [data-rule="2"] .rule-fault-mark button`)
+        .click();
+      await page.getByRole("button", { name: "Pokaż obie reguły" }).click();
+      await settled(page);
+      const hit = await page
+        .locator(`${OPEN_SCREEN} [data-rule="1"]`)
+        .evaluate((row) => {
+          const box = row.getBoundingClientRect();
+          return row.contains(
+            row.ownerDocument.elementFromPoint(
+              box.left + 60,
+              (box.top + box.bottom) / 2,
+            ),
+          );
+        });
+      assert.ok(
+        hit,
+        "the middle of the cause's row is hidden by another element, the bar of tabs in the phone layout",
+      );
     });
   });
 }

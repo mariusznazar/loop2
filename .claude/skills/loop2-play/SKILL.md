@@ -13,9 +13,10 @@ This inspection adds to what a person checks and replaces none of it. Nothing of
 repository of loop2: no script, no frame, no snapshot, no screenshot. The permanent tests in a real
 browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
 the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
-a rule dragged to another group, the focus after a change of the address, and a save whose answer
-was lost. You still look at what no test of them sees: whether the changed screen looks right and
-reads well, its other states, the motion, and every act of the player outside that list. Passed
+a rule dragged to another group, the focus after a change of the address, a save whose answer was
+lost, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You still look at
+what no test of them sees: whether the changed screen looks right and reads well, its other states,
+the motion, and every act of the player outside that list. Passed
 tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
 (`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
 show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
@@ -270,7 +271,7 @@ reproduce the error from the steps that led to it. The same line stands once unt
 reloaded.
 
 The scene of a map run has a line of its own too, written each time it can no longer be drawn; the
-screen then shows the still picture of the forest and, under it, „Nie da się teraz pokazać animacji,
+screen then shows the still picture of the map's kind of place and, under it, „Nie da się teraz pokazać animacji,
 ale gra działa dalej.”:
 
 ```text
@@ -499,8 +500,8 @@ playwright-cli open --config=.playwright-cli/gpu.config.json https://127.0.0.1:5
 ```
 
 **Prove that the card draws.** With the screen of a map run open, read the name of the renderer from
-the canvas of the game itself, and whether the still picture of the forest stands in the place of the
-scene:
+the canvas of the game itself, and whether the still picture of the map's kind of place stands in the
+place of the scene:
 
 ```sh
 playwright-cli --raw eval '() => { const gl = document.querySelector(".scene canvas").getContext("webgl2"); const info = gl.getExtension("WEBGL_debug_renderer_info"); return { renderer: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), still: document.querySelector(".scene .scene-still") !== null }; }'
@@ -584,9 +585,14 @@ playwright-cli --raw run-code --filename .playwright-cli/loss.js
 While lost there is no canvas, the still picture and the sentence stand and the console holds the
 line `code=context-lost`; restored, the canvas is back with neither of the two.
 
-**Block the pictures.** The pictures of the scene come inside the script of the page, so no request can
-block them: make the decoding of a picture fail in the page instead, before the first entry to the
-screen, since pictures once loaded are kept until a reload. The game tries once more after 3 s. Run
+**Block the pictures.** The still pictures come inside the script of the page and cannot be blocked;
+every other picture of the scene is a file of its own under `/sprites/`. The first entry to a map asks
+for the pictures every map shows and those of its kind of place, and the page keeps what it has loaded
+until a reload, so block before that entry. To block one kind of place alone, stop the requests of its
+files, whose names stand at the kind in `src/browser/sim/data/`, for example every
+picture of the slope with `await page.route("**/sprites/slope-*", (route) => route.abort())`, and let
+them through again with `page.unroute` and the same pattern. To block every picture, the script below
+makes the decoding of a picture fail in the page. The game tries once more after 3 s. Run
 this with a map run open:
 
 ```sh

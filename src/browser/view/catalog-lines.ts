@@ -3,14 +3,13 @@
 // D-149, D-327). Importing the module touches no DOM, and it names no map, resource or creature:
 // every identifier comes from the data it reads.
 import { CREATURES } from "../sim/data/creatures.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import {
-  MAPS,
   REGIONS,
   type MapDef,
   type MapResourceDef,
   type RegionName,
-  type MapId,
-} from "../sim/data/maps.js";
+} from "../sim/data/map-defs.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import {

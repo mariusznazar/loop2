@@ -101,7 +101,7 @@ test("the tab „Umiejętności” lists the known trees in the order of the dat
       [
         ["Eksploracja", "4 gałęzie"],
         ["Zbieranie małych przedmiotów", "4 gałęzie"],
-        ["Kopanie", "2 gałęzie"],
+        ["Kopanie", "3 gałęzie"],
       ],
     );
     assert.deepEqual(
@@ -296,12 +296,16 @@ test("the step tiles write the unit in the form of each value: 3 and 4 obrażeni
           ["I · 2 pkt", "2 obrażenia mniej"],
           ["II · 2 pkt", "4 obrażenia mniej"],
         ],
+        // „Kop w łapę” gives no number, so it shows no steps.
+        [],
         [
           ["bez gałęzi", "4 ciosy"],
           ["I · 1 pkt", "6 ciosów"],
           ["II · 1 pkt", "8 ciosów"],
           ["III · 1 pkt", "10 ciosów"],
         ],
+        // „Wielka odnowa” gives no number, so it shows no steps.
+        [],
         [
           ["bez gałęzi", "10 min"],
           ["I · 2 pkt", "7 min"],
@@ -482,5 +486,29 @@ test("the branches of a tree stand with no indent in the phone layout", async ()
     const indent = declared(list, "padding-left", "(width < 1280px)");
     assert.notEqual(indent, null, "the phone rule gives an indent");
     assert.equal(parseFloat(indent), 0, `the indent is ${indent}`);
+  });
+});
+
+// Catches the tree of enchanting drawn anywhere but last, a count of its branches other than five, and
+// an open tree that drops one of them.
+test("the tree „Zaklinanie przedmiotów” is drawn last in the tab „Umiejętności” and opens to its five branches", async () => {
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data"
+  await withPage(async (page) => {
+    await mount(page, stateKnowing({ trees: ["enchanting", "kicking"] }));
+    assert.deepEqual(texts(page.root, ".knowledge-tree-name"), [
+      "Kopanie",
+      "Zaklinanie przedmiotów",
+    ]);
+    await press(rowNamed(page.root, "Zaklinanie przedmiotów"));
+    assert.deepEqual(
+      branchesOf(page.root).map((branch) => branch.head),
+      [
+        "Mocniejszy płomyk · 2 stopnie",
+        "Dłuższe ciepło · 1 stopień · od poziomu 2",
+        "Żar w broni · 1 stopień · od poziomu 3",
+        "Szron w broni · 1 stopień · od poziomu 4",
+        "Tańsze zaklinanie · 2 stopnie · od poziomu 5",
+      ],
+    );
   });
 });

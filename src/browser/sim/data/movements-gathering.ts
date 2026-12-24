@@ -4,31 +4,9 @@
  * description of an image cannot say which side of a thing a hand that carries it shows, and what is
  * gathered flies to the character on its own (D-365).
  */
+import { ASTRIDE, CROUCHED, KNEELING, STANDING } from "./movement-legs.js";
 import type { DescribedMovement, MovementImage, PlayRow } from "./movements.js";
 import type { ResourceId } from "./resources.js";
-
-type Parts = MovementImage["parts"];
-
-const STANDING = {
-  nearLeg: { drawing: "straight" },
-  farLeg: { drawing: "straight" },
-} as const satisfies Partial<Parts>;
-
-const CROUCHED = {
-  nearLeg: { drawing: "bent" },
-  farLeg: { drawing: "bent" },
-} as const satisfies Partial<Parts>;
-
-/** The far foot flat ahead and the near knee on the ground. */
-const KNEELING = {
-  nearLeg: { drawing: "bent", turns: 3 },
-  farLeg: { drawing: "bent" },
-} as const satisfies Partial<Parts>;
-
-const ASTRIDE = {
-  nearLeg: { drawing: "ahead" },
-  farLeg: { drawing: "behind" },
-} as const satisfies Partial<Parts>;
 
 /** Sticks: the near hand takes them from the ground and lays them on the far arm. */
 const STICKS = {

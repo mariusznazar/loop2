@@ -260,7 +260,8 @@ test("the bar of Teraz shows the same share as the bar over the head, with the c
 
 // Catches a row of „Teraz” whose height follows what it holds: it keeps the room of the bar in every
 // state, holds one line of text on a computer and two on a phone, cuts the longer text with an
-// ellipsis on a computer and wraps it on a phone, and does not shrink its number and minutes.
+// ellipsis on a computer, wraps it on a phone and ends it there after the second line with an ellipsis,
+// and does not shrink its number and minutes.
 test("Teraz keeps one height with or without its bar, one line and the bar on a computer and two lines and the bar on a phone, its number and minutes not shrinking", async () => {
   // decision: D-334 "Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335), and the row „Teraz” begins with the word „Teraz” in the role `running`, blue, which means that this action runs now, and keeps one height whatever it holds"
   await withPage(async ({ document }) => {
@@ -303,6 +304,14 @@ test("Teraz keeps one height with or without its bar, one line and the bar on a 
     assert.equal(declared(text, "overflow"), "hidden");
     assert.equal(declared(row, "white-space"), "nowrap");
     assert.equal(declared(text, "white-space", PHONE), "normal");
+    // What the browser needs to end a text after its second line with an ellipsis.
+    assert.deepEqual(
+      ["display", "-webkit-box-orient", "-webkit-line-clamp"].map((property) =>
+        declared(text, property, PHONE),
+      ),
+      ["-webkit-box", "vertical", "2"],
+    );
+    assert.equal(declared(text, "-webkit-line-clamp"), null, "one line above");
     const right = row.querySelector(".now-right");
     assert.equal(declared(right, "white-space"), "nowrap");
     const parts = [...right.querySelectorAll(".now-right-part")];
@@ -357,7 +366,7 @@ test("the four cards of the body row stand in one line on a computer and in two 
 // the scene, a bar that is not three widths of a bar thick with its ends rounded by one and a half, and
 // a badge stacked as the icon over the bar where the words stand beside the icon.
 test("the badge over the head has its words in text-strong at one size at both sizes of the scene, its bar three widths of a bar thick with ends rounded by one and a half", async () => {
-  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   // decision: D-349 "Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a size of their own, independent of the scale of the scene"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, exploring());

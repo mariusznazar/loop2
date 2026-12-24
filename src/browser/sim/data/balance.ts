@@ -27,8 +27,9 @@ export const BALANCE = {
     /** Degrees Celsius lost a minute for each degree the ambient temperature lies below the start. */
     coolingPerDegreeBelow: 0.002,
     /**
-     * The most of that cooling, in whole percents, that worn clothing takes away, however much is
-     * worn; below 100, so a clothed body cools wherever a bare one does (D-58).
+     * The most of that cooling, in whole percents, that worn clothing and a warm meal take away
+     * together, however much is worn; below 100, so such a body cools wherever a bare one does
+     * (D-58).
      */
     insulationCap: 70,
     satietyLossPerMinute: 0.6,

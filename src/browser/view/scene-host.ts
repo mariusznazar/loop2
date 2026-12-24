@@ -2,31 +2,26 @@
  * The scene's host: the one object of the page that owns the canvas of the scene, its pictures, its
  * memory and its loop of frames, a memory of the page that game views built one after another share
  * (D-407, D-532). It decides when a frame is drawn (D-555) and at what times; what the frame holds
- * comes from `scene-timeline.ts` and the drawing from a stage. It also knows why the scene cannot be
- * drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
+ * comes from `scene-timeline.ts` and the drawing from a stage, opened for the map of the run: another
+ * map takes its place with a new stage on the same context (D-550). It also knows why the scene
+ * cannot be drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
  * browser comes in as arguments, so its life is checked without one.
  */
-import { SCENE_LANDSCAPES } from "../sim/data/scene-landscape.js";
+import { MAPS } from "../sim/data/maps.js";
+import type { MapId } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { errorWords } from "./last-resort.js";
-import { readSceneLook } from "./scene-look.js";
-import type { SceneLook } from "./scene-look.js";
-import {
-  advanceMemory,
-  firstMemory,
-  momentSettled,
-  runsEnded,
-} from "./scene-memory.js";
-import type { MomentShown, SceneMemory } from "./scene-memory.js";
+import { mapLandscape, mapLook } from "./map-landscape.js";
+import type { LandscapeTables } from "./map-landscape.js";
+import type { SceneHour, SceneLook } from "./scene-look.js";
+import type { MomentShown } from "./scene-memory.js";
 import { endEffectBegins } from "./scene-moments.js";
-import { sceneDrawing } from "./scene-picture.js";
-import type { SceneDrawing } from "./scene-picture.js";
 import { createScenePictures } from "./scene-pictures.js";
-import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
-import type { SceneInstant, SceneShown } from "./scene-timeline.js";
+import { createReadings } from "./scene-readings.js";
+import type { SceneShown } from "./scene-timeline.js";
 import { STAGE_CONTEXT } from "./stage.js";
-import type { Stage, StageOpener, StagePictures, StageSize } from "./stage.js";
+import type { Stage, StageLandscape, StageOpener, StageSize } from "./stage.js";
 
 /** A value of the browser that changes by itself; `watch` returns the end of the watching. */
 export type Watched<Value> = {
@@ -43,7 +38,8 @@ export type PlaceWatcher = {
 
 /** What the host takes from the window. `now` is the clock of both times of the scene, in milliseconds. */
 export type SceneSurroundings = {
-  readLook: () => SceneLook;
+  /** The look in the light of a map; with no map, in that of a clear noon. */
+  readLook: (map?: SceneHour) => SceneLook;
   now: () => number;
   requestFrame: (run: () => void) => number;
   cancelFrame: (frame: number) => void;
@@ -61,6 +57,8 @@ export type SceneHostDeps = SceneSurroundings & {
   /** Loads one picture by its URL, ready to be drawn; rejects where it cannot. */
   loadPicture: (href: string) => Promise<HTMLImageElement>;
   later: (run: () => void, ms: number) => void;
+  /** The tables the landscape of a map is found in; left out, those of the game. */
+  landscapes?: LandscapeTables;
 };
 
 /**
@@ -104,12 +102,6 @@ export type SceneHost = {
 
 const NO_EVENTS: readonly GameEvent[] = [];
 
-/**
- * The landscape the stage draws. The list holds one for now, so the host takes it by its place in the
- * list and not by a key: a map's landscape is chosen where the maps get theirs.
- */
-const LANDSCAPE = Object.values(SCENE_LANDSCAPES)[0];
-
 /** Why the scene cannot be drawn, as the line in the console names it. */
 type NotDrawnCause =
   "webgl-unavailable" | "context-lost" | "pictures-missing" | "scene-error";
@@ -125,66 +117,6 @@ function createListeners() {
       return () => {
         listeners.delete(listener);
       };
-    },
-  };
-}
-
-/**
- * The memory of the scene with its two times, both counted from the clock and never from frames, so a
- * break in the drawing delays nothing. The scene time stands while the scene does. The moment time is
- * the clock itself: the memory keeps when a moment began (D-322).
- */
-function createReadings(clock: () => number, reducedMotion: () => boolean) {
-  let memory: SceneMemory | null = null;
-  let drawing: SceneDrawing | null = null;
-  let passed = 0;
-  let goingSince: number | null = null;
-
-  function instant(): SceneInstant {
-    const now = clock();
-    return {
-      scene: passed + (goingSince === null ? 0 : now - goingSince),
-      moment: now,
-      reducedMotion: reducedMotion(),
-    };
-  }
-
-  return {
-    /** Takes a reading; false where it brings nothing new. */
-    take(state: GameState, events: readonly GameEvent[]): boolean {
-      const known = events === memory?.seenEvents;
-      if (state === memory?.lastState && (known || events.length === 0))
-        return false;
-      const now = instant();
-      let before: SceneMemory;
-      if (memory === null) before = firstMemory(state, events);
-      else if (!known && events.some((e) => e.kind === "mapRunStarted"))
-        // Its events stay new to the memory, so that a moment among them plays.
-        before = firstMemory(state, NO_EVENTS);
-      else before = walkSettled(memory, now);
-      drawing = sceneDrawing(state);
-      const reached = () => reachedAt(before, now);
-      memory = advanceMemory(before, state, drawing, events, reached, now);
-      passed = now.scene;
-      goingSince = drawing?.standing === "going" ? now.moment : null;
-      return true;
-    },
-    endRuns() {
-      if (memory !== null) memory = runsEnded(memory);
-    },
-    /** The moment whose effect plays; null where none does. */
-    playing(): MomentShown | null {
-      return memory?.moment?.playing ? memory.moment : null;
-    },
-    endMoment() {
-      if (memory?.moment) memory = momentSettled(memory, memory.moment);
-    },
-    forget() {
-      memory = null;
-      drawing = null;
-    },
-    shown(): SceneShown | null {
-      return memory === null ? null : sceneAt(drawing, memory, instant());
     },
   };
 }
@@ -292,7 +224,10 @@ function createGuard(failed: (error: unknown) => void) {
   };
 }
 
-/** The canvas, the pictures and the stage on it, and the causes for which the stage cannot draw. */
+/**
+ * The canvas, the pictures, the map of the run and the stage for it, and the causes for which the
+ * stage cannot draw.
+ */
 function createDrawing(
   deps: SceneHostDeps,
   guard: ReturnType<typeof createGuard>,
@@ -300,8 +235,11 @@ function createDrawing(
 ) {
   let canvas: HTMLCanvasElement | null = null;
   let context: WebGL2RenderingContext | null = null;
-  let pictures: StagePictures | null = null;
+  /** The map of the run with the landscape it is shown in; null before the first run read. */
+  let map: { id: MapId; landscape: StageLandscape } | null = null;
   let stage: Stage | null = null;
+  /** The map the stage was opened for. */
+  let stageMap: MapId | null = null;
   /** Each cause that holds with the name of its error, the first one first. */
   const causes = new Map<NotDrawnCause, string>();
 
@@ -311,15 +249,20 @@ function createDrawing(
   const set = createScenePictures<HTMLImageElement>({
     loadPicture: deps.loadPicture,
     later: deps.later,
-    onLoaded(loaded) {
-      pictures = loaded;
-      changed();
+    // What ends for a kind the player has left is kept by the loader and changes nothing here.
+    onLoaded(kind) {
+      if (kind === map?.landscape.kind) changed();
     },
-    onFailed() {
+    onFailed(kind) {
+      if (kind !== map?.landscape.kind) return;
       hold("pictures-missing");
       changed();
     },
   });
+  /** Asks for the pictures the map of the run still lacks. */
+  const load = () => {
+    if (map !== null) set.load(map.landscape.kind);
+  };
 
   function release(): void {
     const old = stage;
@@ -358,6 +301,15 @@ function createDrawing(
 
   return {
     canvas: () => canvas,
+    load,
+    /** Takes the map of the run; true where it is another than before. */
+    follow(id: MapId): boolean {
+      if (id === map?.id) return false;
+      map = { id, landscape: mapLandscape(MAPS[id], deps.landscapes) };
+      // Those that failed were for the map before; this one asks for its own.
+      causes.delete("pictures-missing");
+      return true;
+    },
     /** The stage while it can draw. */
     stage: () => (causes.size === 0 ? stage : null),
     has: (cause: NotDrawnCause) => causes.has(cause),
@@ -378,17 +330,22 @@ function createDrawing(
       }
       context ??= canvas.getContext("webgl2", STAGE_CONTEXT);
       if (context === null) hold("webgl-unavailable");
-      set.load();
+      load();
     },
-    /** Opens the stage once all it draws with is there. */
+    /** Gives up a stage of another map and opens that of this one once all it draws with is there. */
     open() {
+      if (stage !== null && stageMap !== map?.id) release();
       if (stage !== null || causes.size > 0) return;
-      if (!canvas || !context || !pictures) return;
-      const parts = { canvas, context, pictures, landscape: LANDSCAPE };
+      if (!canvas || !context || !map) return;
+      const pictures = set.of(map.landscape.kind);
+      if (!pictures) return;
+      const { id, landscape } = map;
+      const parts = { canvas, context, pictures, landscape };
+      stageMap = id;
       const opened = guard.run(() => {
         stage = deps.openStage({
           ...parts,
-          look: deps.readLook(),
+          look: deps.readLook(MAPS[id]),
           onLost: lost,
           onRegained: regained,
           onFailed: guard.report,
@@ -496,7 +453,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     if (size.width === 0 || size.height === 0) return false;
     const drawn = guard.run(() => {
       const shown = readings.shown();
-      if (shown !== null) stage.draw(shown, size);
+      if (shown !== null) stage.draw(shown, size, shown.view);
       return shown;
     });
     if (drawn === null || drawn.value === null) return false;
@@ -565,10 +522,18 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     return taken?.value === true;
   }
 
+  /** Takes the map of the run of `state`, where it has one; null where that fails. */
+  function followMap(state: GameState): { value: boolean } | null {
+    const id = state.run?.mapId;
+    return guard.run(() => id !== undefined && drawing.follow(id));
+  }
+
   /** A new try of everything that failed, at an entry to the screen of a map run. */
   function tryAgain(): void {
     const failed = drawing.has("scene-error");
     drawing.retry();
+    // A run read while a fault of the scene held may be of another map.
+    if (latest !== null) followMap(latest.state);
     drawing.prepare();
     if (failed && latest !== null) take(latest.state, latest.events);
     conditionChanged();
@@ -577,7 +542,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
   /** Ends what runs, after the screen is told of a moment that cannot go on. */
   function endRuns(): void {
     ends.follow();
-    readings.endRuns();
+    guard.run(() => readings.endRuns());
   }
 
   /** A change of the setting in either direction plays nothing again (D-317). */
@@ -627,11 +592,15 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
         if (fresh && endEffectBegins(events)) ends.tell();
         return;
       }
-      if (!take(state, events)) return;
+      const moved = followMap(state);
+      // Entering a map asks for its pictures; off the screen the next entry does.
+      if (moved?.value && sight.entered()) drawing.load();
+      if (moved === null || !take(state, events)) return;
       ends.follow();
       // An effect whose turn comes while the scene is hidden is overdue at the return (D-317).
-      if (sight.hidden()) readings.endRuns();
-      draw();
+      if (sight.hidden()) guard.run(() => readings.endRuns());
+      if (moved.value) conditionChanged();
+      else draw();
     },
     attach(place) {
       sight.setPlace(place);
@@ -690,7 +659,8 @@ export function pageSurroundings(
 ): SceneSurroundings {
   const page = view.document;
   return {
-    readLook: () => readSceneLook(view.getComputedStyle(page.documentElement)),
+    readLook: (map) =>
+      mapLook(view.getComputedStyle(page.documentElement), map),
     now: () => view.performance.now(),
     requestFrame: (run) => view.requestAnimationFrame(run),
     cancelFrame: (frame) => view.cancelAnimationFrame(frame),
