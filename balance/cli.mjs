@@ -2,8 +2,9 @@
 // the game and runs this file. The commands are `sweep`, `trace`, `loop`, `campaign`, `programs`,
 // `check-map` and `progression`;
 // `node balance/cli.mjs help` lists the flags of each. A command prints its result on standard
-// output, or writes it to the file the flag `--out` names; the instrument writes nothing else and
-// nothing into the repository unless a flag names a path there (D-429). A command lays the
+// output, or writes it to the file the flag `--out` names; `progression` keeps besides its saved
+// results in the directory `--saved` names. The instrument writes nothing else and nothing into the
+// repository unless a flag names a path there (D-429). A command lays the
 // overlays of `--overlay` on the game's data in memory before the measurement and restores them
 // after it, so the data files stay as they are. `progression` and `check-map` count on the threads
 // that `--jobs` gives or that the free memory and the parallelism Node.js estimates allow, and name their number on standard
@@ -14,6 +15,7 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { availableParallelism, freemem } from "node:os";
@@ -21,20 +23,25 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
+import { isPlainObject } from "../dist/browser/sim/document-checks.js";
 import { checkProgram } from "../dist/browser/sim/program-check.js";
 import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
 import { campaignSweep, programsOf } from "./campaign.mjs";
 import { renderTable } from "./check-map.mjs";
 import { describePrograms, programLabels } from "./describe.mjs";
 import { buildGear, buildSkills, seedRange, sweep } from "./engine.mjs";
+import { takeFingerprint } from "./fingerprint.mjs";
+import { savedRecords } from "./lines.mjs";
 import { loopSweep } from "./loop.mjs";
 import { applyOverlay, readOverlay } from "./overlay.mjs";
 import {
+  PROGRESSION_SEEDS,
   measureProgression,
   programsWithoutThing,
   renderProgression,
   uncountedMap,
 } from "./progression.mjs";
+import { fingerprintLines, savedLine } from "./progression-text.mjs";
 import {
   BUDGET_TEXT,
   threadLines,
@@ -50,6 +57,8 @@ class UsageError extends Error {}
 const DEFAULT_SEEDS = { text: "1-100", from: 1, to: 100 };
 /** The seed of a trace where `--seeds` names none. */
 const DEFAULT_TRACE_SEED = 1;
+/** The file of the directory of `--saved` that keeps the best program of each map measured last. */
+const LAST_BEST_FILE = "last-best.json";
 
 const MEASURE_FLAGS = [
   "map",
@@ -101,13 +110,15 @@ const COMMAND_FLAGS = {
     "gear",
     "thing-program",
     "holder-programs",
+    "full",
+    "saved",
     "jobs",
     "out",
   ],
 };
 
 /** The flags that stand alone, with no value after them. */
-const SWITCH_FLAGS = ["no-resurrection"];
+const SWITCH_FLAGS = ["no-resurrection", "full"];
 
 const USAGE = `npm run --silent balance -- <command> [flags]
 
@@ -144,6 +155,11 @@ ${Object.entries(COMMAND_FLAGS)
               stock of the maps before it
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
+--full        for progression, the full measurement: every program on every map to the last seed, with the
+              fingerprints of the game and of the instrument under the result; without it the quick one,
+              whose first table shows the best program of each map alone
+--saved       for progression without --full, a directory of saved results, made where it is not there:
+              what was counted from the very same start is taken from it, and what is counted is written to it
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
               more; default the smaller of the parallelism Node.js estimates for a program on
               the computer less one and the threads the free memory at the start holds beyond
@@ -268,6 +284,8 @@ function readOptions(raw) {
     programs: raw.programs?.split(","),
     thingProgram: raw["thing-program"],
     holderPrograms: raw["holder-programs"]?.split(","),
+    full: raw.full === true,
+    saved: raw.saved,
     jobs: raw.jobs === undefined ? undefined : parseJobs(raw.jobs),
     out: raw.out,
   };
@@ -635,15 +653,102 @@ function checkCounting(options) {
     );
 }
 
+/** The directory `--saved` names, made where it is not there, or a refusal where it cannot be one. */
+function savedDirectory(directory) {
+  try {
+    mkdirSync(directory, { recursive: true });
+  } catch (error) {
+    throw new UsageError(
+      `--saved: ${directory} is no directory and cannot be made one: ${error.message}`,
+    );
+  }
+  return directory;
+}
+
+/** Writes a file of the saved results whole beside its place and then renames it onto it. */
+function writeSaved(directory, name, text) {
+  const target = path.join(directory, name);
+  const beside = `${target}.${process.pid}.tmp`;
+  writeFileSync(beside, text, "utf8");
+  renameSync(beside, target);
+}
+
+/** The best programs saved last, by map; only a hint of what to play first, so none where unreadable. */
+function savedBestPrograms(directory) {
+  try {
+    const hint = JSON.parse(
+      readFileSync(path.join(directory, LAST_BEST_FILE), "utf8"),
+    );
+    return isPlainObject(hint) ? hint : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The lines of the fingerprints of the game and of the instrument for the measurement `measurement`. */
+function fingerprintsText(fingerprint, measurement) {
+  const {
+    mapIds = Object.keys(MAPS),
+    programIds = Object.keys(REFERENCE_PROGRAMS),
+    seeds = PROGRESSION_SEEDS,
+    holderProgramIds = [],
+    ...rest
+  } = measurement;
+  return fingerprintLines({
+    game: fingerprint.gameOf({
+      ...rest,
+      mapIds,
+      programIds,
+      seeds,
+      holderProgramIds,
+    }),
+    instrument: fingerprint.instrument,
+  });
+}
+
+/**
+ * The quick measurement, with the saved results of the directory `saved` where the command names one:
+ * the line of what was taken and counted then goes to standard error after it.
+ */
+async function quickProgression(measurement, { count, keyOf, saved, atOnce }) {
+  const lastBest = saved === undefined ? {} : savedBestPrograms(saved);
+  const result = await measureProgression({
+    ...measurement,
+    atOnce,
+    quick: {
+      count,
+      keyOf,
+      lastBest,
+      ...(saved !== undefined && {
+        read: savedRecords(saved),
+        write: (name, text) => writeSaved(saved, name, text),
+      }),
+    },
+  });
+  if (saved !== undefined) {
+    const best = { ...lastBest, ...result.bestPrograms };
+    writeSaved(saved, LAST_BEST_FILE, json(best));
+    process.stderr.write(savedLine(result.numbers));
+  }
+  return result;
+}
+
 /**
  * The progression measurement: a row for each map of the game (or those `--maps` names) and each
  * reference program (or those `--programs` names), each map measured from what the maps before it gave,
  * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
  * of `--maps` as a wall (D-468), whose row without the thing leaves out the programs of
- * `--holder-programs` too. The maps and programs are checked before any measurement. The programs of
- * each map are measured on `options.threads` threads, one by default (D-483).
+ * `--holder-programs` too. The measurement is the quick one unless `--full` asks for the full one,
+ * which takes and saves no result and ends in the lines of the fingerprints (D-980); the quick one
+ * writes those lines on standard error before it counts. The maps, programs and flags are checked
+ * before any measurement. The programs of each map are measured on `options.threads` threads, one by
+ * default (D-483).
  */
 async function runProgression(options, overlays) {
+  if (options.full && options.saved !== undefined)
+    throw new UsageError(
+      "--full takes no saved result and saves none, so it does not go with --saved",
+    );
   for (const mapId of options.maps ?? [])
     if (!Object.hasOwn(MAPS, mapId))
       throw new UsageError(`--maps: ${mapId} is no map of the game`);
@@ -658,23 +763,40 @@ async function runProgression(options, overlays) {
     );
   checkThingProgram(options);
   checkCounting(options);
+  const saved =
+    options.saved === undefined ? undefined : savedDirectory(options.saved);
+  const measurement = {
+    mapIds: options.maps,
+    seeds: options.seeds,
+    programIds: options.programs,
+    gear: options.gear,
+    thingProgramId: options.thingProgram,
+    holderProgramIds: options.holderPrograms,
+    tuningSeeds: options.tuningSeeds,
+  };
+  // Taken once the overlays are laid, and settled before the counting starts.
+  const fingerprint = await takeFingerprint();
+  const fingerprints = fingerprintsText(fingerprint, measurement);
+  if (!options.full) process.stderr.write(fingerprints);
   const result = await withThreads(
     { threads: options.threads ?? 1, overlays },
     (measure) =>
-      measureProgression({
-        mapIds: options.maps,
-        seeds: options.seeds,
-        programIds: options.programs,
-        gear: options.gear,
-        thingProgramId: options.thingProgram,
-        holderProgramIds: options.holderPrograms,
-        runProgram: measure.measureProgram,
-        runStocks: measure.programStocks,
-        atOnce: options.threads,
-        tuningSeeds: options.tuningSeeds,
-      }),
+      options.full
+        ? measureProgression({
+            ...measurement,
+            atOnce: options.threads,
+            runProgram: measure.measureProgram,
+            runStocks: measure.programStocks,
+          })
+        : quickProgression(measurement, {
+            count: measure.count,
+            keyOf: fingerprint.keyOf,
+            saved,
+            atOnce: options.threads,
+          }),
   );
-  return delivered(options, renderProgression(result));
+  const under = options.full ? `\n${fingerprints}` : "";
+  return delivered(options, `${renderProgression(result)}${under}`);
 }
 
 const COMMANDS = {
@@ -716,7 +838,8 @@ async function withOverlays(files, work) {
 /**
  * Runs one command on its options, with the overlays laid for its time. Gives a promise of what is to
  * be printed and the files to be written, `{ printed, files: [{ path, content }] }`, and does neither
- * itself: a result goes to a file only where `--out` named one. A command that takes `--jobs` counts
+ * itself: a result goes to a file only where `--out` named one. `progression` alone writes during the
+ * run, into the directory of `--saved`, and writes its lines about the run on standard error. A command that takes `--jobs` counts
  * on `options.threads` threads, one where it is not given.
  */
 export async function runCommand(command, options) {

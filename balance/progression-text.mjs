@@ -1,6 +1,6 @@
 // The tables, sentences and lines of the result of the mode `progression` of the balance instrument,
-// which `renderProgression` (`balance/progression.mjs`) puts together. Nothing here writes a file or
-// reads the clock.
+// which `renderProgression` (`balance/progression.mjs`) puts together, and the lines the command adds
+// to them or writes beside them. Nothing here writes a file or reads the clock.
 
 import { itemName } from "../dist/browser/sim/character.js";
 import {
@@ -19,6 +19,26 @@ export function seedsText(seeds) {
   return runsOn && seeds.length > 1
     ? `${seeds[0]}-${seeds.at(-1)}`
     : seeds.join(",");
+}
+
+/**
+ * The two lines with the fingerprints of the game and of the instrument, each `{ digest }` or
+ * `{ reason }` as `takeFingerprint` gives them. A line with no fingerprint says why, and that its
+ * file is no "before" to compare a rebuild with: two such lines agree on nothing.
+ */
+export function fingerprintLines({ game, instrument }) {
+  const line = (what, { digest, reason }) =>
+    digest === undefined
+      ? `No fingerprint of ${what}: ${reason}; this file cannot serve as the "before" of a rebuild.`
+      : `Fingerprint of ${what}: ${digest}`;
+  return `${line("the game", game)}\n${line("the instrument", instrument)}\n`;
+}
+
+/** The line of what the quick measurement took from the saved results and what it counted. */
+export function savedLine({ runs, attempts }) {
+  const numbers = ({ taken, counted, unsaved }) =>
+    `${taken} taken, ${counted} counted, ${unsaved} of those not saved`;
+  return `balance: saved results: map runs ${numbers(runs)}; stock attempts ${numbers(attempts)}\n`;
 }
 
 /** The map check's Markdown table with its last columns, those of the earning loop, cut off. */
