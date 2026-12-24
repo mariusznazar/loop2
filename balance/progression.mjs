@@ -66,8 +66,7 @@ import {
   wornFromStock,
 } from "./character.mjs";
 import { programLabels } from "./describe.mjs";
-import { LINES } from "./fingerprint.mjs";
-import { openLines } from "./lines.mjs";
+import { batchThrough, openLines } from "./lines.mjs";
 import { checkNeeds, needsOf } from "./program-needs.mjs";
 import {
   comparisonText,
@@ -79,7 +78,7 @@ import {
   stockText,
 } from "./progression-text.mjs";
 import { quantile, runSeeds, seedRange, summarizeEnds } from "./engine.mjs";
-import { MAX_STOCK_RUNS, stockFor, stockSteps, stocksFor } from "./stock.mjs";
+import { MAX_STOCK_RUNS, stockFor, stocksBy, stocksFor } from "./stock.mjs";
 
 /** The seeds each program is measured on, which the table's figures stand on. */
 export const PROGRESSION_SEEDS = seedRange(1, 500);
@@ -234,21 +233,9 @@ export function programStocks(measurement) {
   return stocksFor(programStocksInput(measurement));
 }
 
-/**
- * What `programStocks` gives, each chunk counted by `countChunk`, which gives for the name of a chunk
- * and its arguments a promise of its result: each batch of chunks that `stockSteps` asks for, side by
- * side, its results handed back in their order.
- */
-export async function programStocksBy(measurement, countChunk) {
-  const steps = stockSteps(programStocksInput(measurement));
-  let step = steps.next();
-  while (!step.done)
-    step = steps.next(
-      await Promise.all(
-        step.value.map(({ name, args }) => countChunk(name, args)),
-      ),
-    );
-  return step.value;
+/** What `programStocks` gives, each batch of its chunks counted by `countBatch`, as `stocksBy` takes it. */
+export function programStocksBy(measurement, countBatch) {
+  return stocksBy(programStocksInput(measurement), countBatch);
 }
 
 /**
@@ -431,10 +418,8 @@ function quickCounting({ lines, playing, atOnce }) {
   return {
     stocked: playing.stocked,
     stocks: (measurement) =>
-      programStocksBy(measurement, (name, args) =>
-        lineOf(name, args).results(args[LINES[name].spared], {
-          rank: RANKS.stock,
-        }),
+      programStocksBy(measurement, (batch) =>
+        batchThrough(batch, lineOf, RANKS.stock),
       ),
     async measured({ mapId, before, wall, seeds, measurementOf }) {
       const contest = playing.contestOn(mapId, before, wall);

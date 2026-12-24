@@ -5,13 +5,15 @@
 // kept on disk by its key, and holds the entries a measurement counted so far; it is taken only in place
 // of the very same count (D-981). Whatever leaves a doubt is counted: a line with no key shares nothing,
 // a result the watch marked (`balance/map-watch.mjs`) is used and never saved, and a record that is not
-// whole counts as absent. Records are read here and handed to the caller to write (invariant
+// whole counts as absent. The manual runs of a candidate are counted in steps (`balance/stock.mjs`), and
+// a mark goes with the state from a step to all that follow it, since they are counted from that state. Records are read here and handed to the caller to write (invariant
 // balance-instrument-file-writes); nothing here reads the clock.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { LINES, sha256 } from "./fingerprint.mjs";
+import { stockLimits, walkedBy } from "./stock.mjs";
 
 /** The reader of the records in `directory`: the text of the file `name`, or undefined where it cannot be read. */
 export function savedRecords(directory) {
@@ -69,10 +71,18 @@ function fedEntryName({ take, ownItems }, args) {
   return JSON.stringify([take, take.map((each) => ownItems.includes(each))]);
 }
 
-/** Of each chunk, what its entries are named by and cut to, and the number they are counted in. */
+/**
+ * Of each chunk, what its entries are named by and cut to, and the number they are counted in; and
+ * whether it is counted `inSteps`, an entry then standing for a list given up too, as `stockLimits` says.
+ */
 const KINDS = {
   runSeeds: { nameOf: textName, cut: cutRun, number: "runs" },
-  stockAttempts: { nameOf: textName, cut: whole, number: "attempts" },
+  stockAttempts: {
+    nameOf: textName,
+    cut: whole,
+    number: "attempts",
+    inSteps: true,
+  },
   fedAttempts: { nameOf: fedEntryName, cut: whole, number: "attempts" },
 };
 
@@ -83,7 +93,7 @@ function survivesRecord(result) {
 
 /** One line of the chunk `name` with the arguments `args` under `key`, undefined where it has none. */
 function openLine({ count, read, write }, numbers, { name, args, key }) {
-  const { nameOf, cut, number } = KINDS[name];
+  const { nameOf, cut, number, inSteps } = KINDS[name];
   const { spared, played } = LINES[name];
   const tally = numbers[number];
   const recorded = new Map(
@@ -92,7 +102,7 @@ function openLine({ count, read, write }, numbers, { name, args, key }) {
   const entries = new Map(recorded);
   const savable = new Map(recorded);
   const underWay = new Map();
-  let handedOver = savable.size;
+  let toHandOver = false;
 
   /** The result of an entry, which counts as taken the first time one of the record is used. */
   const use = (entry) => {
@@ -100,45 +110,102 @@ function openLine({ count, read, write }, numbers, { name, args, key }) {
     return entries.get(entry);
   };
 
-  /** Counts one chunk of the items given by their entries' names, and enters its results. */
-  const countItems = async (items, rank) => {
-    const chunk = { ...args, [spared]: [...items.values()] };
-    const { result: results, marked } =
-      key === undefined
-        ? { result: await count(name, chunk, { rank }), marked: true }
-        : await count(name, chunk, { rank, played: played(chunk) });
-    [...items.keys()].forEach((entry, index) => {
-      const result = cut(results[index]);
-      entries.set(entry, result);
-      tally.counted += 1;
-      if (!marked && survivesRecord(result)) savable.set(entry, result);
-      else tally.unsaved += 1;
+  /** Counts one chunk, a chunk of a line with no key being marked, since none of it may be saved. */
+  const countChunk = async (chunk, rank) =>
+    key === undefined
+      ? { result: await count(name, chunk, { rank }), marked: true }
+      : count(name, chunk, { rank, played: played(chunk) });
+
+  /**
+   * Puts the result of an entry into `results`, in place of a list given up after fewer runs; one given
+   * up after more says more, and stays.
+   */
+  const put = (results, entry, result) => {
+    if (!(results.get(entry)?.notWithin > result.notWithin))
+      results.set(entry, result);
+  };
+
+  /** Enters the result of an entry just counted. */
+  const enter = (entry, result, marked) => {
+    put(entries, entry, result);
+    recorded.delete(entry);
+    tally.counted += 1;
+    if (!marked && survivesRecord(result)) {
+      put(savable, entry, result);
+      toHandOver = true;
+    } else tally.unsaved += 1;
+  };
+
+  /** Counts the items given by their entries' names and enters their results. */
+  const countItems = async (items, { rank, limits }) => {
+    const all = { ...args, [spared]: [...items.values()] };
+    if (!inSteps) {
+      const { result: results, marked } = await countChunk(all, rank);
+      [...items.keys()].forEach((entry, index) =>
+        enter(entry, cut(results[index]), marked),
+      );
+      return;
+    }
+    let anyMarked = false;
+    await walkedBy(all, limits, {
+      count: async (chunk) => {
+        const { result, marked } = await countChunk(chunk, rank);
+        anyMarked ||= marked;
+        return result;
+      },
+      settle: (item, answer) =>
+        enter(nameOf(item, args), cut(answer), anyMarked),
     });
   };
 
-  const names = (items) => items.map((item) => nameOf(item, args));
+  /** Whether the line holds what the asker with these `limits` needs of the item. */
+  const holds = (item, limits) => {
+    const result = entries.get(nameOf(item, args));
+    if (result === undefined) return false;
+    return !inSteps || limits.answers(item, result);
+  };
+  const useOf = (item) => use(nameOf(item, args));
+
+  /** Teaches `limits` the attempts held of `items`. */
+  const learn = (items, limits) => {
+    for (const item of items) {
+      const result = entries.get(nameOf(item, args));
+      if (inSteps && result !== undefined) limits.learn(item, result);
+    }
+  };
 
   return {
-    held: (items) => names(items).map(use),
-    async results(items, { rank } = {}) {
-      const asked = names(items);
-      const missing = new Map();
-      asked.forEach((entry, index) => {
-        if (!entries.has(entry) && !underWay.has(entry))
-          missing.set(entry, items[index]);
-      });
-      if (missing.size > 0) {
-        const counting = countItems(missing, rank).finally(() => {
-          for (const entry of missing.keys()) underWay.delete(entry);
+    learn,
+    unknown: (items) =>
+      items.filter((item) => !entries.has(nameOf(item, args))),
+    held: (items) =>
+      items.map((item) =>
+        holds(item, stockLimits()) ? useOf(item) : undefined,
+      ),
+    async results(items, { rank, limits = stockLimits() } = {}) {
+      // Another asker may give a list up under limits of its own, too early for this one, so what
+      // was waited for is looked at again.
+      for (;;) {
+        learn(items, limits);
+        const lacking = items.filter((item) => !holds(item, limits));
+        if (lacking.length === 0) return items.map(useOf);
+        const asked = lacking.map((item) => nameOf(item, args));
+        const missing = new Map();
+        asked.forEach((entry, index) => {
+          if (!underWay.has(entry)) missing.set(entry, lacking[index]);
         });
-        for (const entry of missing.keys()) underWay.set(entry, counting);
+        if (missing.size > 0) {
+          const counting = countItems(missing, { rank, limits }).finally(() => {
+            for (const entry of missing.keys()) underWay.delete(entry);
+          });
+          for (const entry of missing.keys()) underWay.set(entry, counting);
+        }
+        await Promise.all(asked.map((entry) => underWay.get(entry)));
       }
-      await Promise.all(asked.map((entry) => underWay.get(entry)));
-      return asked.map(use);
     },
     async save() {
-      if (savable.size === handedOver) return;
-      handedOver = savable.size;
+      if (!toHandOver) return;
+      toHandOver = false;
       await write(fileOf(key), recordText(key, [...savable]));
     },
   };
@@ -155,10 +222,14 @@ function openLine({ count, read, write }, numbers, { name, args, key }) {
  * own items of its start. Of a line:
  * - `held(items)`: the results it holds already of these seeds, take lists or entries of a fed attempt,
  *   in their order, undefined for one it does not; it counts nothing;
- * - `results(items, { rank })`: a promise of the results of all of them, those it lacks counted in one
- *   chunk, but for those under way for another asker, which are waited for;
- * - `save()`: hands over the record with every entry that may be saved, where one was added since the
- *   last time.
+ * - `results(items, { rank, limits })`: a promise of the results of all of them, those it lacks counted
+ *   in one chunk, but for those under way for another asker, which are waited for. The runs of a
+ *   candidate are counted in steps, and a list that `limits`, as `stockLimits` gives them, rules out is
+ *   given up, its result `{ notWithin }`; with none given, no list is;
+ * - `learn(items, limits)`: teaches `limits` the attempts of the lists the line holds;
+ * - `unknown(items)`: those of the items the line holds nothing of, not even that a list was given up;
+ * - `save()`: hands over the record with every entry that may be saved, where one was added or changed
+ *   since the last time.
  *
  * `numbers()` gives how many map runs, `runs`, and stock attempts, `attempts`, were `taken` from records,
  * each entry once and only where it was used, `counted`, and `unsaved`, those of the counted that no
@@ -192,4 +263,30 @@ export function openLines({
     },
     numbers: () => structuredClone(numbers),
   };
+}
+
+/**
+ * A promise of the results of a batch of `stockSteps` in its order, each chunk through the line that
+ * `lineOf` gives for its name and arguments. What every line holds already is learned before the first
+ * is counted, so a list that a saved attempt decides costs no run it does not need. A list known as
+ * given up on a candidate waits until the others have their answers, since one of them may well rule
+ * the candidate out again.
+ */
+export async function batchThrough(batch, lineOf, rank) {
+  const asks = batch.map(({ name, args, limits }) => ({
+    line: lineOf(name, args),
+    items: args[LINES[name].spared],
+    limits,
+  }));
+  for (const { line, items, limits } of asks) line.learn(items, limits);
+  await Promise.all(
+    asks.map(({ line, items, limits }) =>
+      line.results(line.unknown(items), { rank, limits }),
+    ),
+  );
+  return Promise.all(
+    asks.map(({ line, items, limits }) =>
+      line.results(items, { rank, limits }),
+    ),
+  );
 }

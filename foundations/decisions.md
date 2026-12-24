@@ -15288,13 +15288,26 @@ The balance instrument takes a saved result in place of counting only where the 
 - **Scope:** balance-tools
 - **Based on:** esbuild-metafile-inputs
 - **Relations:** derives from D-980
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: after a change of one number of a map, the results counted on that map, and those of the later maps whose starting character changed with it, counted anew, while the results that used neither are taken; every result counted anew after a change of a file of the game's code that a map run loads; a result counted anew where a value it starts from cannot be put into the fingerprint
-  - violates: a saved result taken because its author marked the change as one that leaves the game as it was, because of its date or because of its commit; a result whose fingerprint could not be made in whole taken with a warning
+- **Verification:** No invariant and no test checks that the fingerprint covers the code of the game that a map run loads and the code of the instrument. An agent compares a change with that part:
+  - complies: every result counted anew after a change of a file of the game's code that a map run loads
+  - violates: a saved result taken after a change of that code because its author marked the change as one that leaves the game as it was, because of its date or because of its commit
 - **Origin:** none
 
 *Rationale:* most changes leave most of what a measurement counts as it was, so the same map runs were counted again at each of them, while a saved result taken wrongly gives no symptom: the table looks right and speaks of another game. So the result is held to everything it was counted from, and where the two pull apart, soundness goes before reuse. The code a map run loads is the list of files the bundler gives, import after import. In the product's own count, whose record is not open to a reader of the repository, of 63 merges from 2026-12-01 to 2026-12-24, 34 touched neither the code a map run loads nor its data, 4 changed the data alone and 25 the code. Accepted with it: a change of any file of code that a map run loads throws every saved result away, also where it changes no map run; and a saved result is only as sound as the fingerprint, which the full measurement, taking no saved result (D-980), stands behind.
 *Rejected:* tracking besides which functions of the game each map ran, so that a change of code throws away the results of a part of the maps alone — nobody has measured the gain, and an error in the tracking gives an old result silently.
+
+### D-982 — When does the balance instrument give up a manual-run attempt at a stock?
+
+The balance instrument gives up an attempt at a stock from an empty chest (D-477) once the attempt needs more runs than another candidate's that holds the whole list, and the stock stays the one of attempts run to their end. An attempt that can still draw with the best complete one runs on, and a list that no attempt completes has none of its attempts given up.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** narrows D-477
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the runs that bring out the stocks grow with the square of the number of maps, since each map brings a candidate to every map after it. An attempt that needs a run more than a complete one loses to it whatever the order of the candidates, so its further runs change nothing, while in a draw the earlier candidate wins, so an attempt that can still draw has to be run on. Where no attempt completes the list, the one that holds the most of it is the stock and settles the fed attempts, so each is needed whole. Accepted with it: how many runs an attempt makes before it is given up can depend on the number of threads, which changes no stock.
+*Rejected:* a task of its own for these runs once there are more maps — the task that brings this would be smaller, but the runs grow with the square of the number of maps; for an attempt that can still draw, and a list that no attempt completes: unknown.
 
 ## Judging a program
 

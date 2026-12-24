@@ -1,7 +1,7 @@
 // The threads of the balance instrument's modes `progression` and `check-map`: how many threads a
 // measurement counts on, and the pool of worker threads that counts the independent chunks of it
-// apart from the main thread (D-483): the manual runs of one candidate for the stocks of all the
-// programs of a map, a fed attempt, the map runs of some of the seeds of a
+// apart from the main thread (D-483): a step of the manual runs of one candidate for the stocks of all
+// the programs of a map, the state handed from step to step as data, a fed attempt, the map runs of some of the seeds of a
 // program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
 // program's row, the stocks of a map and a row of the map check are put together in the main thread
 // from their chunks, the results in the order of the seeds, by the functions that put them together on
@@ -35,7 +35,7 @@ import {
   rankOfRuns,
   seedRunsOf,
 } from "./progression.mjs";
-import { STOCK_CHUNKS } from "./stock.mjs";
+import { STOCK_CHUNKS, walkedBy } from "./stock.mjs";
 
 /** The free memory a measurement leaves to the rest of the computer: 4 GB, counted as 4 × 1024³ bytes. */
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
@@ -204,6 +204,23 @@ async function measureProgramInChunks(run, sizes, measurement) {
 }
 
 /**
+ * What `programStocks` gives, counted by `run`: each fed attempt in one chunk, and the runs of each
+ * candidate step by step, the candidates side by side, any worker counting any step.
+ */
+function programStocksInChunks(run, measurement) {
+  return programStocksBy(measurement, (batch) =>
+    Promise.all(
+      batch.map(({ name, args, limits }) => {
+        const count = (chunk) => run(name, chunk, RANKS.stock);
+        return limits === undefined
+          ? count(args)
+          : walkedBy(args, limits, { count });
+      }),
+    ),
+  );
+}
+
+/**
  * What `measureRow` gives, counted in chunks by `run`: the map runs of its sweep, at most `sizes.runs`
  * seeds a chunk, and its earning loops, at most `sizes.loops` seeds a chunk.
  */
@@ -257,9 +274,7 @@ export async function withThreads(
       measureProgram: (measurement) =>
         measureProgramInChunks(pool.run, sizes, measurement),
       programStocks: (measurement) =>
-        programStocksBy(measurement, (name, args) =>
-          pool.run(name, args, RANKS.stock),
-        ),
+        programStocksInChunks(pool.run, measurement),
       measureRow: (options) => measureRowInChunks(pool.run, sizes, options),
     });
   } finally {
