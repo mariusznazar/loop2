@@ -12,7 +12,6 @@ import { combatItem } from "../sim/program.js";
 import type {
   CombatCharacterAction,
   CombatCreatureAction,
-  CombatCreatureEffects,
   CombatExchange,
   CombatOutcome,
   CombatResult,
@@ -71,11 +70,11 @@ function shown({ signs }: Standing): Sign[] {
 function creatureStep(
   standing: Standing,
   action: CombatCreatureAction,
-  effects: CombatCreatureEffects | undefined,
   characterActs: boolean,
 ): CreatureStep {
-  // A turn slowing took counts no turn of a stun: the stun takes none of it.
-  if (action.kind === "lost" && !effects?.slow?.takesTurn) {
+  // Slowing takes a turn of its own only with no stun on the creature, so a turn lost under a stun is
+  // the stun's and one lost with none is the slowing's.
+  if (action.kind === "lost" && standing.stunTurns > 0) {
     standing.stunTurns -= 1;
     if (standing.stunTurns === 0) standing.ending.add("stun");
   }
@@ -148,7 +147,7 @@ function turnSteps(
     if (creatureEffects?.slow?.ends) standing.ending.add("slow");
     if (creatureAction === null) return [];
     const acts = characterAction !== null;
-    return [creatureStep(standing, creatureAction, creatureEffects, acts)];
+    return [creatureStep(standing, creatureAction, acts)];
   };
   // The order matters for the signs: each side reads them as the one before it left them.
   if (characterFirst) return [...character(), ...creature()];
