@@ -11,7 +11,7 @@ import {
   ICON_SOURCE_COMMIT,
   SEARCH_ICON,
 } from "../../dist/browser/view/credits.js";
-import * as maps from "../../dist/browser/sim/data/maps.js";
+import * as maps from "../../dist/browser/sim/data/map-defs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";

@@ -1,5 +1,5 @@
-// The unit that finds the landscape of a map: the kind and the layout the data give it, and the
-// forest for a map whose kind has none yet; and the look the stage opens with, in the light of the map.
+// The unit that finds the landscape of a map: the kind and the layout the data give it; and the
+// look the stage opens with, in the light of the map.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -12,7 +12,7 @@ import {
   mapLook,
 } from "../../dist/browser/view/map-landscape.js";
 
-/** Tables made up so that a case does not depend on which kinds are drawn. */
+/** Tables made up so that a case does not depend on what the game's data hold. */
 function madeUpTables() {
   return {
     kinds: { forest: { name: "Las" }, ravine: { name: "Jar" } },
@@ -27,14 +27,7 @@ test("a map is shown in the kind and the layout the data give it", () => {
   assert.equal(found.layout, tables.layouts.ravine2);
 });
 
-test("a map whose kind has no landscape in the data is shown in the landscape of the forest", () => {
-  const tables = madeUpTables();
-  const found = mapLandscape({ kind: "ridge", layout: "ridge1" }, tables);
-  assert.equal(found.kind, tables.kinds.forest);
-  assert.equal(found.layout, tables.layouts.forest1);
-});
-
-test("a map of a drawn kind whose layout the data lack is refused, not shown as the forest", () => {
+test("a map whose layout the data lack is refused, not shown in another landscape", () => {
   assert.throws(() =>
     mapLandscape({ kind: "ravine", layout: "ravine1" }, madeUpTables()),
   );

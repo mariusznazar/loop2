@@ -249,7 +249,7 @@ function setUp({ noContext = false, openStage } = {}) {
       pictures: "the pictures",
       tell: (one) => news.push(one),
     },
-    { landscape: FOREST, tint: 0 },
+    { landscape: FOREST, warmth: 0 },
   );
   const sight = (inside, canvases) => {
     for (const canvas of canvases) assert.ok(watchedCanvases.has(canvas));
@@ -318,10 +318,10 @@ test("at a density that is no whole number the crop takes whole pixels and stays
   assert.deepEqual(canvas.copies[0].area, [121, 59, 203, 131, 0, 0, 203, 131]);
 });
 
-test("the stage gets the picture where the cell puts it, the tint and nothing else of a scene", () => {
+test("the stage gets the picture where the cell puts it, the warmth and nothing else of a scene", () => {
   // decision: D-600 "The page draws with the scene's own code"
   const bench = setUp();
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0.6 });
   const cell = sprite("fire", 3, {
     grey: true,
     still: true,
@@ -343,7 +343,7 @@ test("the stage gets the picture where the cell puts it, the tint and nothing el
       },
     ],
     character: null,
-    strengths: { tint: 0.6, cold: 0, frost: 0 },
+    strengths: { warmth: 0.6, gold: 0, cold: 0, frost: 0 },
     glow: null,
     specks: [],
     elements: { badge: null, flight: null, plaques: [] },
@@ -458,7 +458,7 @@ test("nothing is drawn out of sight, and what comes into sight is drawn at once 
   bench.see(canvas);
   bench.hide(canvas);
   bench.frame(330);
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0.6 });
   assert.equal(bench.draws.length, 1);
   assert.equal(bench.asked(), 0);
   bench.see(canvas);
@@ -474,7 +474,7 @@ test("nothing is drawn in a hidden tab, and its return draws what is in sight", 
   bench.tab.set(false);
   assert.equal(bench.asked(), 0);
   bench.density.set(2);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, warmth: 0.6 });
   bench.frame(160);
   assert.equal(bench.draws.length, 1);
   bench.tab.set(true);
@@ -513,12 +513,12 @@ test("over changes of the map, the streak and the density no more than three con
   assert.equal(graphics.made.length, 3);
 
   // Another map changes the figures alone, on the two canvases they have.
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0 });
   assert.deepEqual(copiesOf(figures), [2, 2]);
   assert.deepEqual(copiesOf(wide), [1, 1, 1, 1]);
   assert.equal(graphics.made.length, 3);
 
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0.6 });
   bench.density.set(2);
   assert.deepEqual(copiesOf(figures), [4, 4]);
   assert.deepEqual(copiesOf(wide), [3, 3, 3, 3]);
@@ -534,9 +534,9 @@ test("a stage stays open while its map does, and the one of another map opens af
   const cell = sprite("figure", 4);
   bench.see(bench.place(rowOf(cell), cell));
   bench.frame(160);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, warmth: 0.6 });
   assert.equal(bench.opened.length, 1);
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0.6 });
   assert.deepEqual(
     bench.opened.map(({ parts, released }) => [parts.landscape, released]),
     [
@@ -548,7 +548,7 @@ test("a stage stays open while its map does, and the one of another map opens af
 
 test("each background stands on its own landscape in both sizes, with no thing on it", () => {
   const bench = setUp();
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0 });
   const cells = [background(FOREST), background(MEADOW)];
   // Each size of all of them first: the order on the page opens no stage twice.
   const canvases = [1, 2].flatMap((scale) =>
@@ -619,7 +619,7 @@ test("a context found lost where the stage of another map is to open is told as 
   const [one] = graphics.made;
   // The context is lost already, and the browser has not told of it yet.
   one.lost = true;
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, warmth: 0 });
   assert.deepEqual(bench.news, [{ kind: "lost" }]);
   assert.equal(graphics.lose(one), true);
   graphics.regain(one);
@@ -642,14 +642,14 @@ test("a context lost during a round of backgrounds is told, and the round is mad
   const canvas = bench.place(rowOf(wood), wood, { crop: FRAME });
   bench.see(canvas);
   assert.deepEqual(bench.news, [{ kind: "lost" }]);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, warmth: 0.6 });
   assert.equal(graphics.made.length, 1);
 
   losing = false;
   assert.equal(graphics.lose(graphics.made[0]), true);
   graphics.regain(graphics.made[0]);
   assert.deepEqual(bench.news, [{ kind: "lost" }, { kind: "regained" }]);
-  assert.equal(canvas.copies.at(-1).shown.strengths.tint, 0.6);
+  assert.equal(canvas.copies.at(-1).shown.strengths.warmth, 0.6);
   assert.equal(graphics.most(), 1);
   assert.equal(graphics.standing(), 0);
 });
@@ -690,7 +690,7 @@ for (const [name, given] of FAILURES)
       bench.place(rowOf(wood), wood, { crop: FRAME }),
     );
     bench.density.set(2);
-    bench.unit.choose({ landscape: MEADOW, tint: 0 });
+    bench.unit.choose({ landscape: MEADOW, warmth: 0 });
     assert.deepEqual(
       bench.news.map(({ kind }) => kind),
       ["failed"],

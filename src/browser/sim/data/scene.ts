@@ -251,16 +251,6 @@ export const SCENE_FIRE = {
 } as const satisfies SceneSpot & { low: SceneLowFlame };
 
 /**
- * The tint of the scene's light follows the streak (D-315, D-316): from the cool tint at streak 0 to
- * the warm one, which is full only at a completion. `requiredShare` is the part of the way from the
- * cool tint to the warm one that the streak the map's solving condition asks for reaches, the rest, a
- * trace of the cool tint, staying until a completion; a streak above the required one stays there.
- */
-export const SCENE_TINT = {
-  requiredShare: 0.8,
-} as const;
-
-/**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the
  * temperature the body starts with and the greatest at the chill, below which the body is chilled, and
  * for that long as the body stays chilled. `thickness` is the frost's greatest thickness, in the

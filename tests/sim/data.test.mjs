@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  MAPS,
-  REGIONS,
-  composeMaps,
-} from "../../dist/browser/sim/data/maps.js";
+import { MAPS, composeMaps } from "../../dist/browser/sim/data/maps.js";
+import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";

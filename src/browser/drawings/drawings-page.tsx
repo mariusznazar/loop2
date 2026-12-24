@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { SCENE_TINT } from "../sim/data/scene.js";
 import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
 import { ReactSelectList } from "../view/controls/react-select-list.js";
 import { errorWords } from "../view/last-resort.js";
@@ -44,10 +43,10 @@ const KINDS: readonly (readonly [DrawingKind, string])[] = [
   ["landscapes", "Tła"],
 ];
 
-/** The switch of the streak, 0 or the one the map asks for; its values are tints of the light (D-315). */
+/** The switch of the streak, 0 or the one the map asks for; its values are shares of the warmth (D-620). */
 const STREAKS = [
   { value: 0, text: "0" },
-  { value: SCENE_TINT.requiredShare, text: "wymagana" },
+  { value: 1, text: "wymagana" },
 ];
 
 /** One line of the console for each failure that leaves the drawings undrawn, as the scene's host writes. */
@@ -140,9 +139,9 @@ type PageProps = {
 
 function Page({ deps, maps, groups }: PageProps) {
   const [map, setMap] = useState(maps[0].key);
-  const [tint, setTint] = useState(0);
+  const [warmth, setWarmth] = useState(0);
   const { landscape } = maps.find(({ key }) => key === map) ?? maps[0];
-  const choice = useMemo(() => ({ landscape, tint }), [landscape, tint]);
+  const choice = useMemo(() => ({ landscape, warmth }), [landscape, warmth]);
   const [cannotDraw, setCannotDraw] = useState(false);
   const unit = useDrawingUnit(deps, groups, choice, setCannotDraw);
   return (
@@ -167,8 +166,8 @@ function Page({ deps, maps, groups }: PageProps) {
           <ReactJoinedSwitch
             label="Passa"
             options={STREAKS}
-            value={tint}
-            onChoose={setTint}
+            value={warmth}
+            onChoose={setWarmth}
           />
         </div>
       </div>

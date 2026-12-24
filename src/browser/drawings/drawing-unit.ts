@@ -46,8 +46,8 @@ export type DrawingSurroundings = Pick<
   ) => SightWatch;
 };
 
-/** The landscape everything but the backgrounds stands on, and the tint of the streak all are shown at. */
-export type DrawingChoice = { landscape: StageLandscape; tint: number };
+/** The landscape everything but the backgrounds stands on, and the warmth of the streak all are shown at. */
+export type DrawingChoice = { landscape: StageLandscape; warmth: number };
 
 /** What decides whether the page shows the drawings or its sentence in their place. */
 export type DrawingNews =
@@ -101,7 +101,7 @@ type Instant = {
   /** Of the sheet, or the place of the image among those of a described movement. */
   frame: number;
   landscape: StageLandscape;
-  tint: number;
+  warmth: number;
   density: number;
 };
 
@@ -117,7 +117,7 @@ type Due = { placed: Placed; instant: Instant };
 const same = (one: Instant | null, other: Instant): boolean =>
   one?.frame === other.frame &&
   one.landscape === other.landscape &&
-  one.tint === other.tint &&
+  one.warmth === other.warmth &&
   one.density === other.density;
 
 const isBackground = ({ cell }: DrawingPlace): boolean =>
@@ -142,10 +142,10 @@ function figuresOf(
   });
 }
 
-/** The cell as the scene would show it alone, with all but the tint of the streak at rest. */
+/** The cell as the scene would show it alone, with all but the warmth of the streak at rest. */
 function shownOf(
   { cell: { drawing } }: DrawingPlace,
-  { frame, tint }: Instant,
+  { frame, warmth }: Instant,
 ): SceneShown {
   const things: SceneShown["things"] = [];
   if (drawing.kind === "movement") things.push(...figuresOf(drawing, frame));
@@ -155,7 +155,7 @@ function shownOf(
     const facing = { faces: "right", mirrored: false } as const;
     things.push({ picture, frame, x, y, ...facing, grey, mark });
   }
-  return shownAtRest(things, tint);
+  return shownAtRest(things, warmth);
 }
 
 /**
@@ -387,7 +387,7 @@ export function createDrawingUnit(
         frame: shown[row.cells.indexOf(cell)] ?? 0,
         landscape:
           drawing.kind === "landscape" ? drawing.landscape : choice.landscape,
-        tint: choice.tint,
+        warmth: choice.warmth,
         density,
       };
       if (!same(placed.drawn, instant)) due.push({ placed, instant });

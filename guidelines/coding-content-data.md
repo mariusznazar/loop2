@@ -39,6 +39,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-slope.ts` | copy | — |
 | `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
+| `src/browser/sim/data/map-defs.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
 | `src/browser/sim/data/revelations.ts` | copy | — |

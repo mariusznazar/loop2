@@ -19,7 +19,8 @@ import {
 import { ACTIONS } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { MapDef, MapId } from "./data/maps.js";
+import type { MapId } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import {
   actionMinutes,
   actionTarget,

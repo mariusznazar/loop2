@@ -27,9 +27,6 @@ const { GAME_DRAWINGS } = await import(
 const { PACK_CREDITS } = await import(
   new URL("view/credits.js", DRAWINGS_MODULES)
 );
-const { SCENE_TINT } = await import(
-  new URL("sim/data/scene.js", DRAWINGS_MODULES)
-);
 
 /** The page's own pictures, which the command puts under `pictures/` beside the page. */
 const OWN_PICTURES = new URL("../../src/browser/drawings/", import.meta.url);
@@ -38,7 +35,9 @@ const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
 const MAGE = "elementalMage";
 const MAGE_SHEETS = GAME_DRAWINGS.characters[MAGE];
-// The first map of the forest and the first of the ravine, the two kinds of place the case tells apart.
+// The map the data give first, which the page opens on, then one of the forest and one of the ravine,
+// the kinds of place the cases tell apart.
+const OPENING_MAP = "forestEdge";
 const FIRST_MAP = "forest";
 const SECOND_MAP = "forestRavine";
 /** The landscape of a map as the data name it by its kind and its layout. */
@@ -76,7 +75,7 @@ function variantOf(kind, identifier, label, sheets, without = []) {
 function fakeBrowser({ noContext = false, noStage = false } = {}) {
   const stages = [];
   const copies = [];
-  let latest = { landscape: null, tint: null };
+  let latest = { landscape: null, warmth: null };
   const context = { isContextLost: () => false, getExtension: () => null };
   return {
     stages,
@@ -95,7 +94,10 @@ function fakeBrowser({ noContext = false, noStage = false } = {}) {
         draw(shown, size) {
           parts.canvas.width = size.width;
           parts.canvas.height = size.height;
-          latest = { landscape: parts.landscape, tint: shown.strengths.tint };
+          latest = {
+            landscape: parts.landscape,
+            warmth: shown.strengths.warmth,
+          };
         },
         release() {
           stage.released = true;
@@ -366,7 +368,7 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
       "every canvas is drawn at the start",
     );
     for (const copy of before.values()) {
-      assert.equal(copy.tint, 0, "the streak starts at 0");
+      assert.equal(copy.warmth, 0, "the streak starts at 0");
     }
     const { landscape } = before.get(
       canvases.find((canvas) => !isBackground(canvas)),
@@ -380,7 +382,7 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
     );
     assert.deepEqual(
       landscape,
-      landscapeOf(FIRST_MAP),
+      landscapeOf(OPENING_MAP),
       "the first map stands at the start",
     );
 
@@ -409,13 +411,13 @@ test("the map reaches every row but the backgrounds, and the streak reaches all 
     const required = [...document.querySelectorAll("button")].find(
       (button) => button.textContent === "wymagana",
     );
-    assert.ok(required, "the streak switch offers the required tint");
+    assert.ok(required, "the streak switch offers the required warmth");
     await press(required);
     const afterStreak = lastCopies(browser);
     for (const canvas of canvases) {
       assert.equal(
-        afterStreak.get(canvas).tint,
-        SCENE_TINT.requiredShare,
+        afterStreak.get(canvas).warmth,
+        1,
         "the streak reaches every row",
       );
       assert.equal(
