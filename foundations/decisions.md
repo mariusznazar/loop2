@@ -13911,7 +13911,7 @@ wolf gone in the minute the combat is decided — the scene would not show how t
 An effect of an ordinary event is a short sign of one event at the character or in a part of the
 scene — the flight of an icon, a cloud of dust, the run of a wolf, the outcome of a combat — and
 lasts at most 300 ms and shows no text at 8× and 16×, and an effect overdue when its turn comes is
-dropped. What the character does through an action, such as bending through a gathering or the
+dropped. What the character does through an action, such as the movement of a gathering or the
 scuffle through a combat, and a state of the whole scene, such as the tint, the cold layer and the
 frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
 it. The three moments in which time stands still — a discovery, a death and the solving of a map —
@@ -13922,7 +13922,7 @@ shows that image at once.
 The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts.
 
 The scene follows the system's setting for reduced motion: the frames stand
-still, every move from place to place and every change of its state shows its end at once, a short
+still, the movements of the actions stand still as pictures, every move from place to place and every change of its state shows its end at once, a short
 effect of an ordinary event appears still at its place for at most 300 ms and goes, and the effect of
 a moment shows its last image at once. The description of each movement (D-710) names the image the
 movement stands on under that setting.
@@ -13936,7 +13936,7 @@ The scene shows no flash of its whole area.
   its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
   when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
   after a load and at a reading that carries no attack; those effects cut by leaving the screen of
-  the run over at once, and not played again from their start on the return; the bending through a
+  the run over at once, and not played again from their start on the return; the movement of a
   gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
   a death and a completion playing once, longer than 300 ms, the scene then standing on its last
   image until the moment ends, and a scene drawn again on the same moment showing that image at
@@ -14217,20 +14217,21 @@ together in the game minute of both — two moments in one frame; the scene aliv
 plays, the fire burning and the mage breathing — the world would move while game time stands, and the
 scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character.
 
-### D-364 — How does the mage show a gathering?
+### D-364 — How does the character show a gathering?
 
-While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side.
+While the character gathers, with „Zbierz” or „Obchód”, it repeats the movement of the resource the target names, from the moment it stands at the prop to the end of the action, at a beat that does not follow the pace, facing the prop, and with „Obchód” it walks between the repeats to another spot around the prop. The movement is a continuing occupation of the character and no effect of an ordinary event, so the limit of D-317 does not bind it.
 
-- **Scope:** browser-view
+With „Obchód” the character crosses to the other side of the prop after each repeat, and there it may cover a neighbouring prop or the campfire for a while.
+
+- **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, at each resource, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss and the fibre to its left, whatever way it walked. For the pace, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage at the sticks bending at the same beat at 1× and at 4×
-  - violates: a beat of the bend that follows the pace
+- **Verification:** tests: the character in the movement of the resource from the end of its walk to the end of the action, repeating at the movement's own beat, as a state of the action and no effect, at each resource with „Zbierz” and „Obchód” alike, and at no other action, in combat or after an end; the character facing its prop at both spots, whatever way it walked; with „Zbierz” the character staying at its spot, and with „Obchód” crossing after each repeat to the other side of the prop at the walk of D-319, facing the way it goes, and back, under reduced motion standing at the first spot; a creature that attacks, a met archetype, the end of the icon's flight, the glow of Otulina, the badge and the fall after death at the place the character has reached; the next action starting from that place with no jump; a second „Obchód” of the same resource going on where the first left off, and one after any other action beginning at the first spot; the whole figure in the frame and a part of the prop seen in every image at both spots.
 - **Origin:** none
 
-*Rationale:* the gathering is most of the time of a run, and a mage that stands through it leaves the scene with nothing to show for the longest action. The mage usually reaches the sticks and the moss walking left, so a facing that follows its walk would turn its back to a prop it reaches, and the prop's side in the data is what the player sees. Accepted with it: with „Obchód” the mage bends for forty game minutes though a patrol is a walk about the tile, and at 16× a gathering lasts 625 ms and the walk 640 ms, so the loop shows mostly from 1× to 4×.
-*Rejected:* the loop at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the mage stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the mage still walks and is dropped
+*Rationale:* the gathering is most of the time of a run, and one bend for every resource says neither what is gathered nor whether the character searches the tile or takes a single thing. The movements differ by the whole body — its height, the number of hands at work and the rhythm — since a hand takes a few pixels of the scene and a difference of the hands alone is not seen on a phone. A prop's side in the data, and not the way of the walk, turns the character to what it gathers. Two sides of the prop with a walk between them read as a patrol at a glance. Accepted with it: a character on the far side covers a neighbouring prop or a part of the campfire until it goes back, and at 16× a gathering lasts 625 ms and the walk to it 640 ms, so the movement shows mostly from 1× to 4×.
+*Rejected:* a movement at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the character stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the character still walks and is dropped; for the walk of „Obchód”: a few small steps on the same side of the prop — they cover nothing, but at 1× they are easily taken for „Zbierz”; a walk around the prop, behind it too — closest to the word „obchód”, but a character behind the prop has to be drawn in the depth of the scene, which the scene does not do, with more code and more collisions with the landscapes; the other side only where the place there is free — nothing is covered, but the sticks, the stones, the mushrooms, the moss and the fibre have no free place, so „Obchód” would look different at different resources; for the difference between the resources: one bend with the work of the hands alone differing — less work, but the difference is not seen on a phone; two movements, from the ground and from the bush, the prop telling the rest — the cheapest, but the resources would not have a movement each.
+
 
 ### D-365 — What flies when something is gathered?
 
@@ -14342,12 +14343,12 @@ The scene shows the character of the map run by the frames of its archetype, whi
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** tests: the character of a map run drawn in the frames of standing, running, working and dying that the data of its archetype name, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, bends there in the frames of its own sheet and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
+- **Verification:** tests: the character of a map run drawn in the frames of standing, running and dying that the data of its archetype name and gathering in a described movement put together from the parts of its archetype, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
   - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view
 - **Origin:** none
 
-*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving, working and death. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
+*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
 *Rejected:* the decisions of the scene kept for the mage alone — the work that brings the figure of each archetype would rewrite them.
 
 ### D-551 — What does the player see where the browser cannot draw the scene?
@@ -14431,7 +14432,7 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
 
 ### D-710 — How is a character's movement described?
 
-A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
+A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The gathering of each resource is described so and uses no sheet, while the movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
 
 The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317). The data that give an action its movement may put another thing into a hand than the description names.
 
@@ -14445,8 +14446,8 @@ Given less time than its length, the whole movement goes faster, and given more 
   - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
 
-*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
-*Rejected:* unknown
+*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running and dying for each archetype, so nothing is gained by describing these anew. One bend for every resource told nothing of what is gathered, so the gatherings are described; the bend sheets stand unused, and the game loads two pictures that nothing shows.
+*Rejected:* for the description apart from the drawing: unknown; for the bend sheets no action uses: removing them together with the change that stops using them — a change in the materials and scripts of both characters and in the drawings page, and no other action could take the sheet; keeping them for good — the game always loads two unseen pictures, and where one of them does not load there is no scene at all.
 
 ### D-711 — How does the scene draw a described movement?
 
@@ -14469,16 +14470,20 @@ The part drawings and the pictures of the held things are among the pictures the
 
 ### D-720 — How does the scene show what the character does?
 
-The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
+
+Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-18
-- **Verification:** invariants: scene-picture-coverage.
+- **Relations:** derives from D-18 · derives from D-710
+- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
+  - complies: a new resource whose movement kneels and digs with both hands, unlike every other
+  - violates: a new resource that plays the movement of the sticks in other colours
 - **Origin:** none
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
-*Rejected:* none considered
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. Accepted with it: each new resource costs a drawing and a movement.
+*Rejected:* for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time.
 
 ## Balance measurement
 

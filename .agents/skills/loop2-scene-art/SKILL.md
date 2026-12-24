@@ -95,9 +95,11 @@ A task goes through as many steps as its picture needs; most stop at the second.
      the snow, which the scene lays (D-315).
    - Look at it on the snow at both sizes of the scene, `preview.mjs` with `--scale 1` and `--scale 2`,
      with the cloud of dust beside it, and make the second and third checks below.
-   - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place;
-     `tests/view/scene-props.test.mjs` holds where it may stand and that no other resource has its
-     picture. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
+   - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place, the
+     place of the mage at it (`mageAt`, `mageFaces`) and the one across it (`across`), and with it the
+     movement the resource is gathered in (section "Movements"); `tests/view/scene-props.test.mjs`
+     holds where it may stand, that no other resource has its picture, and that both characters stand
+     in the frame at both places and leave a part of the prop seen. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
      `tests/view/icons.test.mjs`, under the game's own drawings.
 
 ## The three checks
@@ -202,7 +204,8 @@ their drawings are in `src/browser/sim/data/figure-parts.ts`.
 ### A movement and its play
 
 Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
-with no line of the view changed (D-18).
+with no line of the view changed (D-18). The movements of gathering stand in
+`src/browser/sim/data/movements-gathering.ts`, which `movements.ts` takes in.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
@@ -220,10 +223,24 @@ with no line of the view changed (D-18).
      phase whatever its `when` says;
    - `things`: the thing in a hand where it differs from the movement's own;
    - `turnsToProp`: the character turns to the prop of the target while it plays at the place;
+   - `walksAcross`: after each repeat at the place the character walks to the other side of the prop of
+     the target (`across` in `SCENE_PROPS`) and repeats it there, in turn to the end of the doing; the
+     movement is described and repeats. A target's row with `walksAcross: false` keeps it on one side;
    - `targets`: rows for single targets (a resource or an item) that change only what they name.
 
 A movement that does not repeat fits into the time left of its doing where that is shorter than its
 length, and otherwise stands on its last image; a repeating one keeps its beat at every pace.
+
+Each resource is gathered in a movement of its own (D-720, D-364), so a new resource adds one:
+
+1. a described movement that repeats in `GATHERING_MOVEMENTS`, unlike every other in the height of the
+   body, the number of hands at work or the rhythm, since a hand takes a few pixels and a difference
+   of the hands alone is not seen on a phone. Its images together last at most about 1.8 s, so that it
+   shows whole at 4×, and `still` names the image that says what the character does;
+2. its row in `GATHERING_TARGETS`, which „Zbierz” and „Obchód” both take.
+
+`tests/view/gathering-movements.test.mjs` names a resource that lacks one, two resources with one
+movement and a shift of a part of a pixel.
 
 ### A thing in a hand
 
@@ -250,10 +267,8 @@ A character's figure is a row of `ARCHETYPE_FIGURES` in `src/browser/sim/data/fi
 
 - `drawnFacing`, `frame`, `baseColumn` (the column the base of the torso stands over, facing right)
   and `sink` (the rows of the frame below the ground line);
-- `torso`: for each torso drawing one or more cells, each with its picture and cell, the points
-  `base`, `neck`, `nearShoulder`, `farShoulder`, `nearHip` and `farHip`, and the `box` of its filled
-  pixels. A cell with `legs`, a posture whose turns are counted from the torso's own, shows for that
-  posture alone; one without them for any other;
+- `torso`: for each torso drawing a cell with its picture, the points `base`, `neck`, `nearShoulder`,
+  `farShoulder`, `nearHip` and `farHip`, and the `box` of its filled pixels;
 - `parts`: for `head`, `nearArm`, `farArm`, `nearLeg` and `farLeg` a cell for each drawing, with its
   points (`neck` for a head, `pivot` and `hand` for an arm, `pivot` for a leg, a leg also its `box`),
   or `null` for a part painted into the body cells. A part that is `null` is not drawn apart, and
@@ -283,17 +298,6 @@ no movement: it runs on the way and stands at the place, never half drawn. On th
 The page shows each new movement of the plays by itself, a row for each movement with what its hands
 hold, at each character, with no change of its code. The part pictures and the things join the set the
 scene loads (D-552) by themselves once a play names a described movement.
-
-The trial movement of the page stands only until the game has a real one. Whichever of the tasks that
-add the movements of fighting, of gathering and of the other actions (6, 7 and 8 of the project's
-plan) first gives both characters a real movement removes the trial: its files
-`src/browser/drawings/trial-movement.ts` and `src/browser/drawings/trial-thing.png`, the argument
-that hands `TRIAL` to the page in `src/browser/drawings/drawings-page.tsx`; in
-`src/browser/drawings/movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field `trial`
-and what only they use; in `scripts/drawings.mjs` the copying of its picture and the trial its guard
-reads; the line `src/browser/drawings/*.png` in the *Trust boundary* of `browser-view` in
-`foundations/part_map.md`, since a pattern that matches no file fails the foundation check; and the
-tests of the trial.
 
 ## Variants of a drawing
 
