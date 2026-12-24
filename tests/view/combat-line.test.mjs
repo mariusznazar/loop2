@@ -418,6 +418,45 @@ test("an ordinary blow names its weapon with the instrumental of the item's name
   );
 });
 
+// Catches a throw that names no weapon, and one that names it in another case than the instrumental or
+// takes it from another item than the one the throw names.
+// decision: D-147 "A throw of „Rzuć” names its weapon by the same instrumental from the same data, as „Mag rzuca kamiennym nożem: niedźwiedź 46/70”."
+test("a throw names its weapon with the instrumental of the item's name, for each of the four weapons", () => {
+  const throws = [
+    ["club", "Mag rzuca tłukiem: niedźwiedź 46/70"],
+    ["stoneKnife", "Mag rzuca kamiennym nożem: niedźwiedź 46/70"],
+    ["fangKnife", "Mag rzuca nożem z kła: niedźwiedź 46/70"],
+    ["spear", "Mag rzuca włócznią: niedźwiedź 46/70"],
+  ];
+  for (const [item, words] of throws) {
+    const text = mageText({
+      ...creature,
+      creatureId: "bear",
+      result: {
+        characterHealth: 93,
+        creatureHealth: 46,
+        outcome: "creatureDeparted",
+        ruleStarts: { 1: 1 },
+        exchanges: [
+          {
+            creatureAction: null,
+            characterAction: {
+              ruleId: 1,
+              action: { kind: "throwWeapon", item },
+              refill: false,
+              damage: 24,
+              creatureHealth: 46,
+              characterHealth: 93,
+              broke: false,
+            },
+          },
+        ],
+      },
+    });
+    assert.ok(text.endsWith(` ${words} · Niedźwiedź odszedł.`), text);
+  }
+});
+
 // Catches the condition of a creature's rule written without the item it names.
 test("the condition „Mam co najmniej” of a creature's program names its item", () => {
   const before = CREATURES.wolf.rules;

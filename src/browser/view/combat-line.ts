@@ -180,9 +180,10 @@ function characterTurnWords(
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();
-    // An ordinary blow names its weapon; a kick and a spell use none (D-147, D-444).
+    // An ordinary blow and a throw name their weapon; a kick and a spell use none (D-147, D-444).
     const weapon =
-      character.action.kind === "strike"
+      character.action.kind === "strike" ||
+      character.action.kind === "throwWeapon"
         ? ` ${ITEMS[character.action.item].instrumental}`
         : "";
     actions.push(
