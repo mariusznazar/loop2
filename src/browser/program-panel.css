@@ -511,6 +511,36 @@
 }
 
 /*
+ * The mark of a rule's fault in the column at the right of its row (D-305; the styleguide's "Program
+ * editor and the editing of a rule"): the shared square button, which the phone layout gives the touch
+ * field of 48 × 48 px. The explanation under the row is a row of the list of its own, framed like the
+ * list and set in `text-secondary`, which breaks its words with the width (`RuleListView`, `rule-fault.tsx`).
+ */
+.rule-fault-mark {
+  display: inline-flex;
+}
+
+.rule-fault-explain {
+  list-style: none;
+  margin: var(--space-xs) 0 var(--space-s) var(--space-m);
+  padding: var(--space-xs) var(--space-s);
+  border-left: var(--bar-width) solid var(--divider);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (width < 1280px) {
+  .rule-fault-mark .button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .rule-fault-explain {
+    margin-left: var(--space-s);
+  }
+}
+
+/*
  * The animation of the pick (D-518; `PickLight` and `PickWords` in `rule-row.tsx`): the rows the pick
  * reads light one after another from the top, and each stays marked with what the pick found. Row n
  * (its `--scan-step`, counted over the rows drawn) lights at n times the time of a row and the mark

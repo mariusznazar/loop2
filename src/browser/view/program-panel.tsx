@@ -20,6 +20,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { standingMarks } from "../sim/fault-marks.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
 import { mapRunEnded } from "../sim/run-end.js";
@@ -43,6 +44,7 @@ import {
   type PanelActions,
   type ShownProgram,
 } from "./program-panel-parts.js";
+import { markedName } from "./rule-fault.js";
 import { RuleListView } from "./rule-list.js";
 import { RulePanelView } from "./rule-panel.js";
 import { useDescribed } from "./rule-editing.js";
@@ -446,6 +448,8 @@ export function ProgramPanelView({
             legend={copyShown && described}
             pick={copyShown ? pick : null}
             copyOfRun={mode === "run" && copyShown}
+            faults={standingMarks(state, shown)}
+            name={markedName(state)}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}

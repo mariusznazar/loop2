@@ -53,9 +53,7 @@ function drawnIn(page, handlers, props) {
   const root = createRoot(element);
   const update = (next) =>
     flushSync(() =>
-      root.render(
-        createElement(RuleListView, { ...next, ...handlers }),
-      ),
+      root.render(createElement(RuleListView, { ...next, ...handlers })),
     );
   update(props);
   return { element, update };
@@ -98,7 +96,10 @@ test("a rule with a fault shows its mark as the only button of its row", async (
     const mark = markIn(rowOf(element, 2));
     assert.ok(mark, "rule 2 shows a mark");
     assert.equal(mark.textContent, "!");
-    assert.equal(mark.getAttribute("aria-label"), "Dlaczego ta reguła nie ruszy");
+    assert.equal(
+      mark.getAttribute("aria-label"),
+      "Dlaczego ta reguła nie ruszy",
+    );
     assert.equal(mark.getAttribute("aria-expanded"), "false");
     assert.equal(rowOf(element, 2).querySelectorAll("button").length, 1);
     assert.equal(markIn(rowOf(element, 1)), null, "rule 1 has no mark");
@@ -117,7 +118,10 @@ test("a click on the mark unfolds the explanation under its row and opens no edi
       ),
       explanation.textContent,
     );
-    assert.equal(markIn(rowOf(element, 2)).getAttribute("aria-expanded"), "true");
+    assert.equal(
+      markIn(rowOf(element, 2)).getAttribute("aria-expanded"),
+      "true",
+    );
     assert.deepEqual(
       calls.filter((call) => call[0] === "open"),
       [],
@@ -131,7 +135,10 @@ test("a second click on the mark folds the explanation again", async () =>
     await inAct(() => press(markIn(rowOf(element, 2))));
     await inAct(() => press(markIn(rowOf(element, 2))));
     assert.equal(explanationAfter(element, 2), null);
-    assert.equal(markIn(rowOf(element, 2)).getAttribute("aria-expanded"), "false");
+    assert.equal(
+      markIn(rowOf(element, 2)).getAttribute("aria-expanded"),
+      "false",
+    );
   }));
 
 test("only one explanation stands unfolded at a time", async () =>
@@ -156,9 +163,7 @@ test("an explanation unfolded follows a change of the numbers", async () =>
     const shown = await mount(page, { 3: CONTRADICTION });
     await inAct(() => press(markIn(rowOf(shown.element, 3))));
     const changed = { ...CONTRADICTION, below: { value: 2, place: "rule" } };
-    await inAct(() =>
-      shown.update({ ...shown.props, faults: { 3: changed } }),
-    );
+    await inAct(() => shown.update({ ...shown.props, faults: { 3: changed } }));
     assert.equal(
       explanationAfter(shown.element, 3)?.textContent,
       "Ta reguła nigdy nie ruszy. Zapas patyków nie może być naraz poniżej 2 i co najmniej 6.",

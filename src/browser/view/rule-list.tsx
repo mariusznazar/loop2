@@ -30,7 +30,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { nowAndNext, type RuleSigns } from "../sim/run-readouts.js";
-import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
+import type { RuleFault } from "../sim/rule-faults.js";
+import type {
+  GameState,
+  GroupId,
+  Program,
+  RuleGroup,
+  RuleId,
+} from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import { waitsInPause } from "./now-lines.js";
@@ -84,7 +91,16 @@ export type RuleListProps = {
    * the list then carries the mark of the element that animation's step stands at (D-525).
    */
   copyOfRun?: boolean;
+  /**
+   * The standing marks of the rules: each rule that surely will not start, with its fault (`standingMarks`,
+   * D-305). Left out or empty, no row carries a mark.
+   */
+  faults?: Record<RuleId, RuleFault>;
+  /** The name of the character the explanations of the faults give. */
+  name?: string;
 };
+
+const NO_FAULTS: Record<RuleId, RuleFault> = {};
 
 export type RuleListHandlers = {
   /**
@@ -217,6 +233,8 @@ export function RuleListView({
   legend = false,
   pick = null,
   copyOfRun = false,
+  faults = NO_FAULTS,
+  name = "",
   onCommit,
   onOpen,
   onFoldedChange,
@@ -226,6 +244,16 @@ export function RuleListView({
   // The keys the focus goes to once the program an edit made is drawn, in the order tried.
   const pendingFocus = useRef<string[] | null>(null);
   const phone = usePhoneLayout();
+  const [openFault, setOpenFault] = useState<RuleId | null>(null);
+  // An explanation goes with its mark: once the rule has no mark, its explanation folds (D-305).
+  useEffect(() => {
+    if (openFault !== null && faults[openFault] === undefined)
+      setOpenFault(null);
+  }, [faults, openFault]);
+
+  function toggleFault(id: RuleId): void {
+    setOpenFault((current) => (current === id ? null : id));
+  }
 
   function commit(next: Program, focus: string[], move?: MoveHint): void {
     pendingFocus.current = focus;
@@ -286,6 +314,11 @@ export function RuleListView({
     plaques: plaqueRules(state, signs),
     pick: pickMarks(pick, program, folded),
     amber,
+    program,
+    faults,
+    name,
+    openFault,
+    toggleFault,
     drag,
     track,
     onOpen,
