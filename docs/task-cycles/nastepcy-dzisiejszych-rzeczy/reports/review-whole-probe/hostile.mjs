@@ -1,9 +1,0 @@
-import {cpSync,rmSync,writeFileSync,appendFileSync,mkdirSync,readFileSync,renameSync} from "node:fs";
-import {deflateSync,crc32} from "node:zlib";
-import {readDrawingVariants} from "../../scripts/drawing-variants.mjs";
-const R=".runs/review-whole/hostile";const known={characters:{},creatures:{},landscapes:{},things:{campfire:["full","low"],dust:["picture"]},props:["stick","berry","moss"]};
-const D=R+"/things/";const pic=D+"dust/1/picture.png";
-const chunk=(t,d)=>{const b=Buffer.concat([Buffer.from(t,"latin1"),d]);const o=Buffer.alloc(8+b.length);o.writeUInt32BE(d.length,0);b.copy(o,4);o.writeUInt32BE(crc32(b),4+b.length);return o};
-const cases={clean:()=>{},"text chunk":()=>{const b=readFileSync(pic);writeFileSync(pic,Buffer.concat([b.subarray(0,33),chunk("tEXt",Buffer.from("a\0<script>")),b.subarray(33)]))},"bytes after IEND":()=>appendFileSync(pic,"<script>"),"html as png":()=>writeFileSync(pic,"<svg onload=alert(1)>"),"oversized pixel data":()=>{const b=readFileSync(pic);writeFileSync(pic,Buffer.concat([b.subarray(0,33),chunk("IDAT",deflateSync(Buffer.alloc(1e7))),chunk("IEND",Buffer.alloc(0))]))},"stray file":()=>writeFileSync(D+"dust/1/x.js","1"),"unknown key":()=>mkdirSync(D+"evil/1",{recursive:true}),"label with markup":()=>renameSync(D+"dust/1",D+"dust/a&b"),"frames not dividing":()=>writeFileSync(D+"dust/1/variant.json",'{"frames":{"picture":7}}'),"frames as text":()=>writeFileSync(D+"dust/1/variant.json",'{"frames":{"picture":"8"}}'),"proto key":()=>writeFileSync(D+"dust/1/variant.json",'{"__proto__":{"frames":{}}}')};
-for(const[n,f]of Object.entries(cases)){rmSync(".runs/review-whole/hostile",{recursive:true,force:true});cpSync("assets/sprite-variants",R,{recursive:true});f();try{const v=readDrawingVariants(R,known);console.log(n,"-> accepted",v.length)}catch(e){console.log(n,"-> refused:",e.message.slice(0,140))}}
-rmSync(".runs/review-whole/hostile",{recursive:true,force:true});
