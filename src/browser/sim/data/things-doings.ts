@@ -43,9 +43,9 @@ export const DOING_THINGS = {
     slanted: { cell: 1, grip: { x: 3, y: 1 } },
   },
   palmFlame: {
-    picture: { file: "held-palm-flame.png", width: 14, height: 15, frames: 2 },
-    straight: { cell: 0, grip: { x: 4, y: 0 } },
-    slanted: { cell: 1, grip: { x: 0, y: 4 } },
+    picture: { file: "held-palm-flame.png", width: 12, height: 12, frames: 2 },
+    straight: { cell: 0, grip: { x: 11, y: 0 } },
+    slanted: { cell: 1, grip: { x: 0, y: 0 } },
   },
   fireSteel: {
     picture: { file: "held-fire-steel.png", width: 19, height: 10, frames: 2 },
@@ -103,9 +103,9 @@ export const DOING_THINGS = {
     slanted: { cell: 0, grip: { x: 5, y: 1 } },
   },
   belt: {
-    picture: { file: "held-belt.png", width: 9, height: 24, frames: 1 },
+    picture: { file: "held-belt.png", width: 15, height: 24, frames: 2 },
     straight: { cell: 0, grip: { x: 4, y: 7 } },
-    slanted: { cell: 0, grip: { x: 4, y: 7 } },
+    slanted: { cell: 1, grip: { x: 0, y: 2 } },
   },
   hammer: {
     picture: { file: "held-hammer.png", width: 15, height: 15, frames: 2 },

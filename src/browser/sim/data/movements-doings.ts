@@ -140,28 +140,31 @@ const WANDERS: DescribedMovement = {
   holds: { far: "staff" },
 };
 
-/** „Idź”: a quick step toward what the stretched hand points at, an empty basket in the other. */
+/**
+ * „Idź”: a quick step, a hand reaching ahead and an empty basket in the other behind. The hand reaches
+ * low, since a level arm lies over the face like a spyglass.
+ */
 const WALKS_FOR: DescribedMovement = {
   kind: "described",
   images: [
-    image("leaning", "level", { near: WAIST, far: LEVEL }, ASTRIDE, {
+    image("leaning", "level", { near: BEHIND_LOW, far: LOW }, ASTRIDE, {
       near: HANGS,
     }),
     image(
       "leaning",
       "level",
-      { near: WAIST, far: LEVEL },
+      { near: BEHIND_LOW, far: LOW },
       PASSING_FAR,
       { near: HANGS },
       { shift: { forward: 0, up: 1 } },
     ),
-    image("leaning", "level", { near: WAIST, far: LEVEL }, ASTRIDE_FAR, {
+    image("leaning", "level", { near: BEHIND_LOW, far: LOW }, ASTRIDE_FAR, {
       near: HANGS,
     }),
     image(
       "leaning",
       "level",
-      { near: WAIST, far: LEVEL },
+      { near: BEHIND_LOW, far: LOW },
       PASSING_NEAR,
       { near: HANGS },
       { shift: { forward: 0, up: 1 } },
@@ -303,34 +306,44 @@ const LAYS_HEARTH: DescribedMovement = {
 };
 
 /**
- * „Zapal — ognisko”: leans over the hearth, a flame over the open hand stretched above it. The hand stays
- * level, since the flame over a lower one lies on the face.
+ * „Zapal — ognisko”: leans over the hearth, a flame over the open hand stretched low above it. The
+ * flame stands past the hand, since one straight over it lies on the face.
  */
 const LIGHTS_HEARTH: DescribedMovement = {
   kind: "described",
   images: [
     image(
-      "upright",
+      "leaning",
       "level",
-      { near: BEHIND_LOW, far: LEVEL },
+      { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: RISES },
-      { beats: 2 },
+      { beats: 2, shift: { forward: 4, up: 0 } },
     ),
-    image("leaning", "level", { near: BEHIND_LOW, far: LEVEL }, ASTRIDE, {
-      far: UP_AHEAD,
-    }),
     image(
       "leaning",
-      "bowed",
-      { near: BEHIND_LOW, far: LEVEL },
+      "level",
+      { near: BEHIND_LOW, far: LOW },
+      ASTRIDE,
+      { far: UP_AHEAD },
+      { shift: { forward: 4, up: 0 } },
+    ),
+    image(
+      "stooped",
+      "level",
+      { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: RISES },
-      { beats: 2, shift: { forward: 2, up: 0 } },
+      { beats: 2, shift: { forward: 4, up: 0 } },
     ),
-    image("leaning", "level", { near: BEHIND_LOW, far: LEVEL }, ASTRIDE, {
-      far: UP_AHEAD,
-    }),
+    image(
+      "stooped",
+      "level",
+      { near: BEHIND_LOW, far: LOW },
+      ASTRIDE,
+      { far: UP_AHEAD },
+      { shift: { forward: 4, up: 0 } },
+    ),
   ],
   beatMs: 260,
   repeats: true,
@@ -539,7 +552,10 @@ const TENDS: DescribedMovement = {
   holds: { far: "bandage" },
 };
 
-/** „Załóż”: draws a belt round the waist and buckles it, once and within a second. */
+/**
+ * „Załóż”: draws a belt round the waist and stands with it buckled, once and within a second. The
+ * slanted drawing of the belt is the belt worn.
+ */
 const PUTS_ON: DescribedMovement = {
   kind: "described",
   images: [
@@ -556,15 +572,15 @@ const PUTS_ON: DescribedMovement = {
       "bowed",
       { near: BEHIND_LOW, far: LOW },
       STANDING,
-      { near: AHEAD },
+      { far: BACK },
       { beats: 2 },
     ),
     image(
       "upright",
-      "bowed",
-      { near: WAIST, far: WAIST },
+      "level",
+      { near: BEHIND_LOW, far: BEHIND_LOW },
       STANDING,
-      { near: BACK },
+      { near: DOWN_AHEAD },
       { beats: 2 },
     ),
   ],
