@@ -417,7 +417,7 @@ export const ACTIONS = {
     minutes: null,
     natureEnergy: 25,
     revealedBy: { kind: "attacked", creature: "bear" },
-    combat: { leaves: { kind: "slow", turns: 4, recast: "refused" } },
+    combat: { leaves: { kind: "slow", turns: 2, recast: "refused" } },
     icon: "frozen-orb",
     iconTitle: "Frozen orb icon",
     description:

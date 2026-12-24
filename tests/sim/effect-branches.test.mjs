@@ -1,7 +1,7 @@
 // The six branches of „Rzucanie czaru Żar” and „Rzucanie czaru Szron” (D-496, D-497, D-581) and what they
 // change in a fight. Every expected number is written out by hand: the bear has 70 health and bites 12,
 // „Iskra” deals 6 for 10 nature energy, „Żar” costs 15 and burns 3 a turn for 4 turns, „Szron” costs 25
-// and slows for 4 turns, and a character starts with 100 health.
+// and slows for 2 turns, and a character starts with 100 health.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -100,7 +100,7 @@ test("the six branches stand in the trees of „Żar” and „Szron” with the
       2,
       [1, 2],
       "Szron trzyma dłużej",
-      { base: 4, step: 2, unit: TURNS },
+      { base: 2, step: 2, unit: TURNS },
     ],
     [
       "Kruchy lód",
@@ -152,7 +152,7 @@ test("two ranks of „Mocniejszy żar” and one of „Dłuższy żar” burn 5 
   ]);
 });
 
-test("two ranks of „Dłuższy szron” slow the bear for 8 turns, taking every other one", () => {
+test("two ranks of „Dłuższy szron” slow the bear for 6 turns, taking every other one", () => {
   const result = fight(
     ["frost"],
     { frostSpell: tree(30, { longerFrost: 2 }) },
@@ -169,7 +169,7 @@ test("two ranks of „Dłuższy szron” slow the bear for 8 turns, taking every
       "strike",
       "lost",
       "strike",
-      "lost",
+      "strike",
       "strike",
       "strike",
     ],
@@ -229,13 +229,14 @@ test("with „Podsycenie” an „Iskra” on a bear that does not burn lights n
 
 test("„Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while the bear is slowed, and not after", () => {
   // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a slowed creature deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
-  // 65 nature energy: „Szron” and four „Iskra”. The fourth turn of the frost starts the fifth turn of the
+  // 65 nature energy: „Szron” and four „Iskra”; one rank of „Dłuższy szron” slows the bear for 4 turns, so
+  // three „Iskra” find it slowed. The fourth turn of the frost starts the fifth turn of the
   // fight, so the fifth „Iskra” finds the bear free of it.
   const result = fight(
     ["frost", "spark"],
     {
       sparkSpell: tree(70, { strongerSpark: 3 }),
-      frostSpell: tree(90, { brittleIce: 1 }),
+      frostSpell: tree(90, { longerFrost: 1, brittleIce: 1 }),
     },
     65,
   );

@@ -312,8 +312,8 @@ test("a fight with turns of burning and slowing, the fire beating the wolf, load
   );
   assert.deepEqual(
     turns.filter((turn) => turn.creatureEffects?.slow?.ends === true).length,
-    1,
-    "precondition: the slowing ended once",
+    2,
+    "precondition: the slowing of each of the two casts ended",
   );
   assert.deepEqual(
     turns.at(-1),

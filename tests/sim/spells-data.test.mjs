@@ -111,7 +111,7 @@ test("the five spells of combat each carry their combat effect and no minutes", 
     leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
   });
   assert.deepEqual(ACTIONS.frost.combat, {
-    leaves: { kind: "slow", turns: 4, recast: "refused" },
+    leaves: { kind: "slow", turns: 2, recast: "refused" },
   });
   assert.deepEqual(ACTIONS.kick.combat, { damage: 3 });
   for (const id of ["wrap", "sense", "renew"])
@@ -418,7 +418,7 @@ test("the numeric branches carry their unit and preview, the others none", () =>
     },
     cheaperFrost: { base: 25, step: -5, unit: "energii natury" },
     longerFrost: {
-      base: 4,
+      base: 2,
       step: 2,
       unit: { one: "tura", few: "tury", many: "tur" },
     },

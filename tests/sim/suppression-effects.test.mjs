@@ -390,13 +390,13 @@ test("„Tańszy szron” takes nothing off the price of „Szron” on Martwa s
 });
 
 // Catches the turns of „Dłuższy szron” added on a map that suppresses its tree.
-test("„Dłuższy szron” adds no turn to the frost on Martwa strefa: 4 turns there, 6 on Las — jar", () => {
+test("„Dłuższy szron” adds no turn to the frost on Martwa strefa: 2 turns there, 4 on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
   const skills = bought("frostSpell", 100, { longerFrost: 1 });
   const ends = (mapId) => endsIn(spellTurns(mapId, skills, ["frost"]), "slow");
 
-  assert.equal(ends(DEAD_ZONE), 4);
-  assert.equal(ends(RAVINE), 6);
+  assert.equal(ends(DEAD_ZONE), 2);
+  assert.equal(ends(RAVINE), 4);
 });
 
 // Catches the damage of „Kruchy lód” added on a map that suppresses its tree.

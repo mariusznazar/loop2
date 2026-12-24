@@ -1,7 +1,7 @@
 // The spells „Żar” and „Szron” (D-582): the mage casts them by its program, and neither is cast while its
 // effect lasts on the creature. Every expected number is written out by hand: the bear starts with 70
 // health and strikes 12, „Żar” costs 15 nature energy and takes 3 health in each of the creature's next 4
-// turns, „Szron” costs 25 and slows the creature for 4 of its turns, „Iskra” costs 10 and deals 6, and
+// turns, „Szron” costs 25 and slows the creature for 2 of its turns, „Iskra” costs 10 and deals 6, and
 // „Zawierucha” costs 30 and takes 2 turns.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -75,13 +75,11 @@ test("„Żar” burns the bear and is cast again only once the burning has ende
 
 test("„Szron” slows the bear and is cast again only once the slowing has ended", () => {
   // decision: D-582 "Neither is carried out while its effect lasts on the creature, while „Zawierucha” cast again during its stunning sets the lost turns anew to two."
-  // 25 + 3 × 10 + 25 + 10 = 90 nature energy pays exactly these six casts.
-  const result = fight(["frost", "spark"], 90);
+  // 25 + 10 + 25 + 10 = 70 nature energy pays exactly these four casts.
+  const result = fight(["frost", "spark"], 70);
 
-  assert.deepEqual(casts(result, 7), [
+  assert.deepEqual(casts(result, 5), [
     "frost",
-    "spark",
-    "spark",
     "spark",
     "frost",
     "spark",
@@ -93,11 +91,11 @@ test("„Szron” slows the bear and is cast again only once the slowing has end
     "strike",
     "lost",
     "strike",
-    "lost",
+    "strike",
   ]);
   assert.equal(result.natureEnergy, 0);
   assert.equal(result.practice.frostSpell, 2);
-  assert.equal(result.practice.sparkSpell, 4);
+  assert.equal(result.practice.sparkSpell, 2);
 });
 
 test("„Zawierucha” cast again during its stunning sets the lost turns anew", () => {

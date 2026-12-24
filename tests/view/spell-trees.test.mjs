@@ -488,7 +488,7 @@ test("the branches of „Żar” and „Szron” read their values and prices on
       "Dłuższy żar 0/2 — Żar tli się dłużej · teraz 4 tury → po kupnie 5 tur · cena 1",
       "Podsycenie 0/1 — Iskra podsyca żar · cena 3",
       "Tańszy szron 0/2 — Szron kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
-      "Dłuższy szron 0/2 — Szron trzyma dłużej · teraz 4 tury → po kupnie 6 tur · cena 1",
+      "Dłuższy szron 0/2 — Szron trzyma dłużej · teraz 2 tury → po kupnie 4 tury · cena 1",
       "Kruchy lód 0/1 — Iskra mocniej rani spowolnione stworzenie · cena 3",
     ],
   );
@@ -523,7 +523,7 @@ test("the trees of „Żar” and „Szron” stand in the screen Wiedza with ti
             "1 · 1 pkt",
             ["20 energii natury", "15 energii natury"],
           ],
-          ["Dłuższy szron", "1 · 2 pkt", ["6 tur", "8 tur"]],
+          ["Dłuższy szron", "1 · 2 pkt", ["4 tury", "6 tur"]],
           ["Kruchy lód", "3 pkt", null],
         ],
       ],

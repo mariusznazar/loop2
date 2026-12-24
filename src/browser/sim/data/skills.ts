@@ -835,7 +835,7 @@ export const BRANCHES = {
     description: "Szron trzyma dłużej",
     costs: [1, 2],
     effect: { kind: "slowTurns", amount: 2 },
-    preview: { base: 4, step: 2, unit: TURN_UNIT },
+    preview: { base: 2, step: 2, unit: TURN_UNIT },
   },
   brittleIce: {
     skill: "frostSpell",
