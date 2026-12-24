@@ -346,9 +346,9 @@ const PRESSES: DescribedMovement = {
 const PUTS_ON: DescribedMovement = {
   kind: "described",
   images: [
-    image("upright", "level", { near: LEVEL, far: LEVEL }, STANDING, {
+    image("upright", "level", { near: LOW, far: LEVEL }, STANDING, {
       beats: 2,
-      things: { near: AHEAD },
+      things: { far: HANGS },
     }),
     image("upright", "bowed", { near: BEHIND_LOW, far: LOW }, STANDING, {
       beats: 2,
@@ -362,7 +362,7 @@ const PUTS_ON: DescribedMovement = {
   beatMs: 150,
   repeats: false,
   still: 2,
-  holds: { near: "belt" },
+  holds: { near: "belt", far: "belt" },
 };
 
 /** A blow taken: thrown back with the arms flung up and the chin in the air. */

@@ -43,8 +43,8 @@ export const THINGS: Things = {
     slanted: { cell: 0, grip: { x: 5, y: 1 } },
   },
   belt: {
-    picture: { file: "held-belt.png", width: 7, height: 20, frames: 1 },
-    straight: { cell: 0, grip: { x: 3, y: 6 } },
-    slanted: { cell: 0, grip: { x: 3, y: 6 } },
+    picture: { file: "held-belt.png", width: 9, height: 24, frames: 1 },
+    straight: { cell: 0, grip: { x: 4, y: 7 } },
+    slanted: { cell: 0, grip: { x: 4, y: 7 } },
   },
 };

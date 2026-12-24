@@ -18,7 +18,11 @@ const STATES = ["hitTaken", "hitHeldOff", "readiness"];
 const COMBAT = Object.entries(ACTIONS).filter(
   ([, { combat }]) => combat !== undefined,
 );
-const FIGHT = [...COMBAT.map(([kind]) => kind), ...STATES];
+/** Every action a fight can hold: its own and those it takes from outside it, as „Załóż”. */
+const HELD_IN_FIGHT = Object.keys(ACTIONS).filter(
+  (kind) => ACTIONS[kind].combat !== undefined || ACTIONS[kind].alsoInCombat,
+);
+const FIGHT = [...HELD_IN_FIGHT, ...STATES];
 
 /** A thing for every item, so that what a hand is given shows also for an item with no picture yet. */
 const EVERY_THING = Object.fromEntries(
@@ -82,7 +86,7 @@ test("an action that strikes or heals has the thing it is done with in a hand, a
 });
 
 test("„Ucisk” with an item that has no picture plays its movement with an empty hand", () => {
-  // decision: D-832 "A thing of „Ucisk” whose picture the game's data do not hold (D-720) leaves the hand empty, and the movement plays all the same."
+  // decision: D-832 "A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same."
   const drawn = choiceOf("pressure", "bandage");
   const undrawn = choiceOf("pressure", "bandage", {});
   assert.equal(undrawn.movement.kind, "described");
@@ -90,11 +94,14 @@ test("„Ucisk” with an item that has no picture plays its movement with an em
   assert.deepEqual(undrawn.held, {});
 });
 
-test("„Załóż” holds no weapon, whatever it puts on", () => {
+test("„Załóż” looks the same whatever it puts on and holds no weapon", () => {
+  // decision: D-720 "One action a fight holds departs from this: at „Załóż” the character draws a belt round its waist and buckles it, in a fight as outside it, and that movement and the belt in its hands are the same whatever it puts on."
   // decision: D-832 "At „Załóż” in a fight the character holds no weapon, whatever it puts on."
+  const any = choiceOf("equip");
+  for (const held of Object.values(any.held))
+    assert.equal(ITEMS[held]?.weapon, undefined, held);
   for (const id of Object.keys(ITEMS))
-    for (const held of Object.values(choiceOf("equip", id).held))
-      assert.equal(ITEMS[held]?.weapon, undefined, `${id}: ${held}`);
+    assert.deepEqual(choiceOf("equip", id), any, id);
 });
 
 test("a movement of an action of a fight plays once and ends where the character stands", () => {

@@ -310,7 +310,7 @@ test("a hand the play gives to the thing of the doing holds the thing of its tar
 });
 
 test("a target with no picture among the things leaves that hand empty and the movement plays", () => {
-  // decision: D-832 "A thing of „Ucisk” whose picture the game's data do not hold (D-720) leaves the hand empty, and the movement plays all the same."
+  // decision: D-832 "A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same."
   // The movement's own stick does not stand in for the thing.
   const plays = { strike: { movements: "swing", targetInHand: "near" } };
   for (const target of ["moss", null]) {
