@@ -5652,22 +5652,15 @@ at least 3:1 against the ground it lies on.
 - **Scope:** browser-view · build-tools · deployment
 - **Based on:** pixel-crawler-terms · cc-by-3-adaptation-credit
 - **Relations:** none
-- **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
-  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of every kind of place and of the clearing and
-  chest of the picture band holding pixels alone; the outline or the fill of the frost standing out by
-  3:1 or more from the worst colour measured under the frost on each map that cools, at streak 0, at the
-  full streak, at a completion and after a death of cold; the specks of light
-  rising over the open ground of the clearing alone; the chest of the picture band one still
-  picture, the same empty and full; every picture file of the sprites having an assignment to a pack
-  or to the game's own drawings in the table of its test, which does not judge whether the assignment is right, or being named in the game's data as an own drawing of a kind of place, and every kind of place but the forest naming no picture of a pack, and every pack that table assigns a file to, where its licence asks for a
-  credit, having a line among the game's credits. For where the pictures come from, the sprite files
-  no test reads, what the view draws without a file and the colours of the effects, an agent
-  compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
+  invariant and no test checks where the pixels of a picture come from, that a picture of the pack
+  gives way only to a drawing the human chose, what the view draws without a file, and that the
+  colour of an effect other than the frost and the specks of light stands out from the ground. An
+  agent compares a change with that part:
   - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
-    Pixel Crawler, kept in `assets/sprites/` as a PNG file with no chunk but its pixels'; the snow,
+    Pixel Crawler; the snow,
     the mist, the dust and the trembling of hot air drawn by the code of the view with no picture
-    file; a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
-    PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
+    file; a picture composed from the pack's trees and fire; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
@@ -5681,8 +5674,7 @@ at least 3:1 against the ground it lies on.
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
     forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
     recoloured by a filter of the
-    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
-    test reads carrying text or metadata chunks; a picture taken from a
+    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a picture taken from a
     further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
     human did not choose; the cloud of dust in a colour that does not stand out from the ground it
     stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
@@ -6183,9 +6175,9 @@ The variants `a`, `b` and `c` of the forest are the exception: the map Las keeps
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-415
-- **Verification:** invariants: application-build-drawings. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: application-build-drawings. No invariant and no test checks that the present drawing stays until the human chooses, which variants a change removes, and that the three variants of the forest stay. An agent compares a change with that part:
   - complies: the change that brings the mage the human chose also removing the other variants of the mage; all variants of a creature kept while the human asks for further ones
-  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen, other than those three of the forest, kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted
+  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen, other than those three of the forest, kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted; the variants `a`, `b` and `c` of the forest removed because no map uses them
 - **Origin:** none
 
 *Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository. The three forests were not turned down but put by: the human keeps the present forest on Las and wants the others for maps to come. Accepted with it: the page goes on showing them.
@@ -7684,13 +7676,8 @@ scene's data. An extinguished campfire stays as D-316 gives it.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-271 · derives from D-349
-- **Verification:** tests: a burning campfire with more than 20 minutes of burning left drawn with
-  the full flame and with 20 or fewer with the smaller flame, from a file of its own, in the same
-  four frames, place and size and at the same beat, its frames running on where it turns small; the smaller flame's file holding pixels alone and being the full flame's sheet with only pixels of its flame changed and no
-  new colour, a pixel with no flame left showing the stone, the log or the pit behind it, or nothing over the ground, every frame keeping part of its flame; an
-  extinguished campfire in the full flame's picture, not burning. For where the file of the smaller
-  flame and the 20 minutes stand, an agent compares a change with the part no invariant and no test
-  holds:
+- **Verification:** No invariant and no test checks that the file of the smaller flame and the 20
+  minutes stand in the scene's data. An agent compares a change with that part:
   - complies: the file of the smaller flame and the 20 minutes named in the scene's data
   - violates: the file of the smaller flame or the 20 minutes named in the code of the browser view
 - **Origin:** none
@@ -14951,11 +14938,9 @@ Outside a fight a movement that repeats keeps its own beat at every pace, so at 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710
-- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; every action of a fight playing a movement of its own, and one that strikes or heals holding the picture of its thing, where an action that uses no thing holds none; every creature having a movement for each thing it does or meets in a fight; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking; „Załóż” showing the same movement and the same belt whatever is put on. at „Idź” and „Idź — ognisko” the ordinary step with empty hands; every action outside a fight having a movement, and every resource one of its gathering that repeats. For the movement of a new resource or action, an agent compares a change with the part no invariant and no test holds:
-  - complies: a new resource dug from the ground and gathered in the movement of the moss, the character going to the prop of the new resource
-  - violates: a new resource at whose gathering the character goes to the prop of the moss
-  - complies: a new action at a furnace with the movement and the hammer of „Wytwórz”
-  - violates: a new action at a furnace at which the character only stands
+- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props and the things in the hands look like, whether a player tells at 1× the actions this decision sets apart, and the beat at a faster pace of an action outside a fight other than a gathering. An agent compares a change with that part:
+  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”
+  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×
 - **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the movements that may repeat and for the step of „Idź” and „Idź — ognisko”
 
 *Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. The human wants the character to go to the very thing it gathers and a few different movements for variety, not a different one for every thing, so outside a fight movements and held things may repeat. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and actions outside a fight that the picture alone does not tell apart, such as the four of enchanting (D-792), which show what „Otul” shows.

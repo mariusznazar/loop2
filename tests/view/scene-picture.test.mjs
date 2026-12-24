@@ -153,6 +153,7 @@ test("a game without a map run has no scene", () => {
 });
 
 test("Zbierz walks the mage to the prop of its target, for each resource", () => {
+  // decision: D-720 "Resources may share a movement, since the character goes to the prop of the very resource it gathers"
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "gather", resource: "stick" })),
