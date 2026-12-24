@@ -256,8 +256,9 @@ own (D-720), so a new action adds:
 
 A character that stands at the right edge of the scene has 29 pixels from its middle to the frame, so
 what tells the action fits there. The hand and the thing leave the face free in at least a part of the
-movement; an image whose thing lies over the face names another `order` or the other hand. Sparks and
-flames in the hand change at most three times a second.
+movement; an image whose thing lies over the face names another `order` or the other hand. The badge of
+the action hides on a phone what stands higher than the mage's hat, so a raised thing stays below it.
+Sparks and flames in the hand change at most three times a second.
 
 `tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own.
 

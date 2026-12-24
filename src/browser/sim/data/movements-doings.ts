@@ -30,7 +30,6 @@ const DOWN: Arm = { drawing: "straight" };
 const LOW: Arm = { drawing: "slanted" };
 const LEVEL: Arm = { drawing: "straight", turns: 1 };
 const HIGH: Arm = { drawing: "slanted", turns: 1 };
-const UP: Arm = { drawing: "straight", turns: 2 };
 const BEHIND_HIGH: Arm = { drawing: "slanted", turns: 2 };
 const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
@@ -371,9 +370,9 @@ const FEEDS_FIRE: DescribedMovement = {
     image(
       "stooped",
       "bowed",
-      { near: LOW, far: LOW },
+      { near: LEVEL, far: LOW },
       ASTRIDE,
-      { near: DOWN_AHEAD },
+      { near: AHEAD },
       { beats: 3 },
     ),
     image("stooped", "bowed", { near: LOW, far: LOW }, ASTRIDE, {}),
@@ -392,7 +391,10 @@ const FEEDS_FIRE: DescribedMovement = {
   holds: { near: "splitLog" },
 };
 
-/** „Zapal”: a hand comes to the end of a branch, and the branch goes up burning. */
+/**
+ * „Zapal”: a hand comes to the end of a branch, and the branch goes up burning. It goes no higher than
+ * the hat, since the badge of the action stands over the head.
+ */
 const LIGHTS_BRANCH: DescribedMovement = {
   kind: "described",
   images: [
@@ -414,8 +416,8 @@ const LIGHTS_BRANCH: DescribedMovement = {
     ),
     image(
       "upright",
-      "raised",
-      { near: DOWN, far: HIGH },
+      "level",
+      { near: DOWN, far: LEVEL },
       STANDING,
       { far: RISES },
       { beats: 5 },
@@ -566,7 +568,7 @@ const HAMMERS: DescribedMovement = {
     image(
       "upright",
       "level",
-      { near: UP, far: LOW },
+      { near: BROW, far: LOW },
       KNEELING,
       { near: UP_BEHIND, far: HANGS },
       { beats: 3 },

@@ -64,7 +64,7 @@ export const DOING_THINGS = {
       height: 23,
       frames: 2,
     },
-    straight: { cell: 0, grip: { x: 4, y: 2 } },
+    straight: { cell: 0, grip: { x: 4, y: 7 } },
     slanted: { cell: 1, grip: { x: 4, y: 3 } },
   },
   tinderBranch: {
