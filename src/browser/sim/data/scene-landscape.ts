@@ -49,7 +49,7 @@ export const SCENE_SNOW = {
  * it stands on, in the scene's pixels, and whether it is drawn mirrored. It holds no size and no
  * scale: how large it is drawn follows from its line alone, in the view's one place of far scale.
  */
-export type SceneTree = {
+export type SceneThing = {
   picture: ScenePicture;
   x: number;
   y: number;
@@ -61,7 +61,7 @@ export type SceneTree = {
  * of tall pines and snowy trees in the middle, low pines and small trees behind the clearing and the
  * tallest pines at the two sides. They stand a little unevenly, not mirrored about the middle.
  */
-export const SCENE_FOREST: readonly SceneTree[] = [
+export const SCENE_FOREST: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 194, y: 102, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 99, y: 103, mirrored: true },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 281, y: 103, mirrored: true },
@@ -132,7 +132,7 @@ export type SceneLayout = {
   kind: LandscapeKind;
   strips: readonly SceneStrip[];
   marks: readonly SceneGroundMark[];
-  things: readonly SceneTree[];
+  things: readonly SceneThing[];
   walls: readonly SceneWall[];
   /** The line where the ground stops; null where it runs to the horizon. */
   groundEnd: number | null;

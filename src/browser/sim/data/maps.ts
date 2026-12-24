@@ -88,11 +88,10 @@ function solvingOf(
 
 /**
  * The whole map of a rung from its row and the map that opens it (D-464): the layout, time, weather
- * and numbers the row gives,
- * the resources, the attackers and the solving condition matched to the opener's by identifier and by
- * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
- * A row that would add a resource, an attacker, a kind of solving condition or an item made there that the
- * opener does not ask for is refused.
+ * and numbers the row gives, the resources, the attackers and the solving condition matched to the
+ * opener's by identifier and by kind, the sentences the row writes, the given name, and everything
+ * else the opener's but its figure. A row that would add a resource, an attacker, a kind of solving
+ * condition or an item made there that the opener does not ask for is refused.
  */
 export function composeRung(
   opener: MapDef,

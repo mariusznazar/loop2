@@ -1214,11 +1214,11 @@
  * the still picture of the landscape of the map's kind, and over the canvas the page elements: the
  * flying icon on its plaque, the plaques of a discovery and the badge. The frame has two sizes, once
  * and twice 336 × 152 px, and never a fraction of it (D-349): the computer layout draws 672 × 304 px
- * and so does the phone layout where it holds it; the block `@media (width < 707px)` below draws the smaller. The frame keeps its
- * size and never shrinks; its place, the element around it, centres it and clips what of it the place
- * cannot hold, so where a few pixels of the width are missing the two sides are cropped evenly, a
- * picture cropped and not scrolled. The frame isolates its layers, so what they blend with is what lies
- * under them in the scene and nothing else on the page.
+ * and so does the phone layout where it holds it; the block `@media (width < 707px)` below draws the
+ * smaller. The frame keeps its size and never shrinks; its place, the element around it, centres it and
+ * clips what of it the place cannot hold, so where a few pixels of the width are missing the two sides
+ * are cropped evenly, a picture cropped and not scrolled. The frame isolates its layers, so what they
+ * blend with is what lies under them in the scene and nothing else on the page.
  */
 .scene-place {
   display: flex;

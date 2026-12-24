@@ -479,8 +479,9 @@ function landscapeCell(
 
 /**
  * A variant of a landscape: the present layout on the present ground, in the light of the map that
- * gives the layout, each of its elements with the variant's picture. That picture names the variant's address as its file, so the scene's code asks for
- * it under `/sprites/`, and the cell's loads say where it is.
+ * gives the layout, each of its elements with the variant's picture. That picture names the variant's
+ * address as its file, so the scene's code asks for it under `/sprites/`, and the cell's loads say
+ * where it is.
  */
 function variantLandscapeCell(
   { landscape: { kind, layout }, hour }: MapScene,
@@ -529,8 +530,9 @@ function variantLandscapeCell(
 export type DrawnMap = MapScene & { key: string; name: string };
 
 /**
- * The maps whose kind and layout are both drawn, in the order of the data. A map without them is left
- * out, not shown in the landscape that stands in for it in the game, which would be another map's.
+ * The maps whose kind and layout are both in the tables, in the order of the data; a map without them
+ * is left out. The game's own tables hold every kind and layout, so only tables made up for a test
+ * leave a map out.
  */
 export function drawnMaps({ kinds, layouts, maps }: DrawingsData): DrawnMap[] {
   // Partial only so that a map left out can be told; the maps taken are those the tables hold.

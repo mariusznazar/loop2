@@ -8,7 +8,7 @@ import type { ScenePicture } from "../sim/data/scene.js";
 import type {
   SceneGroundMark,
   SceneStrip,
-  SceneTree,
+  SceneThing,
   SceneWall,
 } from "../sim/data/scene-landscape.js";
 
@@ -29,11 +29,11 @@ export const HORIZON_LINE = 80;
 const CAMERA_DISTANCE = 240;
 
 /**
- * A tree standing in the plane of the characters has this many times the size of its picture: the
- * trees have to stand behind the berry bush and the clearing, where the plain perspective would give
- * them less than their picture and no tall wall.
+ * A thing standing in the plane of the characters, such as a tree, has this many times the size of its
+ * picture: things have to stand behind the berry bush and the clearing, where the plain perspective
+ * would give them less than their picture, and the trees no tall wall.
  */
-const TREE_GROWTH = 2;
+const THING_GROWTH = 2;
 
 /** The scale of what stands on a line of the ground: 1 on the ground line, 0 on the horizon. */
 function scaleOfLine(line: number): number {
@@ -45,13 +45,13 @@ export function depthOfLine(line: number): number {
   return CAMERA_DISTANCE / scaleOfLine(line);
 }
 
-/** The size a tree of that picture is drawn at when its foot stands on the line. */
-export function treeSize(
+/** The size a thing of that picture is drawn at when its foot stands on the line. */
+export function thingSize(
   picture: ScenePicture,
   line: number,
   farScale: FarScale = FAR_SCALE,
 ): { width: number; height: number } {
-  const scale = farScale === "equal" ? 1 : TREE_GROWTH * scaleOfLine(line);
+  const scale = farScale === "equal" ? 1 : THING_GROWTH * scaleOfLine(line);
   return { width: picture.width * scale, height: picture.height * scale };
 }
 
@@ -63,18 +63,18 @@ export type PictureBox = {
   height: number;
 };
 
-/** The box of a standing thing: its foot in the middle of the lower edge, its size that of a tree on its line. */
+/** The box of a standing thing: its foot in the middle of the lower edge, its size that of its line. */
 export function thingBox(
-  { picture, x, y }: SceneTree,
+  { picture, x, y }: SceneThing,
   farScale: FarScale = FAR_SCALE,
 ): PictureBox {
-  const { width, height } = treeSize(picture, y, farScale);
+  const { width, height } = thingSize(picture, y, farScale);
   return { left: x - width / 2, top: y - height, width, height };
 }
 
 /**
  * The box of a far strip, one pixel of its picture to one of the scene at both far scales: the rule of
- * the trees gives nothing at the horizon, so the distance of a strip is drawn into its picture.
+ * the things gives nothing at the horizon, so the distance of a strip is drawn into its picture.
  */
 export function stripBox({ picture, x, y }: SceneStrip): PictureBox {
   const { width, height } = picture;
@@ -116,11 +116,11 @@ export function markRow(
 }
 
 /**
- * The point of the snow's pattern that shows at a place of the frame below the horizon, before the
+ * The point of the ground's pattern that shows at a place of the frame below the horizon, before the
  * pattern is repeated. On the ground line it is the place itself; farther away the pattern shrinks
  * toward the middle column.
  */
-export function snowPoint(
+export function groundPoint(
   x: number,
   y: number,
   farScale: FarScale = FAR_SCALE,

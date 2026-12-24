@@ -65,7 +65,7 @@ const SENT = {
   characterId: 1,
 };
 const ALWAYS = { kind: "always" };
-// The still picture of the forest, which the data of the scene do not name (D-552).
+// The still picture of the forest, written out here and not read from the data of the scene (D-552).
 const STILL_PICTURE = "forest-scene.png";
 
 // The places of the scene (D-318) in the pixels of the 336 × 152 frame, as the data of the scene

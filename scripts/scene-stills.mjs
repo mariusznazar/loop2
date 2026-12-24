@@ -199,7 +199,7 @@ export async function composeStill({
     frame,
     pictureOf(ground.file),
     layout.groundEnd ?? depth.HORIZON_LINE,
-    (x, y) => depth.snowPoint(x, y, farScale),
+    (x, y) => depth.groundPoint(x, y, farScale),
   );
   for (const mark of [...layout.marks].sort((a, b) => a.near - b.near))
     drawMark(frame, mark, pictureOf(mark.picture.file), (line) =>
