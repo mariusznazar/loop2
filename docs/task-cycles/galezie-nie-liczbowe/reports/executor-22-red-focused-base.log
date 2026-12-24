@@ -1,0 +1,159 @@
+✔ a tree's row gives its level, its practice against the next threshold with the bar's share, and its points only where they wait; after the last threshold a full bar and „najwyższy” (5.4706ms)
+✔ „+{n} pkt czeka w pętli” stands where the practice waiting in the earning loop brings the tree new points, and nowhere where it brings none (1.5494ms)
+✔ numeric branch shows its current and next effect and price, while maximum keeps only current effect (1.5436ms)
+✔ the combat branches show their ranks from the data: Mocniejszy cios has four and Cięższy kop two, and a full branch ends at its last effect (1.0112ms)
+✔ a unit that inflects takes the form of the value shown: 1 the one form, 2 to 4 and 22 to 24 the few form, the rest the many form; a unit that does not inflect stays as it is (0.6345ms)
+✔ the screen Postać writes the unit of a branch in the form of its value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów (0.9784ms)
+✔ run practice omits zero values and disappears when nothing accrued (0.5513ms)
+✔ the practice of a run that pays none says what it is and that it will not enter the skills (0.2799ms)
+✔ the four branches of „Opatrywanie małych ran” read their words, values and prices at each rank (2.8478ms)
+✔ the numerical branches of the other trees read as they do today (1.1492ms)
+✔ the preview of „Szybki posiłek” reads „do ” before each value above 0 and „0 min skrócenia” with no rank bought (0.8705ms)
+✔ the two numerical branches of „Wytwarzanie broni” read their words, values and prices at each rank (0.7013ms)
+✔ „Naprawa” gives its description and price alone, with no before-and-after value (0.3329ms)
+✔ „Ostra krawędź” gives its two extra damage of the next rank and its price 2 (0.1713ms)
+✔ a tile gives its name, the ranks bought and not bought as dots, its description, the value before and after the purchase, the price of the next rank and the heading of its tier (0.5836ms)
+✔ a tier is reached at the level of its tier and not one below it (0.3076ms)
+✔ „Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina” preview the change alone at their first rank (0.517ms)
+✔ with „Druga skóra” bought, „Dłuższa otulina” and „Trwała otulina” say at every rank that they add nothing, and keep their price (0.9321ms)
+✔ the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, „Oszczędne krzesanie” as its chance, and „Ostrzenie”, „Łatanie” and „Sucha hubka” with their prices alone (0.829ms)
+✔ the first finished exploration of a tile with sticks and berries gives the band its text and no sentence about a rule (101.6611ms)
+✔ the first chill of a new game gives the text of the discovery and the sentence naming the group Program, with no number of the rule (46.8044ms)
+✔ the first chill of a copy that holds a rule „Eksploruj” of the player's own gives the text of the discovery and no sentence about a rule (39.3067ms)
+✔ a renamed first group gives its name, and a group dragged above the one holding the rule leaves the sentence on the group that holds it (56.7354ms)
+✔ the rule deleted while the band stands leaves the text of the discovery with no sentence about the rule (29.3243ms)
+✔ there is no band without a discovery, and none once the player goes on (34.1594ms)
+✔ a discovery of an ended map run, in a completion or a death, draws no band, and a run that goes on keeps the band with „Wznów” (28.0835ms)
+✔ „Wznów” calls its callback each time it is clicked, and nothing else (31.4225ms)
+✔ „Wznów” is the shared plain button (D-44) of a dense place (27.9884ms)
+✔ a counter takes the singular after 1, the few form after 2 to 4 and 22 to 24, and the many form after the rest, 12 to 14 and 21 included (2.6022ms)
+✖ the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank (4.8544ms)
+✔ a branch with a number gives its value with no step bought and each step in turn with its value and price, and a branch without one gives none (1.8872ms)
+✔ a branch of a tier above the first gives its level as „od poziomu {n}”, and a branch of the first tier gives none (0.6594ms)
+✔ the line of steps of „Szybki posiłek” reads „do ” before the value of each step and „0 min skrócenia” with no step bought (0.3949ms)
+✔ the tabs stand in the order of the bar, a tab with nothing to show is left out, and each counter is its number of things, the trees declined (1.7663ms)
+✔ a thing is new where its place in its list lies beyond the count held for its kind, the campfire among the items (0.6792ms)
+✔ a tree is new where its place in the Understanding lies beyond the count, whatever order the screen shows the trees in (0.5613ms)
+✔ the tab that stands at an entering is the first in the bar's order where something new waits, else Czynności (1.2901ms)
+✔ the flint and the two actions of the flint are new where they lie beyond the count, as every new thing is (0.8857ms)
+✖ the tab „Umiejętności” lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches (120.8972ms)
+✔ a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the tiles of their steps, and a click on its collapser folds it (134.646ms)
+✔ a branch of a tier above the first reads „od poziomu {n}” after its steps in its first line, and the first tier reads none (53.7283ms)
+✖ the step tiles write the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów (66.4196ms)
+✔ each step of an open branch is a tile under its description, on highlight framed in divider, with no control (623.5632ms)
+✔ the name of a tree is text-strong, its count of branches text-label, and the prices of a branch text-secondary (269.0242ms)
+✔ a tree gained since the last visit carries the plaque „nowe” beside its name, and no other tree does (167.4483ms)
+✔ an open tree stays open when the game state is drawn again, and a screen built anew starts with every tree folded (56.4986ms)
+✔ the branches of a tree stand with no indent in the phone layout (130.2954ms)
+✔ each of the five spell trees from „Otulina” to „Odnowa” stands on the screen Postać as a row at level 1 with its first threshold (4.6192ms)
+✔ a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy” (0.6812ms)
+✔ „+{n} pkt czeka w pętli” stands on a spell tree where its practice waiting in the earning loop reaches a threshold, and nowhere else (0.52ms)
+✔ the numeric branches of the spell trees read their name, rank, description, value before and after the purchase, and price at each rank (3.9066ms)
+✔ the branches with no number of the spell trees give their description and price alone, with no before-and-after value (1.1383ms)
+✖ the five spell trees from „Otulina” to „Odnowa” stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps (4.0792ms)
+✔ the tiles of the spell trees give their dots, their tier heading and reach, and a full numeric tile its value alone (0.7148ms)
+✔ the branches of „Żar” and „Szron” read their values and prices on the screen Postać, the two with no number a price alone (0.7414ms)
+✔ the trees of „Żar” and „Szron” stand in the screen Wiedza with tiles of steps at their numeric branches alone (0.8213ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 52
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4071.9395
+
+✖ failing tests:
+
+test at tests\view\knowledge-lines.test.mjs:63:1
+✖ the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank (4.8544ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Eksploracja',
+        '4 gałęzie'
+      ],
+  ...
+        'Kopanie',
+  +     '3 gałęzie'
+  -     '2 gałęzie'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/view/knowledge-lines.test.mjs:68:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Eksploracja', '4 gałęzie' ], [ 'Zbieranie małych przedmiotów', '4 gałęzie' ], [ 'Kopanie', '3 gałęzie' ] ],
+    expected: [ [ 'Eksploracja', '4 gałęzie' ], [ 'Zbieranie małych przedmiotów', '4 gałęzie' ], [ 'Kopanie', '2 gałęzie' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\knowledge-trees.test.mjs:81:1
+✖ the tab „Umiejętności” lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches (120.8972ms)
+  Error: expected [["Eksploracja","4 gałęzie"],["Zbieranie małych przedmiotów","4 gałęzie"],["Kopanie","2 gałęzie"]], got [["Eksploracja","4 gałęzie"],["Zbieranie małych przedmiotów","4 gałęzie"],["Kopanie","3 gałęzie"]]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/knowledge-trees.test.mjs:96:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/knowledge-trees.test.mjs:85:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\knowledge-trees.test.mjs:280:1
+✖ the step tiles write the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów (66.4196ms)
+  Error: expected [[["bez gałęzi","3 obrażenia"],["I · 1 pkt","4 obrażenia"],["II · 1 pkt","5 obrażeń"]],[["bez gałęzi","0 obrażeń mniej"], got [[["bez gałęzi","3 obrażenia"],["I · 1 pkt","4 obrażenia"],["II · 1 pkt","5 obrażeń"]],[["bez gałęzi","0 obrażeń mniej"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/knowledge-trees.test.mjs:286:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/knowledge-trees.test.mjs:282:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\spell-trees.test.mjs:242:1
+✖ the five spell trees from „Otulina” to „Odnowa” stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps (4.0792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Rzucanie czaru Otulina',
+        '4 gałęzie'
+      ],
+  ...
+        'Rzucanie czaru Wyczucie',
+  +     '4 gałęzie'
+  -     '3 gałęzie'
+      ],
+      [
+        'Rzucanie czaru Odnowa',
+  +     '3 gałęzie'
+  -     '2 gałęzie'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/view/spell-trees.test.mjs:256:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Rzucanie czaru Otulina', '4 gałęzie' ], [ 'Rzucanie czaru Iskra', '3 gałęzie' ], [ 'Rzucanie czaru Podmuch', '3 gałęzie' ], [ 'Rzucanie czaru Wyczucie', '4 gałęzie' ], [ 'Rzucanie czaru Odnowa', '3 gałęzie' ] ],
+    expected: [ [ 'Rzucanie czaru Otulina', '4 gałęzie' ], [ 'Rzucanie czaru Iskra', '3 gałęzie' ], [ 'Rzucanie czaru Podmuch', '3 gałęzie' ], [ 'Rzucanie czaru Wyczucie', '3 gałęzie' ], [ 'Rzucanie czaru Odnowa', '2 gałęzie' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

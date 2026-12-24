@@ -1,0 +1,122 @@
+✖ failing tests:
+
+test at tests\sim\spells-data.test.mjs:156:1
+✖ the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells (2.5289ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'wrap',
+      'sense',
+  +   'summon',
+      'renew',
+  +   'greatRenewal'
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/spells-data.test.mjs:167:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'wrap', 'sense', 'summon', 'renew', 'greatRenewal' ],
+    expected: [ 'wrap', 'sense', 'renew' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\spells-data.test.mjs:173:1
+✖ the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last (0.9157ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'eat',
+      'tend',
+      'strike',
+  +   'throwWeapon',
+      'kick',
+  +   'kickPaw',
+      'dodge',
+      'spark',
+      'gust',
+      'gale',
+      'ember',
+  
+      at TestContext.<anonymous> (file:///tests/sim/spells-data.test.mjs:175:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'eat',      'tend',
+      'strike',   'throwWeapon',
+      'kick',     'kickPaw',
+      'dodge',    'spark',
+      'gust',     'gale',
+      'ember',    'frost',
+      'pressure', 'equip'
+    ],
+    expected: [
+      'eat',      'tend',
+      'strike',   'kick',
+      'dodge',    'spark',
+      'gust',     'gale',
+      'ember',    'frost',
+      'pressure', 'equip'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\spells-data.test.mjs:194:1
+✖ the seven spell trees after „Płomyk” stand last in the skills, with their thresholds and pairs (1.4097ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Rzucanie czaru Otulina',
+        [
+          5,
+  ...
+          340,
+  +       500,
+  +       710
+        ]
+      ],
+      [
+        'Rzucanie czaru Odnowa',
+        [
+  ...
+          140,
+  +       220,
+  +       325
+        ]
+      ],
+      [
+        'Rzucanie czaru Żar',
+        [
+  
+      at TestContext.<anonymous> (file:///tests/sim/spells-data.test.mjs:209:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Rzucanie czaru Otulina', [Array] ], [ 'Rzucanie czaru Iskra', [Array] ], [ 'Rzucanie czaru Podmuch', [Array] ], [ 'Rzucanie czaru Wyczucie', [Array] ], [ 'Rzucanie czaru Odnowa', [Array] ], [ 'Rzucanie czaru Żar', [Array] ], [ 'Rzucanie czaru Szron', [Array] ] ],
+    expected: [ [ 'Rzucanie czaru Otulina', [Array] ], [ 'Rzucanie czaru Iskra', [Array] ], [ 'Rzucanie czaru Podmuch', [Array] ], [ 'Rzucanie czaru Wyczucie', [Array] ], [ 'Rzucanie czaru Odnowa', [Array] ], [ 'Rzucanie czaru Żar', [Array] ], [ 'Rzucanie czaru Szron', [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

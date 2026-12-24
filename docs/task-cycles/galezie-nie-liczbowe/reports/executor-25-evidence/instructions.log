@@ -1,0 +1,135 @@
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:14 `/usr/local/bin/loop2-deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:26 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:29 `/var/log/loop2-deploy.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:29 `/run/loop2-deploy.lock` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:30 `/etc/loop2/cloudflared-token` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:30 `/run/secrets/cloudflare_tunnel_token` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:31 `/etc/loop2/session-secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:31 `/run/secrets/loop2_session_secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:32 `/etc/loop2/smtp-password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:32 `/run/secrets/loop2_smtp_password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:33 `/app/data/accounts.sqlite` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:34 `/usr/local/bin/loop2-backup` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:34 `/etc/cron.d/loop2-backup` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:34 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:35 `/etc/loop2/backup-encryption-key` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:35 `/etc/loop2/strych-known-hosts` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:36 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:36 `/etc/logrotate.d/loop2-app` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:37 `/usr/local/bin/loop2-watch` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:37 `/etc/cron.d/loop2-watch` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:38 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:38 `/var/lib/loop2-watch/` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:38 `/run/loop2-watch.lock` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:52 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:59 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:61 `/etc/loop2/backup-encryption-key` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:61 `/etc/loop2/strych-known-hosts` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:63 `/srv/loop2/deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:82 `/var/log/loop2-app.log.1` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:82 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:84 `/var/log/loop2-app.log.4.gz` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:87 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:91 `/srv/loop2/deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:180 `/etc/loop2/session-secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:187 `/app/data` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:222 `/etc/loop2/smtp-password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:224 `/run/secrets/loop2_smtp_password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:273 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:276 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:323 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:355 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:429 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:501 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-deploy/SKILL.md:587 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:95 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:189 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:287 `/favicon.ico` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:305 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:381 `\n` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:400 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:474 `.playwright-cli/frames/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:478 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:739 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:745 `.playwright-cli/frames/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:748 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:762 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:762 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-play/SKILL.md:762 `.runs/screenshots/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-scene-art/SKILL.md:343 `dist/drawings/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .agents/skills/loop2-scene-art/SKILL.md:344 `/rysunki/` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:14 `/usr/local/bin/loop2-deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:26 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:29 `/var/log/loop2-deploy.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:29 `/run/loop2-deploy.lock` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:30 `/etc/loop2/cloudflared-token` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:30 `/run/secrets/cloudflare_tunnel_token` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:31 `/etc/loop2/session-secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:31 `/run/secrets/loop2_session_secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:32 `/etc/loop2/smtp-password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:32 `/run/secrets/loop2_smtp_password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:33 `/app/data/accounts.sqlite` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:34 `/usr/local/bin/loop2-backup` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:34 `/etc/cron.d/loop2-backup` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:34 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:35 `/etc/loop2/backup-encryption-key` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:35 `/etc/loop2/strych-known-hosts` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:36 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:36 `/etc/logrotate.d/loop2-app` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:37 `/usr/local/bin/loop2-watch` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:37 `/etc/cron.d/loop2-watch` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:38 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:38 `/var/lib/loop2-watch/` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:38 `/run/loop2-watch.lock` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:52 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:59 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:61 `/etc/loop2/backup-encryption-key` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:61 `/etc/loop2/strych-known-hosts` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:63 `/srv/loop2/deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:82 `/var/log/loop2-app.log.1` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:82 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:84 `/var/log/loop2-app.log.4.gz` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:87 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:91 `/srv/loop2/deploy` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:180 `/etc/loop2/session-secrets` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:187 `/app/data` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:222 `/etc/loop2/smtp-password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:224 `/run/secrets/loop2_smtp_password` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:273 `/srv/loop2` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:276 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:323 `/var/log/loop2-backup.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:355 `/var/log/loop2-watch.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:429 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:501 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-deploy/SKILL.md:587 `/var/log/loop2-app.log` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:95 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:189 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:287 `/favicon.ico` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:305 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:381 `\n` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:400 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:474 `.playwright-cli/frames/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:478 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:739 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:745 `.playwright-cli/frames/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:748 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:762 `.playwright-cli/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:762 `.playwright-mcp/frames.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-play/SKILL.md:762 `.runs/screenshots/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-scene-art/SKILL.md:343 `dist/drawings/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path .claude/skills/loop2-scene-art/SKILL.md:344 `/rysunki/` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  size AGENTS.md:0 39 lines, 850 words
+INFO  dead-path AGENTS.md:23 `.runs/quality-venv` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  size CLAUDE.md:0 1 lines, 1 words
+INFO  size foundations/part_map.md:0 251 lines, 1496 words
+INFO  dead-path foundations/part_map.md:82 `/rysunki/` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  size guidelines/coding.md:0 511 lines, 3248 words
+INFO  dead-path guidelines/coding.md:104 `.runs/quality-venv` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  size guidelines/styleguide-browser-view.md:0 1930 lines, 28209 words
+INFO  dead-path guidelines/styleguide-browser-view.md:907 `/styles.css` is an absolute path outside the repository and the home directory, a place on another machine, not checked
+INFO  size guidelines/testing.md:0 592 lines, 9094 words
+INFO  dead-path guidelines/testing.md:219 `dist/drawings/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path guidelines/testing.md:328 `.runs/stryker/mutation.json` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  dead-path guidelines/testing.md:328 `.stryker-tmp/` stands under a name the .gitignore at the root gives alone, which the product may make while it runs, not checked
+INFO  size src/browser/AGENTS.md:0 9 lines, 264 words
+0 error, 0 warn, 134 info
