@@ -1,6 +1,6 @@
 // The mark of a folded group and „Pokaż obie reguły” in the explanation of a rule's fault (D-305, D-811),
 // drawn by the rule list on jsdom through tests/view/page-document.mjs (D-264). The faults come in as props
-// here, as in tests/view/rule-fault.test.mjs; the outline's look, the scroll and the touch field are the
+// here, as in tests/view/rule-fault.test.mjs; the line's look, the scroll and the touch field are the
 // browser walk's, since jsdom lays nothing out.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";

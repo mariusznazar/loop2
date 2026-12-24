@@ -11526,26 +11526,26 @@ The switch „wszystkie / którykolwiek” of a list of a condition is the share
 ### D-811 — How does the program editor set apart the two rules an explanation of the mark speaks of?
 
 „Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the
-row of that rule and the row of the rule that is the cause apart with an outline in `warning` inside the
-edge of each row, until the explanation is folded, and changes the background of neither row. The outline
+row of that rule and the row of the rule that is the cause apart with a line in `warning` inside the
+edge of each row, until the explanation is folded, and changes the background of neither row. The line
 speaks of the two rules and not of the text in their rows, so it is no frame at a text and no mark of the
-one chosen in the sense of D-279, and it is the one use of `warning` as an outline of a row.
+one chosen in the sense of D-279, and it is the one use of `warning` as a line round a row.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-305 · derives from D-308 · derives from D-499 · narrows D-39
 - **Verification:** an agent compares a change with the decision:
-  - complies: the row that wins now keeping the background `rule-winning` and its bar while the outline
-    in `warning` stands inside its edge; both outlines gone once the explanation is folded
+  - complies: the row that wins now keeping the background `rule-winning` and its bar while the line
+    in `warning` stands inside its edge; both lines gone once the explanation is folded
   - violates: either row set apart by a background, `rule-winning` and `rule-running` among them; the
-    outline in `accent`; the outline standing after the explanation is folded
+    line in `accent`; the line standing after the explanation is folded
 - **Origin:** none
 
 *Rationale:* the mark stands in `warning`, which says that something is not carried out (D-39), so the
-outline of the two rows reads as belonging to it. The backgrounds of a row say which rule wins and which
-one runs (D-308), so a background here would read as a state of the rule, while an outline inside the edge
+line of the two rows reads as belonging to it. The backgrounds of a row say which rule wins and which
+one runs (D-308), so a background here would read as a state of the rule, while a line inside the edge
 leaves the background and the bar in sight; `accent` stands only where D-499 names it. `warning` already
-keeps the contrast of a text on every background of a row (D-39), so the outline adds no pair of colours
+keeps the contrast of a text on every background of a row (D-39), so the line adds no pair of colours
 to check.
 *Rejected:* unknown.
 

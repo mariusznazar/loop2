@@ -541,12 +541,12 @@
 }
 
 /*
- * The two rules „Pokaż obie reguły” sets apart (D-811): an outline in `warning` inside the edge of each
- * row, and no background, so the background and the bar of a rule that wins or runs stay in sight.
+ * The two rules „Pokaż obie reguły” sets apart (D-811): a line in `warning` inside the edge of each
+ * row, and no background, so the background and the bar of a rule that wins or runs stay in sight. An
+ * inset shadow draws it, since the outline of a row belongs to the ring of the focus (D-47).
  */
 .rule-list-row.rule-apart {
-  outline: var(--frame-width) solid var(--warning);
-  outline-offset: calc(var(--frame-width) * -1);
+  box-shadow: inset 0 0 0 var(--frame-width) var(--warning);
 }
 
 @media (width < 1280px) {
