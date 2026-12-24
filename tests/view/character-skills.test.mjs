@@ -1,6 +1,6 @@
 // The rows of the trees and the labels of the branches of the screen Postać (D-199) and the practice
 // line of a map run (D-201).
-import assert from "node:assert/strict";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
@@ -10,6 +10,7 @@ import {
   rankValue,
   treeRow,
 } from "../../dist/browser/view/character-skills.js";
+import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { branchWords } from "./branch-words.mjs";
 
 const character = (practice = 0, ranks = {}) => ({
@@ -24,7 +25,7 @@ const character = (practice = 0, ranks = {}) => ({
 // numbers name, a bar that is not full after the last threshold, and points shown at zero.
 test("a tree's row gives its level, its practice against the next threshold with the bar's share, and its points only where they wait; after the last threshold a full bar and „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend"
-  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(character(), "exploration", {}), {
     name: "Eksploracja",
     level: "poziom 1",
@@ -631,4 +632,38 @@ test("the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, 
     branchWords(skilledIn("fireStriking", 999, {}), "dryTinder"),
     "Sucha hubka 0/1 — Rozpala ognisko krzesiwem bez zużywania patyków · cena 3",
   );
+});
+
+// Catches the tree of enchanting missing from a mage's screen Postać or standing anywhere but last.
+test("the tree „Zaklinanie przedmiotów” stands last among a mage's rows in the tab „Umiejętności”", async () => {
+  // decision: D-199 "Each known tree stands as a row in columns"
+  const state = createCharacter(newGame(), "Ala").state;
+  const knowing = {
+    ...state,
+    understanding: {
+      ...state.understanding,
+      trees: ["enchanting", "frostSpell", "kicking"],
+    },
+  };
+  await withPage(async (page) => {
+    await inAct(() => {
+      const screen = createCharacterScreen({
+        onBuy: () => {},
+        onStop: () => {},
+        onTakeBack: () => {},
+        props: { state: knowing, nowMs: 1_800_000_000_000, characterId: 1 },
+      });
+      page.root.append(screen.element);
+    });
+    const tab = [...page.root.querySelectorAll("button")].find((button) =>
+      button.textContent.startsWith("Umiejętności"),
+    );
+    await press(tab);
+    assert.deepEqual(
+      [...page.root.querySelectorAll(".character-tree-name")].map(
+        (name) => name.textContent,
+      ),
+      ["Kopanie", "Rzucanie czaru Szron", "Zaklinanie przedmiotów"],
+    );
+  });
 });
