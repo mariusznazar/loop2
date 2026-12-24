@@ -1,0 +1,9 @@
+heavy: start after 0 s
+slopeRidge 0, forestLair 0, forestRavine 0
+fedAttempts: other.opensAfter 18
+fedAttempts: other.resources.[].id 379956
+runSeeds: other.opensAfter 1388
+runSeeds: other.resources.[].id 48604
+stockAttempts: other.opensAfter 28
+stockAttempts: other.resources.[].id 2294
+calls 117 opener calls whose start was already counted 7
