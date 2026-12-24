@@ -310,21 +310,24 @@ const FREEZES: DescribedMovement = {
   holds: {},
 };
 
-/** „Ucisk”: sinks down and presses the thing to the wound with both hands, twice. */
+/**
+ * „Ucisk”: sinks down with a straight back and presses the thing to the wound with both hands, twice. The
+ * straight back tells it from a blow held off, which leans forward.
+ */
 const PRESSES: DescribedMovement = {
   kind: "described",
   images: [
     fighting("upright", "bowed", { near: CHEST, far: LOW }, CROUCHED, {
       things: { near: HANGS },
     }),
-    fighting("leaning", "bowed", { near: CHEST, far: CHEST }, CROUCHED, {
+    fighting("upright", "bowed", { near: CHEST, far: CHEST }, CROUCHED, {
       beats: 3,
       things: { near: HANGS },
     }),
     fighting("upright", "bowed", { near: CHEST, far: LOW }, CROUCHED, {
       things: { near: HANGS },
     }),
-    fighting("leaning", "bowed", { near: CHEST, far: CHEST }, CROUCHED, {
+    fighting("upright", "bowed", { near: CHEST, far: CHEST }, CROUCHED, {
       beats: 2,
       things: { near: HANGS },
     }),
