@@ -263,10 +263,15 @@ export function BodyRowCells({
   const explanation =
     open === null
       ? null
-      : bodyExplanation(open, map, {
-          ...run.character,
-          skills: skillsOn(run.character.skills, run.mapId),
-        });
+      : bodyExplanation(
+          open,
+          map,
+          {
+            ...run.character,
+            skills: skillsOn(run.character.skills, run.mapId),
+          },
+          run,
+        );
   const toggle = (id: BodyCellId) =>
     setOpen((current) => (current === id ? null : id));
   return (
