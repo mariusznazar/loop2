@@ -11,10 +11,7 @@
 // runs of one candidate do not depend on the take list, so the stocks of several lists are brought out
 // together: one line of runs of each candidate serves every list, and one fed attempt serves every list
 // whose own items of that candidate are alike, up to its closing fill; each stock is the one its list
-// would get alone. A line of runs is counted in short steps, so that it is given up for a list once it
-// needs more runs than an attempt that holds that list (D-982); such a line can no longer win, and one
-// that can still draw is counted on, so the stock is the one of uncut lines whatever order the steps
-// come in. The steps are given as batches of chunks that do not depend on one another, so that
+// would get alone. The steps are given as batches of chunks that do not depend on one another, so that
 // `balance/threads.mjs` counts them on worker threads by the same functions. Nothing here writes a file
 // or reads the clock.
 
@@ -33,11 +30,6 @@ import { LOOP_START_MS } from "./loop.mjs";
 
 /** The manual runs of solved maps after which the stock of a take list is given up as not gathered. */
 export const MAX_STOCK_RUNS = 100;
-/**
- * The runs of a candidate counted before its lists are looked at again. One run takes milliseconds and
- * handing its state on a fraction of one, so the shortest step costs little and wastes no run.
- */
-export const STOCK_STEP_RUNS = 1;
 
 /** The pieces of the take list the chest holds, each item counted up to the count the list gives. */
 function coveredPieces(chest, take) {
@@ -93,33 +85,18 @@ function attemptOf(state, take, runs, mapId) {
  * serves every list, each list's attempt taken where it ends, and the runs stop once every list's
  * attempt has ended. The run of the n-th seed comes from the n-th seed of the measurement; a run pays
  * no practice, since its map is solved, and its death is left unsettled, for it only costs the run.
- *
- * At most `stepRuns` runs are made, all of them by default, from where `from`, given back by the step
- * before, left the line. Gives the `attempts`, null for a list whose attempt has not ended, and `from`,
- * the state reached and the runs made, for the next step.
  */
-export function stockAttempts({
-  takes,
-  candidate,
-  practice,
-  gear,
-  maxRuns,
-  from = null,
-  stepRuns = maxRuns,
-}) {
-  let { state, runs } = from ?? {
-    state: stockState(candidate, practice, gear, [candidate.mapId]),
-    runs: 0,
-  };
+export function stockAttempts({ takes, candidate, practice, gear, maxRuns }) {
+  let state = stockState(candidate, practice, gear, [candidate.mapId]);
   const characterId = state.team.characters[0].id;
   const attempts = takes.map(() => null);
-  const last = Math.min(maxRuns, runs + stepRuns);
+  let runs = 0;
   for (;;) {
     takes.forEach((take, index) => {
       if (attempts[index] === null && holdsList(state.team.chest.pieces, take))
         attempts[index] = attemptOf(state, take, runs, candidate.mapId);
     });
-    if (runs >= last || attempts.every((attempt) => attempt !== null)) break;
+    if (runs >= maxRuns || attempts.every((attempt) => attempt !== null)) break;
     runs += 1;
     state = manualRun(
       { ...state, lastSeed: runs },
@@ -127,92 +104,10 @@ export function stockAttempts({
       characterId,
     );
   }
-  const ended = (take) =>
-    runs < maxRuns ? null : attemptOf(state, take, runs, candidate.mapId);
-  return {
-    attempts: attempts.map((attempt, index) => attempt ?? ended(takes[index])),
-    from: { state, runs },
-  };
-}
-
-/**
- * The fewest runs of an attempt that holds each take list, among the attempts of one choice of stocks
- * that were `learn`ed. `of` a list for which none was learned is infinite, so nothing is cut there.
- * `answers` says whether what is known of a list on a candidate suffices: an attempt always does, and
- * `{ notWithin }`, the runs made without the chest holding the list, only where some attempt holds the
- * list in no more runs than those, so that the candidate needs at least one run more.
- */
-export function stockLimits() {
-  const fewest = new Map();
-  const of = (take) => fewest.get(JSON.stringify(take)) ?? Infinity;
-  return {
-    of,
-    learn(take, { complete, runs }) {
-      if (complete) fewest.set(JSON.stringify(take), Math.min(of(take), runs));
-    },
-    answers: (take, { notWithin }) =>
-      notWithin === undefined || of(take) <= notWithin,
-  };
-}
-
-/**
- * The line of runs of one candidate for the lists of `takes`, in steps: `next` gives the arguments of the
- * next chunk `stockAttempts`, or null where every list has its answer, and `enter` takes its result back.
- * The `answers` are for each list its attempt or `{ notWithin }` where `limits` rules the candidate out,
- * which is asked before each step. The line teaches its attempts to `limits`, which the other lines of
- * the choice share, and calls `settle` with each list and its answer as soon as there is one.
- */
-function stockWalk({ takes, ...start }, limits, settle = () => {}) {
-  const answers = takes.map(() => null);
-  let from = null;
-  const openLists = () =>
-    takes.flatMap((_, at) => (answers[at] === null ? [at] : []));
-  const answer = (at, given) => {
-    answers[at] = given;
-    limits.learn(takes[at], given);
-    settle(takes[at], given);
-  };
-  return {
-    answers,
-    next() {
-      if (from !== null)
-        for (const at of openLists()) {
-          const cut = { notWithin: from.runs };
-          if (limits.answers(takes[at], cut)) answer(at, cut);
-        }
-      const open = openLists().map((at) => takes[at]);
-      if (open.length === 0) return null;
-      return { ...start, takes: open, from, stepRuns: STOCK_STEP_RUNS };
-    },
-    enter(step) {
-      from = step.from;
-      openLists().forEach((at, index) => {
-        const attempt = step.attempts[index];
-        if (attempt !== null) answer(at, attempt);
-      });
-    },
-  };
-}
-
-/** The answers of `stockWalk`, each of its chunks counted by `count`, which gives a promise of the result. */
-export async function walkedBy(args, limits, { count, settle }) {
-  const walk = stockWalk(args, limits, settle);
-  for (let chunk = walk.next(); chunk !== null; chunk = walk.next())
-    walk.enter(await count(chunk));
-  return walk.answers;
-}
-
-/** The answers of `stockWalk` for each chunk of `batch`, counted here, a step of each line in turn. */
-function walkedInTurn(batch) {
-  const walks = batch.map(({ args, limits }) => stockWalk(args, limits));
-  let open = walks;
-  while (open.length > 0)
-    open = open.filter((walk) => {
-      const chunk = walk.next();
-      if (chunk !== null) walk.enter(stockAttempts(chunk));
-      return chunk !== null;
-    });
-  return walks.map(({ answers }) => answers);
+  return attempts.map(
+    (attempt, index) =>
+      attempt ?? attemptOf(state, takes[index], runs, candidate.mapId),
+  );
 }
 
 /**
@@ -392,9 +287,6 @@ export const STOCK_CHUNKS = { stockAttempts, fedAttempts };
  * each batch of chunks that do not depend on one another, `[{ name, args }]` with a name of
  * `STOCK_CHUNKS`, takes back their results in the same order, and returns the stocks in the order of
  * `takes`. First the attempts of each candidate on every list that needs runs, then the fed attempts.
- * The first batch holds with each candidate the `limits` its candidates share, and takes back what
- * `walkedBy` gives for each. A list keeps every attempt where no candidate completes it, so the nearest
- * attempt and the fed ones are chosen from uncut lines.
  */
 export function* stockSteps({
   takes,
@@ -407,17 +299,13 @@ export function* stockSteps({
   const open = takes.filter((_, index) => stocks[index] === null);
   if (open.length === 0) return stocks;
   const shared = { practice, gear, maxRuns };
-  const limits = stockLimits();
   const byCandidate = yield candidates.map(({ mapId, program, branches }) => ({
     name: "stockAttempts",
     args: { ...shared, takes: open, candidate: { mapId, program, branches } },
-    limits,
   }));
   const nearest = open.map((take, at) =>
     bestAttempt(
-      byCandidate
-        .map((answers) => answers[at])
-        .filter(({ notWithin }) => notWithin === undefined),
+      byCandidate.map((attempts) => attempts[at]),
       take,
     ),
   );
@@ -459,25 +347,10 @@ export function* stockSteps({
 export function stocksFor(options) {
   const steps = stockSteps(options);
   let step = steps.next();
-  while (!step.done) {
-    const batch = step.value;
+  while (!step.done)
     step = steps.next(
-      batch[0].limits === undefined
-        ? batch.map(({ name, args }) => STOCK_CHUNKS[name](args))
-        : walkedInTurn(batch),
+      step.value.map(({ name, args }) => STOCK_CHUNKS[name](args)),
     );
-  }
-  return step.value;
-}
-
-/**
- * What `stocksFor` gives, each batch of `stockSteps` counted by `countBatch`, which gives a promise of
- * its results in their order.
- */
-export async function stocksBy(options, countBatch) {
-  const steps = stockSteps(options);
-  let step = steps.next();
-  while (!step.done) step = steps.next(await countBatch(step.value));
   return step.value;
 }
 

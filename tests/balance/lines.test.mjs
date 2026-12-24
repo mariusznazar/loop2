@@ -261,12 +261,7 @@ test("the attempts of a stock stand each under its take list, from an empty ches
   ];
   const takes = [[STICK], [STICK, HIDE]];
   const cases = [
-    [
-      "stockAttempts",
-      { ...STOCK, takes },
-      takes,
-      (args) => stockAttempts(args).attempts,
-    ],
+    ["stockAttempts", { ...STOCK, takes }, takes, stockAttempts],
     ["fedAttempts", { ...STOCK, entries }, entries, fedAttempts],
   ];
   const first = measurement(directory);
