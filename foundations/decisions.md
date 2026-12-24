@@ -7847,11 +7847,9 @@ The character uses „Ucisk — {rzecz}” as well, an action of combat that the
 
 The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well, each with no target. „Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140).
 
-„Rzuć” acts as D-774 gives, „Kopnij w łapę” as D-771.
-
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471
+- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774
 - **Verification:** tests: „Uderz — Patyk” dealing 6, „Uderz — Tłuk” with a club piece of the kind's
   numbers dealing its 12, a strike with a club dealing the damage of the piece in the main hand,
   whatever damage the other clubs of the character hold, „Kopnij” dealing 3 with no item and
