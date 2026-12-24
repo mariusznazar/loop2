@@ -72,6 +72,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/program-panel.tsx`               | copy        | —        |
 | `src/browser/view/programs-entry.ts`               | do not copy | —        |
 | `src/browser/view/rule-editing.tsx`                | do not copy | —        |
+| `src/browser/view/rule-fault-words.ts`             | copy        | —        |
 | `src/browser/view/rule-list.tsx`                   | do not copy | —        |
 | `src/browser/view/rule-panel.tsx`                  | copy        | —        |
 | `src/browser/view/rule-picks.ts`                   | copy        | —        |
