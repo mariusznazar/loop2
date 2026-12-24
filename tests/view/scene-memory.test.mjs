@@ -160,13 +160,13 @@ test("the run off of a met craftsman starts at the scene time", () => {
 /** A map run going on with the streak `streak`. */
 const lit = (streak) => doing(GATHER, { streak });
 
-test("a return of the tint starts at the scene time and keeps it while the streak grows again", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+test("a return of the warmth starts at the scene time and keeps it while the streak grows again", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   const full = firstDraw(lit(480));
   const lost = read(full, lit(0), { scene: 1500 });
-  assert.deepEqual([lost.tint.from, lost.tint.start], [0.8, 1500]);
+  assert.deepEqual([lost.warmth.from, lost.warmth.start], [1, 1500]);
   const grown = read(lost, lit(24), { scene: 1700 });
-  assert.deepEqual([grown.tint.from, grown.tint.start], [0.8, 1500]);
+  assert.deepEqual([grown.warmth.from, grown.warmth.start], [1, 1500]);
 });
 
 /** A death of cold read by a scene that was going on, at the moment time 50. */
@@ -194,7 +194,7 @@ test("a moment starts at the moment time and keeps it", () => {
   assert.equal(later.moment.start, 50);
 });
 
-test("ending what runs puts the walk at its place, drops the effects, sets the tint at its goal and the moment on its last image", () => {
+test("ending what runs puts the walk at its place, drops the effects, sets the warmth at its goal and the moment on its last image", () => {
   // decision: D-367 "Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden"
   const { before, after, events } = gathered();
   const lost = withRun(after, { streak: 0 });
@@ -206,13 +206,13 @@ test("ending what runs puts the walk at its place, drops the effects, sets the t
   });
   assert.equal(walking.shown.from, AT_STICKS);
   assert.notEqual(walking.effects.shown, null);
-  assert.equal(walking.tint.from, 0.8);
+  assert.equal(walking.warmth.from, 1);
   const ended = runsEnded(walking);
   assert.deepEqual(
-    [ended.shown.x, ended.shown.from, ended.effects.shown, ended.tint.from],
+    [ended.shown.x, ended.shown.from, ended.effects.shown, ended.warmth.from],
     [RIGHT_EDGE, null, null, null],
   );
-  assert.equal(ended.tint.shown, 0);
+  assert.equal(ended.warmth.shown, 0);
   assert.equal(runsEnded(dead().memory).moment.playing, false);
 });
 

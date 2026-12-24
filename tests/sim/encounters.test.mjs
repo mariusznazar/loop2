@@ -372,13 +372,13 @@ test("combat death in M+5 wins over completion and keeps the streak", () => {
   );
 });
 
-test("M+5 starts ordinary work immediately, counts every combat action once and still shows combat", () => {
+test("M+5 starts ordinary work immediately, counts every combat action once and shows that work", () => {
   // decision: D-20 "The program chooses again at the next free game minute, and before the character's action in each combat turn"
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
-  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  // decision: D-334 "In the minutes of an attack before the minute of its resolution the row holds „Walczy z wilkiem” alone"
   const program = programFromRules(
     { condition: ALWAYS, action: { kind: "kick" } },
     { condition: ALWAYS, action: { kind: "wander" } },
@@ -392,10 +392,13 @@ test("M+5 starts ordinary work immediately, counts every combat action once and 
   assert.equal(result.events.at(-3).kind, "combatEnded");
   assert.equal(result.events.at(-2).kind, "looted");
   assert.equal(result.events.at(-1).kind, "activityStarted");
-  // D-147: „Teraz” keeps naming the fight in the resolution minute, and names the action in the next.
+  // D-147: „Teraz” names the action from the resolution minute on.
   assert.deepEqual(nowAndNext(result.state).now, {
-    kind: "combat",
-    creatureId: "wolf",
+    kind: "action",
+    ruleId: 2,
+    action: { kind: "wander" },
+    minutesLeft: 5,
+    minutes: 5,
   });
   const next = advanceMinutes(result.state, 1).state;
   assert.equal(next.run.body.satiety, 99.4);
@@ -510,6 +513,30 @@ test("a creature-only discovery pauses before turns and does not write a combat 
   const resumed = setPaused(result.state, false).state;
   assert.equal(resumed.discovery, null);
   assert.deepEqual(resumed.run.lastCombat, result.state.run.lastCombat);
+});
+
+test("at the discovery pause of the minute an attack resolves, Teraz and Potem name what comes after the fight", () => {
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
+  const program = programFromRules(
+    { condition: ALWAYS, action: { kind: "kick" } },
+    { condition: ALWAYS, action: { kind: "wander" } },
+  );
+  const initial = fighting(program);
+  initial.understanding.items = [];
+  const result = advanceMinutes(initial, 5);
+  assert.equal(result.state.run.minute, 186, "precondition");
+  assert.notEqual(result.state.discovery, null, "precondition: a discovery");
+  assert.equal(result.state.run.current.startMinute, 186, "precondition");
+  assert.deepEqual(nowAndNext(result.state), {
+    now: {
+      kind: "action",
+      ruleId: 2,
+      action: { kind: "wander" },
+      minutesLeft: 5,
+      minutes: 5,
+    },
+    next: { kind: "rule", ruleId: 2, action: { kind: "wander" } },
+  });
 });
 
 // D-118, D-119, D-143: the first attack permanently teaches the wolf, so the

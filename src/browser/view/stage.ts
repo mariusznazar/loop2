@@ -7,8 +7,7 @@
  */
 import { Scene, WebGLRenderer, setConsoleFunction } from "three";
 import { SCENE } from "../sim/data/scene.js";
-import type { ScenePicture } from "../sim/data/scene.js";
-import type { SceneTree } from "../sim/data/scene-landscape.js";
+import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { createStageCamera } from "./stage-camera.js";
@@ -17,6 +16,7 @@ import { addLandscape } from "./stage-landscape.js";
 import { addLight, drawShadows } from "./stage-light.js";
 import { createOverlay } from "./stage-overlay.js";
 import { addThings } from "./stage-things.js";
+import { addWeather } from "./stage-weather.js";
 
 /** What the canvas is asked for with its context: it is opaque, and no edge of a pixel is smoothed. */
 export const STAGE_CONTEXT: WebGLContextAttributes = {
@@ -27,14 +27,14 @@ export const STAGE_CONTEXT: WebGLContextAttributes = {
 /** The size of the scene in the page, in CSS pixels, and how many pixels of the screen one of them has. */
 export type StageSize = { width: number; height: number; density: number };
 
-/** The whole set of pictures of the scene, each under the `href` of its sprite. */
+/**
+ * The pictures the stage is given, each under the `href` of its sprite: those common to every scene and
+ * those of the kind of place it draws.
+ */
 export type StagePictures = ReadonlyMap<string, HTMLImageElement>;
 
-/** The landscape the stage plants: its trees, and the tile of snow its ground repeats. */
-export type StageLandscape = {
-  trees: readonly SceneTree[];
-  snow: ScenePicture;
-};
+/** The landscape the stage draws: the layout of one map and the kind of place it is of. */
+export type StageLandscape = { kind: SceneKind; layout: SceneLayout };
 
 export type StageParts = {
   canvas: HTMLCanvasElement;
@@ -105,7 +105,9 @@ export const openStage: StageOpener = (parts) => {
   }
   // Made before the renderer: where a picture is missing, nothing is held yet on the graphics card.
   const scene = new Scene();
-  const releaseLandscape = addLandscape(scene, parts);
+  const weather = addWeather(scene, parts.look);
+  const { bend } = weather;
+  const releaseLandscape = addLandscape(scene, { ...parts, bend });
   const things = addThings(scene, parts);
   const light = addLight(scene, parts);
   const camera = createStageCamera();
@@ -146,7 +148,9 @@ export const openStage: StageOpener = (parts) => {
   return {
     draw(shown, size) {
       fit(size);
-      things.show(shown, canvas.width / SCENE.width);
+      const pixel = canvas.width / SCENE.width;
+      things.show(shown, pixel);
+      weather.show(shown, pixel);
       light.show(shown);
       finish.draw(scene, camera, shown.strengths);
       overlay.draw(shown);
@@ -156,6 +160,7 @@ export const openStage: StageOpener = (parts) => {
       canvas.removeEventListener("webglcontextrestored", regained);
       releaseLandscape();
       things.release();
+      weather.release();
       light.release();
       finish.release();
       overlay.release();

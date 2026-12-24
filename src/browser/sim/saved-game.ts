@@ -6,7 +6,8 @@ import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
-import { MAPS, type MapDef, type MapId } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { type MapDef } from "./data/map-defs.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
   BRANCHES,

@@ -1,0 +1,152 @@
+/**
+ * Zbocze: rocks and dwarf pines on snow with rock standing out of it, before a slope that rises behind,
+ * and the layouts of its three maps (D-314, D-622).
+ */
+import type { ScenePicture } from "./scene.js";
+import type { SceneKind, SceneLayout } from "./scene-landscape.js";
+
+const PICTURES = {
+  tor: { file: "slope-tor.png", width: 118, height: 78, frames: 1 },
+  tooth: { file: "slope-tooth.png", width: 58, height: 86, frames: 1 },
+  ledges: { file: "slope-ledges.png", width: 96, height: 46, frames: 1 },
+  pine: { file: "slope-pine.png", width: 72, height: 66, frames: 1 },
+  creeping: { file: "slope-creeping.png", width: 88, height: 40, frames: 1 },
+  riseRight: {
+    file: "slope-rise-right.png",
+    width: 336,
+    height: 92,
+    frames: 1,
+  },
+  riseLeft: { file: "slope-rise-left.png", width: 336, height: 92, frames: 1 },
+  riseHead: { file: "slope-rise-head.png", width: 336, height: 92, frames: 1 },
+  rockBroad: {
+    file: "slope-rock-broad.png",
+    width: 150,
+    height: 110,
+    frames: 1,
+  },
+  rockSmall: { file: "slope-rock-small.png", width: 84, height: 70, frames: 1 },
+} as const satisfies Record<string, ScenePicture>;
+
+export const SLOPE = {
+  name: "Zbocze",
+  pictures: PICTURES,
+  ground: { file: "slope-ground.png", width: 32, height: 32, frames: 1 },
+  still: "slope-scene.png",
+  mayLeave: {},
+} as const satisfies SceneKind;
+
+/** Nothing is mirrored: every drawing is lit from the right, as the scene is. The slope reaches a little
+ * below the line where the ground ends, so that no gap shows between them. */
+export const SLOPE_LAYOUTS = {
+  /** The slope climbs to the right; the great rock on the left, a bent pine on the right. */
+  slope1: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 222,
+        near: 112,
+        far: 103,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 212,
+        near: 136,
+        far: 118,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 56,
+        near: 147,
+        far: 133,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.creeping, x: 190, y: 109, mirrored: false },
+      { picture: PICTURES.tor, x: 74, y: 113, mirrored: false },
+      { picture: PICTURES.pine, x: 284, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 70, y: 50 }, right: { x: 276, y: 40 } },
+  },
+  /** The slope climbs to the left; a bent pine near on the left, a tall rock on the right. */
+  slope2: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 196,
+        near: 122,
+        far: 112,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 106,
+        near: 149,
+        far: 133,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 262,
+        near: 145,
+        far: 132,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.ledges, x: 152, y: 107, mirrored: false },
+      { picture: PICTURES.creeping, x: 228, y: 110, mirrored: false },
+      { picture: PICTURES.tooth, x: 298, y: 114, mirrored: false },
+      { picture: PICTURES.pine, x: 51, y: 117, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 46, y: 50 }, right: { x: 294, y: 36 } },
+  },
+  /** The slope rounds into a summit; the great rock on the right, a tall one and creeping pine on the left, a bent pine between. */
+  slope3: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseHead, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 176,
+        near: 122,
+        far: 112,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 224,
+        near: 151,
+        far: 133,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 44,
+        near: 126,
+        far: 116,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.pine, x: 190, y: 111, mirrored: false },
+      { picture: PICTURES.tooth, x: 124, y: 110, mirrored: false },
+      { picture: PICTURES.creeping, x: 58, y: 112, mirrored: false },
+      { picture: PICTURES.tor, x: 266, y: 113, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 122, y: 50 }, right: { x: 262, y: 50 } },
+  },
+} as const satisfies Record<string, SceneLayout>;

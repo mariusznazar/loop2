@@ -13,7 +13,6 @@ import type {
   CellPixel,
   Figure,
   FilledBox,
-  LegsPosture,
   PictureCell,
   Things,
 } from "../sim/data/figures.js";
@@ -38,13 +37,7 @@ export type FigureLayer = PictureCell & {
 
 /** A drawing a movement asks for that is not there: of a part, or a thing with no row. */
 export type LackedDrawing =
-  | {
-      part: FigurePart;
-      drawing: string;
-      /** The posture asked, where the figure has cells of the torso but none for it. */
-      legs?: LegsPosture;
-    }
-  | { thing: ThingId };
+  { part: FigurePart; drawing: string } | { thing: ThingId };
 
 /** A drawing of a part or of a thing as this module reads it, whichever it is of. */
 type AnyCell = PictureCell & {
@@ -80,22 +73,6 @@ const ARMS = [
 
 const quarterTurns = (turns: number) => (((turns % 4) + 4) % 4) as QuarterTurns;
 
-/** The posture of an image's legs, counted from the torso's turn, which turns a body cell whole. */
-function legsOf({ torso, nearLeg, farLeg }: MovementImage["parts"]) {
-  const counted = (turns = 0) => quarterTurns(turns - (torso.turns ?? 0));
-  return {
-    near: { drawing: nearLeg.drawing, turns: counted(nearLeg.turns) },
-    far: { drawing: farLeg.drawing, turns: counted(farLeg.turns) },
-  } satisfies LegsPosture;
-}
-
-const samePosture = (one: LegsPosture, other: LegsPosture) =>
-  (["near", "far"] as const).every(
-    (leg) =>
-      one[leg].drawing === other[leg].drawing &&
-      (one[leg].turns ?? 0) === (other[leg].turns ?? 0),
-  );
-
 function askedOf(
   figure: Figure,
   { parts, things: poses }: MovementImage,
@@ -103,18 +80,9 @@ function askedOf(
   things: Things,
 ): Asked {
   const asked: Asked = { parts: new Map(), things: new Map(), lacked: [] };
-  const legs = legsOf(parts);
-  const bodies = figure.torso[parts.torso.drawing] ?? [];
-  const body =
-    bodies.find((cell) => cell.legs && samePosture(cell.legs, legs)) ??
-    bodies.find((cell) => !cell.legs);
+  const body = figure.torso[parts.torso.drawing];
   if (body !== undefined) asked.parts.set("torso", body);
-  else
-    asked.lacked.push({
-      part: "torso",
-      drawing: parts.torso.drawing,
-      ...(bodies.length > 0 ? { legs } : {}),
-    });
+  else asked.lacked.push({ part: "torso", drawing: parts.torso.drawing });
   for (const part of USUAL_ORDER) {
     if (part === "torso") continue;
     const drawings: Readonly<Partial<Record<string, AnyCell>>> | null =

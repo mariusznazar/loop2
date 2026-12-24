@@ -1,186 +1,12 @@
-import type { ArchetypeId } from "./archetypes.js";
-import type { ResourceId } from "./resources.js";
-import type { CreatureId } from "./creatures.js";
-import type { ItemId, MadeHereKind } from "./items.js";
-import type { SkillId } from "./skills.js";
-
-/**
- * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
- * so a typo is a type error and a region the list lacks cannot be named.
- */
-export const REGIONS = ["Las", "Zbocze", "Pustkowie"] as const;
-
-export type RegionName = (typeof REGIONS)[number];
-
-/**
- * The picture of each region, a file of `assets/sprites/` (D-271): it stands on the strip of the region
- * and at the top of the page of each of its maps, and the view reads it from here.
- */
-export const REGION_PICTURES = {
-  Las: "region-las.png",
-  Zbocze: "region-zbocze.png",
-  Pustkowie: "region-pustkowie.png",
-} as const satisfies Record<RegionName, string>;
-
-export type MapResourceDef = {
-  id: ResourceId;
-  /** Chance that a tile holds the resource. */
-  density: number;
-  /** Stock of a tile that holds the resource. */
-  stock: number;
-  /** Game minutes to renew one piece on a tile; left out, the resource does not renew. */
-  renewMinutes?: number;
-};
-
-/** One item an order map asks to be made on the map, and the number of its pieces, a whole number above zero. */
-export type MadeHereCount = { item: MadeHereKind; count: number };
-
-/**
- * The pieces a map asks to be made on it (D-136), each item once. An order map that asks for several
- * items has the words of its kit, the name in the bar and the plural genitive for the warning of the
- * card; one that asks for one item has none, since it is named by its item. The order of the items is
- * the order of their bars in „Cel”.
- */
-export type MadeHereDef =
-  | { items: readonly [MadeHereCount]; kit?: never }
-  | {
-      items: readonly [MadeHereCount, MadeHereCount, ...MadeHereCount[]];
-      kit: { name: string; many: string };
-    };
-
-/**
- * What a map run must meet to solve the map: every requirement the object holds. Each is named by
- * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces in the
- * backpack, the pieces made on the map.
- */
-export type SolvingDef = {
-  /** Successive game minutes of the streak, a whole number above zero. */
-  streak?: number;
-  /** Attacks defeated in this map run, a whole number above zero. */
-  defeatedAttacks?: number;
-  /**
-   * Pieces of an item in the backpack, a piece in the gear not counting, in the game minute in which
-   * the completion is checked (D-136, D-455): the item, and the number of its pieces, a whole number
-   * above zero.
-   */
-  backpackItem?: { item: ItemId; count: number };
-  madeHere?: MadeHereDef;
-};
-
-/**
- * What a rung's row gives of its opener's solving condition. Of an order map's pieces it gives counts alone,
- * matched to the opener's items by identifier, so the row has no place for a kit (D-464).
- */
-export type RungSolvingDef = Omit<SolvingDef, "madeHere"> & {
-  madeHere?: { items: readonly MadeHereCount[]; kit?: never };
-};
-
-export type MapAttackerDef = {
-  id: CreatureId;
-  /** Chance of an attack in each eligible game minute. */
-  chancePerMinute: number;
-  /** Full protected minutes from run start or the previous encounter's end. */
-  cooldownMinutes: number;
-};
-
-export type MapDef = {
-  name: string;
-  /** The region whose group the map stands in, in the catalog of maps. */
-  region: RegionName;
-  /** Optional whole-piece budgets at entry and completion, including zero. */
-  carryIn?: number;
-  carryOut?: number;
-  width: number;
-  height: number;
-  /** A fixed entrance, or null to draw one tile from the whole map. */
-  entrance: { col: number; row: number } | null;
-  /** Degrees Celsius; a body cools the further this lies below its starting temperature. */
-  ambientTemperature: number;
-  /** Game minutes to enter a tile. */
-  stepMinutes: number;
-  /** Order is part of the layout contract: reordering changes every seed's layout. */
-  resources: MapResourceDef[];
-  /** Creatures that may attack during a run of this map. */
-  attackers?: MapAttackerDef[];
-  /** The solving condition of the map. */
-  solving: SolvingDef;
-  /** The condition as a sentence without the map's name; the page of the map shows it in „Cel” (D-133). */
-  solvingText: string;
-  /**
-   * The one short sentence of what the map demands, written by hand as the predecessor game writes it, with
-   * the hours and the attacks to beat of the map's solving condition; the card shows it under its heading
-   * (D-327).
-   */
-  goalText: string;
-  /** The whole text „Teraz” shows after a completion, agreeing with the name. */
-  completionText: string;
-  /** The map that must be solved before this one can be sent to. */
-  opensAfter?: string;
-  /** The creature whose health the record of the damage shows for the map; left out, the map shows no such record. */
-  recordCreature?: CreatureId;
-  /**
-   * The character skills the map suppresses: the character does not use their actions or branches on this map,
-   * even if it has them, as if they were not among the predispositions of its archetype. Left out, the map suppresses none.
-   */
-  suppresses?: readonly SkillId[];
-  /**
-   * The items that do not go from the chest into a map run on the map (D-187), each once, in the order
-   * the sentence that names them lists them; left out, every item goes in. It says nothing of the
-   * solving condition, so a map that asks for no piece made on it can have it too.
-   */
-  keepsOut?: readonly [ItemId, ...ItemId[]];
-  /**
-   * The figure of an archetype to be met on the map (D-541, D-128), on the tile the map run enters on,
-   * which the seed may draw. Left out, the map places none.
-   */
-  figure?: { archetype: ArchetypeId; at: "entrance" };
-};
-
-/** What a rung's row gives of a resource of its opener: the identifier and only the numbers that differ. */
-export type RungResourceRow = Partial<Omit<MapResourceDef, "id">> &
-  Pick<MapResourceDef, "id">;
-
-/** What a rung's row gives of an attacker of its opener: the identifier and only the numbers that differ. */
-export type RungAttackerRow = Partial<Omit<MapAttackerDef, "id">> &
-  Pick<MapAttackerDef, "id">;
-
-/**
- * The row of a rung (D-464): a map that differs from the map that opens it by its numbers alone. The
- * row names the map that opens it and gives only the numbers that differ; the rest of the map is the
- * opener's, save the figure of an archetype: it stands where the player is to meet the archetype
- * (D-542), and a rung stands after the wall. No row names the rung (D-465), its region, or the
- * creature of its record: they follow from the opener, and the creatures themselves are never
- * changed.
- */
-export type RungRow = {
-  /** The map that opens the rung, which stands before the row in the data. */
-  opensAfter: string;
-  carryIn?: number;
-  carryOut?: number;
-  width?: number;
-  height?: number;
-  entrance?: MapDef["entrance"];
-  ambientTemperature?: number;
-  stepMinutes?: number;
-  /** Matched to the opener's resources by identifier; a resource the row leaves out stays as it is. */
-  resources?: RungResourceRow[];
-  /** Matched to the opener's attackers by identifier; an attacker the row leaves out stays as it is. */
-  attackers?: RungAttackerRow[];
-  /** Only the kinds of solving condition the opener has; a kind the row leaves out stays as it is. */
-  solving?: RungSolvingDef;
-  solvingText: string;
-  goalText: string;
-  completionText: string;
-  name?: never;
-  region?: never;
-  recordCreature?: never;
-  suppresses?: never;
-  keepsOut?: never;
-  figure?: never;
-};
-
-/** A row of the maps' data: a whole map, or the row of a rung. */
-export type MapRow = MapDef | RungRow;
+import type {
+  MadeHereCount,
+  MadeHereDef,
+  SolvingDef,
+  RungSolvingDef,
+  MapDef,
+  RungRow,
+  MapRow,
+} from "./map-defs.js";
 
 function isRung(row: MapRow): row is RungRow {
   return !("name" in row);
@@ -261,11 +87,11 @@ function solvingOf(
 }
 
 /**
- * The whole map of a rung from its row and the map that opens it (D-464): the numbers the row gives,
- * the resources, the attackers and the solving condition matched to the opener's by identifier and by
- * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
- * A row that would add a resource, an attacker, a kind of solving condition or an item made there that the
- * opener does not ask for is refused.
+ * The whole map of a rung from its row and the map that opens it (D-464): the layout, time, weather
+ * and numbers the row gives, the resources, the attackers and the solving condition matched to the
+ * opener's by identifier and by kind, the sentences the row writes, the given name, and everything
+ * else the opener's but its figure. A row that would add a resource, an attacker, a kind of solving
+ * condition or an item made there that the opener does not ask for is refused.
  */
 export function composeRung(
   opener: MapDef,
@@ -275,6 +101,9 @@ export function composeRung(
   const rung: MapDef = {
     ...opener,
     ...defined({
+      layout: row.layout,
+      time: row.time,
+      weather: row.weather,
       carryIn: row.carryIn,
       carryOut: row.carryOut,
       width: row.width,
@@ -373,10 +202,14 @@ export function composeMaps<T extends Record<string, MapRow>>(
   ) as { [Id in keyof T]: MapDef };
 }
 
-const ROWS = {
+export const ROWS = {
   forestEdge: {
     name: "Skraj lasu",
     region: "Las",
+    kind: "forestEdge",
+    layout: "forestEdge1",
+    time: "morning",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -395,6 +228,10 @@ const ROWS = {
   forest: {
     name: "Las",
     region: "Las",
+    kind: "forest",
+    layout: "forest1",
+    time: "noon",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -416,6 +253,10 @@ const ROWS = {
   forestDeep: {
     name: "Las — głębiej",
     region: "Las",
+    kind: "deepForest",
+    layout: "deepForest1",
+    time: "afternoon",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -438,6 +279,10 @@ const ROWS = {
   forestPack: {
     name: "Las — wataha",
     region: "Las",
+    kind: "packGround",
+    layout: "packGround1",
+    time: "dusk",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -461,6 +306,9 @@ const ROWS = {
   },
   forestDeep2: {
     opensAfter: "forestDeep",
+    layout: "deepForest2",
+    time: "morning",
+    weather: "fog",
     attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 150 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
@@ -470,6 +318,9 @@ const ROWS = {
   },
   forestDeep3: {
     opensAfter: "forestDeep2",
+    layout: "deepForest3",
+    time: "sunset",
+    weather: "lightSnow",
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
@@ -479,6 +330,9 @@ const ROWS = {
   },
   forestDeep4: {
     opensAfter: "forestDeep3",
+    layout: "deepForest4",
+    time: "dusk",
+    weather: "heavySnow",
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
@@ -493,6 +347,10 @@ const ROWS = {
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
+    kind: "clearcut",
+    layout: "clearcut1",
+    time: "noon",
+    weather: "lightSnow",
     width: 5,
     height: 5,
     entrance: null,
@@ -520,6 +378,9 @@ const ROWS = {
   // „yes”; it was taken as the check overturned, so the line is shortened (D-449, D-485).
   forestClearcut2: {
     opensAfter: "forestClearcut",
+    layout: "clearcut2",
+    time: "morning",
+    weather: "blizzard",
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],
     solving: { streak: 840, defeatedAttacks: 7 },
     solvingText:
@@ -537,6 +398,10 @@ const ROWS = {
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
+    kind: "wasteland",
+    layout: "wasteland1",
+    time: "noon",
+    weather: "overcast",
     carryIn: 10,
     width: 5,
     height: 5,
@@ -559,6 +424,10 @@ const ROWS = {
   wastelandDen: {
     name: "Pustkowie — legowisko",
     region: "Pustkowie",
+    kind: "den",
+    layout: "den1",
+    time: "afternoon",
+    weather: "dust",
     carryIn: 10,
     width: 5,
     height: 5,
@@ -583,6 +452,9 @@ const ROWS = {
   // than the legowisko's, and its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
+    layout: "den2",
+    time: "night",
+    weather: "dust",
     attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
     solving: { streak: 250 },
     solvingText:
@@ -597,6 +469,9 @@ const ROWS = {
   // (D-466).
   wasteland2: {
     opensAfter: "wasteland",
+    layout: "wasteland2",
+    time: "sunset",
+    weather: "clear",
     ambientTemperature: -8,
     solving: { streak: 210 },
     solvingText:
@@ -607,6 +482,9 @@ const ROWS = {
   },
   wasteland3: {
     opensAfter: "wasteland2",
+    layout: "wasteland3",
+    time: "dawn",
+    weather: "dust",
     ambientTemperature: -9,
     solving: { streak: 225 },
     solvingText:
@@ -618,6 +496,10 @@ const ROWS = {
   slope: {
     name: "Zbocze",
     region: "Zbocze",
+    kind: "slope",
+    layout: "slope1",
+    time: "morning",
+    weather: "lightSnow",
     width: 5,
     height: 5,
     entrance: null,
@@ -648,6 +530,10 @@ const ROWS = {
   slopeRidge: {
     name: "Zbocze — grań",
     region: "Zbocze",
+    kind: "ridge",
+    layout: "ridge1",
+    time: "dawn",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -671,6 +557,9 @@ const ROWS = {
   // skóry” solves fewer of the colder one than of the one before it (D-448). The streak grows with the cold.
   slopeRidge2: {
     opensAfter: "slopeRidge",
+    layout: "ridge2",
+    time: "noon",
+    weather: "blizzard",
     ambientTemperature: -25,
     solving: { streak: 570 },
     solvingText:
@@ -681,6 +570,9 @@ const ROWS = {
   },
   slopeRidge3: {
     opensAfter: "slopeRidge2",
+    layout: "ridge3",
+    time: "night",
+    weather: "blizzard",
     ambientTemperature: -28,
     solving: { streak: 600 },
     solvingText:
@@ -695,6 +587,9 @@ const ROWS = {
   // that program, since the character built for the rung before has practice enough to keep warm.
   slope2: {
     opensAfter: "slope",
+    layout: "slope2",
+    time: "afternoon",
+    weather: "overcast",
     ambientTemperature: 0,
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
@@ -706,6 +601,9 @@ const ROWS = {
   },
   slope3: {
     opensAfter: "slope2",
+    layout: "slope3",
+    time: "noon",
+    weather: "heavySnow",
     ambientTemperature: -2,
     attackers: [{ id: "wolf", chancePerMinute: 0.02, cooldownMinutes: 100 }],
     solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
@@ -718,6 +616,10 @@ const ROWS = {
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
+    kind: "lair",
+    layout: "lair1",
+    time: "dawn",
+    weather: "fog",
     carryIn: 0,
     width: 6,
     height: 6,
@@ -743,6 +645,10 @@ const ROWS = {
   forestRavine: {
     name: "Las — jar",
     region: "Las",
+    kind: "ravine",
+    layout: "ravine1",
+    time: "noon",
+    weather: "fog",
     width: 5,
     height: 5,
     entrance: null,
@@ -775,6 +681,10 @@ const ROWS = {
   deadZone: {
     name: "Martwa strefa",
     region: "Pustkowie",
+    kind: "deadZone",
+    layout: "deadZone1",
+    time: "noon",
+    weather: "heat",
     width: 5,
     height: 5,
     entrance: null,
@@ -812,6 +722,9 @@ const ROWS = {
   // rungs of Las — jar, which opens it (D-466).
   deadZone2: {
     opensAfter: "deadZone",
+    layout: "deadZone2",
+    time: "sunset",
+    weather: "heat",
     attackers: [{ id: "wolf", chancePerMinute: 0.036, cooldownMinutes: 28 }],
     solving: { streak: 570, defeatedAttacks: 4 },
     solvingText:
@@ -822,6 +735,9 @@ const ROWS = {
   },
   deadZone3: {
     opensAfter: "deadZone2",
+    layout: "deadZone3",
+    time: "dusk",
+    weather: "dust",
     attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 26 }],
     solving: { streak: 600, defeatedAttacks: 5 },
     solvingText:
@@ -832,6 +748,9 @@ const ROWS = {
   // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.
   forestRavine2: {
     opensAfter: "forestRavine",
+    layout: "ravine2",
+    time: "afternoon",
+    weather: "lightSnow",
     attackers: [{ id: "fox", chancePerMinute: 0.02, cooldownMinutes: 70 }],
     solving: { streak: 570, defeatedAttacks: 3 },
     solvingText:
@@ -842,6 +761,9 @@ const ROWS = {
   },
   forestRavine3: {
     opensAfter: "forestRavine2",
+    layout: "ravine3",
+    time: "dusk",
+    weather: "fog",
     attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
     solving: { streak: 600, defeatedAttacks: 4 },
     solvingText:
@@ -854,6 +776,9 @@ const ROWS = {
   // opens (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
   forestPack2: {
     opensAfter: "forestPack",
+    layout: "packGround2",
+    time: "sunset",
+    weather: "fog",
     attackers: [{ id: "wolf", chancePerMinute: 0.017, cooldownMinutes: 80 }],
     solving: { streak: 570, defeatedAttacks: 7 },
     solvingText:
@@ -864,6 +789,9 @@ const ROWS = {
   },
   forestPack3: {
     opensAfter: "forestPack2",
+    layout: "packGround3",
+    time: "night",
+    weather: "clear",
     attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
     solving: { streak: 630, defeatedAttacks: 10 },
     solvingText:

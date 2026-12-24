@@ -351,7 +351,7 @@ test("the chronicle writes the refill of an empty pocket by „Ucisk” as a lin
   assert.equal(eventEntry(turn(false), null), null);
 });
 
-// decision: D-367 "The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading."
+// decision: D-367 "The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading, or, with „Obchód”, which walks between the two sides of its prop (D-364), at the place the character has reached, and the icon of D-365 goes on with a character whose „Obchód” goes on."
 test("the end of „Załóż” in the same reading as a gathering leaves the scene no effect of the gathering", () => {
   const program = setProgram(
     withEdgeSolved(newKnowingGame()),

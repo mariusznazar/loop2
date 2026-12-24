@@ -45,6 +45,25 @@ const variant = (kind, identifier, label, parts, width, height, sink) => ({
 
 const MOTIONS = ["idle", "run", "bend", "death"];
 
+/** A made-up kind of place with one picture, and a layout of it with that picture at these columns. */
+const REED = sheet("bog-reed.png", 8, 16);
+const bog = () => ({
+  name: "Bagno",
+  pictures: { reed: REED },
+  ground: sheet("bog-ground.png", 32, 32),
+  still: "bog-scene.png",
+  mayLeave: {},
+});
+const bogLayout = (columns) => ({
+  kind: "bog",
+  strips: [],
+  marks: [],
+  things: columns.map((x) => ({ picture: REED, x, y: 100, mirrored: false })),
+  walls: [],
+  groundEnd: null,
+  plaques: { left: { x: 1, y: 1 }, right: { x: 2, y: 1 } },
+});
+
 const groupOf = (list, kind, identifier) => {
   const group = list.find(
     (each) => each.kind === kind && each.identifier === identifier,
@@ -75,19 +94,20 @@ test("an invented character, thing and background in the data are on the list", 
           place: { x: 100, y: 130 },
         },
       },
-      landscapes: {
-        ...GAME_DRAWINGS.landscapes,
-        bog: {
-          name: "Bagno",
-          treePictures: {},
-          trees: [],
-          snow: sheet("bog-ground.png", 32, 32),
-        },
+      kinds: { ...GAME_DRAWINGS.kinds, bog: bog() },
+      layouts: { ...GAME_DRAWINGS.layouts, bog1: bogLayout([]) },
+      maps: {
+        ...GAME_DRAWINGS.maps,
+        mire: { name: "Trzęsawisko", kind: "bog", layout: "bog1" },
       },
     },
     [],
   );
-  assert.equal(groupOf(list, "landscapes", "bog").label, "Bagno");
+  const background = groupOf(list, "landscapes", "bog");
+  assert.equal(background.label, "Bagno");
+  assert.deepEqual(background.rows[0].cells[0].loads, [
+    { href: "/sprites/bog-ground.png", address: "/sprites/bog-ground.png" },
+  ]);
   const baker = groupOf(list, "characters", "baker");
   assert.equal(baker.label, "baker");
   assert.equal(
@@ -107,14 +127,53 @@ test("the names of the present data label the groups and their motions", () => {
   assert.equal(mage.label, "Mag żywiołów");
   assert.deepEqual(
     mage.rows.map((row) => row.label),
-    ["postój", "bieg", "schylanie", "śmierć"],
+    [
+      "postój",
+      "bieg",
+      "schylanie",
+      "śmierć",
+      "Zbierz · patyk, Obchód · patyk",
+      "Zbierz · jagoda, Obchód · jagoda",
+      "Zbierz · mech, Obchód · mech",
+      "Zbierz · włókno, Obchód · włókno",
+      "Zbierz · kamień, Obchód · kamień",
+      "Zbierz · grzyb, Obchód · grzyb",
+      "Zbierz · zioło, Obchód · zioło",
+      "Eksploruj",
+      "Wędruj",
+      "Idź",
+      "Idź — ognisko",
+      "Wyrzuć",
+      "Wytwórz — ognisko",
+      "Zapal — ognisko",
+      "Skrzesaj — ognisko",
+      "Zasil",
+      "Zapal",
+      "Skrzesaj",
+      "Zjedz",
+      "Opatrz",
+      "Opatrz · okład z ziół",
+      "Załóż",
+      "Wytwórz",
+      "Napraw",
+      "Naostrz",
+      "Załataj",
+      "Otul",
+      "Wyczuj",
+      "Odnów",
+    ],
   );
   const wolf = groupOf(list, "creatures", "wolf");
   assert.equal(wolf.label, "wilk");
   assert.equal(rowOf(wolf, "bite").label, "gryzienie");
   assert.equal(groupOf(list, "things", "stick").label, "patyk");
   assert.equal(groupOf(list, "things", "dust").label, "pył");
-  assert.equal(groupOf(list, "landscapes", "forest").label, "Las");
+  const forest = groupOf(list, "landscapes", "forest");
+  assert.equal(forest.label, "Las");
+  assert.deepEqual(
+    forest.rows[0].cells.map((cell) => cell.label),
+    ["Las"],
+  );
   const fire = groupOf(list, "things", "campfire");
   assert.equal(fire.label, "ognisko");
   assert.deepEqual(
@@ -183,6 +242,122 @@ test("a missing flame is a gap, and without the full flame the extinguished fire
   );
 });
 
+// Catches a row that shows one layout for the whole kind, another order of the maps, or a variant in
+// the layout of another map than the first.
+test("the backgrounds of a kind have a cell for each of its maps in the order of the data, and the variants after them in the first one's layout", () => {
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: bog() },
+      layouts: { bog1: bogLayout([10]), bog2: bogLayout([20, 30]) },
+      maps: {
+        far: { name: "Daleko", kind: "bog", layout: "bog2" },
+        other: { name: "Gdzie indziej", kind: "fen", layout: "bog1" },
+        near: { name: "Blisko", kind: "bog", layout: "bog1" },
+        undrawn: { name: "Nigdzie", kind: "bog", layout: "bog3" },
+      },
+    },
+    [variant("landscapes", "bog", "a", ["reed"], 4, 4)],
+  );
+  const [row, ...rest] = groupOf(list, "landscapes", "bog").rows;
+  assert.equal(rest.length, 0);
+  assert.deepEqual(
+    row.cells.map((cell) => [
+      cell.label,
+      cell.drawing.landscape.layout.things.map((thing) => thing.x),
+    ]),
+    [
+      ["Daleko", [20, 30]],
+      ["Blisko", [10]],
+      ["a", [20, 30]],
+    ],
+  );
+  assert.equal(
+    row.cells[2].drawing.landscape.layout.things[0].picture.file,
+    "sprite-variants/landscapes/bog/a/reed.png",
+  );
+});
+
+// Catches a background lit by the chosen map or by a clear noon, and a variant lit by another map than
+// the one whose layout it stands in.
+test("each background carries the hour of its own map, and a variant the one of the first map", () => {
+  const night = { time: "night", weather: "blizzard" };
+  const noon = { time: "noon", weather: "clear" };
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: bog() },
+      layouts: { bog1: bogLayout([10]), bog2: bogLayout([20]) },
+      maps: {
+        far: { name: "Daleko", kind: "bog", layout: "bog2", ...night },
+        near: { name: "Blisko", kind: "bog", layout: "bog1", ...noon },
+      },
+    },
+    [variant("landscapes", "bog", "a", ["reed"], 4, 4)],
+  );
+  const [row] = groupOf(list, "landscapes", "bog").rows;
+  assert.deepEqual(
+    row.cells.map((cell) => cell.drawing.hour),
+    [night, noon, night],
+  );
+});
+
+// Catches a background that asks the page for the pictures of its standing things alone, and a variant that
+// keeps the present picture of another part.
+test("a background hands over its whole layout and loads the pictures of every part, and a variant redraws them all", () => {
+  const picture = (part) => sheet(`bog-${part}.png`, 8, 8);
+  const layout = {
+    ...bogLayout([10]),
+    strips: [{ picture: picture("mist"), x: 60, y: 80, mirrored: false }],
+    marks: [
+      { picture: picture("pool"), x: 90, near: 130, far: 100, mirrored: true },
+    ],
+    walls: [
+      { picture: picture("bank"), side: "left", y: 110, mirrored: false },
+    ],
+    groundEnd: 90,
+  };
+  const pictures = {
+    reed: REED,
+    mist: picture("mist"),
+    pool: picture("pool"),
+    bank: picture("bank"),
+  };
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: { ...bog(), pictures } },
+      layouts: { bog1: layout },
+      maps: { mire: { name: "Trzęsawisko", kind: "bog", layout: "bog1" } },
+    },
+    [variant("landscapes", "bog", "a", Object.keys(pictures), 4, 4)],
+  );
+  const [present, mine] = groupOf(list, "landscapes", "bog").rows[0].cells;
+  assert.deepEqual(present.drawing.landscape.layout, layout);
+  assert.deepEqual(
+    present.loads.map(({ address }) => address).sort(),
+    ["bank", "ground", "mist", "pool", "reed"].map(
+      (part) => `/sprites/bog-${part}.png`,
+    ),
+  );
+  const at = (part) => `sprite-variants/landscapes/bog/a/${part}.png`;
+  assert.deepEqual(mine.loads.map(({ address }) => address).sort(), [
+    "/sprites/bog-ground.png",
+    ...["bank", "mist", "pool", "reed"].map(at),
+  ]);
+  const redrawn = (element, part) => ({
+    ...element,
+    picture: sheet(at(part), 4, 4),
+  });
+  assert.deepEqual(mine.drawing.landscape.layout, {
+    ...layout,
+    strips: [redrawn(layout.strips[0], "mist")],
+    marks: [redrawn(layout.marks[0], "pool")],
+    things: [redrawn(layout.things[0], "reed")],
+    walls: [redrawn(layout.walls[0], "bank")],
+  });
+});
+
 test("a landscape variant with a tree missing is a gap that names it", () => {
   const trees = ["pineLow", "pineLow2", "pineTall", "pineTall2", "saplingSnow"];
   const list = drawingsList(GAME_DRAWINGS, [
@@ -207,8 +382,11 @@ test("a landscape variant plants its trees at the places of the present one, on 
   const group = groupOf(list, "landscapes", "forest");
   assert.deepEqual(group.crop, { x: 0, y: 0, width: 336, height: 152 });
   const [present, mine] = group.rows[0].cells;
-  assert.equal(mine.drawing.landscape.snow, present.drawing.landscape.snow);
-  const first = mine.drawing.landscape.trees[0];
+  assert.equal(
+    mine.drawing.landscape.kind.ground,
+    present.drawing.landscape.kind.ground,
+  );
+  const first = mine.drawing.landscape.layout.things[0];
   assert.deepEqual(
     { x: first.x, y: first.y, mirrored: first.mirrored },
     { x: 194, y: 102, mirrored: false },
@@ -481,27 +659,6 @@ test("a figure that lacks a drawing or a thing is a gap that names it", () => {
       { label: "obecny", missing: ["rzecz ladle"] },
     ],
   );
-});
-
-test("the trial's row stands last at each character, under its own label, with its own thing", () => {
-  const data = {
-    ...moving(...SWING_AT_GATHER),
-    trial: {
-      movement: movement({ near: null }),
-      play: { things: { near: "probe" } },
-      things: { probe: thing("probe.png") },
-      label: "ruch próbny",
-    },
-  };
-  for (const identifier of [MAGE, "craftsman"]) {
-    const rows = movementRows(data, [], identifier);
-    assert.deepEqual(
-      rows.map((row) => row.label),
-      ["Zbierz", "ruch próbny"],
-    );
-    const loads = rows[1].cells[0].loads.map((load) => load.href);
-    assert.ok(loads.includes("/sprites/probe.png"));
-  }
 });
 
 test("every picture the scene loads is on the list, also with a play that names a described movement", () => {

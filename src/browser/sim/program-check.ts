@@ -1,6 +1,7 @@
 import { itemTargets, type ItemAction } from "./action-targets.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { MAPS, type MapDef } from "./data/maps.js";
+import { MAPS } from "./data/maps.js";
+import { type MapDef } from "./data/map-defs.js";
 import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { conditionNumber, fittedPlaces, onStep } from "./program.js";

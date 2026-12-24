@@ -1,5 +1,5 @@
 import { BALANCE } from "./data/balance.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
 import { wrapLeft } from "./spells.js";
 import type { Body, DeathCause, MapRun } from "./types.js";

@@ -2,13 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
+import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   SCENE,
-  SCENE_FIGHT,
   SCENE_FIRE,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { creaturePlace } from "../../dist/browser/view/scene-fight.js";
+import { figureLayers } from "../../dist/browser/view/scene-figure.js";
+import { chooseMovement } from "../../dist/browser/view/scene-movement.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
   newKnowingGame,
@@ -32,9 +36,6 @@ const FIGURE = {
   left: { from: 19, to: 44 },
   height: 34,
 };
-// The widest a character gets while it bends, the mage in the first frame of its bend sheet: columns 16
-// to 47 of its frame, the same where it is mirrored.
-const BEND = { from: 16, to: 48 };
 
 const boxOf = ({ picture, place }) => ({
   left: place.x,
@@ -119,23 +120,119 @@ test("every prop stands between the line of the berry bush and the mage's line, 
   }
 });
 
-test("the mage at a prop reaches it and leaves a part of it seen while it bends, and a creature fits in the frame on the mage's right", () => {
-  for (const [resource, spot] of props) {
-    const prop = boxOf(spot);
-    const figure = figureAt(spot.mageAt, spot.mageFaces);
-    const between =
-      spot.mageFaces === "right"
-        ? prop.left - figure.right
-        : figure.left - prop.right;
-    assert.ok(between <= 0, `${resource}: ${between} px short of it`);
-    assert.ok(
-      spot.mageAt + BEND.from > prop.left || spot.mageAt + BEND.to < prop.right,
-      `${resource}: hidden whole`,
+const decoded = new Map();
+/** The pixels of a picture, read once for all the images it shows in. */
+const pixelsOf = (file) => {
+  if (!decoded.has(file)) decoded.set(file, decodePng(file).pixels);
+  return decoded.get(file);
+};
+
+/** The filled pixels of a picture placed in the scene, as keys, each cell of it `width` wide. */
+function filledAt(
+  { file, width, height },
+  cell,
+  left,
+  top,
+  place = (x, y) => [x, y],
+) {
+  const pixels = pixelsOf(file);
+  const filled = [];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (pixels[y][cell * width + x][3] > 0) {
+        const [right, down] = place(x, y);
+        filled.push([left + right, top + down]);
+      }
+  return filled;
+}
+
+/** The pixels a character fills in an image of a movement at a place, in the scene's. */
+const figurePixels = (figure, image, { mageAt, mageFaces }) =>
+  figureLayers(figure, image, {}, {}, mageFaces).flatMap((layer) => {
+    const { width, height } = layer.picture;
+    return filledAt(
+      layer.picture,
+      layer.cell,
+      mageAt + layer.x,
+      MAGE_LINE - figure.frame.height + layer.y,
+      (x, y) => {
+        const over = layer.mirrored ? width - 1 - x : x;
+        return [
+          [over, y],
+          [y, width - 1 - over],
+          [width - 1 - over, height - 1 - y],
+          [height - 1 - y, over],
+        ][layer.turns];
+      },
     );
-    const creatureRight =
-      spot.mageAt + FIGURE.right.to + SCENE_FIGHT.gap + CREATURE_WIDTH;
-    assert.ok(creatureRight <= SCENE.width, `${resource}: ${creatureRight}`);
+  });
+
+test("in every image of its movement, at both places, each character is whole in the frame and leaves a third of the prop seen", () => {
+  // decision: D-364 "With „Obchód” the character crosses to the other side of the prop after each repeat"
+  for (const [resource, spot] of props) {
+    const prop = filledAt(
+      spot.picture,
+      0,
+      spot.place.x,
+      spot.place.y - spot.picture.height,
+    ).map(String);
+    const { movement } = chooseMovement(
+      MOVEMENTS,
+      PLAYS,
+      { kind: "patrol", target: resource },
+      "place",
+      () => false,
+    );
+    for (const [archetype, figure] of Object.entries(ARCHETYPE_FIGURES))
+      for (const place of [spot, spot.across])
+        movement.images.forEach((image, index) => {
+          const pixels = figurePixels(figure, image, place);
+          const at = `${archetype}, ${resource} from ${place.mageAt}, image ${index}`;
+          const columns = pixels.map(([x]) => x);
+          assert.ok(Math.min(...columns) >= 0, `${at}: out on the left`);
+          assert.ok(
+            Math.max(...columns) < SCENE.width,
+            `${at}: out on the right`,
+          );
+          const covering = new Set(pixels.map(String));
+          const covered = prop.filter((pixel) => covering.has(pixel)).length;
+          assert.ok(
+            covered <= (prop.length * 2) / 3,
+            `${at}: covers ${covered} of ${prop.length} pixels`,
+          );
+        });
   }
+});
+
+test("a creature beside the mage at a prop stands whole in the frame, on the right but at the far side of the berry bush", () => {
+  for (const [resource, spot] of props)
+    for (const { mageAt } of [spot, spot.across]) {
+      const { side, x } = creaturePlace(
+        mageAt,
+        SCENE.mageMiddle * 2,
+        CREATURE_WIDTH,
+        SCENE.width,
+      );
+      const far = resource === "berry" && mageAt === spot.across.mageAt;
+      assert.equal(side, far ? "left" : "right", `${resource} at ${mageAt}`);
+      assert.ok(x >= 0 && x + CREATURE_WIDTH <= SCENE.width, resource);
+    }
+});
+
+test("the mage at a prop reaches it from both of its places", () => {
+  for (const [resource, prop] of props)
+    for (const spot of [prop, prop.across].map((place) => ({
+      ...prop,
+      ...place,
+    }))) {
+      const box = boxOf(spot);
+      const figure = figureAt(spot.mageAt, spot.mageFaces);
+      const between =
+        spot.mageFaces === "right"
+          ? box.left - figure.right
+          : figure.left - box.right;
+      assert.ok(between <= 0, `${resource}: ${between} px short of it`);
+    }
 });
 
 test("the scene of each map shows the props of the resources the map holds and no others, each at its place", () => {

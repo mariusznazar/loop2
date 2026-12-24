@@ -1,6 +1,6 @@
 import { offsetToAxial } from "./hex.js";
 import { nextRandom, streamState } from "./random.js";
-import type { MapDef } from "./data/maps.js";
+import type { MapDef } from "./data/map-defs.js";
 import type { Hex, Tile } from "./types.js";
 
 /**

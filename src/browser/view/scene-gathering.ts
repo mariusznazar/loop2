@@ -10,16 +10,36 @@ import {
   SCENE_EFFECTS,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
-import type { ScenePropSpot } from "../sim/data/scene.js";
+import type { ScenePropPlace, ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 
-/** The side the prop of a doing's target lies on, as the data gives it; null where it has no prop. */
-export function propSide(target: DoingTarget | null): "right" | "left" | null {
+/**
+ * The two places at the prop of a doing's target, the one the mage goes to and the one across the prop;
+ * null where the target has no prop.
+ */
+export function propPlaces(
+  target: DoingTarget | null,
+): readonly [ScenePropPlace, ScenePropPlace] | null {
   const props: Partial<Record<DoingTarget, ScenePropSpot>> = SCENE_PROPS;
-  return target === null ? null : (props[target]?.mageFaces ?? null);
+  const spot = target === null ? undefined : props[target];
+  return spot === undefined ? null : [spot, spot.across];
+}
+
+/**
+ * The side the prop of a doing's target lies on for a mage whose frame has its left edge at `mageX`, as
+ * the data give it; null where the target has no prop.
+ */
+export function propSide(
+  target: DoingTarget | null,
+  mageX: number,
+): "right" | "left" | null {
+  const places = propPlaces(target);
+  if (places === null) return null;
+  const [first, across] = places;
+  return (mageX === across.mageAt ? across : first).mageFaces;
 }
 
 /**

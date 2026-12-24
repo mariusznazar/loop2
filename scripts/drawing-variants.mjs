@@ -10,7 +10,7 @@ import { checkPng } from "./png-check.mjs";
 //
 // `known` gives what the data know: `characters` and `creatures` map a key to its motions, `things`
 // maps `campfire` and `dust` to their parts, `props` lists the keys of the props, each with the part
-// `picture`, and `landscapes` maps a landscape to its trees.
+// `picture`, and `landscapes` maps a kind of place to the keys of its pictures.
 
 const KINDS = ["characters", "creatures", "things", "landscapes"];
 const RESERVED = ["campfire", "dust"];

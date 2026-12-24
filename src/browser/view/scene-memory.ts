@@ -2,9 +2,9 @@
  * What the scene of a map run keeps from one reading to the next, and its advance from one reading to
  * the next (D-04, D-316, D-317, D-322): how it shows the mage, when its doing
  * began, the events of the last simulation call it has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
- * effect and the run off of a met archetype it shows, the tint of its light and the moment in which time stands still. All of it is the
+ * effect and the run off of a met archetype it shows, the warmth of the streak and the moment in which time stands still. All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
- * state and the events it is drawn from, ends a walk, a return of the tint or the effect of a moment,
+ * state and the events it is drawn from, ends a walk, a return of the warmth or the effect of a moment,
  * and ends at once everything that runs, the other effects included, where it is cut. Each of these is
  * a pure function; the advance and the cut of everything return the memory they were given where nothing
  * changes, so that a scene drawn again on the same reading changes nothing. The module reads no page
@@ -23,8 +23,10 @@ import { creatureEffect, creaturePlace } from "./scene-fight.js";
 import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
 import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
 import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
-import { sceneDrawing, tintShown } from "./scene-picture.js";
-import type { SceneDrawing, TintShown } from "./scene-picture.js";
+import { sceneDrawing, warmthShown } from "./scene-picture.js";
+import type { SceneDrawing, WarmthShown } from "./scene-picture.js";
+import { roundBegins, roundGoesOn } from "./scene-round.js";
+import type { SceneRound } from "./scene-round.js";
 
 /** The way the mage faces; its sheets face right. */
 export type Facing = "right" | "left";
@@ -65,26 +67,28 @@ export type Effects<Kind> = {
  */
 export type MomentShown = { key: string; playing: boolean; start: number };
 
-/** The tint of the light, with the scene time at which its return, or its standing at once, started. */
-type TintKept = TintShown & { start: number };
+/** The warmth of the streak, with the scene time at which its return, or its standing at once, started. */
+type WarmthKept = WarmthShown & { start: number };
 
 /**
  * What the scene keeps from reading to reading: how it shows the mage, null until it draws a map run;
- * what the mage does and since when, null while it does nothing;
+ * what the mage does and since when, null while it does nothing; its round between the two sides of a
+ * prop, from which `shown` follows, null while it goes on none;
  * the events of the last simulation call it has seen, so that it tells new ones; the game state of its
  * previous reading; the effect of a gathering's end, the creature's effect and the run off of a met
- * archetype it shows; the tint of its
- * light, null until it draws a map run; and the moment in which time stands still that it shows.
+ * archetype it shows; the warmth of the
+ * streak, null until it draws a map run; and the moment in which time stands still that it shows.
  */
 export type SceneMemory = {
   shown: Shown | null;
   doing: DoingKept | null;
+  round: SceneRound | null;
   seenEvents: readonly GameEvent[];
   lastState: GameState;
   effects: Effects<SceneEffect>;
   creatureEffects: Effects<SceneCreatureEffect>;
   figureEffects: Effects<MetFigureOut>;
-  tint: TintKept | null;
+  warmth: WarmthKept | null;
   moment: MomentShown | null;
 };
 
@@ -111,12 +115,13 @@ export function firstMemory(
   return {
     shown: null,
     doing: null,
+    round: null,
     seenEvents: events,
     lastState: state,
     effects: { shown: null, start: 0 },
     creatureEffects: { shown: null, start: 0 },
     figureEffects: { shown: null, start: 0 },
-    tint: null,
+    warmth: null,
     moment: null,
   };
 }
@@ -149,15 +154,28 @@ export function creatureStands(
 }
 
 /**
+ * The way the mage standing still turns: toward the creature that attacks, else the way the place its
+ * action leads it to has it face (D-720); null where neither says one.
+ */
+export function standingFaces(
+  drawing: SceneDrawing,
+  mage: Shown,
+): Facing | null {
+  const { goal } = drawing.mage;
+  const place = goal.kind === "at" ? goal.faces : undefined;
+  return creatureStands(drawing, mage)?.side ?? place ?? null;
+}
+
+/**
  * The way the mage faces after a reading: toward the met archetype where it stands, though it has a
- * walk on to its next place; the way it walks; and, standing still, toward the creature that attacks,
- * keeping the way it faces after the fight and after a meeting (D-316).
+ * walk on to its next place; the way it walks; and, standing still, the way it turns there or, where
+ * nothing turns it, the way it faced before (D-316).
  */
 function facingAfter(drawing: SceneDrawing, mage: Shown): Facing {
   const toMet = metFigure(drawing, mage)?.mageFaces;
   if (toMet) return toMet;
   if (mage.from !== null) return mage.x > mage.from ? "right" : "left";
-  return creatureStands(drawing, mage)?.side ?? mage.facing;
+  return standingFaces(drawing, mage) ?? mage.facing;
 }
 
 /**
@@ -204,18 +222,18 @@ function walkTo(
 /**
  * The mage after the walk the reading asks for, facing as `facingAfter` gives: a drawing that leads it
  * elsewhere starts a walk from the place reached, and one that leads it nowhere stops it there. A
- * mage placed by this reading is already where it is led.
+ * mage that `staysOn`, placed by this reading or on a round that goes on, is where it is led.
  */
 function mageMoved(
   mage: Shown | null,
-  placed: boolean,
+  staysOn: boolean,
   reading: Reading,
   reached: () => number,
 ): Shown | null {
   const { drawing } = reading;
   if (drawing === null || mage === null) return mage;
   let current = mage;
-  if (!placed) {
+  if (!staysOn) {
     let read: number | undefined;
     const from = () => (read ??= reached());
     const next = placeOf(drawing, from);
@@ -269,6 +287,33 @@ function doingAfter(
     : kept;
 }
 
+/** The round after a reading: the one that goes on, or the one the doing begins. */
+function roundAfter(
+  { round }: SceneMemory,
+  goesOn: boolean,
+  { drawing, times, data }: Reading,
+  shown: Shown | null,
+  doing: DoingKept | null,
+): SceneRound | null {
+  if (goesOn) return round;
+  if (drawing === null || shown === null || doing === null) return null;
+  return roundBegins(drawing.mage.figure, doing, shown, times.scene, data);
+}
+
+/**
+ * The mage of the previous reading where the scene draws it at this one: on a round at the place it has
+ * reached, and otherwise at the place it stands at or walks to, or the start of a walk held at a stop.
+ */
+function mageDrawn(
+  memory: SceneMemory,
+  shown: Shown | null,
+  reached: () => number,
+): Shown | null {
+  return memory.round === null || shown === null
+    ? shown
+    : { ...shown, x: reached(), from: null };
+}
+
 /** The effects with none shown; the ones given where none shows. */
 function dropped<Kind>(effects: Effects<Kind>): Effects<Kind> {
   return effects.shown === null ? effects : { ...effects, shown: null };
@@ -276,14 +321,15 @@ function dropped<Kind>(effects: Effects<Kind>): Effects<Kind> {
 
 /**
  * The run off of a met archetype after a reading: it starts where the scene goes on from the stop of
- * the meeting, from the place the archetype stood at there, beside the mage of the previous reading;
- * a map run started, or no map run, leaves none.
+ * the meeting, from the place the archetype stood at there, beside the mage of the previous reading,
+ * `shown`; a map run started, or no map run, leaves none.
  */
 function figureEffectsAfter(
   memory: SceneMemory,
   reading: Reading,
+  shown: Shown | null,
 ): Effects<MetFigureOut> {
-  const { figureEffects, lastState, shown } = memory;
+  const { figureEffects, lastState } = memory;
   const { state, drawing } = reading;
   if (drawing === null || reading.started) return dropped(figureEffects);
   if (state === lastState || drawing.standing !== "going" || shown === null)
@@ -299,7 +345,7 @@ function figureEffectsAfter(
  * The effect of a gathering's end and the creature's effect after a reading, from the previous reading
  * and the events of this one, made only where the scene goes on: an effect whose turn comes at a stop
  * is overdue and dropped (D-317). A map run started, or no map run, leaves none. Each effect stands at
- * the place the mage stands at or walks to at the previous reading, `shown`, and not at where the
+ * the place of the mage of the previous reading, `shown`, and not at where the
  * action that starts in this reading leads it.
  */
 function effectsAfter(
@@ -361,15 +407,18 @@ function momentAfter(
 }
 
 /**
- * The tint after a reading as `tintShown` gives; a new return, or a new standing at once, starts at the
+ * The warmth after a reading as `warmthShown` gives; a new return, or a new standing at once, starts at the
  * scene time, and one that goes on keeps its start.
  */
-function tintAfter(tint: TintKept | null, reading: Reading): TintKept | null {
+function warmthAfter(
+  warmth: WarmthKept | null,
+  reading: Reading,
+): WarmthKept | null {
   const { drawing, started, times } = reading;
   if (drawing === null) return null;
-  const next = tintShown(tint, drawing.tint, drawing.standing, started);
-  if (next === tint) return tint;
-  const start = next.serial === tint?.serial ? tint.start : times.scene;
+  const next = warmthShown(warmth, drawing.warmth, drawing.standing, started);
+  if (next === warmth) return warmth;
+  const start = next.serial === warmth?.serial ? warmth.start : times.scene;
   return { ...next, start };
 }
 
@@ -377,9 +426,9 @@ function tintAfter(tint: TintKept | null, reading: Reading): TintKept | null {
  * The memory after the reading of `state`, drawn as `drawing`, with the events of the simulation call
  * that returned it, at the times `times`; the memory given where the reading changes nothing in it.
  * `reached` gives the place the mage has reached at this instant, on a walk under way the place the
- * walk has brought it to, and is read only where the reading moves or stops it. The tint of the light
+ * walk has brought it to, and is read only where the reading moves or stops it. The warmth
  * stands at once at a first draw and at a map run started, and otherwise follows the reading as
- * `tintShown` gives. The movements of the mage are those of `data`.
+ * `warmthShown` gives. The movements of the mage are those of `data`.
  */
 export function advanceMemory(
   memory: SceneMemory,
@@ -402,33 +451,44 @@ export function advanceMemory(
     data,
   };
   const stood = mageAfter(memory.shown, reading);
-  const { effects, creatureEffects } = effectsAfter(memory, reading, stood);
-  const figureEffects = figureEffectsAfter(memory, reading);
-  const shown = mageMoved(stood, stood !== memory.shown, reading, reached);
+  const drawn = mageDrawn(memory, stood, reached);
+  const { effects, creatureEffects } = effectsAfter(memory, reading, drawn);
+  const figureEffects = figureEffectsAfter(
+    memory,
+    reading,
+    mageDrawn(memory, memory.shown, reached),
+  );
+  const placed = stood !== memory.shown;
+  const goesOn =
+    !placed && roundGoesOn(memory.round, drawing?.mage.doing ?? null);
+  const shown = mageMoved(stood, placed || goesOn, reading, reached);
   const doing = doingAfter(memory, reading, shown);
-  const tint = tintAfter(memory.tint, reading);
+  const round = roundAfter(memory, goesOn, reading, shown, doing);
+  const warmth = warmthAfter(memory.warmth, reading);
   const moment = momentAfter(memory.moment, reading);
   const unchanged =
     shown === memory.shown &&
     doing === memory.doing &&
+    round === memory.round &&
     events === memory.seenEvents &&
     state === memory.lastState &&
     effects === memory.effects &&
     creatureEffects === memory.creatureEffects &&
     figureEffects === memory.figureEffects &&
-    tint === memory.tint &&
+    warmth === memory.warmth &&
     moment === memory.moment;
   return unchanged
     ? memory
     : {
         shown,
         doing,
+        round,
         seenEvents: events,
         lastState: state,
         effects,
         creatureEffects,
         figureEffects,
-        tint,
+        warmth,
         moment,
       };
 }
@@ -445,20 +505,23 @@ export function walkEnded(memory: SceneMemory, walk: number): SceneMemory {
 }
 
 /**
- * The memory after the return to the cool tint numbered `serial` has run to its end or was cut: the
- * tint stands at its goal from now on, so a scene hidden and shown again does not run it again.
+ * The memory after the return of the warmth numbered `serial` has run to its end or was cut: the
+ * warmth stands at its goal from now on, so a scene hidden and shown again does not run it again.
  */
-export function tintReturned(memory: SceneMemory, serial: number): SceneMemory {
-  const now = memory.tint;
+export function warmthReturned(
+  memory: SceneMemory,
+  serial: number,
+): SceneMemory {
+  const now = memory.warmth;
   return now !== null && now.serial === serial && now.from !== null
-    ? { ...memory, tint: { ...now, from: null } }
+    ? { ...memory, warmth: { ...now, from: null } }
     : memory;
 }
 
 /**
  * The memory after everything that runs ends at once, as for a scene hidden or a change to reduced
  * motion (D-367): the mage stands at its walk's place, the effects are gone, so that a scene shown again
- * does not play one that is overdue (D-317), the tint is at its goal and the moment on its last image.
+ * does not play one that is overdue (D-317), the warmth is at its goal and the moment on its last image.
  */
 export function runsEnded(memory: SceneMemory): SceneMemory {
   let ended = memory;
@@ -472,7 +535,7 @@ export function runsEnded(memory: SceneMemory): SceneMemory {
     figureEffects !== ended.figureEffects
   )
     ended = { ...ended, effects, creatureEffects, figureEffects };
-  if (ended.tint !== null) ended = tintReturned(ended, ended.tint.serial);
+  if (ended.warmth !== null) ended = warmthReturned(ended, ended.warmth.serial);
   if (ended.moment?.playing) ended = momentSettled(ended, ended.moment);
   return ended;
 }

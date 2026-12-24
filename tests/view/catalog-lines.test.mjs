@@ -3,7 +3,8 @@
 // rules they follow; a made-up case changes one field of a map that keeps its identifier.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAPS, REGIONS } from "../../dist/browser/sim/data/maps.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
 import {
   catalogLines,
   catalogLinesOf,

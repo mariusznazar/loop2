@@ -1,6 +1,7 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
-import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
+import { type MapDef } from "../sim/data/map-defs.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { SKILLS } from "../sim/data/skills.js";
 import { silencesPowers } from "../sim/enchanting.js";

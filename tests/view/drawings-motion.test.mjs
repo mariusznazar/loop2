@@ -136,7 +136,7 @@ test("a background and a missing picture have no frames to show, so each stands 
     {
       label: "present",
       loads: [],
-      drawing: { kind: "landscape", landscape: { trees: [], snow: null } },
+      drawing: { kind: "landscape", landscape: { kind: null, layout: null } },
     },
   ]);
   const gap = row("things", "dust", [

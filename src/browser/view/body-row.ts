@@ -8,7 +8,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { ITEMS } from "../sim/data/items.js";
-import type { MapDef } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import { tenths } from "../sim/element-words.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
