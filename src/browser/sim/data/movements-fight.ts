@@ -36,7 +36,6 @@ const CHEST: Arm = { drawing: "folded" };
 
 /** Where a held thing points. */
 const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
 const BACK: ThingPose = { drawing: "straight", turns: 3 };
 const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
 const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
@@ -340,8 +339,8 @@ const PRESSES: DescribedMovement = {
 };
 
 /**
- * „Załóż”: draws a belt round the waist and buckles it, once and within a second. It is the movement
- * of every place outside a fight too.
+ * „Załóż”: draws a belt round the waist and stands with it buckled, once and within a second. The
+ * slanted drawing of the belt is the belt worn. It is the movement of every place outside a fight too.
  */
 const PUTS_ON: DescribedMovement = {
   kind: "described",
@@ -352,11 +351,11 @@ const PUTS_ON: DescribedMovement = {
     }),
     image("upright", "bowed", { near: BEHIND_LOW, far: LOW }, STANDING, {
       beats: 2,
-      things: { near: AHEAD },
+      things: { far: BACK },
     }),
-    image("upright", "bowed", { near: WAIST, far: WAIST }, STANDING, {
+    image("upright", "level", { near: BEHIND_LOW, far: BEHIND_LOW }, STANDING, {
       beats: 2,
-      things: { near: BACK },
+      things: { near: DOWN_AHEAD },
     }),
   ],
   beatMs: 150,
