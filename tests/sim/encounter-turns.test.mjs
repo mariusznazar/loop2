@@ -253,3 +253,37 @@ test("no turns are given while no attack is under way", () => {
     kind: "noEncounter",
   });
 });
+
+/** The attack under way, its end moved to `resolveMinute`, as a save changed by hand holds it. */
+function endingAt(state, resolveMinute) {
+  return {
+    ...state,
+    run: {
+      ...state.run,
+      activeCombat: { ...state.run.activeCombat, resolveMinute },
+    },
+  };
+}
+
+test("no turns are counted yet for a fight that ends farther away than a fight lasts", () => {
+  const state = attacked();
+  // A fight lasts five game minutes, so an end six minutes ahead is one too far.
+  assert.deepEqual(encounterTurns(endingAt(state, state.run.minute + 6)), {
+    kind: "notYet",
+  });
+});
+
+test("a loaded save whose fight ends at a very far minute loads and is answered at once", () => {
+  const state = endingAt(attacked(), Number.MAX_SAFE_INTEGER);
+  const loaded = loadSavedGame(
+    JSON.parse(JSON.stringify(savedGame(withSaveTime(state, SAVED_MS)))),
+  );
+  assert.equal(loaded.ok, true);
+  // Passing the minutes up to the end of this fight would never finish.
+  assert.deepEqual(encounterTurns(loaded.state), { kind: "notYet" });
+});
+
+test("the turns of one state are counted once", () => {
+  const state = attacked();
+  assert.equal(encounterTurns(state), encounterTurns(state));
+});
