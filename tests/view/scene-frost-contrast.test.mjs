@@ -33,9 +33,9 @@ function ratio(a, b) {
 const contrast = (a, b) => ratio(luminance(a), luminance(b));
 
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
-// fixed literals, measured on 2026-12-24 in screenshots of the built game at density 1, the clock held, at
-// both sizes of the scene, with the drawing of the frost taken out of the page so that the ground under it
-// is seen. For each map that can have frost and each state stands the one colour, of every pixel within the
+// fixed literals, measured on 2026-12-24, those of the four order maps on 2026-12-25, in screenshots of the
+// built game at density 1, the clock held, at both sizes of the scene, with the drawing of the frost taken out
+// of the page so that the ground under it is seen. For each map that can have frost and each state stands the one colour, of every pixel within the
 // outer 16 pixels of the scene, at which the better of the outline and the fill is lowest: of the ground, the
 // sky and whatever stands there, trunks, walls and props, with the shadow, the fog, the falling snow or the
 // dust, without a campfire and with one in full flame. At 37 °C the body does not cool, so Martwa strefa has no frost.
@@ -69,6 +69,10 @@ const WORST_GROUND = {
   slopeRidge3: ["#91907f", "#aa896a", "#b58833", "#788fbf"],
   slope2: ["#8e8d93", "#ba846a", "#b38639", "#778ec9"],
   slope3: ["#9a8d8e", "#ac887c", "#b88739", "#7f90c7"],
+  forestGlade: ["#87919d", "#a18c87", "#b4893d", "#718dcb"],
+  slopeScree: ["#b38196", "#c27d78", "#be833b", "#8d89c4"],
+  slopePass: ["#888fa3", "#a38989", "#b3883e", "#738ecf"],
+  forestWolfTrail: ["#9b8a9b", "#ae8585", "#b58740", "#768cd7"],
   forestLair: ["#928d9a", "#af8582", "#b5873c", "#7e8cca"],
   forestRavine: ["#af876b", "#b6846b", "#b88636", "#7a8dcb"],
   forestRavine2: ["#b78464", "#b18578", "#b88637", "#7d8dc7"],

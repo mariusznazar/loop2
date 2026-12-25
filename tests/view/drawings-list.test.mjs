@@ -361,10 +361,27 @@ test("the names of the present data label the groups and their motions", () => {
   assert.equal(groupOf(list, "things", "dust").label, "pył");
   const forest = groupOf(list, "landscapes", "forest");
   assert.equal(forest.label, "Las");
-  assert.deepEqual(
-    forest.rows[0].cells.map((cell) => cell.label),
-    ["Las"],
-  );
+  const backgrounds = (kind) =>
+    groupOf(list, "landscapes", kind).rows[0].cells.map((cell) => cell.label);
+  assert.deepEqual(backgrounds("forest"), ["Las", "Las — polana"]);
+  assert.deepEqual(backgrounds("slope"), [
+    "Zbocze",
+    "Zbocze II",
+    "Zbocze III",
+    "Zbocze — rumowisko",
+  ]);
+  assert.deepEqual(backgrounds("ridge"), [
+    "Zbocze — grań",
+    "Zbocze — grań II",
+    "Zbocze — grań III",
+    "Zbocze — przełęcz",
+  ]);
+  assert.deepEqual(backgrounds("packGround"), [
+    "Las — wataha",
+    "Las — wilczy trop",
+    "Las — wataha II",
+    "Las — wataha III",
+  ]);
   const fire = groupOf(list, "things", "campfire");
   assert.equal(fire.label, "ognisko");
   assert.deepEqual(
@@ -556,7 +573,8 @@ test("a landscape variant with a tree missing is a gap that names it", () => {
     variant("landscapes", "forest", "a", trees, 30, 60),
   ]);
   const [row] = groupOf(list, "landscapes", "forest").rows;
-  assert.deepEqual(row.cells[1], { label: "a", missing: ["treeSnow.png"] });
+  // After the cells of the two maps of the forest.
+  assert.deepEqual(row.cells[2], { label: "a", missing: ["treeSnow.png"] });
 });
 
 test("a landscape variant plants its trees at the places of the present one, on its snow", () => {
@@ -573,7 +591,8 @@ test("a landscape variant plants its trees at the places of the present one, on 
   ]);
   const group = groupOf(list, "landscapes", "forest");
   assert.deepEqual(group.crop, { x: 0, y: 0, width: 336, height: 152 });
-  const [present, mine] = group.rows[0].cells;
+  // The variant stands after the cells of the two maps of the forest.
+  const [present, , mine] = group.rows[0].cells;
   assert.equal(
     mine.drawing.landscape.kind.ground,
     present.drawing.landscape.kind.ground,
