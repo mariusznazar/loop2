@@ -1,0 +1,141 @@
+/**
+ * The rows of the order maps, whose solving condition asks for pieces made on the map (D-136). Each keeps
+ * out the whole material of what it asks for, the half-made pieces included, so that the work starts from
+ * what the map gives; ready pieces go in and count nothing. Only maps.ts loads this file. It holds written
+ * literals alone: with a computed value, a spread or a shared constant in it, the balance instrument counts
+ * it as code, and a changed number of one map then puts aside the saved results of every map (D-981).
+ */
+import type { MapRow } from "./map-defs.js";
+
+export const ORDER_ROWS = {
+  forestGlade: {
+    name: "Las — polana",
+    region: "Las",
+    kind: "forest",
+    layout: "forest2",
+    time: "morning",
+    weather: "clear",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 12,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
+    solving: { streak: 240, madeHere: { items: [{ item: "rope", count: 8 }] } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 8 sznurów zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i osiem sznurów zrobionych na miejscu.",
+    completionText: "Las — polana rozwiązany",
+    opensAfter: "slope",
+    keepsOut: ["fiber"],
+    measuredBy: "craftsman",
+  },
+  slopeScree: {
+    name: "Zbocze — rumowisko",
+    region: "Zbocze",
+    kind: "slope",
+    layout: "slope4",
+    time: "sunset",
+    weather: "clear",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 8,
+    resources: [
+      { id: "stone", density: 0.3, stock: 15 },
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
+    solving: {
+      streak: 240,
+      madeHere: { items: [{ item: "stoneHatchet", count: 4 }] },
+    },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 4 toporki zrobione na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i cztery toporki zrobione na miejscu.",
+    completionText: "Zbocze — rumowisko rozwiązane",
+    opensAfter: "slope",
+    keepsOut: ["stone", "stick", "rope", "fiber"],
+    measuredBy: "craftsman",
+  },
+  slopePass: {
+    name: "Zbocze — przełęcz",
+    region: "Zbocze",
+    kind: "ridge",
+    layout: "ridge4",
+    time: "noon",
+    weather: "overcast",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 0,
+    stepMinutes: 8,
+    resources: [
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
+    solving: {
+      streak: 240,
+      madeHere: {
+        items: [
+          { item: "fiberCap", count: 1 },
+          { item: "fiberTunic", count: 1 },
+          { item: "fiberLeggings", count: 1 },
+        ],
+        kit: { name: "komplet", many: "ubrań z włókna" },
+      },
+    },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz czapka, kaftan i nogawice z włókna zrobione na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i komplet ubrań z włókna zrobiony na miejscu.",
+    completionText: "Zbocze — przełęcz rozwiązane",
+    opensAfter: "slope",
+    keepsOut: ["fiber"],
+    measuredBy: "craftsman",
+  },
+  // The knives are made of the fangs of beaten wolves, so the wolf comes here far oftener than on the other three.
+  forestWolfTrail: {
+    name: "Las — wilczy trop",
+    region: "Las",
+    kind: "packGround",
+    layout: "packGround4",
+    time: "dawn",
+    weather: "clear",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
+    solving: {
+      streak: 240,
+      madeHere: { items: [{ item: "fangKnife", count: 5 }] },
+    },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 5 noży z kła zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i pięć noży z kłów wilka zrobionych na miejscu.",
+    completionText: "Las — wilczy trop rozwiązany",
+    opensAfter: "slope",
+    keepsOut: ["wolfFang"],
+    measuredBy: "craftsman",
+  },
+} as const satisfies Record<string, MapRow>;

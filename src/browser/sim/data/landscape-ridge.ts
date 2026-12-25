@@ -1,6 +1,6 @@
 /**
  * The ridge: teeth of rock on bare rock, ice and blown snow, its broken edge behind them, and past the drop
- * far peaks; the layouts of its three maps (D-314, D-622).
+ * far peaks; the layouts of its maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -196,5 +196,59 @@ export const RIDGE_LAYOUTS = {
     walls: [],
     groundEnd: 105,
     plaques: { left: { x: 42, y: 30 }, right: { x: 222, y: 54 } },
+  },
+  /** The pass: the notch of the ridge stands open between two needles of rock, each with shards at its foot, and blown snow leads through it. */
+  ridge4: {
+    kind: "ridge",
+    strips: [
+      { picture: PICTURES.peaksLone, x: 168, y: 80, mirrored: false },
+      { picture: PICTURES.edgeNotch, x: 168, y: 113, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.snowSmall,
+        x: 170,
+        near: 114,
+        far: 106,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowBroad,
+        x: 160,
+        near: 127,
+        far: 115,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.iceSmall,
+        x: 72,
+        near: 140,
+        far: 128,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowBroad,
+        x: 184,
+        near: 142,
+        far: 129,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.iceSmall,
+        x: 274,
+        near: 133,
+        far: 122,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.shards, x: 88, y: 109, mirrored: false },
+      { picture: PICTURES.shards, x: 250, y: 110, mirrored: false },
+      { picture: PICTURES.needle, x: 292, y: 113, mirrored: false },
+      { picture: PICTURES.needle, x: 46, y: 112, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 105,
+    plaques: { left: { x: 46, y: 30 }, right: { x: 294, y: 30 } },
   },
 } as const satisfies Record<string, SceneLayout>;

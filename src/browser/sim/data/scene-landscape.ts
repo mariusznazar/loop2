@@ -86,6 +86,35 @@ export const SCENE_FOREST: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 309, y: 119, mirrored: true },
 ];
 
+/**
+ * The forest around a glade: the trees stand close at the two sides, and between them the snow runs far
+ * back to a low, pale line of pines, with one small tree standing alone in the open.
+ */
+const FOREST_AROUND_GLADE: readonly SceneThing[] = [
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 112, y: 92, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 226, y: 92, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 128, y: 93, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 143, y: 92, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 160, y: 93, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 176, y: 92, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 192, y: 93, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 208, y: 92, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 218, y: 94, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 104, y: 100, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 240, y: 101, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 122, y: 102, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 56, y: 104, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 282, y: 104, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 184, y: 107, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 84, y: 107, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 252, y: 107, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 268, y: 109, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 66, y: 113, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 300, y: 112, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 28, y: 118, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 288, y: 118, mirrored: true },
+];
+
 /** A distant strip: its middle and the line of its lower edge. */
 export type SceneStrip = {
   picture: ScenePicture;
@@ -190,6 +219,15 @@ export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
+  },
+  forest2: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: FOREST_AROUND_GLADE,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 30, y: 50 }, right: { x: 300, y: 50 } },
   },
   ...FOREST_EDGE_LAYOUTS,
   ...DEEP_FOREST_LAYOUTS,

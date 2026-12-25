@@ -1,6 +1,6 @@
 /**
  * The pack's ground: a clearing trodden by wolves inside a ring of spruces, with a great boulder, bones and
- * paw tracks on trampled snow, and the layouts of its three maps (D-314, D-622).
+ * paw tracks on trampled snow, and the layouts of its maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -173,5 +173,47 @@ export const PACK_GROUND_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 118, y: 60 }, right: { x: 290, y: 64 } },
+  },
+  /** The trail: paw tracks run side by side out of the ring of spruces and across the clearing, past the dead tree and gnawed bones. */
+  packGround4: {
+    kind: "packGround",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.troddenSmall,
+        x: 168,
+        near: 112,
+        far: 100,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.tracks,
+        x: 150,
+        near: 151,
+        far: 104,
+        mirrored: false,
+      },
+      { picture: PICTURES.tracks, x: 196, near: 151, far: 104, mirrored: true },
+      {
+        picture: PICTURES.tracksAcross,
+        x: 84,
+        near: 148,
+        far: 130,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.spruce, x: 96, y: 102, mirrored: false },
+      { picture: PICTURES.spruce, x: 222, y: 101, mirrored: false },
+      { picture: PICTURES.snag, x: 82, y: 108, mirrored: false },
+      { picture: PICTURES.spruce, x: 62, y: 108, mirrored: false },
+      { picture: PICTURES.bones, x: 120, y: 111, mirrored: false },
+      { picture: PICTURES.spruce, x: 250, y: 106, mirrored: false },
+      { picture: PICTURES.boulder, x: 292, y: 112, mirrored: false },
+      { picture: PICTURES.spruce, x: 28, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 82, y: 50 }, right: { x: 296, y: 64 } },
   },
 } as const satisfies Record<string, SceneLayout>;

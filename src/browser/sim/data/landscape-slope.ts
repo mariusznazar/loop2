@@ -1,6 +1,6 @@
 /**
  * Zbocze: rocks and dwarf pines on snow with rock standing out of it, before a slope that rises behind,
- * and the layouts of its three maps (D-314, D-622).
+ * and the layouts of its maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -148,5 +148,64 @@ export const SLOPE_LAYOUTS = {
     walls: [],
     groundEnd: 102,
     plaques: { left: { x: 122, y: 50 }, right: { x: 262, y: 50 } },
+  },
+  /** Rocks fallen from the slope lie close together with no pine among them: two tall ones at the sides, a great one behind the clearing and low ledges between. */
+  slope4: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 214,
+        near: 114,
+        far: 105,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 110,
+        near: 124,
+        far: 115,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 236,
+        near: 138,
+        far: 122,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 160,
+        near: 150,
+        far: 138,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 52,
+        near: 143,
+        far: 131,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 272,
+        near: 150,
+        far: 139,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.ledges, x: 134, y: 104, mirrored: false },
+      { picture: PICTURES.tor, x: 220, y: 106, mirrored: false },
+      { picture: PICTURES.ledges, x: 92, y: 112, mirrored: false },
+      { picture: PICTURES.tooth, x: 300, y: 112, mirrored: false },
+      { picture: PICTURES.tooth, x: 38, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 40, y: 40 }, right: { x: 302, y: 40 } },
   },
 } as const satisfies Record<string, SceneLayout>;

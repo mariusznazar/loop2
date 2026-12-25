@@ -7,6 +7,7 @@ import type {
   RungRow,
   MapRow,
 } from "./map-defs.js";
+import { ORDER_ROWS } from "./map-rows-orders.js";
 
 function isRung(row: MapRow): row is RungRow {
   return !("name" in row);
@@ -390,10 +391,11 @@ export const ROWS = {
   },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
-  // there is no cap carried out. The map lays no stone, which lies on Zbocze alone, and its streak, 196
-  // game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees, is what makes it
-  // harder than Las, which opens it: the best program with Otul, played with the character built for Las,
-  // solves fewer of its map runs than the best program of Las solves of Las (D-448).
+  // there is no cap carried out. The map lays no stone, which lies on maps of the region Zbocze alone,
+  // and its streak, 196 game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees,
+  // is what makes it harder than Las, which opens it: the best program with Otul, played with the
+  // character built for Las, solves fewer of its map runs than the best program of Las solves of Las
+  // (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -611,6 +613,8 @@ export const ROWS = {
       "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze III rozwiązane",
   },
+  // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
+  ...ORDER_ROWS,
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
