@@ -690,14 +690,21 @@
  * width of the window, and as tall as all the room under the menu bar, and under the row of warnings
  * where it stands, less 16 px (`--space-l`) at the bottom of the screen. The stylesheet cannot know the
  * height of the menu bar, so `end-window.tsx` writes the distance from the top of the page to the window
- * into `--end-window-offset`; the value beside it, the 220 px the window once reserved less those 16 px,
- * stands only until it is written. The unit is `svh`, the height of the window with the browser's bars
+ * into `--end-window-offset`; the value beside it, which leaves room for a menu bar of two lines and for
+ * one line of warnings under it, stands only until it is written. Under a long notice (D-286) that room
+ * can be lower than the heading and the buttons, whose height it writes into `--end-window-fixed`: the
+ * window then keeps them and a line of the report, 48 px with its padding, in its frame, and the page
+ * scrolls. The unit is `svh`, the height of the window with the browser's bars
  * shown: Chrome on Android counts `vh` with its address bar hidden, while the window opens with the
  * page at its top and the bar in sight (D-370), so `vh` would put the buttons under the lower edge.
  */
 @media (width < 1280px) {
   .end-window {
-    max-height: calc(100svh - var(--end-window-offset, 204px) - var(--space-l));
+    max-height: max(
+      var(--end-window-fixed, 0px) + var(--touch-target-min) + 2 *
+        var(--frame-width),
+      100svh - var(--end-window-offset, 204px) - var(--space-l)
+    );
   }
 
   /*

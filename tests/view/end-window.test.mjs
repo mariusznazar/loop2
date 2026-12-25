@@ -885,7 +885,10 @@ test("in the phone layout the window takes the room under the menu bar and the r
       {
         configurable: true,
         value() {
-          return { top: this.classList.contains("end-window") ? top : 0 };
+          return {
+            top: this.classList.contains("end-window") ? top : 0,
+            height: this.classList.contains("end-window-body") ? 300 : 80,
+          };
         },
       },
     );
@@ -904,6 +907,8 @@ test("in the phone layout the window takes the room under the menu bar and the r
     const { container } = await draw(document, DIED);
     const root = windowOf(container);
     assert.equal(root.style.getPropertyValue("--end-window-offset"), "140px");
+    // The heading and the buttons, 80 px each; the part that scrolls is not counted.
+    assert.equal(root.style.getPropertyValue("--end-window-fixed"), "160px");
     top = 190;
     await inAct(() => resized());
     assert.equal(root.style.getPropertyValue("--end-window-offset"), "190px");
@@ -913,7 +918,7 @@ test("in the phone layout the window takes the room under the menu bar and the r
       .find((each) => each.selectorText === ".end-window");
     assert.equal(
       phone.style.getPropertyValue("max-height").replace(/\s+/g, " "),
-      "calc(100svh - var(--end-window-offset, 204px) - var(--space-l))",
+      "max( var(--end-window-fixed, 0px) + var(--touch-target-min) + 2 * var(--frame-width), 100svh - var(--end-window-offset, 204px) - var(--space-l) )",
     );
   });
 });
