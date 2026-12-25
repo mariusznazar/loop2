@@ -20,7 +20,8 @@ import type { MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePoint } from "./scene-sprite.js";
-import { EFFECT_MS, sceneFigure, sheetThing, thingOf } from "./scene-thing.js";
+import { dressOf } from "./worn-layers.js";
+import { EFFECT_MS, onSheet, sceneFigure, thingOf } from "./scene-thing.js";
 import type {
   SceneFigure,
   SceneInstant,
@@ -157,11 +158,12 @@ function signThings(
 }
 
 /**
- * The character turned to the creature, in the movement of the frame. The halves of a broken weapon
+ * The character turned to the creature, in the movement of the frame and in the clothes the frame gives
+ * it. The halves of a broken weapon
  * and a thrown one are drawn behind the figure, so they never cover its face.
  */
 function characterOf(
-  { character, pieces }: FightFrame,
+  { character, worn, pieces }: FightFrame,
   drawing: SceneDrawing,
   { x, creature }: FightPlace,
   since: number,
@@ -170,11 +172,15 @@ function characterOf(
 ): SceneThing | SceneFigure {
   const { movement, held, ms } = character;
   const place = { x, y: SCENE.groundLine, faces: creature.side };
-  if (movement.kind === "sheet")
-    return sheetThing(drawing.mage[movement.sheet], since, instant, place);
+  const dress =
+    worn === null ? drawing.mage.dress : dressOf(drawing.mage.archetype, worn);
+  if (movement.kind === "sheet") {
+    const wearer = { ...drawing.mage, dress };
+    return onSheet(wearer, movement.sheet, since, instant, place);
+  }
   const image = movementImage(movement, ms);
   const { figure } = drawing.mage;
-  const shown = sceneFigure(figure, image, held, data.things, place);
+  const shown = sceneFigure(figure, image, held, data.things, place, dress);
   return { ...shown, layers: [...pieces, ...shown.layers] };
 }
 

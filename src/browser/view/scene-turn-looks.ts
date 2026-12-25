@@ -3,12 +3,15 @@
  * effects that last and, in the last turn, how the fight ended. A step is one side's action with the
  * other side's answer, in the order the fight took them. A look holds no number of a rule and no amount
  * of health, so two turns that show the same picture have equal looks (D-831). It names no creature and
- * no action: what an action does comes from the data. Pure, and it knows no time.
+ * no action: what an action does comes from the data. Where the gear of the turns is told, a look
+ * holds what the character wears too (D-540). Pure, and it knows no time.
  */
 import { ACTIONS, type ActionDef, type ActionId } from "../sim/data/actions.js";
 import type { LastingEffect } from "../sim/data/actions.js";
 import { POWER_SIGNS } from "../sim/data/fight-effects.js";
 import type { ItemId } from "../sim/data/items.js";
+import { WORN_PLACES, type WornPlace } from "../sim/data/worn-things.js";
+import type { TurnGear } from "../sim/combat.js";
 import { combatItem } from "../sim/program.js";
 import type {
   CombatCharacterAction,
@@ -16,6 +19,7 @@ import type {
   CombatExchange,
   CombatOutcome,
   CombatResult,
+  Gear,
 } from "../sim/types.js";
 
 export type Sign = LastingEffect["kind"];
@@ -26,7 +30,13 @@ const SIGNS: readonly Sign[] = ["stun", "burn", "slow", "blowCut"];
 /** The effects that take turns of the creature, the very next one first. */
 const TAKES_TURNS: readonly Sign[] = ["stun", "slow"];
 
-export type CreatureStep = {
+/** The items of the places worn on the body; a place that holds none has no key. */
+export type Worn = Partial<Record<WornPlace, ItemId>>;
+
+/** What a turn and a step of it hold of the clothes; absent where the gear of the turns is not told. */
+type Dressed = { worn?: Worn };
+
+export type CreatureStep = Dressed & {
   side: "creature";
   action: CombatCreatureAction["kind"];
   tookHealth: boolean;
@@ -35,7 +45,7 @@ export type CreatureStep = {
   signs: Sign[];
 };
 
-export type CharacterStep = {
+export type CharacterStep = Dressed & {
   side: "character";
   action: ActionId;
   /** The thing an action of combat is done with: the weapon of a strike or a throw, the bandage of „Ucisk”. */
@@ -53,13 +63,14 @@ export type CharacterStep = {
 };
 
 /** The creature's fall; its signs end with the fight, so they stand on no image after it. */
-export type FallStep = { side: "fall"; signs: Sign[] };
+export type FallStep = Dressed & { side: "fall"; signs: Sign[] };
 
 export type TurnStep = CreatureStep | CharacterStep | FallStep;
 
-export type TurnLook = {
-  /** The signs that stand before the first step. */
+export type TurnLook = Dressed & {
+  /** The signs that stand before the first step; `worn` is what is worn then. */
   startsWith: Sign[];
+  /** Each holds what the character wears as it leaves it. */
   steps: TurnStep[];
   /** How the fight ended, in its last turn; null in every turn before. */
   outcome: CombatOutcome | null;
@@ -193,8 +204,24 @@ function turnSteps(
   return [...creature(), ...character()];
 }
 
+/** The items `gear` holds on the body, their keys in one order, so that equal ones write the same. */
+function wornOf(gear: Gear): Worn {
+  return Object.fromEntries(
+    (Object.keys(WORN_PLACES) as WornPlace[]).flatMap((place) => {
+      const item = gear[place];
+      return item ? [[place, item]] : [];
+    }),
+  );
+}
+
+/**
+ * What the turns of a fight show. `start` is the gear of the run, with which the fight begins, and
+ * `after` the gear each turn leaves; with no `after` the looks say nothing of the clothes.
+ */
 export function turnLooks(
   result: Pick<CombatResult, "exchanges" | "characterFirst" | "outcome">,
+  start?: Gear,
+  after?: readonly TurnGear[],
 ): TurnLook[] {
   const { exchanges, characterFirst, outcome } = result;
   const standing: Standing = {
@@ -202,6 +229,7 @@ export function turnLooks(
     ending: new Set(),
     stunTurns: 0,
   };
+  let worn = after && start && wornOf(start);
   return exchanges.map((exchange, index) => {
     const startsWith = shown(standing);
     const steps = turnSteps(standing, exchange, characterFirst);
@@ -211,7 +239,19 @@ export function turnLooks(
       steps.push({ side: "fall", signs: shown(standing) });
     for (const sign of standing.ending) standing.signs.delete(sign);
     standing.ending.clear();
-    return { startsWith, steps, outcome: last ? outcome : null };
+    const begins = worn;
+    const dressed = steps.map((step) => {
+      if (after === undefined) return step;
+      // The fall changes nothing of the gear.
+      if (step.side !== "fall") worn = wornOf(after[index][step.side]);
+      return { ...step, worn };
+    });
+    return {
+      startsWith,
+      ...(begins && { worn: begins }),
+      steps: dressed,
+      outcome: last ? outcome : null,
+    };
   });
 }
 

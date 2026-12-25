@@ -116,6 +116,30 @@ export function sheetThing(
   };
 }
 
+/** The sheets of a character and the layers that dress its ready frames. */
+export type SheetWearer = Record<"idle" | "run" | "bend", SceneSprite> & {
+  figure: Pick<Figure, "frame" | "sink">;
+  dress: Dress;
+  columns: Record<"idle" | "run", { first: number }>;
+};
+
+/**
+ * The character on one of its sheets, its frames counted from `start`: a figure of its dress, save on
+ * the bend sheet, which stays one finished picture (D-710).
+ */
+export function onSheet(
+  { figure, dress, columns, ...sheets }: SheetWearer,
+  sheet: "idle" | "run" | "bend",
+  start: number,
+  instant: SceneInstant,
+  place: Pick<SceneThing, "x" | "y" | "faces">,
+): SceneThing | SceneFigure {
+  if (sheet === "bend") return sheetThing(sheets.bend, start, instant, place);
+  const column =
+    columns[sheet].first + loopFrame(sheets[sheet], start, instant);
+  return readyFigure(figure, dress, column, place);
+}
+
 /** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
 export function thingOf(
   sprite: ScenePlacedSprite,

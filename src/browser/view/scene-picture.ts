@@ -54,6 +54,8 @@ export type SceneDrawing = {
     run: SceneSprite;
     bend: SceneSprite;
     death: SceneSprite;
+    /** Whose layers dress it. */
+    archetype: ArchetypeId;
     /** How the mage draws the parts a described movement names. */
     figure: Figure;
     /** The layers the mage wears: what it has on its gear in this map run (D-540). */
@@ -325,6 +327,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
       run: spriteOf(sheets.run),
       bend: spriteOf(sheets.bend),
       death: spriteOf(sheets.death),
+      archetype: character.archetypeId,
       figure: ARCHETYPE_FIGURES[character.archetypeId],
       dress: dressOf(character.archetypeId, run.character.gear),
       columns: SCENE_LAYER_SHEETS[character.archetypeId],

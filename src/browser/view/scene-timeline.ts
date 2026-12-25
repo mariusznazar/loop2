@@ -53,10 +53,10 @@ import {
   FRAME_MS,
   loopFrame,
   onceFrame,
+  onSheet,
   ran,
   readyFigure,
   sceneFigure,
-  sheetThing,
   sinceStart,
   thingOf,
 } from "./scene-thing.js";
@@ -460,23 +460,6 @@ function fallenFigure(
   const place = { x: shown.x, y: SCENE.groundLine, faces } as const;
   const column = columns.death.first + frame;
   return { ...readyFigure(figure, dress, column, place), grey: true };
-}
-
-/**
- * The character on one of its sheets, its frames counted from `start`: a figure of its dress, save on
- * the bend sheet, which stays one finished picture (D-710).
- */
-function onSheet(
-  { figure, dress, columns, ...sheets }: SceneDrawing["mage"],
-  sheet: "idle" | "run" | "bend",
-  start: number,
-  instant: SceneInstant,
-  place: Pick<SceneThing, "x" | "y" | "faces">,
-): SceneThing | SceneFigure {
-  if (sheet === "bend") return sheetThing(sheets.bend, start, instant, place);
-  const column =
-    columns[sheet].first + loopFrame(sheets[sheet], start, instant);
-  return readyFigure(figure, dress, column, place);
 }
 
 /**
