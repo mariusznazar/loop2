@@ -397,7 +397,7 @@ test("the props stand always, also on a tile holding none of them, each at its p
       resource: "fiber",
       href: "/sprites/dry-grass.png",
       width: 18,
-      height: 22,
+      height: 24,
       frames: 1,
       x: 17,
       y: 126,
@@ -861,11 +861,11 @@ test("a hit flies the resource's icon from the middle of its prop to the mage's 
 
 test("a hit flies from the prop also where the mage has not reached it", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // The fibre at 17 × 126, 18 × 22: its middle is 26 and 115; the mage still in the clearing, at 144.
+  // The fibre at 17 × 126, 18 × 24: its middle is 26 and 114; the mage still in the clearing, at 144.
   assert.deepEqual(effectOf("fiber", 0, 1, [finished(FIBER)], 144), {
     kind: "flight",
     href: "/icons/flax.svg",
-    from: { x: 26, y: 115 },
+    from: { x: 26, y: 114 },
     to: { x: 176, y: 118 },
   });
 });

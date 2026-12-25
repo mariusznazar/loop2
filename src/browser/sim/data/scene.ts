@@ -369,8 +369,8 @@ export const SCENE_MOMENTS = {
  * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
- * where a part of the prop stays seen in every image of its movement: at the fibre as far left as the
- * frame lets it.
+ * where a part of the prop stays seen in every image of its movement: at the fibre as far right as that
+ * lets it, so that the whole character keeps clear of the frame's edge, also as it runs across.
  */
 export const SCENE_PROPS = {
   stick: {
@@ -395,11 +395,11 @@ export const SCENE_PROPS = {
     across: { mageAt: -5, mageFaces: "right" },
   },
   fiber: {
-    picture: { file: "dry-grass.png", width: 18, height: 22, frames: 1 },
+    picture: { file: "dry-grass.png", width: 18, height: 24, frames: 1 },
     place: { x: 17, y: 126 },
     mageAt: 14,
     mageFaces: "left",
-    across: { mageAt: -17, mageFaces: "right" },
+    across: { mageAt: -12, mageFaces: "right" },
   },
   stone: {
     picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
@@ -416,7 +416,7 @@ export const SCENE_PROPS = {
     across: { mageAt: 225, mageFaces: "left" },
   },
   herb: {
-    picture: { file: "herb.png", width: 16, height: 19, frames: 1 },
+    picture: { file: "herb.png", width: 18, height: 21, frames: 1 },
     place: { x: 192, y: 130 },
     mageAt: 187,
     mageFaces: "left",

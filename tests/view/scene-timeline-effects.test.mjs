@@ -127,10 +127,10 @@ test("„Obchód” sends one icon for its whole result, and one that brought no
 
 test("the fibre's icon flies from its prop, to the right, where the mage stands on that side of it", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // The middle of the fibre is 26 and 115; the mage's frame at 14 puts its body at 46.
+  // The middle of the fibre is 26 and 114; the mage's frame at 14 puts its body at 46.
   const scene = gathered(FIBER, { before: 0, after: 1 });
   const at = flightAt(scene, 1000);
-  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 115]);
+  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 114]);
   assert.equal(flightAt(scene, 1150).x, 36, "half way to the mage");
 });
 
