@@ -36,6 +36,18 @@ export const ORDER_ROWS = {
     keepsOut: ["fiber"],
     measuredBy: "craftsman",
   },
+  forestGlade2: {
+    opensAfter: "forestGlade",
+    layout: "forest2",
+    time: "sunset",
+    weather: "overcast",
+    solving: { madeHere: { items: [{ item: "rope", count: 9 }] } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 9 sznurów zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i dziewięć sznurów zrobionych na miejscu.",
+    completionText: "Las — polana II rozwiązany",
+  },
   slopeScree: {
     name: "Zbocze — rumowisko",
     region: "Zbocze",
@@ -67,6 +79,18 @@ export const ORDER_ROWS = {
     opensAfter: "slope",
     keepsOut: ["stone", "stick", "rope", "fiber"],
     measuredBy: "craftsman",
+  },
+  slopeScree2: {
+    opensAfter: "slopeScree",
+    layout: "slope4",
+    time: "dusk",
+    weather: "fog",
+    solving: { madeHere: { items: [{ item: "stoneHatchet", count: 5 }] } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 5 toporków zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i pięć toporków zrobionych na miejscu.",
+    completionText: "Zbocze — rumowisko II rozwiązane",
   },
   slopePass: {
     name: "Zbocze — przełęcz",
@@ -106,6 +130,18 @@ export const ORDER_ROWS = {
     keepsOut: ["fiber"],
     measuredBy: "craftsman",
   },
+  slopePass2: {
+    opensAfter: "slopePass",
+    layout: "ridge4",
+    time: "morning",
+    weather: "heavySnow",
+    ambientTemperature: -10,
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz czapka, kaftan i nogawice z włókna zrobione na tej mapie, w otoczeniu −10 °C, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny na mrozie bez jednej zmiany programu i komplet ubrań z włókna zrobiony na miejscu.",
+    completionText: "Zbocze — przełęcz II rozwiązane",
+  },
   // The knives are made of the fangs of beaten wolves, so the wolf comes here far oftener than on the other three.
   forestWolfTrail: {
     name: "Las — wilczy trop",
@@ -137,5 +173,17 @@ export const ORDER_ROWS = {
     opensAfter: "slope",
     keepsOut: ["wolfFang"],
     measuredBy: "craftsman",
+  },
+  forestWolfTrail2: {
+    opensAfter: "forestWolfTrail",
+    layout: "packGround4",
+    time: "noon",
+    weather: "overcast",
+    solving: { madeHere: { items: [{ item: "fangKnife", count: 6 }] } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 6 noży z kła zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i sześć noży z kłów wilka zrobionych na miejscu.",
+    completionText: "Las — wilczy trop II rozwiązany",
   },
 } as const satisfies Record<string, MapRow>;

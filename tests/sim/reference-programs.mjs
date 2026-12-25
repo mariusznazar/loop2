@@ -1706,44 +1706,58 @@ function orderCamp({
 }
 
 /**
- * For „Las — polana”, which asks for eight ropes and keeps fiber out: the craftsman settles where
- * sticks, berries and fiber lie and twists each rope as soon as he has its three pieces of fiber.
+ * For a map that asks for `count` ropes and keeps fiber out: the craftsman settles where sticks,
+ * berries and fiber lie and twists each rope as soon as he has its three pieces of fiber.
  */
-export const forestGladeRopes = orderCamp({
-  take: [
-    ["flint", 1],
-    ["stick", 8],
-    ["berry", 6],
-  ],
-  site: ["stick", "berry", "fiber"],
-  left: itemBelow("rope", 8),
-  make: [[itemAtLeast("fiber", 3), craft("rope")]],
-  material: [[itemBelow("fiber", 3), "fiber"]],
-});
+const ropesCamp = (count) =>
+  orderCamp({
+    take: [
+      ["flint", 1],
+      ["stick", 8],
+      ["berry", 6],
+    ],
+    site: ["stick", "berry", "fiber"],
+    left: itemBelow("rope", count),
+    make: [[itemAtLeast("fiber", 3), craft("rope")]],
+    material: [[itemBelow("fiber", 3), "fiber"]],
+  });
+
+/** For „Las — polana”, which asks for eight ropes. */
+export const forestGladeRopes = ropesCamp(8);
+
+/** For „Las — polana II”, which asks for nine ropes. */
+export const forestGladeNineRopes = ropesCamp(9);
 
 /**
- * For „Zbocze — rumowisko”, which asks for four hatchets and keeps out stone, sticks, rope and fiber: he
- * brings no fuel, so the sticks of the first campfire come before everything, and the flint and six
- * berries leave exactly their eight places in the backpack. A hatchet waits for a third stick, two
- * being the next fire. One of the four hangs at his belt, where it shortens the gathering of sticks.
+ * For a map that asks for `count` hatchets and keeps out stone, sticks, rope and fiber: he brings no
+ * fuel, so the sticks of the first campfire come before everything, and the flint and six berries
+ * leave exactly their eight places in the backpack. A hatchet waits for a third stick, two being the
+ * next fire. One of the hatchets hangs at his belt, where it shortens the gathering of sticks.
  */
-export const slopeScreeHatchets = orderCamp({
-  take: [
-    ["flint", 1],
-    ["berry", 6],
-  ],
-  site: ["stick", "berry"],
-  left: itemBelow("stoneHatchet", 3),
-  make: [
-    [emptyPlace("pocket"), equip("stoneHatchet")],
-    [itemAtLeast("stick", 3), craft("stoneHatchet")],
-    [all(itemAtLeast("fiber", 3), itemBelow("rope", 1)), craft("rope")],
-  ],
-  material: [
-    [itemBelow("stone", 1), "stone"],
-    [all(itemBelow("fiber", 3), itemBelow("rope", 1)), "fiber"],
-  ],
-});
+const hatchetsCamp = (count) =>
+  orderCamp({
+    take: [
+      ["flint", 1],
+      ["berry", 6],
+    ],
+    site: ["stick", "berry"],
+    left: itemBelow("stoneHatchet", count - 1),
+    make: [
+      [emptyPlace("pocket"), equip("stoneHatchet")],
+      [itemAtLeast("stick", 3), craft("stoneHatchet")],
+      [all(itemAtLeast("fiber", 3), itemBelow("rope", 1)), craft("rope")],
+    ],
+    material: [
+      [itemBelow("stone", 1), "stone"],
+      [all(itemBelow("fiber", 3), itemBelow("rope", 1)), "fiber"],
+    ],
+  });
+
+/** For „Zbocze — rumowisko”, which asks for four hatchets. */
+export const slopeScreeHatchets = hatchetsCamp(4);
+
+/** For „Zbocze — rumowisko II”, which asks for five hatchets. */
+export const slopeScreeFiveHatchets = hatchetsCamp(5);
 
 /**
  * For „Zbocze — przełęcz”, which asks for a cap, a tunic and leggings of fiber: he puts each on as
@@ -1770,24 +1784,31 @@ export const slopePassClothes = orderCamp({
 });
 
 /**
- * For „Las — wilczy trop”, which asks for five knives of wolf fang: the wolves come to him, so he
- * keeps his fire, his berries and his health, makes a knife of each fang and strikes with the first.
+ * For a map that asks for `count` knives of wolf fang: the wolves come to him, so he keeps his fire,
+ * his berries and his health, makes a knife of each fang and strikes with the first.
  */
-export const forestWolfTrailKnives = orderCamp({
-  take: [
-    ["flint", 1],
-    ["stick", 8],
-    ["berry", 6],
-  ],
-  site: ["stick", "berry"],
-  left: itemBelow("fangKnife", 4),
-  make: [
-    [always, craft("fangKnife")],
-    [emptyPlace("mainHand"), equip("fangKnife")],
-  ],
-  weapon: "fangKnife",
-  leaves: ["wolfHide"],
-});
+const knivesCamp = (count) =>
+  orderCamp({
+    take: [
+      ["flint", 1],
+      ["stick", 8],
+      ["berry", 6],
+    ],
+    site: ["stick", "berry"],
+    left: itemBelow("fangKnife", count - 1),
+    make: [
+      [always, craft("fangKnife")],
+      [emptyPlace("mainHand"), equip("fangKnife")],
+    ],
+    weapon: "fangKnife",
+    leaves: ["wolfHide"],
+  });
+
+/** For „Las — wilczy trop”, which asks for five knives. */
+export const forestWolfTrailKnives = knivesCamp(5);
+
+/** For „Las — wilczy trop II”, which asks for six knives. */
+export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
@@ -1843,6 +1864,9 @@ export const REFERENCE_PROGRAMS = {
   slopeScreeHatchets,
   slopePassClothes,
   forestWolfTrailKnives,
+  forestGladeNineRopes,
+  slopeScreeFiveHatchets,
+  forestWolfTrailSixKnives,
 };
 
 /**
@@ -1905,6 +1929,9 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeScreeHatchets: "slopeScree",
   slopePassClothes: "slopePass",
   forestWolfTrailKnives: "forestWolfTrail",
+  forestGladeNineRopes: "forestGlade2",
+  slopeScreeFiveHatchets: "slopeScree2",
+  forestWolfTrailSixKnives: "forestWolfTrail2",
 };
 
 /**
@@ -1964,6 +1991,9 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeScreeHatchets: "craftsman",
   slopePassClothes: "craftsman",
   forestWolfTrailKnives: "craftsman",
+  forestGladeNineRopes: "craftsman",
+  slopeScreeFiveHatchets: "craftsman",
+  forestWolfTrailSixKnives: "craftsman",
 };
 
 /**
@@ -2018,4 +2048,9 @@ export const REFERENCE_PROGRAM_NEEDS = {
   slopeScreeHatchets: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   slopePassClothes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   forestWolfTrailKnives: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  forestGladeNineRopes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  slopeScreeFiveHatchets: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  forestWolfTrailSixKnives: {
+    branches: ["keenEye", "quickMeal", "quickFlint"],
+  },
 };
