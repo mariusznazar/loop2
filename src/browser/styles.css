@@ -8,8 +8,9 @@
  * of several screens need, that cannot be divided without changing its text and that belongs to no
  * part with a stylesheet of its own: the columns of the screen Programy with their
  * @media; the sentence `trip-warning`, which the screens
- * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the picture band
- * of Siedziba, with the keyframes `scene-frames`, which the screen Postać uses too. The rules of the
+ * Przejście and Mapy both draw; and the rule that runs the frames of the fire of the picture band of
+ * Siedziba, with the keyframes `scene-frames`, which the standing figure (standing-figure.css) uses
+ * too. The rules of the
  * credits that name the login card and Siedziba belong to the part credits.css.
  * The rules of each other screen and part stand in the stylesheet of that screen or part, which the
  * page links after this one; Programy, Mapy and Wiedza have a stylesheet of their own too, and the
@@ -2185,17 +2186,16 @@ a.button {
 }
 
 /*
- * The frames of the sprites of the picture band of Siedziba (D-319, D-317, D-389), from CSS, and only where
+ * The frames of the fire of the picture band of Siedziba (D-319, D-317, D-389), from CSS, and only where
  * the system's setting asks for no less motion; under that setting the frames stand on the first. The rule
- * and the keyframes it uses stand here by the exception of D-421: the screen Postać runs its figure by the
- * same keyframes.
+ * and the keyframes it uses stand here by the exception of D-421: the standing figures of the pages, the
+ * characters of the band among them, run by the same keyframes (standing-figure.css).
  *
- * The fire of the picture band and the idle sheet of each character in it change frames every 160 ms,
- * always, since its fire has no state: the picture of all frames moves its own width in as many steps as
- * it holds frames, one frame a step. Its chest is one frame.
+ * The fire of the picture band changes frames every 160 ms, always, since it has no state: the picture of
+ * all frames moves its own width in as many steps as it holds frames, one frame a step. Its chest is one
+ * frame.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .camp-member img,
   .camp-fire img {
     animation-name: scene-frames;
     animation-duration: calc(var(--frames) * 160ms);
