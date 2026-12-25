@@ -216,4 +216,48 @@ export const PACK_GROUND_LAYOUTS = {
     groundEnd: null,
     plaques: { left: { x: 82, y: 50 }, right: { x: 296, y: 64 } },
   },
+  /** The trail farther on: paw tracks cross the clearing from the spruces on the left to what the pack has eaten, which lies under two dead trees on the right. */
+  packGround5: {
+    kind: "packGround",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.troddenSmall,
+        x: 240,
+        near: 121,
+        far: 110,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.tracksAcross,
+        x: 226,
+        near: 137,
+        far: 122,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.tracksAcross,
+        x: 108,
+        near: 150,
+        far: 134,
+        mirrored: false,
+      },
+      { picture: PICTURES.tracks, x: 92, near: 134, far: 104, mirrored: false },
+    ],
+    things: [
+      { picture: PICTURES.spruce, x: 134, y: 101, mirrored: false },
+      { picture: PICTURES.spruce, x: 60, y: 103, mirrored: false },
+      { picture: PICTURES.spruce, x: 92, y: 105, mirrored: false },
+      { picture: PICTURES.snag, x: 236, y: 107, mirrored: false },
+      { picture: PICTURES.spruce, x: 38, y: 109, mirrored: false },
+      { picture: PICTURES.bones, x: 176, y: 111, mirrored: false },
+      { picture: PICTURES.ribs, x: 224, y: 112, mirrored: false },
+      { picture: PICTURES.snag, x: 270, y: 113, mirrored: false },
+      { picture: PICTURES.skull, x: 306, y: 118, mirrored: false },
+      { picture: PICTURES.spruce, x: 30, y: 118, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 38, y: 70 }, right: { x: 270, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

@@ -208,4 +208,62 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 40, y: 40 }, right: { x: 302, y: 40 } },
   },
+  /** Farther up the rubble: the slope climbs to the right behind the great rock, low ledges lie heaped on the left and one tall rock stands alone behind the clearing. */
+  slope5: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 186,
+        near: 117,
+        far: 108,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 108,
+        near: 132,
+        far: 116,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 268,
+        near: 128,
+        far: 118,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 60,
+        near: 150,
+        far: 138,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 206,
+        near: 151,
+        far: 136,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 282,
+        near: 146,
+        far: 134,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.ledges, x: 50, y: 109, mirrored: false },
+      { picture: PICTURES.tooth, x: 168, y: 111, mirrored: false },
+      { picture: PICTURES.tor, x: 262, y: 112, mirrored: false },
+      { picture: PICTURES.ledges, x: 84, y: 113, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 84, y: 82 }, right: { x: 262, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

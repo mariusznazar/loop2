@@ -38,7 +38,7 @@ export const ORDER_ROWS = {
   },
   forestGlade2: {
     opensAfter: "forestGlade",
-    layout: "forest2",
+    layout: "forest3",
     time: "sunset",
     weather: "overcast",
     solving: { madeHere: { items: [{ item: "rope", count: 9 }] } },
@@ -82,7 +82,7 @@ export const ORDER_ROWS = {
   },
   slopeScree2: {
     opensAfter: "slopeScree",
-    layout: "slope4",
+    layout: "slope5",
     time: "dusk",
     weather: "fog",
     solving: { madeHere: { items: [{ item: "stoneHatchet", count: 5 }] } },
@@ -132,7 +132,7 @@ export const ORDER_ROWS = {
   },
   slopePass2: {
     opensAfter: "slopePass",
-    layout: "ridge4",
+    layout: "ridge5",
     time: "morning",
     weather: "heavySnow",
     ambientTemperature: -10,
@@ -176,7 +176,7 @@ export const ORDER_ROWS = {
   },
   forestWolfTrail2: {
     opensAfter: "forestWolfTrail",
-    layout: "packGround4",
+    layout: "packGround5",
     time: "noon",
     weather: "overcast",
     solving: { madeHere: { items: [{ item: "fangKnife", count: 6 }] } },

@@ -251,4 +251,58 @@ export const RIDGE_LAYOUTS = {
     groundEnd: 105,
     plaques: { left: { x: 46, y: 30 }, right: { x: 294, y: 30 } },
   },
+  /** The pass drifted over: the blade of rock closes it on the left, a needle with shards at its foot stands on the right, and blown snow lies across the rock with no ice showing. */
+  ridge5: {
+    kind: "ridge",
+    strips: [
+      { picture: PICTURES.peaksBroad, x: 168, y: 80, mirrored: false },
+      { picture: PICTURES.edgeNotch, x: 168, y: 113, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.snowSmall,
+        x: 196,
+        near: 113,
+        far: 106,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowBroad,
+        x: 150,
+        near: 123,
+        far: 112,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowBroad,
+        x: 222,
+        near: 133,
+        far: 120,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowBroad,
+        x: 120,
+        near: 144,
+        far: 130,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.snowSmall,
+        x: 254,
+        near: 150,
+        far: 139,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.shards, x: 224, y: 108, mirrored: false },
+      { picture: PICTURES.shards, x: 262, y: 112, mirrored: false },
+      { picture: PICTURES.fin, x: 78, y: 112, mirrored: false },
+      { picture: PICTURES.needle, x: 298, y: 113, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 105,
+    plaques: { left: { x: 44, y: 54 }, right: { x: 300, y: 30 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

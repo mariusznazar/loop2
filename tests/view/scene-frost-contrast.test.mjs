@@ -33,7 +33,7 @@ function ratio(a, b) {
 const contrast = (a, b) => ratio(luminance(a), luminance(b));
 
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
-// fixed literals, measured on 2026-12-24, those of the four order maps on 2026-12-25, in screenshots of the
+// fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, in screenshots of the
 // built game at density 1, the clock held, at both sizes of the scene, with the drawing of the frost taken out
 // of the page so that the ground under it is seen. For each map that can have frost and each state stands the one colour, of every pixel within the
 // outer 16 pixels of the scene, at which the better of the outline and the fill is lowest: of the ground, the
@@ -70,9 +70,13 @@ const WORST_GROUND = {
   slope2: ["#8e8d93", "#ba846a", "#b38639", "#778ec9"],
   slope3: ["#9a8d8e", "#ac887c", "#b88739", "#7f90c7"],
   forestGlade: ["#87919d", "#a18c87", "#b4893d", "#718dcb"],
+  forestGlade2: ["#9a8b95", "#b28575", "#be833a", "#7f8cca"],
   slopeScree: ["#b38196", "#c27d78", "#be833b", "#8d89c4"],
+  slopeScree2: ["#ab83a2", "#bf7e7e", "#bc843d", "#8789ce"],
   slopePass: ["#888fa3", "#a38989", "#b3883e", "#738ecf"],
+  slopePass2: ["#8590a1", "#a08a8b", "#b3883d", "#6e8fd0"],
   forestWolfTrail: ["#9b8a9b", "#ae8585", "#b58740", "#768cd7"],
+  forestWolfTrail2: ["#8a8f9e", "#9b8c88", "#b3883c", "#748ece"],
   forestLair: ["#928d9a", "#af8582", "#b5873c", "#7e8cca"],
   forestRavine: ["#af876b", "#b6846b", "#b88636", "#7a8dcb"],
   forestRavine2: ["#b78464", "#b18578", "#b88637", "#7d8dc7"],
