@@ -44,8 +44,8 @@ const dead = () =>
   withRun(doing(STICKS), { death: { minute: 4, cause: "hunger" } });
 const DIED = { kind: "characterDied", minute: 4, cause: "hunger" };
 // The first and the last frame of the mage's fall, of its six.
-const FALL_BEGINS = ["mage-death.png", 0];
-const LIES = ["mage-death.png", 5];
+const FALL_BEGINS = ["mage-death", 0];
+const LIES = ["mage-death", 5];
 
 /** The sticks gathered: the reading that carries it sends an icon to the character for 300 ms. */
 const GATHERED = {
@@ -589,7 +589,7 @@ test("a walk cut by a death stops at the place reached and the character falls t
   bench.pass(160);
   bench.host.read(dead(), [DIED]);
   const fallen = characterOf(only(bench));
-  assert.deepEqual([fileOf(fallen), fallen.x], ["mage-death.png", 216.75]);
+  assert.deepEqual([fileOf(fallen), fallen.x], ["mage-death", 216.75]);
 });
 
 test("a character whose walk is over turns to the creature that attacks it", async () => {

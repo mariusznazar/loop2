@@ -153,7 +153,7 @@ test("at a first draw the character stands at once where its activity leads it",
   for (const [state, x] of places) {
     const figure = sceneOf(state).character(0);
     assert.deepEqual([figure.x, figure.y], [x, 136]);
-    assert.notEqual(fileOf(figure), "mage-run.png");
+    assert.notEqual(fileOf(figure), "mage-run");
   }
 });
 
@@ -162,22 +162,22 @@ test("the standing character changes its frame every 160 ms, over and over", () 
   const scene = sceneOf(waiting());
   assert.deepEqual(
     [0, 159, 160, 330, 480, 640].map((ms) => image(scene.character(ms))),
-    [0, 0, 1, 2, 3, 0].map((frame) => ["mage-idle.png", frame]),
+    [0, 0, 1, 2, 3, 0].map((frame) => ["mage-idle", frame]),
   );
 });
 
 test("the craftsman shows its own pictures", () => {
   const scene = sceneOf(asCraftsman(doing(STICKS)));
-  assert.equal(fileOf(scene.character(0)), "craftsman-parts.png");
+  assert.equal(fileOf(scene.character(0)), "craftsman-parts");
   scene.read(1000, asCraftsman(waiting()));
-  assert.equal(fileOf(scene.character(1000)), "craftsman-run.png");
-  assert.equal(fileOf(scene.character(1640)), "craftsman-idle.png");
+  assert.equal(fileOf(scene.character(1000)), "craftsman-run");
+  assert.equal(fileOf(scene.character(1640)), "craftsman-idle");
 });
 
-test("the craftsman falls in the frames of its own death sheet, 160 ms each, and lies grey on the last", () => {
+test("the craftsman falls in the frames of its own dying, 160 ms each, and lies grey on the last", () => {
   // decision: D-540 "The scene shows the character of the map run by the frames of its archetype"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
-  // The craftsman's death sheet has 8 frames (D-540, the data of the scene): frame n from 160 n ms, the last one kept.
+  // The craftsman's fall has 8 frames (D-540, the data of the scene): frame n from 160 n ms, the last one kept.
   const dying = asCraftsman(
     withRun(doing(STICKS), { death: { minute: 4, cause: "cold" } }),
   );
@@ -194,7 +194,7 @@ test("the craftsman falls in the frames of its own death sheet, 160 ms each, and
   };
   assert.deepEqual(
     [0, 159, 160, 480, 800, 1120, 9000].map(fallen),
-    [0, 0, 1, 3, 5, 7, 7].map((frame) => ["craftsman-death.png", frame, true]),
+    [0, 0, 1, 3, 5, 7, 7].map((frame) => ["craftsman-death", frame, true]),
   );
 });
 
@@ -208,16 +208,16 @@ test("a walk goes evenly from where the character stands to its place in 640 ms,
   );
 });
 
-test("a walk shows the run sheet from its first frame, every 160 ms, and the standing one from its end", () => {
+test("a walk shows the frames of running from the first, every 160 ms, and the standing one from its end", () => {
   // decision: D-319 "The walk of the mage to its place lasts 640 ms and the frames of its sprite change every 160 ms"
   const scene = sceneOf(doing(STICKS)).read(1050, waiting());
   assert.deepEqual(
     [1050, 1209, 1210, 1370, 1530, 1689].map((ms) =>
       image(scene.character(ms)),
     ),
-    [0, 0, 1, 2, 3, 3].map((frame) => ["mage-run.png", frame]),
+    [0, 0, 1, 2, 3, 3].map((frame) => ["mage-run", frame]),
   );
-  assert.equal(fileOf(scene.character(1690)), "mage-idle.png");
+  assert.equal(fileOf(scene.character(1690)), "mage-idle");
 });
 
 test("the walking character faces the way it walks, and so it stands where it arrives", () => {
@@ -240,7 +240,7 @@ test("an instant depends on its time alone, not on the instants asked for before
 
 test("a time a little before the start of a walk shows its start", () => {
   const figure = walkingToEdge().character(995);
-  assert.deepEqual([figure.x, ...image(figure)], [42, "mage-run.png", 0]);
+  assert.deepEqual([figure.x, ...image(figure)], [42, "mage-run", 0]);
 });
 
 test("a target changed on the way turns the character from the place it has reached, for a full walk", () => {
@@ -251,7 +251,7 @@ test("a target changed on the way turns the character from the place it has reac
     [158.5, 100.25, 42],
   );
   assert.equal(scene.character(1400).faces, "left");
-  assert.deepEqual(image(scene.character(1320)), ["mage-run.png", 0]);
+  assert.deepEqual(image(scene.character(1320)), ["mage-run", 0]);
 });
 
 test("an action that leads nowhere, a fight, a death and a completion stop the character where the walk has brought it", () => {
@@ -268,7 +268,7 @@ test("an action that leads nowhere, a fight, a death and a completion stop the c
     const scene = walkingToEdge().read(1320, state);
     for (const ms of [1320, 3000]) {
       assert.equal(scene.character(ms).x, 158.5, name);
-      assert.notEqual(fileOf(scene.character(ms)), "mage-run.png", name);
+      assert.notEqual(fileOf(scene.character(ms)), "mage-run", name);
     }
   }
 });
@@ -284,7 +284,7 @@ test("the character stays where it stands at „Otul”, „Wyczuj — stick” 
     for (const ms of [1000, 3000]) {
       const figure = scene.character(ms);
       assert.equal(figure.x, AT_STICKS, action.kind);
-      assert.notEqual(fileOf(figure), "mage-run.png", action.kind);
+      assert.notEqual(fileOf(figure), "mage-run", action.kind);
     }
   }
 });
@@ -311,10 +311,10 @@ test("a map run started places the character at once, where the same state witho
   const placed = sceneOf(before).read(1000, state, events).character(1000);
   assert.deepEqual(
     [placed.x, placed.faces, fileOf(placed)],
-    [AT_EDGE, "right", "mage-parts.png"],
+    [AT_EDGE, "right", "mage-parts"],
   );
   const walks = sceneOf(before).read(1000, state).character(1000);
-  assert.deepEqual([walks.x, fileOf(walks)], [224, "mage-run.png"]);
+  assert.deepEqual([walks.x, fileOf(walks)], [224, "mage-run"]);
 });
 
 test("a reading that leads to the same place starts no walk and does not restart the one under way", () => {
@@ -324,7 +324,7 @@ test("a reading that leads to the same place starts no walk and does not restart
   const arrived = scene.read(1700, doing(EXPLORE, { minute: 2 }));
   assert.deepEqual(
     [arrived.character(1700).x, fileOf(arrived.character(1700))],
-    [AT_EDGE, "mage-parts.png"],
+    [AT_EDGE, "mage-parts"],
   );
 });
 
@@ -405,14 +405,14 @@ test("the gathering character repeats the movement of its resource at the moveme
     doing(STICKS, { completion: { minute: 3 } }),
     doing(STICKS, { death: { minute: 3, cause: "cold" } }),
   ])
-    assert.notEqual(fileOf(sceneOf(state).character(0)), "mage-parts.png");
+    assert.notEqual(fileOf(sceneOf(state).character(0)), "mage-parts");
 });
 
 test("the character gathers only from the end of its walk", () => {
   // decision: D-364 "While the character gathers, with „Zbierz” or „Obchód”, it repeats the movement of the resource the target names, from the moment it stands at the prop to the end of the action"
   const scene = sceneOf(doing(EXPLORE)).read(1000, doing(STICKS));
-  assert.equal(fileOf(scene.character(1639)), "mage-run.png");
-  assert.equal(fileOf(scene.character(1640)), "mage-parts.png");
+  assert.equal(fileOf(scene.character(1639)), "mage-run");
+  assert.equal(fileOf(scene.character(1640)), "mage-parts");
   assert.equal(torsoOf(scene.character(1640)), 14, "from its first image");
 });
 
@@ -503,7 +503,7 @@ test("under reduced motion everything stands at its place at once on its first f
     const figure = characterOf(shown);
     assert.deepEqual(
       [figure.x, fileOf(figure), torsoOf(figure)],
-      [AT_EDGE, "mage-parts.png", still],
+      [AT_EDGE, "mage-parts", still],
     );
     assert.deepEqual(image(fireOf(shown)), ["fire.png", 0]);
     assert.equal(shown.elements.badge.x, 307);

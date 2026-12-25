@@ -4,18 +4,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import {
-  advanceMinutes,
-  createCharacter,
-  send,
-  setProgram,
-  withSaveTime,
-} from "../../dist/browser/sim/game.js";
+import { advanceMinutes, withSaveTime } from "../../dist/browser/sim/game.js";
 import { encounterTurns } from "../../dist/browser/sim/run-readouts.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { attackedRun, shieldedWithCap } from "./attack-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });
@@ -25,8 +18,6 @@ const PUT_ON_CAP = programFromRules(
 );
 /** „Rozbłysk” bought: the character acts first in every turn (D-140). */
 const FIRST = { sparkSpell: { practice: 70, ranks: { firstBlow: 1 } } };
-// This real generator state draws 0.0074537..., below every chance of attack used here.
-const HIT = 35;
 const SAVED_MS = 1_760_000_000_000;
 /** A map each creature attacks on; a creature added to the data needs its row here. */
 const MAP_OF = { wolf: "forestDeep", bear: "forestLair", fox: "forestRavine" };
@@ -47,49 +38,13 @@ const CAP = {
  * second hand, a fibre cap in its backpack and `skills` bought.
  */
 function attacked(program, { worn = null, skills = {}, mapId = "forestDeep" }) {
-  const game = setProgram(
-    createCharacter(
-      { ...newKnowingGame(), solvedMaps: Object.keys(MAPS) },
-      "Ala",
-    ).state,
-    program,
-  ).state;
-  const sent = send(game, { mapId, characterId: 1 }, 1000).state;
-  const before = MAPS[mapId].attackers[0].cooldownMinutes;
-  const { character } = sent.run;
-  const state = advanceMinutes(
-    {
-      ...sent,
-      run: {
-        ...sent.run,
-        character: {
-          ...character,
-          skills,
-          gear: { ...character.gear, secondHand: worn && worn.kind },
-          gearPieces: { ...character.gearPieces, secondHand: worn },
-          backpack: { ...character.backpack, fiberCap: 1 },
-          backpackPieces: [CAP],
-        },
-        minute: before,
-        longestStreak: before,
-        minutesByAction: { ...sent.run.minutesByAction, wait: before },
-        attackRandom: HIT,
-        current: {
-          activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } },
-          startMinute: before - 5,
-          endMinute: before + 30,
-          stepTo: null,
-        },
-      },
-    },
-    1,
-  ).state;
-  assert.equal(
-    state.run.activeCombat?.attackMinute,
-    before + 1,
-    "precondition",
-  );
-  return state;
+  return attackedRun(program, {
+    mapId,
+    change: (character) => ({
+      ...shieldedWithCap(character, worn, CAP),
+      skills,
+    }),
+  });
 }
 
 /** The head and the second hand told after each side of the turn `turn`. */

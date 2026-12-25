@@ -90,7 +90,7 @@ const until = (end, action, { pace = 1, minute = 0, carry = 0 } = {}) => ({
 function showing(scene, ms) {
   const { character } = scene.at(ms);
   const file = fileOf(character);
-  if (file !== "mage-parts.png") return file.split(".")[0];
+  if (file !== "mage-parts") return file.split(".")[0];
   // The mage's torso, in a cell of 48 pixels, stands in the middle of its frame of 64, so its left
   // edge is off the eighth column by the shift of the image.
   const torso = ARCHETYPE_FIGURES.elementalMage.torso.upright;

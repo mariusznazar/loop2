@@ -50,6 +50,12 @@ for (const archetype of Object.keys(ARCHETYPES)) {
     );
     for (const id of WORN) {
       const { frames, parts } = worn[id];
+      const who = archetype === "elementalMage" ? "mage" : archetype;
+      for (const { file } of [frames, parts])
+        assert.ok(
+          file.split("/").at(-1).startsWith(`${who}-`),
+          `${id} has no picture of its own on the ${archetype}: ${file}`,
+        );
       const place = WORN_PLACES[ITEMS[id].fits];
       for (const part of place.parts)
         for (const [drawing, { cell }] of cellsOf(archetype, part))

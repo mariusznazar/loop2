@@ -38,16 +38,16 @@ test("„Obchód” repeats its movement on one side of the prop, walks to the o
   // decision: D-720 "The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather"
   const scene = sceneOf(doing(PATROL));
   const facts = [
-    [0, HERE, "right", "mage-parts.png"],
-    [1379, HERE, "right", "mage-parts.png"],
-    [1380, HERE, "right", "mage-run.png"],
-    [1700, 59.5, "right", "mage-run.png"],
-    [2019, 76.945, "right", "mage-run.png"],
-    [2020, ACROSS, "left", "mage-parts.png"],
-    [3399, ACROSS, "left", "mage-parts.png"],
-    [3720, 59.5, "left", "mage-run.png"],
-    [4040, HERE, "right", "mage-parts.png"],
-    [40400, HERE, "right", "mage-parts.png"],
+    [0, HERE, "right", "mage-parts"],
+    [1379, HERE, "right", "mage-parts"],
+    [1380, HERE, "right", "mage-run"],
+    [1700, 59.5, "right", "mage-run"],
+    [2019, 76.945, "right", "mage-run"],
+    [2020, ACROSS, "left", "mage-parts"],
+    [3399, ACROSS, "left", "mage-parts"],
+    [3720, 59.5, "left", "mage-run"],
+    [4040, HERE, "right", "mage-parts"],
+    [40400, HERE, "right", "mage-parts"],
   ];
   for (const [ms, x, faces, file] of facts) {
     const place = placeOf(scene, ms);
@@ -57,7 +57,7 @@ test("„Obchód” repeats its movement on one side of the prop, walks to the o
   assert.deepEqual(poseOf(scene, 2020), poseOf(scene, 0), "from its start");
 });
 
-test("each crossing starts on the first frame of the run sheet", () => {
+test("each crossing starts on the first frame of running", () => {
   // decision: D-319 "The walk of the mage to its place lasts 640 ms and the frames of its sprite change every 160 ms"
   const scene = sceneOf(doing(PATROL));
   for (const start of [1380, 3400])
@@ -77,8 +77,8 @@ test("„Zbierz” stays at its place to the end", () => {
 test("the round starts on the arrival at the prop", () => {
   const scene = sceneOf(doing(EXPLORE)).read(1000, doing(PATROL));
   assert.deepEqual(placeOf(scene, 1640), [HERE, "right"]);
-  assert.equal(sheetOf(scene, 1640 + 1379), "mage-parts.png");
-  assert.equal(sheetOf(scene, 1640 + 1380), "mage-run.png");
+  assert.equal(sheetOf(scene, 1640 + 1379), "mage-parts");
+  assert.equal(sheetOf(scene, 1640 + 1380), "mage-run");
 });
 
 test("an instant is the same however often the scene was read or asked before it", () => {
@@ -108,8 +108,8 @@ test("„Obchód” right after „Zbierz” of the same resource neither jumps 
   scene.read(4800, doing(PATROL));
   assert.deepEqual(scene.character(4800), before);
   assert.deepEqual(placeOf(scene, 5519), [HERE, "right"]);
-  assert.equal(sheetOf(scene, 5519), "mage-parts.png");
-  assert.equal(sheetOf(scene, 5520), "mage-run.png");
+  assert.equal(sheetOf(scene, 5519), "mage-parts");
+  assert.equal(sheetOf(scene, 5520), "mage-run");
   assert.deepEqual(placeOf(scene, 6160), [ACROSS, "left"]);
 });
 
@@ -136,7 +136,7 @@ test("„Obchód” after another action starts on the first side again", () => 
       .read(2600, doing(PATROL));
     assert.ok(scene.character(2700).x > HERE, "on its way back");
     assert.deepEqual(placeOf(scene, 3240), [HERE, "right"], between.kind);
-    assert.equal(sheetOf(scene, 3240), "mage-parts.png", between.kind);
+    assert.equal(sheetOf(scene, 3240), "mage-parts", between.kind);
   }
 });
 
@@ -199,7 +199,7 @@ for (const [where, ms, x] of PLACES) {
     const died = { kind: "characterDied", minute: 4, cause: "cold" };
     const scene = sceneOf(doing(PATROL)).read(ms, dead, [died], 500);
     const fallen = characterOf(scene.at(ms, 5000));
-    assert.deepEqual([fallen.x, fileOf(fallen)], [x, "mage-death.png"]);
+    assert.deepEqual([fallen.x, fileOf(fallen)], [x, "mage-death"]);
   });
 
   test(`${where}, the icon of what was gathered lands on the character`, () => {
@@ -237,7 +237,7 @@ for (const [where, ms, x] of PLACES) {
     const scene = sceneOf(doing(PATROL)).read(ms, met);
     const figure = scene
       .at(ms)
-      .things.find((thing) => fileOf(thing) === "craftsman-idle.png");
+      .things.find((thing) => fileOf(thing) === "craftsman-idle");
     assert.equal(figure.x, x + 28);
     const mage = scene
       .at(ms)

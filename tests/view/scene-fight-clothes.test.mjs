@@ -6,16 +6,10 @@
 // one, from 2475, breaks it: the bite takes the first 293.75 ms of it, a share of its own 400 ms.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import {
-  advanceMinutes,
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
+import { advanceMinutes } from "../../dist/browser/sim/game.js";
 import { encounterTurns } from "../../dist/browser/sim/run-readouts.js";
+import { attackedRun, shieldedWithCap } from "../sim/attack-fixture.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
-import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 import { sceneOf, withRun } from "./scene-timeline-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -38,50 +32,15 @@ const shield = (reduction) => ({
  * hand and a fibre cap in the backpack.
  */
 function attacked(program, worn = null) {
-  const game = setProgram(
-    createCharacter(
-      { ...newKnowingGame(), solvedMaps: Object.keys(MAPS) },
-      "Ala",
-    ).state,
-    program,
-  ).state;
-  const mapId = "forestDeep";
-  const sent = send(game, { mapId, characterId: 1 }, 1000).state;
-  const before = MAPS[mapId].attackers[0].cooldownMinutes;
-  const { character } = sent.run;
   const cap = {
     kind: "fiberCap",
     numbers: { insulation: 8, minutes: 480 },
     wear: 0,
   };
-  const { state } = advanceMinutes(
-    {
-      ...sent,
-      run: {
-        ...sent.run,
-        character: {
-          ...character,
-          gear: { ...character.gear, secondHand: worn && worn.kind },
-          gearPieces: { ...character.gearPieces, secondHand: worn },
-          backpack: { ...character.backpack, fiberCap: 1 },
-          backpackPieces: [cap],
-        },
-        minute: before,
-        longestStreak: before,
-        minutesByAction: { ...sent.run.minutesByAction, wait: before },
-        // This real generator state draws below every chance of attack.
-        attackRandom: 35,
-        current: {
-          activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } },
-          startMinute: before - 5,
-          endMinute: before + 30,
-          stepTo: null,
-        },
-      },
-    },
-    1,
-  );
-  assert.equal(state.run.activeCombat?.attackMinute, 181, "precondition");
+  const state = attackedRun(program, {
+    change: (character) => shieldedWithCap(character, worn, cap),
+  });
+  assert.equal(state.run.activeCombat.attackMinute, 181, "precondition");
   return { ...state, paused: false, discovery: null };
 }
 

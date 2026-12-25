@@ -87,8 +87,8 @@ function motionAt(who, column) {
 
 /**
  * What a thing shows: of a thing of one picture its file and frame; of a ready figure of layers the
- * motion it stands in, named as its sheet, and the frame of the motion; of a figure put together from
- * parts the file of its parts.
+ * character and the motion it stands in, as `mage-idle`, and the frame of the motion; of a figure put
+ * together from parts the character and `parts`.
  */
 function told(thing) {
   if (!("layers" in thing))
@@ -100,9 +100,9 @@ function told(thing) {
   // A figure with no dress is the drawings of its parts alone.
   if (body === undefined) return { file: thing.layers[0].picture.file };
   const [, who, parts] = BODY.exec(body.picture.file);
-  if (parts) return { file: `${who}-parts.png` };
+  if (parts) return { file: `${who}-parts` };
   const { motion, frame } = motionAt(who, body.cell % body.picture.frames);
-  return { file: `${who}-${motion}.png`, frame };
+  return { file: `${who}-${motion}`, frame };
 }
 export const fileOf = (thing) => told(thing).file;
 export const characterOf = (shown) =>

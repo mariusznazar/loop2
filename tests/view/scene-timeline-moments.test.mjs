@@ -136,12 +136,12 @@ const fallen = (shown) => {
   return [...image(character), character.grey];
 };
 
-test("a dead character falls in the frames of its death sheet, 160 ms each, and lies grey on the last", () => {
+test("a dead character falls in its frames of dying, 160 ms each, and lies grey on the last", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const scene = death();
   assert.deepEqual(
     [0, 159, 160, 800, 959, 960, 9000].map((ms) => fallen(after(scene, ms))),
-    [0, 0, 1, 5, 5, 5, 5].map((frame) => ["mage-death.png", frame, true]),
+    [0, 0, 1, 5, 5, 5, 5].map((frame) => ["mage-death", frame, true]),
   );
   assert.equal(after(scene, 959).momentEnds, 1460);
   assert.equal(after(scene, 959).moves, true);
@@ -162,14 +162,14 @@ const craftsman = (state) => ({
   },
 });
 
-test("the craftsman's fall lasts the eight frames of its own death sheet", () => {
+test("the craftsman's fall lasts the eight frames of his own dying", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const scene = moment(craftsman(dying("cold")), [DIED], {
     from: craftsman(going()),
   });
   assert.equal(after(scene, 0).momentEnds, 1780);
   assert.deepEqual(image(characterOf(after(scene, 1120))), [
-    "craftsman-death.png",
+    "craftsman-death",
     7,
   ]);
 });
@@ -261,7 +261,7 @@ const assertLastImage = (shown, name) => {
   if (name === "a discovery")
     assert.deepEqual(places(shown.elements.plaques), LAST_PLAQUES, name);
   if (name === "a death") {
-    assert.deepEqual(fallen(shown), ["mage-death.png", 5, true], name);
+    assert.deepEqual(fallen(shown), ["mage-death", 5, true], name);
     assert.equal(shown.strengths.cold, 1, name);
   }
 };

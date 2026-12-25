@@ -541,7 +541,7 @@ for (const [name, cut] of Object.entries(CUT))
     assert.equal(bench.ended(), 1);
     const shown = bench.drawn().at(-1);
     // Lying, on the last of the mage's six frames of dying.
-    assert.deepEqual(image(characterOf(shown)), ["mage-death.png", 5]);
+    assert.deepEqual(image(characterOf(shown)), ["mage-death", 5]);
     assert.equal(shown.momentEnds, null);
   });
 

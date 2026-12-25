@@ -475,8 +475,8 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     "fire.png",
     "dust.png",
     "wolf-run.png",
-    "craftsman-idle.png",
-    "mage-idle.png",
+    "craftsman-idle",
+    "mage-idle",
   ]);
 });
 
@@ -491,13 +491,13 @@ const meeting = () => ({
 const resumed = () => ({ ...meeting(), paused: false, discovery: null });
 const craftsmanOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("craftsman"));
-// The craftsman is a figure too, so the character is told apart by its own sheets.
 /** Whether the layers of a figure are turned over; of a figure it is all of them or none. */
 const mirroredOf = (figure) => {
   const turned = new Set(figure.layers.map((layer) => layer.mirrored));
   assert.equal(turned.size, 1);
   return turned.has(true);
 };
+// The craftsman is a figure too, so the character is told apart by its own layers.
 const mageOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("mage-"));
 
@@ -511,7 +511,7 @@ test("the met craftsman stands on its first frame beside the held mage, and the 
   const figure = craftsmanOf(shown);
   assert.deepEqual(
     [...image(figure), figure.x, figure.y, figure.faces, mirroredOf(figure)],
-    ["craftsman-idle.png", 0, 70, 136, "left", true],
+    ["craftsman-idle", 0, 70, 136, "left", true],
   );
   assert.equal(image(craftsmanOf(metAtSticks().at(1500)))[1], 0);
   assert.equal(mageOf(shown).faces, "right");
@@ -525,8 +525,8 @@ test("after „Wznów” the craftsman runs off to the right edge in its frames 
     const figure = craftsmanOf(scene.at(ms));
     return [...image(figure), figure.x, mirroredOf(figure)];
   };
-  assert.deepEqual(at(1000), ["craftsman-run.png", 0, 70, false]);
-  assert.deepEqual(at(1150), ["craftsman-run.png", 3, 203, false]);
+  assert.deepEqual(at(1000), ["craftsman-run", 0, 70, false]);
+  assert.deepEqual(at(1150), ["craftsman-run", 3, 203, false]);
   assert.equal(craftsmanOf(scene.at(1300)), undefined);
 });
 
@@ -542,7 +542,7 @@ test("under reduced motion the craftsman stands and leaves beside the place of t
   scene.read(1000, resumed());
   for (const ms of [1000, 1299]) {
     const out = craftsmanOf(scene.at(ms));
-    assert.deepEqual([...image(out), out.x], ["craftsman-run.png", 0, 247]);
+    assert.deepEqual([...image(out), out.x], ["craftsman-run", 0, 247]);
   }
   assert.equal(craftsmanOf(scene.at(1300)), undefined);
 });

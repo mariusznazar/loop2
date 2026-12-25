@@ -1675,8 +1675,8 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
   assert.ok(area < 0.25, "a part of the frame, not the whole scene");
 });
 
-// Catches a plaque row that would stand over the mage's badge or outside the frame, and a death sheet
-// that is not the mage's own size: the places the data gives are inside the frame of 336 × 152.
+// Catches a plaque row that would stand over the mage's badge or outside the frame: the places the data
+// gives are inside the frame of 336 × 152.
 test("the places of the moments in the data lie inside the frame", () => {
   const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;
   assert.equal(centreX, SCENE.clearingX + SCENE.mageMiddle);
