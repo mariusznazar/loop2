@@ -453,7 +453,8 @@ const TUNIC_WORN = { gearHolder: { gear: ["leatherTunic"] } };
 
 // Catches a craftsman's thing not made for a map after the meeting map, made on the meeting map or
 // where an ingredient lacks, and made for a map while the stock was brought out for an earlier one.
-// decision: D-477 "Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance. On the map where the craftsman is met and on those before it such things leave the gear and the list (D-438)."
+// decision: D-477 "Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance."
+// decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program"
 test("a leather tunic is made of two wolf hides for a map after the meeting map, and on the meeting map, short of a hide or with the stock of the meeting map its slot stays empty", async () => {
   await withMadeUp(TUNIC_WORN, () => {
     const made = runFromRaw("gearField", { wolfHide: 2 });
@@ -616,7 +617,7 @@ test("a leather tunic made from the stock is enchanted with 60 minutes of warmth
 
 // Catches a stock that does not aim at the fang, one that counts the fang of a fang knife's recipe
 // as that of its enchantment, and a fang gathered for where the things do not stand.
-// decision: D-794 "On a map where the things of the craftsman leave the gear and the list (D-477), the enchantment and its fang leave with them."
+// decision: D-794 "On a map where the things of the craftsman leave the gear and the list (D-982), the enchantment and its fang leave with them."
 test("the list a stock is gathered for holds one fang for each enchantment beside the fang of a recipe, and none on the meeting map", async () => {
   const takes = (needs, mapId) =>
     withMadeUp(needs, () =>
