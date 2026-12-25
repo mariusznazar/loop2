@@ -28,6 +28,7 @@ import {
 import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { standingStrip } from "../../dist/browser/view/standing-strip.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
@@ -1120,11 +1121,11 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 
 // --- the tab „Wyposażenie”: the figure --------------------------------------------------------
 
-// Catches a figure drawn from another sheet or at another scale than twice the character's in the
+// Catches a figure drawn from other frames or at another scale than twice the character's in the
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the tab „Wyposażenie”, drawn from the character's sheet in the picture band at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
+test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
@@ -1133,8 +1134,8 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     const camp = stateWith();
-    // The picture band draws the character, which is at the camp, at the size of this sheet's frame.
-    const sheet = campDrawing(camp).members[0].idle;
+    // The picture band draws the character, which is at the camp, at the size of this strip's frame.
+    const strip = standingStrip(campDrawing(camp).members[0].archetypeId);
     const { screen } = await mount(page, propsOf(camp));
     await settle();
     const figure = () => page.root.querySelector(".character-figure");
@@ -1157,14 +1158,14 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
       assert.deepEqual(drawnOn(slotsCanvas(page.root)), STARTING_MAGE);
       // The band draws a pixel of its pictures at 2 px; the figure at twice that, 4 px.
       const sprite = figure().querySelector(".character-figure-sprite");
-      assert.equal(sprite.style.width, `${sheet.width * 4}px`);
-      assert.equal(sprite.style.height, `${sheet.height * 4}px`);
+      assert.equal(sprite.style.width, `${strip.frameWidth * 4}px`);
+      assert.equal(sprite.style.height, `${strip.height * 4}px`);
       assert.equal(figure().style.width, `${CHARACTER_FIGURE.width * 4}px`);
       assert.equal(figure().style.height, `${CHARACTER_FIGURE.height * 4}px`);
       assert.equal(
         sprite.style.left,
-        `${((CHARACTER_FIGURE.width - sheet.width) / 2) * 4}px`,
-        "the sheet stands centred across the box",
+        `${((CHARACTER_FIGURE.width - strip.frameWidth) / 2) * 4}px`,
+        "the frame stands centred across the box",
       );
       assert.equal(sprite.style.bottom, "0px");
       assert.equal(figure().getAttribute("aria-hidden"), "true");

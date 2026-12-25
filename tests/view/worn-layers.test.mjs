@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { readPicture } from "../../.claude/skills/loop2-scene-art/image.mjs";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { SCENE_LAYER_SHEETS } from "../../dist/browser/sim/data/scene.js";
+import { SCENE_MAGES } from "../../dist/browser/sim/data/scene.js";
 import {
   ARCHETYPE_LAYERS,
   LAYER_ORDER,
@@ -18,6 +18,11 @@ import { joinFigure } from "../../scripts/mage-sprites.mjs";
 const REPOSITORY = fileURLToPath(new URL("../../", import.meta.url));
 const FRAME = 64;
 const DEPTHS = [0, 1, 2, 3, 4, 5];
+// The motions drawn from the layers, in the order their columns lie in; bending is a finished sheet.
+const motionsOf = (archetype) => {
+  const { idle, run, death } = SCENE_MAGES[archetype];
+  return { idle, run, death };
+};
 const CLOTHED = ["head", "torso", "legs"];
 const CHARACTERS = { elementalMage: "mage", craftsman: "craftsman" };
 
@@ -97,7 +102,7 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
       const { sheets } = joinFigure(figure, joined(gear ?? {}));
       const dress = dressOf(archetype, gear);
       for (const [sheet, { first, frames: count }] of Object.entries(
-        SCENE_LAYER_SHEETS[archetype],
+        motionsOf(archetype),
       )) {
         assert.equal(count, figure.sheets[sheet].length, sheet);
         for (let index = 0; index < count; index++, frames++)
@@ -252,9 +257,9 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
     const drawings = [...figure.drawings].flatMap(([part, own]) =>
       [...own.keys()].map((drawing) => ({ part, drawing })),
     );
-    const orders = Object.values(SCENE_LAYER_SHEETS[archetype]).reduce(
+    const orders = Object.values(motionsOf(archetype)).reduce(
       (all, { first }, at) => {
-        const name = Object.keys(SCENE_LAYER_SHEETS[archetype])[at];
+        const name = Object.keys(motionsOf(archetype))[at];
         figure.sheets[name].forEach((frame, index) => {
           all[first + index] = frame.order;
         });
@@ -262,7 +267,7 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
       },
       [],
     );
-    const standing = SCENE_LAYER_SHEETS[archetype].idle;
+    const standing = SCENE_MAGES[archetype].idle;
     for (const [place, layer] of placedLayers(archetype)) {
       const { parts, depths } = WORN_PLACES[place];
       const { file } = layer.frames;

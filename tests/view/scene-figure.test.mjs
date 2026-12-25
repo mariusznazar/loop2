@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { THINGS } from "../../dist/browser/sim/data/held-things.js";
+import { ARCHETYPE_LAYERS } from "../../dist/browser/sim/data/worn-things.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   figureLayers,
@@ -747,8 +748,14 @@ for (const [name, figure] of Object.entries(ARCHETYPE_FIGURES))
       ),
     ];
     assert.ok(cells.length > 0);
+    // The cells name the body's parts; the points and boxes are those of the body in its starting
+    // clothes, whose parts pictures hold the same cells.
+    const { start } = ARCHETYPE_LAYERS[name];
     for (const { picture: source, cell, points, box } of cells) {
-      const filled = filledIn(source, cell);
+      const layers = [source, ...Object.values(start).map((l) => l.parts)].map(
+        (layer) => filledIn(layer, cell),
+      );
+      const filled = (x, y) => layers.some((holds) => holds(x, y));
       for (const [point, { x, y }] of Object.entries(points))
         assert.ok(filled(x, y), `${source.file} ${cell} ${point}`);
       if (box !== undefined)

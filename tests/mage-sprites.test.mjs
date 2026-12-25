@@ -18,6 +18,7 @@ import {
   writePicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
 import { ARCHETYPE_FIGURES } from "../dist/browser/sim/data/figures.js";
+import { ARCHETYPE_LAYERS } from "../dist/browser/sim/data/worn-things.js";
 import { readFigure } from "../scripts/mage-materials.mjs";
 import {
   joinFigure,
@@ -578,7 +579,7 @@ for (const [archetype, character] of [
   ["elementalMage", "mage"],
   ["craftsman", "craftsman"],
 ])
-  test(`the figure ${archetype} in the game's data has each drawing of the materials, clothed, with its points`, () => {
+  test(`the figure ${archetype} in the game's data has each drawing of the body alone, with its points, and the starting clothes' layers clothe it as the materials do`, () => {
     // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype"
     const { torso, parts } = ARCHETYPE_FIGURES[archetype];
     const materials = join(REPOSITORY, "assets", "sprite-sources", character);
@@ -606,17 +607,30 @@ for (const [archetype, character] of [
         points,
         name,
       );
-      const picture = readPicture(
-        join(spritesOf(REPOSITORY), drawn.picture.file),
+      const sprite = ({ file }) =>
+        readPicture(join(spritesOf(REPOSITORY), file));
+      const picture = sprite(drawn.picture);
+      const worn = Object.values(ARCHETYPE_LAYERS[archetype].start).map(
+        (layer) => sprite(layer.parts),
       );
       for (let y = 0; y < 48; y++)
         for (let x = 0; x < 48; x++) {
           const from = [at[0] * 48 + x, at[1] * 48 + y];
           const clothes = pixelAt(start, ...from);
+          const cell = [drawn.cell * 48 + x, y];
+          const bare = pixelAt(picture, ...cell);
           assert.deepEqual(
-            pixelAt(picture, drawn.cell * 48 + x, y),
-            clothes[3] === 0 ? pixelAt(body, ...from) : clothes,
+            bare,
+            pixelAt(body, ...from),
             `${name} at ${x},${y}`,
+          );
+          const over = worn
+            .map((layer) => pixelAt(layer, ...cell))
+            .find((pixel) => pixel[3] !== 0);
+          assert.deepEqual(
+            over ?? bare,
+            clothes[3] === 0 ? pixelAt(body, ...from) : clothes,
+            `${name} clothed at ${x},${y}`,
           );
         }
     }

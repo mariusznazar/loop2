@@ -6,7 +6,7 @@
  * are, stands in the game's data. Nothing is asked for and nothing drawn when the module is imported.
  */
 import type { ArchetypeId } from "../sim/data/archetypes.js";
-import { SCENE_LAYER_SHEETS, SCENE_MAGES } from "../sim/data/scene.js";
+import { SCENE_MAGES } from "../sim/data/scene.js";
 import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
 import { errorWords } from "./last-resort.js";
 import { loadPicture } from "./scene-pictures.js";
@@ -15,7 +15,8 @@ import { type Dress, readyFrame } from "./worn-layers.js";
 
 /** The size of the strip of an archetype: its frames side by side, one pixel for one pixel. */
 export function standingStrip(archetypeId: ArchetypeId) {
-  const { width, height, frames } = SCENE_MAGES[archetypeId].idle;
+  const { width, height } = ARCHETYPE_LAYERS[archetypeId].body.frames;
+  const { frames } = SCENE_MAGES[archetypeId].idle;
   return { width: width * frames, height, frameWidth: width, frames };
 }
 
@@ -30,7 +31,7 @@ export function drawStanding(
   pictures: ReadonlyMap<string, CanvasImageSource>,
 ): void {
   const { width, height, frameWidth, frames } = standingStrip(archetypeId);
-  const { first } = SCENE_LAYER_SHEETS[archetypeId].idle;
+  const { first } = SCENE_MAGES[archetypeId].idle;
   pen.clearRect(0, 0, width, height);
   pen.imageSmoothingEnabled = false;
   for (let frame = 0; frame < frames; frame += 1)

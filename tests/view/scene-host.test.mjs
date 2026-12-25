@@ -244,8 +244,8 @@ test("the stage gets the canvas with its context, the pictures of its map and th
   assert.equal(canvas, canvases[0]);
   assert.deepEqual(context, { kind: "webgl2" });
   assert.equal(
-    pictures.get("/sprites/mage-run.png"),
-    "picture /sprites/mage-run.png",
+    pictures.get("/sprites/mage-body.png"),
+    "picture /sprites/mage-body.png",
   );
   assert.equal(look, "the look");
 });
@@ -387,7 +387,7 @@ const shownLandscape = (parts) => [
 
 test("entering a map asks for the common set and that of its kind alone", async () => {
   const bench = await onForest();
-  assert.ok(bench.hrefs.includes("/sprites/mage-run.png"));
+  assert.ok(bench.hrefs.includes("/sprites/mage-body.png"));
   assert.deepEqual(
     bench.hrefs.filter((href) => /marsh|dunes/.test(href)),
     own("marsh"),

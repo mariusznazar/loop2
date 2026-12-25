@@ -676,18 +676,6 @@ test("the crop of a group grows for a drawing that does not fit with 8 pixels ar
   assert.deepEqual(cropOf(400, 200), { x: 0, y: 0, width: 336, height: 152 });
 });
 
-/**
- * The sheets the scene still takes whole and the page shows as figures of layers, so that it asks for the
- * layers in their place; bending stays a sheet.
- */
-const LAYERED_SHEETS = new Set(
-  ["mage", "craftsman"].flatMap((character) =>
-    ["idle", "run", "death"].map(
-      (motion) => `/sprites/${character}-${motion}.png`,
-    ),
-  ),
-);
-
 test("every picture the scene loads is on the list", () => {
   // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const shown = new Set(
@@ -699,7 +687,7 @@ test("every picture the scene loads is on the list", () => {
   );
   const missing = SCENE_PICTURES.map(
     (picture) => `/sprites/${picture.file}`,
-  ).filter((href) => !shown.has(href) && !LAYERED_SHEETS.has(href));
+  ).filter((href) => !shown.has(href));
   assert.deepEqual(missing, []);
 });
 
@@ -782,9 +770,9 @@ const LAYERS = [
 
 test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
   const data = moving(...SWING_AT_GATHER);
-  for (const [identifier, parts] of [
-    [MAGE, "mage-parts"],
-    ["craftsman", "craftsman-parts"],
+  for (const [identifier, character] of [
+    [MAGE, "mage"],
+    ["craftsman", "craftsman"],
   ]) {
     const rows = movementRows(data, [], identifier);
     assert.deepEqual(
@@ -799,11 +787,11 @@ test("a movement added to the data is a row at each character, with both facings
       { faces: "right", x: 112, y: 136 },
       { faces: "left", x: 176, y: 136 },
     ]);
-    const character = parts.slice(0, -"-parts".length);
+    // The figure's own cells are the body's parts picture, one of the layers'.
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      [parts, "rod", ...layers].map((name) => `/sprites/${name}.png`).sort(),
+      ["rod", ...layers].map((name) => `/sprites/${name}.png`).sort(),
     );
   }
   // An animal moves by its own descriptions alone.
@@ -854,7 +842,7 @@ test("a variant of a character is a gap in a movement's row that names the part 
   const [, gap] = row.cells;
   assert.equal(gap.label, "a");
   assert.equal(gap.drawing, undefined);
-  assert.deepEqual(gap.missing, ["mage-parts.png"]);
+  assert.deepEqual(gap.missing, ["mage-body-parts.png"]);
 });
 
 test("a figure that lacks a drawing or a thing is a gap that names it", () => {
@@ -895,7 +883,7 @@ test("every picture the scene loads is on the list, also with a play that names 
     (picture) => `/sprites/${picture.file}`,
   );
   // Precondition: the play brings the parts and both things into the set.
-  for (const name of ["mage-parts", "craftsman-parts", "rod", "pan"])
+  for (const name of ["mage-body-parts", "craftsman-body-parts", "rod", "pan"])
     assert.ok(set.includes(`/sprites/${name}.png`), name);
   const shown = new Set(
     drawingsList(data, []).flatMap((group) =>
@@ -905,7 +893,7 @@ test("every picture the scene loads is on the list, also with a play that names 
     ),
   );
   assert.deepEqual(
-    set.filter((href) => !shown.has(href) && !LAYERED_SHEETS.has(href)),
+    set.filter((href) => !shown.has(href)),
     [],
   );
 });

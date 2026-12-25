@@ -6,7 +6,6 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
-import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import {
   CREATURE_MOVEMENTS,
@@ -28,7 +27,6 @@ import {
   SCENE_DUST,
   SCENE_FIGHT,
   SCENE_FIRE,
-  SCENE_LAYER_SHEETS,
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
@@ -119,19 +117,8 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
     };
   };
 
-/**
- * The motions of each character in the order of the page. Bending alone stays a finished sheet (D-710);
- * standing, running and dying are drawn from the layers.
- */
-const CHARACTER_MOTIONS: DrawingsData["characters"] = Object.fromEntries(
-  (Object.keys(SCENE_MAGES) as ArchetypeId[]).map((id) => {
-    const { idle, run, death } = SCENE_LAYER_SHEETS[id];
-    return [id, { idle, run, bend: SCENE_MAGES[id].bend, death }];
-  }),
-);
-
 export const GAME_DRAWINGS: DrawingsData = {
-  characters: CHARACTER_MOTIONS,
+  characters: SCENE_MAGES,
   creatures: SCENE_CREATURES,
   sinks: SCENE_FIGHT.sink,
   props: SCENE_PROPS,

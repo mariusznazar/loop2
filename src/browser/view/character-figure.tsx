@@ -14,10 +14,10 @@ import {
   CHARACTER_FIGURE,
   CHARACTER_FIGURE_SCALE,
   PICTURE_PIXEL,
-  SCENE_MAGES,
 } from "../sim/data/scene.js";
 import type { Gear } from "../sim/types.js";
 import { StandingFigure } from "./standing-figure.js";
+import { standingStrip } from "./standing-strip.js";
 
 /** The size of one pixel of the figure, in CSS pixels: the band's pixel, times the figure's factor. */
 const FIGURE_PIXEL = PICTURE_PIXEL * CHARACTER_FIGURE_SCALE;
@@ -31,7 +31,7 @@ export function CharacterFigure({
   /** What the tiles of the character's gear show. */
   gear: Readonly<Gear>;
 }) {
-  const { width, height } = SCENE_MAGES[archetypeId].idle;
+  const { frameWidth, height } = standingStrip(archetypeId);
   return (
     <div
       className="character-figure"
@@ -44,9 +44,9 @@ export function CharacterFigure({
       <div
         className="character-figure-sprite"
         style={{
-          width: width * FIGURE_PIXEL,
+          width: frameWidth * FIGURE_PIXEL,
           height: height * FIGURE_PIXEL,
-          left: ((CHARACTER_FIGURE.width - width) / 2) * FIGURE_PIXEL,
+          left: ((CHARACTER_FIGURE.width - frameWidth) / 2) * FIGURE_PIXEL,
           bottom: 0,
         }}
       >

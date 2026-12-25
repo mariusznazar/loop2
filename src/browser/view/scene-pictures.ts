@@ -31,9 +31,7 @@ const RETRY_WAIT_MS = 3000;
 
 /** The pictures the scene of every map draws from finished frames or a still drawing. */
 const SHEET_PICTURES: readonly ScenePicture[] = [
-  ...Object.values(SCENE_MAGES).flatMap((sheets) =>
-    Object.values<ScenePicture>(sheets),
-  ),
+  ...Object.values(SCENE_MAGES).map(({ bend }) => bend),
   ...Object.values(SCENE_CREATURES).flatMap((sheets) =>
     Object.values<ScenePicture>(sheets),
   ),

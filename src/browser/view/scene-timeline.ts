@@ -396,7 +396,7 @@ function figureThings(
   const share = effectShare(start, instant);
   if (out !== null && share !== null) {
     const x = out.x + ran(out.run, share, instant);
-    const frame = onceFrame(out.met.run, share, instant);
+    const frame = onceFrame(out.met.columns.run, share, instant);
     things.push(metThing(out.met, "run", frame, { ...out, x }));
   }
   return { things, mageFaces: standing?.mageFaces ?? null };
@@ -410,7 +410,7 @@ function momentLength(drawing: SceneDrawing, moment: SceneMoment): number {
         ? 0
         : PLAQUE_MS + (moment.plaques.length - 1) * PLAQUE_GAP_MS;
     case "death":
-      return drawing.mage.death.frames * FRAME_MS;
+      return drawing.mage.columns.death.frames * FRAME_MS;
     case "completion":
       return Math.max(...moment.specks.map((speck) => speck.delay)) + SPECK_MS;
   }
@@ -452,8 +452,8 @@ function fallenFigure(
   shown: Shown,
   passed: number | null,
 ): SceneFigure {
-  const { death, figure, dress, columns } = drawing.mage;
-  const last = death.frames - 1;
+  const { figure, dress, columns } = drawing.mage;
+  const last = columns.death.frames - 1;
   const frame =
     passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last);
   const faces = shown.x + SCENE.mageMiddle > SCENE.width / 2 ? "left" : "right";

@@ -28,9 +28,12 @@ import type { CampDrawing } from "./camp-picture.js";
 import { Sheet } from "./scene-sheet.js";
 import type { SceneSprite } from "./scene-sprite.js";
 import { StandingFigure } from "./standing-figure.js";
+import { standingStrip } from "./standing-strip.js";
 
 /** The size a picture is drawn at: its own, at `PICTURE_PIXEL` times each pixel. */
-function drawnSize(sprite: SceneSprite): CSSProperties {
+function drawnSize(
+  sprite: Pick<SceneSprite, "width" | "height">,
+): CSSProperties {
   return {
     width: sprite.width * PICTURE_PIXEL,
     height: sprite.height * PICTURE_PIXEL,
@@ -46,6 +49,7 @@ function Member({
   camp: CampDrawing;
 }) {
   const { cell, lift } = camp;
+  const { frameWidth, height } = standingStrip(member.archetypeId);
   return (
     <div
       className="camp-member"
@@ -57,8 +61,8 @@ function Member({
       <div
         className="camp-member-sprite"
         style={{
-          ...drawnSize(member.idle),
-          left: ((cell - member.idle.width) / 2) * PICTURE_PIXEL,
+          ...drawnSize({ width: frameWidth, height }),
+          left: ((cell - frameWidth) / 2) * PICTURE_PIXEL,
           bottom: lift.character * PICTURE_PIXEL,
         }}
       >

@@ -4,6 +4,7 @@
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
 import type { Figure, Things } from "../sim/data/figures.js";
+import type { SceneLayerColumns } from "../sim/data/scene.js";
 import type { MovementImage } from "../sim/data/movements.js";
 import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
@@ -89,7 +90,7 @@ export function sinceStart(start: number, instant: SceneInstant): number {
 
 /** The frame a sheet that runs over and over shows, its first one at `start`. */
 export function loopFrame(
-  sheet: SceneSprite,
+  sheet: Pick<SceneSprite, "frames">,
   start: number,
   instant: SceneInstant,
 ): number {
@@ -117,11 +118,12 @@ export function sheetThing(
   };
 }
 
-/** The sheets of a character and the layers that dress its ready frames. */
-export type SheetWearer = Record<"idle" | "run" | "bend", SceneSprite> & {
+/** The bend sheet of a character, the layers that dress its ready frames and their columns. */
+export type SheetWearer = {
+  bend: SceneSprite;
   figure: Pick<Figure, "frame" | "sink">;
   dress: Dress;
-  columns: Record<"idle" | "run", { first: number }>;
+  columns: Record<"idle" | "run", SceneLayerColumns>;
 };
 
 /**
@@ -129,15 +131,15 @@ export type SheetWearer = Record<"idle" | "run" | "bend", SceneSprite> & {
  * the bend sheet, which stays one finished picture (D-710).
  */
 export function onSheet(
-  { figure, dress, columns, ...sheets }: SheetWearer,
+  { figure, dress, columns, bend }: SheetWearer,
   sheet: "idle" | "run" | "bend",
   start: number,
   instant: SceneInstant,
   place: Pick<SceneThing, "x" | "y" | "faces">,
 ): SceneThing | SceneFigure {
-  if (sheet === "bend") return sheetThing(sheets.bend, start, instant, place);
+  if (sheet === "bend") return sheetThing(bend, start, instant, place);
   const column =
-    columns[sheet].first + loopFrame(sheets[sheet], start, instant);
+    columns[sheet].first + loopFrame(columns[sheet], start, instant);
   return readyFigure(figure, dress, column, place);
 }
 
@@ -172,7 +174,7 @@ export function effectShare(
 
 /** The frame of a sheet played once through the time of an effect; under reduced motion `still`. */
 export function onceFrame(
-  sheet: SceneSprite,
+  sheet: Pick<SceneSprite, "frames">,
   share: number,
   instant: SceneInstant,
   still = 0,

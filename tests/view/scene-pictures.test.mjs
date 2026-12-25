@@ -6,17 +6,11 @@ import {
   picturesOfScene,
 } from "../../dist/browser/view/scene-pictures.js";
 
-// The common set of D-552's pictures, written out: the sheets of both archetypes, the creatures, the
+// The common set of D-552's pictures, written out: the bend sheets of both archetypes, the creatures, the
 // props, both flames, the dust, the animals' poses and the pictures of the spells and the signs.
 const COMMON = [
-  "mage-idle",
-  "mage-run",
   "mage-bend",
-  "mage-death",
-  "craftsman-idle",
-  "craftsman-run",
   "craftsman-bend",
-  "craftsman-death",
   "wolf-idle",
   "wolf-run",
   "wolf-bite",
@@ -97,8 +91,6 @@ const SPRITES = new URL("../../assets/sprites/", import.meta.url);
  */
 const GAME_SET = [
   ...COMMON,
-  "/sprites/mage-parts.png",
-  "/sprites/craftsman-parts.png",
   ...GAME_LAYERS.flatMap((layer) => [`${layer}.png`, `${layer}-parts.png`]),
   ...MARSH_OWN,
   ...readdirSync(SPRITES)

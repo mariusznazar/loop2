@@ -8,7 +8,7 @@ import { FIGURE_PARTS, type FigurePart } from "./figure-parts.js";
 import type { GearPlace } from "./gear.js";
 import type { ItemId } from "./items.js";
 import {
-  SCENE_LAYER_SHEETS,
+  SCENE_MAGES,
   type SceneLayerColumns,
   type ScenePicture,
 } from "./scene.js";
@@ -105,6 +105,6 @@ function layersOf(
 
 export const ARCHETYPE_LAYERS: Readonly<Record<ArchetypeId, ArchetypeLayers>> =
   {
-    elementalMage: layersOf("mage", SCENE_LAYER_SHEETS.elementalMage),
-    craftsman: layersOf("craftsman", SCENE_LAYER_SHEETS.craftsman),
+    elementalMage: layersOf("mage", SCENE_MAGES.elementalMage),
+    craftsman: layersOf("craftsman", SCENE_MAGES.craftsman),
   };

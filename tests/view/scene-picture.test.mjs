@@ -49,6 +49,8 @@ import {
   momentBegins,
 } from "../../dist/browser/view/scene-moments.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { ARCHETYPE_LAYERS } from "../../dist/browser/sim/data/worn-things.js";
+import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
 import { decodePng } from "./png-pixels.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
@@ -336,19 +338,11 @@ test("after a death or a completion the mage stays where it stands", () => {
   );
 });
 
-test("the mage's two sheets come from the data of its archetype, with the frame size and the frame count of the files", () => {
-  const drawing = sceneDrawing(sent());
-  assert.deepEqual(drawing.mage.idle, {
-    href: "/sprites/mage-idle.png",
-    width: 64,
-    height: 64,
-    frames: 4,
-  });
-  assert.deepEqual(drawing.mage.run, {
-    href: "/sprites/mage-run.png",
-    width: 64,
-    height: 64,
-    frames: 6,
+test("the mage's ready motions come from the data of its archetype, by their columns in the frames pictures of its layers", () => {
+  assert.deepEqual(sceneDrawing(sent()).mage.columns, {
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
+    death: { first: 10, frames: 6 },
   });
 });
 
@@ -688,12 +682,7 @@ test("a completion stops the scene in colour", () => {
 test("every file the scene's and the picture band's data name, and the still picture of the forest, stands directly in assets/sprites/ as a .png file", () => {
   // What the picture band's drawing asks for, as it asks: the address of each picture of a team of one at the camp.
   const camp = campDrawing(createCharacter(newGame(), "Ala").state);
-  const asked = [
-    camp.background,
-    camp.fire,
-    camp.chest,
-    ...camp.members.map((m) => m.idle),
-  ];
+  const asked = [camp.background, camp.fire, camp.chest];
   assert.equal(camp.members.length, 1);
   const names = [
     ...asked.map((sprite) => sprite.href.replace(/^\/sprites\//, "")),
@@ -705,12 +694,12 @@ test("every file the scene's and the picture band's data name, and the still pic
     SCENE_DUST.file,
     SCENE_SNOW.file,
     ...Object.values(SCENE_TREE_PICTURES).map((tree) => tree.file),
-    ...Object.values(SCENE_MAGES).flatMap((sheets) => [
-      sheets.idle.file,
-      sheets.run.file,
-      sheets.bend.file,
-      sheets.death.file,
-    ]),
+    ...Object.values(SCENE_MAGES).map((motions) => motions.bend.file),
+    ...Object.values(ARCHETYPE_LAYERS).flatMap(({ body, start, worn }) =>
+      [body, ...Object.values(start), ...Object.values(worn)].flatMap(
+        ({ frames, parts }) => [frames.file, parts.file],
+      ),
+    ),
     ...Object.values(SCENE_PROPS).map((prop) => prop.picture.file),
     ...Object.values(SCENE_CREATURES).flatMap((sheets) => [
       sheets.idle.file,
@@ -1549,7 +1538,10 @@ test("the drawing holds the met archetype in its starting clothes at the stop of
   const meeting = discovering({ archetypes: ["craftsman"] });
   const { met } = sceneDrawing(meeting);
   assert.deepEqual(
-    [met.dress.map(({ pictures }) => pictures.frames.file), met.run.frames],
+    [
+      met.dress.map(({ pictures }) => pictures.frames.file),
+      met.columns.run.frames,
+    ],
     [
       [
         "craftsman-body.png",
@@ -1693,33 +1685,44 @@ test("the places of the moments in the data lie inside the frame", () => {
   assert.ok(y - rowStep > 0, "a second row stands in the frame");
 });
 
-// D-322, D-271, D-273. The death sheet holds pixels alone and six frames of 64 × 64 pixels;
-// in the first the mage stands, taller than wide, in the last it lies, wider than tall, and in every one
-// its lowest pixel is the frame's bottom row, the ground line, so the fall does not float. Catches a file
-// with a chunk of text or a profile, a sheet of another size, a frame whose mage hangs above the ground
-// and a last frame in which the mage still stands. Where the pixels come from is not this test's: the
-// sheet is joined from the mage's parts (D-539), and `tests/mage-sprites.test.mjs` compares it with what
-// the script joins.
-test("the death sheet holds pixels alone, six frames of the mage's size, the first standing and the last lying on the ground line", () => {
+// D-322, D-271, D-273. The mage's frames of dying are six of 64 × 64 pixels, laid of the layers of its
+// starting clothes, whose files hold pixels alone; in the first the mage stands, taller than wide, in the
+// last it lies, wider than tall, and in every one its lowest pixel is the frame's bottom row, the ground
+// line, so the fall does not float. Catches a file with a chunk of text or a profile, a frame whose mage
+// hangs above the ground and a last frame in which the mage still stands. Where the pixels come from is not
+// this test's: the layers are joined from the mage's parts (D-539), and `tests/mage-sprites.test.mjs`
+// compares them with what the script joins.
+test("the mage's frames of dying are six, on layers of pixels alone, the first standing and the last lying on the ground line", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   // decision: D-271 "A sprite file holds pixels alone"
-  const sheet = decodePng("mage-death.png");
-  assert.deepEqual(sheet.types, ["IHDR", "IDAT", "IEND"], "pixels alone");
-  assert.deepEqual([sheet.width, sheet.height], [384, 64]);
-  assert.deepEqual(
-    [
-      SCENE_MAGES.elementalMage.death.width,
-      SCENE_MAGES.elementalMage.death.height,
-      SCENE_MAGES.elementalMage.death.frames,
-    ],
-    [64, 64, 6],
+  const { first, frames } = SCENE_MAGES.elementalMage.death;
+  assert.equal(frames, 6);
+  const dress = dressOf("elementalMage", null);
+  const images = new Map(
+    dress.map(({ pictures }) => [
+      pictures.frames.file,
+      decodePng(pictures.frames.file),
+    ]),
   );
+  for (const [file, image] of images)
+    assert.deepEqual(image.types, ["IHDR", "IDAT", "IEND"], file);
+  // A frame as it is laid: the alpha of each pixel, over every layer and depth.
+  const laid = (column) => {
+    const cells = readyFrame(dress, column, false);
+    return (x, y) =>
+      cells.some(({ picture, cell }) => {
+        const line = Math.floor(cell / picture.frames) * 64 + y;
+        const left = (cell % picture.frames) * 64 + x;
+        return images.get(picture.file).pixels[line][left][3] > 0;
+      });
+  };
   const boxes = [];
   for (let frame = 0; frame < 6; frame++) {
+    const filled = laid(first + frame);
     let [left, top, right, bottom] = [64, 64, -1, -1];
     for (let y = 0; y < 64; y++)
       for (let x = 0; x < 64; x++)
-        if (sheet.pixels[y][frame * 64 + x][3] > 0) {
+        if (filled(x, y)) {
           [left, top] = [Math.min(left, x), Math.min(top, y)];
           [right, bottom] = [Math.max(right, x), Math.max(bottom, y)];
         }

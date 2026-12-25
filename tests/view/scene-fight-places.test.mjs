@@ -5,7 +5,7 @@ import {
   SCENE,
   SCENE_CREATURES,
   SCENE_FIGHT,
-  SCENE_LAYER_SHEETS,
+  SCENE_MAGES,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import { metFigure } from "../../dist/browser/view/scene-archetype.js";
@@ -103,7 +103,7 @@ test("a creature stands clear of a character that lies dead beside it, on either
         creature.x >= 0 && creature.x + creature.width <= SCENE.width,
         `${id} at ${mageX}: out of the scene`,
       );
-      for (const [archetype, { death }] of Object.entries(SCENE_LAYER_SHEETS)) {
+      for (const [archetype, { death }] of Object.entries(SCENE_MAGES)) {
         const lying = characterPixels(
           archetype,
           death.first + death.frames - 1,
@@ -140,7 +140,7 @@ test("the muzzle of the fox does not reach the mushroom in a fight at the herb, 
 
 test("the figure of an archetype met beside an attacking creature stands on neither the creature nor the character", () => {
   for (const [id, sheets] of Object.entries(SCENE_CREATURES))
-    for (const [archetype, { idle }] of Object.entries(SCENE_LAYER_SHEETS))
+    for (const [archetype, { idle }] of Object.entries(SCENE_MAGES))
       for (const mageX of PLACES) {
         const creature = standingCreature(id, mageX);
         const drawing = {
