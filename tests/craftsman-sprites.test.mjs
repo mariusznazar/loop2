@@ -208,14 +208,41 @@ test("the committed tunic joins the committed craftsman in every frame", () => {
     }
 });
 
-// The box of the figure in each frame of a committed file, its right and bottom edges exclusive.
-function figureBoxes(name, frames) {
+// The column each sheet starts at in the committed frames pictures of the layers; bending is a
+// finished file of its own.
+const FIRST_COLUMN = { idle: 0, run: 4, death: 10 };
+
+const committedPicture = (name, width, height) => {
   const file = `craftsman-${name}.png`;
   const picture = readPicture(join(spritesOf(REPOSITORY), file));
-  assert.deepEqual([picture.width, picture.height], [frames * 64, 64], file);
-  return Array.from({ length: frames }, (_, frame) =>
-    opaqueBox(crop(picture, frame * 64, 0, 64, 64, file)),
-  );
+  assert.deepEqual([picture.width, picture.height], [width, height], file);
+  return picture;
+};
+
+// The box of the craftsman in his starting clothes in each frame of a sheet, its right and bottom
+// edges exclusive: of bending in its finished file, of the others in the committed layers, whose
+// six rows of depths all lie in one frame.
+function figureBoxes(name, frames) {
+  const bending = name === "bend";
+  const pictures = bending
+    ? [committedPicture(name, frames * 64, 64)]
+    : DRESSED.map((layer) => committedPicture(layer, 18 * 64, 6 * 64));
+  return Array.from({ length: frames }, (_, frame) => {
+    const left = ((bending ? 0 : FIRST_COLUMN[name]) + frame) * 64;
+    const boxes = pictures
+      .flatMap((picture) =>
+        Array.from({ length: picture.height / 64 }, (_, depth) =>
+          opaqueBox(crop(picture, left, depth * 64, 64, 64, name)),
+        ),
+      )
+      .filter((box) => box !== null);
+    return {
+      left: Math.min(...boxes.map((box) => box.left)),
+      right: Math.max(...boxes.map((box) => box.right)),
+      top: Math.min(...boxes.map((box) => box.top)),
+      bottom: Math.max(...boxes.map((box) => box.bottom)),
+    };
+  });
 }
 
 test("the standing craftsman lies in columns 16-47 and rows 30-63 of each frame", () => {

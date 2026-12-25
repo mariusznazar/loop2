@@ -11,6 +11,17 @@
 // place, each `craftsman-` picture there that it no longer makes. After a change of an input, run it,
 // remove the files it names as obsolete and commit all it wrote; none of it is edited by hand.
 // Built-in modules and the mage's joining only.
+//
+// A new worn thing, `<name>` being its item's identifier in lower-case words with hyphens:
+// 1. Draw `<name>.png` in the materials of both characters, `assets/sprite-sources/mage/` and
+//    `assets/sprite-sources/craftsman/`, in the cell of every drawing of the parts of its place.
+// 2. Add `<name>` to `gear.worn` in `parts.json` of both.
+// 3. Run `node scripts/mage-sprites.mjs` and `node scripts/craftsman-sprites.mjs`.
+// 4. Add the item's entry, `layer("<name>")`, to `worn` in `src/browser/sim/data/worn-things.ts`.
+// 5. Name its four files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
+// 6. Look at it on the drawings page (`npm run drawings`).
+// 7. Run `worn-coverage`, `worn-layers` and `icons` of `tests/view/`, which name what is missing,
+//    and add it to the lists of `scene-pictures`, `drawings-list` and `drawings-page` there.
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makePictures, reportOf } from "./mage-sprites.mjs";
 
