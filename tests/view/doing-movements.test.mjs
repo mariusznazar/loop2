@@ -77,8 +77,8 @@ test("„Wędruj”, „Idź” and „Idź — ognisko” walk in one movement 
     );
 });
 
-test("„Idź” and „Idź — ognisko” go in the ordinary step with empty hands", () => {
-  // decision: D-720 "At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with nothing in its hands"
+test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop in the hands", () => {
+  // decision: D-720 "At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with no prop in its hands"
   for (const kind of ["walkTo", "walkToCampfire"])
     for (const phase of ["way", "place"]) {
       const { movement, held } = chosen(kind, null, phase);

@@ -549,14 +549,27 @@ test("a list of variants that cannot be read gives one sentence and the foot", (
     assert.ok(document.querySelector(".drawings-foot"), "the foot stays");
   }));
 
-test("the choice of the outfit lists the outfits of the data and dresses the figures of the characters", () =>
+test("the choices of the outfit and of the weapon list those of the data and dress and arm the figures of the characters", () =>
   withPage(async ({ window, document, root }) => {
     const browser = fakeBrowser();
     browser.penOn(window);
     await mount(root, browser);
-    const list = [...document.querySelectorAll("select.select-list")].find(
-      (each) =>
-        each.closest(".drawings-choice").textContent.includes("Ubranie"),
+    const listOf = (name) =>
+      [...document.querySelectorAll("select.select-list")].find((each) =>
+        each.closest(".drawings-choice").textContent.includes(name),
+      );
+    const choose = (from, label) =>
+      inAct(() => {
+        from.value = [...from.options].find(
+          (option) => option.textContent === label,
+        ).value;
+        fire(from, "change");
+      });
+    const list = listOf("Ubranie");
+    const weapons = listOf("Broń");
+    assert.deepEqual(
+      [...weapons.options].map((option) => option.textContent),
+      ["bez broni", "patyk", "tłuk", "kamienny nóż", "włócznia", "nóż z kła"],
     );
     assert.deepEqual(
       [...list.options].map((option) => option.textContent),
@@ -595,17 +608,20 @@ test("the choice of the outfit lists the outfits of the data and dresses the fig
     assert.ok(shown("postój").has("mage-start-torso.png"));
     assert.ok(!shown("postój").has("mage-fiber-tunic.png"));
 
-    await inAct(() => {
-      list.value = [...list.options].find(
-        (option) => option.textContent === "kaftan z włókna",
-      ).value;
-      fire(list, "change");
-    });
+    await choose(list, "kaftan z włókna");
     for (const label of ["postój", "bieg", "śmierć"]) {
       assert.ok(shown(label).has("mage-fiber-tunic.png"), label);
       assert.ok(!shown(label).has("mage-start-torso.png"), label);
     }
     assert.ok(shown("Wędruj").has("mage-fiber-tunic-parts.png"));
     assert.deepEqual([...shown("schylanie")], ["mage-bend.png"]);
+
+    // A weapon joins the outfit chosen, in every movement that leaves the hand free.
+    assert.ok(!shown("postój").has("held-weapons.png"));
+    await choose(weapons, "włócznia");
+    for (const label of ["postój", "bieg", "śmierć", "Wędruj"])
+      assert.ok(shown(label).has("held-weapons.png"), label);
+    assert.ok(shown("postój").has("mage-fiber-tunic.png"));
+    assert.ok(!shown("Wyrzuć").has("held-weapons.png"));
     assert.equal(lastCopies(browser).size, bend);
   }));

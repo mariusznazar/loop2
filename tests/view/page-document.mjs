@@ -65,7 +65,12 @@ function openWindow() {
   const { getContext } = window.HTMLCanvasElement.prototype;
   window.HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
     return kind === "2d"
-      ? { clearRect() {}, drawImage() {} }
+      ? {
+          clearRect() {},
+          drawImage() {},
+          setTransform() {},
+          resetTransform() {},
+        }
       : getContext.call(this, kind, ...rest);
   };
   new MutationObserver(() => {
@@ -140,6 +145,8 @@ export function drawnPictures(window) {
         drawn
           .get(canvas)
           .add(picture.getAttribute("src").replace("/sprites/", "")),
+      setTransform() {},
+      resetTransform() {},
     };
   };
   return (canvas) => [...(drawn.get(canvas) ?? [])].sort();

@@ -1,8 +1,8 @@
 /**
- * The drawings page (D-600): the choice of the map, of the streak and of the outfit of the characters
- * at the top, and under it every drawing of the list, by kind. The page loads the pictures, gives them to the drawing unit and tells it
- * each choice; what the unit draws on, the opener of the stage and the loading of a picture come in as
- * arguments. Nothing runs when the module is imported.
+ * The drawings page (D-600): the choice of the map, of the streak and of the outfit and the weapon of the
+ * characters at the top, and under it every drawing of the list, by kind. The page loads the pictures,
+ * gives them to the drawing unit and tells it each choice; what the unit draws on, the opener of the stage
+ * and the loading of a picture come in as arguments. Nothing runs when the module is imported.
  */
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
@@ -20,7 +20,12 @@ import type {
   DrawingUnit,
   DrawingUnitDeps,
 } from "./drawing-unit.js";
-import { drawingsList, drawnMaps, outfitsOf } from "./drawings-list.js";
+import {
+  drawingsList,
+  drawnMaps,
+  outfitsOf,
+  weaponsOf,
+} from "./drawings-list.js";
 import type {
   DrawingGroup,
   DrawingKind,
@@ -28,6 +33,7 @@ import type {
   DrawnMap,
   Outfit,
   Variant,
+  WeaponChoice,
 } from "./drawings-list.js";
 
 export type DrawingsPageDeps = Omit<DrawingUnitDeps, "pictures" | "tell"> & {
@@ -135,8 +141,8 @@ type PageProps = {
   /** The maps to choose from; their landscapes and hours stay the same objects, which the unit compares. */
   maps: readonly DrawnMap[];
   groups: readonly DrawingGroup[];
-  /** Made once, so that the unit tells an outfit by the object itself. */
   outfits: readonly Outfit[];
+  weapons: readonly WeaponChoice[];
 };
 
 /** A choice of one of the options of a list, under its name. */
@@ -166,15 +172,19 @@ function ListChoice({
   );
 }
 
-function Page({ deps, maps, groups, outfits }: PageProps) {
+function Page({ deps, maps, groups, outfits, weapons }: PageProps) {
   const [map, setMap] = useState(maps[0].key);
   const [warmth, setWarmth] = useState(0);
   const [outfit, setOutfit] = useState(outfits[0].key);
+  const [weapon, setWeapon] = useState(weapons[0].key);
   const { landscape, hour } = maps.find(({ key }) => key === map) ?? maps[0];
   const { gear } = outfits.find(({ key }) => key === outfit) ?? outfits[0];
+  const { item } = weapons.find(({ key }) => key === weapon) ?? weapons[0];
+  // The unit tells what the characters show by the object itself, so it is made anew with a choice alone.
+  const shown = useMemo(() => ({ ...gear, mainHand: item }), [gear, item]);
   const choice = useMemo(
-    () => ({ landscape, hour, warmth, gear }),
-    [landscape, hour, warmth, gear],
+    () => ({ landscape, hour, warmth, gear: shown }),
+    [landscape, hour, warmth, shown],
   );
   const [cannotDraw, setCannotDraw] = useState(false);
   const unit = useDrawingUnit(deps, groups, choice, setCannotDraw);
@@ -204,6 +214,12 @@ function Page({ deps, maps, groups, outfits }: PageProps) {
           options={outfits.map(({ key, label }) => [key, label] as const)}
           value={outfit}
           onChoose={setOutfit}
+        />
+        <ListChoice
+          name="Broń"
+          options={weapons.map(({ key, label }) => [key, label] as const)}
+          value={weapon}
+          onChoose={setWeapon}
         />
       </div>
       {cannotDraw && (
@@ -257,8 +273,9 @@ export function createDrawingsPage(
   const groups = drawingsList(data, variants);
   const maps = drawnMaps(data);
   const outfits = outfitsOf(data);
+  const weapons = weaponsOf(data);
   flushSync(() => {
-    root.render(<Page {...{ deps, maps, groups, outfits }} />);
+    root.render(<Page {...{ deps, maps, groups, outfits, weapons }} />);
   });
   return { element, dispose: () => root.unmount() };
 }

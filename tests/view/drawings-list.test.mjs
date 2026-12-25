@@ -817,7 +817,9 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", ...layers].map((name) => `/sprites/${name}.png`).sort(),
+      ["rod", "held-weapons", ...layers]
+        .map((name) => `/sprites/${name}.png`)
+        .sort(),
     );
   }
   // An animal moves by its own descriptions alone.
@@ -943,7 +945,9 @@ test("the ready motions of a character other than bending are figures of layers,
     rowOf(mage, "idle")
       .cells[0].loads.map((load) => load.href)
       .sort(),
-    LAYERS.map((name) => `/sprites/mage-${name}.png`),
+    ["held-weapons", ...LAYERS.map((name) => `mage-${name}`)].map(
+      (name) => `/sprites/${name}.png`,
+    ),
   );
   assert.equal(ready("death").grey, true);
   assert.equal(ready("idle").grey, false);

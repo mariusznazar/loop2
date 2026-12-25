@@ -1539,7 +1539,7 @@ test("the drawing holds the met archetype in its starting clothes at the stop of
   const { met } = sceneDrawing(meeting);
   assert.deepEqual(
     [
-      met.dress.map(({ pictures }) => pictures.frames.file),
+      met.dress.layers.map(({ pictures }) => pictures.frames.file),
       met.columns.run.frames,
     ],
     [
@@ -1699,7 +1699,7 @@ test("the mage's frames of dying are six, on layers of pixels alone, the first s
   assert.equal(frames, 6);
   const dress = dressOf("elementalMage", null);
   const images = new Map(
-    dress.map(({ pictures }) => [
+    dress.layers.map(({ pictures }) => [
       pictures.frames.file,
       decodePng(pictures.frames.file),
     ]),

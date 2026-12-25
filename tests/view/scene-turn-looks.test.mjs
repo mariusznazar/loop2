@@ -473,14 +473,15 @@ const dressedLooks = (after) =>
     after,
   );
 
-test("a look holds the worn places before its first step and as each step leaves them", () => {
+test("a look holds what the character shows of its gear before its first step and as each step leaves it", () => {
   const looks = dressedLooks([
     { creature: GEAR, character: CAPPED },
     { creature: BROKEN, character: BROKEN },
   ]);
-  const shield = { secondHand: "hideShield" };
-  const both = { head: "fiberCap", secondHand: "hideShield" };
-  const cap = { head: "fiberCap" };
+  const mainHand = "stick";
+  const shield = { mainHand, secondHand: "hideShield" };
+  const both = { mainHand, head: "fiberCap", secondHand: "hideShield" };
+  const cap = { mainHand, head: "fiberCap" };
   assert.deepEqual(
     looks.map(({ worn, steps }) => [worn, steps.map((step) => step.worn)]),
     [
@@ -497,4 +498,18 @@ test("turns that differ in the clothes alone do not look the same", () => {
   const [one] = dressedLooks([kept, kept]);
   const [other] = dressedLooks([capped, capped]);
   assert.equal(sameTurnLook(one, other), false);
+});
+
+test("turns that differ in the weapon in the hand alone do not look the same", () => {
+  const kept = { creature: GEAR, character: GEAR };
+  const armed = { ...GEAR, mainHand: "spear" };
+  const [one] = dressedLooks([kept, kept]);
+  const [other] = dressedLooks([kept, { creature: GEAR, character: armed }]);
+  assert.equal(sameTurnLook(one, other), true, "precondition: the first turn");
+  const [, after] = dressedLooks([kept, kept]);
+  const [, afterArmed] = dressedLooks([
+    kept,
+    { creature: GEAR, character: armed },
+  ]);
+  assert.equal(sameTurnLook(after, afterArmed), false);
 });

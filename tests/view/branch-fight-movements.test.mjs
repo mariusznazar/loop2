@@ -27,7 +27,7 @@ test("„Rzuć” and „Kopnij w łapę” have a described movement that no ot
 });
 
 // Catches a movement that would leave the character off its place at the end of its turn.
-test("each of the two plays once and ends on the place it began at, with empty hands", () => {
+test("each of the two plays once and ends on the place it began at, with no thing of its own in the hands", () => {
   for (const kind of ["throwWeapon", "kickPaw"]) {
     const { images, repeats } = movementOf(kind);
     const last = images.at(-1);

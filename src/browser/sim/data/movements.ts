@@ -38,6 +38,16 @@ export type ThingPose = {
   turns?: QuarterTurns;
 };
 
+/** How the weapon the character wields lies in the near hand (D-540). */
+export type WeaponPose = ThingPose & {
+  /**
+   * Whole pixels, the way the figure faces and up, by which its grip stands off the point of the hand
+   * where the weapon would else cover the face, reach into the ground or hide behind the hand. The hand
+   * still lies on the weapon: it holds it a pixel aside or elsewhere along its length.
+   */
+  shift?: { forward: number; up: number };
+};
+
 /**
  * The frame of a described movement, shared by a character's and an animal's (D-710, D-834): the
  * images, of which each may say how long it lasts, the rhythm and the picture it stands on.
@@ -66,7 +76,21 @@ export type MovementImage = {
    * as after throwing the thing away.
    */
   things?: Partial<Record<Hand, ThingPose>>;
+  /**
+   * How the weapon lies in the near hand; every image of a movement that leaves that hand free gives
+   * it, and no other.
+   */
+  weapon?: WeaponPose;
 };
+
+/**
+ * Whether a movement leaves the near hand, the one that strikes, free for the weapon the character
+ * wields (D-540). A hand that only rests is free, and one that casts a spell in a fight is too, since it
+ * holds nothing. A hand is busy that gathers, works or holds a thing, the weapon of a blow or a throw
+ * among them, and so is one that steadies or works at the thing of the other hand, which `holds` does
+ * not say.
+ */
+export type WeaponHand = "free" | "busy";
 
 /** When a movement plays: on the way, at the place of the doing, or both. */
 export type MovementWhen = "way" | "place" | "both";
@@ -75,6 +99,7 @@ export type DescribedMovement = TimedMovement<MovementImage> & {
   kind: "described";
   /** At the place where not given. */
   when?: MovementWhen;
+  weaponHand: WeaponHand;
   /**
    * The hands that hold a thing, each with the thing it holds unless a play gives another, or with
    * null where only a play fills it.
@@ -84,11 +109,12 @@ export type DescribedMovement = TimedMovement<MovementImage> & {
 
 /**
  * A movement drawn as a sheet of the character: it has the beat of the scene's frames, repeats and
- * stands on its first frame.
+ * stands on its first frame. How the weapon lies in the ready frames stands in `ready-hands.ts`.
  */
 export type SheetMovement = {
   kind: "sheet";
   sheet: "idle" | "run" | "bend";
+  weaponHand: WeaponHand;
   /** At the place where not given. */
   when?: MovementWhen;
 };
@@ -105,9 +131,9 @@ export type Movements = Readonly<Record<string, Movement>> & {
 };
 
 export const MOVEMENTS = {
-  stand: { kind: "sheet", sheet: "idle" },
-  run: { kind: "sheet", sheet: "run", when: "way" },
-  bend: { kind: "sheet", sheet: "bend" },
+  stand: { kind: "sheet", sheet: "idle", weaponHand: "free" },
+  run: { kind: "sheet", sheet: "run", when: "way", weaponHand: "free" },
+  bend: { kind: "sheet", sheet: "bend", weaponHand: "busy" },
   ...GATHERING_MOVEMENTS,
   ...DOING_MOVEMENTS,
   ...FIGHT_MOVEMENTS,

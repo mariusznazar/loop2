@@ -12,7 +12,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
-import type { WornPlace } from "../sim/data/worn-things.js";
 import type { Gear } from "../sim/types.js";
 import {
   drawStanding,
@@ -20,7 +19,7 @@ import {
   type StandingPictures,
   standingStrip,
 } from "./standing-strip.js";
-import { dressOf } from "./worn-layers.js";
+import { dressOf, type ShownPlace } from "./worn-layers.js";
 
 export function StandingFigure({
   archetypeId,
@@ -29,8 +28,8 @@ export function StandingFigure({
   pictures = STANDING_PICTURES,
 }: {
   archetypeId: ArchetypeId;
-  /** What the character wears; null for the starting clothes. */
-  gear: Readonly<Partial<Pick<Gear, WornPlace>>> | null;
+  /** What the character wears and wields; null for the starting clothes and an empty hand. */
+  gear: Readonly<Partial<Pick<Gear, ShownPlace>>> | null;
   moving?: boolean;
   pictures?: StandingPictures;
 }) {
@@ -45,9 +44,13 @@ export function StandingFigure({
     const element = canvas.current;
     if (loaded === null || element === null) return;
     const dress = dressOf(archetypeId, gear);
-    const files = dress.map(({ pictures }) => pictures.frames.file).join();
-    if (element.dataset.dress === files) return;
-    element.dataset.dress = files;
+    // The weapons share one file, so a weapon is told by its identifier.
+    const drawn = [
+      ...dress.layers.map(({ pictures }) => pictures.frames.file),
+      ...(dress.weapon ? [dress.weapon.id] : []),
+    ].join();
+    if (element.dataset.dress === drawn) return;
+    element.dataset.dress = drawn;
     const pen = element.getContext("2d");
     if (pen === null) {
       console.error(

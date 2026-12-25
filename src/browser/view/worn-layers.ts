@@ -1,10 +1,15 @@
 /**
- * What a character shows of its gear: the layers of its dress, in the order of the data, and how a
- * ready frame is laid of them. Which things there are, and where each is drawn, stands in the data.
- * Pure; nothing runs when the module is imported.
+ * What a character shows of its gear: the layers of its dress, in the order of the data, the weapon in its
+ * hand and how a ready frame is laid of them. Which things there are, and where each is drawn, stands in
+ * the data. Pure; nothing runs when the module is imported.
  */
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { FIGURE_PARTS, type FigurePart } from "../sim/data/figure-parts.js";
+import type { HeldThing } from "../sim/data/figures.js";
+import { WIELDING_SLOT } from "../sim/data/gear.js";
+import { WEAPON_THINGS } from "../sim/data/held-things.js";
+import type { ThingId } from "../sim/data/movements.js";
+import { READY_HANDS, type ReadyHand } from "../sim/data/ready-hands.js";
 import {
   ARCHETYPE_LAYERS,
   type ArchetypeLayers,
@@ -15,7 +20,7 @@ import {
   type WornPlace,
 } from "../sim/data/worn-things.js";
 import type { Gear } from "../sim/types.js";
-import type { FigureLayer } from "./scene-figure.js";
+import { aroundHeld, type FigureLayer, thingLayer } from "./scene-figure.js";
 
 /** One layer a character shows: its pictures and where they are drawn. */
 export type DressLayer = {
@@ -26,8 +31,21 @@ export type DressLayer = {
   depths: readonly number[];
 };
 
-/** The layers a character shows now, from back to front. */
-export type Dress = readonly DressLayer[];
+/** The weapon a character wields, with the hand of each ready frame of its archetype. */
+export type WieldedWeapon = {
+  id: ThingId;
+  thing: HeldThing;
+  hands: readonly ReadyHand[];
+};
+
+/** What a character shows now: its layers, from back to front, and its weapon, null with none. */
+export type Dress = {
+  layers: readonly DressLayer[];
+  weapon: WieldedWeapon | null;
+};
+
+/** The places of the gear a character shows: those worn on the body and the hand that strikes. */
+export type ShownPlace = WornPlace | typeof WIELDING_SLOT;
 
 const EVERY_DEPTH = Array.from({ length: DEPTHS }, (_, depth) => depth);
 
@@ -38,47 +56,69 @@ const BODY = {
 
 /**
  * The dress of a character of an archetype with the gear given, or in its starting clothes with none.
- * An item takes the place of the starting clothes of its own place; the main hand and the pockets are
- * not read. An item with no layers for the archetype counts as not worn, so that nothing is half
- * drawn.
+ * An item takes the place of the starting clothes of its own place; the pockets are not read. An item
+ * with no layers for the archetype counts as not worn, so that nothing is half drawn, and only a weapon
+ * shows in the hand.
  */
 export function dressOf(
   archetype: ArchetypeId,
-  gear: Readonly<Partial<Pick<Gear, WornPlace>>> | null,
+  gear: Readonly<Partial<Pick<Gear, ShownPlace>>> | null,
   layers: Readonly<
     Partial<Record<ArchetypeId, ArchetypeLayers>>
   > = ARCHETYPE_LAYERS,
 ): Dress {
   const { body, start, worn } = layers[archetype]!;
   const starting: Readonly<Partial<Record<WornPlace, LayerPictures>>> = start;
-  return LAYER_ORDER.flatMap((entry): DressLayer[] => {
+  const shown = LAYER_ORDER.flatMap((entry): DressLayer[] => {
     if (entry === "held") return [];
     if (entry === "body") return [{ entry, pictures: body, ...BODY }];
     const item = gear?.[entry];
     const pictures = (item ? worn[item] : undefined) ?? starting[entry];
     return pictures ? [{ entry, pictures, ...WORN_PLACES[entry] }] : [];
   });
+  const wielded = gear?.[WIELDING_SLOT];
+  const thing = wielded ? WEAPON_THINGS[wielded] : undefined;
+  return {
+    layers: shown,
+    weapon:
+      wielded && thing
+        ? { id: wielded, thing, hands: READY_HANDS[archetype] }
+        : null,
+  };
 }
 
 /**
  * One frame of the ready sheets, by its column in the layers' frames pictures, as cells from the back
- * to the front: for each depth every layer that can fill it, whole in the figure's frame.
+ * to the front: for each depth every layer that can fill it, whole in the figure's frame, and at the
+ * depth of the near arm the weapon in its hand.
  */
 export function readyFrame(
-  dress: Dress,
+  { layers, weapon }: Dress,
   column: number,
   mirrored: boolean,
 ): FigureLayer[] {
-  return EVERY_DEPTH.flatMap((depth) =>
-    dress
+  const hand = weapon?.hands[column];
+  return EVERY_DEPTH.flatMap((depth) => {
+    const worn = layers
       .filter(({ depths }) => depths.includes(depth))
-      .map(({ pictures: { frames } }) => ({
-        picture: frames,
-        cell: depth * frames.frames + column,
-        x: 0,
-        y: 0,
-        turns: 0,
-        mirrored,
-      })),
-  );
+      .map(({ entry, pictures: { frames } }) => ({
+        entry,
+        layer: {
+          picture: frames,
+          cell: depth * frames.frames + column,
+          x: 0,
+          y: 0,
+          turns: 0,
+          mirrored,
+        } satisfies FigureLayer,
+      }));
+    if (!weapon || hand?.depth !== depth) return aroundHeld(worn, null);
+    const faces = mirrored ? "left" : "right";
+    const pose = hand.own?.[weapon.id] ?? hand.weapon;
+    const { width } = worn[0].layer.picture;
+    return aroundHeld<FigureLayer>(
+      worn,
+      thingLayer(weapon.thing, pose, hand, faces, width),
+    );
+  });
 }

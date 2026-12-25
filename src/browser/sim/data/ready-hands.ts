@@ -1,0 +1,141 @@
+/**
+ * The near hand of each ready frame of each archetype and how the weapon the character wields lies in it
+ * (D-540), by the column of the frame in the pictures of the layers. A finished frame keeps no point of
+ * its hand, so it is written here: the place and the depth are those the materials of the character give
+ * (`joinFigure` in `scripts/mage-sprites.mjs`), and a test holds the two together.
+ */
+import type { ArchetypeId } from "./archetypes.js";
+import type { CellPixel } from "./figures.js";
+import type { ThingId, ThingPose, WeaponPose } from "./movements.js";
+
+export type ReadyHand = CellPixel & {
+  /** The rank of the near arm in the frame, 0 the farthest. */
+  depth: number;
+  weapon: WeaponPose;
+  /** The poses of the weapons that need one of their own here, as a long one does near the face. */
+  own?: Readonly<Partial<Record<ThingId, WeaponPose>>>;
+};
+
+/** Where the weapon points on a figure facing right. */
+const HANGS: ThingPose = { drawing: "straight" };
+const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
+const BACK: ThingPose = { drawing: "straight", turns: 3 };
+const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
+const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
+const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
+
+/**
+ * Level ahead from an arm that hangs, held behind its middle, so that the hand covers little of a short
+ * weapon and the longest one clears the ground.
+ */
+export const AT_SIDE: WeaponPose = {
+  ...AHEAD,
+  shift: { forward: 2, up: 0 },
+};
+
+export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
+  {
+    elementalMage: [
+      // Standing.
+      { x: 27, y: 55, depth: 5, weapon: AT_SIDE },
+      { x: 27, y: 56, depth: 5, weapon: AT_SIDE },
+      { x: 27, y: 56, depth: 5, weapon: AT_SIDE },
+      { x: 27, y: 55, depth: 5, weapon: AT_SIDE },
+      // Running.
+      { x: 23, y: 53, depth: 5, weapon: DOWN_AHEAD },
+      { x: 27, y: 55, depth: 5, weapon: AT_SIDE },
+      { x: 35, y: 52, depth: 5, weapon: DOWN_AHEAD },
+      {
+        x: 35,
+        y: 52,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 1, up: 0 } },
+      },
+      { x: 27, y: 56, depth: 5, weapon: AT_SIDE },
+      { x: 23, y: 53, depth: 5, weapon: DOWN_AHEAD },
+      // Dying.
+      {
+        x: 31,
+        y: 46,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 2, up: -3 } },
+        own: { spear: { ...DOWN_AHEAD, shift: { forward: 4, up: -5 } } },
+      },
+      {
+        x: 33,
+        y: 47,
+        depth: 5,
+        weapon: { ...HANGS, shift: { forward: -1, up: -3 } },
+        own: { spear: { ...DOWN_BEHIND, shift: { forward: -4, up: -5 } } },
+      },
+      { x: 26, y: 60, depth: 5, weapon: AHEAD },
+      {
+        x: 40,
+        y: 59,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: -1 } },
+      },
+      { x: 43, y: 58, depth: 5, weapon: AHEAD },
+      {
+        x: 28,
+        y: 60,
+        depth: 5,
+        weapon: { ...UP_BEHIND, shift: { forward: -1, up: 1 } },
+        own: { spear: { ...UP_BEHIND, shift: { forward: -3, up: 2 } } },
+      },
+    ],
+    craftsman: [
+      // Standing.
+      { x: 30, y: 54, depth: 5, weapon: AT_SIDE },
+      { x: 30, y: 54, depth: 5, weapon: AT_SIDE },
+      { x: 30, y: 54, depth: 5, weapon: AT_SIDE },
+      { x: 30, y: 54, depth: 5, weapon: AT_SIDE },
+      // Running.
+      { x: 23, y: 53, depth: 5, weapon: DOWN_AHEAD },
+      { x: 29, y: 54, depth: 5, weapon: AT_SIDE },
+      { x: 35, y: 51, depth: 5, weapon: DOWN_AHEAD },
+      { x: 35, y: 52, depth: 5, weapon: DOWN_AHEAD },
+      { x: 29, y: 56, depth: 5, weapon: AT_SIDE },
+      {
+        x: 23,
+        y: 54,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 0, up: 1 } },
+      },
+      // Dying.
+      {
+        x: 30,
+        y: 45,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: -1 } },
+      },
+      {
+        x: 32,
+        y: 46,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 0, up: -1 } },
+      },
+      { x: 27, y: 60, depth: 5, weapon: AHEAD },
+      {
+        x: 33,
+        y: 61,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: 1 } },
+      },
+      {
+        x: 38,
+        y: 60,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: 0 } },
+      },
+      {
+        x: 40,
+        y: 59,
+        depth: 5,
+        weapon: { ...BACK, shift: { forward: -1, up: -1 } },
+        own: { spear: { ...BACK, shift: { forward: -8, up: 0 } } },
+      },
+      { x: 26, y: 60, depth: 4, weapon: BACK },
+      { x: 25, y: 54, depth: 4, weapon: UP_BEHIND },
+    ],
+  };

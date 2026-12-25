@@ -1,6 +1,6 @@
-// The badges of the gear on the screen of a map run (D-311, D-455): the main hand first, with the blows
-// its weapon has left (D-467), then the pockets, each named with the words of its place and of its item,
-// and a tool of a pocket with the uses it has left (D-467). The same words of the wear of the weapon
+// The badges of the gear on the screen of a map run (D-930, D-455): the main hand first, with the blows
+// its weapon has left (D-467), then the pockets, a tool with the uses it has left (D-467), and then what is
+// worn, each named with the words of its item and of its place. The same words of the wear of the weapon
 // serve the screen Postać (D-467), and the words of a piece, which follow its kind, serve its other
 // slots and the tiles of the chest of Siedziba (D-461, D-475).
 import type { EnchantmentKind } from "../sim/data/enchanting.js";
@@ -177,11 +177,24 @@ function silentWords(piece: Piece | null, mapId: MapId): string {
 }
 
 /**
+ * The entries of the gear for the other hand and what is worn on the body, in the order of the slots:
+ * the name and the place alone, as in „kaftan z włókna na tułowiu” (D-930).
+ */
+function wornEntries(gear: Gear): GearEntry[] {
+  return (Object.keys(GEAR_SLOTS) as GearSlot[]).flatMap((slot) => {
+    const place = GEAR_SLOTS[slot];
+    const item = gear[slot];
+    if (place === "mainHand" || place === "pocket" || item === null) return [];
+    return [{ item, text: `${ITEMS[item].name} ${GEAR_PLACES[place].line}` }];
+  });
+}
+
+/**
  * The entries of the gear of a character of a map run on the map `mapId`: the main hand's piece with the
  * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
  * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), with
- * `silentWords` closing them, then what the pockets hold (`pocketEntries`); none where the character
- * holds nothing.
+ * `silentWords` closing them, then what the pockets hold (`pocketEntries`) and what is worn
+ * (`wornEntries`); none where the character has nothing on its gear.
  */
 function gearEntries(
   character: { gear: Gear; gearPieces: GearPieces; wear: Wear },
@@ -200,14 +213,14 @@ function gearEntries(
       text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${words}`,
     });
   }
-  entries.push(...pocketEntries(gear, gearPieces));
+  entries.push(...pocketEntries(gear, gearPieces), ...wornEntries(gear));
   return entries;
 }
 
 /**
- * The badges of the gear of a character of a map run on the map `mapId` (D-311, D-467): one for each
- * entry of the line of the gear, in its order, with the icon of its item; none where the character holds
- * nothing, the „nic” under the heading being the screen's. Pure: it reads the character and changes
+ * The badges of the gear of a character of a map run on the map `mapId` (D-930, D-467): one for each
+ * entry of the line of the gear, in its order, with the icon of its item; none where the character has
+ * nothing on its gear, the „nic” under the heading being the screen's. Pure: it reads the character and changes
  * nothing.
  */
 export function gearBadges(

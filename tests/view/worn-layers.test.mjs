@@ -33,7 +33,7 @@ const MADE_UP = {
 };
 const UNDRESSED = ["body", "start-legs", "start-torso", "start-head"];
 const shown = (gear) =>
-  dressOf("elementalMage", gear, MADE_UP).map(
+  dressOf("elementalMage", gear, MADE_UP).layers.map(
     (layer) => layer.pictures.frames.file,
   );
 
@@ -55,7 +55,7 @@ const HIDING = {
   "a shield": [{ secondHand: "hideShield" }, ["shield", ...UNDRESSED]],
   "a carrier": [{ back: "hideCarrier" }, [...UNDRESSED, "carrier"]],
   "an item with no layers": [{ torso: "furTunic" }, UNDRESSED],
-  "what the hand and a pocket hold": [
+  "no weapon in the hand and a thing in a pocket": [
     { mainHand: "fiberTunic", pocket1: "fiberCap" },
     UNDRESSED,
   ],
@@ -67,3 +67,36 @@ for (const [what, [gear, expected]] of Object.entries(HIDING))
     // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
     assert.deepEqual(shown(gear), expected);
   });
+
+test("the main hand shows the weapon it holds and nothing else that lies in it", () => {
+  // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield, a pack on the back and a weapon in the hand, each seen from the moment it is put on until it is taken off or worn out."
+  const weaponOf = (gear) => dressOf("craftsman", gear).weapon;
+  assert.equal(weaponOf({ mainHand: "spear" }).id, "spear");
+  for (const gear of [null, {}, { mainHand: null }, { mainHand: "bandage" }])
+    assert.equal(weaponOf(gear), null, JSON.stringify(gear));
+});
+
+test("a ready frame of a character with a weapon is the frame without it and the weapon alone", () => {
+  for (const mirrored of [false, true]) {
+    const bare = readyFrame(dressOf("craftsman", null), 4, mirrored);
+    const armed = dressOf("craftsman", { mainHand: "stick" });
+    const cells = readyFrame(armed, 4, mirrored);
+    const isWeapon = ({ picture }) => picture === armed.weapon.thing.picture;
+    assert.equal(cells.filter(isWeapon).length, 1);
+    assert.deepEqual(
+      cells.filter((cell) => !isWeapon(cell)),
+      bare,
+    );
+  }
+});
+
+test("a mirrored ready frame holds the weapon in the mirrored place", () => {
+  const armed = dressOf("elementalMage", { mainHand: "stick" });
+  const [right, left] = [false, true].map((mirrored) =>
+    readyFrame(armed, 0, mirrored).find(
+      ({ picture }) => picture === armed.weapon.thing.picture,
+    ),
+  );
+  assert.equal(left.mirrored, true);
+  assert.deepEqual([left.x, left.y], [64 - 20 - right.x, right.y]);
+});

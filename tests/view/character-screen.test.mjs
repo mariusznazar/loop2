@@ -2279,7 +2279,7 @@ test("a craftsman stands as the craftsman in the header card and among the slots
 test("the figure among the slots and the picture in the header card wear what the tiles of the gear show, at once after a put on or a take off, also in a manual map run whose worn thing broke", async () => {
   // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show"
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
-  // decision: D-445 "The figure wears what the character has on its gear at the head, the torso, the legs, the second hand and the back, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
+  // decision: D-445 "The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
   // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);

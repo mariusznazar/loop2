@@ -9,7 +9,7 @@ import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import { figureLayers } from "../../dist/browser/view/scene-figure.js";
 import { playedMovements } from "../../dist/browser/view/scene-movement.js";
 import { choiceOf, COMBAT, FIGHT } from "./fight-kinds.mjs";
-import { decodePng } from "./png-pixels.mjs";
+import { filled } from "./figure-pixels.mjs";
 
 /** A thing for every item, so that what a hand is given shows also for an item with no picture yet. */
 const EVERY_THING = Object.fromEntries(
@@ -58,34 +58,11 @@ const FACE = new Set([
   "236,237,237",
 ]);
 
-/** The filled pixels of a layer, as `x,y` of the frame, with the colour of each; `sheets` keeps what is read. */
-function filled({ picture, cell, x, y, turns, mirrored }, sheets) {
-  const { file, width, height } = picture;
-  assert.equal(mirrored, false, "precondition: a figure facing right");
-  if (!sheets.has(file)) sheets.set(file, decodePng(file).pixels);
-  const pixels = sheets.get(file);
-  const found = new Map();
-  for (let row = 0; row < height; row++)
-    for (let column = 0; column < width; column++) {
-      const [r, g, b, a] = pixels[row][cell * width + column];
-      if (a === 0) continue;
-      const [right, down] = [
-        [column, row],
-        [row, width - 1 - column],
-        [width - 1 - column, height - 1 - row],
-        [height - 1 - row, column],
-      ][turns];
-      found.set(`${x + right},${y + down}`, `${r},${g},${b}`);
-    }
-  return found;
-}
-
 test("neither a hand nor the thing in it covers the face in a fight", () => {
   // decision: D-832 "Neither the hand nor the thing in it covers the face of the character."
   const played = playedMovements(MOVEMENTS, PLAYS).filter(({ by }) =>
     by.some(({ kind }) => FIGHT.includes(kind)),
   );
-  const sheets = new Map();
   for (const [character, figure] of Object.entries(ARCHETYPE_FIGURES)) {
     const heads = new Set(
       Object.values(figure.parts.head).map(({ cell }) => cell),
@@ -97,14 +74,12 @@ test("neither a hand nor the thing in it covers the face in a fight", () => {
           ({ picture, cell }) =>
             picture === figure.parts.head.level.picture && heads.has(cell),
         );
-        const face = [...filled(layers[at], sheets)]
+        const face = [...filled(layers[at])]
           .filter(([, colour]) => FACE.has(colour))
           .map(([place]) => place);
         assert.ok(face.length > 0, `precondition: ${character} has a face`);
         const above = new Set(
-          layers
-            .slice(at + 1)
-            .flatMap((layer) => [...filled(layer, sheets).keys()]),
+          layers.slice(at + 1).flatMap((layer) => [...filled(layer).keys()]),
         );
         const covered = face.filter((place) => above.has(place));
         assert.deepEqual(

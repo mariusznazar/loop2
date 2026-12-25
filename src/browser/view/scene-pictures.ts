@@ -13,6 +13,7 @@ import {
 } from "../sim/data/scene.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure, PictureCell } from "../sim/data/figures.js";
+import { WEAPON_THINGS } from "../sim/data/held-things.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
 import type {
@@ -71,6 +72,11 @@ const layerPictures = (layers: Layers, of: keyof LayerPictures) =>
     .flatMap(layersOfArchetype)
     .map((layer) => layer[of]);
 
+/** The pictures of the weapons, which stand wherever a character does (D-711). */
+export const WEAPON_PICTURES: readonly ScenePicture[] = Object.values(
+  WEAPON_THINGS,
+).flatMap((thing) => thing?.picture ?? []);
+
 /** The pictures with each file once. */
 export const onceByFile = (
   pictures: readonly ScenePicture[],
@@ -111,11 +117,11 @@ const fightPictures = ({ poses, spells, signs }: FightPictureData) => [
 ];
 
 /**
- * The pictures the scene of every map needs for these data, whatever its kind of place, each file
- * once. The frames of every layer are among them, so that no map opens with a figure half dressed.
- * While a play names a described movement, they also hold the parts of these figures and of every
- * layer and the things that end up in a hand; otherwise none of these is asked for, so that no
- * picture nothing shows can stop the scene (D-711, D-552).
+ * The pictures the scene of every map needs for these data, whatever its kind of place, each file once. The
+ * frames of every layer and the weapons are among them, so that no map opens with a figure half dressed or
+ * with a weapon still to come. While a play names a described movement, they also hold the parts of these
+ * figures and of every layer and the other things that end up in a hand; otherwise none of these is asked
+ * for, so that no picture nothing shows can stop the scene (D-711, D-552).
  */
 export function picturesOfScene(
   { movements, plays, things }: MovementData,
@@ -137,6 +143,7 @@ export function picturesOfScene(
   return onceByFile([
     ...SHEET_PICTURES,
     ...layerPictures(layers, "frames"),
+    ...WEAPON_PICTURES,
     ...fightPictures(fight),
     ...described,
   ]);

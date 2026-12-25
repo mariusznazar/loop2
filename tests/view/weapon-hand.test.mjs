@@ -1,0 +1,146 @@
+// The weapon a character wields in every movement that leaves its hand free (D-540, D-832), from the
+// game's data and pictures, so that a new movement, character or weapon that lacks its place in the hand,
+// or lies badly in it, is named here. The hands of the ready frames, which need the materials of the
+// figures, are held by `tests/ready-hands.test.mjs`.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
+import { THINGS } from "../../dist/browser/sim/data/held-things.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
+import {
+  CHARACTER_FIGURE,
+  SCENE_MAGES,
+} from "../../dist/browser/sim/data/scene.js";
+import { figureLayers } from "../../dist/browser/view/scene-figure.js";
+import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
+import { faceOf, faults, filled, OUTFITS } from "./figure-pixels.mjs";
+
+const CHARACTERS = Object.keys(ARCHETYPES);
+const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon);
+const DESCRIBED = Object.entries(MOVEMENTS).filter(
+  ([, { kind }]) => kind === "described",
+);
+const FREE = DESCRIBED.filter(([, { weaponHand }]) => weaponHand === "free");
+
+/** The layers of an image of a movement with its face and near hand, for a character in a gear. */
+function imageOf(character, movement, image, gear, held = {}) {
+  const figure = ARCHETYPE_FIGURES[character];
+  const layers = figureLayers(
+    figure,
+    image,
+    { ...movement.holds, ...held },
+    THINGS,
+    "right",
+    dressOf(character, gear),
+  );
+  const { drawing } = image.parts.head;
+  const cellOf = (part) => figure.parts[part][image.parts[part].drawing];
+  const indexOf = (part) =>
+    layers.findIndex(
+      ({ picture, cell }) =>
+        picture === cellOf(part).picture && cell === cellOf(part).cell,
+    );
+  const arm = layers[indexOf("nearArm")];
+  return {
+    layers,
+    hand: handPoint(arm, cellOf("nearArm").points.hand),
+    face: faceOf(character, drawing, layers[indexOf("head")]),
+  };
+}
+
+/** The point of a part's cell where its layer lies in the frame. */
+function handPoint({ picture: { width, height }, x, y, turns }, point) {
+  const [right, down] = [
+    [point.x, point.y],
+    [point.y, width - 1 - point.x],
+    [width - 1 - point.x, height - 1 - point.y],
+    [height - 1 - point.y, point.x],
+  ][turns];
+  return { x: x + right, y: y + down };
+}
+
+test("every movement says whether it leaves the weapon hand free", () => {
+  // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
+  for (const [id, { weaponHand }] of Object.entries(MOVEMENTS))
+    assert.ok(["free", "busy"].includes(weaponHand), `${id}: ${weaponHand}`);
+});
+
+test("every image of a movement with the weapon hand free says how the weapon lies in it, and no image of another", () => {
+  // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
+  assert.ok(FREE.length > 0, "precondition");
+  for (const [id, { images, weaponHand, holds }] of DESCRIBED) {
+    images.forEach(({ weapon }, index) =>
+      assert.equal(
+        weapon !== undefined,
+        weaponHand === "free",
+        `${id}, image ${index}, the hand ${weaponHand}`,
+      ),
+    );
+    if (weaponHand === "free")
+      assert.ok(!("near" in holds), `${id} holds a thing in the free hand`);
+  }
+});
+
+for (const character of CHARACTERS)
+  test(`no weapon in the hand of the ${character} covers its face, leaves the hand or goes under the ground in an image of a movement, and half of it shows in the still one`, () => {
+    // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
+    // decision: D-832 "Neither the hand nor the thing in it covers the face of the character."
+    const wrong = [];
+    for (const mainHand of WEAPONS)
+      for (const outfit of OUTFITS) {
+        const gear = { ...outfit, mainHand };
+        for (const [id, movement] of FREE)
+          movement.images.forEach((image, index) => {
+            const picture = imageOf(character, movement, image, gear);
+            const still = index === movement.still;
+            for (const fault of faults(picture, mainHand, still))
+              wrong.push(
+                `${id} ${index}, ${mainHand}, ${outfit.torso ?? "bare"}: ${fault}`,
+              );
+          });
+      }
+    assert.deepEqual([...new Set(wrong)], []);
+  });
+
+test("a weapon thrown or struck with leaves the face free, the beard with it, and half of the thrown one shows in the still image", () => {
+  // decision: D-832 "Neither the hand nor the thing in it covers the face of the character."
+  const wrong = [];
+  for (const id of ["strike", "throwWeapon"])
+    for (const character of CHARACTERS)
+      for (const near of WEAPONS)
+        MOVEMENTS[id].images.forEach((image, index) => {
+          if (image.things?.near === undefined) return;
+          const picture = imageOf(character, MOVEMENTS[id], image, null, {
+            near,
+          });
+          const still = id === "throwWeapon" && index === MOVEMENTS[id].still;
+          for (const fault of faults(picture, near, still))
+            wrong.push(`${id} ${index}, ${character}, ${near}: ${fault}`);
+        });
+  assert.deepEqual(wrong, []);
+});
+
+test("a standing character with any weapon and in any dress fits its picture on the pages", () => {
+  // decision: D-445 "The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
+  for (const character of CHARACTERS) {
+    const { idle } = SCENE_MAGES[character];
+    for (const mainHand of WEAPONS)
+      for (const outfit of OUTFITS)
+        for (let frame = 0; frame < idle.frames; frame++)
+          for (const layer of readyFrame(
+            dressOf(character, { ...outfit, mainHand }),
+            idle.first + frame,
+            false,
+          ))
+            for (const place of filled(layer).keys()) {
+              const [x, y] = place.split(",").map(Number);
+              const side = (64 - CHARACTER_FIGURE.width) / 2;
+              assert.ok(
+                x >= side && x < 64 - side && y >= 64 - CHARACTER_FIGURE.height,
+                `${character}, ${mainHand}, frame ${frame}: ${place}`,
+              );
+            }
+  }
+});

@@ -20,6 +20,7 @@ import type {
   Plays,
   ThingPose,
 } from "./movements.js";
+import { AT_SIDE } from "./ready-hands.js";
 
 type Parts = MovementImage["parts"];
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
@@ -113,6 +114,7 @@ const EXPLORES: DescribedMovement = {
   beatMs: 250,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "spyglass" },
 };
 
@@ -120,21 +122,50 @@ const EXPLORES: DescribedMovement = {
 const WANDERS: DescribedMovement = {
   kind: "described",
   images: [
-    image("upright", "level", { near: DOWN, far: WAIST }, ASTRIDE_FAR, {
-      far: DOWN_AHEAD,
-    }),
-    image("upright", "level", { near: DOWN, far: LOW }, PASSING_NEAR, {
-      far: HANGS,
-    }),
-    image("upright", "level", { near: LOW, far: LOW }, ASTRIDE, { far: HANGS }),
-    image("upright", "level", { near: DOWN, far: WAIST }, PASSING_FAR, {
-      far: HANGS,
-    }),
+    image(
+      "upright",
+      "level",
+      { near: DOWN, far: WAIST },
+      ASTRIDE_FAR,
+      {
+        far: DOWN_AHEAD,
+      },
+      { weapon: AT_SIDE },
+    ),
+    image(
+      "upright",
+      "level",
+      { near: DOWN, far: LOW },
+      PASSING_NEAR,
+      {
+        far: HANGS,
+      },
+      { weapon: AT_SIDE },
+    ),
+    image(
+      "upright",
+      "level",
+      { near: LOW, far: LOW },
+      ASTRIDE,
+      { far: HANGS },
+      { weapon: { ...DOWN_AHEAD, shift: { forward: 1, up: 0 } } },
+    ),
+    image(
+      "upright",
+      "level",
+      { near: DOWN, far: WAIST },
+      PASSING_FAR,
+      {
+        far: HANGS,
+      },
+      { weapon: AT_SIDE },
+    ),
   ],
   beatMs: 320,
   repeats: true,
   when: "both",
   still: 2,
+  weaponHand: "free",
   holds: { far: "staff" },
 };
 
@@ -166,6 +197,7 @@ const EMPTIES_SACK: DescribedMovement = {
   beatMs: 160,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { far: "sack" },
 };
 
@@ -209,6 +241,7 @@ const LAYS_HEARTH: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "hearthStone", far: "hearthRing" },
 };
 
@@ -225,7 +258,7 @@ const LIGHTS_HEARTH: DescribedMovement = {
       { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: RISES },
-      { beats: 2, shift: { forward: 4, up: 0 } },
+      { beats: 2, shift: { forward: 4, up: 0 }, weapon: UP_BEHIND },
     ),
     image(
       "leaning",
@@ -233,7 +266,7 @@ const LIGHTS_HEARTH: DescribedMovement = {
       { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: UP_AHEAD },
-      { shift: { forward: 4, up: 0 } },
+      { shift: { forward: 4, up: 0 }, weapon: UP_BEHIND },
     ),
     image(
       "stooped",
@@ -241,7 +274,7 @@ const LIGHTS_HEARTH: DescribedMovement = {
       { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: RISES },
-      { beats: 2, shift: { forward: 4, up: 0 } },
+      { beats: 2, shift: { forward: 4, up: 0 }, weapon: UP_BEHIND },
     ),
     image(
       "stooped",
@@ -249,12 +282,13 @@ const LIGHTS_HEARTH: DescribedMovement = {
       { near: BEHIND_LOW, far: LOW },
       ASTRIDE,
       { far: UP_AHEAD },
-      { shift: { forward: 4, up: 0 } },
+      { shift: { forward: 4, up: 0 }, weapon: UP_BEHIND },
     ),
   ],
   beatMs: 260,
   repeats: true,
   still: 1,
+  weaponHand: "free",
   holds: { far: "palmFlame" },
 };
 
@@ -278,6 +312,7 @@ const STRIKES_OVER_HEARTH: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: { near: "fireSteel", far: "dryGrass" },
 };
 
@@ -317,6 +352,7 @@ const FEEDS_FIRE: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { near: "splitLog" },
 };
 
@@ -356,6 +392,7 @@ const LIGHTS_BRANCH: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { far: "burningBranch" },
 };
 
@@ -375,6 +412,7 @@ const STRIKES_ON_BRANCH: DescribedMovement = {
   beatMs: 300,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: { near: "fireSteel", far: "tinderBranch" },
 };
 
@@ -406,6 +444,7 @@ const EATS: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: { near: "berryBite", far: "bowl" },
 };
 
@@ -457,6 +496,7 @@ const TENDS: DescribedMovement = {
   beatMs: 280,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: { far: "bandage" },
 };
 
@@ -494,7 +534,8 @@ const PUTS_ON: DescribedMovement = {
   ],
   beatMs: 150,
   repeats: false,
-  still: 2,
+  still: 1,
+  weaponHand: "busy",
   holds: { near: "belt", far: "belt" },
 };
 
@@ -526,6 +567,7 @@ const HAMMERS: DescribedMovement = {
   beatMs: 130,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "hammer", far: "woodBlock" },
 };
 
@@ -553,6 +595,7 @@ const BINDS_HANDLE: DescribedMovement = {
   beatMs: 220,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "cordBall", far: "cordedHandle" },
 };
 
@@ -572,6 +615,7 @@ const SHARPENS: DescribedMovement = {
   beatMs: 240,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "hatchet", far: "whetstone" },
 };
 
@@ -607,6 +651,7 @@ const SEWS: DescribedMovement = {
   beatMs: 240,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { near: "clothPiece", far: "needle" },
 };
 
@@ -638,6 +683,7 @@ const WRAPS: DescribedMovement = {
   beatMs: 260,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "lightRibbon", far: "lightRibbon" },
 };
 
@@ -671,6 +717,7 @@ const SENSES: DescribedMovement = {
   beatMs: 170,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: { near: "dowsingRod" },
 };
 
@@ -702,6 +749,7 @@ const RENEWS: DescribedMovement = {
   beatMs: 320,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: { near: "lightOrb", far: "plainHandle" },
 };
 

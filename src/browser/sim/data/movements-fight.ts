@@ -18,6 +18,7 @@ import type {
   Plays,
   ThingPose,
 } from "./movements.js";
+import { AT_SIDE } from "./ready-hands.js";
 
 type Parts = MovementImage["parts"];
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
@@ -38,9 +39,11 @@ const CHEST: Arm = { drawing: "folded" };
 
 /** Where a held thing points. */
 const HANGS: ThingPose = { drawing: "straight" };
+const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
 const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
 const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
 const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
+const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
 
 /** The near knee lifted to the waist, and the same leg thrown out level. */
 const KNEE_UP: Legs = {
@@ -126,6 +129,7 @@ const STRIKES: DescribedMovement = {
   beatMs: 50,
   repeats: false,
   still: 2,
+  weaponHand: "busy",
   holds: { near: null },
 };
 
@@ -136,22 +140,27 @@ const KICKS: DescribedMovement = {
     fighting("leaning", "level", { near: WAIST, far: WAIST }, KNEE_UP, {
       beats: 2,
       shift: shift(5, 2),
+      weapon: DOWN_AHEAD,
     }),
     fighting(
       "upright",
       "level",
       { near: BEHIND_LEVEL, far: BEHIND_LOW },
       LEG_OUT,
-      { beats: 4, shift: shift(14), order: LEG_FREE },
+      { beats: 4, shift: shift(14), order: LEG_FREE, weapon: DOWN_BEHIND },
     ),
     fighting("upright", "level", { near: DOWN, far: DOWN }, KNEE_UP, {
       shift: shift(6, 2),
+      weapon: AT_SIDE,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
-  still: 1,
+  still: 0,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -162,19 +171,25 @@ const DODGES: DescribedMovement = {
     fighting("leaning", "level", { near: LEVEL, far: LEVEL }, CROUCHED, {
       beats: 2,
       shift: shift(-8, 9),
+      weapon: DOWN_AHEAD,
     }),
     fighting("stooped", "level", { near: LOW, far: LEVEL }, CROUCHED, {
       beats: 4,
       shift: shift(-15),
+      weapon: { ...UP_AHEAD, shift: shift(1, 1) },
     }),
     fighting("leaning", "level", { near: DOWN, far: LOW }, ASTRIDE, {
       shift: shift(-7),
+      weapon: AT_SIDE,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -184,16 +199,21 @@ const SPARKS: DescribedMovement = {
   images: [
     fighting("upright", "level", { near: BEHIND_LEVEL, far: WAIST }, STANDING, {
       beats: 2,
+      weapon: DOWN_BEHIND,
     }),
     fighting("leaning", "level", { near: BEHIND_HIGH, far: LEVEL }, ASTRIDE, {
       beats: 5,
       shift: shift(4),
+      weapon: UP_BEHIND,
     }),
-    fighting("upright", "level", { near: DOWN, far: LOW }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: LOW }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -206,18 +226,24 @@ const GUSTS: DescribedMovement = {
       "level",
       { near: BEHIND_LEVEL, far: BEHIND_LEVEL },
       ASTRIDE,
-      { beats: 3 },
+      { beats: 3, weapon: DOWN_BEHIND },
     ),
-    fighting("leaning", "level", { near: LOW, far: LOW }, ASTRIDE),
+    fighting("leaning", "level", { near: LOW, far: LOW }, ASTRIDE, {
+      weapon: UP_AHEAD,
+    }),
     fighting("upright", "raised", { near: LEVEL, far: HIGH }, ASTRIDE, {
       beats: 3,
       shift: shift(3),
+      weapon: DOWN_AHEAD,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 0,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -228,9 +254,11 @@ const WHIRLS: DescribedMovement = {
     fighting("upright", "level", { near: BEHIND_LEVEL, far: LEVEL }, STANDING, {
       beats: 2,
       shift: shift(0, 4),
+      weapon: DOWN_BEHIND,
     }),
     fighting("upright", "level", { near: BEHIND_LOW, far: HIGH }, KNEE_UP, {
       shift: shift(0, 7),
+      weapon: DOWN_BEHIND,
     }),
     fighting(
       "upright",
@@ -240,19 +268,25 @@ const WHIRLS: DescribedMovement = {
       {
         beats: 2,
         shift: shift(0, 9),
+        weapon: DOWN_BEHIND,
       },
     ),
     fighting("upright", "level", { near: BEHIND_HIGH, far: LOW }, KNEE_UP, {
       shift: shift(0, 7),
+      weapon: UP_BEHIND,
     }),
     fighting("upright", "level", { near: BEHIND_LEVEL, far: LEVEL }, STANDING, {
       shift: shift(0, 3),
+      weapon: DOWN_BEHIND,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 2,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -263,16 +297,21 @@ const HURLS_FIRE: DescribedMovement = {
     fighting("upright", "raised", { near: BEHIND_HIGH, far: HIGH }, STANDING, {
       beats: 4,
       shift: shift(0, 3),
+      weapon: DOWN_BEHIND,
     }),
     fighting("stooped", "bowed", { near: LOW, far: LEVEL }, ASTRIDE, {
       beats: 3,
       shift: shift(3),
+      weapon: AHEAD,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 0,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -280,15 +319,21 @@ const HURLS_FIRE: DescribedMovement = {
 const FREEZES: DescribedMovement = {
   kind: "described",
   images: [
-    fighting("upright", "level", { near: HIGH, far: DOWN }, KNEE_UP),
+    fighting("upright", "level", { near: HIGH, far: DOWN }, KNEE_UP, {
+      weapon: DOWN_AHEAD,
+    }),
     fighting("stooped", "bowed", { near: DOWN, far: BEHIND_LEVEL }, KNEELING, {
       beats: 6,
+      weapon: { ...AHEAD, shift: shift(1, 1) },
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -318,6 +363,7 @@ const PRESSES: DescribedMovement = {
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "busy",
   holds: { near: null },
 };
 
@@ -328,19 +374,25 @@ const TAKES_HIT: DescribedMovement = {
     fighting("upright", "raised", { near: HIGH, far: HIGH }, ASTRIDE, {
       beats: 2,
       shift: shift(-5, 2),
+      weapon: UP_AHEAD,
     }),
     fighting("upright", "raised", { near: BEHIND_LOW, far: LOW }, ASTRIDE, {
       beats: 4,
       shift: shift(-7),
+      weapon: DOWN_BEHIND,
     }),
     fighting("leaning", "bowed", { near: DOWN, far: DOWN }, STANDING, {
       shift: shift(-3),
+      weapon: AT_SIDE,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -350,16 +402,21 @@ const HOLDS_OFF: DescribedMovement = {
   images: [
     fighting("leaning", "bowed", { near: LEVEL, far: LEVEL }, CROUCHED, {
       beats: 3,
+      weapon: DOWN_AHEAD,
     }),
     fighting("leaning", "bowed", { near: LEVEL, far: LEVEL }, CROUCHED, {
       beats: 4,
       shift: shift(-3),
+      weapon: DOWN_AHEAD,
     }),
-    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING),
+    fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
+      weapon: AT_SIDE,
+    }),
   ],
   beatMs: 50,
   repeats: false,
   still: 0,
+  weaponHand: "free",
   holds: {},
 };
 
@@ -367,14 +424,18 @@ const HOLDS_OFF: DescribedMovement = {
 const STANDS_READY: DescribedMovement = {
   kind: "described",
   images: [
-    fighting("leaning", "level", { near: WAIST, far: LOW }, ASTRIDE),
+    fighting("leaning", "level", { near: WAIST, far: LOW }, ASTRIDE, {
+      weapon: DOWN_AHEAD,
+    }),
     fighting("leaning", "level", { near: WAIST, far: WAIST }, ASTRIDE, {
       shift: shift(1),
+      weapon: DOWN_AHEAD,
     }),
   ],
   beatMs: 400,
   repeats: true,
   still: 0,
+  weaponHand: "free",
   holds: {},
 };
 

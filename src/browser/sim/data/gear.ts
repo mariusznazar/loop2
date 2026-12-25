@@ -5,15 +5,14 @@
 export const REFILL_ITEM_MARK = "{item}";
 
 /**
- * The row of a place of the gear: the name the player reads for a slot of that place, the words
- * that name the place in the line of gear on the screen of a map run, present for the places that
- * line names, the main hand and the pocket (D-311), and the words of an action that takes a piece
- * from the backpack into an empty slot of the place when it uses it (D-457), with
- * `REFILL_ITEM_MARK` where the item's name stands, after the name of the one who acts in the
- * paragraph of an encounter and with its first letter capitalized, with no actor, in the chronicle
- * (D-340), absent where no action of the data takes a piece from the place yet.
+ * The row of a place of the gear: the name the player reads for a slot of that place, the words that name
+ * the place in the line of gear on the screen of a map run (D-930), and the words of an action that takes a
+ * piece from the backpack into an empty slot of the place when it uses it (D-457), with `REFILL_ITEM_MARK`
+ * where the item's name stands, after the name of the one who acts in the paragraph of an encounter and
+ * with its first letter capitalized, with no actor, in the chronicle (D-340), absent where no action of the
+ * data takes a piece from the place yet.
  */
-type PlaceRow = { name: string; line?: string; refill?: string };
+type PlaceRow = { name: string; line: string; refill?: string };
 
 /**
  * The places of the gear (D-456): what a character wields in its main hand and its second hand, what
@@ -27,16 +26,16 @@ export const GEAR_PLACES = {
     line: "w ręku",
     refill: `bierze ${REFILL_ITEM_MARK} z plecaka do ręki`,
   },
-  secondHand: { name: "Druga ręka" },
-  head: { name: "Głowa" },
-  torso: { name: "Tułów" },
-  legs: { name: "Nogi" },
+  secondHand: { name: "Druga ręka", line: "w drugiej ręce" },
+  head: { name: "Głowa", line: "na głowie" },
+  torso: { name: "Tułów", line: "na tułowiu" },
+  legs: { name: "Nogi", line: "na nogach" },
   pocket: {
     name: "Kieszeń",
     line: "pod ręką",
     refill: `bierze ${REFILL_ITEM_MARK} z plecaka do kieszeni`,
   },
-  back: { name: "Plecy" },
+  back: { name: "Plecy", line: "na plecach" },
 } as const satisfies Record<string, PlaceRow>;
 
 /** A place of the gear: a key of `GEAR_PLACES`. */
