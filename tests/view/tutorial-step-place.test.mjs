@@ -214,7 +214,7 @@ const laterUnderBar = (element) =>
 // Catches a step that leaves its element under the bar of tabs stuck to the top of the window, or scrolls it
 // there: the bar would lie over what the step lights up.
 test("a step of a later moment at an element under the bar of tabs, or scrolled past, scrolls its top to the foot of the bar", () => {
-  // decision: D-536 "where no scroll does so, it scrolls the element's top to the top of the window, below each zone fixed or stuck to the top of the window"
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   assert.equal(laterUnderBar({ top: 10, bottom: 85 }), -42);
   assert.equal(laterUnderBar({ top: -125, bottom: -28 }), -177);
   assert.equal(laterUnderBar({ top: 52, bottom: 127 }), 0);
@@ -224,7 +224,7 @@ test("a step of a later moment at an element under the bar of tabs, or scrolled 
 
 // Catches the scroll to the top of the window that forgets the bar of tabs, where no scroll holds the frame whole.
 test("where no scroll holds the frame whole, a step scrolls its element's top to the foot of the bar of tabs", () => {
-  // decision: D-536 "where no scroll does so, it scrolls the element's top to the top of the window, below each zone fixed or stuck to the top of the window"
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once"
   const by = standingScroll({
     element: { left: 8, top: 300, right: 352, bottom: 1300 },
     size: { width: 344, height: 700 },
