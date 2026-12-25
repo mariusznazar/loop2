@@ -87,25 +87,22 @@ export const SCENE_FOREST: readonly SceneThing[] = [
 ];
 
 /**
- * The forest around a glade: the trees stand close at the two sides, and between them the snow runs far
- * back to a low, pale line of pines, with one small tree standing alone in the open.
+ * The forest around a glade: tall trees stand close at the two sides, and between them, behind the open
+ * snow, runs a low, pale line of pines, with one small tree standing alone before it. The haze of clear
+ * weather hides whole what stands much farther than these pines.
  */
 const FOREST_AROUND_GLADE: readonly SceneThing[] = [
-  { picture: SCENE_TREE_PICTURES.pineTall2, x: 112, y: 92, mirrored: false },
-  { picture: SCENE_TREE_PICTURES.pineTall2, x: 226, y: 92, mirrored: true },
-  { picture: SCENE_TREE_PICTURES.pineLow, x: 128, y: 93, mirrored: false },
-  { picture: SCENE_TREE_PICTURES.pineTall, x: 143, y: 92, mirrored: true },
-  { picture: SCENE_TREE_PICTURES.pineLow2, x: 160, y: 93, mirrored: false },
-  { picture: SCENE_TREE_PICTURES.pineTall2, x: 176, y: 92, mirrored: false },
-  { picture: SCENE_TREE_PICTURES.pineLow, x: 192, y: 93, mirrored: true },
-  { picture: SCENE_TREE_PICTURES.pineTall, x: 208, y: 92, mirrored: false },
-  { picture: SCENE_TREE_PICTURES.pineLow2, x: 218, y: 94, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 206, y: 101, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 158, y: 102, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 226, y: 103, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 182, y: 103, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 138, y: 103, mirrored: true },
   { picture: SCENE_TREE_PICTURES.pineTall, x: 104, y: 100, mirrored: true },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 240, y: 101, mirrored: false },
   { picture: SCENE_TREE_PICTURES.treeSnow, x: 122, y: 102, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 56, y: 104, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineTall, x: 282, y: 104, mirrored: true },
-  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 184, y: 107, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 152, y: 110, mirrored: true },
   { picture: SCENE_TREE_PICTURES.pineTall, x: 84, y: 107, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineLow, x: 252, y: 107, mirrored: false },
   { picture: SCENE_TREE_PICTURES.treeSnow, x: 268, y: 109, mirrored: true },
