@@ -1095,7 +1095,7 @@ test("while a step stands, the row of warnings under the menu bar lies over the 
 // Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
 // leaves the element under the bar once the page is scrolled to it.
 test("on a phone a step scrolls its element from under the bar of tabs that sticks over it", async () => {
-  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
   await withPage(async ({ document, window }) => {
     setPage(window, { width: 360, height: 640, scrollY: 1000 });
     pageHeight(window, 3000);
