@@ -5616,8 +5616,9 @@ stands in the game.
 
 The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of
 Siedziba with its chest, one still picture whatever it holds, and the picture behind the login card
-stay as they are, composed of the pictures of Pixel Crawler, the regions differing by their pictures
-and Pustkowie standing on dry ground.
+stay as they are, composed of the pictures of Pixel Crawler, save the campfire behind the login card,
+which is the one the scene draws in full flame, dimmed with the rest of the picture, the regions
+differing by their pictures and Pustkowie standing on dry ground.
 
 The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are. The landscape of the forest is composed of trees and a tile of snow that the predecessor game, loop, cut from Pixel Crawler, until the human chooses the own drawings that take their place (D-415).
 
@@ -5638,7 +5639,7 @@ at least 3:1 against the ground it lies on.
   - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
     Pixel Crawler; the snow,
     the mist, the dust and the trembling of hot air drawn by the code of the view with no picture
-    file; a picture composed from the pack's trees and fire; the clearing of the picture band composed from the pack's snow
+    file; a picture composed from the pack's trees and snow; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
@@ -5671,7 +5672,7 @@ playable meanwhile and the choice of a drawing is the human's. The
 landscapes other than that of the forest replace no picture of a pack, so their drawings wait for no
 choice (D-415), and an own drawing brings no licence and no line of the credits. Accepted with it: for a
 part of the time the styles stand mixed. The packs of loop keep one style and
-known terms, and Pixel Crawler holds the trees the game's pictures show and the fire of the picture behind the login card; what they ask is the cutting of frames from their sheets.
+known terms, and Pixel Crawler holds the trees the game's pictures show; what they ask is the cutting of frames from their sheets.
 Kept apart from what the server serves, as the icons and the fonts are, a picture reaches the player
 only through the build; it comes from outside the product, and holding pixels alone it cannot act in
 the player's page. The terms of Pixel Crawler ask for no credit of a game with no saxophone solo and
@@ -5688,7 +5689,7 @@ measured against the ground it lies on, that of each landscape with what stands 
 frame, and at the top of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320).
 Accepted with it: pixel work whose look is judged only once it is made. The things to gather are drawn for the game, since a further pack
 would bring another hand, another palette and another licence for a few small things. The campfire the human chose stands in the picture band of
-Siedziba and in the window of the tutorial too, so that the campfire the player tends and the one of the camp are the same; accepted with it: a campfire of the game's own on a clearing made of the pack's pictures, and the other fire in the picture behind the login card. The picture band at the top of Siedziba
+Siedziba, in the window of the tutorial and behind the login card too, so that the campfire the player tends, the one of the camp and the one before the game are the same; accepted with it: a campfire of the game's own on a clearing and in a wood made of the pack's pictures. The picture band at the top of Siedziba
 needs no pack beyond the one the scene stands on: Pixel Crawler holds a chest with fittings in the
 same style, so the chest is cut out of its sheet as the trees were, the clearing is composed of the
 same pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so
@@ -5732,7 +5733,7 @@ wait with the scene until the packs of effects and the tools for pixel scenes ar
 work on the scene would wait; for the sky and the weather among what is drawn with no file: unknown;
 for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing —
 a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked
-is met only at the end; for the sentences on the pictures of the packs that stay: unknown; for the campfire of Siedziba and of the tutorial: the one of the pack kept there — the band stays whole of one pack, but the campfire of the camp is not the one the player tends.
+is met only at the end; for the sentences on the pictures of the packs that stay: unknown; for the campfire of Siedziba and of the tutorial: the one of the pack kept there — the band stays whole of one pack, but the campfire of the camp is not the one the player tends; for the campfire behind the login card: unknown.
 
 ### D-272 — Where may a picture of the game stand?
 
