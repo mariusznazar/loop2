@@ -1126,7 +1126,7 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
 test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
-  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
   // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
@@ -2249,6 +2249,8 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
 // off until the screen is entered again, that wears the gear of the manual map run in place of the tiles',
 // and a worn place left out of the figures.
 test("the figure among the slots and the picture in the header card wear what the tiles of the gear show, at once after a put on or a take off, also in a manual map run whose worn thing broke", async () => {
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show"
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   // decision: D-445 "The figure wears what the character has on its gear at the head, the torso, the legs, the second hand and the back, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
   // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {

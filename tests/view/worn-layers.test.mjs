@@ -93,6 +93,7 @@ function cropped(sheet, index) {
 
 for (const [archetype, character] of Object.entries(CHARACTERS))
   test(`every ready frame of the ${character} laid from the committed files is what the script joins, in each outfit`, () => {
+    // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
     const figure = materials(character);
     const gears = [...outfits(archetype), null];
     for (const item of wornItems(archetype))
@@ -349,6 +350,7 @@ const HIDING = {
 
 for (const [what, [gear, expected]] of Object.entries(HIDING))
   test(`the dress from the back to the front with ${what}`, () => {
+    // decision: D-540 "The clothes an archetype starts in are a part of its figure and no item: they take no slot and give no warmth, and a worn item covers them."
     // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
     assert.deepEqual(shown(gear), expected);
   });

@@ -131,6 +131,7 @@ for (const [archetype, who] of ARCHETYPES) {
   test(`the dead ${who} lies grey in what it wore, also where its death took the team's gear`, () => {
     // decision: D-190 "The gear of a character, which is no part of what it carried (D-183), is taken by a death when the resurrection has no use left to spend on it, and by no other"
     // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run"
+    // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
     const state = dressed(sentAs(archetype), {
       head: pieceOfKind("fiberCap"),
       back: "hideCarrier",
@@ -160,6 +161,7 @@ for (const [archetype, who] of ARCHETYPES) {
 
   test(`the ${who} of a run loaded from an earlier save shows its gear at once`, () => {
     // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run"
+    // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
     const state = dressed(sentAs(archetype), {
       head: pieceOfKind("fiberCap"),
       secondHand: pieceOfKind("hideShield"),

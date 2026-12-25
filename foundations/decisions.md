@@ -467,9 +467,9 @@ Siedziba, the screen Postać and the scene show a figure and what it wears from 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** No invariant and no test checks that no other graphics library and no wrapper of three.js for React stands in the game, that the screens around the scene stay in React, what the scene remembers between frames, and that what a figure wears comes from the same files in all three places. An agent compares a change with that part:
-  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose layer files of standing are the same files for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
-  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene made of other files than Siedziba's
+- **Verification:** No invariant and no test checks that no other graphics library and no wrapper of three.js for React stands in the game, that the screens around the scene stay in React and what the scene remembers between frames. An agent compares a change with that part:
+  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas
+  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next
 - **Origin:** none
 
 *Rationale:* the human played a trial on a phone, where the scene ran at almost always 60 frames a second, and chose its look. The library is free under the licence MIT, needs nothing on the server and has types that the game's compiler accepts. Lacks taken: it needs WebGL 2; it ships no types of its own; its site shows no documentation of older versions; every release from 178 to 188 asks something of callers and may change the picture, so it is updated on purpose, with a look at the scenes; the code the player downloads at every opening of the game grows from about 224 to about 380 kB compressed, as measured on the trial, a measurement of the product's own whose record is not open to a reader of the repository. Risks taken, each a hypothesis: agents check a picture other than the player's; the trial leaned on the earlier scene, so its removal may bring stuck walks and unfinished moments; the look liked in a snowy forest may not carry over to other places, figures and clothes; choosing drawings may take more of the human's time than there is; movements that differ in the data may look alike on a phone in dark weather; two checks of one moment give different pictures, so motion is hard to judge; the scene may grow into one dense file that nobody changes safely.
@@ -5221,19 +5221,19 @@ It holds also the common layout of the screens — the place of the screens (`.a
 
 ### D-445 — How does the figure of a character stand on the screen Postać?
 
-In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion. It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area. It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it.
+In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion. It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area. It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it.
 
 The figure wears what the character has on its gear at the head, the torso, the legs, the second hand and the back, as in the scene (D-540), and changes at once when the player puts an item on or takes it off.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-272 · derives from D-461
-- **Verification:** No invariant and no test checks the motion of the figure and what it wears. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the motion of the figure. An agent compares a change with that part:
   - complies: the frames of the figure changing at the beat of the frames of the picture band by CSS,
-    and standing on the first frame under the system's setting for reduced motion; the figure laid from the same layers of standing frames as that character in the picture band, with the pack just put on already on its back
+    and standing on the first frame under the system's setting for reduced motion
   - violates: a loop of drawing that moves the figure; a figure that moves under the setting for
     reduced motion; the figure moving in the header card beside the character's name in place of the
-    middle of the slots; the figure keeping a coat the player has taken off until the screen is entered again
+    middle of the slots
 - **Origin:** none
 
 *Rationale:* the screen of a character showed only text, and the predecessor game, loop, which was the measure of this screen, shows the character beside its name. The figure is the one the player already sees at the campfire of Siedziba, so the player knows it at once, and it moves as it moves there, by the same frames and beat. It stands in the same pose whatever the character does, as in loop, since the line of what the character does in the header card says it in words (D-447). It stands in the middle of the slots of the gear, as the screen of a character in a game of roles stands it (D-461), at twice the size of the band's picture. Accepted with it: a pixel picture with an outline on a flat background may look like a sticker (D-389, D-272), at twice the size its pixels are thicker, and the figure tells nothing of what the character does; the character stands twice on the screen, as a picture in the header card and as the figure among the slots.
@@ -5250,14 +5250,9 @@ The picture of the character stands still, the same part of the first frame of s
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-217 · derives from D-218 · derives from D-445
-- **Verification:** No invariant and no test checks where the view takes the name of the icon file from, that the picture stands still, where the button stands in the phone layout, and what the picture wears and is laid from. An agent compares a change with that part:
-  - complies: the view reading the name of the icon file of an archetype from the archetype's data;
-    the picture standing still in both places; the picture of the craftsman cut from the frames of
-    its own figure once that archetype has them; the phone layout setting the button under the
-    facts across the card; the first frame of a strip of the standing frames laid from the layers, the strip drawn 336 by 84 px on Siedziba and 576 by 144 px in the header card, with the coat the character wears
-  - violates: the name of the icon file of an archetype written in the code of the view; the
-    picture of one archetype standing at a character of another; the picture moving in its frames
-    on the card on Siedziba or in the header card; the picture of a character whose tiles hold a coat standing in its starting clothes
+- **Verification:** No invariant and no test checks where the view takes the name of the icon file from and where the button stands in the phone layout. An agent compares a change with that part:
+  - complies: the view reading the name of the icon file of an archetype from the archetype's data; the phone layout setting the button under the facts across the card
+  - violates: the name of the icon file of an archetype written in the code of the view
 - **Origin:** none
 
 *Rationale:* the screen shows of the character what it showed before — its name, its generation, its archetype, what it does and its resurrection — in one card across its top, with its main action at the right, so that the player sees at once who the character is and where it goes next, in the order of the predecessor game, loop, with the sign of the archetype before the archetype's name, as loop has it. The picture is the figure the player already sees at the campfire of Siedziba, so that the card and the card on Siedziba are no text alone, as loop's screen and tile of a character have a picture beside the name; on Siedziba the picture alone signs the character, with no icon beside it, since a card of a narrow grid holds its name, its state and its button, and the picture tells one archetype from another once each has frames of its own. The picture stands at the scales of the mockups of the two screens, fractional ones, since it does not move and so does not shake, as a pixel picture at a fractional scale does in motion (D-349); it wears what the tiles show, so that the picture and the gear say the same; its pixels stand unequal, one or two pixels of a screen with no zoom on Siedziba and two or three in the header card. On the card on Siedziba the field of the picture stands on `panel` with a frame in `divider`, as the mockup of Siedziba draws it, and keeps that ground under the pointer, so the picture stands on one ground while the card around it takes `highlight`. The sign of the elemental mage is the icon `cultist`, the hooded figure loop gives that archetype, so the sign is the same on both sides of a comparison of the two screens, and the icon stands in the archetype's data, as the icons of items and creatures do. Under the card the gear and the skills each take a tab, as the sections of every screen with several of them do, so the gear gets the whole width and the rows of its wear stand beside the figure. Accepted with it: the skills stand one click away on a screen that opens on the gear; the picture of the character stands twice on the screen, in the card and among the slots; while the game has one archetype, the picture and the sign tell no character from another; loop shows besides a renaming of the character and a note of the player about it, which this screen does not.
@@ -6122,9 +6117,9 @@ The sheet of bending of each figure stays one finished file in the starting clot
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** No invariant and no test checks where the materials lie, that no build reads their directory, which picture code the scripts join with, that the game lays the layers over one another and that the sheet of bending stays whole. An agent compares a change with that part:
-  - complies: the materials of the mage and of the craftsman, those of the worn things among them, in their directories of `assets/sprite-sources/`, the finished files of their layers in `assets/sprites/`; `README.md` saying how each script is run; a fur kaftan laid by the game over the body of the craftsman from a layer file of its own
-  - violates: a material that no script has joined in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it; a finished file that holds the mage already dressed in a worn item, drawn by the game in place of its layers
+- **Verification:** No invariant and no test checks where the materials lie, that no build reads their directory, which picture code the scripts join with and that the sheet of bending stays whole. An agent compares a change with that part:
+  - complies: the materials of the mage and of the craftsman, those of the worn things among them, in their directories of `assets/sprite-sources/`, the finished files of their layers in `assets/sprites/`; `README.md` saying how each script is run
+  - violates: a material that no script has joined in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
 
 *Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The materials are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game lays ready pictures over one another and does not put a figure together from its materials; that holds for the drawings of the parts too. With the clothes in files of their own, a new item costs its drawings alone, with no new file for each combination of worn things. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
@@ -12593,7 +12588,7 @@ waiting for „Restart” or „Zakończ”, nor in an earning loop: the first o
 creation that the band holds at the width of the window, the rest standing in the picture nowhere
 while the tab „Drużyna” lists them all, and a picture band with none at the camp shows the fire and the chest
 alone. The picture band moves as the scene does, the fire in the frames of its flame and
-each character in the frames of its idle sheet, at the scene's fixed beat with no loop of drawing, and
+each character in its frames of standing, at the scene's fixed beat with no loop of drawing, and
 stands still under the system's setting for reduced motion; its campfire burns always and is no campfire
 of the game state; and it is a picture, not a control, taking no click and no key, hidden from readers of
 the screen, with no text on it or over it.
@@ -12603,16 +12598,16 @@ Each character in the picture band wears what it wears in the scene (D-540).
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-272 · derives from D-280 · derives from D-314 · derives from D-315 · derives from D-316 · derives from D-317 · derives from D-321 · derives from D-349
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks where the band stands under the menu bar, its clearing, the place of its fire, its cropping, its motion and what its characters wear. An agent compares a change with that part:
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks where the band stands under the menu bar, its clearing, the place of its fire, its cropping and its motion. An agent compares a change with that part:
   - complies: the picture band under the row of warnings below the menu bar, with the sentence of the page above
     the screen still above it; the clearing in full light with no tint, composed of the pictures the
     forest of the scene is composed of; the fire in the middle at every width of the window; in the phone
     layout at a page area 360 px wide the clearing cropped at the sides around the fire and as many whole characters as the
     band holds; the frames of the fire and of the characters changing at the scene's beat by CSS and
-    standing still under the setting for reduced motion; a character at the camp with a cap and a shield on its gear standing in the band with both, laid from the same layers of standing frames as in the scene
+    standing still under the setting for reduced motion
   - violates: the picture band over the row of warnings; the clearing scaled down in the phone layout; a character
     cut in half at the edge of the band; a loop of drawing that moves the band; a picture band that moves under
-    the setting for reduced motion; a character of the band in its starting clothes while its tiles hold a coat
+    the setting for reduced motion
 - **Origin:** none
 
 *Rationale:* without it Siedziba is a page of text that looks like a form, and a picture band at its
@@ -14542,15 +14537,15 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · derives from D-349 · derives from D-830 · narrows D-39 · narrows D-40
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the colours of the plaques and of the cold layer, its place among the layers, the value of the grey of a dead mage, the camera of a fight at a death and a completion, the pause in which the first map run of a game begins or the animation of the pick holds the map run, the last image shown at once under the system's setting for reduced motion, and what the dead mage and the met archetype wear. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the colours of the plaques and of the cold layer, its place among the layers, the value of the grey of a dead mage, the camera of a fight at a death and a completion, the pause in which the first map run of a game begins or the animation of the pick holds the map run, and the last image shown at once under the system's setting for reduced motion. An agent compares a change with that part:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
     after a death of cold blue, over the light and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
-    the scene grey and the fire and the mage still, and the same scene while the animation of the pick plays; after a death in a fight the camera going back while the mage falls; the dead mage lying grey in the coat it wore, also where the death takes its gear; a met craftsman standing in its starting clothes in its frames of standing
+    the scene grey and the fire and the mage still, and the same scene while the animation of the pick plays; after a death in a fight the camera going back while the mage falls
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
     of the kind text; a layer after a death of cold in the hue of the moonlight of a night map, or over the frost; the scene in colour with the fire burning in
-    the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone; the mage falling in its starting clothes after a death that takes its gear; a met archetype dressed in the coat of the character
+    the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone
 - **Origin:** none
 
 *Rationale:* a scene that moves while game time stands still would contradict the pause, so only the effect of a moment moves, once and for less than three seconds, and with it a camera on its way back from a fight. The camera goes back in the same way at all three moments, so the last blow is seen from close by and the plaques and the specks keep their places, and it waits for „Wznów” where the attack is itself a discovery, so that the plaque stands over the usual picture. Accepted with it: the camera draws away while the character falls, so a death is less striking than it would be from close by. The grey, the one loop gave a paused scene, says that the game stands still, and
@@ -14712,9 +14707,9 @@ Once its own drawing is chosen (D-271), the figure wears, in the scene and in ev
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, what the figure wears in each place it stands, and that the starting clothes take no slot, give no warmth and are covered by a worn item. An agent compares a change with that part:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene; a character that in its map run has lost a coat worn out, shown without it in the scene and with it on the screen Postać, whose tile still holds it; a „Załóż” of a fight seen on the character from the end of its movement
-  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; the figure on the screen Postać in other clothes than the tiles beside it show; a character dressed from the first turn of a fight in what it puts on in a later one; starting clothes that give warmth
+- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, and that the starting clothes take no slot and give no warmth. An agent compares a change with that part:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene
+  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth
 - **Origin:** none
 
 *Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. The figure wears what the character has on, so that a player sees what it wears without reading; in a fight the clothes follow the turn shown, since the gear of the run changes only once the fight is resolved, and „Załóż” would otherwise end with nothing seen. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.

@@ -2671,6 +2671,7 @@ test("the picture band is a picture: nothing in it takes the keyboard or a click
 // Catches a band that draws its characters in the starting clothes whatever their tiles hold, one that keeps
 // the dress of the moment the screen was opened, or one whose figures stand still where no setting asks it.
 test("a character of the picture band stands moving in the gear its tiles show, and follows a change of it", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   // decision: D-389 "Each character in the picture band wears what it wears in the scene"
   // decision: D-389 "The picture band moves as the scene does"
   await withPage(async (page) => {
