@@ -150,7 +150,7 @@ test("materials whose last sheet does not join are refused with nothing written"
 
 test("the committed pictures of the craftsman are what the script makes of the committed materials", (t) => {
   // decision: D-539 "A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`."
-  // decision: D-539 "Each of the two also makes one finished file that holds every drawing of its figure's parts in the starting clothes, each in a cell of its own"
+  // decision: D-539 "Each of the two also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/craftsman"]);
   const result = runCopy(root, []);

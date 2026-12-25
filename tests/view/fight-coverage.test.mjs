@@ -76,7 +76,7 @@ test("an action that strikes, throws or heals has the picture of each thing it i
 
 // invariant: scene-picture-coverage
 test("each thing an action of a fight is done with has a drawing that no other thing has", () => {
-  // decision: D-720 "The game's data name the movement of each action of a fight, a movement for each thing a creature does and a picture of each weapon, and each of these enters the game together with them."
+  // decision: D-720 "The game's data name the movement of each action of a fight, a movement for each thing a creature does, a picture of each weapon and a picture of each item worn on the head, the torso, the legs, in the second hand or on the back, and each of these enters the game together with them."
   const used = new Set(COMBAT.flatMap(([, action]) => usedBy(action)));
   assert.ok(used.size > 0, "precondition");
   for (const id of used) {

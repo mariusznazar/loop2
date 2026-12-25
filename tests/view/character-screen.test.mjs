@@ -338,7 +338,7 @@ test("the header card stands as a card of a section, on panel with its frame in 
 // Catches the picture drawn at the size of the card on Siedziba, in the sheet of another archetype, moving,
 // read aloud, or taking a click or a key.
 test("the picture in the header card is the one of the shared part at its larger size, drawn from the archetype's idle sheet, hidden from a reader of the screen with no control", async () => {
-  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const camp = stateWith();
     await mount(page, propsOf(camp));
@@ -1110,7 +1110,7 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
   // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
-  // decision: D-550 "Siedziba, the screen Postać and the scene show a standing figure from the same picture files."
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   await withPage(async (page) => {
     const camp = stateWith();
     // The picture band draws the character, which is at the camp, from this sheet.
