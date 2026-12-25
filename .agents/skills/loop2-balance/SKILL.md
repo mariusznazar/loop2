@@ -28,14 +28,20 @@ with it standard output holds the result alone.
 | `sweep` | Plays one program on one map over a list of seeds | header and summary; with `--out` the file also holds each seed's row |
 | `trace` | Plays one map run of one seed and writes it as lines a person reads | the lines, the last one `end: <outcome> at minute N` with the cause where there is one |
 | `loop` | Runs the earning loop through the game's own `startLoop` and `catchUp` for real hours | header and readings per checkpoint; with `--out` also each run |
-| `campaign` | Plays one player from an empty account through the game's own actions | header and summary; with `--out` also the log of each campaign |
+| `campaign` | Plays one player, one mage, from an empty account through the game's own actions; refuses a player description that names a map measured with another archetype | header and summary; with `--out` also the log of each campaign |
 | `programs` | Lists the reference programs in the words the game shows the player, each headed by its label `P1`, `P2`... and its identifier: the key to the labels of the map check's table | the list; with `--out DIR` one `<identifier>.json` per program and one file of all of them in words |
 | `check-map` | Checks the maps an overlay adds against every reference program (below) | one Markdown table |
-| `progression` | Measures each map of the game against the reference programs, from what the maps before it gave, with no earning loop (below): the quick measurement, or with `--full` the full one | one Markdown table (quick: the best program of each map; full: every program), one sentence under it, a second table that sets each map beside its opener, and one line under it with the result of the check of the rules; with `--thing-program` a third table, the comparison of each wall, and one sentence under it; full: two fingerprint lines last |
+| `progression` | Measures each map of the game against the reference programs, from what the maps before it gave, with no earning loop (below): the quick measurement, or with `--full` the full one | one Markdown table (quick: the best program of each map; full: every program), one sentence under it, a line of the maps the craftsman measured, a second table that sets each map beside its opener, and one line under it with the result of the check of the rules; with `--thing-program` a third table, the comparison of each wall, and one sentence under it; full: two fingerprint lines last |
 | `help` | Lists each command's flags | the usage text |
 
 Each command takes only its own flags. A flag of another command, a missing value, a repeated flag
 or an unknown name stops the command with a sentence on standard error and exit code 1.
+
+A map's data may name the archetype that measures it (`measuredBy`); where they name none, the mage
+does. `sweep`, `trace`, `loop` and `check-map` play on a map with a new character of that archetype,
+also on a map an overlay adds. `check-map` plays every reference program with it, whatever archetype
+the program names. `campaign` plays one mage all the way, so it refuses a player description that
+names a map of another archetype, with a sentence that names the map.
 
 ## Flags
 
@@ -47,7 +53,11 @@ or an unknown name stops the command with a sentence on standard error and exit 
   opens), `wastelandDen2` (Pustkowie — legowisko II), `wasteland2` and `wasteland3` (Pustkowie II and
   III), `slope` (Zbocze, which Las — głębiej opens),
   `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
-  and III), `slope2` and `slope3` (Zbocze II and III), `forestLair` (Las — matecznik), `forestRavine`
+  and III), `slope2` and `slope3` (Zbocze II and III), the four order maps of the craftsman, each
+  opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
+  II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
+  (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II);
+  then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
   `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III),
@@ -66,7 +76,8 @@ or an unknown name stops the command with a sentence on standard error and exit 
 - `--chest <pairs>`: the pieces in the chest at the start, as `stick=12,berry=3`. `sweep`, `trace`
   and `loop` take the chest only from this flag; `check-map` takes it from each program's take list.
 - `--practice <pairs>` and `--ranks <pairs>`: the practice of the character's skills and the bought
-  ranks of the branches, as `smallItemGathering=80` and `keenEye=3`.
+  ranks of the branches, as `smallItemGathering=80` and `keenEye=3`. The character is the one the map's
+  data name, and a skill or a branch of a skill that its archetype lacks stops the command.
 - `--gear <pairs>`: the gear the measured character holds at the start of each map run, as
   `mainHand=stick`: a slot and an item that fits it. `sweep`, `trace`, `loop`, `check-map` and
   `progression` take it; a slot the game lacks, an item it lacks or an item that does not fit its slot
@@ -88,7 +99,8 @@ or an unknown name stops the command with a sentence on standard error and exit 
 - `--thing-program <id>`: for `progression` only, the reference program that holds the thing the
   walls named by `--maps` ask for; it adds the comparison of each of those maps (below). It needs
   `--maps`, and stops the command where it is no reference program, where `--programs` leaves it
-  out, or where `--programs` holds no other program.
+  out, where `--programs` holds no other program, or where it is written for another archetype than
+  the one that measures a wall of `--maps`.
 - `--holder-programs <ids>`: for `progression` with `--thing-program` only, identifiers of the reference
   programs that hold the thing too, as a list. They stay among the programs of the check and of every
   measurement, and are left out only of the row without the thing (below). The command stops where one
@@ -133,9 +145,10 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (47 programs, about 1
-   minute 20 seconds for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`,
-   or write the table with `--out <path>` outside the tracked files.
+   It prints one row for each map the overlay adds and each reference program (55 programs; about 1
+   minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
+   `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
+   files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
    seeds 1-500, the median game minutes of the solved runs, the deaths by cause and the runs at the
    cap, and the earning loop over 24 real hours on seeds 1-100, the loop starting with the full
@@ -150,7 +163,8 @@ Every map goes through this check before a package is defined.
    | <map name> | P<n> | <share> % | <minutes> | <cause n, cause n> | <runs> | <pieces> | <pieces> | <share> % |
    ```
 
-   Every row runs with a new character's skills unless `--practice` or `--ranks` say otherwise, and
+   Every row runs with the skills of a new character of the map's archetype (`measuredBy` of the
+   overlay's row, the mage where it names none) unless `--practice` or `--ranks` say otherwise, and
    with empty gear unless `--gear` says otherwise; those flags apply to all rows alike. The gear
    reaches the sweep's columns (the share solved, the minutes, the deaths and the runs at the cap) and
    the earning loop's columns alike. A program that needs a branch of the skills measures near
@@ -188,44 +202,64 @@ npm run --silent balance -- progression --out .runs/<name>.md
 ```
 
 It measures the reference programs on each map on seeds 1-500, the map counting by its best
-program, the one that solves the largest share of the seeds among the programs written for that map or
-for a map before it in the order of the data (D-438, below, "What a reference program names"), a draw
-going to the fewer median game minutes and then to the earlier place in the list of programs. A
-program written for a later map counts for nothing on the map: neither as its best program nor in what
-the map gives the maps after it; the full measurement measures and prints it there all the same, and
-the quick one does not play it there. Each map is measured from the state the
-maps before it give. The maps before a map are those that stand before it in the order of the rows of
+program, the one that solves the largest share of the seeds among the programs written for the
+archetype that measures it and for that map or a map before it in the order of the data (D-427, D-438,
+below, "What a reference program names"), a draw going to the fewer median game minutes and then to the
+earlier place in the list of programs. A program written for a later map counts for nothing on the map:
+neither as its best program nor in what the map gives the maps after it; the full measurement measures
+and prints it there all the same, and the quick one does not play it there.
+
+The archetype that a map's data name (`measuredBy`), the mage where they name none, measures the map,
+and the conditions of the map are checked with its character. Another archetype measures the map beside
+it where the map opens a map that the other one measures, since the two are compared with one character
+(D-448), or where a program of the other one is written for the map. So the craftsman measures, beside
+the mage, a map that opens a map of his or has a program of his. Each of the two has its own best
+program, practice and stock. The tables show the character of the map's data, and a line under the
+first one names the maps each other archetype than the mage measured, with his best share where the
+tables show the mage's:
+
+```
+Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana.
+```
+
+Each map is measured from the state the maps before it give. The maps before a map are those that
+stand before it in the order of the rows of
 the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not (D-438), so Zbocze
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
-built through the game's own functions: the practice that the first solvings of all those maps pay,
-each by the best program of that map (the median of its solved runs), summed; the ranks bought from
+built through the game's own functions: the practice that the first solvings of those of them that the
+same archetype measures pay it, each by its best program of that map (the median of its solved runs),
+summed, so the craftsman never gets the mage's practice; the ranks bought from
 that practice, as far as it reaches, of the branches that open an action the measured program's
 rules use and of the passive branches it names; and the stock of the program's take list with one
 piece of each item of the gear it names, brought out by manual runs of the solved maps before it
 within the chest's capacity, counted. The gear it names is then put on from that stock, and a map run
 starts with the take list packed from what stays, up to the height of the character's backpack, which
 the item worn on „Plecy” raises, as the program's gear or `--gear` may give it (D-64). Each of those
-manual runs is made with the best program of the map it is made on,
-so the stock is what that program brings out of the map, not what a player with another program
-could bring; where it brings out none of an item the measured program takes, the stock ends "not
-gathered in full" after 100 runs, and the row is measured with less than a generous state, so a
-failure on it does not yet say the map needs a loop. The character that brings out the stock and
-the character that is measured buy ranks from the same practice, so its points are spent twice,
-once for each. The first map has no map before it, so a program that takes from the chest goes
+manual runs is made on a map by the character of the measured archetype where that one measures the
+map, and else by that of the map's data, each with its own practice and best program of the map. A map
+that the mage does not measure gives the mage nothing (D-438, D-982). The instrument gives one thing
+of itself, one stone to the craftsman for his flint where no map before the measured one lays stone;
+no run brings it out. The stock is what that best program brings out of the map, not what a player
+with another program could bring; where it brings out none of an item the measured program takes, the
+stock ends "not gathered in full" after 100 runs, and the row is measured with less than a generous
+state, so a failure on it does not yet say the map needs a loop. The character that brings out the
+stock and the character that is measured buy ranks from the same practice, so its points are spent
+twice, once for each. The first map has no map before it, so a program that takes from the chest goes
 in with none of it, and puts on none of the gear it names. A manual run pays no practice and its death
 is not settled. A passive branch, one that opens no action, that a program needs and does not name, as
 its comment may tell, is not bought: read such a row as measured without it.
 
 ### What a reference program names
 
-Every reference program names the map it is written for in `REFERENCE_PROGRAM_MAPS`, an export of
-`tests/sim/reference-programs.mjs`, by the program's identifier: the first map, in the order of the
-rows of the game maps' data, that it was written or needed for (D-427). A new reference program gets
-its line there in the same change; `progression` refuses a program it measures whose map the game's
-data lack, and a test of the balance part fails for a program with no line. The program counts on that
-map and on every map after it in the order of the data, so a program written for a later map never
+Every reference program names the map it is written for in `REFERENCE_PROGRAM_MAPS` and its archetype
+in `REFERENCE_PROGRAM_ARCHETYPES`, two exports of `tests/sim/reference-programs.mjs`, by the program's
+identifier. The map is the first, in the order of the rows of the game maps' data, that the program was
+written or needed for (D-427). A new reference program gets its line in both in the same change;
+`progression` refuses a program it measures whose map the game's data lack, and a test of the balance
+part fails for a program with no line. In `progression` the program counts for its archetype alone, on
+that map and on every map after it in the order of the data, so a program written for a later map never
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
-counts every program.
+counts every program of the archetype.
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -270,12 +304,13 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   aims at its ingredients by the recipes, down to things of another make, and after the stock runs the
   instrument makes the thing from them, before it puts the gear on, with the numbers of the middle of
   its kind, with no branch and no chance. A stock short of an ingredient gives no thing, and the slot
-  stays empty. This holds only on the maps that stand after the craftsman's meeting map in the order
-  of the maps' data: on that map and before it the instrument neither gathers for the thing nor makes
-  it, and its slot and its entry of „Zabierz” stay empty (D-438). The comparison of a map with its
-  opener takes the opener's stock, so it goes without the things where the opener is the meeting map
-  or stands before it. `balance/craftwork.mjs` reads from the data which items these are and which map
-  is the meeting map.
+  stays empty. A craftsman's character gets its things so on every map, from the stock and, for a
+  flint, his one stone. The mage gets them only on the maps that stand after the craftsman's meeting map
+  in the order of the maps' data: on that map and before it the instrument neither gathers for the thing
+  nor makes it for him, and its slot and its entry of „Zabierz” stay empty (D-438). The comparison of a
+  map of the mage with its opener takes the opener's stock, so it goes without the things where the
+  opener is the meeting map or stands before it. `balance/craftwork.mjs` reads from the data which items
+  these are and which map is the meeting map.
 - **Enchantments.** A thing the instrument made from the stock and put on takes the power
   `enchanted` names for it, as a mage at the first level puts it: with the base numbers of the game's
   data, no branch and no chance, through the game's own function (D-794). Each enchantment uses up one
@@ -285,12 +320,13 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   then "not gathered in full". Nature energy is no part of the stock. Where the thing leaves the gear
   and the list, its enchantment and fang leave with it. A thing the stock did not give, such as one
   `--gear` puts on, is not enchanted by a map run of the measurement. Under the sentence of the first
-  table, a line names each thing worn enchanted, with its map and the program's label.
+  table, a line names each thing worn enchanted, with its map and the program's label. The order maps
+  of the craftsman are measured without enchanted things: their programs name no `enchanted`.
 - **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
   program names, made from the chest and enchanted where it names an enchantment and the chest holds a
-  fang, where the candidate's map stands after the meeting map.
+  fang; a mage's candidate only where its map stands after the meeting map.
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -323,8 +359,10 @@ Then comes a second table, with a row for each map whose rows the first table ho
 game or those `--maps` names: the map, its best share
 (`Best share`), whether it can be solved, its opener, the opener's best share, the map's best share
 with the opener's character (`Best share with the opener's character`), and `Harder than the opener`.
-The opener's character is the one the measurement builds for the opener: the practice and ranks from
-the maps before the opener, and its stock. The two shares of a map stand side by side: `Best share` is
+The opener's character is the one the measurement builds for the opener, of the archetype the map's own
+data name: the practice and ranks from the maps before the opener, and its stock. So for an order map
+the opener's best share is the craftsman's on Zbocze, which the first table shows of the mage. The two
+shares of a map stand side by side: `Best share` is
 measured from the maps before the map, and the verdict reads only the share with the opener's
 character against the opener's best share. A map that no map opens, as Skraj lasu, has dashes in the
 four cells of the opener, the verdict's included.
@@ -343,7 +381,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 29 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 37 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -356,7 +394,9 @@ let through a map that a player without an equally good program passes more rare
 stands before it in the order of the data, and the best program of each is picked among the programs
 named that count on it. So `--programs` makes a run that is no cut of the whole table. A map the game's
 data lacks, a program that is no reference program, and programs none of which counts on a map
-measured, which the refusal names, stop the command before any measurement.
+measured with the archetype of its data, which the refusal names, stop the command before any
+measurement. Where `--programs` holds no program of the other archetype on a map that its measurement
+of a map needs, that archetype is left out of that map with no word.
 
 ### Comparing a wall with and without its thing
 
@@ -394,7 +434,8 @@ labels alone, since the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice, the ranks each
 program buys from it and the gear it names, put on from its stock, on the check's seeds, and both take the stock of their program from the
 candidates of the check: the maps that stand before the wall in the order of the game maps' data and
-that can be solved, each with its best program (D-468). So the two rows are what the full measurement's
+that can be solved, each run by the archetype that the stock of the wall's character takes it with and
+with that one's best program (D-468, D-982). So the two rows are what the full measurement's
 first table prints of those two programs on the map, each on every seed, in the quick measurement too.
 A map that no program counting on it solves is no candidate, also where a program written for
 a later map solves it, since the stock is brought out by manual runs of solved maps alone, and no map
@@ -427,7 +468,10 @@ With `--saved <dir>` the quick measurement takes a result from the directory onl
 fingerprint of everything it was counted from agrees: the code of the game a map run loads, the code
 of the instrument, the game's data after the overlays, the program, the seed and the starting character
 (D-981). A changed map or program leaves the results that used neither in use; a change of comments
-alone in a loaded file counts as a change of code. A damaged or cut record counts as absent. After the
+alone in a loaded file counts as a change of code. The two exceptions are the file of the game's maps
+and a file of plain data that it alone loads, such as the rows of the order maps: while the maps' file
+is plain data, both count by the values of the maps a run used. A damaged or cut record counts as
+absent. After the
 measurement one line on standard error says what was taken and counted:
 
 ```
@@ -566,6 +610,34 @@ a map measures. A kept file of `.runs/pomiary/full/` serves as the "before" wher
 lines equal those of the base; a quick measurement on the base writes them to standard error before it
 counts, and may be stopped there. A line that says there is no fingerprint agrees with nothing.
 
+### The margins of the maps
+
+The margin of a map is the number of the 500 map runs by which it is harder than the map that opens it:
+the opener's best share less the best share with the opener's character, times 5. One run of every map
+is enough to judge the maps, and a difference of one map run is enough: a map that is solved even once
+less than its opener is harder (D-448).
+
+- **A close pair.** Where a margin is under 20, on a new map or an old one, measure the pair a second
+  time on other seeds, and tell both figures in the request for the merge:
+
+  ```sh
+  npm run --silent balance -- progression --maps <id,id> --tuning-seeds 501-1000 --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
+  ```
+
+  `--maps` names the harder maps; their openers are measured with them. The seeds 1-500 alone decide,
+  and the second measurement blocks nothing.
+- **A fallen margin.** Compare the margins of the maps already in the game with a measurement made
+  before the change. Where one fell by half or more, the request says so with both figures, such as
+  „from 168 to 80”, and where the margin before was under 20 it adds that the fall may be chance.
+- **The measurement before the change** is the last full one, kept in `.runs/pomiary/full/`, or its
+  tables in the request or the record of the change it was made for. Where the simulation, the game's
+  data, the reference programs or the instrument changed on `main` since, measure `main` itself before
+  you add a map.
+- **The limit of 20** was reckoned on the maps before the order maps. Where the second measurements
+  show that it does not fit, the request says so: it is too low where the two figures of one pair lie 20
+  or more apart, and too high where those of every pair lie only a few apart. With too few pairs to
+  tell, the request says that.
+
 ### Who makes the full measurement
 
 A merge does not wait for a full measurement. The day's advisor (`doradca dnia`, a skill of the
@@ -638,8 +710,9 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-`progression` over every map, the 29 maps of the game with the 47 reference programs, on seeds 1-500
-and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
+The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
+game now has 37 maps and 55 programs, so expect more. `progression` over every map of that set, on
+seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
 measured. The times are of the clock and of the processor time of the whole process tree, the build
@@ -672,8 +745,8 @@ instrument brought out the stocks of a map's programs one by one.
   programs took 1 min 20 s on 19 threads, before the stocks were brought out together; with 30
   programs it took 56 seconds, and on one thread 284 seconds.
 - A run narrowed to one map still measures every map that stands before it in the data, so a map
-  that stands late takes a large part of the time of the whole measurement: `--maps forestLair`, the
-  21st of the 29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the stocks were brought out together).
+  that stands late takes a large part of the time of the whole measurement: `--maps forestLair`, then
+  the 21st of 29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the stocks were brought out together).
 - Tuning: `--maps deadZone --tuning-seeds 1-100`, 22 maps on seeds 1-500 and Martwa strefa and Las —
   jar on 1-100, took about 4 min, measured outside `npm run`; `--maps deadZone --seeds 1-100`, which
   gives another character (above), about 3 min 30 s.
