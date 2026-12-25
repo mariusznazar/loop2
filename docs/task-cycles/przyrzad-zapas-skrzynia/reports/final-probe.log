@@ -1,0 +1,9 @@
+heavy: start after 0 s
+{"map":"forestLair","program":"ravineClub","share":0,"complete":true,"runs":24,"from":"slope2","fedBy":"forestClearcut2","pieces":27,"chest":{"wolfHide":2,"stick":5,"berry":6,"fiber":9,"bandage":3,"rope":0,"stone":2}}
+{"map":"forestLair","program":"deadZoneClubAndBandages","share":0,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":12,"chest":{"stick":3,"berry":1,"fiber":6,"bandage":0,"stone":2}}
+{"map":"forestLair","program":"forestLairClub","share":77.4,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":11,"chest":{"stick":2,"berry":1,"fiber":3,"bandage":3,"stone":2}}
+{"map":"forestLair","program":"forestLairFlameClub","share":79,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":12,"chest":{"wolfFang":1,"stick":2,"berry":1,"fiber":3,"bandage":3,"stone":2}}
+{"map":"deadZone","program":"ravineClub","share":43.8,"complete":true,"runs":24,"from":"slope2","fedBy":"forestClearcut2","pieces":27,"chest":{"wolfHide":2,"stick":5,"berry":6,"fiber":9,"bandage":3,"rope":0,"stone":2}}
+{"map":"deadZone","program":"deadZoneClubAndBandages","share":45.4,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":12,"chest":{"stick":3,"berry":1,"fiber":6,"bandage":0,"stone":2}}
+{"map":"deadZone","program":"forestLairClub","share":50.4,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":11,"chest":{"stick":2,"berry":1,"fiber":3,"bandage":3,"stone":2}}
+{"map":"deadZone","program":"forestLairFlameClub","share":50.4,"complete":true,"runs":20,"from":"slope","fedBy":"forestClearcut2","pieces":12,"chest":{"wolfFang":1,"stick":2,"berry":1,"fiber":3,"bandage":3,"stone":2}}

@@ -1,0 +1,51 @@
+heavy: start after 0 s
+killed   need counted before the program takes its things (exit 1)
+    a run of the candidate follows another with no fill between where the chest still holds the fill target
+SURVIVES fed need without the supplier's Zabierz (exit 0)
+killed   fed need without the fill target (exit 1)
+    an item no map lays, which a candidate's best program makes and brings out, reaches the stock by a fed attempt, though the candidate's runs from an em
+    a fill goes on until the chest holds the fill target, and the closing fill until it holds the measured list's count of each other item
+    a run of the candidate follows another with no fill between where the chest still holds the fill target
+    the closing fill makes no run where the chest already holds the rest of the list
+    an item of the list that the candidate's map lays but an empty chest already gave enough of is no own item, and the closing fill brings it back
+    the closing fill stops at the bound where the supplier never brings what the list asks
+    a fill brings the chest the list and the fill target together, so the candidate's run does not use up what the list asks
+    the closing fill brings back an item of the candidate's own that the supplier's map lays too
+    the stocks of several lists brought out together are each the stock of its list brought out alone, fed attempts that share their own items included
+    a candidate's run in a fed attempt goes with the thing its program wears, made of what its supplier brought up to the raw ingredients of the candidate
+    a fed attempt leaves the chest the game leaves after the same runs from one state, each with the program and ranks of its map and seeded by its place
+SURVIVES second attempt need without the program's Zabierz (exit 0)
+killed   no second attempt (exit 1)
+    a candidate whose chest came to be full of what the list does not ask gets a second attempt that brings out only the list, and holds it whole
+SURVIVES second attempt without the full chest (exit 0)
+SURVIVES second attempt though a first one completes (exit 0)
+SURVIVES fed attempts though a second attempt completes (exit 0)
+SURVIVES candidate's runs of a fed attempt bring all (exit 0)
+killed   supplier's runs bring all (exit 1)
+    the closing fill stops at the bound where the supplier never brings what the list asks
+    a fed attempt whose chest the supplier's other things would fill holds the whole list, and none of those things
+    a fed attempt leaves the chest the game leaves after the same runs from one state, each with the program and ranks of its map and seeded by its place
+killed   closing fill leaves out own items (exit 1)
+    the closing fill brings back an item of the candidate's own that the supplier's map lays too
+killed   closing fill of every item (exit 1)
+    a fill that does not reach its target within the bound ends the runs of the candidate, and the closing fill still follows
+    the runs of the candidate stop at the bound, and the closing fill follows them
+    the closing fill brings back an item of the candidate's own that the supplier's map lays too
+SURVIVES first attempt brings only what the chest lacks (exit 0)
+exit 0
+eslint 0
+Checking formatting...
+All matched files use Prettier code style!
+prettier 0
+0 functions and files over a threshold in 984 files
+size 0
+heavy: start after 0 s
+ℹ tests 80
+ℹ suites 0
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253389.9318
+done

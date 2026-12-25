@@ -1,0 +1,20 @@
+head | second attempt, the program takes 4 sticks | runs 14 complete true fed - {"stick":4,"berry":40}
+head | fed attempt, the supplier takes 4 sticks | runs 5 complete true fed probeA {"stick":4,"berry":7,"stone":2}
+head | fed attempt, the candidate's runs bring sticks no list asks | runs 21 complete true fed probeA {"berry":5,"stone":20}
+head | a slow map completes, a quick one fills its chest with sticks | runs 20 complete true fed - {"berry":20}
+noTakeInSecond | second attempt, the program takes 4 sticks | runs 14 complete true fed - {"berry":40}
+noTakeInSecond | fed attempt, the supplier takes 4 sticks | runs 5 complete true fed probeA {"stick":4,"berry":7,"stone":2}
+noTakeInSecond | fed attempt, the candidate's runs bring sticks no list asks | runs 21 complete true fed probeA {"berry":5,"stone":20}
+noTakeInSecond | a slow map completes, a quick one fills its chest with sticks | runs 20 complete true fed - {"berry":20}
+noTakeOfSupplier | second attempt, the program takes 4 sticks | runs 14 complete true fed - {"stick":4,"berry":40}
+noTakeOfSupplier | fed attempt, the supplier takes 4 sticks | runs 5 complete true fed probeA {"berry":6,"stone":2}
+noTakeOfSupplier | fed attempt, the candidate's runs bring sticks no list asks | runs 21 complete true fed probeA {"berry":5,"stone":20}
+noTakeOfSupplier | a slow map completes, a quick one fills its chest with sticks | runs 20 complete true fed - {"berry":20}
+candidateBringsAll | second attempt, the program takes 4 sticks | runs 14 complete true fed - {"stick":4,"berry":40}
+candidateBringsAll | fed attempt, the supplier takes 4 sticks | runs 5 complete true fed probeA {"stick":4,"berry":7,"stone":2}
+candidateBringsAll | fed attempt, the candidate's runs bring sticks no list asks | runs 88 complete false fed probeA {"berry":4,"stick":48,"stone":8}
+candidateBringsAll | a slow map completes, a quick one fills its chest with sticks | runs 20 complete true fed - {"berry":20}
+secondThoughFirstCompletes | second attempt, the program takes 4 sticks | runs 14 complete true fed - {"stick":4,"berry":40}
+secondThoughFirstCompletes | fed attempt, the supplier takes 4 sticks | runs 5 complete true fed probeA {"stick":4,"berry":7,"stone":2}
+secondThoughFirstCompletes | fed attempt, the candidate's runs bring sticks no list asks | runs 21 complete true fed probeA {"berry":5,"stone":20}
+secondThoughFirstCompletes | a slow map completes, a quick one fills its chest with sticks | runs 7 complete true fed - {"berry":20}
