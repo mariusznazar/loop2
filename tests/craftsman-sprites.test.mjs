@@ -108,30 +108,36 @@ function runCopy(root, args) {
   return runScript(join(root, "scripts", "craftsman-sprites.mjs"), args);
 }
 
-test("the command writes the four sheets and the parts of the craftsman in his starting clothes", (t) => {
-  // decision: D-539 "A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`."
+// The pictures the command makes of a figure with one worn layer, `fiber-tunic`.
+const MADE = [
+  "bend",
+  ...[...DRESSED, "fiber-tunic"].flatMap((layer) => [layer, `${layer}-parts`]),
+]
+  .map((name) => `craftsman-${name}.png`)
+  .sort();
+
+test("the command writes the two pictures of each layer of the craftsman and the sheet of bending in his starting clothes", (t) => {
+  // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratchDirectory(t);
   writeMaterials(root);
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readdirSync(spritesOf(root)).sort(), [
-    "craftsman-bend.png",
-    "craftsman-death.png",
-    "craftsman-idle.png",
-    "craftsman-parts.png",
-    "craftsman-run.png",
-  ]);
-  const run = readPicture(join(spritesOf(root), "craftsman-run.png"));
-  assert.deepEqual([run.width, run.height], [384, 64]);
-  assert.deepEqual(pixelAt(run, 84, 40), BODY);
-  assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
-  // A cell for each part in one row; the tunic's pixel, right of the torso's, is not among them.
-  const parts = readPicture(join(spritesOf(root), "craftsman-parts.png"));
+  assert.deepEqual(readdirSync(spritesOf(root)).sort(), MADE);
+  const made = (name) =>
+    readPicture(join(spritesOf(root), `craftsman-${name}.png`));
+  // Standing, running and dying side by side, a row for each depth; the near arm in the last one.
+  const body = made("body");
+  assert.deepEqual([body.width, body.height], [18 * 64, 6 * 64]);
+  assert.deepEqual(pixelAt(body, 84, 360), BODY);
+  assert.deepEqual(pixelAt(body, 85, 360), CLEAR);
+  // A cell for each part in one row; the tunic's pixel, right of the torso's, is in its own layer.
+  const parts = made("body-parts");
   assert.deepEqual([parts.width, parts.height], [48, 8]);
   assert.deepEqual(
     [3, 11, 19, 27, 28, 35, 43].map((x) => pixelAt(parts, x, 3)),
     [BODY, BODY, BODY, BODY, CLEAR, BODY, BODY],
   );
+  assert.deepEqual(pixelAt(made("fiber-tunic-parts"), 28, 3), TUNIC);
 });
 
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
@@ -157,11 +163,12 @@ test("the committed pictures of the craftsman are what the script makes of the c
   copyFromRepository(root, ["assets/sprite-sources/craftsman"]);
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  for (const [name, width, height] of [
-    ...SHEETS.map(([sheet, frames]) => [sheet, frames * 64, 64]),
-    ["parts", 22 * 48, 48],
-  ]) {
-    const file = `craftsman-${name}.png`;
+  for (const file of MADE) {
+    const [width, height] = file.endsWith("-parts.png")
+      ? [22 * 48, 48]
+      : file === "craftsman-bend.png"
+        ? [6 * 64, 64]
+        : [18 * 64, 6 * 64];
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(

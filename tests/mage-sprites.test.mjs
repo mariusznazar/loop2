@@ -408,6 +408,14 @@ const REFUSED = {
     ({ split }) => split.gear.worn.push("body"),
     /parts\.json: gear\.worn\[1\]: body names another layer/,
   ],
+  "a worn layer's pixel that would leave the frame": [
+    ({ layers, frames }) => {
+      // Four right of the far arm's point, so only the tunic passes the frame's edge.
+      layers["fiber-tunic"].data.set(CLOTHES_PIXEL, (3 * 48 + 7) * 4);
+      frames.death[1].base = [60, 40];
+    },
+    /death, frame 2: the visible pixel at 7,3 of the farArm's one in the fiber-tunic layer would leave the frame/,
+  ],
   "a visible pixel that would leave the frame": [
     ({ frames }) => (frames.death[1].base = [64, 40]),
     /death, frame 2: the visible pixel at 3,3 of the farArm's one in the body layer would leave the frame/,
@@ -457,43 +465,74 @@ function runCopy(root, args) {
   return runScript(join(root, "scripts", "mage-sprites.mjs"), args);
 }
 
-test("the command writes the four sheets and the parts of the mage in its starting clothes", (t) => {
-  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
+// The pictures the command makes of a figure with one worn layer, `fiber-tunic`.
+const madeOf = (character) =>
+  [
+    "bend",
+    ...[...DRESSED, "fiber-tunic"].flatMap((layer) => [
+      layer,
+      `${layer}-parts`,
+    ]),
+  ]
+    .map((name) => `${character}-${name}.png`)
+    .sort();
+
+test("the command writes the two pictures of each layer of the mage and the sheet of bending in its starting clothes", (t) => {
+  // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) => {
-    // The tunic lies one pixel right of the near arm's body pixel, which no picture may show.
+    // The tunic lies one pixel right of the near arm's body pixel, which no other picture may show.
     layers["fiber-tunic"].data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4);
-    // The starting clothes lie over the head's body pixel.
+    // The starting clothes of the head lie over its body pixel.
     layers.start.data.set(CLOTHES_PIXEL, (3 * 48 + 4 * CELL + 3) * 4);
   });
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readdirSync(spritesOf(root)).sort(), [
-    "mage-bend.png",
-    "mage-death.png",
-    "mage-idle.png",
-    "mage-parts.png",
-    "mage-run.png",
-  ]);
-  const run = readPicture(join(spritesOf(root), "mage-run.png"));
-  assert.deepEqual([run.width, run.height], [128, 64]);
-  assert.deepEqual(pixelAt(run, 84, 40), COLOURS.nearArm);
-  assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
+  assert.deepEqual(readdirSync(spritesOf(root)).sort(), madeOf("mage"));
+  const made = (name) => readPicture(join(spritesOf(root), `mage-${name}.png`));
+  // A column for each standing, running and dying frame, a row for each depth; the near arm of the
+  // second running frame stands in the third column of the last row.
+  const body = made("body");
+  assert.deepEqual([body.width, body.height], [5 * 64, 6 * 64]);
+  assert.deepEqual(pixelAt(body, 148, 360), COLOURS.nearArm);
+  assert.deepEqual(pixelAt(body, 149, 360), CLEAR);
+  assert.deepEqual(pixelAt(made("fiber-tunic"), 149, 360), CLOTHES_PIXEL);
+  assert.deepEqual(pixelAt(made("fiber-tunic"), 148, 360), CLEAR);
+  const bend = made("bend");
+  assert.deepEqual(pixelAt(bend, 20, 40), COLOURS.nearArm);
+  assert.deepEqual(pixelAt(bend, 21, 40), CLEAR);
   // A cell for each part in one row, from the far arm to the near one.
-  const parts = readPicture(join(spritesOf(root), "mage-parts.png"));
+  const parts = made("body-parts");
   assert.deepEqual([parts.width, parts.height], [48, CELL]);
   assert.deepEqual(
     [3, 11, 19, 27, 35, 43].map((x) => pixelAt(parts, x, 3)),
-    [
-      COLOURS.farArm,
-      COLOURS.farLeg,
-      COLOURS.nearLeg,
-      COLOURS.torso,
-      CLOTHES_PIXEL,
-      COLOURS.nearArm,
-    ],
+    PARTS.map((part) => COLOURS[part]),
   );
   assert.deepEqual(pixelAt(parts, 44, 3), CLEAR);
+  assert.deepEqual(pixelAt(made("fiber-tunic-parts"), 44, 3), CLOTHES_PIXEL);
+  assert.deepEqual(pixelAt(made("start-head-parts"), 35, 3), CLOTHES_PIXEL);
+  assert.deepEqual(pixelAt(made("start-torso-parts"), 35, 3), CLEAR);
+});
+
+test("the command names a file of its character that it no longer makes, and leaves it", (t) => {
+  const root = scratch(t);
+  writeMaterials(root);
+  mkdirSync(spritesOf(root));
+  const others = ["craftsman-idle.png", "mage-idle.png", "wolf-idle.png"];
+  for (const file of others)
+    writeFileSync(join(spritesOf(root), file), "as before");
+  const result = runCopy(root, []);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.stdout.split("\n").filter((line) => line.startsWith("obsolete")),
+    ["obsolete assets/sprites/mage-idle.png: remove it"],
+  );
+  for (const file of others)
+    assert.equal(
+      readFileSync(join(spritesOf(root), file), "utf8"),
+      "as before",
+      file,
+    );
 });
 
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
@@ -510,14 +549,12 @@ test("the committed pictures of the mage are what the script makes of the commit
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  for (const [name, width, height] of [
-    ["idle", 4 * 64, 64],
-    ["run", 6 * 64, 64],
-    ["bend", 4 * 64, 64],
-    ["death", 6 * 64, 64],
-    ["parts", 22 * 48, 48],
-  ]) {
-    const file = `mage-${name}.png`;
+  for (const file of madeOf("mage")) {
+    const [width, height] = file.endsWith("-parts.png")
+      ? [22 * 48, 48]
+      : file === "mage-bend.png"
+        ? [4 * 64, 64]
+        : [16 * 64, 6 * 64];
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(

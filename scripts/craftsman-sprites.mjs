@@ -1,23 +1,25 @@
-// Joins the parts of the craftsman into the finished sheets of standing, running, bending and dying
-// that the game draws, and into the picture of his parts that a described movement puts together
-// (D-539, D-711). It is run by hand before a commit, never by the build.
+// Joins the parts of the craftsman into the pictures the game takes: for the body, the starting clothes
+// of each gear place and each worn item a picture of its frames of standing, running and dying and one
+// of every drawing of the parts, and the finished sheet of bending in the starting clothes (D-539,
+// D-711). It is run by hand before a commit, never by the build.
 //
 //   node scripts/craftsman-sprites.mjs
 //
-// From the materials in `assets/sprite-sources/craftsman/`, whose files `mage-materials.mjs` reads,
-// it makes the craftsman in his starting clothes and writes `assets/sprites/craftsman-idle.png`,
-// `craftsman-run.png`, `craftsman-bend.png`, `craftsman-death.png` and `craftsman-parts.png`, which are
-// not edited by hand. Nothing is written unless all four sheets join. Built-in modules and the mage's
-// joining only.
+// From the materials in `assets/sprite-sources/craftsman/`, whose files `mage-materials.mjs` reads, it
+// writes `assets/sprites/craftsman-<layer>.png` and `craftsman-<layer>-parts.png` of each layer and
+// `craftsman-bend.png`. Nothing is written unless everything joins. It also names, and leaves in
+// place, each `craftsman-` picture there that it no longer makes. After a change of an input, run it,
+// remove the files it names as obsolete and commit all it wrote; none of it is edited by hand.
+// Built-in modules and the mage's joining only.
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { makePictures } from "./mage-sprites.mjs";
+import { makePictures, reportOf } from "./mage-sprites.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const USAGE = "usage: node scripts/craftsman-sprites.mjs";
 
 export class UsageError extends Error {}
 
-/** Writes the pictures of the craftsman; returns the files written. */
+/** Writes the pictures of the craftsman; returns what `makePictures` returns. */
 export function makeSprites(repository = REPOSITORY) {
   return makePictures(repository, "craftsman");
 }
@@ -36,7 +38,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     process.exit(2);
   }
   try {
-    for (const path of makeSprites()) console.log(`wrote ${path}`);
+    for (const line of reportOf(makeSprites())) console.log(line);
   } catch (error) {
     console.error(
       `error: ${error instanceof Error ? error.message : String(error)}`,
