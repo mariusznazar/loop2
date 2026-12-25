@@ -130,24 +130,44 @@ const PRACTICE = { smallItemGathering: 160 };
 /** The bound of stock runs the cases give, far below the instrument's own, where no case reaches it. */
 const BOUND = 8;
 
-/** A program of Larder: it keeps seven berries and eight sticks, which it gets by `getStick`, and brings out what `bring` names. */
-function larderProgram(bring, getStick = gather) {
+/**
+ * A program that takes what `take` names, keeps of each item of `keep` as many as its pair gives, which
+ * it gets by the action `get` names for the item, else by gathering, and brings out what `bring` names.
+ */
+function keeping({ take = [], bring, keep, get = {} }) {
   return program({
+    take,
     bring,
     groups: [
       {
         name: "Program",
         rules: [
           [satietyBelow(50), eat],
-          [itemBelow("stick", 8), getStick("stick")],
-          [itemBelow("berry", 7), gather("berry")],
-          [itemBelow("stick", 8), walkTo("stick")],
-          [itemBelow("berry", 7), walkTo("berry")],
+          ...keep.map(([item, count]) => [
+            itemBelow(item, count),
+            (get[item] ?? gather)(item),
+          ]),
+          ...keep.map(([item, count]) => [
+            itemBelow(item, count),
+            walkTo(item),
+          ]),
           [always, explore],
           [always, wander],
         ],
       },
     ],
+  });
+}
+
+/** A program of Larder: it keeps seven berries and eight sticks, which it gets by `getStick`, and brings out what `bring` names. */
+function larderProgram(bring, getStick = gather) {
+  return keeping({
+    bring,
+    keep: [
+      ["stick", 8],
+      ["berry", 7],
+    ],
+    get: { stick: getStick },
   });
 }
 
@@ -157,21 +177,11 @@ function quarryProgram({
   bring = [["stone", 2]],
   getStone = patrol,
 } = {}) {
-  return program({
+  return keeping({
     take,
     bring,
-    groups: [
-      {
-        name: "Program",
-        rules: [
-          [satietyBelow(50), eat],
-          [itemBelow("stone", 4), getStone("stone")],
-          [itemBelow("stone", 4), walkTo("stone")],
-          [always, explore],
-          [always, wander],
-        ],
-      },
-    ],
+    keep: [["stone", 4]],
+    get: { stone: getStone },
   });
 }
 
@@ -467,7 +477,8 @@ test("the closing fill stops at the bound where the supplier never brings what t
   // One run of Larder, one of Quarry, and four of the closing fill, none of which finds moss.
   assert.equal(stock.runs, 6);
   assert.equal(stock.complete, false);
-  assert.deepEqual(stock.chest, { berry: 20, stone: 2 });
+  // The runs bring the berries up to the five of the list and the five of the fill target.
+  assert.deepEqual(stock.chest, { berry: 10, stone: 2 });
 });
 
 test("the runs of the candidate stop at the bound, and the closing fill follows them", () => {
@@ -527,6 +538,225 @@ test("a fed attempt that holds no more of the list than an attempt from an empty
   assert.equal(stock.mapId, "feedLarder");
   assert.equal(stock.runs, 3);
   assert.equal(Object.hasOwn(stock, "feederMapId"), false);
+});
+
+// Catches runs that bring out all their program names, so that sticks no list asks fill the chest
+// before the berries of the list are in it, and no second attempt from an empty chest.
+// decision: D-952 "Where no first attempt from an empty chest holds the whole list, each candidate whose chest at the end of its attempt holds as many pieces as the chest of the game takes gets a second attempt from an empty chest, and the fed attempts come only after these."
+test("a candidate whose chest came to be full of what the list does not ask gets a second attempt that brings out only the list, and holds it whole", () => {
+  const stock = stockOf(
+    { berry: 40 },
+    [
+      larder([
+        ["stick", 8],
+        ["berry", 5],
+      ]),
+    ],
+    12,
+  );
+  // No run brings a stick, so the berries fill the chest up to the list.
+  assert.equal(stock.complete, true);
+  assert.deepEqual(stock.chest, { berry: 40 });
+});
+
+// Catches the runs of a fed attempt that bring out all their program names.
+// decision: D-952 "Each run of a second attempt brings out only what the chest lacks, once the run's program has taken its things out of it, of the list and of that program's list „Zabierz” taken together, and each run of a fed attempt only what the chest lacks of the list, of what a fill brings it to and of the list „Zabierz” of the supplier's program taken together, so that the rest stays on the map."
+test("a fed attempt whose chest the supplier's other things would fill holds the whole list, and none of those things", () => {
+  const supplier = larder([
+    ["stick", 8],
+    ["berry", 5],
+  ]);
+  const stock = stockOf(
+    { stone: 20, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 })],
+    12,
+  );
+  assert.equal(stock.complete, true);
+  assert.equal(stock.feederMapId, "feedLarder");
+  assert.equal(stock.chest.stone, 20);
+  assert.equal(stock.chest.stick ?? 0, 0);
+});
+
+// Catches the runs of the candidate of a fed attempt that bring out all their program names.
+// decision: D-952 "Each run of a second attempt brings out only what the chest lacks, once the run's program has taken its things out of it, of the list and of that program's list „Zabierz” taken together, and each run of a fed attempt only what the chest lacks of the list, of what a fill brings it to and of the list „Zabierz” of the supplier's program taken together, so that the rest stays on the map."
+test("a run of the candidate of a fed attempt brings out none of the things no list asks, so the chest does not fill with them", () => {
+  const supplier = larder([["berry", 5]]);
+  const sticky = keeping({
+    take: [["berry", 5]],
+    bring: [
+      ["stick", 12],
+      ["stone", 2],
+    ],
+    keep: [
+      ["stone", 2],
+      ["stick", 12],
+    ],
+  });
+  const stock = stockOf(
+    { stone: 20, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", sticky, { berry: 5 })],
+    40,
+  );
+  assert.equal(stock.complete, true);
+  assert.equal(stock.feederMapId, "feedLarder");
+  assert.equal(stock.chest.stick ?? 0, 0);
+});
+
+// Catches a fed attempt whose needs leave out the list „Zabierz” of the supplier's program.
+// decision: D-952 "Each run of a second attempt brings out only what the chest lacks, once the run's program has taken its things out of it, of the list and of that program's list „Zabierz” taken together, and each run of a fed attempt only what the chest lacks of the list, of what a fill brings it to and of the list „Zabierz” of the supplier's program taken together, so that the rest stays on the map."
+test("the runs of a fed attempt bring back what the supplier's program takes", () => {
+  const supplier = {
+    mapId: "feedLarder",
+    program: keeping({
+      take: [["stick", 4]],
+      bring: [
+        ["stick", 12],
+        ["berry", 5],
+      ],
+      keep: [
+        ["stick", 12],
+        ["berry", 7],
+      ],
+    }),
+    feed: null,
+  };
+  const stock = stockOf(
+    { stone: 2, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 })],
+    40,
+  );
+  assert.equal(stock.complete, true);
+  assert.equal(stock.feederMapId, "feedLarder");
+  assert.equal(stock.chest.stick, 4);
+});
+
+// Catches a second attempt whose needs leave out the list „Zabierz” of its program.
+// decision: D-952 "Each run of a second attempt brings out only what the chest lacks, once the run's program has taken its things out of it, of the list and of that program's list „Zabierz” taken together, and each run of a fed attempt only what the chest lacks of the list, of what a fill brings it to and of the list „Zabierz” of the supplier's program taken together, so that the rest stays on the map."
+test("the runs of a second attempt bring back what their program takes", () => {
+  const taking = {
+    mapId: "feedLarder",
+    program: keeping({
+      take: [["stick", 4]],
+      bring: [
+        ["stick", 12],
+        ["berry", 5],
+      ],
+      keep: [
+        ["stick", 12],
+        ["berry", 7],
+      ],
+    }),
+    feed: null,
+  };
+  const stock = stockOf({ berry: 40 }, [taking], 40);
+  assert.equal(stock.complete, true);
+  assert.deepEqual(stock.chest, { stick: 4, berry: 40 });
+});
+
+// Catches a second attempt made though a first one holds the list, which would replace it with fewer
+// runs, and first attempts cut to what the chest lacks, which would leave no chest full.
+// decision: D-952 "The runs of a first attempt bring out all that their program names."
+// decision: D-952 "Where no first attempt from an empty chest holds the whole list, each candidate whose chest at the end of its attempt holds as many pieces as the chest of the game takes gets a second attempt from an empty chest, and the fed attempts come only after these."
+test("no candidate gets a second attempt where a first attempt holds the whole list", () => {
+  const sticks = {
+    mapId: "feedLarder",
+    program: keeping({
+      bring: [
+        ["stick", 30],
+        ["berry", 5],
+      ],
+      keep: [
+        ["stick", 12],
+        ["berry", 7],
+      ],
+    }),
+    feed: null,
+  };
+  const stock = stockOf({ berry: 20 }, [larder([["berry", 1]]), sticks], 40);
+  // One berry a run.
+  assert.equal(stock.complete, true);
+  assert.equal(stock.runs, 20);
+});
+
+// Catches fed attempts tried beside the second ones and not after them, which would replace a second
+// attempt that holds the list with a fed one of fewer runs.
+// decision: D-952 "Where no first attempt from an empty chest holds the whole list, each candidate whose chest at the end of its attempt holds as many pieces as the chest of the game takes gets a second attempt from an empty chest, and the fed attempts come only after these."
+test("a list that a second attempt holds whole gets no fed attempt, though one would take fewer runs", () => {
+  const slow = {
+    mapId: "feedMill",
+    program: keeping({
+      bring: [
+        ["stick", 30],
+        ["stone", 1],
+        ["berry", 5],
+      ],
+      keep: [
+        ["stick", 12],
+        ["stone", 1],
+        ["berry", 7],
+      ],
+    }),
+    feed: null,
+  };
+  const supplier = larder([["berry", 20]]);
+  const fed = fedBy(
+    supplier,
+    "feedQuarry",
+    quarryProgram({ bring: [["stone", 4]] }),
+    {
+      berry: 5,
+    },
+  );
+  const take = { stone: 20, berry: 5 };
+  const alone = stockOf(take, [fed], 40);
+  assert.equal(alone.complete, true, "precondition: a fed attempt holds it");
+  const stock = stockOf(take, [slow, fed], 40);
+  assert.ok(alone.runs < stock.runs, "precondition: in fewer runs");
+  assert.equal(stock.mapId, "feedMill");
+  assert.equal(Object.hasOwn(stock, "feederMapId"), false);
+});
+
+// Catches needs counted as the largest of them and not as their sum: the candidate's run would then take
+// the berries the list asks, and the closing fill would need a run more.
+// decision: D-952 "Each run of a second attempt brings out only what the chest lacks, once the run's program has taken its things out of it, of the list and of that program's list „Zabierz” taken together, and each run of a fed attempt only what the chest lacks of the list, of what a fill brings it to and of the list „Zabierz” of the supplier's program taken together, so that the rest stays on the map."
+test("a fill brings the chest the list and the fill target together, so the candidate's run does not use up what the list asks", () => {
+  const supplier = larder([["berry", 20]]);
+  const stock = stockOf({ stone: 2, berry: 2 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+  ]);
+  // The run of Larder brings the seven berries it gathers, of the ten the list and the target ask, and
+  // the run of Quarry takes five of them: two are left.
+  assert.equal(stock.complete, true);
+  assert.equal(stock.runs, 2);
+  assert.deepEqual(stock.chest, { berry: 2, stone: 2 });
+});
+
+// Catches a closing fill that leaves out the own items of the candidate that the supplier's map lays:
+// here the candidate takes every stick to its runs and brings none back.
+// decision: D-952 "The closing fill of a fed attempt brings, beside the other items of the measured list, each own item of the candidate that the supplier's map lays at a density above 0, up to the count the list asks."
+test("the closing fill brings back an item of the candidate's own that the supplier's map lays too", () => {
+  const supplier = larder([
+    ["berry", 5],
+    ["stick", 3],
+  ]);
+  const quarry = quarryProgram({
+    take: [
+      ["berry", 5],
+      ["stick", 3],
+    ],
+  });
+  const stock = stockOf(
+    { stone: 20, stick: 3 },
+    [fedBy(supplier, "feedQuarry", quarry, { berry: 5 })],
+    3,
+  );
+  // Three times a run of Larder and a run of Quarry, and one run of Larder to close: the stone, which
+  // Larder's map lays none of, stays short.
+  assert.equal(stock.complete, false);
+  assert.equal(stock.runs, 7);
+  assert.equal(stock.chest.stick, 3);
+  assert.equal(stock.chest.stone, 6);
 });
 
 // Catches the stocks of several lists brought out together where a list's attempt ends at a run other
@@ -695,16 +925,25 @@ test("a fed attempt leaves the chest the game leaves after the same runs from on
   const chest = withFeedMaps(() => {
     let state = makeState({ solvedMaps: ["feedLarder", "feedQuarry"] });
     const berries = () => state.team.chest.pieces.berry ?? 0;
-    state = played(state, "feedLarder", supplier.program, 1);
+    // The list asks 14 berries and the fill target 5, so a run of Larder brings out no more berries
+    // than the chest lacks of 19, and no stick.
+    const supplied = (seed) =>
+      played(
+        state,
+        "feedLarder",
+        larderProgram([["berry", Math.min(15, 19 - berries())]], patrol),
+        seed,
+      );
+    state = supplied(1);
     assert.ok(berries() < 5, "precondition: one run is short of the target");
-    state = played(state, "feedLarder", supplier.program, 2);
+    state = supplied(2);
     assert.ok(berries() >= 5, "precondition: two runs reach it");
     state = played(state, "feedQuarry", quarry, 3);
     assert.equal(state.team.chest.pieces.stone, 2, "precondition");
     while (berries() < 14) {
       places += 1;
       assert.ok(places <= 16, "precondition: the closing fill ends");
-      state = played(state, "feedLarder", supplier.program, places);
+      state = supplied(places);
     }
     return state.team.chest.pieces;
   });

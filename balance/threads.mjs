@@ -1,7 +1,7 @@
 // The threads of the balance instrument's modes `progression` and `check-map`: how many threads a
 // measurement counts on, and the pool of worker threads that counts the independent chunks of it
 // apart from the main thread (D-483): the manual runs of one candidate for the stocks of all the
-// programs of a map, a fed attempt, the map runs of some of the seeds of a
+// programs of a map, a second or a fed attempt for one of them, the map runs of some of the seeds of a
 // program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
 // program's row, the stocks of a map and a row of the map check are put together in the main thread
 // from their chunks, the results in the order of the seeds, by the functions that put them together on
