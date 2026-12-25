@@ -60,6 +60,7 @@ const boxOf = (locator) => locator.boundingBox();
 // that it goes on, takes „Restart” or „Zakończ” into it, or keeps a map out of the keyboard's reach.
 for (const height of [740, 640])
   test(`with many maps opened the report stays readable at 360 × ${height}`, async () => {
+    // decision: D-368 "The window scrolls in itself while its buttons — „Restart” with the warnings of D-188, „Zakończ” and, after a completion of a map that opens another, „Otwarte: {mapa} →” (D-132) — stay fixed at its bottom, where in the phone layout three or more „Otwarte: {mapa} →” scroll in a box of their own, with „Restart” and „Zakończ” outside it"
     // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide, a value taken from Android's accessibility guidance, and a control drawn smaller holds it by the area that takes its touch."
     await game.onPage({ layout: "phone", player }, async ({ page }) => {
       await page.setViewportSize({ width: 360, height });

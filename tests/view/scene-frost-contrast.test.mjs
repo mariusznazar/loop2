@@ -35,10 +35,11 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
 // fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, in screenshots of the
 // built game at density 1, the clock held, at both sizes of the scene, with the drawing of the frost taken out
-// of the page so that the ground under it is seen. For each map that can have frost and each state stands the one colour, of every pixel within the
-// outer 16 pixels of the scene, at which the better of the outline and the fill is lowest: of the ground, the
-// sky and whatever stands there, trunks, walls and props, with the shadow, the fog, the falling snow or the
-// dust, without a campfire and with one in full flame. At 37 °C the body does not cool, so Martwa strefa has no frost.
+// of the page so that the ground under it is seen. For each map that can have frost and each state stands the
+// one colour, of every pixel within the outer 16 pixels of the scene, at which the better of the outline and
+// the fill is lowest: of the ground, the sky and whatever stands there, trunks, walls and props, with the
+// shadow, the fog, the falling snow or the dust, without a campfire and with one in full flame. At 37 °C the
+// body does not cool, so Martwa strefa has no frost.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
 // of a map passes unseen, and its author measures the colours again.

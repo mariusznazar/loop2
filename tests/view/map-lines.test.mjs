@@ -78,6 +78,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
+  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   // The data's order of D-466 for all 37 maps of the data, the rungs of D-464 and D-465 included.
   assert.deepEqual(sendMaps(), [
     "forestEdge",

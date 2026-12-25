@@ -274,6 +274,7 @@ const worn = (start) => Object.values(start.gear).filter(Boolean).sort();
 
 // Catches the craftsman's own things left out on the meeting map, and not made because they are no
 // work of another archetype for it.
+// decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program, and in a measurement with the craftsman it stays in both there too (D-438)."
 test("the craftsman's fibre clothing is made on Zbocze from the stock's fibre and worn there, each piece only where its fibre suffices", () => {
   assert.deepEqual(rawNamedList([], CLOTHES, "slope", {}, CRAFTSMAN), [
     { item: "fiber", count: 18 },
@@ -305,6 +306,7 @@ test("the mage measured on Zbocze gets no craftsman's thing and no stone", () =>
 
 // Catches no stone given, a stone given where a map before lays one, and the given stone still asked
 // of the stock.
+// decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program, and in a measurement with the craftsman it stays in both there too (D-438)."
 test("the craftsman is given one stone, for its flint, where no map before lays stone, and none where one does", () => {
   const take = [{ item: "flint", count: 1 }];
   // Zbocze is the first map that lays stone, so the stock of its flint asks for the stick alone.
