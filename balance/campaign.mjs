@@ -23,7 +23,14 @@
 //   knowing       whether the account starts with every Understanding (optional, true)
 //   gear          the slots and items the mage starts with, as { slot: item } (optional, empty):
 //                 the items are put on by the game's own act from a chest holding exactly them
+//
+// The campaign plays one mage, so a description that names a map the data measure with another
+// archetype is refused.
 
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+} from "../dist/browser/sim/data/archetypes.js";
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -64,6 +71,7 @@ import { pieceCount } from "../dist/browser/sim/trip.js";
 import {
   DEFAULT_CAP_MINUTES,
   GAME_MADE_AT_MS,
+  archetypeOf,
   buildGear,
   fullUnderstanding,
   meanNumber,
@@ -117,15 +125,23 @@ function checkedPlayer(player, programs) {
   } catch (error) {
     fail(`gear: ${error.message}`);
   }
-  for (const mapId of [player.firstMap, player.loopMapAfter ?? player.firstMap])
+  const checkMap = (mapId) => {
     if (!Object.hasOwn(MAPS, mapId)) fail(`no map ${mapId}`);
+    const archetype = archetypeOf(mapId);
+    if (archetype !== CREATED_ARCHETYPE)
+      fail(
+        `the map ${MAPS[mapId].name} is measured with the ${archetype} (${ARCHETYPES[archetype].name}), and a campaign plays one mage`,
+      );
+  };
+  for (const mapId of [player.firstMap, player.loopMapAfter ?? player.firstMap])
+    checkMap(mapId);
   const buyOrder = player.buyOrder ?? [];
   for (const branchId of buyOrder)
     if (!Object.hasOwn(BRANCHES, branchId)) fail(`no branch ${branchId}`);
   for (const role of ["first", "loop"])
     if (!programs[role]) fail(`no program for the role ${role}`);
   const attempts = (player.attempts ?? []).map((attempt) => {
-    if (!Object.hasOwn(MAPS, attempt.map)) fail(`no map ${attempt.map}`);
+    checkMap(attempt.map);
     if (!programs[attempt.program])
       fail(`no program for the role ${attempt.program}`);
     return {

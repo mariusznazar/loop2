@@ -11,6 +11,7 @@ import {
   ruleFaults,
 } from "../../dist/browser/sim/rule-faults.js";
 import { reachOf } from "../../dist/browser/sim/understanding.js";
+import { all, any } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -25,8 +26,6 @@ const atLeast = (value, item = "stick") => ({
   value,
 });
 const satietyBelow = (value) => ({ kind: "satietyBelow", value });
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 
 const EXPLORE = { kind: "explore" };
 const WANDER = { kind: "wander" };

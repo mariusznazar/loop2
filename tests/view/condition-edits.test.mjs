@@ -29,6 +29,7 @@ import {
 import { copyChangeTexts } from "../../dist/browser/view/chronicle-entries.js";
 import { unfiredRules } from "../../dist/browser/view/end-window-lines.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
+import { all, any } from "../sim/reference-programs.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -39,8 +40,6 @@ const STICK = { kind: "itemAtLeast", item: "stick", value: 5 };
 const BERRY = { kind: "itemAtLeast", item: "berry", value: 2 };
 const COLD = { kind: "temperatureBelow", value: 36 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const EXPLORE = { kind: "explore" };
 
 /** A program of one group „Program” with one rule „{condition} → Eksploruj”. */

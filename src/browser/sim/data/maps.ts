@@ -7,6 +7,7 @@ import type {
   RungRow,
   MapRow,
 } from "./map-defs.js";
+import { ORDER_ROWS } from "./map-rows-orders.js";
 
 function isRung(row: MapRow): row is RungRow {
   return !("name" in row);
@@ -374,8 +375,7 @@ export const ROWS = {
   // The line of Las — wyręb stops at this one rung: in the measurement of a second rung, on the data of that
   // moment, the second paid the practice of „Otul” that lifted the character of Zbocze over the third
   // threshold of that spell, and the margin by which Zbocze — grań, which stands after this line, measures
-  // harder than Zbocze fell from 168, its margin with this one rung, to 1 run of 500. That margin still read
-  // „yes”; it was taken as the check overturned, so the line is shortened (D-449, D-485).
+  // harder than Zbocze fell from 168, its margin with this one rung, to 1 run of 500.
   forestClearcut2: {
     opensAfter: "forestClearcut",
     layout: "clearcut2",
@@ -391,10 +391,11 @@ export const ROWS = {
   },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
-  // there is no cap carried out. The map lays no stone, which lies on Zbocze alone, and its streak, 196
-  // game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees, is what makes it
-  // harder than Las, which opens it: the best program with Otul, played with the character built for Las,
-  // solves fewer of its map runs than the best program of Las solves of Las (D-448).
+  // there is no cap carried out. The map lays no stone, which lies on maps of the region Zbocze alone,
+  // and its streak, 196 game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees,
+  // is what makes it harder than Las, which opens it: the best program with Otul, played with the
+  // character built for Las, solves fewer of its map runs than the best program of Las solves of Las
+  // (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -447,9 +448,8 @@ export const ROWS = {
   // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
   // the character of Zbocze over the third threshold of that spell, with the line of Pustkowie as it stands
   // here, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
-  // fell to 1 run of 500 in the measurement of a second rung. That margin still read „yes”; it was taken
-  // as the check overturned, so the line is shortened (D-449, D-485). Its bears come oftener and sooner
-  // than the legowisko's, and its streak is longer.
+  // fell to 1 run of 500 in the measurement of a second rung. Its bears come oftener and sooner than the
+  // legowisko's, and its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
     layout: "den2",
@@ -613,6 +613,8 @@ export const ROWS = {
       "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze III rozwiązane",
   },
+  // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
+  ...ORDER_ROWS,
   forestLair: {
     name: "Las — matecznik",
     region: "Las",

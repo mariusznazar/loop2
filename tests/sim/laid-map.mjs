@@ -1,5 +1,5 @@
 // Lays a made-up definition on a map of the game's data for the time of one callback, for the tests
-// whose rule no map of the data holds yet.
+// whose cases need a definition of their own.
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 
 /**

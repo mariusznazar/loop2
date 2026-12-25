@@ -1,20 +1,21 @@
-// The stock of the take lists of the mode `progression` of the balance instrument (D-477): what the
-// chest holds of a program's list „Zabierz”, with one piece of each item of the gear the program names,
-// the craftsman's things as their raw ingredients,
-// after manual runs of solved candidate maps, each run with the best program of the map it is made on,
-// through the game's own `send`, `advanceMinutes` and `end`, so that the chest takes and keeps by the
-// rules of the game, counted, and beside the counts the pieces of the kinds kept piece by piece as
-// those runs made and brought them, their numbers and wear as they stand (D-469). Each candidate is
-// first tried alone from an empty chest, and only where no such attempt holds the whole list, a
-// candidate whose map lays a missing item, or whose best program makes and brings out a missing item
-// that no map lays, is tried fed too, by manual runs of the map that supplied its own stock. The manual
-// runs of one candidate do not depend on the take list, so the stocks of several lists are brought out
-// together: one line of runs of each candidate serves every list, and one fed attempt serves every list
-// whose own items of that candidate are alike, up to its closing fill; each stock is the one its list
-// would get alone. The steps are given as batches of chunks that do not depend on one another, so that
-// `balance/threads.mjs` counts them on worker threads by the same functions. Nothing here writes a file
-// or reads the clock.
+// The stock of the take lists of the mode `progression` of the balance instrument (D-477): what the chest
+// holds of a program's list „Zabierz”, with one piece of each item of the gear the program names, the
+// craftsman's things as their raw ingredients, after manual runs of solved candidate maps, each run made
+// by a character of the archetype its candidate or supplier names, the mage where it names none, with that
+// one's practice and best program of the map (D-982), through the game's own `send`, `advanceMinutes` and
+// `end`, so that the chest takes and keeps by the rules of the game, counted, and beside the counts the
+// pieces of the kinds kept piece by piece as those runs made and brought them, their numbers and wear as
+// they stand (D-469). Each candidate is first tried alone from an empty chest, and only where no such
+// attempt holds the whole list, a candidate whose map lays a missing item, or whose best program makes and
+// brings out a missing item that no map lays, is tried fed too, by manual runs of the map that supplied
+// its own stock. The manual runs of one candidate do not depend on the take list, so the stocks of several
+// lists are brought out together: one line of runs of each candidate serves every list, and one fed
+// attempt serves every list whose own items of that candidate are alike, up to its closing fill; each
+// stock is the one its list would get alone. The steps are given as batches of chunks that do not depend
+// on one another, so that `balance/threads.mjs` counts them on worker threads by the same functions.
+// Nothing here writes a file or reads the clock.
 
+import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { copyPiece } from "../dist/browser/sim/character.js";
@@ -44,25 +45,51 @@ function holdsList(chest, list) {
   return coveredPieces(chest, list) === total(list);
 }
 
-/** One manual map run of the solved map, from start to its end or to the cap, through the game's functions. */
-function manualRun(state, mapId, characterId) {
-  const sent = send(state, { mapId, characterId }, LOOP_START_MS).state;
+/** The state with `chest` as the counts of its chest. */
+function withChest(state, chest) {
+  const { team } = state;
+  return {
+    ...state,
+    team: { ...team, chest: { ...team.chest, pieces: chest } },
+  };
+}
+
+/**
+ * One manual map run of the solved map of `source`, from start to its end or to the cap, through the
+ * game's functions. The character enters with what `source.given` names, the stone of D-438, put into
+ * the chest before `ready` makes it ready for the run; what of it the character does not carry in leaves
+ * the chest again, so that no stock ever holds a piece that no run brought out.
+ */
+function manualRun(state, source, characterId, ready = (given) => given) {
+  const { mapId, given = [] } = source;
+  const held = state.team.chest.pieces;
+  const supplied = { ...held };
+  for (const { item, count } of given)
+    supplied[item] = (supplied[item] ?? 0) + count;
+  const start = ready(given.length === 0 ? state : withChest(state, supplied));
+  let { state: sent } = send(start, { mapId, characterId }, LOOP_START_MS);
+  for (const { item } of given) {
+    const { pieces } = sent.team.chest;
+    const left = Math.min(pieces[item] ?? 0, held[item] ?? 0);
+    sent = withChest(sent, { ...pieces, [item]: left });
+  }
   return end(advanceMinutes(sent, DEFAULT_CAP_MINUTES).state).state;
 }
 
 /**
- * The state the runs of a stock attempt on a candidate start from: its program and the ranks that
- * program buys, those of the passive `branches` it names among them, the caller's gear, an empty
- * chest, and solved the maps of `runMaps`, those the attempt makes runs of, each with the maps that
- * open it one after another, so that the game sends to it.
+ * The state the runs of a stock attempt on a candidate start from: a character of its `archetype` with
+ * its program and the ranks that program buys, those of the passive `branches` it names among them, the
+ * caller's gear, an empty chest, and solved the maps of `runMaps`, those the attempt makes runs of, each
+ * with the maps that open it one after another, so that the game sends to it.
  */
-function stockState({ program, branches }, practice, gear, runMaps) {
+function stockState({ program, branches, archetype }, practice, gear, runMaps) {
   const solved = runMaps.flatMap((mapId) => [...prerequisitesOf(mapId), mapId]);
   return makeState({
     program,
-    skills: skillsFor(program, practice, branches),
+    skills: skillsFor(program, practice, branches, archetype),
     gear,
     solvedMaps: [...new Set(solved)],
+    archetype,
   });
 }
 
@@ -98,11 +125,7 @@ export function stockAttempts({ takes, candidate, practice, gear, maxRuns }) {
     });
     if (runs >= maxRuns || attempts.every((attempt) => attempt !== null)) break;
     runs += 1;
-    state = manualRun(
-      { ...state, lastSeed: runs },
-      candidate.mapId,
-      characterId,
-    );
+    state = manualRun({ ...state, lastSeed: runs }, candidate, characterId);
   }
   return attempts.map(
     (attempt, index) =>
@@ -114,9 +137,9 @@ export function stockAttempts({ takes, candidate, practice, gear, maxRuns }) {
  * The state with its one character holding the ranks `program` buys from `practice`, those of the
  * passive `branches` it names among them, and going with that program.
  */
-function withProgram(state, { program, branches }, practice) {
+function withProgram(state, { program, branches, archetype }, practice) {
   const [character] = state.team.characters;
-  const skills = skillsFor(program, practice, branches);
+  const skills = skillsFor(program, practice, branches, archetype);
   const skilled = { ...character, skills };
   const team = { ...state.team, characters: [skilled] };
   return setProgram({ ...state, team }, program).state;
@@ -144,23 +167,59 @@ function ownItemsOf({ mapId, program }, take, chest) {
   );
 }
 
+/** The archetype of the character that makes the runs of a candidate or a supplier. */
+function archetypeOfSource({ archetype = CREATED_ARCHETYPE }) {
+  return archetype;
+}
+
 /**
- * The runs of a fed attempt on `candidate` (D-477) from `start`, a state and the runs made before it:
- * `runOf` makes one run of a source, the candidate or its supplier, with the program and ranks of its
- * map, the candidate with the craftsman's things its program names made from the chest (D-477),
- * seeded by its place among the runs of the attempt; `fill` makes runs of the supplier until the
- * chest holds a list or `maxRuns` of them are made, and says whether it holds the list; `holds` says
- * whether the chest holds a list; `now` gives the state and the runs made.
+ * What the runs of a fed attempt on `candidate` start from: the `state` with the character of the
+ * candidate, and `waiting`, the character of its supplier where that one is of another archetype
+ * (D-982), so that each run is made by its own character, in its own gear, over the one chest.
+ */
+function fedStart({ candidate, practice, gear }) {
+  const { feed } = candidate;
+  const runMaps = [candidate.mapId, feed.mapId];
+  const state = stockState(candidate, practice, gear, runMaps);
+  if (archetypeOfSource(feed) === archetypeOfSource(candidate))
+    return { state, runs: 0 };
+  const supplier = stockState(feed, feed.practice ?? practice, gear, runMaps);
+  return { state, waiting: supplier.team.characters[0], runs: 0 };
+}
+
+/**
+ * The runs of a fed attempt on `candidate` (D-477) from `start`, a state, the character that waits, if
+ * any, and the runs made before it: `runOf` makes one run of a source, the candidate or its supplier, by
+ * the character of its archetype with the program and ranks of its map, the candidate with the craftsman's
+ * things its program names made from the chest (D-477), seeded by its place among the runs of the attempt;
+ * `fill` makes runs of the supplier until the chest holds a list or `maxRuns` of them are made, and says
+ * whether it holds the list; `holds` says whether the chest holds a list; `now` gives what another such
+ * line of runs starts from.
  */
 function fedRuns({ candidate, practice, maxRuns }, start) {
-  let { state, runs } = start;
+  let { state, waiting, runs } = start;
   const characterId = state.team.characters[0].id;
+  const takeTurns = (source) => {
+    const [character] = state.team.characters;
+    if (character.archetypeId === archetypeOfSource(source)) return;
+    state = { ...state, team: { ...state.team, characters: [waiting] } };
+    waiting = character;
+  };
+  const ready = (source) => (given) =>
+    withProgram(
+      source === candidate ? withThings(given, candidate) : given,
+      source,
+      source.practice ?? practice,
+    );
   const runOf = (source) => {
     runs += 1;
-    const equipped =
-      source === candidate ? withThings(state, candidate) : state;
-    const ready = withProgram(equipped, source, practice);
-    state = manualRun({ ...ready, lastSeed: runs }, source.mapId, characterId);
+    takeTurns(source);
+    state = manualRun(
+      { ...state, lastSeed: runs },
+      source,
+      characterId,
+      ready(source),
+    );
   };
   const holds = (list) => holdsList(state.team.chest.pieces, list);
   const fill = (list) => {
@@ -168,33 +227,28 @@ function fedRuns({ candidate, practice, maxRuns }, start) {
       runOf(candidate.feed);
     return holds(list);
   };
-  return { runOf, holds, fill, now: () => ({ state, runs }) };
+  return { runOf, holds, fill, now: () => ({ state, waiting, runs }) };
 }
 
 /**
- * The attempts on one candidate fed by manual runs of its supplier, its `feed`, each in one state with
- * one chest, empty at the start (D-477), one for each of `entries`, a take list with its `ownItems`, its
+ * The attempts on one candidate fed by manual runs of its supplier, its `feed`, each in one state with one
+ * chest, empty at the start (D-477), one for each of `entries`, a take list with its `ownItems`, its
  * entries of the candidate's own items, those of every entry alike in item and count. While the chest
  * lacks one of the own items: a run of the candidate where the chest holds the fill target of the feed,
- * and else a fill, runs of the supplier up to that target. Then, for each take list, the closing fill
- * from where those runs left the chest, runs of the supplier up to the list's count of every entry
- * other than its own items. The runs before the closing fill do not depend on the list, so they are
- * made once for every entry. The candidate's runs, each fill and the closing fill are each at most
- * `maxRuns`, and a fill that ends short of its target ends the candidate's runs. Each run has the
- * program and ranks of its map and is seeded by its place among the runs of the attempt. A run of the
- * candidate goes with its `standing` things, the craftsman's things its program names that stand on its
- * map, made from the chest (`withThings`). Gives the
- * attempts in the order of `entries`, each of the shape of an attempt on the candidate's map, with the
- * supplier's map as `feederMapId`.
+ * and else a fill, runs of the supplier up to that target. Then, for each take list, the closing fill from
+ * where those runs left the chest, runs of the supplier up to the list's count of every entry other than
+ * its own items. The runs before the closing fill do not depend on the list, so they are made once for
+ * every entry. The candidate's runs, each fill and the closing fill are each at most `maxRuns`, and a fill
+ * that ends short of its target ends the candidate's runs. Each run has the program and ranks of its map
+ * and is seeded by its place among the runs of the attempt. A run of the candidate goes with its
+ * `standing` things, the craftsman's things its program names that stand on its map, made from the chest
+ * (`withThings`). Gives the attempts in the order of `entries`, each of the shape of an attempt on the
+ * candidate's map, with the supplier's map as `feederMapId`.
  */
 export function fedAttempts({ entries, candidate, practice, gear, maxRuns }) {
   const { feed } = candidate;
   const options = { candidate, practice, maxRuns };
-  const runMaps = [candidate.mapId, feed.mapId];
-  const fed = fedRuns(options, {
-    state: stockState(candidate, practice, gear, runMaps),
-    runs: 0,
-  });
+  const fed = fedRuns(options, fedStart({ candidate, practice, gear }));
   const [{ ownItems }] = entries;
   let candidateRuns = 0;
   while (candidateRuns < maxRuns && !fed.holds(ownItems)) {
@@ -287,6 +341,7 @@ export const STOCK_CHUNKS = { stockAttempts, fedAttempts };
  * each batch of chunks that do not depend on one another, `[{ name, args }]` with a name of
  * `STOCK_CHUNKS`, takes back their results in the same order, and returns the stocks in the order of
  * `takes`. First the attempts of each candidate on every list that needs runs, then the fed attempts.
+ * Each chunk holds the practice of its candidate, so that equal runs are one start whoever is measured.
  */
 export function* stockSteps({
   takes,
@@ -298,11 +353,22 @@ export function* stockSteps({
   const stocks = takes.map((take) => stockWithoutRuns(take, candidates));
   const open = takes.filter((_, index) => stocks[index] === null);
   if (open.length === 0) return stocks;
-  const shared = { practice, gear, maxRuns };
-  const byCandidate = yield candidates.map(({ mapId, program, branches }) => ({
-    name: "stockAttempts",
-    args: { ...shared, takes: open, candidate: { mapId, program, branches } },
-  }));
+  const sharedOf = ({ practice: held = practice }) => ({
+    practice: held,
+    gear,
+    maxRuns,
+  });
+  const byCandidate = yield candidates.map((candidate) => {
+    const { mapId, program, branches, archetype, given } = candidate;
+    return {
+      name: "stockAttempts",
+      args: {
+        ...sharedOf(candidate),
+        takes: open,
+        candidate: { mapId, program, branches, archetype, given },
+      },
+    };
+  });
   const nearest = open.map((take, at) =>
     bestAttempt(
       byCandidate.map((attempts) => attempts[at]),
@@ -315,7 +381,7 @@ export function* stockSteps({
       ? []
       : yield groups.map(({ candidate, members }) => ({
           name: "fedAttempts",
-          args: { ...shared, candidate, entries: members },
+          args: { ...sharedOf(candidate), candidate, entries: members },
         }));
   const fedOf = open.map(() => []);
   groups.forEach(({ order, members }, group) =>
@@ -339,10 +405,13 @@ export function* stockSteps({
 
 /**
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
- * `candidates` (`{ mapId, program, branches, gear, enchanted, standing, feed }`, each map solved, each
- * program its best, `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it
- * names, `standing` the craftsman's things that stand on its map), with the character's `practice`, one
- * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling thread.
+ * `candidates` (`{ mapId, program, branches, archetype, practice, given, gear, enchanted, standing, feed
+ * }`, each map solved, each program its best, `branches` the passive branches, `gear` the gear and
+ * `enchanted` the enchantments it names, `standing` the craftsman's things that stand on its map,
+ * `archetype` and `practice` those of the character that runs it, the mage and the `practice` of the
+ * options where it names none, and `given` what that character enters the map with beside the chest), one
+ * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling
+ * thread.
  */
 export function stocksFor(options) {
   const steps = stockSteps(options);
@@ -355,21 +424,17 @@ export function stocksFor(options) {
 }
 
 /**
- * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program, branches, gear, enchanted, standing, feed }`, each map solved, each program its
- * best, `branches` the passive branches, `gear` the gear and `enchanted` the enchantments it names,
- * `standing` the craftsman's things that stand on its map), with the character's `practice`: the
- * attempt on one
- * map from an empty chest that holds the whole list in the fewest runs, the earliest of equals. Only
- * where none holds
- * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best
- * program and the passive branches it names, and the list a fill brings the chest to) and that has an
- * own item, as `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too,
- * and the stock is the attempt that comes best of all, those from an empty chest standing first
- * (D-477). Gives `{ runs, complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock
- * came from a fed attempt; the chest's counts and, beside them, the pieces of the kinds kept piece by
- * piece as those runs made and brought them out, their numbers and wear as they stand. A list that is
- * empty needs no run; one that is more than the chest holds, or that no map gives, is not complete.
+ * The stock a take list is brought out with by manual runs of the solved maps among `candidates` (as
+ * `stocksFor` takes them): the attempt on one map from an empty chest that holds the whole list in the
+ * fewest runs, the earliest of equals. Only where none holds it, each candidate that has a feed (`{ mapId,
+ * program, branches, archetype, practice, given, target }`: its supplier's map, best program and
+ * character, as of a candidate, and the list a fill brings the chest to) and that has an own item, as
+ * `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too, and the stock is the
+ * attempt that comes best of all, those from an empty chest standing first (D-477). Gives `{ runs,
+ * complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock came from a fed attempt; the
+ * chest's counts and, beside them, the pieces of the kinds kept piece by piece as those runs made and
+ * brought them out, their numbers and wear as they stand. A list that is empty needs no run; one that is
+ * more than the chest holds, or that no map gives, is not complete.
  */
 export function stockFor({ take, ...options }) {
   return stocksFor({ ...options, takes: [take] })[0];

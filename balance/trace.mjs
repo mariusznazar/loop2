@@ -13,6 +13,7 @@ import { stepMinute } from "../dist/browser/sim/run.js";
 import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import {
   DEFAULT_CAP_MINUTES,
+  archetypeOf,
   buildSkills,
   makeState,
   outcomeOf,
@@ -79,7 +80,7 @@ function textOf(event) {
 
 /**
  * The trace of one map run on `seed` of `mapId` with the program, the skills, the gear and the chest
- * given: `lines` in the order of the game minutes, the `outcome` the engine names (`solved`, `death`
+ * given, its character of the map's archetype: `lines` in the order of the game minutes, the `outcome` the engine names (`solved`, `death`
  * or `cap`), the `minute` the run ended at and its death's `cause`, or null. A wait of several
  * minutes is shown once, with its length.
  */
@@ -88,7 +89,7 @@ export function trace(options) {
     mapId,
     program,
     seed,
-    skills = buildSkills(),
+    skills = buildSkills({}, archetypeOf(mapId)),
     gear = {},
     chest = {},
     capMinutes = DEFAULT_CAP_MINUTES,
@@ -99,6 +100,7 @@ export function trace(options) {
     gear,
     chest,
     solvedMaps: prerequisitesOf(mapId),
+    archetype: archetypeOf(mapId),
   });
   const started = startOf(state, mapId, seed, skills);
   const { map, reduced } = started;

@@ -8,7 +8,8 @@
  * discovery), what it cost or gave, and why
  * (the last minutes after a death only, the paragraph of the last encounter, the rules that never fired, the time, the
  * trip and the terrain), each section only where it has content; at the bottom the buttons, which
- * do not scroll. It is a component with no boundary of its own: the screen of a map run renders it
+ * do not scroll with it (in the phone layout three or more „Otwarte: …” scroll in a box of their
+ * own, run-screen.css). It is a component with no boundary of its own: the screen of a map run renders it
  * from the game state it was given, from the entries of „Ostatnie minuty” its chronicle memory
  * gives and from the controls that carry out each act. Every text is the one `end-window-lines.ts`
  * gives; the window adds no wording of its own. It imports pure functions only and builds no element
@@ -70,8 +71,9 @@ function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
 }
 
 /**
- * The buttons at the bottom of the window, which do not scroll, with the warnings of what the next entry
- * loses beside „Restart” (D-188).
+ * The buttons at the bottom of the window, fixed under the part that scrolls, with the warnings of what
+ * the next entry loses beside „Restart” (D-188). The „Otwarte: …” buttons stand in a box of their own,
+ * which the stylesheet lets scroll where they would take the room of the report on a phone.
  */
 function EndWindowButtons({
   run,
@@ -87,6 +89,7 @@ function EndWindowButtons({
     backpackCap(run.character),
     map,
   );
+  const ways = wayOnButtons(run);
   return (
     <div className="end-window-buttons">
       <ReactButton
@@ -101,14 +104,18 @@ function EndWindowButtons({
         variant="dense"
         onClick={() => controls.end()}
       />
-      {wayOnButtons(run).map((way) => (
-        <ReactButton
-          key={way.mapId}
-          text={way.text}
-          variant="dense"
-          onClick={() => controls.openMap(way.mapId)}
-        />
-      ))}
+      {ways.length === 0 ? null : (
+        <div className="end-window-ways">
+          {ways.map((way) => (
+            <ReactButton
+              key={way.mapId}
+              text={way.text}
+              variant="dense"
+              onClick={() => controls.openMap(way.mapId)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

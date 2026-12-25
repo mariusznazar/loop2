@@ -1,6 +1,6 @@
 // An order (a map whose condition asks for pieces made on it) as a map run reads it and solves it:
-// D-136 and D-133 in foundations/decisions.md. No map of the data holds an order, so each case lays
-// one on Las, and every number is written out here.
+// D-136 and D-133 in foundations/decisions.md. Each case lays an order of its own on
+// Las, so that none depends on the order maps of the data, and every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as game from "../../dist/browser/sim/game.js";

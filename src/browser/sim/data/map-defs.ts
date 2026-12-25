@@ -147,6 +147,11 @@ export type MapDef = {
    * which the seed may draw. Left out, the map places none.
    */
   figure?: { archetype: ArchetypeId; at: "entrance" };
+  /**
+   * The archetype whose character the balance instrument measures the map with; the mage where left
+   * out. It stands apart from the solving condition, and the game reads it nowhere (D-136).
+   */
+  measuredBy?: ArchetypeId;
 };
 
 /** What a rung's row gives of a resource of its opener: the identifier and only the numbers that differ. */
@@ -196,6 +201,7 @@ export type RungRow = {
   suppresses?: never;
   keepsOut?: never;
   figure?: never;
+  measuredBy?: never;
 };
 
 /** A row of the maps' data: a whole map, or the row of a rung. */

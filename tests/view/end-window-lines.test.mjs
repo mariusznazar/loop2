@@ -451,7 +451,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
   );
   // Pustkowie opens Pustkowie — legowisko and then Pustkowie II, and Zbocze opens Zbocze — grań and then Zbocze II
-  // (their opensAfter in the maps' data, D-466).
+  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps.
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
     [
@@ -464,8 +464,24 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [
       { mapId: "slopeRidge", text: "Otwarte: Zbocze — grań →" },
       { mapId: "slope2", text: "Otwarte: Zbocze II →" },
+      { mapId: "forestGlade", text: "Otwarte: Las — polana →" },
+      { mapId: "slopeScree", text: "Otwarte: Zbocze — rumowisko →" },
+      { mapId: "slopePass", text: "Otwarte: Zbocze — przełęcz →" },
+      { mapId: "forestWolfTrail", text: "Otwarte: Las — wilczy trop →" },
     ],
   );
+  // Each order map opens its rung and nothing else (their opensAfter in the maps' data, D-466).
+  for (const [mapId, rung, name] of [
+    ["forestGlade", "forestGlade2", "Las — polana II"],
+    ["slopeScree", "slopeScree2", "Zbocze — rumowisko II"],
+    ["slopePass", "slopePass2", "Zbocze — przełęcz II"],
+    ["forestWolfTrail", "forestWolfTrail2", "Las — wilczy trop II"],
+  ])
+    assert.deepEqual(
+      wayOnButtons(runOf({ mapId, completion: { minute: 240 } })),
+      [{ mapId: rung, text: `Otwarte: ${name} →` }],
+      mapId,
+    );
   // Martwa strefa opens Martwa strefa II, which opens Martwa strefa III (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "deadZone", completion: { minute: 600 } })),

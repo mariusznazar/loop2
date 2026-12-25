@@ -1,5 +1,6 @@
 // The list of items that do not go into a map run (D-187), read where the take list of a trip plan is
-// read for an entry. No map of the data holds a list yet, so each case lays one on a map of the data.
+// read for an entry. Each case lays a list of its own on a map of the data, so that none depends on
+// the lists the data hold.
 // Every expected number is written out here and counted by hand from D-179 and D-187.
 import assert from "node:assert/strict";
 import { test } from "node:test";

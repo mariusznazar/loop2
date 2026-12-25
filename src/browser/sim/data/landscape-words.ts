@@ -25,6 +25,8 @@ export type LandscapeKind = (typeof LANDSCAPE_KINDS)[number];
 export const LANDSCAPE_LAYOUTS = [
   "forestEdge1",
   "forest1",
+  "forest2",
+  "forest3",
   "deepForest1",
   "deepForest2",
   "deepForest3",
@@ -32,6 +34,8 @@ export const LANDSCAPE_LAYOUTS = [
   "packGround1",
   "packGround2",
   "packGround3",
+  "packGround4",
+  "packGround5",
   "clearcut1",
   "clearcut2",
   "lair1",
@@ -49,9 +53,13 @@ export const LANDSCAPE_LAYOUTS = [
   "slope1",
   "slope2",
   "slope3",
+  "slope4",
+  "slope5",
   "ridge1",
   "ridge2",
   "ridge3",
+  "ridge4",
+  "ridge5",
 ] as const;
 
 export type LandscapeLayout = (typeof LANDSCAPE_LAYOUTS)[number];

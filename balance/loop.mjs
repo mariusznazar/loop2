@@ -14,6 +14,7 @@ import {
 import { paidPractice, skillProgress } from "../dist/browser/sim/skills.js";
 import { pieceCount } from "../dist/browser/sim/trip.js";
 import {
+  archetypeOf,
   makeState,
   meanNumber,
   meanOf,
@@ -44,7 +45,7 @@ export function earnedPoints(skills) {
 }
 
 /**
- * The state the earning loop starts from: one character with the program, skills, gear, chest and the maps
+ * The state the earning loop starts from: one character of the map's archetype with the program, skills, gear, chest and the maps
  * that open `mapId` solved, the loop started on `mapId` at the loop clock's start with the seed given.
  * With `resurrectionReady` false every use of the team's resurrection is spent at the start, and the
  * clock of the returns starts at the loop's start, so the uses return as in the game from there.
@@ -64,6 +65,7 @@ function startState({
     gear,
     chest,
     solvedMaps: [...prerequisitesOf(mapId), mapId],
+    archetype: archetypeOf(mapId),
   });
   if (!resurrectionReady) {
     state = {

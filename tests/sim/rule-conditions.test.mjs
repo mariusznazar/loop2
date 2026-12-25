@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ruleConditionFault } from "../../dist/browser/sim/rule-conditions.js";
 import { reachOf } from "../../dist/browser/sim/understanding.js";
+import { all, any } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -24,8 +25,6 @@ const atLeast = (value, item = "stick") => ({
   item,
   value,
 });
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const gone = { gone: "Dawny warunek" };
 
 const WANDER = { kind: "wander" };

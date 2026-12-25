@@ -7,12 +7,11 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { judgeProgram } from "../../dist/browser/sim/program.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { all, any } from "./reference-programs.mjs";
 
 const map = MAPS.forest;
 const ALWAYS = { kind: "always" };
 const NEVER = { kind: "hereBelow", resource: "stick", value: 0 };
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const rule = (id, condition, action) => ({ id, condition, action });
 const group = (id, condition, rules) => ({
   id,

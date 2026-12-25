@@ -28,6 +28,7 @@ import {
   conditionTargetPick,
 } from "../../dist/browser/view/rule-picks.js";
 import { programFromRules, programRules } from "../sim/program-fixture.mjs";
+import { all } from "../sim/reference-programs.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -35,7 +36,6 @@ const EXPLORE = { kind: "explore" };
 const STICK = { kind: "itemAtLeast", item: "stick", value: 5 };
 const GONE_ACTION = { gone: "Wytwórz — tłuk" };
 const GONE_CONDITION = { gone: "Zbierz — Mech" };
-const all = (...parts) => ({ connective: "all", parts });
 
 /** A program of one group „Program” with one rule „{condition} → Eksploruj”, its group's condition given. */
 function programOf(condition, groupCondition = ALWAYS) {

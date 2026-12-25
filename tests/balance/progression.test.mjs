@@ -36,6 +36,7 @@ import {
   forestLoopWithStock,
   forestSettledPatrol,
 } from "../sim/reference-programs.mjs";
+import { medianOf } from "./progression-fixture.mjs";
 
 // The progression measurement of the balance instrument: the state each map is measured from, built
 // through the game's own functions from what the maps before it gave, and the table of its result.
@@ -43,15 +44,6 @@ import {
 
 const SEEDS = seedRange(1, 8);
 const FEW = ["forestBest", "forestLoopWithStock", "emptyProgram"];
-
-/** The median of the numbers as a person counts it, a middle pair taken as its rounded mean. */
-function medianOf(numbers) {
-  const sorted = [...numbers].sort((a, b) => a - b);
-  const middle = sorted.length / 2;
-  return Number.isInteger(middle)
-    ? Math.round((sorted[middle - 1] + sorted[middle]) / 2)
-    : sorted[Math.floor(middle)];
-}
 
 /** The cells of each line of a Markdown table, the separator line left out. */
 function cellsOf(table) {
@@ -334,7 +326,7 @@ test("a map is also measured with the character of the map that opens it, and is
   const edge = maps.find((map) => map.mapId === "forestEdge");
   assert.equal(forest.opener, "forestEdge");
   assert.equal(forest.openerBestShare, edge.bestShare);
-  // Skraj lasu opens no map, so its character is a new one: no practice and no stock.
+  // No map opens Skraj lasu, so its character is a new one: no practice and no stock.
   const shares = FEW.map(
     (programId) =>
       sweep({
@@ -356,7 +348,10 @@ test("a map is also measured with the character of the map that opens it, and is
 // stock that the maps before the opener give. The practice enters a measured run only through the
 // ranks of a branch that opens an action, and no opener of the game's maps holds the practice that buys
 // one, so the character starts here with a made-up practice of gathering, 160: its three levels give
-// the three points of the branch the patrol program needs.
+// the three points of the branch the patrol program needs. Catches too the comparison measured with the
+// map's own practice, which holds what the first solving of the opener paid: Las buys that branch either
+// way, so the made-up maps further down show it, where 40 of gathering leave Mid, which opens the wall,
+// short of the branch and the practice of the wall buys it.
 // decision: D-448 "A map is harder than the map that opens it: measured with one character on both maps — the one the balance instrument's mode `progression` builds for the map that opens it, from what the maps before that one gave —"
 test("a map whose opener stands after other maps is compared with the practice and the stock the opener was measured with, where that practice buys a rank", async () => {
   const programIds = ["forestBest", "forestDeepSettledPatrol"];
@@ -405,6 +400,39 @@ test("a map whose opener stands after other maps is compared with the practice a
   );
   assert.equal(deep.withOpenerShare, expected);
   assert.equal(deep.openerBestShare, forest.bestShare);
+
+  await withTrialMaps(async () => {
+    const trial = await measureProgression({
+      mapIds: ["trialMid", "trialWall"],
+      ladder: TRIAL_LADDER,
+      seeds: SEEDS,
+      programIds: TRIAL_PROGRAMS,
+      practice: { smallItemGathering: 40 },
+    });
+    const [mid, wall] = trial.maps;
+    const wallShare = (practice) =>
+      Math.max(
+        ...TRIAL_PROGRAMS.map(
+          (programId) =>
+            trialShare(
+              "trialWall",
+              REFERENCE_PROGRAMS[programId],
+              practice,
+              trial.rows.find(
+                (row) =>
+                  row.mapId === "trialMid" && row.programId === programId,
+              ).stock.chest,
+            ).solvedShare,
+        ),
+      );
+    assert.equal(wall.opener, "trialMid", "precondition");
+    assert.notEqual(
+      wallShare(mid.practiceIn),
+      wallShare(wall.practiceIn),
+      "precondition: the opener's practice and the map's own give different best shares",
+    );
+    assert.equal(wall.withOpenerShare, wallShare(mid.practiceIn));
+  });
 });
 
 // decision: D-438 "In one measurement of the balance instrument in its mode `progression`, a map can be solved where its best reference program, played with the character built from what the maps before it gave, solves at least one of the seeds 1 to 500"
@@ -538,7 +566,10 @@ test("with tuning seeds a map and its opener are measured on them, with the char
   assert.deepEqual(tuned.seeds, tuningSeeds);
   const text = renderProgression(tuned);
   assert.ok(text.includes("| Solved (seeds 9-11) |"), text);
-  assert.ok(text.includes("before it, measured on seeds 1-8,"), text);
+  assert.ok(
+    text.includes("of the same archetype, measured on seeds 1-8,"),
+    text,
+  );
 });
 
 test("the same measurement gives the same result twice", async () => {
@@ -921,7 +952,7 @@ test("a map is compared with the character built for its opener from every map b
 // Catches a comparison of a wall that takes the maps that open it and the maps they open, a map after the
 // wall among its candidates, a map no program solves among them, and candidates other than those of the
 // wall's check.
-// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates, the maps before the wall in the order of the rows of the game maps' data that can be solved (D-438), each with its best program."
+// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates, the maps before the wall in the order of the rows of the game maps' data that can be solved (D-438) and that D-982 takes as candidates for the wall's character, each with its best program."
 test("the comparison of a wall takes the candidates of its check: the maps before it in the order of the maps that can be solved, and no map after it", async () => {
   const { maps } = await trialLadder();
   const solvable = (mapId) => maps.find((map) => map.mapId === mapId).solvable;
@@ -1322,7 +1353,7 @@ test("the row without the thing takes only the programs written for the wall or 
 
 // Catches a candidate map run by a program written for a map after it, which would bring a stock out of
 // a map that no program written for it or before it solves.
-// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data and that can be solved (D-438)."
+// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data and that can be solved (D-438), save those D-982 leaves out."
 // decision: D-477 "The best reference program of a candidate, and that of its supplier, is the one D-438 gives for its map."
 test("a map no program written for it or before it solves is no candidate, though a program written for a later map solves it", async () => {
   const control = await countingMeasurement({});

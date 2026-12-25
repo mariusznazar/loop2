@@ -24,6 +24,7 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { all, any } from "../sim/reference-programs.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -38,8 +39,6 @@ const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
 const ONE_STICK = { kind: "itemAtLeast", item: "stick", value: 1 };
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 /** „(Temperatura poniżej 36,5 °C lub Zostało mniej niż — ognisko 20 min) i Mam co najmniej 1 szt. · Patyk”. */
 const COLD_OR_FIRE_AND_STICK = all(any(COLD, FIRE_LOW), ONE_STICK);
 

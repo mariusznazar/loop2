@@ -163,6 +163,27 @@ export function enchantedLine(rows, comparisons) {
   return parts.length === 0 ? "" : `\nWorn enchanted: ${parts.join("; ")}.\n`;
 }
 
+/**
+ * The line that names, for each archetype other than the mage, the maps of the tables it measured, a
+ * map that the mage measures too with that archetype's best share, which the tables show of the mage;
+ * empty where the mage alone measured them.
+ */
+export function charactersLine(others) {
+  const lines = [...new Set(others.map(({ archetype }) => archetype))].map(
+    (archetype) => {
+      const names = others
+        .filter((map) => map.archetype === archetype)
+        .map(({ mapName, bestShare, beside }) =>
+          beside
+            ? `${mapName} (beside the character of the tables, best share ${share(bestShare)})`
+            : mapName,
+        );
+      return `Measured with the ${archetype}: ${names.join(", ")}.\n`;
+    },
+  );
+  return lines.length === 0 ? "" : `\n${lines.join("")}`;
+}
+
 /** The rows as the map check's table without its earning loop columns. */
 export function rowsTable(rows, basis) {
   return withoutLoopColumns(
@@ -203,6 +224,6 @@ export function comparisonText(comparisons, basis) {
       .join(", ");
     return `${mapName}, the stock from ${from}: ${runs}`;
   });
-  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${others} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
+  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${others} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it, each with the best program of the character that ran it, a map that cannot be solved left out, and for the mage a map measured only with another archetype too (${parts.join("; ")}).\n`;
   return `${table}\n${sentence}`;
 }

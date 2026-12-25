@@ -136,6 +136,14 @@ test("each map's data name its region, and the region stands in the list of regi
     slopeRidge3: "Zbocze",
     slope2: "Zbocze",
     slope3: "Zbocze",
+    forestGlade: "Las",
+    forestGlade2: "Las",
+    slopeScree: "Zbocze",
+    slopeScree2: "Zbocze",
+    slopePass: "Zbocze",
+    slopePass2: "Zbocze",
+    forestWolfTrail: "Las",
+    forestWolfTrail2: "Las",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -154,6 +162,7 @@ test("each map's data name its region, and the region stands in the list of regi
 test("the maps stand in the order D-466 gives, each map's opener standing before it", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map"
+  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
     "forestEdge",
@@ -176,6 +185,14 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestGlade",
+    "forestGlade2",
+    "slopeScree",
+    "slopeScree2",
+    "slopePass",
+    "slopePass2",
+    "forestWolfTrail",
+    "forestWolfTrail2",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -193,7 +210,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań and its own line of rungs, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs and the four order maps, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -221,7 +238,23 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   ]);
   assert.deepEqual(openedBy("forestPack2"), ["forestPack3"]);
   assert.deepEqual(openedBy("forestPack3"), []);
-  assert.deepEqual(openedBy("slope"), ["slopeRidge", "slope2"]);
+  assert.deepEqual(openedBy("slope"), [
+    "slopeRidge",
+    "slope2",
+    "forestGlade",
+    "slopeScree",
+    "slopePass",
+    "forestWolfTrail",
+  ]);
+  for (const id of [
+    "forestGlade",
+    "slopeScree",
+    "slopePass",
+    "forestWolfTrail",
+  ]) {
+    assert.deepEqual(openedBy(id), [`${id}2`], id);
+    assert.deepEqual(openedBy(`${id}2`), [], `${id}2`);
+  }
   assert.deepEqual(openedBy("slopeRidge"), ["slopeRidge2"]);
   assert.deepEqual(openedBy("slopeRidge2"), ["slopeRidge3"]);
   assert.deepEqual(openedBy("slopeRidge3"), []);
@@ -477,6 +510,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III rozwiązane",
     slope2: "Zbocze II rozwiązane",
     slope3: "Zbocze III rozwiązane",
+    forestGlade2: "Las — polana II rozwiązany",
+    slopeScree2: "Zbocze — rumowisko II rozwiązane",
+    slopePass2: "Zbocze — przełęcz II rozwiązane",
+    forestWolfTrail2: "Las — wilczy trop II rozwiązany",
     deadZone2: "Martwa strefa II rozwiązana",
     deadZone3: "Martwa strefa III rozwiązana",
     forestRavine2: "Las — jar II rozwiązany",
@@ -496,6 +533,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III",
     slope2: "Zbocze II",
     slope3: "Zbocze III",
+    forestGlade2: "Las — polana II",
+    slopeScree2: "Zbocze — rumowisko II",
+    slopePass2: "Zbocze — przełęcz II",
+    forestWolfTrail2: "Las — wilczy trop II",
     deadZone2: "Martwa strefa II",
     deadZone3: "Martwa strefa III",
     forestRavine2: "Las — jar II",
@@ -526,6 +567,10 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestGlade2",
+    "slopeScree2",
+    "slopePass2",
+    "forestWolfTrail2",
     "deadZone2",
     "deadZone3",
     "forestRavine2",
@@ -557,6 +602,20 @@ test("each rung of the game has the resources in the same order, the attackers, 
     for (const sentence of ["solvingText", "goalText", "completionText"]) {
       assert.notEqual(rung[sentence], opener[sentence], `${id} ${sentence}`);
     }
+  }
+});
+
+test("the order maps of the game carry their names and completion texts", () => {
+  const written = {
+    forestGlade: ["Las — polana", "Las — polana rozwiązany"],
+    slopeScree: ["Zbocze — rumowisko", "Zbocze — rumowisko rozwiązane"],
+    slopePass: ["Zbocze — przełęcz", "Zbocze — przełęcz rozwiązane"],
+    forestWolfTrail: ["Las — wilczy trop", "Las — wilczy trop rozwiązany"],
+  };
+  for (const [id, [name, completionText]] of Object.entries(written)) {
+    assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
+    assert.equal(MAPS[id].name, name, id);
+    assert.equal(MAPS[id].completionText, completionText, id);
   }
 });
 
@@ -2534,14 +2593,20 @@ test("each map's solving condition holds a requirement, each a whole number abov
     const requirements = Object.entries(map.solving);
     assert.ok(requirements.length >= 1, `map ${id} solving`);
     for (const [kind, value] of requirements) {
-      const count = kind === "backpackItem" ? value.count : value;
-      if (kind === "backpackItem") {
-        assert.ok(value.item in ITEMS, `map ${id} solving names ${value.item}`);
+      // The requirements that name items: each part is an item of the data with a count.
+      const parts =
+        { madeHere: value.items, backpackItem: [value] }[kind] ?? null;
+      if (parts !== null) {
+        assert.ok(parts.length >= 1, `map ${id} solving ${kind} names no item`);
+        for (const { item } of parts)
+          assert.ok(item in ITEMS, `map ${id} solving names ${item}`);
       }
-      assert.ok(
-        Number.isInteger(count) && count > 0,
-        `map ${id} solving ${kind} = ${count}`,
-      );
+      const counts = parts === null ? [value] : parts.map(({ count }) => count);
+      for (const count of counts)
+        assert.ok(
+          Number.isInteger(count) && count > 0,
+          `map ${id} solving ${kind} = ${count}`,
+        );
     }
   }
   assert.deepEqual(MAPS.forest.solving, { streak: 480 });

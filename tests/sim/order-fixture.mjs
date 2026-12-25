@@ -1,4 +1,4 @@
-// The orders the tests lay on a map that the data do not hold yet, and a map run written by hand for
+// The orders of their own that the tests lay on a map, and a map run written by hand for
 // the tests of what counts on an order. It loads no page, so tests of the simulation and of the view
 // both import it.
 import { newMapRun } from "../../dist/browser/sim/run.js";

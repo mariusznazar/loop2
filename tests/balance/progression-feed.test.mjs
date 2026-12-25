@@ -36,6 +36,7 @@ import {
   walkTo,
   wander,
 } from "../sim/reference-programs.mjs";
+import { WARM_MAP } from "./progression-fixture.mjs";
 
 // The stock of a take list fed by the supplier of a candidate (D-477), on made-up maps laid by an
 // overlay apart from the game's maps. All of them are warm, so a character dies of hunger alone.
@@ -49,18 +50,7 @@ import {
 // at a density of 0. Store is Larder opened by Pit, which stands among the maps that open neither
 // Quarry nor Larder.
 
-const MADE_UP_MAP = {
-  region: "Las",
-  width: 4,
-  height: 4,
-  entrance: { col: 1, row: 1 },
-  ambientTemperature: 36,
-  stepMinutes: 5,
-  solving: { streak: 320 },
-  solvingText: "bez utraty zdrowia",
-  goalText: "Przetrwać.",
-  completionText: "Rozwiązana",
-};
+const MADE_UP_MAP = { ...WARM_MAP, solving: { streak: 320 } };
 const STICKS = { id: "stick", density: 1, stock: 12, renewMinutes: 30 };
 const BERRIES = { id: "berry", density: 1, stock: 8, renewMinutes: 40 };
 const STONES = { id: "stone", density: 1, stock: 12, renewMinutes: 30 };

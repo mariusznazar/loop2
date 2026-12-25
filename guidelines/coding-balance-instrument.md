@@ -20,6 +20,7 @@ kodowania.
 | `balance/character.mjs`        | copy     | —        |
 | `balance/check-map.mjs`        | copy     | —        |
 | `balance/cli.mjs`              | copy     | —        |
+| `balance/counted-programs.mjs` | copy     | —        |
 | `balance/craftwork.mjs`        | copy     | —        |
 | `balance/describe.mjs`         | copy     | —        |
 | `balance/fingerprint.mjs`      | copy     | —        |
@@ -29,6 +30,7 @@ kodowania.
 | `balance/overlay.mjs`          | copy     | —        |
 | `balance/program-needs.mjs`    | copy     | —        |
 | `balance/progression.mjs`      | copy     | —        |
+| `balance/progression-refusals.mjs` | copy | —    |
 | `balance/progression-text.mjs` | copy     | —        |
 | `balance/stock.mjs`            | copy     | —        |
 | `balance/threads.mjs`          | copy     | —        |
@@ -69,9 +71,11 @@ listę plików, które ładuje przejście mapy (D-981).
 
 Programy wzorcowe przyrząd czyta z `tests/sim/reference-programs.mjs` i nie
 trzyma własnej kopii żadnego. Z tego samego pliku czyta mapę, dla której program
-napisano (`REFERENCE_PROGRAM_MAPS`), tam, gdzie wybiera najlepszy program mapy
-(D-438), i nie trzyma jej w swoim kodzie. Powód: mapa stoi obok programu, więc
-przegląd widzi, od której mapy program się liczy.
+napisano (`REFERENCE_PROGRAM_MAPS`), i archetyp, dla którego go napisano
+(`REFERENCE_PROGRAM_ARCHETYPES`), tam, gdzie wybiera najlepszy program mapy
+(D-438), i nie trzyma ich w swoim kodzie. Program liczy się tylko dla postaci
+tego archetypu (D-427). Powód: mapa i archetyp stoją obok programu, więc
+przegląd widzi, od której mapy i dla kogo program się liczy.
 
 ### Liczba gry
 

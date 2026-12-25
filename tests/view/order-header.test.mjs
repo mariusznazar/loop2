@@ -1,8 +1,9 @@
 // The requirement of pieces made on the map in the bar of the header of the screen of a map run
 // (D-133) on jsdom through tests/view/page-document.mjs (D-264): it stands after the other
 // requirements as „Zrobione tutaj: {przedmiot} {zrobione}/{ile}”, or with the kit's name from the
-// data for several items. No map of the data holds an order, so each case lays one on Las. The look
-// is checked in the browser (D-88); every comparison is of a handful of words (D-268).
+// data for several items. Each case lays an order of its own on Las, so that it stands apart from the
+// numbers of the order maps. The look is checked in the browser (D-88); every comparison is of a
+// handful of words (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

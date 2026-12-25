@@ -1,12 +1,23 @@
 // The data of an order (D-136, D-187): a map's solving condition may ask for pieces made on it, a map
 // may list items that do not go into a map run on it, and a rung takes both from the map that opens
-// it, changing counts alone (D-464). No map of the data holds either yet, so the cases lay them on
-// made-up maps and on the map of Las. Every number is written out here.
+// it, changing counts alone (D-464). The cases of composing a rung lay an order and a list on made-up
+// maps and on the map of Las; the cases of the data read the order maps the game holds. Every number
+// is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { SKILLS } from "../../dist/browser/sim/data/skills.js";
+import * as game from "../../dist/browser/sim/game.js";
+import {
+  keptPieceByPiece,
+  pieceOfKind,
+} from "../../dist/browser/sim/pieces.js";
+import { solvingRequirements } from "../../dist/browser/sim/solving.js";
 import { withLaidMap } from "./laid-map.mjs";
+import { programFromRules } from "./program-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const HATCHETS = { items: [{ item: "stoneHatchet", count: 3 }] };
 const CLOTHES = {
@@ -150,7 +161,7 @@ test("every map of the game's data has well-formed made pieces and list where it
     rungs += 1;
     assert.deepEqual(rungFaultsOf(map, MAPS[map.opensAfter]), [], id);
   }
-  assert.ok(rungs >= 17, "precondition: the rungs of the data were read");
+  assert.ok(rungs >= 21, "precondition: the rungs of the data were read");
 });
 
 test("the check of well-formedness finds each fault of a laid order map and list, and none in well-formed ones", () => {
@@ -199,6 +210,157 @@ test("the check of well-formedness finds each fault of a laid order map and list
   assert.deepEqual(rungFaultsOf({ ...rung, keepsOut: ["rope"] }, opener), [
     "another list",
   ]);
+});
+
+// The craftsman's order maps and their rungs. Their lists keep out the whole material of what they
+// ask for; a map of another kind of work may leave a part of it out on purpose, so the maps are named
+// one by one.
+const ORDER_MAP_IDS = [
+  "forestGlade",
+  "forestGlade2",
+  "slopeScree",
+  "slopeScree2",
+  "slopePass",
+  "slopePass2",
+  "forestWolfTrail",
+  "forestWolfTrail2",
+];
+
+/** Every item the recipes of `item` take, the half-made ones and those they take in turn. */
+function materialOf(item) {
+  return (ITEMS[item].recipe?.uses ?? []).flatMap((use) => [
+    use.item,
+    ...materialOf(use.item),
+  ]);
+}
+
+test("each order map keeps out every material its ordered things are made of, down to the raw ones", () => {
+  for (const id of ORDER_MAP_IDS) {
+    const map = MAPS[id];
+    const material = map.solving.madeHere.items.flatMap(({ item }) =>
+      materialOf(item),
+    );
+    assert.ok(material.length > 0, `precondition: ${id} orders a made thing`);
+    assert.deepEqual(
+      material.filter((item) => !map.keepsOut.includes(item)),
+      [],
+      id,
+    );
+  }
+});
+
+/** The order maps of the data, each with its identifier, the named ones checked to be among them. */
+function orderMaps() {
+  const found = Object.entries(MAPS).filter(
+    ([, map]) => map.solving.madeHere !== undefined,
+  );
+  const ids = found.map(([id]) => id);
+  assert.deepEqual(
+    ORDER_MAP_IDS.filter((id) => !ids.includes(id)),
+    [],
+    "precondition: the data hold each named order map",
+  );
+  return found;
+}
+
+test("no thing a map orders is one a skill of the mage makes", () => {
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
+  const madeByTheMage = ARCHETYPES.elementalMage.predispositions.flatMap(
+    (skill) =>
+      SKILLS[skill].grownBy
+        .filter(({ action }) => action === "craft")
+        .map(({ item }) => item),
+  );
+  for (const [id, map] of orderMaps())
+    for (const { item } of map.solving.madeHere.items)
+      assert.ok(!madeByTheMage.includes(item), `${id} orders ${item}`);
+});
+
+/** A mage sent to the order map `id` with as many ready pieces of each item as the map asks. */
+function mageWithReadyPieces(id) {
+  const { items } = MAPS[id].solving.madeHere;
+  const chestPieces = items
+    .filter(({ item }) => keptPieceByPiece(item))
+    .flatMap(({ item, count }) =>
+      Array.from({ length: count }, () => pieceOfKind(item)),
+    );
+  const created = game.createCharacter(
+    newKnowingGame(),
+    "Ala",
+    "elementalMage",
+  ).state;
+  const program = {
+    ...programFromRules(),
+    tripPlan: { take: items.map((entry) => ({ ...entry })), bring: [] },
+  };
+  const state = {
+    ...created,
+    solvedMaps: [MAPS[id].opensAfter],
+    programs: created.programs.map((entry, index) =>
+      index === 0 ? { ...entry, program } : entry,
+    ),
+    team: {
+      ...created.team,
+      chest: {
+        pieces: Object.fromEntries(
+          items.map(({ item, count }) => [item, count]),
+        ),
+      },
+      chestPieces,
+    },
+  };
+  return game.send(state, { mapId: id, characterId: 1 }, 1_760_000_000_000)
+    .state;
+}
+
+/** `state` a minute later, its streak already what its map asks. */
+const withStreakKept = (id, state) =>
+  game.advanceMinutes(
+    { ...state, run: { ...state.run, streak: MAPS[id].solving.streak } },
+    1,
+  ).state;
+
+/** `state` with the pieces in the backpack counting as made on the map. */
+function asIfMadeHere(id, state) {
+  const { run } = state;
+  return {
+    ...state,
+    run: {
+      ...run,
+      madeHereCounts: Object.fromEntries(
+        MAPS[id].solving.madeHere.items
+          .filter(({ item }) => !keptPieceByPiece(item))
+          .map(({ item, count }) => [item, count]),
+      ),
+      character: {
+        ...run.character,
+        backpackPieces: run.character.backpackPieces.map((piece) => ({
+          ...piece,
+          madeHere: true,
+        })),
+      },
+    },
+  };
+}
+
+test("a mage that brings as many ready pieces as an order asks counts none of them and does not solve the map", () => {
+  // decision: D-136 "Work that a condition asks for counts only where the character did it on that map in that map run, so that a thing brought ready into the map run counts nothing toward it."
+  for (const [id, map] of orderMaps()) {
+    const sent = mageWithReadyPieces(id);
+    for (const { item, count } of map.solving.madeHere.items)
+      assert.equal(
+        sent.run.character.backpack[item],
+        count,
+        `precondition: ${id} got the ready ${item} from the chest`,
+      );
+    const after = withStreakKept(id, sent);
+    assert.equal(solvingRequirements(after.run, map).at(-1).count, 0, id);
+    assert.ok(!after.solvedMaps.includes(id), id);
+    assert.ok(
+      withStreakKept(id, asIfMadeHere(id, sent)).solvedMaps.includes(id),
+      `control: ${id} is solved once the same pieces count`,
+    );
+  }
 });
 
 test("a laid map stands for the time of a synchronous callback, whose result comes back, and the old one returns, after a throw too", () => {

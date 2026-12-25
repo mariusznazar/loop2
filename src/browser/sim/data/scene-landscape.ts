@@ -86,6 +86,60 @@ export const SCENE_FOREST: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 309, y: 119, mirrored: true },
 ];
 
+/**
+ * The forest around a glade: tall trees stand close at the two sides, and between them, behind the open
+ * snow, runs a low, pale line of pines, with one small tree standing alone before it. The haze of clear
+ * weather hides whole what stands much farther than these pines.
+ */
+const FOREST_AROUND_GLADE: readonly SceneThing[] = [
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 206, y: 101, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 158, y: 102, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 226, y: 103, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 182, y: 103, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 138, y: 103, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 104, y: 100, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 240, y: 101, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 122, y: 102, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 56, y: 104, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 282, y: 104, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 152, y: 110, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 84, y: 107, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 252, y: 107, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 268, y: 109, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 66, y: 113, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 300, y: 112, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 28, y: 118, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 288, y: 118, mirrored: true },
+];
+
+/**
+ * The forest around a glade that is split in two: a stand of trees rises in the middle behind the clearing,
+ * and on both sides of it the open snow runs back to a low, pale line of pines. The tallest pines stand at
+ * the two edges.
+ */
+const FOREST_IN_GLADE: readonly SceneThing[] = [
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 226, y: 101, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 96, y: 101, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 250, y: 102, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 116, y: 102, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 272, y: 103, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 76, y: 103, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 190, y: 105, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 288, y: 106, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 52, y: 106, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 150, y: 107, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 206, y: 109, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 174, y: 110, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 238, y: 110, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 192, y: 111, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 106, y: 111, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 140, y: 112, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 30, y: 115, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 66, y: 117, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 306, y: 117, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 276, y: 119, mirrored: true },
+];
+
 /** A distant strip: its middle and the line of its lower edge. */
 export type SceneStrip = {
   picture: ScenePicture;
@@ -190,6 +244,24 @@ export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
+  },
+  forest2: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: FOREST_AROUND_GLADE,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 30, y: 50 }, right: { x: 300, y: 50 } },
+  },
+  forest3: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: FOREST_IN_GLADE,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 32, y: 50 }, right: { x: 306, y: 50 } },
   },
   ...FOREST_EDGE_LAYOUTS,
   ...DEEP_FOREST_LAYOUTS,

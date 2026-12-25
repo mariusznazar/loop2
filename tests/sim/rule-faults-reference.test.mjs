@@ -17,6 +17,7 @@ import {
 } from "../../dist/browser/sim/understanding.js";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_ARCHETYPES,
   REFERENCE_PROGRAM_MAPS,
   REFERENCE_PROGRAM_NEEDS,
 } from "./reference-programs.mjs";
@@ -56,8 +57,11 @@ function judged(id, program = REFERENCE_PROGRAMS[id]) {
   const mapId = REFERENCE_PROGRAM_MAPS[id];
   const own = skillsFor(program, branches);
   const skills = skillsOn(own, mapId);
+  const game = newKnowingGame();
+  const runner = { id: 0, archetypeId: REFERENCE_PROGRAM_ARCHETYPES[id] };
   const reach = reachOf({
-    ...newKnowingGame(),
+    ...game,
+    team: { ...game.team, characters: [runner] },
     run: { mapId, character: { id: 0, skills: own } },
   });
   const backpack = Object.fromEntries(

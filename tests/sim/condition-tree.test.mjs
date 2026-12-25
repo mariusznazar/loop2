@@ -20,6 +20,7 @@ import {
   undiscoveredConditionPart,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { all, any } from "./reference-programs.mjs";
 import { completeUnderstanding } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -33,8 +34,6 @@ const hereBelow = (resource, value) => ({
 const temperatureBelow = (value) => ({ kind: "temperatureBelow", value });
 const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 const natureEnergyBelow = (value) => ({ kind: "natureEnergyBelow", value });
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 
 function frozen(value) {
   if (typeof value === "object" && value !== null) {

@@ -717,8 +717,9 @@ test("the resource lists offer the resources of every map before sending and the
   // D-289: with no map run every discovered target may be picked, whichever maps are open.
   const game = newKnowingGame();
   assert.deepEqual(game.solvedMaps, []);
-  // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data;
-  // the mushroom and the herb lie on Las — wataha, which stands before Zbocze in the data, after the four of Las.
+  // The first map of the data that lays stone is Zbocze, so stone stands after the resources of Las, whose maps
+  // come first in the data; the mushroom and the herb lie on Las — wataha, which stands before Zbocze in the
+  // data, after the four of Las.
   assert.deepEqual(offeredResources(game), [
     ...LAS,
     "mushroom",
