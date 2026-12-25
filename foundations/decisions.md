@@ -8774,42 +8774,16 @@ Each rank of a branch of „Opatrywanie małych ran” gives the effect below, a
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191
-- **Verification:** tests: the effects of „Pełna garść”, „Obchód”, „Oszczędne dorzucanie”, „Zgrabna
-  konstrukcja”, „Szybka ręka”, „Wprawny krok”, „Długi krok”, „Mocniejszy cios”, „Cięższy kop”,
-  „Zwinny odskok” and „Szybki posiłek”, and „Wprawne oko” turning a draw just above the chance of a
-  gathering into a hit; „Mocniejszy cios” adding 2 to a strike with the club as with the stick; eating
-  lasting the minutes of its food's row and „Szybki posiłek” shortening the eating of the berry by one
-  minute a rank, never below one minute; the prices of „Mocniejszy cios”, „Cięższy kop” and „Zwiad”,
-  the first two of „Zgrabna konstrukcja” together and the third above 1, the first two of „Wprawny
-  krok” within 3 points, the first of „Oszczędne dorzucanie” and „Szybki posiłek”, the second of
-  „Długi krok”, and the one rank of „Czysty płomień”; the one rank of „Zwinny odskok” at 2 points; the
-  six branches of the second paragraph with their prices, descriptions, effects and previews in the
-  data, „Czujny krok” taking 4 minutes off exploring, never below one minute, and, for each rank,
-  „Zwinne palce” 2 minutes off „Zbierz”, „Szybkie dorzucanie” 2 minutes off „Zasil” and „Szybka
-  odnowa” 3 minutes off „Odnów”, „Trwała otulina” adding 30 minutes of Otulina and nothing under
-  „Druga skóra”, and „Pożywny posiłek” adding 5 satiety for each rank, a berry eaten with it never
-  above the starting satiety; the four branches of „Opatrywanie małych ran”
-  with their prices, „Mocniejszy zwój” adding 5 health to a bandage and „Szybkie gojenie” 0.05 health
-  regained by itself for each rank, „Wprawna dłoń” taking 2 minutes off „Opatrz” for each rank, and
-  „Ucisk” costing 1 and opening its action to its buyer alone; the six spell trees, that of „Płomyk” first, standing among the twenty-one character skills before those of „Żar” and „Szron”, with their names and the actions that grow them, and the
-  elemental mage's predispositions holding them; nine branches of the spell trees with their names,
-  prices, descriptions, units and previews and the effect each carries in the data, and the numbers
-  later code reads — the minutes of Otulina, the radius and the tiles of „Wyczuj”, the blows of
-  „Odnów” and of „Druga skóra” — standing in the data with the previews agreeing with them; „Dłuższa
-  otulina” giving 20 minutes more, „Tańsza otulina” 5 nature energy less, „Druga skóra” an Otulina of
-  3 blows, „Mocniejsza iskra” 2 damage more, „Dalsze wyczucie” a step more, „Szersze wyczucie” a tile
-  more and „Głębsza odnowa” 2 blows more for each rank. For the size of the gain of „Wprawne oko”, the
-  other prices, these numbers standing in the data of the character skills and, with no test yet,
-  „Szybka ręka” on every thing to light, „Szybki posiłek” and „Pożywny posiłek” on every food beyond
-  the berry, and „Mocniejszy zwój” on the poultice, an agent compares a change with the part no test holds:
-  - complies: „Obchód” bought for 3 points; „Szybki posiłek” shortening
-    „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what
-    the poultice gives back
-  - violates: a rank of „Wprawne oko”, „Pełna garść” or „Szybka ręka” bought for a price other than
-    the one listed; „Wprawne oko” adding 4 percentage points; a number of a branch written into the
-    code of the simulation rather than into the data; „Szybki posiłek” shortening „Zjedz — Jagoda”
-    alone; „Pożywny posiłek” raising the satiety of the
-    berry alone
+- **Verification:** No invariant and no test checks the size of the gain of „Wprawne oko”, some prices of
+  the branches, these numbers standing in the data of the character skills, „Szybka ręka” on every thing
+  to light, „Szybki posiłek” and „Pożywny posiłek” on every food beyond the berry, or „Mocniejszy zwój”
+  on the poultice. An agent compares a change with that part:
+  - complies: „Obchód” bought for 3 points; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka”
+    shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
+  - violates: a rank of „Wprawne oko”, „Pełna garść” or „Szybka ręka” bought for a price other than the
+    one listed; „Wprawne oko” adding 4 percentage points; a number of a branch written into the code of
+    the simulation rather than into the data; „Szybki posiłek” shortening „Zjedz — Jagoda” alone;
+    „Pożywny posiłek” raising the satiety of the berry alone
 - **Origin:** none
 
 *Rationale:* the effects and the prices of the branches of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them. The three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 1, where the other branches that open an action or carry no number, „Obchód”, „Czysty płomień” and „Zwiad”, cost 3: the practice of „Opatrywanie małych ran” that the maps before Las — matecznik give to the character the balance instrument measures there reaches the first threshold of the tree and no other, so one point is all that character has to spend on „Ucisk” (a measurement of the product's own people, whose record is not open to a reader of the repository). The numbers of „Mocniejszy cios” and „Cięższy kop” are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. Nor are the ranks of „Długi krok” that game's three: two ranks already take a step of 5 minutes to the floor of one minute, so a third would give nothing there, and the second costs 2 points, so that the points of „Eksploracja” still buy about two thirds of its tree (D-493). „Czujny krok”, „Zwinne palce”, „Szybkie dorzucanie”, „Pożywny posiłek”, „Trwała otulina” and „Szybka odnowa” are numbers of this game, which deepen their trees with numbers and no new action; „Pożywny posiłek” is a kind of effect of its own, the satiety of every food. „Zwinny odskok” has one rank at 2 points, so that a rank of „Kontra” stands beside it within the points of the tree and a dodge alone never takes the whole blow of the wolf. Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game; on a map whose step takes 8 minutes, as Zbocze, „Długi krok” takes a step to 4 minutes and no lower; „Trwała otulina” gives nothing to a character with „Druga skóra”, a choice between two ways in the tree; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). „Szybka ręka” and „Szybki posiłek” act on their verb with every target, and „Mocniejszy zwój” on every item that heals, so a further thing to light, food or dressing gets them with no change of the branches; accepted with it: they act on items whose gain over the stick, the berry and the bandage counts no branch. The prices of the branches of the five spell trees are those of the old loop game's data, preliminary numbers like the others, and so are the effects of their branches, except that „Mocniejsza iskra” adds 2 damage for each rank where that game added 3, so that a mage with every rank of it bought deals as much with „Iskra” as the club of the data does (D-144). „Druga skóra”, „Rozbłysk” and „Zawierucha”, branches with no number to raise, cost 3 as „Obchód” does. Accepted with it: the design of the old game calls all these numbers preliminary, so the spells may come out stronger or weaker here than there, and „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch” does for 20 (D-150).
@@ -12954,7 +12928,7 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
   - violates: the program standing under the world in a window 1280 px wide; the tabs standing in
     the column of the program or in a third column of their own; the backpack, the gear or the
     drawing of the map behind a tab in the computer layout; the window
-    covering the menu bar or the row of warnings; the editing of a rule pausing the map run while it stands; „Zakończ” filled in `danger` or drawn as the main button; a
+    covering the menu bar or the row of warnings; the editing of a rule pausing the map run while it stands; „Zakończ” filled in `danger`; a
     badge of the gear crossing its column or scrolling the page to the side
 - **Origin:** none
 
@@ -13496,32 +13470,32 @@ A manual map run keeps, in the map run of the game state and so in the saved gam
 
 ### D-370 — How does the end-of-run window cover the screen of a map run, and where does the keyboard go?
 
-While the end-of-run window (D-368) stands, the header and the three areas of the screen of a map run are not shown, though they stay in the page with their state, and the window stands in their place under the menu bar and the row of warnings, as wide as the content column of the screens (D-280), in the computer layout and in the phone layout, and as tall as its content up to a part of the height of the browser window, with no backdrop; its heading with „✕” and its buttons stay fixed while its middle part scrolls, and the page is at its top when the window opens, so the menu bar stands above it in sight. The window takes the focus when it opens, Escape is read in the window and not on the document, and nothing traps the focus, so the menu bar above the window stays within the keyboard's reach; „✕” and Escape move the focus to „Koniec przejścia” in the header. A menu „⋯” of the header (D-501) that stands open when the window opens closes, so after „✕” the header stands with „⋯” closed and the focus on „Koniec przejścia”.
+While the end-of-run window (D-368) stands, the header and the three areas of the screen of a map run are not shown, though they stay in the page with their state, and the window stands in their place under the menu bar and the row of warnings, as wide as the content column of the screens (D-280), in the computer layout and in the phone layout, with no backdrop; its heading with „✕” and its buttons stay fixed while its middle part scrolls, and the page is at its top when the window opens, so the menu bar stands above it in sight. The window takes the focus when it opens, Escape is read in the window and not on the document, and nothing traps the focus, so the menu bar above the window stays within the keyboard's reach; „✕” and Escape move the focus to „Koniec przejścia” in the header. A menu „⋯” of the header (D-501) that stands open when the window opens closes, so after „✕” the header stands with „⋯” closed and the focus on „Koniec przejścia”.
+
+The window is as tall as its content, up to a part of the height of the browser window in the computer
+layout and, in the phone layout, up to all the room under the menu bar, and under the row of warnings
+where it stands, less 16 px at the bottom of the screen.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-368 · derives from D-311 · derives from D-280
-- **Verification:** tests: while the window stands the header and the three areas hidden and kept
-  in the page with their state, the window drawn as its heading, its middle part and its buttons in
-  a column, and the page going to its top when the window appears; the window taking the focus when
-  it appears, also after a build, Escape read in the window and not on the document, the focus free
-  to leave the window, which marks itself as no modal dialog, and „✕” and Escape moving the focus to
-  „Koniec przejścia” in the header; a menu „⋯” open as the window opens standing closed after „✕”,
-  the focus on „Koniec przejścia”. For the place, the size and the look of the window, an agent
-  compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks the place, the size and the look of the window. An
+  agent compares a change with that part:
   - complies: after a death the window standing under the menu bar and the row of warnings, as wide
     as the content column of the screens, 1344 px at most in a window 1920 px wide and the width of the
-    window in the phone layout at a page area 360 px wide; a window with many rules that never fired as tall as a
-    part of the browser window, its middle part scrolling while „✕”, „Restart” and „Zakończ” stay
-    in sight
+    window in the phone layout at a page area 360 px wide; in the computer layout a window with many
+    rules that never fired as tall as a part of the browser window, its middle part scrolling while „✕”,
+    „Restart” and „Zakończ” stay in sight; in the phone layout with no row of warnings the same window
+    ending 16 px above the bottom of the screen
   - violates: the window wider or narrower than the content column of the screens in either
     layout; a dimmed
-    backdrop; the window taller than the browser window, its buttons below the lower edge; the
-    buttons or the heading scrolling away with the sections
+    backdrop; the window taller than the room it has, its buttons below the lower edge; the
+    buttons or the heading scrolling away with the sections; in the phone layout room kept for a row of
+    warnings that does not stand
 - **Origin:** none
 
-*Rationale:* the window covers the screen of a map run from its header down, and the menu bar with the row of warnings under it stays above the window and works, so the player with the window open sees a failed save (D-208) and a broken game (D-323); a click on the menu bar leaves the screen of the map run, and on the return the window opens again. The height of the menu bar and of the row of warnings under it is not known to the stylesheet, so a window as a block in their place keeps its buttons in sight where a layer positioned over the screen would put them below the lower edge of a tall screen, and a screen left out of the drawing cannot be reached by the keyboard under the window. The window takes the focus so that Escape works at once; nothing traps it, since the menu bar above the window stays reachable (D-311); and Escape is read in the window because on the document it would meet the menu „Konto” (D-285) and the rule panel. The window covers the whole screen, so there is nothing to dim, and the file of design tokens holds no value for a backdrop. A menu „⋯” open at the end closes as the window opens, so that after „✕” the player reads the scene and the program with no menu over them, which is what „✕” is for (D-368). Accepted with it: the menu „⋯” does not stand again as it was, while the editing of a rule does (D-311); the window does not cover the whole page as the end of the old Loop does; the covered screen, the scene included, is not seen while the window stands, so an effect of the end on the scene is seen before the window opens or after „✕”; a player who had scrolled the screen is at its top when the window opens, and the scroll is not kept after the window closes; a player of the keyboard whose focus stands outside the window, after a click on the page, finds that Escape closes nothing.
-*Rejected:* the window covering the menu bar too — to go to another screen the player must first close the window, and the window hides the row under the menu bar, so neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; a layer positioned over the screen — the height of the menu bar and of the row under it is not known to the stylesheet, a tall screen under the layer would put the buttons below the lower edge of the window, and the keyboard would still reach the controls it covers; a trap of the focus with the window as the only part of the page that answers — the menu bar above the window must stay reachable (D-311); a listener for Escape on the document — it would meet the menu „Konto” (D-285) and the rule panel; a window narrower than the screen — the screen beneath it would show beside it and would need a backdrop, a value the token file lacks; a dimmed backdrop — it needs a value the token file lacks, and there is nothing to dim; the window taking the focus without moving the page — the page, shortened as the screen goes, would keep a scroll that hides part of the window; the menu bar made to stick to the top of the page — a change of layout outside the end of a map run; the menu „⋯” keeping its state, open again under „⋯” after „✕” — the open menu covers the top of the last image of the scene until the player closes it.
+*Rationale:* the window covers the screen of a map run from its header down, and the menu bar with the row of warnings under it stays above the window and works, so the player with the window open sees a failed save (D-208) and a broken game (D-323); a click on the menu bar leaves the screen of the map run, and on the return the window opens again. The height of the menu bar and of the row of warnings under it is not known to the stylesheet, so a window as a block in their place keeps its buttons in sight where a layer positioned over the screen would put them below the lower edge of a tall screen, and a screen left out of the drawing cannot be reached by the keyboard under the window. On a phone the window may take all the room under what stays above it, since a part of the height of the window leaves the report a narrow strip with empty room below; 16 px stay free so that the buttons do not touch the edge of the screen, at the price of as many pixels of the report. The height of the phone window is the answer of the day's advisor for the human, whom the human has not yet confirmed. The window takes the focus so that Escape works at once; nothing traps it, since the menu bar above the window stays reachable (D-311); and Escape is read in the window because on the document it would meet the menu „Konto” (D-285) and the rule panel. The window covers the whole screen, so there is nothing to dim, and the file of design tokens holds no value for a backdrop. A menu „⋯” open at the end closes as the window opens, so that after „✕” the player reads the scene and the program with no menu over them, which is what „✕” is for (D-368). Accepted with it: the menu „⋯” does not stand again as it was, while the editing of a rule does (D-311); the window does not cover the whole page as the end of the old Loop does; the covered screen, the scene included, is not seen while the window stands, so an effect of the end on the scene is seen before the window opens or after „✕”; a player who had scrolled the screen is at its top when the window opens, and the scroll is not kept after the window closes; a player of the keyboard whose focus stands outside the window, after a click on the page, finds that Escape closes nothing.
+*Rejected:* the window covering the menu bar too — to go to another screen the player must first close the window, and the window hides the row under the menu bar, so neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; a layer positioned over the screen — the height of the menu bar and of the row under it is not known to the stylesheet, a tall screen under the layer would put the buttons below the lower edge of the window, and the keyboard would still reach the controls it covers; a trap of the focus with the window as the only part of the page that answers — the menu bar above the window must stay reachable (D-311); a listener for Escape on the document — it would meet the menu „Konto” (D-285) and the rule panel; a window narrower than the screen — the screen beneath it would show beside it and would need a backdrop, a value the token file lacks; a dimmed backdrop — it needs a value the token file lacks, and there is nothing to dim; the window taking the focus without moving the page — the page, shortened as the screen goes, would keep a scroll that hides part of the window; the menu bar made to stick to the top of the page — a change of layout outside the end of a map run; the menu „⋯” keeping its state, open again under „⋯” after „✕” — the open menu covers the top of the last image of the scene until the player closes it; for the height on a phone: the row of warnings in the scrolled part of the window — the player can press „Restart” without seeing it; the height kept at a part of the browser window — a narrow strip of the report; the window down to the very bottom of the screen — its buttons touch the edge of the screen.
 
 ### D-371 — Who remembers whether the end-of-run window is open, and where does „Koniec przejścia” stand?
 
@@ -13841,36 +13815,24 @@ The break of a hatchet (D-145) gives one entry of its own, „Toporek pękł”,
 
 The break of a flint (D-561) gives one entry of its own, „Krzesiwo pękło”, with no name of an actor, at the game minute in which the „Skrzesaj” that took its last use ends.
 
+The break of a piece of clothing (D-481) gives one entry of its own for each piece, „{Przedmiot} pękł”
+in the gender of the item's name, with no name of an actor, at the game minute in which the piece
+breaks. Such entries of one game minute follow the order of the slots of the gear, after the entry of
+what ended in that minute and before the start of the next action and before a death.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-338 · derives from D-334 · derives from D-457 · derives from D-480 · derives from D-145 · derives from D-444 · derives from D-561
-- **Verification:** tests: the entry of the start of an action in the words of its rule's row, with
-  no number of a rule, and no entry at the end of an action; one entry „Czeka — żadna reguła nie
-  pasuje” when a wait starts and none for the game minutes it lasts, a wait after an attack and a
-  wait after a load in an action each giving its entry; one entry „Bierze patyk z plecaka do ręki”
-  or „Bierze tłuk z plecaka do ręki”, naming the piece taken, for the refill of an empty main hand
-  in a turn of an encounter, with no actor, at the game minute the turns resolve and after the
-  paragraph of its encounter, and none for a turn with no refill; one entry „Patyk pękł” or „Tłuk
-  pękł” for a turn whose strike broke its weapon, after the paragraph of its encounter, and none for
-  a strike that broke nothing; the refill before the break in one turn, and a break before the
-  refill of the next, in a real encounter with the stick and with the club too; one entry „Bierze
-  opatrunek z plecaka do kieszeni” for the refill of an empty pocket by a turn of „Ucisk”, and none
-  for a turn of „Ucisk” with no refill; the entry of the loot in its three forms, with no actor, at the
-  game minute the turns resolve, after the paragraph of its encounter and the entries of its turns, and
-  the count before a name only above one, in real encounters with a wolf beaten with room in the
-  backpack, with room for one piece and with a full backpack; one entry „Toporek pękł”, with no
-  actor, for the gathering of sticks that takes the last use of a hatchet, at the game minute in which
-  that gathering ends and not that in which it started. Each name in the case and each
-  „pękł” in the gender its sentence asks for, a spear taken in the accusative, a spear broken in the
-  feminine and leggings broken in the plural; the entry „Krzesiwo pękło” for the lighting that takes the last use of a flint. For the paragraph of the encounter
-  naming no loot and for the names of a list written in lower case, which no test holds, since the
-  data give the names of the loot in lower case already, an agent compares a change with the part no
-  test holds:
-  - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and
-    naming neither the skin nor the fang; a thing of the loot whose data begin its name with a
+- **Relations:** derives from D-338 · derives from D-334 · derives from D-457 · derives from D-480 · derives from D-145 · derives from D-444 · derives from D-561 · derives from D-481
+- **Verification:** No invariant and no test checks the entry at the break of a piece of clothing, the
+  paragraph of an encounter naming no loot, or the names of a list written in lower case, since the
+  data give the names of the loot in lower case already. An agent compares a change with that part:
+  - complies: a cap and a tunic breaking in one game minute giving „Czapka z włókna pękła” and then the
+    entry of the tunic; the paragraph of an encounter with a beaten wolf giving its turns and its result
+    and naming neither the skin nor the fang; a thing of the loot whose data begin its name with a
     capital letter written in lower case in the list of the entry
-  - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written
-    with the capital letter its data give it
+  - violates: one entry for two pieces broken in one minute; the entry of a broken piece after the
+    start of the next action; the loot named in the paragraph of the encounter; a name in a list of the
+    loot written with the capital letter its data give it
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
@@ -13888,7 +13850,7 @@ character carries, so it has an entry of its own with no name of an actor, as th
 one entry names all of it and what was lost, so the player reads in one place what the beating gave.
 Accepted with it: the refill stands twice in the chronicle, in its own entry and in the paragraph of
 its encounter; a „Załóż” turn inside an encounter has no entry of its own, as no turn of an
-encounter has but the refill, and stands in the paragraph alone. The break of a hatchet is a change of the gear as the break of a weapon is, so it has an entry of its own at the minute it happens, which outside combat is that in which the gathering ends. The break of a flint changes what the character carries, as the loot does, so it has an entry of its own: a player whose craftsman later freezes finds the cause in the chronicle. Accepted with it: the lack of a flint is told by the reason of the next „Skrzesaj” too. The name stands in the case its sentence asks for and „pękł” takes its gender, so that a sentence of a feminine, a neuter or a plural thing reads as Polish.
+encounter has but the refill, and stands in the paragraph alone. The break of a hatchet is a change of the gear as the break of a weapon is, so it has an entry of its own at the minute it happens, which outside combat is that in which the gathering ends. The break of a flint changes what the character carries, as the loot does, so it has an entry of its own: a player whose craftsman later freezes finds the cause in the chronicle. Accepted with it: the lack of a flint is told by the reason of the next „Skrzesaj” too. The break of a piece of clothing is a change of the gear too, and without an entry the player learns of it nowhere, so it has one in the words of a broken weapon; this is the answer of the day's advisor for the human, whom the human has not yet confirmed. The name stands in the case its sentence asks for and „pękł” takes its gender, so that a sentence of a feminine, a neuter or a plural thing reads as Polish.
 *Rejected:* the refill written only in the paragraph of its encounter, with its actor — the
 chronicle then shows no line of it among the actions, though the start of „Załóż” outside an
 encounter has one; entries
@@ -13898,7 +13860,7 @@ reguła 2.1” — numbers change when rules move, so an old entry would point t
 lines grow longer; an entry at the start and another with the outcome, as in loop („Wrócił z niczym:
 patyk”, „Zjedzono: jagoda”) — the end of an action does not say how it ended, so the simulation
 would get new work, and every action would give two entries; other words of the break and of the
-refill, given by the human — no cost to the product known; a use of the hatchet taken by a successful gathering alone, so that no break follows a miss — at the same numbers a hatchet lasts on average about 1.4 times as many gatherings, and the rule of the wear has one condition more, cheap to undo; for the break of a flint: no entry, as at clothing and a shield — the player learns of it only from the number of flints in the backpack and from the refusal of the next „Skrzesaj”, cheap to undo. For the words of an item: words that do not depend on the gender of its name — the accusative is needed at every further weapon and garment all the same.
+refill, given by the human — no cost to the product known; a use of the hatchet taken by a successful gathering alone, so that no break follows a miss — at the same numbers a hatchet lasts on average about 1.4 times as many gatherings, and the rule of the wear has one condition more, cheap to undo; for the break of a flint: no entry, as at a shield — the player learns of it only from the number of flints in the backpack and from the refusal of the next „Skrzesaj”, cheap to undo. For the break of a piece of clothing: an entry only where it lowers the counter of an order — two behaviours for the player to remember; no entry, as at a shield — nothing gives a reason for that silence. For the words of an item: words that do not depend on the gender of its name — the accusative is needed at every further weapon and garment all the same.
 
 ### D-341 — When does a loss of the streak give an entry of the chronicle, and how does it read?
 
@@ -14904,6 +14866,11 @@ In a turn of a fight the scene plays the action of each side together with the o
 
 A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready. Where the character acts first and its spell takes the turn of the creature away in that same turn, the creature stands still until the spell and shows the loss from the spell on. Where the power of its weapon takes that turn away (D-791), the creature stands still until the blow, is hit by it and shows the loss once the blow is over.
 
+The answer of a creature to a blow, a kick and a throw begins when they hit, and the length of the turn
+stays the same for it. The time the answer needs comes first from the threat at the start of the turn;
+where that is not enough the answer is shorter, and where that is not enough either, it begins together
+with that movement.
+
 Where no blow falls because the map is solved before the fight is resolved, both sides threaten each other until then. A turn too short for a player to tell its actions is passed over and never made up for, the last one too, and through its time both sides threaten each other, also where the creature loses that turn.
 
 A change of the pace takes back no turn and plays none twice: a movement that has begun ends at the new pace, no slower than its own length, and only the free time before the movements still to come changes. A turn counts as changed by a change of the program (D-830) where what the scene shows of it has changed, and not where only the number of a rule or an amount of health has.
@@ -14913,13 +14880,18 @@ Under the system's setting for reduced motion (D-317) a turn shows one still pic
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-317 · derives from D-710 · derives from D-791 · derives from D-830
-- **Verification:** tests: each side's action played with the other side's answer in the order of the fight; a longer turn beginning with the threat, a shorter one going faster by one share with none, and the last image of the last turn standing; a creature that loses its turn not threatening, and standing still until the spell that takes that same turn, or until the blow whose weapon takes it, the loss then following the hit; both sides threatening where the map is solved first and through turns too short, which are never made up for; a change of the pace taking back no turn and playing none twice; a turn counting as changed by what the scene shows of it; under reduced motion one still picture for each action. An agent compares a change with the part no invariant and no test holds:
-  - complies: a threat in which the creature sways with its head down and its teeth bared while the character stands ready
-  - violates: a threat that is one still frame of the creature standing
+- **Verification:** No invariant and no test checks what the creature and the character do in the
+  threat, or when the answer of a creature to a blow, a kick and a throw begins and where its time comes
+  from. An agent compares a change with that part:
+  - complies: a threat in which the creature sways with its head down and its teeth bared while the
+    character stands ready; a creature that flinches when the thrown club reaches it, in a turn as long
+    as before
+  - violates: a threat that is one still frame of the creature standing; a creature that flinches while
+    the arm is still drawn back; a turn made longer to hold the flinch
 - **Origin:** none
 
-*Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds a threat that tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it is getting up or stuck in the rime, and a threat there would say otherwise. A loss shown before the blow that causes it would turn cause and effect round, and the hit is a part of the blow, so the loss waits for its end. A passed-over turn shown later would put the picture behind the fight. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns and the threat before the blows are answers of the day's advisor for the human, whom the human has not yet confirmed.
-*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image, the spell or the blow that takes the turn of the same turn and the still pictures: unknown.
+*Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds a threat that tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it is getting up or stuck in the rime, and a threat there would say otherwise. A loss shown before the blow that causes it would turn cause and effect round, and the hit is a part of the blow, so the loss waits for its end. A passed-over turn shown later would put the picture behind the fight. The answer to a hit begins at the hit, so that the effect does not show before its cause, and the turn keeps its length, so the time comes from the threat, which shows no blow. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns, the threat before the blows and the start of the answer at the hit are answers of the day's advisor for the human, whom the human has not yet confirmed.
+*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image, the spell or the blow that takes the turn of the same turn and the still pictures: unknown; for the answer of a creature: its start at the hit of a throw alone — at a blow the answer still runs ahead of the hit; every answer beginning together with its movement — the effect shows before its cause.
 
 ### D-832 — What does the character hold in a blow or while it dresses a wound?
 
@@ -15635,8 +15607,9 @@ at the limit of minutes or of blows of its piece, a number the data give its kin
 leaves its slot, and its wear lasts from map run to map run, as a weapon's does, and is a number of
 the piece.
 
-The break of a piece of clothing or of a shield gives no event of the simulation and no entry of the
-chronicle, and the record of a turn of an encounter holds nothing of a shield's break.
+The break of a piece of clothing gives one event of the simulation and one entry of the chronicle
+(D-340). The break of a shield gives no event of the simulation and no entry of the chronicle, and the
+record of a turn of an encounter holds nothing of it.
 
 The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making.
 
@@ -15645,30 +15618,15 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
-- **Verification:** tests: each piece of clothing worn in a map run wearing one minute in each game
-  minute outside combat in which the step of the body runs, on a map that does not cool the body
-  too, the minute of a death and a minute in which a walk ends included, and none in the five
-  minutes of an encounter; in the minute in which „Załóż” changes a tunic, the one taken off bearing
-  that minute and the one put on none; a piece carried in the backpack and a shield held bearing no
-  wear by those minutes; a cap breaking in the minute that reaches the minutes of its own piece,
-  insulating through it, its slot left empty and the cap in no backpack, the step of that minute
-  giving no event of the break; a cap that breaks in the map run of an earning loop gone from the
-  character and kept out of the chest; the wear of a cap lasting from one manual map run into the
-  next and into the chest as it is taken off, and reaching the character from the map run of an
-  earning loop; and the wear of a shield one blow at each creature's blow that reaches it with damage
-  above 0 after any waiting reduction, a blow a waiting reduction brought to 0 wearing none, the wear kept in its piece from one
-  encounter to the next, and its break at its last blow leaving the second hand empty and the record
-  of that turn holding nothing of the break; the item of „Plecy” counted in pieces in the data, with
-  nothing that wears it and nothing drawn at its making, its raise a number of its row. For the carry
-  of a shield's wear through a map run, for the chronicle at a break and for the item of „Plecy”
-  worn through the game minutes of map runs, which no test holds yet, an agent compares a change
-  with the part no test holds:
-  - complies: a cap that breaks in a manual map run, the chronicle of that map run holding no entry
+- **Verification:** No invariant and no test checks the event and the entry of the chronicle at the
+  break of a piece of clothing, the carry of a shield's wear through a map run, or the item of „Plecy”
+  worn through the game minutes of map runs. An agent compares a change with that part:
+  - complies: a cap that breaks in a manual map run, the chronicle of that map run holding one entry
     of it; the item of „Plecy” raising the backpack by the same pieces after many map runs as when
     it was made
-  - violates: a shield that enters its next map run with the blows it took set back to nothing; an
-    entry of the chronicle at the break of a piece of clothing or of a shield; an item of „Plecy”
-    that wears with the minutes it is worn
+  - violates: a shield that enters its next map run with the blows it took set back to nothing; a
+    piece of clothing that breaks with no entry of the chronicle; an entry of the chronicle at the
+    break of a shield; an item of „Plecy” that wears with the minutes it is worn
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by
@@ -15676,14 +15634,21 @@ what it does, and the maps with no creature ask for the clothing to be renewed t
 weapon does and its wear is a number of its piece (D-471), so a worn piece put away comes back worn.
 A minute of clothing is counted where the body takes its step, so the minutes of combat, in which
 the body stands still, wear nothing. Accepted with it: the player reads three units of wear, the
-blows a weapon deals, the minutes of clothing and the blows a shield takes, and nothing in a map run says that a piece is about to break or has broken. The item of „Plecy” does not wear: that is the simplest way, and a wear of it would need a rule for an item that breaks while the backpack holds more than it then has room for; wear can come once the game has more such items. Accepted with it: a character that has the item needs no second one made.
+blows a weapon deals, the minutes of clothing and the blows a shield takes, and nothing in a map run says that a piece is about to break, or that a shield has broken. The break of
+a piece of clothing has an event and an entry of its own, as the break of a weapon has, since without
+them the player learns of it nowhere, while the counter of an order can fall with it. Accepted with it:
+a long map run has more entries of the chronicle, and a shield still breaks without a word. The entry
+at the break of clothing is the answer of the day's advisor for the human, whom the human has not yet
+confirmed. The item of „Plecy” does not wear: that is the simplest way, and a wear of it would need a rule for an item that breaks while the backpack holds more than it then has room for; wear can come once the game has more such items. Accepted with it: a character that has the item needs no second one made.
 *Rejected:* everything worn wearing by the blows of a creature the character takes — on a map with
 no creature clothing never wears, so its stock needs no renewing there, against the aim that gaining
 items gives an advantage and their stock still needs renewing; of little cost to undo; clothing and
 the shield both wearing by the minutes they are worn in a map run — one unit for what is worn, and a
 shield wearing as much in a map run with no fight as in one with five wolves; of little cost to
 undo; the item of „Plecy” wearing by time as clothing does, with a raise drawn at its making — a new
-rule for an item that breaks while the backpack holds more than it then has room for; for the mending of a shield, the ways weighed stand in D-773.
+rule for an item that breaks while the backpack holds more than it then has room for; for the break of a piece of clothing: an entry only where it lowers the counter of an order — two
+behaviours for the player to remember; no entry, as at a shield — nothing gives a reason for that
+silence; for the mending of a shield, the ways weighed stand in D-773.
 
 ## Items kept piece by piece
 
