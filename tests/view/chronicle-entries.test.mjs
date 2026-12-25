@@ -396,3 +396,64 @@ test("the lighting that takes the last use of a flint gives one entry „Krzesiw
     [{ kind: "action", minute: 41, text: "Krzesiwo pękło", role: "text" }],
   );
 });
+
+/** `run` with each piece of clothing of `worn`, by its slot, one minute from its break. */
+function lastMinuteOf(run, worn) {
+  const gear = { ...run.character.gear };
+  const gearPieces = { ...run.character.gearPieces };
+  for (const [slot, kind] of Object.entries(worn)) {
+    gear[slot] = kind;
+    gearPieces[slot] = {
+      kind,
+      numbers: { insulation: 10, minutes: 480 },
+      wear: 479,
+    };
+  }
+  return { ...run, character: { ...run.character, gear, gearPieces } };
+}
+
+/** The texts and minutes of the entries of one game minute of `run`, in the order of the chronicle. */
+function minuteEntries(run, map, program) {
+  const stepped = stepMinute(run, map, program);
+  // The words of a death are those of the archetype of the character that runs.
+  const characters = [
+    { id: stepped.run.character.id, archetypeId: "elementalMage" },
+  ];
+  return stepped.events
+    .flatMap((event) =>
+      eventEntries(event, { run: stepped.run, team: { characters } }),
+    )
+    .map(({ minute, text }) => `${minute} ${text}`);
+}
+
+// Catches clothing that breaks with no entry, one entry for several pieces, pieces out of the order of
+// the slots, an entry after the start of the next action or before what ended in the minute, and words
+// that do not take the gender of the name.
+test("pieces of clothing that break give one entry each, in the order of the slots, after what ended in that minute and before the next start", () => {
+  // decision: D-340 "The break of a piece of clothing (D-481) gives one entry of its own for each piece, „{Przedmiot} pękł” in the gender of the item's name, with no name of an actor, at the game minute in which the piece breaks."
+  // decision: D-340 "Such entries of one game minute follow the order of the slots of the gear, after the entry of what ended in that minute and before the start of the next action and before a death."
+  const { gathering, forest, idle } = lastUseOfToporek();
+  const run = lastMinuteOf(gathering, {
+    legs: "fiberLeggings",
+    head: "fiberCap",
+    torso: "fiberTunic",
+  });
+  assert.deepEqual(minuteEntries(run, forest, idle), [
+    "41 Toporek pękł",
+    "41 Czapka z włókna pękła",
+    "41 Kaftan z włókna pękł",
+    "41 Nogawice z włókna pękły",
+    "41 Czeka — żadna reguła nie pasuje",
+  ]);
+});
+
+// Catches a break lost in the minute of a death, or written after it.
+test("clothing that breaks in the minute of a death gives its entry before the death", () => {
+  // decision: D-340 "Such entries of one game minute follow the order of the slots of the gear, after the entry of what ended in that minute and before the start of the next action and before a death."
+  const { gathering, forest, idle } = lastUseOfToporek();
+  const worn = lastMinuteOf(gathering, { head: "fiberCap" });
+  const dying = { ...worn, body: { ...worn.body, health: 0.001, satiety: 0 } };
+  const entries = minuteEntries(dying, forest, idle);
+  assert.equal(entries.at(-2), "41 Czapka z włókna pękła");
+  assert.match(entries.at(-1), /^41 .* umarł/);
+});
