@@ -154,6 +154,27 @@ const MAP_RESOURCES = {
     { id: "mushroom", stock: 5 },
     { id: "herb", stock: 5 },
   ],
+  forestGlade: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  slopeScree: [
+    { id: "stone", stock: 15 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  slopePass: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  forestWolfTrail: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
   forestLair: [
     { id: "stick", stock: 12 },
     { id: "berry", stock: 8 },

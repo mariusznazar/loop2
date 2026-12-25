@@ -1,6 +1,6 @@
 // What a finished „Wytwórz” marks or counts on an order (a map whose condition asks for pieces made
 // on it), and how the count of a counted item falls when pieces go: D-136, D-469 and D-484 in
-// foundations/decisions.md. No map of the data holds an order, so the cases pass made-up maps, whose
+// foundations/decisions.md. The cases pass made-up maps, each with the order its case needs and a
 // streak no case reaches, so that no map run is solved. Every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -189,10 +189,12 @@ const made = (kind) => ({ ...pieceOfKind(kind), madeHere: true });
 const THROWER = {
   oneHandedCombat: { practice: 550, ranks: { weaponThrow: 1 } },
 };
-const THROW_CLUB = programFromRules({
-  condition: { kind: "always" },
-  action: { kind: "throwWeapon", item: "club" },
-});
+const throwOf = (item) =>
+  programFromRules({
+    condition: { kind: "always" },
+    action: { kind: "throwWeapon", item },
+  });
+const THROW_CLUB = throwOf("club");
 const BOUGHT_DISMANTLING = {
   campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
 };
@@ -201,15 +203,16 @@ const BOUGHT_SUMMONING = {
 };
 
 /**
- * A run of `map` at its start in a fight with a wolf that its next minute resolves. A club is in the
- * main hand when `hand` is given, and the backpack holds the clubs `pack` lists, the first one first.
- * The wolf has 24 health and a club thrown deals 36, so one throw beats it in its first turn.
+ * A run of `map` at its start in a fight with a wolf that its next minute resolves, throwing `item`.
+ * A piece of it is in the main hand when `hand` is given, and the backpack holds the pieces `pack`
+ * lists, the first one first. The wolf has 24 health, a club thrown deals 36 and a fang knife thrown
+ * 30, so one throw beats it in its first turn.
  */
-function throwingAtWolf(map, { hand = null, pack = [] } = {}) {
+function throwingAtWolf(map, { item = "club", hand = null, pack = [] } = {}) {
   const { run } = newMapRun(
     map,
     3,
-    THROW_CLUB,
+    throwOf(item),
     { mapId: "forest", characterId: 1 },
     { skills: THROWER },
   );
@@ -224,9 +227,9 @@ function throwingAtWolf(map, { hand = null, pack = [] } = {}) {
     },
     character: {
       ...run.character,
-      gear: { ...gear, mainHand: hand && "club" },
+      gear: { ...gear, mainHand: hand && item },
       gearPieces: { ...gearPieces, mainHand: hand },
-      backpack: { ...backpack, club: pack.length },
+      backpack: { ...backpack, [item]: pack.length },
       backpackPieces: pack,
     },
   };
@@ -263,6 +266,29 @@ test("a throw from the backpack takes the club that came first, a made one befor
   assert.equal(thrown.character.gear.mainHand, null, "precondition: thrown");
   assert.deepEqual(marked(thrown), [false], "the unmade club is left");
   assert.equal(countOf(thrown, "club"), 0);
+});
+
+test("a fang knife made on the map and thrown is gone from the count of the fang knives made there", () => {
+  // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
+  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  const map = order("fangKnife");
+  const made = done(runWith(map, { wolfFang: 1 }), map, craft("fangKnife"));
+  const before = throwingAtWolf(map, {
+    item: "fangKnife",
+    pack: made.character.backpackPieces,
+  });
+  assert.equal(
+    countOf(before, "fangKnife"),
+    1,
+    "precondition: the knife made there counts",
+  );
+  const thrown = stepMinute(before, map, throwOf("fangKnife")).run;
+  assert.equal(
+    thrown.character.backpack.fangKnife,
+    0,
+    "precondition: thrown from the backpack",
+  );
+  assert.equal(countOf(thrown, "fangKnife"), 0);
 });
 
 test("a finished „Rozbierz — ognisko” puts sticks in the backpack and leaves the count of the sticks made there as it was", () => {
