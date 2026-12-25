@@ -116,6 +116,67 @@ test("each step shows the acting side and the answer on one clock", () => {
   }
 });
 
+test("the wolf stands until a blow, a kick and a throw hit it and flinches from then on, in a turn as long as before", () => {
+  // decision: D-831 "The answer of a creature to a blow, a kick and a throw begins when they hit, and the length of the turn stays the same for it."
+  // The weapon of a blow is down on the wolf after 150 ms, the leg of a kick stretched after 100 and a
+  // thrown club at the wolf after 350; the flinch is 400 ms long and ends with the turn at 5000.
+  for (const [action, thing, hitAfter] of [
+    ["strike", "stick", 150],
+    ["kick", null, 100],
+    ["throwWeapon", "club", 350],
+  ]) {
+    const looks = [turnOf(BITE, character(action, "hurt", { thing })).look];
+    const plan = planOf(fightTurns(looks, "wolf"));
+    const [bite, blow] = plan.turns[0].steps;
+    assert.deepEqual([blow.begins, blow.ends], [4600 - hitAfter, 5000], action);
+    assert.equal(bite.ends - bite.begins, 400, action);
+    assert.deepEqual(
+      [4600 - hitAfter, 4599, 4600, 4700, 4999].map((at) =>
+        beast(frameAt(plan, at)),
+      ),
+      [
+        ["wolf-idle.png", 0, 0, 0],
+        ["wolf-idle.png", 0, 0, 0],
+        ["wolf-poses.png", 6, -3, 0],
+        ["wolf-poses.png", 6, -4, 0],
+        ["wolf-idle.png", 0, 0, 0],
+      ],
+      action,
+    );
+    assert.deepEqual(beast(stillAt(plan, 4900)), ["wolf-poses.png", 6, -3, 0]);
+  }
+});
+
+test("a flinch with less time than its length plays all its images in what it has, and the fall comes after it", () => {
+  // decision: D-831 "The time the answer needs comes first from the threat at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
+  const looks = [turnOf(KICK, { side: "fall", signs: [] }).look];
+  // The turn of 800 ms gives the kick 450 of its 500 beside the 350 of the fall, so the flinch has 350.
+  const plan = planOf(fightTurns(looks, "wolf"), { leftMs: 1100 });
+  const { begins, ends } = plan.turns[0].steps[0];
+  assert.deepEqual([begins, ends], [300, 750]);
+  assert.deepEqual(
+    [301, 399, 401, 489, 577, 664, 749, 751].map((at) =>
+      beast(frameAt(plan, at)).slice(0, 3),
+    ),
+    [
+      ["wolf-idle.png", 0, 0],
+      ["wolf-idle.png", 0, 0],
+      ["wolf-poses.png", 6, -3],
+      ["wolf-poses.png", 6, -4],
+      ["wolf-poses.png", 6, -2],
+      ["wolf-idle.png", 0, 0],
+      ["wolf-idle.png", 0, 0],
+      ["wolf-death.png", 0, 0],
+    ],
+  );
+});
+
+test("a spell and a gust are answered from their start, as their pictures show when they reach the wolf", () => {
+  const looks = [character("spark", "hurt"), character("gust", "balanceLost")];
+  const [{ hits }] = fightTurns([turnOf(...looks).look], "wolf");
+  assert.deepEqual(hits, [null, null]);
+});
+
 test("the creature falls in the last step while the character stands", () => {
   const plan = planOf([turnOf(KICK, { side: "fall", signs: [] })]);
   const frame = frameAt(plan, 4600 + 150);
@@ -251,14 +312,15 @@ test("„szron” in a weapon takes the turn after its blow has landed: the wolf
   // decision: D-831 "Where the power of its weapon takes that turn away (D-791), the creature stands still until the blow, is hit by it and shows the loss once the blow is over."
   const slowed = { slow: { takesTurn: true, ends: true } };
   const plan = poweredTurn("frost", { kind: "lost" }, slowed);
-  // The blow begins at 4200, its weapon is down on the wolf from 4350, and the loss begins at 4600.
-  const seen = [4000, 4349, 4350, 4600].map((at) => {
+  // The blow begins at 4050, its weapon is down on the wolf from 4200, and the loss begins at 4600, after
+  // the 400 ms in which the wolf flinches.
+  const seen = [4000, 4199, 4200, 4600].map((at) => {
     const frame = frameAt(plan, at);
     return [beast(frame).slice(0, 2), kindsOf(frame)];
   });
   assert.deepEqual(seen, [
     [["wolf-idle.png", 0], []],
-    [["wolf-poses.png", 6], []],
+    [["wolf-idle.png", 0], []],
     [["wolf-poses.png", 6], ["slow"]],
     [["wolf-poses.png", 7], ["slow"]],
   ]);
@@ -283,8 +345,8 @@ test("a blow at which a power of the weapon acts shows its sign and no picture o
     const plan = poweredTurn(power, bitten);
     for (let at = 301; at < 5000; at += 50)
       assert.equal(frameAt(plan, at).spell, null, `${power} ${at}`);
-    assert.deepEqual(kindsOf(frameAt(plan, 4349)), [], power);
-    assert.deepEqual(kindsOf(frameAt(plan, 4400)), [sign], power);
+    assert.deepEqual(kindsOf(frameAt(plan, 4199)), [], power);
+    assert.deepEqual(kindsOf(frameAt(plan, 4250)), [sign], power);
     assert.deepEqual(kindsOf(frameAt(plan, 4900)), [sign], power);
   }
 });

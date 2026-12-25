@@ -130,6 +130,50 @@ test("a turn shorter than its steps at 4× has no threat and plays both at one s
   );
 });
 
+/** The own length of each step of the one turn of a plan and from when in it the creature answers a hit. */
+const answers = (plan) =>
+  plan.turns[0].steps.map(({ lengthMs, answersFromMs }) => [
+    lengthMs,
+    answersFromMs,
+  ]);
+/** A turn in which the kick hits 100 ms after its start and the answer to it is 400 ms long. */
+const HIT = { ...TURN, hits: [null, { atMs: 100, answerMs: 400 }] };
+
+test("the time of an answer that begins at the hit comes from the threat, and the turn stays as long", () => {
+  // decision: D-831 "The time the answer needs comes first from the threat at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
+  const plan = planned([HIT], { leftMs: 5000 });
+  assert.deepEqual(times(plan), times(planned([TURN], { leftMs: 5000 })));
+  assert.deepEqual(answers(plan), [
+    [400, null],
+    [500, 100],
+  ]);
+  assert.deepEqual(
+    [4099, 4100, 4500, 4999].map((ms) => at(plan, ms)),
+    [threat(0, 3799), step(0, 0, 0), step(0, 1, 0), step(0, 1, 499)],
+  );
+});
+
+test("an answer to a hit is shorter where the threat leaves it too little, and begins with the movement where it could not be told", () => {
+  // decision: D-831 "The time the answer needs comes first from the threat at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
+  const inTurn = (turn, leftMs) =>
+    planned([turn], { leftMs, madeAt: "attackStop" });
+  // 60 of the 100 ms it lacks; then no free time, at a half and at a quarter of the steps' lengths, where
+  // 300 ms of the kick are left for the answer: 150 and 75 ms of real time, of which 100 can be told.
+  for (const [leftMs, kick] of [
+    [860, [460, 100]],
+    [400, [400, 100]],
+    [200, [400, null]],
+  ])
+    assert.deepEqual(answers(inTurn(HIT, leftMs)), [[400, null], kick], leftMs);
+  // A throw of 450 ms whose weapon comes after 350: the 100 ms left are just enough.
+  const thrown = {
+    ...turnOf([BITE, KICK], [400, 450]),
+    hits: [null, { atMs: 350, answerMs: 400 }],
+  };
+  assert.deepEqual(answers(inTurn(thrown, 850))[1], [450, 350]);
+  assert.deepEqual(answers(inTurn(thrown, 849))[1], [450, null]);
+});
+
 test("a shortened turn whose length is no whole number begins with its first step and no flash of the threat", () => {
   const plan = planned([TURN, TURN, TURN, TURN, TURN, TURN, TURN], {
     leftMs: 5000,

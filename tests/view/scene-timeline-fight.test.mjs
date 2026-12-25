@@ -305,7 +305,8 @@ test("the sign of a hurt fore paw goes with the paws of a fox that leaps to a bi
 
 test("the weapon is in the hand until it breaks, and its halves then lie behind the mage", () => {
   const scene = attacked(turnsOf(did(STRIKE, { broke: true }), KICK, KICK));
-  const step = 2866.7 - 400;
+  // The blow of 400 ms is a step of 550, whose last 400 are the answer of the wolf to it.
+  const step = 2866.7 - 550;
   const armed = scene.at(step + 100).character;
   assert.deepEqual(armed, posed("strike", 100, { near: "stick" }));
   const broken = scene.at(step + 399);

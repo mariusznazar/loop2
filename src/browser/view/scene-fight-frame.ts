@@ -43,6 +43,7 @@ import {
   type FightTurn,
   type PlannedStep,
   type PlannedTurn,
+  type StepHit,
 } from "./scene-fight-plan.js";
 import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
@@ -211,6 +212,30 @@ function stepLength(
   );
 }
 
+/**
+ * The hit of a blow, a kick or a throw that hurts the creature, and the length of its answer; null at any
+ * other step, a spell among them, whose picture shows when it reaches the creature (D-831, D-833).
+ */
+function hitOf(
+  step: TurnStep,
+  creature: CreatureId,
+  { movements, plays, things }: MovementData,
+): StepHit | null {
+  if (step.side !== "character" || step.answer !== "hurt") return null;
+  if (SPELL_PICTURES[step.action] !== undefined) return null;
+  const { movement } = chooseMovement(
+    movements,
+    plays,
+    characterDoing(step),
+    "place",
+    () => false,
+    things,
+  );
+  if (movement.kind !== "described") return null;
+  const answerMs = movementLength(CREATURE_MOVEMENTS[creature][step.answer]);
+  return { atMs: blowLands(step, movement), answerMs };
+}
+
 /** The turns of a fight with `creature` as the plan takes them, from what the scene shows of each. */
 export function fightTurns(
   looks: readonly TurnLook[],
@@ -220,6 +245,7 @@ export function fightTurns(
   return looks.map((look) => ({
     look,
     stepsMs: look.steps.map((step) => stepLength(step, creature, data)),
+    hits: look.steps.map((step) => hitOf(step, creature, data)),
     flashesAtMs: look.steps.map((step) =>
       step.side === "character"
         ? (SPELL_PICTURES[step.action]?.flash.startsAtMs ?? null)
@@ -263,13 +289,17 @@ function letsGo(movement: DescribedMovement): { at: number; ends: number } {
 }
 
 /**
- * How far into the movement of a step its blow lands: where the image it stands on under reduced motion
- * begins, and at a throw where the weapon ends its flight.
+ * How far into the movement of a step its blow lands: where the image begins in which the character
+ * reaches farthest ahead, and at a throw where the weapon ends its flight.
  */
 function blowLands(step: TurnStep, movement: DescribedMovement): number {
   if (throws(step)) return letsGo(movement).ends + FLIGHT_MS;
-  const { images, still, beatMs } = movement;
-  return blowEnds(movement) - (images[still].beats ?? 1) * beatMs;
+  const { images, beatMs } = movement;
+  const reaches = images.map(({ shift }) => shift?.forward ?? 0);
+  const farthest = reaches.indexOf(Math.max(...reaches));
+  return images
+    .slice(0, farthest)
+    .reduce((sum, { beats = 1 }) => sum + beats * beatMs, 0);
 }
 
 /** The layer of the thing in the hand in an image, and the way ahead of the figure; none where it shows none. */
@@ -485,16 +515,35 @@ function wornAt(
   return (after ? look.steps[look.steps.length - 1] : look).worn ?? null;
 }
 
-function stepFrame(
-  { look, steps }: PlannedTurn,
-  { step, ms, losingMs }: StepInstant,
-  sides: FightSides,
-): Omit<FightFrame, "runIn" | "signs" | "worn"> {
-  const now = look.steps[step];
+/**
+ * What the creature does `ms` into a step and how far it is in it. Before the hit it stands, or goes on
+ * losing the turn, and its answer then takes what the step has left, no slower than its own length.
+ */
+function creatureIn(
+  now: TurnStep,
+  { answersFromMs, lengthMs, hit }: PlannedStep,
+  { ms, losingMs }: StepInstant,
+): { doing: CreatureDoing | null; ms: number | null } {
   const doing = creatureDoing(now, losingMs);
   // A lost turn goes on under the steps at its own time.
-  const creatureMs = doing === "lostTurn" ? (losingMs ?? ms) : ms;
-  const creature = creatureImage(sides.creature, doing, creatureMs);
+  if (doing === "lostTurn") return { doing, ms: losingMs ?? ms };
+  if (ms === null || hit === null || answersFromMs === null)
+    return { doing, ms };
+  if (ms < answersFromMs)
+    return { doing: losingMs === null ? null : "lostTurn", ms: losingMs };
+  const faster = Math.max(1, hit.answerMs / (lengthMs - answersFromMs));
+  return { doing, ms: (ms - answersFromMs) * faster };
+}
+
+function stepFrame(
+  { look, steps }: PlannedTurn,
+  instant: StepInstant,
+  sides: FightSides,
+): Omit<FightFrame, "runIn" | "signs" | "worn"> {
+  const { step, ms } = instant;
+  const now = look.steps[step];
+  const answer = creatureIn(now, steps[step], instant);
+  const creature = creatureImage(sides.creature, answer.doing, answer.ms);
   const character = characterMovement(characterDoing(now), ms, sides);
   const spell =
     now.side === "character" ? spellAt(now.action, steps[step], ms) : null;
