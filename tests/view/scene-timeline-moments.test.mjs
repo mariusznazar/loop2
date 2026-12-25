@@ -185,8 +185,9 @@ test("a dead character falls toward the middle of the frame, whichever way it fa
       from: doing(action),
     });
     const character = characterOf(after(scene, 0));
+    const mirrored = new Set(character.layers.map((layer) => layer.mirrored));
     assert.deepEqual(
-      [character.faces, character.mirrored],
+      [character.faces, ...mirrored],
       [faces, faces === "left"],
       action.resource ?? action.kind,
     );

@@ -4,7 +4,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createSceneHost } from "../../dist/browser/view/scene-host.js";
-import { characterOf, doing, withRun } from "./scene-timeline-fixture.mjs";
+import {
+  characterOf,
+  doing,
+  image,
+  withRun,
+} from "./scene-timeline-fixture.mjs";
 import {
   emptyPlace,
   fakeCanvas,
@@ -535,8 +540,8 @@ for (const [name, cut] of Object.entries(CUT))
     bench.again();
     assert.equal(bench.ended(), 1);
     const shown = bench.drawn().at(-1);
-    const { frame, picture } = characterOf(shown);
-    assert.equal(frame, picture.frames - 1);
+    // Lying, on the last of the mage's six frames of dying.
+    assert.deepEqual(image(characterOf(shown)), ["mage-death.png", 5]);
     assert.equal(shown.momentEnds, null);
   });
 

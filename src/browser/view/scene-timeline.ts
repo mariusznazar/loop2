@@ -435,28 +435,24 @@ function momentPlayed(
 }
 
 /**
- * The character after its death, `passed` milliseconds into its fall or, at null, lying: the frames of
- * its death sheet, played once, which falls to the right. It falls toward the middle of the frame, so
- * that the fallen character lies inside the frame whichever way it faced, and it is grey (D-322).
+ * The character after its death, `passed` milliseconds into its fall or, at null, lying: a figure of its
+ * dress in the frames of dying, played once, which fall to the right. It falls toward the middle of the
+ * frame, so that the fallen character lies inside the frame whichever way it faced, and it is grey in
+ * every layer (D-322).
  */
-function fallenThing(
+function fallenFigure(
   drawing: SceneDrawing,
   shown: Shown,
   passed: number | null,
-): SceneThing {
-  const { death } = drawing.mage;
+): SceneFigure {
+  const { death, figure, dress, columns } = drawing.mage;
   const last = death.frames - 1;
+  const frame =
+    passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last);
   const faces = shown.x + SCENE.mageMiddle > SCENE.width / 2 ? "left" : "right";
-  return {
-    picture: death,
-    frame:
-      passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last),
-    x: shown.x,
-    y: SCENE.groundLine,
-    faces,
-    mirrored: faces === "left",
-    grey: true,
-  };
+  const place = { x: shown.x, y: SCENE.groundLine, faces } as const;
+  const column = columns.death.first + frame;
+  return { ...readyFigure(figure, dress, column, place), grey: true };
 }
 
 /**
@@ -675,7 +671,7 @@ export function sceneAt(
   const view = viewShown(drawing, memory, moment.ends, instant);
   const turns = fightShown(drawing, memory, instant, data);
   const character = dead
-    ? fallenThing(drawing, shown, moment.passed)
+    ? fallenFigure(drawing, shown, moment.passed)
     : (turns?.character ??
       characterThing(
         drawing,

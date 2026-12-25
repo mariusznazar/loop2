@@ -1,9 +1,9 @@
 // What the character of the scene wears outside a fight: the gear of its map run, at the end of „Załóż”,
-// at a break and in a run loaded from an earlier save, for both archetypes. The layers each case
-// expects are written out here by their files' names.
+// at a break, at a death and in a run loaded from an earlier save, for both archetypes. The layers each
+// case expects are written out here by their files' names.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advanceMinutes } from "../../dist/browser/sim/game.js";
+import { advanceMinutes, settleDeath } from "../../dist/browser/sim/game.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { ruleActivity } from "../sim/program-fixture.mjs";
@@ -64,6 +64,25 @@ function layersShown(scene, who, ms) {
   return [...new Set(names)].sort();
 }
 
+/**
+ * The state one minute on, the character dead of cold in it and the death settled with no use of the
+ * resurrection left, so that the team loses the gear (D-190).
+ */
+function diedForGood(state) {
+  const { team, run } = state;
+  const cold = withRun(state, {
+    body: { ...run.body, temperature: 30, health: 0.1 },
+  });
+  const spent = {
+    ...team,
+    resurrectionUsesSpent: 3,
+    resurrectionNextReturnAtMs: 1_760_000_100_000,
+  };
+  const dead = advanceMinutes({ ...cold, team: spent }, 1).state;
+  assert.notEqual(dead.run.death, null, "precondition: it died");
+  return settleDeath(dead, 1_760_000_000_000).state;
+}
+
 const START = ["body", "start-head", "start-legs", "start-torso"];
 
 for (const [archetype, who] of ARCHETYPES) {
@@ -107,6 +126,36 @@ for (const [archetype, who] of ARCHETYPES) {
     assert.equal(done.run.character.gear.head, null, "precondition");
     scene.read(1000, done);
     assert.deepEqual(layersShown(scene, who, 3000), START);
+  });
+
+  test(`the dead ${who} lies grey in what it wore, also where its death took the team's gear`, () => {
+    // decision: D-190 "The gear of a character, which is no part of what it carried (D-183), is taken by a death when the resurrection has no use left to spend on it, and by no other"
+    // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run"
+    const state = dressed(sentAs(archetype), {
+      head: pieceOfKind("fiberCap"),
+      back: "hideCarrier",
+    });
+    const scene = sceneOf(state);
+    const dead = diedForGood(state);
+    assert.equal(dead.team.characters[0].gear.head, null, "precondition");
+    scene.read(1000, dead);
+    assert.deepEqual(layersShown(scene, who, 9000), [
+      "body",
+      "fiber-cap",
+      "hide-carrier",
+      "start-legs",
+      "start-torso",
+    ]);
+    assert.equal(scene.character(9000).grey, true);
+  });
+
+  test(`the dead ${who} with nothing on lies grey in its starting clothes`, () => {
+    // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
+    const state = sentAs(archetype);
+    const scene = sceneOf(state);
+    scene.read(1000, diedForGood(state));
+    assert.deepEqual(layersShown(scene, who, 9000), START);
+    assert.equal(scene.character(9000).grey, true);
   });
 
   test(`the ${who} of a run loaded from an earlier save shows its gear at once`, () => {
