@@ -903,17 +903,17 @@ test("in the phone layout the window takes the room under the menu bar and the r
     document.head.append(sheet);
     const { container } = await draw(document, DIED);
     const root = windowOf(container);
-    assert.equal(root.style.getPropertyValue("--end-window-top"), "140px");
+    assert.equal(root.style.getPropertyValue("--end-window-offset"), "140px");
     top = 190;
     await inAct(() => resized());
-    assert.equal(root.style.getPropertyValue("--end-window-top"), "190px");
+    assert.equal(root.style.getPropertyValue("--end-window-offset"), "190px");
     const phone = [...sheet.sheet.cssRules]
       .filter((each) => each.media?.mediaText === "(width < 1280px)")
       .flatMap((each) => [...each.cssRules])
       .find((each) => each.selectorText === ".end-window");
     assert.equal(
       phone.style.getPropertyValue("max-height").replace(/\s+/g, " "),
-      "calc(100svh - var(--end-window-top, 204px) - var(--space-l))",
+      "calc(100svh - var(--end-window-offset, 204px) - var(--space-l))",
     );
   });
 });

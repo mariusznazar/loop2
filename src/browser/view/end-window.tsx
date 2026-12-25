@@ -129,19 +129,19 @@ function EndWindowButtons({
 }
 
 /**
- * Keeps on the window the property `--end-window-top`, the distance from the top of the page to the window: the
+ * Keeps on the window the property `--end-window-offset`, the distance from the top of the page to the window: the
  * phone layout takes the window's height from it (D-370), since the stylesheet cannot know the height of the
  * menu bar, nor whether the row of warnings stands under it. Measured when the window appears and again when the
  * header or the row of the page's sentences changes its size, or the window of the browser does.
  */
-function useWindowTop(window: RefObject<HTMLElement | null>): void {
+function useWindowOffset(window: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const element = window.current;
     const view = element?.ownerDocument.defaultView;
     if (element === null || view === null || view === undefined) return;
     const place = (): void => {
       const top = element.getBoundingClientRect().top + view.scrollY;
-      element.style.setProperty("--end-window-top", `${top}px`);
+      element.style.setProperty("--end-window-offset", `${top}px`);
     };
     place();
     const Observer = view.ResizeObserver;
@@ -162,7 +162,7 @@ function useWindowTop(window: RefObject<HTMLElement | null>): void {
 function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const root = useRef<HTMLElement>(null);
   const titleId = useId();
-  useWindowTop(root);
+  useWindowOffset(root);
   // The window takes the focus once, when it appears, and never again while it stands: a later draw
   // leaves the focus where the player put it. Nothing is joined that would need undoing.
   useEffect(() => {
