@@ -385,7 +385,7 @@ test("a cell of a described movement gives the stage the figure of layers facing
   // The lowest filled row of the torso, its row 25, falls on row 61 of the frame, over the two rows of
   // the sink; the base of the torso, its column 10, stands over column 30, and over 34 where mirrored.
   const layer = { picture: TORSO, cell: 0, y: 36, turns: 0 };
-  const figure = { y: 136, width: 64, height: 64, sink: 2 };
+  const figure = { y: 136, width: 64, height: 64, sink: 2, grey: false };
   assert.deepEqual(bench.draws[0].shown.things, [
     {
       ...figure,

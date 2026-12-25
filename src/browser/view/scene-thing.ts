@@ -10,6 +10,7 @@ import type { FigureLayer } from "./scene-figure.js";
 import type { Facing, SceneTimes } from "./scene-memory.js";
 import type { HeldThings } from "./scene-movement.js";
 import type { ScenePlacedSprite, SceneSprite } from "./scene-sprite.js";
+import { readyFrame, type Dress } from "./worn-layers.js";
 
 /** How long a frame of a sheet shows, in milliseconds, at every pace (D-319). */
 export const FRAME_MS = 160;
@@ -60,9 +61,10 @@ export type SceneLayer = FigureLayer & {
  * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
  * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
  * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
- * the front, are placed in the frame and turned and mirrored as they show.
+ * the front, are placed in the frame and turned and mirrored as they show. With `grey` every one of
+ * them is drawn grey.
  */
-export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
+export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces" | "grey"> & {
   width: number;
   height: number;
   sink: number;
@@ -166,7 +168,8 @@ export function ran(
 
 /**
  * A figure in one image of a described movement, standing where `place` says, its `y` the line it
- * stands on. Throws where the figure lacks a drawing of the image, which the caller has ruled out.
+ * stands on, in its own cells or in a `dress`. Throws where the figure lacks a drawing of the image,
+ * which the caller has ruled out.
  */
 export function sceneFigure(
   figure: Figure,
@@ -174,9 +177,24 @@ export function sceneFigure(
   held: HeldThings,
   things: Things,
   place: Pick<SceneFigure, "x" | "y" | "faces">,
+  dress?: Dress,
 ): SceneFigure {
-  const layers = figureLayers(figure, image, held, things, place.faces);
+  const layers = figureLayers(figure, image, held, things, place.faces, dress);
   if (layers === null) throw new Error("the figure cannot draw the movement");
   const { frame, sink } = figure;
-  return { ...place, ...frame, sink, layers };
+  return { ...place, ...frame, sink, grey: false, layers };
+}
+
+/**
+ * A figure in one frame of the ready sheets, by its column in the layers' frames pictures, in every
+ * layer of its dress, standing where `place` says and mirrored whole when it faces left.
+ */
+export function readyFigure(
+  { frame, sink }: Pick<Figure, "frame" | "sink">,
+  dress: Dress,
+  column: number,
+  place: Pick<SceneFigure, "x" | "y" | "faces">,
+): SceneFigure {
+  const layers = readyFrame(dress, column, place.faces === "left");
+  return { ...place, ...frame, sink, grey: false, layers };
 }

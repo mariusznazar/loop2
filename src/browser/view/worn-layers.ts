@@ -19,6 +19,8 @@ import type { FigureLayer } from "./scene-figure.js";
 
 /** One layer a character shows: its pictures and where they are drawn. */
 export type DressLayer = {
+  /** The entry of `LAYER_ORDER` it stands at: the body or the place it is worn on. */
+  entry: WornPlace | "body";
   pictures: LayerPictures;
   parts: readonly FigurePart[];
   depths: readonly number[];
@@ -51,10 +53,10 @@ export function dressOf(
   const starting: Readonly<Partial<Record<WornPlace, LayerPictures>>> = start;
   return LAYER_ORDER.flatMap((entry): DressLayer[] => {
     if (entry === "held") return [];
-    if (entry === "body") return [{ pictures: body, ...BODY }];
+    if (entry === "body") return [{ entry, pictures: body, ...BODY }];
     const item = gear?.[entry];
     const pictures = (item ? worn[item] : undefined) ?? starting[entry];
-    return pictures ? [{ pictures, ...WORN_PLACES[entry] }] : [];
+    return pictures ? [{ entry, pictures, ...WORN_PLACES[entry] }] : [];
   });
 }
 

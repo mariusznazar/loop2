@@ -10,8 +10,9 @@ import {
   LAYER_ORDER,
   WORN_PLACES,
 } from "../../dist/browser/sim/data/worn-things.js";
+import { figureLayers } from "../../dist/browser/view/scene-figure.js";
 import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
-import { readFigure } from "../../scripts/mage-materials.mjs";
+import { PARTS, readFigure } from "../../scripts/mage-materials.mjs";
 import { joinFigure } from "../../scripts/mage-sprites.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../../", import.meta.url));
@@ -110,6 +111,104 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
     }
     // The craftsman falls in eight frames, the last two with the head before the near arm.
     assert.equal(frames, gears.length * (character === "craftsman" ? 18 : 16));
+  });
+
+const CELL = 48;
+// Where the cell of a part stands in the frame the script draws it alone into.
+const INSET = 8;
+
+// One part's drawing laid from the committed parts files, as the view lays it in a described movement.
+function laidPart(layers, cell) {
+  const own = layers.filter((layer) => layer.cell === cell);
+  assert.ok(own.length > 0);
+  const data = new Uint8Array(CELL * CELL * 4);
+  for (const { picture, x, y, turns, mirrored } of own) {
+    assert.match(picture.file, /-parts\.png$/);
+    assert.deepEqual([x, y, turns, mirrored], [own[0].x, own[0].y, 0, false]);
+    const sheet = pictureOf(picture.file);
+    for (let row = 0; row < CELL; row++)
+      for (let column = 0; column < CELL; column++) {
+        const at = (row * sheet.width + cell * CELL + column) * 4;
+        if (sheet.data[at + 3] !== 0)
+          data.set(sheet.data.subarray(at, at + 4), (row * CELL + column) * 4);
+      }
+  }
+  return data;
+}
+
+// The same drawing joined by the script: a frame of the part alone, its cell at the inset.
+function joinedPart(figure, part, drawing, layers) {
+  const first = (name) => figure.drawings.get(name).keys().next().value;
+  const parts = Object.fromEntries(
+    [...figure.drawings.keys()].map((name) => [
+      name,
+      {
+        drawing: name === part ? drawing : first(name),
+        turns: 0,
+        shift: [0, 0],
+      },
+    ]),
+  );
+  const torso = figure.drawings.get("torso").get(parts.torso.drawing);
+  const { points } = figure.drawings.get(part).get(drawing);
+  const pivot = points[PARTS[part].placedBy];
+  const { on } = PARTS[part];
+  // The shift takes back the way from the torso's base to the point the part is placed on.
+  if (on !== null)
+    parts[part].shift = [0, 1].map(
+      (axis) => torso.points.base[axis] - torso.points[on][axis],
+    );
+  const probe = [
+    { base: [pivot[0] + INSET, pivot[1] + INSET], order: [part], parts },
+  ];
+  const { sheets } = joinFigure({ ...figure, sheets: { probe } }, layers);
+  const data = new Uint8Array(CELL * CELL * 4);
+  for (let row = 0; row < CELL; row++) {
+    const at = ((INSET + row) * FRAME + INSET) * 4;
+    data.set(sheets.probe.data.subarray(at, at + CELL * 4), row * CELL * 4);
+  }
+  return data;
+}
+
+for (const [archetype, character] of Object.entries(CHARACTERS))
+  test(`every part cell of the ${character} laid from the committed files is what the script joins, in each outfit`, () => {
+    const figure = materials(character);
+    const { torso, parts } = ARCHETYPE_FIGURES[archetype];
+    const cells = { torso, ...parts };
+    const standing = Object.fromEntries(
+      Object.entries(cells).map(([part, own]) => [
+        part,
+        { drawing: Object.keys(own)[0] },
+      ]),
+    );
+    const gears = [...outfits(archetype), null];
+    for (const item of wornItems(archetype))
+      gears.push({ [ITEMS[item].fits]: item });
+    let laidCells = 0;
+    for (const gear of gears) {
+      const dress = dressOf(archetype, gear);
+      const layers = joined(gear ?? {});
+      for (const [part, own] of Object.entries(cells))
+        for (const [drawing, { cell }] of Object.entries(own)) {
+          const image = { parts: { ...standing, [part]: { drawing } } };
+          const worn = figureLayers(
+            ARCHETYPE_FIGURES[archetype],
+            image,
+            {},
+            {},
+            "right",
+            dress,
+          );
+          assert.ok(
+            Buffer.from(laidPart(worn, cell)).equals(
+              Buffer.from(joinedPart(figure, part, drawing, layers)),
+            ),
+            `${JSON.stringify(gear)}: the ${part}'s ${drawing}`,
+          );
+          laidCells++;
+        }
+    }
+    assert.equal(laidCells, gears.length * 22);
   });
 
 test("a mirrored ready frame mirrors every layer whole in the frame", () => {
