@@ -343,22 +343,22 @@ of than the list asks, or whose best program makes and brings out such an item t
 density above 0 (the bandage of Las — wyręb II), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
 to what the candidate's own stock held of each item its best program takes, a craftsman's thing of its
-list or its gear counted as its ingredients. The candidate's best
-program then runs, with the craftsman's things it names made from the chest, and at the end the supplier fills the chest with the rest of the list's items, and with the
-candidate's own items that the supplier's map lays, since its runs eat of them, up
-to the count the list asks. Every run of a fed attempt, the candidate's and the supplier's, brings out
-only what the chest lacks, once the run's program took its things, of the list, the fill target and the
-supplier's list „Zabierz” added together (D-952), so that the list is not used up and the rest stays on
-the map; the list and the fill target count as their raw ingredients, a list „Zabierz” as it is
-written. Each of these fills and runs is at most 100 runs; the runs of the candidate
+list or its gear counted as its ingredients. The candidate's best program then runs, with the
+craftsman's things it names made from the chest, and at the end the supplier fills the chest with the
+rest of the list's items, and with the candidate's own items that the supplier's map lays, since its
+runs eat of them, up to the count the list asks. Every run of a fed attempt, the candidate's and the
+supplier's, brings out only what the chest lacks, once the run's program took its things, of the list,
+the fill target and the supplier's list „Zabierz” added together (D-952), so that the list is not used
+up and the rest stays on the map; the list and the fill target count as their raw ingredients, a list
+„Zabierz” as it is written. Each of these fills and runs is at most 100 runs; the runs of the candidate
 and of the supplier count together in the attempt's runs. A supplier is never fed itself, so an attempt
 is one level deep. Runs of a fed attempt pay no practice and their deaths are not settled, as in the
 one-map attempts. The attempt replaces the stock only where it is strictly better: complete first, then
-fewer runs, else more pieces of the list. This is how the bandage, which no map lays, reaches a take list
-that asks for it: the best program of Las — wyręb II makes it of the moss of its map and brings it out,
-and its supplier fills the chest with the berries and sticks that program takes. A best program of Zbocze
-that cannot live through its runs from an empty chest brings the stone out the same way, in runs the
-sticks and berries of its supplier keep alive.
+fewer runs, else more pieces of the list. This is how the bandage, which no map lays, reaches a take
+list that asks for it: the best program of Las — wyręb II makes it of the moss of its map and brings it
+out, and its supplier fills the chest with the berries and sticks that program takes. A best program of
+Zbocze that cannot live through its runs from an empty chest brings the stone out the same way, in runs
+the sticks and berries of its supplier keep alive.
 
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
@@ -670,21 +670,21 @@ directory of saved results before the next measurement.
 
 ## Threads
 
-`check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a
-map candidate by candidate, and the measurement of a map with its opener's character beside the maps
-that follow the opener. A map waits for every map before it, since it is measured with what they
-gave, so `progression` measures the maps one after another; the stocks and the programs of the next
-map go to the threads before the measurements with an opener's character, which no map waits for.
-The manual runs of a candidate's first attempt do not depend on the take list, so one line of them
-serves the stocks of every program of the map; the runs that bring out only what the chest lacks, of a
-second attempt or a fed one, are each list's own. Each stock is the one its list would get alone. Of the measurement
-of a map with its opener's character only the best share among the programs counting on the map is
-read, so the programs written for a later map are left out of it, and a program is counted no
-further once its failures leave it no way past the best share found so far
+`check-map` and `progression` count on several threads of one process (D-483): `check-map` counts its
+rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a map
+candidate by candidate (a second or a fed attempt list by list), and the measurement of a map with its
+opener's character beside the maps that follow the opener. A map waits for every map before it, since it
+is measured with what they gave, so `progression` measures the maps one after another; the stocks and
+the programs of the next map go to the threads before the measurements with an opener's character, which
+no map waits for. The manual runs of a candidate's first attempt do not depend on the take list, so one
+line of them serves the stocks of every program of the map; the runs that bring out only what the chest
+lacks, of a second attempt or a fed one, are each list's own. Each stock is the one its list would get
+alone. Of the measurement of a map with its opener's character only the best share among the programs
+counting on the map is read, so the programs written for a later map are left out of it, and a program
+is counted no further once its failures leave it no way past the best share found so far
 (`balance/best-share.mjs`). The quick measurement stops a program in a map's own measurement too (above,
-"The quick and the full measurement"). The other commands count on one thread. The result is the same on any
-number of threads, to the character.
+"The quick and the full measurement"). The other commands count on one thread. The result is the same on
+any number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
 a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and

@@ -372,27 +372,19 @@ function stockWithoutRuns(take, candidates) {
 /**
  * The fed attempts the lists of `open` need, by their `nearest` attempts from an empty chest (D-477):
  * for each list that no such attempt completes, each candidate that has a feed and an own item the
- * nearest attempt lacks, as `ownItemsOf` gives it. Gives them in groups, one for each candidate and
- * each set of own items alike in item and count, which start the same line of the quick measurement:
- * `{ candidate, order, members }`, `order` the candidate's place among `candidates` and each member
- * `{ at, take, ownItems }`, `at` the list's place in `open`.
+ * nearest attempt lacks, as `ownItemsOf` gives it. Gives `{ candidate, at, entry }` for each, in the
+ * order of the candidates within a list, `at` the list's place in `open` and `entry` its
+ * `{ take, ownItems }`.
  */
-function fedGroups(open, nearest, candidates) {
-  const groups = new Map();
-  open.forEach((take, at) => {
-    if (nearest[at].complete) return;
-    candidates.forEach((candidate, order) => {
+function fedTries(open, nearest, candidates) {
+  return open.flatMap((take, at) => {
+    if (nearest[at].complete) return [];
+    return candidates.flatMap((candidate) => {
       const ownItems = ownItemsOf(candidate, take, nearest[at].chest);
-      if (!candidate.feed || ownItems.length === 0) return;
-      const key = JSON.stringify([
-        order,
-        ownItems.map(({ item, count }) => [item, count]),
-      ]);
-      if (!groups.has(key)) groups.set(key, { candidate, order, members: [] });
-      groups.get(key).members.push({ at, take, ownItems });
+      if (!candidate.feed || ownItems.length === 0) return [];
+      return [{ candidate, at, entry: { take, ownItems } }];
     });
   });
-  return [...groups.values()];
 }
 
 /**
@@ -409,34 +401,26 @@ function* emptyChestSteps(open, candidates, chunkOf) {
       take,
     ),
   );
-  const again = candidates
-    .map((candidate, order) => ({
-      candidate,
-      lists: open
-        .map((_, at) => at)
-        .filter(
-          (at) =>
-            !firstBest[at].complete &&
-            chestRoom({ pieces: first[order][at].chest }) === 0,
-        ),
-    }))
-    .filter(({ lists }) => lists.length > 0);
+  const again = candidates.flatMap((candidate, order) =>
+    open.flatMap((_, at) =>
+      !firstBest[at].complete &&
+      chestRoom({ pieces: first[order][at].chest }) === 0
+        ? [{ candidate, at }]
+        : [],
+    ),
+  );
   const second =
     again.length === 0
       ? []
-      : yield again.map(({ candidate, lists }) =>
-          chunkOf(
-            candidate,
-            lists.map((at) => open[at]),
-            { lackedOnly: true },
-          ),
+      : yield again.map(({ candidate, at }) =>
+          chunkOf(candidate, [open[at]], { lackedOnly: true }),
         );
   return open.map((take, at) =>
     bestAttempt(
       [
         firstBest[at],
-        ...again.flatMap(({ lists }, index) =>
-          lists.includes(at) ? [second[index][lists.indexOf(at)]] : [],
+        ...again.flatMap((each, index) =>
+          each.at === at ? [second[index][0]] : [],
         ),
       ],
       take,
@@ -483,27 +467,21 @@ export function* stockSteps({
     };
   };
   const nearest = yield* emptyChestSteps(open, candidates, chunkOf);
-  const groups = fedGroups(open, nearest, candidates);
+  const tries = fedTries(open, nearest, candidates);
   const fed =
-    groups.length === 0
+    tries.length === 0
       ? []
-      : yield groups.map(({ candidate, members }) => ({
+      : yield tries.map(({ candidate, entry }) => ({
           name: "fedAttempts",
-          args: { ...sharedOf(candidate), candidate, entries: members },
+          args: { ...sharedOf(candidate), candidate, entries: [entry] },
         }));
-  const fedOf = open.map(() => []);
-  groups.forEach(({ order, members }, group) =>
-    members.forEach(({ at }, member) =>
-      fedOf[at].push({ order, attempt: fed[group][member] }),
-    ),
-  );
   const settled = open.map((take, at) =>
     bestAttempt(
       [
         nearest[at],
-        ...fedOf[at]
-          .sort((a, b) => a.order - b.order)
-          .map(({ attempt }) => attempt),
+        ...tries.flatMap((each, index) =>
+          each.at === at ? [fed[index][0]] : [],
+        ),
       ],
       take,
     ),
