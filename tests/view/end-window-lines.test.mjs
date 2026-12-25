@@ -470,6 +470,18 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "forestWolfTrail", text: "Otwarte: Las — wilczy trop →" },
     ],
   );
+  // Each order map opens its rung and nothing else (their opensAfter in the maps' data, D-466).
+  for (const [mapId, rung, name] of [
+    ["forestGlade", "forestGlade2", "Las — polana II"],
+    ["slopeScree", "slopeScree2", "Zbocze — rumowisko II"],
+    ["slopePass", "slopePass2", "Zbocze — przełęcz II"],
+    ["forestWolfTrail", "forestWolfTrail2", "Las — wilczy trop II"],
+  ])
+    assert.deepEqual(
+      wayOnButtons(runOf({ mapId, completion: { minute: 240 } })),
+      [{ mapId: rung, text: `Otwarte: ${name} →` }],
+      mapId,
+    );
   // Martwa strefa opens Martwa strefa II, which opens Martwa strefa III (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "deadZone", completion: { minute: 600 } })),

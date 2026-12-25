@@ -51,7 +51,9 @@ test("the regions stand in the order of the game's regions, each with its maps i
       "forestClearcut",
       "forestClearcut2",
       "forestGlade",
+      "forestGlade2",
       "forestWolfTrail",
+      "forestWolfTrail2",
       "forestLair",
       "forestRavine",
       "forestRavine2",
@@ -159,12 +161,30 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       y: 124,
     },
     {
+      id: "forestGlade2",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      x: 1480,
+      y: 72,
+    },
+    {
       id: "forestWolfTrail",
       state: "padlock",
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
-      x: 1480,
+      x: 1620,
+      y: 124,
+    },
+    {
+      id: "forestWolfTrail2",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      x: 1760,
       y: 72,
     },
     {
@@ -173,7 +193,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
-      x: 1620,
+      x: 1900,
       y: 124,
     },
     {
@@ -182,7 +202,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
-      x: 1760,
+      x: 2040,
       y: 72,
     },
     {
@@ -191,7 +211,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
-      x: 1900,
+      x: 2180,
       y: 124,
     },
     {
@@ -200,7 +220,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
-      x: 2040,
+      x: 2320,
       y: 72,
     },
     {
@@ -209,7 +229,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
-      x: 2180,
+      x: 2460,
       y: 124,
     },
     {
@@ -218,7 +238,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
-      x: 2320,
+      x: 2600,
       y: 72,
     },
   ]);
@@ -227,10 +247,10 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
   const las = regionOf(stripLines(LAS_START, "computer"), "Las");
   assert.equal(las.solved, 3);
-  assert.equal(las.total, 17);
-  assert.equal(las.share, 300 / 17);
+  assert.equal(las.total, 19);
+  assert.equal(las.share, 300 / 19);
   assert.equal(las.dimmed, false);
-  assert.equal(las.width, 2400);
+  assert.equal(las.width, 2680);
 });
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"
@@ -313,12 +333,30 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       y: 72,
     },
     {
+      id: "slopeScree2",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      x: 1060,
+      y: 124,
+    },
+    {
       id: "slopePass",
       state: "padlock",
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
-      x: 1060,
+      x: 1200,
+      y: 72,
+    },
+    {
+      id: "slopePass2",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      x: 1340,
       y: 124,
     },
   ]);

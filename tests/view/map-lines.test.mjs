@@ -78,7 +78,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
-  // The data's order of D-466 for all 33 maps of the data, the rungs of D-464 and D-465 included.
+  // The data's order of D-466 for all 37 maps of the data, the rungs of D-464 and D-465 included.
   assert.deepEqual(sendMaps(), [
     "forestEdge",
     "forest",
@@ -101,9 +101,13 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "slope2",
     "slope3",
     "forestGlade",
+    "forestGlade2",
     "slopeScree",
+    "slopeScree2",
     "slopePass",
+    "slopePass2",
     "forestWolfTrail",
+    "forestWolfTrail2",
     "forestLair",
     "forestRavine",
     "deadZone",
