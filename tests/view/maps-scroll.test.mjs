@@ -12,7 +12,7 @@ import { newGame } from "../../dist/browser/sim/game.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 
 const NOW = 1_800_000_000_000;
-// The width of the scroll box of each strip, narrower than the path of Las (2120 px).
+// The width of the scroll box of each strip, narrower than the path of Las (2400 px).
 const VIEW = 300;
 // Skraj lasu, Las and Las — głębiej solved: Las — wataha, the fourth map of Las, is the first that waits.
 const LAS_START = ["forestEdge", "forest", "forestDeep"];
