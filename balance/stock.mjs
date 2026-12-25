@@ -535,15 +535,16 @@ export function stocksFor(options) {
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates` (as
  * `stocksFor` takes them): the attempt on one map from an empty chest that holds the whole list in the
  * fewest runs, the earliest of equals. Where no first attempt holds it, a candidate whose chest came to
- * be full has a second one, which brings out only what the chest lacks. Only where none holds it, each candidate that has a feed (`{ mapId,
- * program, branches, archetype, practice, given, target }`: its supplier's map, best program and
- * character, as of a candidate, and the list a fill brings the chest to) and that has an own item, as
- * `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too, and the stock is the
- * attempt that comes best of all, those from an empty chest standing first (D-477). Gives `{ runs,
- * complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock came from a fed attempt; the
- * chest's counts and, beside them, the pieces of the kinds kept piece by piece as those runs made and
- * brought them out, their numbers and wear as they stand. A list that is empty needs no run; one that is
- * more than the chest holds, or that no map gives, is not complete.
+ * be full has a second one, which brings out only what the chest lacks. Only where none of those holds
+ * it, each candidate that has a feed (`{ mapId, program, branches, archetype, practice, given, target }`:
+ * its supplier's map, best program and character, as of a candidate, and the list a fill brings the
+ * chest to) and that has an own item, as `ownItemsOf` gives it, that the nearest of those attempts
+ * lacks, is tried fed too, and the stock is the attempt that comes best of all, those from an empty
+ * chest standing first (D-477, D-952). Gives `{ runs, complete, chest, chestPieces, mapId }`, and
+ * `feederMapId` where the stock came from a fed attempt; the chest's counts and, beside them, the pieces
+ * of the kinds kept piece by piece as those runs made and brought them out, their numbers and wear as
+ * they stand. A list that is empty needs no run; one that is more than the chest holds, or that no map
+ * gives, is not complete.
  */
 export function stockFor({ take, ...options }) {
   return stocksFor({ ...options, takes: [take] })[0];

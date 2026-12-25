@@ -242,7 +242,8 @@ export function programStocksInput({
 
 /**
  * The stock of each program of `programIds`, in their order, the one `programStock` gives for it, all
- * of them brought out together, so that one line of manual runs of a candidate serves every program.
+ * of them brought out together, so that one line of manual runs of a candidate's first attempt serves
+ * every program.
  */
 export function programStocks(measurement) {
   return stocksFor(programStocksInput(measurement));
