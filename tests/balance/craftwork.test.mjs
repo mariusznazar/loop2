@@ -71,6 +71,7 @@ test("the craftsman's own things are no work of another archetype for the crafts
   assert.equal(isWorkOfAnother("stoneHatchet", "craftsman"), false);
 });
 
+// decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program"
 test("a craftsman's thing stands on no map before the meeting map and on the meeting map itself", () => {
   // The meeting map is Zbocze, the map whose row places the craftsman's figure (D-438).
   for (const mapId of ["forestEdge", "forestDeep", "wasteland3", "slope"])

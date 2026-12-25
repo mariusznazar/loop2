@@ -455,6 +455,7 @@ const TUNIC_WORN = { gearHolder: { gear: ["leatherTunic"] } };
 // where an ingredient lacks, and made for a map while the stock was brought out for an earlier one.
 // decision: D-477 "Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance."
 // decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program"
+// decision: D-438 "What the maps before a map gave holds also the pieces that a character of an archetype met on one of those maps makes from what they gave, so the balance instrument measures a map with such pieces in its stock beside what those maps brought out."
 test("a leather tunic is made of two wolf hides for a map after the meeting map, and on the meeting map, short of a hide or with the stock of the meeting map its slot stays empty", async () => {
   await withMadeUp(TUNIC_WORN, () => {
     const made = runFromRaw("gearField", { wolfHide: 2 });

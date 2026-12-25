@@ -516,9 +516,10 @@ of the pack's pictures; those of the other kinds of place are the game's own dra
   points of the plaques. No element holds a size: its line gives it.
   `src/browser/sim/data/scene-landscape.ts` joins them all, holds the forest, and takes the other
   kinds from the files `landscape-*.ts`.
-- A map names its kind, its layout, its `time` and its `weather` (`src/browser/sim/data/maps.ts`); a
-  rung takes the kind of the map that opens it and names the other three (D-620). No two maps of one
-  kind have the same time together with the same weather (D-621).
+- A map names its kind, its layout, its `time` and its `weather` (`src/browser/sim/data/maps.ts`, and
+  for the order maps `map-rows-orders.ts` beside it); a rung takes the kind of the map that opens it and
+  names the other three (D-620). No two maps of one kind have the same time together with the same
+  weather (D-621).
 - The colours and strengths are tokens of `src/browser/tokens.css`, which
   `src/browser/view/scene-look.ts` reads: `--scene-<time>-*`, noon being `--scene-*`, and the tokens of
   a weather, which `WEATHER_TOKENS` there names. No picture file holds light or weather (D-315).
