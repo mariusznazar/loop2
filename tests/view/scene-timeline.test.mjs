@@ -223,8 +223,8 @@ test("a walk shows the run sheet from its first frame, every 160 ms, and the sta
 test("the walking character faces the way it walks, and so it stands where it arrives", () => {
   const scene = walkingToEdge();
   const side = (ms) => {
-    const { faces, mirrored } = scene.character(ms);
-    return [faces, mirrored];
+    const { faces, layers } = scene.character(ms);
+    return [faces, layers.every(({ mirrored }) => mirrored)];
   };
   assert.deepEqual(side(1100), ["right", false]);
   scene.read(2000, waiting());
@@ -441,8 +441,7 @@ test("the dead character is grey, and at every other stop it keeps its colours",
     { ...going, paused: true, discovery: completeRevelation() },
     withRun(going, { completion: { minute: 4 } }),
     withRun(going, { death: { minute: 4, cause: "cold" } }),
-    // A figure put together from parts has no grey of its own: the scene never greys one.
-  ].map((state) => sceneOf(state).character(0).grey ?? false);
+  ].map((state) => sceneOf(state).character(0).grey);
   assert.deepEqual(greys, [false, false, false, false, true]);
 });
 

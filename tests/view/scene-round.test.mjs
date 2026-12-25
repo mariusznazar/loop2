@@ -9,6 +9,7 @@ import {
   characterOf,
   doing,
   fileOf,
+  image,
   sceneOf,
   sent,
   withRun,
@@ -61,7 +62,7 @@ test("each crossing starts on the first frame of the run sheet", () => {
   const scene = sceneOf(doing(PATROL));
   for (const start of [1380, 3400])
     assert.deepEqual(
-      [0, 160, 320, 480].map((ms) => scene.character(start + ms).frame),
+      [0, 160, 320, 480].map((ms) => image(scene.character(start + ms))[1]),
       [0, 1, 2, 3],
     );
 });

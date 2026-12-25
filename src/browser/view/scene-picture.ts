@@ -13,6 +13,7 @@ import {
   SCENE_FIRE,
   SCENE_FROST,
   SCENE_GLOWS,
+  SCENE_LAYER_SHEETS,
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
@@ -33,6 +34,7 @@ import type {
   SceneSprite,
   SceneStanding,
 } from "./scene-sprite.js";
+import { dressOf, type Dress } from "./worn-layers.js";
 
 /**
  * The archetype the player meets at this stop (D-541): the sheets of its figure and the key that tells
@@ -51,6 +53,10 @@ export type SceneDrawing = {
     death: SceneSprite;
     /** How the mage draws the parts a described movement names. */
     figure: Figure;
+    /** The layers the mage wears: what it has on its gear in this map run (D-540). */
+    dress: Dress;
+    /** Where the frames of the ready sheets stand in the frames pictures of the layers. */
+    columns: (typeof SCENE_LAYER_SHEETS)[ArchetypeId];
     /** The boxes of the glow of Otulina round this character. */
     glow: SceneGlowBoxes;
     goal: MageGoal;
@@ -316,6 +322,8 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
       bend: spriteOf(sheets.bend),
       death: spriteOf(sheets.death),
       figure: ARCHETYPE_FIGURES[character.archetypeId],
+      dress: dressOf(character.archetypeId, run.character.gear),
+      columns: SCENE_LAYER_SHEETS[character.archetypeId],
       glow: SCENE_GLOWS[character.archetypeId],
       goal: goalOf(run),
       doing,

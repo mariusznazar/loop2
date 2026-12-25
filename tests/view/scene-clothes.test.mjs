@@ -1,0 +1,134 @@
+// What the character of the scene wears outside a fight: the gear of its map run, at the end of „Załóż”,
+// at a break and in a run loaded from an earlier save, for both archetypes. The layers each case
+// expects are written out here by their files' names.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { advanceMinutes } from "../../dist/browser/sim/game.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { ruleActivity } from "../sim/program-fixture.mjs";
+import { sceneOf, sent, withRun } from "./scene-timeline-fixture.mjs";
+
+const ARCHETYPES = [
+  ["elementalMage", "mage"],
+  ["craftsman", "craftsman"],
+];
+
+/** A sent game whose one character is of the archetype; its Understanding holds them all. */
+function sentAs(archetypeId) {
+  const state = sent();
+  const { characters } = state.team;
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: characters.map((one) => ({ ...one, archetypeId })),
+    },
+  };
+}
+
+/** The state with the pieces given worn, by their slots, and those carried in the backpack. */
+function dressed(state, worn, carried = []) {
+  const { character } = state.run;
+  const gear = { ...character.gear };
+  const gearPieces = { ...character.gearPieces };
+  for (const [slot, piece] of Object.entries(worn)) {
+    // A kind with no numbers of its own, the carrier, is worn as its name alone.
+    if (typeof piece === "string") gear[slot] = piece;
+    else {
+      gear[slot] = piece.kind;
+      gearPieces[slot] = piece;
+    }
+  }
+  const backpack = { ...character.backpack };
+  for (const { kind } of carried) backpack[kind] += 1;
+  return withRun(state, {
+    character: {
+      ...character,
+      gear,
+      gearPieces,
+      backpack,
+      backpackPieces: carried,
+    },
+  });
+}
+
+/** The layers of its own the character of the scene shows at the time, by their names. */
+function layersShown(scene, who, ms) {
+  const character = scene.character(ms);
+  assert.ok("layers" in character, "a figure of layers");
+  const own = new RegExp(`^${who}-(.+?)(-parts)?\\.png$`);
+  const names = character.layers.flatMap(
+    ({ picture }) => own.exec(picture.file)?.[1] ?? [],
+  );
+  return [...new Set(names)].sort();
+}
+
+const START = ["body", "start-head", "start-legs", "start-torso"];
+
+for (const [archetype, who] of ARCHETYPES) {
+  test(`without gear the ${who} shows its body in its starting clothes`, () => {
+    const scene = sceneOf(sentAs(archetype));
+    assert.deepEqual(layersShown(scene, who, 0), START);
+  });
+
+  test(`the ${who} shows the tunic of „Załóż” from the reading at which it ends`, () => {
+    // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run"
+    const old = pieceOfKind("fiberTunic");
+    const fresh = pieceOfKind("leatherTunic");
+    const state = withRun(dressed(sentAs(archetype), { torso: old }, [fresh]), {
+      current: {
+        activity: ruleActivity({ kind: "equip", item: "leatherTunic" }),
+        startMinute: 0,
+        endMinute: 1,
+        stepTo: null,
+      },
+    });
+    const scene = sceneOf(state);
+    const before = ["body", "fiber-tunic", "start-head", "start-legs"];
+    assert.deepEqual(layersShown(scene, who, 0), before);
+    const done = advanceMinutes(state, 1).state;
+    assert.equal(done.run.character.gear.torso, "leatherTunic", "precondition");
+    scene.read(1000, done);
+    const after = ["body", "leather-tunic", "start-head", "start-legs"];
+    for (const ms of [1000, 3000])
+      assert.deepEqual(layersShown(scene, who, ms), after);
+  });
+
+  test(`the ${who} shows its starting cap again from the reading at which the cap breaks`, () => {
+    // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear"
+    const cap = pieceOfKind("fiberCap");
+    const worn = { ...cap, wear: cap.numbers.minutes - 1 };
+    const state = dressed(sentAs(archetype), { head: worn });
+    const scene = sceneOf(state);
+    const before = ["body", "fiber-cap", "start-legs", "start-torso"];
+    assert.deepEqual(layersShown(scene, who, 0), before);
+    const done = advanceMinutes(state, 1).state;
+    assert.equal(done.run.character.gear.head, null, "precondition");
+    scene.read(1000, done);
+    assert.deepEqual(layersShown(scene, who, 3000), START);
+  });
+
+  test(`the ${who} of a run loaded from an earlier save shows its gear at once`, () => {
+    // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run"
+    const state = dressed(sentAs(archetype), {
+      head: pieceOfKind("fiberCap"),
+      secondHand: pieceOfKind("hideShield"),
+      back: "hideCarrier",
+    });
+    const stamped = { ...state, saveTimeMs: 1_760_000_000_000 };
+    const loaded = loadSavedGame(
+      JSON.parse(JSON.stringify(savedGame(stamped))),
+    );
+    assert.equal(loaded.ok, true, "precondition: the save loads");
+    const scene = sceneOf(loaded.state);
+    assert.deepEqual(layersShown(scene, who, 0), [
+      "body",
+      "fiber-cap",
+      "hide-carrier",
+      "hide-shield",
+      "start-legs",
+      "start-torso",
+    ]);
+  });
+}

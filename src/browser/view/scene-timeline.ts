@@ -54,6 +54,7 @@ import {
   loopFrame,
   onceFrame,
   ran,
+  readyFigure,
   sceneFigure,
   sheetThing,
   sinceStart,
@@ -459,6 +460,23 @@ function fallenThing(
 }
 
 /**
+ * The character on one of its sheets, its frames counted from `start`: a figure of its dress, save on
+ * the bend sheet, which stays one finished picture (D-710).
+ */
+function onSheet(
+  { figure, dress, columns, ...sheets }: SceneDrawing["mage"],
+  sheet: "idle" | "run" | "bend",
+  start: number,
+  instant: SceneInstant,
+  place: Pick<SceneThing, "x" | "y" | "faces">,
+): SceneThing | SceneFigure {
+  if (sheet === "bend") return sheetThing(sheets.bend, start, instant, place);
+  const column =
+    columns[sheet].first + loopFrame(sheets[sheet], start, instant);
+  return readyFigure(figure, dress, column, place);
+}
+
+/**
  * The character in the movement the data give its doing, on the way or at the place. The frames of a
  * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
  * they never jump, and the sheets face right. A described movement counts from a start of its own.
@@ -489,11 +507,12 @@ function characterThing(
   const faces = lyingSide ?? toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet")
-    return sheetThing(mage[movement.sheet], shown.start, instant, place);
+    return onSheet(mage, movement.sheet, shown.start, instant, place);
   const still = ready || instant.reducedMotion;
   const passed = still ? null : sinceStart(start, instant);
   const image = movementImage(movement, passed, givenMs);
-  return sceneFigure(mage.figure, image, held, data.things, place);
+  const { figure, dress } = mage;
+  return sceneFigure(figure, image, held, data.things, place, dress);
 }
 
 /**
