@@ -28,6 +28,7 @@ import { checkProgram } from "../dist/browser/sim/program-check.js";
 import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
 import { campaignSweep, programsOf } from "./campaign.mjs";
 import { renderTable } from "./check-map.mjs";
+import { programsWithoutThing } from "./counted-programs.mjs";
 import { describePrograms, programLabels } from "./describe.mjs";
 import { buildGear, buildSkills, seedRange, sweep } from "./engine.mjs";
 import { takeFingerprint } from "./fingerprint.mjs";
@@ -37,10 +38,9 @@ import { applyOverlay, readOverlay } from "./overlay.mjs";
 import {
   PROGRESSION_SEEDS,
   measureProgression,
-  programsWithoutThing,
   renderProgression,
-  uncountedMap,
 } from "./progression.mjs";
+import { uncountedMap } from "./progression-refusals.mjs";
 import { fingerprintLines, savedLine } from "./progression-text.mjs";
 import {
   BUDGET_TEXT,

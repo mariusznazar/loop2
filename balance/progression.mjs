@@ -56,6 +56,11 @@ import {
 } from "../tests/sim/reference-programs.mjs";
 import { bestShareOf, countedWhole } from "./best-share.mjs";
 import {
+  countingOn,
+  mapsBefore,
+  programsWithoutThing,
+} from "./counted-programs.mjs";
+import {
   gearOnMap,
   namedList,
   neededBranches,
@@ -78,6 +83,11 @@ import {
   seedsText,
   stockText,
 } from "./progression-text.mjs";
+import {
+  checkCounting,
+  checkLadder,
+  checkThingProgram,
+} from "./progression-refusals.mjs";
 import { quantile, runSeeds, seedRange, summarizeEnds } from "./engine.mjs";
 import { MAX_STOCK_RUNS, stockFor, stockSteps, stocksFor } from "./stock.mjs";
 
@@ -121,23 +131,6 @@ function sumPractice(practices) {
     for (const [id, value] of Object.entries(practice))
       sum[id] = (sum[id] ?? 0) + value;
   return sum;
-}
-
-/**
- * Whether the reference program `programId` counts on `mapId` where the best program of the map is
- * chosen: where the map is the one the program is written for or stands after it in the order of the
- * rows of the game maps' data, a map an overlay adds standing after the game's own (D-438).
- */
-export function countsOn(programId, mapId) {
-  const order = Object.keys(MAPS);
-  return (
-    order.indexOf(mapId) >= order.indexOf(REFERENCE_PROGRAM_MAPS[programId])
-  );
-}
-
-/** The programs of `programIds` that count on `mapId`, in their order. */
-function countingOn(mapId, programIds) {
-  return programIds.filter((programId) => countsOn(programId, mapId));
 }
 
 /** The best of the rows: the largest share solved, then the fewer median minutes, then the earlier. */
@@ -687,20 +680,6 @@ async function withOpenerOf({
 }
 
 /**
- * The programs of `programIds` that may stand in the row without the thing of a wall's comparison:
- * those other than the thing program and the ones `holderProgramIds` names as holding the thing too.
- */
-export function programsWithoutThing(
-  programIds,
-  thingProgramId,
-  holderProgramIds,
-) {
-  return programIds.filter(
-    (id) => id !== thingProgramId && !holderProgramIds.includes(id),
-  );
-}
-
-/**
  * The comparison of a wall with and without the thing it asks for (D-468): two rows of the wall's own
  * check, among `measured`, so both are measured with the character the check built for the wall, on its seeds,
  * with the stock their program takes from the candidates of the check, brought out of the maps of
@@ -733,129 +712,6 @@ function comparisonOf({
       measured.find((row) => row.programId === thingProgramId),
     ],
   };
-}
-
-/**
- * Refuses an order of the maps, `ladder`, that names a map the game's data lacks, that leaves out a map
- * of `mapIds`, the maps to be measured, or that does not place the map that opens one of them before it,
- * since that map is compared with the character built for its opener (D-448).
- */
-function checkLadder(ladder, mapIds) {
-  for (const mapId of ladder)
-    if (!Object.hasOwn(MAPS, mapId))
-      throw new Error(`progression: no map ${mapId}`);
-  for (const mapId of mapIds) {
-    if (!ladder.includes(mapId))
-      throw new Error(
-        `progression: the order of the maps does not name ${mapId}`,
-      );
-    const opener = MAPS[mapId].opensAfter;
-    if (opener !== undefined && !mapsBefore(ladder, mapId).includes(opener))
-      throw new Error(
-        `progression: the order of the maps does not place ${opener}, which opens ${mapId}, before ${mapId}`,
-      );
-  }
-}
-
-/** The maps that stand before `mapId` in `ladder`, an order of maps that names it, in that order. */
-function mapsBefore(ladder, mapId) {
-  return ladder.slice(0, ladder.indexOf(mapId));
-}
-
-/** Refuses a program, named as `role`, that is no reference program or is not among `programIds`. */
-function checkNamedProgram(programId, role, programIds) {
-  if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
-    throw new Error(`progression: no reference program ${programId}`);
-  if (!programIds.includes(programId))
-    throw new Error(
-      `progression: ${role} ${programId} is not among the programs measured`,
-    );
-}
-
-/**
- * Refuses a thing program that is no reference program or is not among `programIds`; programs named as
- * holding the thing without a thing program; one of them that is no reference program, is not among
- * `programIds` or is the thing program; and a thing program with them that leaves no program of
- * `programIds` for the row without the thing.
- */
-function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
-  if (thingProgramId === undefined) {
-    if (holderProgramIds.length > 0)
-      throw new Error(
-        "progression: programs are named as holding the thing without a thing program",
-      );
-    return;
-  }
-  checkNamedProgram(thingProgramId, "the thing program", programIds);
-  for (const holder of holderProgramIds) {
-    checkNamedProgram(holder, "the holder of the thing", programIds);
-    if (holder === thingProgramId)
-      throw new Error(
-        `progression: ${holder} is the thing program, so it is not named as holding the thing too`,
-      );
-  }
-  const rest = programsWithoutThing(
-    programIds,
-    thingProgramId,
-    holderProgramIds,
-  );
-  if (rest.length === 0) {
-    const named =
-      holderProgramIds.length === 0 ? "" : " and those named as holding it";
-    throw new Error(
-      `progression: no program besides the thing program ${thingProgramId}${named} to compare it with`,
-    );
-  }
-}
-
-/**
- * The first map that a measurement could choose no best program on, or null: a map measured — one of
- * `mapIds` or a map before one of them in `ladder` — on which no program of `programIds` counts, with
- * `wall` false; and, where `others` is given, the programs left for a wall's row without the thing, a
- * map of `mapIds` on which none of them counts, with `wall` true (D-438, D-468).
- */
-export function uncountedMap({ mapIds, ladder, programIds, others }) {
-  const last = Math.max(...mapIds.map((mapId) => ladder.indexOf(mapId)));
-  for (const mapId of ladder.slice(0, last + 1))
-    if (countingOn(mapId, programIds).length === 0)
-      return { mapId, wall: false };
-  for (const mapId of others === undefined ? [] : mapIds)
-    if (countingOn(mapId, others).length === 0) return { mapId, wall: true };
-  return null;
-}
-
-/**
- * Refuses a program of `programIds` written for no map of the game's data, and what `uncountedMap`
- * finds: a map measured on which no program measured counts, and a wall on which no program besides
- * the thing program and the programs named as holding the thing too counts.
- */
-function checkCounting({
-  mapIds,
-  ladder,
-  programIds,
-  thingProgramId,
-  holderProgramIds,
-}) {
-  for (const programId of programIds) {
-    const mapId = REFERENCE_PROGRAM_MAPS[programId];
-    if (!Object.hasOwn(MAPS, mapId ?? ""))
-      throw new Error(
-        `progression: ${programId} is written for no map of the data: ${mapId}`,
-      );
-  }
-  const others =
-    thingProgramId === undefined
-      ? undefined
-      : programsWithoutThing(programIds, thingProgramId, holderProgramIds);
-  const uncounted = uncountedMap({ mapIds, ladder, programIds, others });
-  if (uncounted?.wall)
-    throw new Error(
-      `progression: no program besides the thing program ${thingProgramId} and its holders counts on ${uncounted.mapId}`,
-    );
-  if (uncounted)
-    throw new Error(
-      `progression: no program measured counts on ${uncounted.mapId}, each being written for a map after it`,
-    );
 }
 
 /** The best program of each map of `measuredMaps`, by map, the last of a map measured twice. */

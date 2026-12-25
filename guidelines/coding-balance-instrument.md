@@ -20,6 +20,7 @@ kodowania.
 | `balance/character.mjs`        | copy     | —        |
 | `balance/check-map.mjs`        | copy     | —        |
 | `balance/cli.mjs`              | copy     | —        |
+| `balance/counted-programs.mjs` | copy     | —        |
 | `balance/craftwork.mjs`        | copy     | —        |
 | `balance/describe.mjs`         | copy     | —        |
 | `balance/fingerprint.mjs`      | copy     | —        |
@@ -29,6 +30,7 @@ kodowania.
 | `balance/overlay.mjs`          | copy     | —        |
 | `balance/program-needs.mjs`    | copy     | —        |
 | `balance/progression.mjs`      | copy     | —        |
+| `balance/progression-refusals.mjs` | copy | —    |
 | `balance/progression-text.mjs` | copy     | —        |
 | `balance/stock.mjs`            | copy     | —        |
 | `balance/threads.mjs`          | copy     | —        |
