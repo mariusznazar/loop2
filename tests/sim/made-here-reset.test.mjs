@@ -2,8 +2,8 @@
 // of the program rules or groups of the copy, a discard of such changes and every switch of program
 // take the mark off the pieces in the backpack and the gear and empty the counts, the pieces staying;
 // a change of the trip plan alone, a save of the copy, an edit of a saved program, cold, hunger and an
-// ended run leave them. No map of the data holds an order, so the cases write the marks and counts into
-// the map run by hand, and the one case that makes a piece stands a made-up order in place of Las.
+// ended run leave them. The cases depend on no order map of the data: they write the marks and counts
+// into the map run by hand, and the one case that makes a piece stands a made-up order in place of Las.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as game from "../../dist/browser/sim/game.js";

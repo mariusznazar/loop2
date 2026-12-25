@@ -2,8 +2,8 @@
 // map run (D-133) on jsdom through tests/view/page-document.mjs (D-264): it stands third, after the
 // streak and the beaten attacks, as „{Przedmiot} w plecaku {count}/{required}” with the item's name
 // from the data and a capital first letter, with its bar, and in the role `positive` once met, as
-// the other requirements are. No map of the data holds it yet, so each case lays it on Las or on Las
-// — głębiej by replacing the solving condition of the map in the data for the case and restoring it
+// the other requirements are. Each case lays it on Las or on Las — głębiej, so that none depends on
+// the maps of the data that ask for such pieces, by replacing the solving condition of the map in the data for the case and restoring it
 // after. The look is checked in the browser (D-88); every comparison is of a handful of words (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";

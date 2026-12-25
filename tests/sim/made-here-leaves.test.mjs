@@ -1,8 +1,9 @@
 // A piece that leaves a map run is an ordinary piece (D-136 in foundations/decisions.md): the chest and
 // the gear of a character outside a map run hold no mark of a piece made here, at every end of a map run
 // and at a reset that closes the runs; the ended run keeps its own marks and counts, so its bar still
-// reads as at the last minute (D-133). No map of the data holds an order, so the cases lay one on Las
-// and write the marked pieces and the number of made cords into the map run by hand.
+// reads as at the last minute (D-133). The cases lay an order of their own on Las, so that none
+// depends on the order maps of the data, and write the marked pieces and the number of made cords into
+// the map run by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as game from "../../dist/browser/sim/game.js";
