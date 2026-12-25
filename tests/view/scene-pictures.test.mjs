@@ -46,6 +46,23 @@ const COMMON = [
   "fight-signs",
 ].map((name) => `/sprites/${name}.png`);
 
+// The layers the game's data give each character: the body, the starting clothes and each thing worn.
+const GAME_LAYERS = ["mage", "craftsman"].flatMap((character) =>
+  [
+    "body",
+    "start-head",
+    "start-torso",
+    "start-legs",
+    "fiber-cap",
+    "fiber-tunic",
+    "leather-tunic",
+    "fur-tunic",
+    "fiber-leggings",
+    "hide-shield",
+    "hide-carrier",
+  ].map((layer) => `/sprites/${character}-${layer}`),
+);
+
 const picture = (name) => ({
   file: `${name}.png`,
   width: 8,
@@ -75,13 +92,14 @@ const DUNES_OWN = ownOf("dunes");
 const SPRITES = new URL("../../assets/sprites/", import.meta.url);
 
 /**
- * What a map of the made-up marsh needs in the game, whose described movements bring in the parts and
- * every held thing's file. The still picture of the kind is not one of it.
+ * What a map of the made-up marsh needs in the game, whose described movements bring in the parts, the
+ * figures' and the layers', and every held thing's file. The still picture of the kind is not one of it.
  */
 const GAME_SET = [
   ...COMMON,
   "/sprites/mage-parts.png",
   "/sprites/craftsman-parts.png",
+  ...GAME_LAYERS.flatMap((layer) => [`${layer}.png`, `${layer}-parts.png`]),
   ...MARSH_OWN,
   ...readdirSync(SPRITES)
     .filter((name) => name.startsWith("held-"))
@@ -169,12 +187,45 @@ const MOVEMENTS = {
   wave: { kind: "described", holds: { near: "rag" } },
 };
 
-const filesOf = (plays) =>
-  picturesOfScene({ movements: MOVEMENTS, plays, things: THINGS }, FIGURES).map(
-    ({ file }) => `/sprites/${file}`,
-  );
+const layer = (name) => ({
+  frames: picture(`${name}-frames`),
+  parts: picture(`${name}-cells`),
+});
 
-test("plays of described movements add every archetype's parts and the things that end up in a hand", () => {
+// Two characters: one with things to wear, the other with none.
+const LAYERS = {
+  first: {
+    body: layer("first-skin"),
+    start: { torso: layer("first-shirt") },
+    worn: { cap: layer("first-cap"), coat: layer("first-coat") },
+  },
+  second: {
+    body: layer("second-skin"),
+    start: { legs: layer("second-hose") },
+    worn: {},
+  },
+};
+
+const LAYER_NAMES = [
+  "first-skin",
+  "first-shirt",
+  "first-cap",
+  "first-coat",
+  "second-skin",
+  "second-hose",
+];
+const LAYER_FRAMES = LAYER_NAMES.map((name) => `/sprites/${name}-frames.png`);
+const LAYER_PARTS = LAYER_NAMES.map((name) => `/sprites/${name}-cells.png`);
+
+const filesOf = (plays) =>
+  picturesOfScene(
+    { movements: MOVEMENTS, plays, things: THINGS },
+    FIGURES,
+    undefined,
+    LAYERS,
+  ).map(({ file }) => `/sprites/${file}`);
+
+test("plays of described movements add every archetype's parts, those of every layer too, and the things that end up in a hand", () => {
   // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
   // Every play of "wave" puts another thing where the movement brings the rag.
   const files = filesOf({
@@ -195,13 +246,16 @@ test("plays of described movements add every archetype's parts and the things th
     "cup",
     "pot",
   ].map((name) => `/sprites/${name}.png`);
-  assert.deepEqual(files.sort(), [...COMMON, ...added].sort());
+  assert.deepEqual(
+    files.sort(),
+    [...COMMON, ...LAYER_FRAMES, ...LAYER_PARTS, ...added].sort(),
+  );
 });
 
-test("plays of sheets alone add no part and no thing", () => {
+test("plays of sheets alone add the frames of every layer, and no part and no thing", () => {
   // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
   const files = filesOf({ gather: { movements: "stand" } });
-  assert.deepEqual(files.sort(), [...COMMON].sort());
+  assert.deepEqual(files.sort(), [...COMMON, ...LAYER_FRAMES].sort());
 });
 
 test("the first try of a kind asks once for the common set and that kind's, not for another's or a still picture", () => {

@@ -14,6 +14,11 @@ import {
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure, PictureCell } from "../sim/data/figures.js";
 import type { ScenePicture } from "../sim/data/scene.js";
+import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
+import type {
+  ArchetypeLayers,
+  LayerPictures,
+} from "../sim/data/worn-things.js";
 import { CREATURE_POSES } from "../sim/data/creature-movements.js";
 import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { SCENE_KINDS } from "../sim/data/scene-landscape.js";
@@ -48,6 +53,18 @@ export const partPictures = (figures: readonly Figure[]) =>
       ),
     ].map(({ picture }) => picture),
   );
+
+type Layers = Readonly<Record<string, ArchetypeLayers>>;
+
+/** One of the two pictures of every layer of every character, worn now or not. */
+const layerPictures = (layers: Layers, of: keyof LayerPictures) =>
+  Object.values(layers)
+    .flatMap(({ body, start, worn }) => [
+      body,
+      ...Object.values(start),
+      ...Object.values(worn),
+    ])
+    .map((layer) => layer[of]);
 
 /** The pictures with each file once. */
 export const onceByFile = (
@@ -90,14 +107,16 @@ const fightPictures = ({ poses, spells, signs }: FightPictureData) => [
 
 /**
  * The pictures the scene of every map needs for these data, whatever its kind of place, each file
- * once. While a play names a described movement, they hold the parts of these figures and the things
- * that end up in a hand; otherwise neither is asked for, so that no picture nothing shows can stop
- * the scene (D-711, D-552).
+ * once. The frames of every layer are among them, so that no map opens with a figure half dressed.
+ * While a play names a described movement, they also hold the parts of these figures and of every
+ * layer and the things that end up in a hand; otherwise none of these is asked for, so that no
+ * picture nothing shows can stop the scene (D-711, D-552).
  */
 export function picturesOfScene(
   { movements, plays, things }: MovementData,
   figures: Readonly<Record<string, Figure>>,
   fight: FightPictureData = GAME_FIGHT,
+  layers: Layers = ARCHETYPE_LAYERS,
 ): ScenePicture[] {
   const played = playedMovements(movements, plays, things);
   const described =
@@ -105,11 +124,17 @@ export function picturesOfScene(
       ? []
       : [
           ...partPictures(Object.values(figures)),
+          ...layerPictures(layers, "parts"),
           ...played.flatMap(({ held }) =>
             Object.values(held).flatMap((id) => things[id]?.picture ?? []),
           ),
         ];
-  return onceByFile([...SHEET_PICTURES, ...fightPictures(fight), ...described]);
+  return onceByFile([
+    ...SHEET_PICTURES,
+    ...layerPictures(layers, "frames"),
+    ...fightPictures(fight),
+    ...described,
+  ]);
 }
 
 const COMMON_PICTURES = picturesOfScene(GAME_MOVEMENTS, ARCHETYPE_FIGURES);
