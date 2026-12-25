@@ -159,7 +159,18 @@ const MAP_RESOURCES = {
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
   ],
+  forestGlade2: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
   slopeScree: [
+    { id: "stone", stock: 15 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  slopeScree2: [
     { id: "stone", stock: 15 },
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
@@ -170,7 +181,17 @@ const MAP_RESOURCES = {
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
   ],
+  slopePass2: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
   forestWolfTrail: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  forestWolfTrail2: [
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
@@ -262,6 +283,10 @@ const SOLVED_MAPS = [
   "slopeRidge",
   "slopeRidge2",
   "slope2",
+  "forestGlade",
+  "slopeScree",
+  "slopePass",
+  "forestWolfTrail",
   "forestRavine",
   "deadZone",
   "deadZone2",

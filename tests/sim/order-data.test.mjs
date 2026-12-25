@@ -161,7 +161,7 @@ test("every map of the game's data has well-formed made pieces and list where it
     rungs += 1;
     assert.deepEqual(rungFaultsOf(map, MAPS[map.opensAfter]), [], id);
   }
-  assert.ok(rungs >= 17, "precondition: the rungs of the data were read");
+  assert.ok(rungs >= 21, "precondition: the rungs of the data were read");
 });
 
 test("the check of well-formedness finds each fault of a laid order map and list, and none in well-formed ones", () => {
@@ -212,13 +212,18 @@ test("the check of well-formedness finds each fault of a laid order map and list
   ]);
 });
 
-// The order maps whose lists keep out the whole material of what they ask for; a map of another kind
-// of work may leave a part of it out on purpose, so the maps are named one by one.
-const WHOLE_MATERIAL_MAPS = [
+// The craftsman's order maps and their rungs. Their lists keep out the whole material of what they
+// ask for; a map of another kind of work may leave a part of it out on purpose, so the maps are named
+// one by one.
+const ORDER_MAP_IDS = [
   "forestGlade",
+  "forestGlade2",
   "slopeScree",
+  "slopeScree2",
   "slopePass",
+  "slopePass2",
   "forestWolfTrail",
+  "forestWolfTrail2",
 ];
 
 /** Every item the recipes of `item` take, the half-made ones and those they take in turn. */
@@ -230,7 +235,7 @@ function materialOf(item) {
 }
 
 test("each order map keeps out every material its ordered things are made of, down to the raw ones", () => {
-  for (const id of WHOLE_MATERIAL_MAPS) {
+  for (const id of ORDER_MAP_IDS) {
     const map = MAPS[id];
     const material = map.solving.madeHere.items.flatMap(({ item }) =>
       materialOf(item),
@@ -244,9 +249,19 @@ test("each order map keeps out every material its ordered things are made of, do
   }
 });
 
-/** The order maps of the data, each with its identifier. */
-const orderMaps = () =>
-  Object.entries(MAPS).filter(([, map]) => map.solving.madeHere !== undefined);
+/** The order maps of the data, each with its identifier, the named ones checked to be among them. */
+function orderMaps() {
+  const found = Object.entries(MAPS).filter(
+    ([, map]) => map.solving.madeHere !== undefined,
+  );
+  const ids = found.map(([id]) => id);
+  assert.deepEqual(
+    ORDER_MAP_IDS.filter((id) => !ids.includes(id)),
+    [],
+    "precondition: the data hold each named order map",
+  );
+  return found;
+}
 
 test("no thing a map orders is one a skill of the mage makes", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
@@ -256,7 +271,6 @@ test("no thing a map orders is one a skill of the mage makes", () => {
         .filter(({ action }) => action === "craft")
         .map(({ item }) => item),
   );
-  assert.ok(orderMaps().length > 0, "precondition: the data hold order maps");
   for (const [id, map] of orderMaps())
     for (const { item } of map.solving.madeHere.items)
       assert.ok(!madeByTheMage.includes(item), `${id} orders ${item}`);
@@ -331,7 +345,6 @@ function asIfMadeHere(id, state) {
 
 test("a mage that brings as many ready pieces as an order asks counts none of them and does not solve the map", () => {
   // decision: D-136 "Work that a condition asks for counts only where the character did it on that map in that map run, so that a thing brought ready into the map run counts nothing toward it."
-  assert.ok(orderMaps().length > 0, "precondition: the data hold order maps");
   for (const [id, map] of orderMaps()) {
     const sent = mageWithReadyPieces(id);
     for (const { item, count } of map.solving.madeHere.items)

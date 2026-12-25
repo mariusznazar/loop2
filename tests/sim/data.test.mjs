@@ -137,9 +137,13 @@ test("each map's data name its region, and the region stands in the list of regi
     slope2: "Zbocze",
     slope3: "Zbocze",
     forestGlade: "Las",
+    forestGlade2: "Las",
     slopeScree: "Zbocze",
+    slopeScree2: "Zbocze",
     slopePass: "Zbocze",
+    slopePass2: "Zbocze",
     forestWolfTrail: "Las",
+    forestWolfTrail2: "Las",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -181,9 +185,13 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slope2",
     "slope3",
     "forestGlade",
+    "forestGlade2",
     "slopeScree",
+    "slopeScree2",
     "slopePass",
+    "slopePass2",
     "forestWolfTrail",
+    "forestWolfTrail2",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -201,7 +209,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs and the four order maps, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs and the four order maps, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -242,8 +250,10 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "slopeScree",
     "slopePass",
     "forestWolfTrail",
-  ])
-    assert.deepEqual(openedBy(id), [], id);
+  ]) {
+    assert.deepEqual(openedBy(id), [`${id}2`], id);
+    assert.deepEqual(openedBy(`${id}2`), [], `${id}2`);
+  }
   assert.deepEqual(openedBy("slopeRidge"), ["slopeRidge2"]);
   assert.deepEqual(openedBy("slopeRidge2"), ["slopeRidge3"]);
   assert.deepEqual(openedBy("slopeRidge3"), []);
@@ -499,6 +509,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III rozwiązane",
     slope2: "Zbocze II rozwiązane",
     slope3: "Zbocze III rozwiązane",
+    forestGlade2: "Las — polana II rozwiązany",
+    slopeScree2: "Zbocze — rumowisko II rozwiązane",
+    slopePass2: "Zbocze — przełęcz II rozwiązane",
+    forestWolfTrail2: "Las — wilczy trop II rozwiązany",
     deadZone2: "Martwa strefa II rozwiązana",
     deadZone3: "Martwa strefa III rozwiązana",
     forestRavine2: "Las — jar II rozwiązany",
@@ -518,6 +532,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III",
     slope2: "Zbocze II",
     slope3: "Zbocze III",
+    forestGlade2: "Las — polana II",
+    slopeScree2: "Zbocze — rumowisko II",
+    slopePass2: "Zbocze — przełęcz II",
+    forestWolfTrail2: "Las — wilczy trop II",
     deadZone2: "Martwa strefa II",
     deadZone3: "Martwa strefa III",
     forestRavine2: "Las — jar II",
@@ -548,6 +566,10 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestGlade2",
+    "slopeScree2",
+    "slopePass2",
+    "forestWolfTrail2",
     "deadZone2",
     "deadZone3",
     "forestRavine2",
