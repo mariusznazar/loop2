@@ -215,6 +215,11 @@ export type StandingInput = Omit<StepPlaceInput, "keepClear"> & {
    * window: the scroll of a step of a later moment, which moves the page no further than it must (D-482).
    */
   nearest?: boolean;
+  /**
+   * The height at the top of the window that a bar of tabs stuck there takes over the element, in px; left out, none
+   * stands over it. The bar may be stuck only once the page has scrolled, so it stands here and not among the zones.
+   */
+  cover?: number;
 };
 
 /**
@@ -230,7 +235,7 @@ export type StandingInput = Omit<StepPlaceInput, "keepClear"> & {
  * to the window stays.
  */
 export function standingScroll(input: StandingInput): number {
-  const { element, area, zones, scroll } = input;
+  const { element, area, zones, scroll, cover = 0 } = input;
   const at = (by: number): StepPlaceInput => ({
     element: shifted(element, by),
     size: input.size,
@@ -247,7 +252,7 @@ export function standingScroll(input: StandingInput): number {
     const { rectAt, inWindow } = placing(placeInput);
     if (!inWindow(rectAt(stepPlace(placeInput).top))) return null;
     const moved = placeInput.element;
-    const above = Math.max(0, -moved.top);
+    const above = Math.max(0, cover - moved.top);
     return [above + Math.max(0, moved.bottom - area.height), above];
   };
   const aim =
@@ -266,23 +271,29 @@ export function standingScroll(input: StandingInput): number {
   if (best !== null) return best.by;
   const freeTop = zones
     .filter((zone) => zone.stays && zone.rect.top <= 0)
-    .reduce((top, zone) => Math.max(top, zone.rect.bottom), 0);
+    .reduce((top, zone) => Math.max(top, zone.rect.bottom), cover);
   return Math.min(high, Math.max(low, Math.round(element.top - freeTop)));
 }
 
 /**
  * How far the page scrolls, in px, when a step of a later moment stands: none while at least half of the element stands
  * in the window and the frame has a place whole in the window, as the page stands; else the least scroll that
- * brings the element and the frame in (`standingScroll` with `nearest`). An element of which only a small part stands
+ * brings the element and the frame in (`standingScroll` with `nearest`). An element that a bar of tabs lies over
+ * (`cover`) is brought out from under it too, where the window holds it whole below the bar. An element of which
+ * only a small part stands
  * in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a
  * sliver of what the step is about (D-482). Of an element taller than the window, half of the window is enough.
  */
 export function laterScroll(input: Omit<StandingInput, "nearest">): number {
-  const { element, size, area, zones, phone } = input;
+  const { element, size, area, zones, phone, cover = 0 } = input;
   const visible =
-    Math.min(element.bottom, area.height) - Math.max(element.top, 0);
-  const wanted = Math.min(element.bottom - element.top, area.height) / 2;
-  if (visible > 0 && visible >= wanted) {
+    Math.min(element.bottom, area.height) - Math.max(element.top, cover);
+  const height = element.bottom - element.top;
+  const wanted = Math.min(height, area.height) / 2;
+  // An element under the bar that the window holds whole below it is brought out, however much of it shows.
+  const under =
+    cover > 0 && element.top < cover && height <= area.height - cover;
+  if (!under && visible > 0 && visible >= wanted) {
     const place = stepPlace({
       element,
       size,
@@ -378,6 +389,28 @@ function zonesOf(
 }
 
 /**
+ * The height of the bar of tabs that lies over `element` once the page is scrolled to it: in the phone layout, a
+ * `.tab-bar` that sticks to the top of the window, stands before the element in the document and in a box that holds
+ * both; 0 where none does.
+ */
+function barCover(element: HTMLElement): number {
+  const view = element.ownerDocument.defaultView;
+  if (view === null || !phoneLayout()) return 0;
+  let cover = 0;
+  for (const bar of element.ownerDocument.querySelectorAll(".tab-bar")) {
+    const holds =
+      bar.parentElement?.contains(element) && !bar.contains(element);
+    const before =
+      (bar.compareDocumentPosition(element) &
+        view.Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0;
+    if (holds && before && view.getComputedStyle(bar).position === "sticky")
+      cover = Math.max(cover, bar.getBoundingClientRect().height);
+  }
+  return cover;
+}
+
+/**
  * The scroll the step makes when it stands at `element`, from what the page measures now; for a step of a later moment
  * none while at least half of its element, or half of the window's height of an element taller than the window, stands in
  * the window and its frame has a place whole in the window (`laterScroll`).
@@ -410,6 +443,7 @@ function measuredStandingScroll(
       };
     }),
     phone: phoneLayout(),
+    cover: barCover(element),
     scroll: {
       now: view.scrollY,
       max: document.documentElement.scrollHeight - view.innerHeight,

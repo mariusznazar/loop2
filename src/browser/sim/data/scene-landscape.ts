@@ -190,6 +190,12 @@ export type SceneLayout = {
   walls: readonly SceneWall[];
   /** The line where the ground stops; null where it runs to the horizon. */
   groundEnd: number | null;
+  /**
+   * The most of the colour of the sky, from 0 to 1, that the foot of its strips, the ground under them and
+   * what stands before them take in any weather. Where not given, thick air takes all three whole, which
+   * would leave the top of a strip as high as a wall hanging in the sky.
+   */
+  mostFootHaze?: number;
   /** The points the plaques of a discovery come out of, one on each side of the clearing. */
   plaques: Readonly<Record<"left" | "right", { x: number; y: number }>>;
 };

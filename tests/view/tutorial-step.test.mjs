@@ -1091,3 +1091,40 @@ test("while a step stands, the row of warnings under the menu bar lies over the 
     );
   });
 });
+
+// Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
+// leaves the element under the bar once the page is scrolled to it.
+test("on a phone a step scrolls its element from under the bar of tabs that sticks over it", async () => {
+  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  await withPage(async ({ document, window }) => {
+    setPage(window, { width: 360, height: 640, scrollY: 1000 });
+    pageHeight(window, 3000);
+    const scrolls = recordScrolls(window);
+    const area = document.createElement("div");
+    const bar = document.createElement("div");
+    bar.className = "tab-bar";
+    bar.style.position = "sticky";
+    const element = document.createElement("div");
+    area.append(bar, element);
+    document.body.append(area);
+    measured(bar, { left: 0, top: 0, right: 360, bottom: 52 });
+    measured(element, { left: 8, top: 10, right: 352, bottom: 85 });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await inAct(() =>
+      root.render(
+        createElement(ReactTutorialStep, {
+          element,
+          later: true,
+          heading: "Podpowiedź",
+          title: "Pomarańczowy pasek",
+          text: TEXT,
+          main: { label: "Rozumiem", onClick: () => {} },
+        }),
+      ),
+    );
+    assert.deepEqual(scrolls, [{ top: 1000 - 42 }]);
+    await inAct(() => root.unmount());
+  });
+});

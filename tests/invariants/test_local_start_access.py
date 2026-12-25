@@ -25,8 +25,10 @@ import re
 import socket
 import ssl
 import subprocess
+import sys
 import tempfile
 import time
+import types
 import unittest
 
 import loop2_invariant_support as support
@@ -278,6 +280,8 @@ class Start:
                 return
             if self.process.poll() is not None or time.monotonic() > deadline:
                 self.close()
+                if "EADDRINUSE" in output:
+                    raise PortInUse(f"no address printed, the port was in use:\n{output}")
                 raise AssertionError(f"no address printed:\n{output}")
             time.sleep(0.1)
 
@@ -286,6 +290,28 @@ class Start:
 
     def close(self):
         support.kill_tree(self.process)
+
+
+# Attempts of a start whose output says its port is in use (EADDRINUSE): the start picks a new port
+# at each attempt, so the test runs it again, up to PORT_ATTEMPTS attempts in all. Any other failure
+# ends the test at once, and a start run with wait=False is never run again.
+PORT_ATTEMPTS = 3
+
+
+class PortInUse(AssertionError):
+    """A start that ended with its output saying its port is in use: the one failure that runs the
+    start again."""
+
+
+def start_with_retry(copy, command, env=None):
+    for attempt in range(1, PORT_ATTEMPTS + 1):
+        try:
+            return Start(copy, command, env)
+        except PortInUse as error:
+            if attempt == PORT_ATTEMPTS:
+                raise AssertionError(
+                    f"the port was in use in each of {PORT_ATTEMPTS} attempts:\n{error}"
+                ) from error
 
 
 def local_stop(copy):
@@ -341,7 +367,7 @@ class LocalStartBoundary(unittest.TestCase):
         cls.copy = support.TreeCopy()
         cls.addClassCleanup(cls.copy.remove)
         write_stand_in(cls.copy, STAND_IN_SERVER)
-        cls.start = Start(cls.copy, ["node", "scripts/local-start.mjs"])
+        cls.start = start_with_retry(cls.copy, ["node", "scripts/local-start.mjs"])
         cls.addClassCleanup(cls.start.close)
 
     def received_headers(self, headers):
@@ -390,7 +416,7 @@ class LocalStart(unittest.TestCase):
             start.close()
 
     def local(self, env=None):
-        start = Start(self.copy, [support.npm(), "run", "local"], env)
+        start = start_with_retry(self.copy, [support.npm(), "run", "local"], env)
         self.starts.append(start)
         return start
 
@@ -532,7 +558,7 @@ class LocalStart(unittest.TestCase):
             first.output(), SERVER_LINE, "precondition: the first start's server holds its port"
         )
 
-        self.starts.append(Start(self.copy, command))
+        self.starts.append(start_with_retry(self.copy, command))
         first.wait()
         self.assertIn(early[0], directories(self.copy))
         self.assertEqual(len(directories(self.copy)), 2)
@@ -580,7 +606,7 @@ class LocalStart(unittest.TestCase):
         # server that holds no writer either, and a directory whose stop file cannot be written
         # listed before it.
         write_stand_in(self.copy, STAND_IN_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"])
+        start = start_with_retry(self.copy, ["node", "scripts/local-start.mjs"])
         self.starts.append(start)
         os.makedirs(self.copy.file(f".runs/local-start/{self.planted_name()}/stop"))
         self.assertFalse(
@@ -700,7 +726,7 @@ class LocalStart(unittest.TestCase):
         code, output = self.copy.npm("run", "build")
         self.assertEqual(code, 0, output)
         write_stand_in(self.copy, DROPPING_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"])
+        start = start_with_retry(self.copy, ["node", "scripts/local-start.mjs"])
         self.starts.append(start)
         status, _, _ = exchange(start.port, request_bytes(start.port, "GET", "/"))
         self.assertEqual(status, 502)
@@ -717,7 +743,7 @@ class LocalStart(unittest.TestCase):
         code, output = self.copy.npm("run", "build")
         self.assertEqual(code, 0, output)
         write_stand_in(self.copy, CUT_OFF_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"])
+        start = start_with_retry(self.copy, ["node", "scripts/local-start.mjs"])
         self.starts.append(start)
         answer, ended = answer_until_end(start.port, request_bytes(start.port, "GET", "/"))
         self.assertTrue(ended, "the browser was left waiting: " + repr(answer))
@@ -736,7 +762,7 @@ class LocalStart(unittest.TestCase):
         code, output = self.copy.npm("run", "build")
         self.assertEqual(code, 0, output)
         write_stand_in(self.copy, CUT_OFF_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"])
+        start = start_with_retry(self.copy, ["node", "scripts/local-start.mjs"])
         self.starts.append(start)
         answer, ended = answer_until_end(start.port, request_bytes(start.port, "GET", "/reset"))
         self.assertTrue(ended, "the browser was left waiting: " + repr(answer))
@@ -753,7 +779,7 @@ class LocalStart(unittest.TestCase):
         code, output = self.copy.npm("run", "build")
         self.assertEqual(code, 0, output)
         write_stand_in(self.copy, HOLDING_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"])
+        start = start_with_retry(self.copy, ["node", "scripts/local-start.mjs"])
         self.starts.append(start)
         context = tls_context()
         with (
@@ -770,6 +796,72 @@ class LocalStart(unittest.TestCase):
         self.assertEqual(status, 502, "precondition: a dropped request leaves a line")
         self.assertTrue(wait_until(lambda: proxy_lines(start)), start.output())
         self.assertEqual(len(proxy_lines(start)), 1, start.output())
+
+
+# A stand-in start for the attempts of start_with_retry: counted in a file, each of its first
+# `failing` attempts prints a failure line with the given code and ends; the next attempt prints
+# the two address lines of a started server and holds its process.
+ATTEMPT_STAND_IN = """\
+import json, pathlib, sys, time
+counter, failing, code = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+attempt = int(counter.read_text()) + 1 if counter.exists() else 1
+counter.write_text(str(attempt))
+if attempt <= failing:
+    print(json.dumps({"failure": "server-listen", "code": code}), flush=True)
+    sys.exit(1)
+print("Local game: https://127.0.0.1:1234", flush=True)
+print("Loop: http://127.0.0.1:1235", flush=True)
+time.sleep(60)
+"""
+
+
+class StartAttempts(unittest.TestCase):
+    """The retry of a start whose output says its port is in use (no real server runs here)."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.copy = types.SimpleNamespace(path=directory.name)
+        self.counter = os.path.join(directory.name, "attempts.txt")
+
+    def attempts(self):
+        return int(support.read_text(self.counter)) if os.path.exists(self.counter) else 0
+
+    def start(self, failing, code="EADDRINUSE"):
+        command = [sys.executable, "-c", ATTEMPT_STAND_IN, self.counter, str(failing), code]
+        start = start_with_retry(self.copy, command)
+        self.addCleanup(start.close)
+        return start
+
+    def test_a_taken_port_is_run_again_until_the_start_gives_its_address(self):
+        start = self.start(failing=1)
+        self.assertEqual(self.attempts(), 2)
+        self.assertEqual(start.port, 1234)
+
+    def test_the_third_attempt_may_still_give_the_address(self):
+        start = self.start(failing=PORT_ATTEMPTS - 1)
+        self.assertEqual(self.attempts(), PORT_ATTEMPTS)
+        self.assertEqual(start.port, 1234)
+
+    def test_a_port_taken_in_each_of_the_three_attempts_ends_the_start(self):
+        with self.assertRaises(AssertionError) as caught:
+            self.start(failing=PORT_ATTEMPTS)
+        self.assertEqual(self.attempts(), PORT_ATTEMPTS, "no fourth attempt")
+        self.assertIn("EADDRINUSE", str(caught.exception))
+
+    def test_another_error_ends_the_start_at_once(self):
+        with self.assertRaises(AssertionError) as caught:
+            self.start(failing=1, code="ECONNRESET")
+        self.assertEqual(self.attempts(), 1, "no second attempt")
+        self.assertNotIsInstance(caught.exception, PortInUse)
+
+    def test_a_start_run_without_a_wait_is_not_run_again(self):
+        command = [sys.executable, "-c", ATTEMPT_STAND_IN, self.counter, "1", "EADDRINUSE"]
+        start = Start(self.copy, command, wait=False)
+        self.addCleanup(start.close)
+        start.process.wait(timeout=START_TIMEOUT)
+        self.assertEqual(self.attempts(), 1, "the one attempt only")
+        self.assertNotIn("Local game:", start.output())
 
 
 if __name__ == "__main__":

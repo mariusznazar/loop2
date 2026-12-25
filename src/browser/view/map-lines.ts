@@ -13,6 +13,7 @@ import {
   usualStep,
 } from "../sim/map-card.js";
 import type { SolvingRequirement } from "../sim/solving.js";
+import { withMinusSign } from "./body-row.js";
 import { withPreposition } from "./counted-name.js";
 import { requirementText } from "./status-row.js";
 
@@ -239,7 +240,7 @@ export function terrainRows(map: MapDef): TableRow[] {
           row(
             "bez ognia",
             `${minutes} min`,
-            ` — otoczenie ${map.ambientTemperature} °C`,
+            ` — otoczenie ${withMinusSign(map.ambientTemperature)} °C`,
           ),
         ]),
   ];

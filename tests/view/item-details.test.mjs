@@ -271,6 +271,18 @@ test("the closing sentence takes text-secondary in its stylesheet rule", () => {
   );
 });
 
+// Catches the phone layout that keeps the value beside its name, where a long name leaves the value a
+// column a word wide. jsdom lays nothing out, so the case reads the rule; the layout is the walk's.
+test("in the phone layout the facts stand in one column, the value under its name", () => {
+  const css = DETAILS_CSS.replace(/\s+/g, " ");
+  const phone = css.indexOf("@media (width < 1280px) {");
+  assert.ok(phone >= 0, "the stylesheet has a block of the phone layout");
+  assert.match(
+    css.slice(phone),
+    /\.item-details-facts \{ grid-template-columns: 1fr; \}/,
+  );
+});
+
 // Catches the chest's details drawn differently from the shared part they are built on, and a count of the
 // chest lost on the way from ItemDetails to the shared part.
 test("ItemDetails of the chest draws the same content as the shared part with the same count", async () => {

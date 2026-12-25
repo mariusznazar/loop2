@@ -22,13 +22,24 @@ const SHORTEST_TURN_MS = 160;
 const MOST_FLASHES = 3;
 const FLASH_WINDOW_MS = 1000;
 
+/** The shortest answer to a hit a player can tell, in milliseconds of real time: one image of an animal's hurt. */
+const SHORTEST_ANSWER_MS = 100;
+
 /** Less than this is the rounding of a time, in milliseconds. */
 const ROUNDING_MS = 1e-6;
 
-/** A turn as the plan is asked for it: what it shows and the length of each of its steps, in milliseconds. */
+/** When in a step the character hits the creature and how long the whole answer to it is, in milliseconds. */
+export type StepHit = { atMs: number; answerMs: number };
+
+/**
+ * A turn as the plan is asked for it: what it shows and the length of each of its steps, in milliseconds,
+ * that of the longer of the movements of its two sides begun together.
+ */
 export type FightTurn = {
   look: TurnLook;
   stepsMs: readonly number[];
+  /** For each step the hit in it, or null where it has none; absent where no step has one. */
+  hits?: readonly (StepHit | null)[];
   /**
    * For each step the time its flash begins at, counted in the step's own length, or null where the
    * step has none; absent where no step has one.
@@ -57,15 +68,23 @@ export type PlanMadeAt = "attack" | "attackStop" | "fightUnderWay";
 /** Scene times. */
 type Span = { begins: number; ends: number };
 
-/** A step's own length and the time its flash begins at in it, null where it has none. */
-type StepTiming = { lengthMs: number; flashAtMs: number | null };
+/** What a step asks for: the length of its movements begun together, its hit and when its flash begins in it. */
+type StepTiming = {
+  movementsMs: number;
+  hit: StepHit | null;
+  flashAtMs: number | null;
+};
+
+/** What a turn gives a step: its own length, and from when in it the creature answers a hit; null at none. */
+type GivenLength = { lengthMs: number; answersFromMs: number | null };
 
 /**
  * A step under way when the pace changes begins where, at its new speed, it would have begun to be as
  * far as it is, and not where it did.
  */
 export type PlannedStep = Span &
-  StepTiming & {
+  StepTiming &
+  GivenLength & {
     /**
      * When its flash begins; null where it has none, where the limit leaves no room for it and where it
      * would show late. Nothing flashes under reduced motion, whatever stands here.
@@ -148,7 +167,7 @@ function ownTime(passed: number, givenMs: number, lengthMs: number): number {
 /** When the flash of a step begins; null where the step has none or it would have begun before `now`. */
 function flashIn(
   { begins, ends }: Span,
-  { lengthMs, flashAtMs }: StepTiming,
+  { lengthMs, flashAtMs }: Pick<PlannedStep, "lengthMs" | "flashAtMs">,
   now: number,
 ): number | null {
   if (flashAtMs === null) return null;
@@ -161,6 +180,34 @@ const withoutFlash = (step: PlannedStep): PlannedStep => ({
   flashFrom: null,
 });
 
+/**
+ * The length the turn gives each of its steps (D-831). An answer that begins at the hit makes its step
+ * longer by what goes past the movements; that much comes from the time the turn leaves free, and where
+ * it is not enough the answers are shorter by one share. One too short to be told begins with the movement.
+ */
+function lengthsIn(
+  timings: readonly StepTiming[],
+  slotMs: number,
+): GivenLength[] {
+  const past = timings.map(({ movementsMs, hit }) =>
+    hit === null ? 0 : Math.max(0, hit.atMs + hit.answerMs - movementsMs),
+  );
+  const sum = (lengths: readonly number[]) =>
+    lengths.reduce((total, ms) => total + ms, 0);
+  const movementsMs = sum(timings.map((timing) => timing.movementsMs));
+  const free = Math.max(0, slotMs - movementsMs);
+  const share = Math.min(1, free / Math.max(sum(past), ROUNDING_MS));
+  // Where the movements alone fill the turn, they and what is left of the answers go faster.
+  const pace = Math.min(1, slotMs / movementsMs);
+  return timings.map((timing, index) => {
+    const lengthMs = timing.movementsMs + past[index] * share;
+    const { hit } = timing;
+    if (hit === null || (lengthMs - hit.atMs) * pace < SHORTEST_ANSWER_MS)
+      return { lengthMs: timing.movementsMs, answersFromMs: null };
+    return { lengthMs, answersFromMs: hit.atMs };
+  });
+}
+
 /** The steps at the end of the turn at their own lengths, or through all of it at one share of them. */
 function stepsIn(
   turn: Span,
@@ -168,18 +215,23 @@ function stepsIn(
   now: number,
   slotMs = turn.ends - turn.begins,
 ): PlannedStep[] {
-  const total = timings.reduce((sum, { lengthMs }) => sum + lengthMs, 0);
-  const given = Math.min(slotMs, total);
+  const lengths = lengthsIn(timings, slotMs);
+  const total = lengths.reduce((sum, { lengthMs }) => sum + lengthMs, 0);
+  const givenMs = Math.min(slotMs, total);
   // Taken from the turn itself where the steps fill it: a rounding between the two would be a threat.
   let begins = slotMs > total ? turn.ends - total : turn.begins;
   let after = total;
-  return timings.map(({ lengthMs, flashAtMs }, index) => {
+  return lengths.map((given, index) => {
+    const { movementsMs, hit, flashAtMs } = timings[index];
+    const { lengthMs } = given;
     after -= lengthMs;
-    const span = { begins, ends: turn.ends - (after * given) / total };
+    const span = { begins, ends: turn.ends - (after * givenMs) / total };
     begins = span.ends;
     return {
       ...span,
-      lengthMs,
+      ...given,
+      movementsMs,
+      hit,
       flashAtMs,
       flashFrom: flashIn(span, { lengthMs, flashAtMs }, now),
       stillEnds: turn.begins + (slotMs * (index + 1)) / timings.length,
@@ -229,10 +281,11 @@ function dividedTurns(
   const slotMs = (ends - from) / turns.length;
   const shown = slotMs >= SHORTEST_TURN_MS;
   const edge = (index: number) => from + ((ends - from) * index) / turns.length;
-  return turns.map(({ look, stepsMs, flashesAtMs }, index) => {
+  return turns.map(({ look, stepsMs, hits, flashesAtMs }, index) => {
     const turn = { begins: edge(index), ends: edge(index + 1) };
-    const timings = stepsMs.map((lengthMs, step) => ({
-      lengthMs,
+    const timings = stepsMs.map((movementsMs, step) => ({
+      movementsMs,
+      hit: hits?.[step] ?? null,
       flashAtMs: flashesAtMs?.[step] ?? null,
     }));
     const steps = stepsIn(turn, timings, now, slotMs);

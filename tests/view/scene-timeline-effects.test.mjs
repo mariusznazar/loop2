@@ -127,10 +127,10 @@ test("„Obchód” sends one icon for its whole result, and one that brought no
 
 test("the fibre's icon flies from its prop, to the right, where the mage stands on that side of it", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // The middle of the fibre is 26 and 115; the mage's frame at 14 puts its body at 46.
+  // The middle of the fibre is 26 and 114; the mage's frame at 14 puts its body at 46.
   const scene = gathered(FIBER, { before: 0, after: 1 });
   const at = flightAt(scene, 1000);
-  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 115]);
+  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 114]);
   assert.equal(flightAt(scene, 1150).x, 36, "half way to the mage");
 });
 
@@ -451,7 +451,7 @@ test("a reading that carries the attack together with the end of a gathering sho
 
 // --- the order of the things -----------------------------------------------------------------------
 
-test("the things are ordered from the props up: fire, dust, creature, met figure, the character", () => {
+test("the things are ordered from the props up: fire, creature, met figure, the character, and the dust in front of it", () => {
   // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const fight = withRun(carrying(inCombat(), "stick", 2), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
@@ -473,10 +473,10 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     "moss.png",
     "dry-grass.png",
     "fire.png",
-    "dust.png",
     "wolf-run.png",
     "craftsman-idle",
     "mage-idle",
+    "dust.png",
   ]);
 });
 

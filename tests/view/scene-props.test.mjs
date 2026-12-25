@@ -7,6 +7,7 @@ import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   SCENE,
   SCENE_FIRE,
+  SCENE_MAGES,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
@@ -14,11 +15,12 @@ import { creaturePlace } from "../../dist/browser/view/scene-fight.js";
 import { figureLayers } from "../../dist/browser/view/scene-figure.js";
 import { chooseMovement } from "../../dist/browser/view/scene-movement.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
+import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
 import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
-import { filledAt } from "./layout-rules.mjs";
+import { FIGURES, filledAt } from "./layout-rules.mjs";
 import { decodePng } from "./png-pixels.mjs";
 
 // The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
@@ -121,9 +123,9 @@ test("every prop stands between the line of the berry bush and the mage's line, 
   }
 });
 
-/** The pixels a character fills in an image of a movement at a place, in the scene's. */
-const figurePixels = (figure, image, { mageAt, mageFaces }) =>
-  figureLayers(figure, image, {}, {}, mageFaces).flatMap((layer) => {
+/** The pixels the layers of a character fill in the scene, its frame's left edge at `mageAt`. */
+const layerPixels = (figure, layers, mageAt) =>
+  layers.flatMap((layer) => {
     const { width, height } = layer.picture;
     return filledAt(
       layer.picture,
@@ -141,6 +143,10 @@ const figurePixels = (figure, image, { mageAt, mageFaces }) =>
       },
     );
   });
+
+/** The pixels a character fills in an image of a movement at a place, in the scene's. */
+const figurePixels = (figure, image, { mageAt, mageFaces }) =>
+  layerPixels(figure, figureLayers(figure, image, {}, {}, mageFaces), mageAt);
 
 test("in every image of its movement, at both places, each character is whole in the frame and leaves a third of the prop seen", () => {
   // decision: D-364 "With „Obchód” the character crosses to the other side of the prop after each repeat"
@@ -166,6 +172,10 @@ test("in every image of its movement, at both places, each character is whole in
           const columns = pixels.map(([x]) => x);
           assert.ok(Math.min(...columns) >= 0, `${at}: out on the left`);
           assert.ok(
+            Math.min(...columns) >= FIGURES.left,
+            `${at}: left of the columns no wall may cover`,
+          );
+          assert.ok(
             Math.max(...columns) < SCENE.width,
             `${at}: out on the right`,
           );
@@ -177,6 +187,36 @@ test("in every image of its movement, at both places, each character is whole in
           );
         });
   }
+});
+
+test("a character that runs between the two places of a prop is whole in the frame, also with the longest weapon in its hand", () => {
+  for (const [resource, spot] of props)
+    for (const [archetype, figure] of Object.entries(ARCHETYPE_FIGURES)) {
+      const { first, frames } = SCENE_MAGES[archetype].run;
+      for (const { mageAt } of [spot, spot.across])
+        for (const gear of [null, { mainHand: "spear" }])
+          for (const mirrored of [false, true])
+            for (let frame = 0; frame < frames; frame++) {
+              const layers = readyFrame(
+                dressOf(archetype, gear),
+                first + frame,
+                mirrored,
+              );
+              const columns = layerPixels(figure, layers, mageAt).map(
+                ([x]) => x,
+              );
+              const at = `${archetype}, ${resource} from ${mageAt}, frame ${frame}`;
+              assert.ok(Math.min(...columns) >= 0, `${at}: out on the left`);
+              assert.ok(
+                Math.min(...columns) >= FIGURES.left,
+                `${at}: left of the columns no wall may cover`,
+              );
+              assert.ok(
+                Math.max(...columns) < SCENE.width,
+                `${at}: out on the right`,
+              );
+            }
+    }
 });
 
 test("a creature beside the mage at a prop stands whole in the frame, on the right but at both sides of the berry bush and the far side of the mushroom", () => {

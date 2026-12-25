@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Color, Scene, ShaderLib, Vector3 } from "three";
 import {
+  SCENE_LAYOUTS,
   SCENE_SNOW,
   SCENE_TREE_PICTURES,
 } from "../../dist/browser/sim/data/scene-landscape.js";
@@ -425,6 +426,38 @@ test("in any weather the ground and its marks take no more of the sky than the f
     const strip = meshes.find((mesh) => fileOf(mesh) === PEAKS.file);
     near(shaderOf(strip).uniforms.footHaze.value, share, "the strip");
   }
+});
+
+// Catches the far wall of a ravine whose foot the mist takes whole, so that its top hangs in the sky.
+test("a layout bounds how much of the sky the foot of its strips, the ground and what stands before them take, and only two ravines do", () => {
+  const shares = [0, 0.1, 0.5].map((haze) => {
+    const { meshes } = landscapeOf(
+      { ...EVERY_PART, mostFootHaze: 0.5 },
+      "perspective",
+      { ...LOOK, haze },
+    );
+    // Two strips come first, then the ground and its two marks, then what stands.
+    const [strip, , ...others] = meshes;
+    const taken = new Set(others.map(mostFogOf));
+    return [shaderOf(strip).uniforms.footHaze.value, ...taken];
+  });
+  assert.deepEqual(shares, [
+    [0.35, 0.35],
+    [0.4, 0.4],
+    [0.5, 0.5],
+  ]);
+  const { meshes } = landscapeOf(EVERY_PART);
+  for (const mesh of meshes.slice(5)) assert.equal(mostFogOf(mesh), 1);
+
+  const bounded = Object.entries(SCENE_LAYOUTS).filter(
+    ([, { mostFootHaze }]) => mostFootHaze !== undefined,
+  );
+  assert.deepEqual(bounded.map(([id]) => id).toSorted(), [
+    "ravine1",
+    "ravine3",
+  ]);
+  for (const [id, { mostFootHaze }] of bounded)
+    assert.ok(mostFootHaze < 1, `${id} keeps some of its own colour`);
 });
 
 test("with no far strip the fog hides the far ground whole, as in the forest", () => {

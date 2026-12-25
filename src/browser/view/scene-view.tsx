@@ -57,18 +57,30 @@ function Icon({ href }: { href: string }) {
 
 /**
  * How far a box `width` wide whose left edge stands at `left` in a frame `frame` wide must move to lie
- * inside it: to the right by what it overhangs on the left, to the left by what it overhangs on the
- * right, and not at all where it lies inside.
+ * inside it with at least `gap` left to each edge: to the right by what it lacks on the left, to the
+ * left by what it lacks on the right, and not at all where it keeps the gap.
  */
-function inwardShift(left: number, width: number, frame: number): number {
-  if (left < 0) return -left;
-  const overhang = left + width - frame;
-  return overhang > 0 ? -overhang : 0;
+function inwardShift(
+  left: number,
+  width: number,
+  frame: number,
+  gap: number,
+): number {
+  if (left < gap) return gap - left;
+  const over = left + width + gap - frame;
+  return over > 0 ? -over : 0;
+}
+
+/** The step of the spacing scale left between the badge and an edge of the frame, in px. */
+function edgeGap(badge: HTMLElement): number {
+  const styles = badge.ownerDocument.defaultView?.getComputedStyle(badge);
+  const step = Number.parseFloat(styles?.getPropertyValue("--space-xs") ?? "");
+  return Number.isNaN(step) ? 0 : step;
 }
 
 /**
- * Moves the badge inward where its place over the character would cut it at the edge of the frame, so
- * its words are read where the player looks (D-320). The move is the badge's own `translate`.
+ * Moves the badge inward where its place over the character would cut it at the edge of the frame or put
+ * it against that edge, so its words are read where the player looks (D-320). The move is the badge's own `translate`.
  */
 function keepInFrame(badge: HTMLElement | null): void {
   const carrier = badge?.parentElement;
@@ -78,6 +90,7 @@ function keepInFrame(badge: HTMLElement | null): void {
     carrier.offsetLeft + badge.offsetLeft,
     badge.offsetWidth,
     frame.clientWidth,
+    edgeGap(badge),
   );
   if (shift === 0) badge.style.removeProperty("translate");
   else badge.style.setProperty("translate", `${shift}px 0`);

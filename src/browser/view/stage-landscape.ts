@@ -215,9 +215,15 @@ function standingOf(
  */
 const FOOT = { height: 0.6, haze: 4, least: 0.35 };
 
-/** The share of the colour of the sky at the very foot of a far strip, and the most the ground under it takes. */
-function footHazeOf({ haze }: SceneLook): number {
-  return Math.max(FOOT.least, Math.min(FOOT.haze * haze, 1));
+/**
+ * The share of the colour of the sky at the very foot of a far strip, and the most the ground under it
+ * takes; no more than the layout lets it.
+ */
+function footHazeOf(
+  { haze }: SceneLook,
+  { mostFootHaze = 1 }: SceneLayout,
+): number {
+  return Math.max(FOOT.least, Math.min(FOOT.haze * haze, mostFootHaze));
 }
 
 type HazedShader = Pick<
@@ -226,9 +232,13 @@ type HazedShader = Pick<
 >;
 
 /** Makes the shader of a far strip, which has no fog of its own, lose its foot in the colour of the sky. */
-function hazeAtFoot(shader: HazedShader, look: SceneLook): void {
+function hazeAtFoot(
+  shader: HazedShader,
+  look: SceneLook,
+  layout: SceneLayout,
+): void {
   shader.uniforms.footSky = { value: new Color(look.sky) };
-  shader.uniforms.footHaze = { value: footHazeOf(look) };
+  shader.uniforms.footHaze = { value: footHazeOf(look, layout) };
   const declared = replacedIn(
     shader.fragmentShader,
     "void main() {",
@@ -244,11 +254,16 @@ function hazeAtFoot(shader: HazedShader, look: SceneLook): void {
 }
 
 /**
- * Makes the shader of the ground hold its fog back where a far strip stands: the fog would hide the far
- * ground whole, and the strip would hang over a band of plain sky. So the two meet in one haze.
+ * Makes the shader of the ground, and of what stands on it where the layout bounds the haze, hold its fog
+ * back where a far strip stands: the fog would hide the far ground whole, and the strip would hang over a
+ * band of plain sky. So the two meet in one haze.
  */
-function holdFogBack(shader: HazedShader, look: SceneLook): void {
-  shader.uniforms.mostFog = { value: footHazeOf(look) };
+function holdFogBack(
+  shader: HazedShader,
+  look: SceneLook,
+  layout: SceneLayout,
+): void {
+  shader.uniforms.mostFog = { value: footHazeOf(look, layout) };
   const declared = replacedIn(
     shader.fragmentShader,
     "void main() {",
@@ -297,7 +312,7 @@ export function addLandscape(
     if (layout.strips.length > 0)
       cover.onBeforeCompile = (shader) => {
         bend?.(shader);
-        holdFogBack(shader, look);
+        holdFogBack(shader, look, layout);
       };
     return cover;
   };
@@ -311,6 +326,18 @@ export function addLandscape(
     };
     return cover;
   };
+  // A layout that bounds the haze shows its strips down to the ground, so what stands before them may not
+  // be hidden whole: it would leave a hole of plain sky in that ground.
+  const standingCover = (picture: ScenePicture) => {
+    const cover = uprightCover(picture);
+    if (layout.mostFootHaze !== undefined)
+      cover.onBeforeCompile = (shader) => {
+        lightFromGround(shader);
+        bend?.(shader);
+        holdFogBack(shader, look, layout);
+      };
+    return cover;
+  };
   const stripCover = (picture: ScenePicture) => {
     const cover = uprightCover(picture);
     // At its distance the fog is whole and would hide it, so it takes its share of the sky apart.
@@ -321,7 +348,7 @@ export function addLandscape(
     cover.onBeforeCompile = (shader) => {
       lightFromGround(shader);
       bend?.(shader);
-      hazeAtFoot(shader, look);
+      hazeAtFoot(shader, look, layout);
     };
     return cover;
   };
@@ -357,7 +384,7 @@ export function addLandscape(
         new Mesh(markGeometry(mark, farScale), markCovers.get(mark.picture)),
     );
   const standing = standingOf(layout, farScale);
-  const standingCovers = coversOf(standing, uprightCover);
+  const standingCovers = coversOf(standing, standingCover);
   const standingMeshes = planted(standing, standingCovers);
 
   for (const mesh of [ground, ...marks]) mesh.receiveShadow = true;

@@ -872,3 +872,53 @@ test("when the window appears the focus moves to it, and a later draw leaves the
     );
   });
 });
+
+// Catches a window that takes its height from a fixed number in the phone layout, so that the menu bar's height or the
+// row of warnings under it leave the report a narrow strip or put the buttons under the lower edge of the screen.
+test("in the phone layout the window takes the room under the menu bar and the row of warnings, less 16 px", async () => {
+  // decision: D-370 "The window is as tall as its content, up to a part of the height of the browser window in the computer"
+  await withPage(async ({ document, window }) => {
+    let top = 140;
+    Object.defineProperty(
+      window.HTMLElement.prototype,
+      "getBoundingClientRect",
+      {
+        configurable: true,
+        value() {
+          return {
+            top: this.classList.contains("end-window") ? top : 0,
+            height: this.classList.contains("end-window-body") ? 300 : 80,
+          };
+        },
+      },
+    );
+    let resized;
+    window.ResizeObserver = class {
+      constructor(callback) {
+        resized = callback;
+      }
+      observe() {}
+      disconnect() {}
+    };
+    document.body.append(document.createElement("header"));
+    const sheet = document.createElement("style");
+    sheet.textContent = gameStylesheetText();
+    document.head.append(sheet);
+    const { container } = await draw(document, DIED);
+    const root = windowOf(container);
+    assert.equal(root.style.getPropertyValue("--end-window-offset"), "140px");
+    // The heading and the buttons, 80 px each; the part that scrolls is not counted.
+    assert.equal(root.style.getPropertyValue("--end-window-fixed"), "160px");
+    top = 190;
+    await inAct(() => resized());
+    assert.equal(root.style.getPropertyValue("--end-window-offset"), "190px");
+    const phone = [...sheet.sheet.cssRules]
+      .filter((each) => each.media?.mediaText === "(width < 1280px)")
+      .flatMap((each) => [...each.cssRules])
+      .find((each) => each.selectorText === ".end-window");
+    assert.equal(
+      phone.style.getPropertyValue("max-height").replace(/\s+/g, " "),
+      "max( var(--end-window-fixed, 0px) + var(--touch-target-min) + 2 * var(--frame-width), 100svh - var(--end-window-offset, 204px) - var(--space-l) )",
+    );
+  });
+});

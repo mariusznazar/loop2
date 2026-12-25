@@ -102,6 +102,26 @@ test("a pace changed in the threat changes only the time before the blows of tha
   ]);
 });
 
+test("a change of the pace gives the answer to a hit its time anew before the blows, and takes it as it is once they have begun", () => {
+  // decision: D-831 "The time the answer needs comes first from the threat at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
+  const turns = [{ ...KICKED, hits: [null, { atMs: 100, answerMs: 400 }] }];
+  // The threat of 100 ms, the bite to 500 and the kick, 100 ms longer for the answer, to 1000.
+  const before = planned(turns, 1000);
+  const kickAt = (leftMs, now) => {
+    const plan = planFightAnew(before, { turns, leftMs, pace: 2 }, now);
+    const { lengthMs, answersFromMs } = plan.turns[0].steps[1];
+    return [plan, lengthMs, answersFromMs];
+  };
+  const [, ...anew] = kickAt(475, 50);
+  assert.deepEqual(anew, [400, 100]);
+  const [goingOn, ...kept] = kickAt(150, 700);
+  assert.deepEqual(kept, [500, 100]);
+  assert.deepEqual(instants(goingOn, 700, 775), [
+    step(0, 1, 200),
+    step(0, 1, 350),
+  ]);
+});
+
 test("a blow under way when the pace grows goes on from where it is and ends with its turn", () => {
   const turns = [KICKED, KICKED];
   const plan = planFightAnew(

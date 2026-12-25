@@ -126,9 +126,10 @@ test("at the attack the plan runs the creature in and divides the rest of the fi
       [3650, 6000],
     ],
   );
+  // The kick of 400 ms hits after 100, and the wolf's flinch of 400 begins there.
   assert.deepEqual(steps(fight), [
-    [400, 400],
-    [400, 400],
+    [400, 500],
+    [400, 500],
   ]);
 });
 

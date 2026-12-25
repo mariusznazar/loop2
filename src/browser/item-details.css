@@ -80,3 +80,10 @@
   margin-block: var(--item-details-part-gap);
   color: var(--text-secondary);
 }
+
+/* D-396: in the phone layout each value stands under its name across the whole width, so a long name takes no room from it. */
+@media (width < 1280px) {
+  .item-details-facts {
+    grid-template-columns: 1fr;
+  }
+}

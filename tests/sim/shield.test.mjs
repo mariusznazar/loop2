@@ -178,7 +178,7 @@ test("the practice of „Unik przed ciosem” grows by one at each strike that t
 
 test("a shield wears by one blow at each blow of a creature that reaches it, and keeps the wear in its piece", () => {
   // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
-  // decision: D-481 "The break of a piece of clothing or of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of a shield's break."
+  // decision: D-481 "The break of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of it."
   // Six bites of 5 reach the shield, the wolf's seventh turn is its dodge, which no blow reaches.
   const result = resolveCombat(
     fighting(KICK, { worn: shield(20) }),
@@ -223,7 +223,7 @@ test("a shield wears by a blow that its reduction takes all of, and the damage s
 });
 
 test("a shield with its last blow left breaks at that blow, leaves its slot and its piece, and gives no sign of it in the record", () => {
-  // decision: D-481 "The break of a piece of clothing or of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of a shield's break."
+  // decision: D-481 "The break of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of it."
   // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
   // Three blows reach a shield of 3 blows: the third breaks it. The bites after it are the wolf's 7.
   const result = resolveCombat(

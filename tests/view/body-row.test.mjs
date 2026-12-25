@@ -465,6 +465,16 @@ test("the explanation of temperature gives the threshold, what happens below it 
   assert.ok(!warm.includes("0,024"));
 });
 
+test("the explanation of temperature writes a temperature of the surroundings below zero with the minus sign", () => {
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
+  // The sign is „−” (U+2212), not a hyphen.
+  const frost = bodyExplanation("temperature", {
+    ...LAS,
+    ambientTemperature: -5,
+  });
+  assert.ok(frost.includes("Otoczenie \u22125 °C"), frost);
+});
+
 test("the explanation of satiety gives the threshold, the loss of health below it and the fall a minute, from the data", () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
   const text = bodyExplanation("satiety", LAS);

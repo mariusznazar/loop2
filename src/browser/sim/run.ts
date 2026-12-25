@@ -49,7 +49,12 @@ import { sensed, wrapMinute } from "./spells.js";
 import { summoned } from "./branch-actions.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
-import { coolingTakenAway, mealMinute, wornMinute } from "./worn.js";
+import {
+  breakingClothing,
+  coolingTakenAway,
+  mealMinute,
+  wornMinute,
+} from "./worn.js";
 import { skillsOn } from "./understanding.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
@@ -98,7 +103,11 @@ export type GameEvent =
       stepTo: Hex | null;
     }
   | { kind: "activityFinished"; minute: number; activity: Activity }
-  /** The toporek a gathering wore out, in the minute the gathering ends, after its activity (D-145). */
+  /**
+   * A piece broke of its wear: the toporek a gathering wore out or the flint a striking did, after
+   * the activity that ends in that minute (D-145, D-561), or a piece of clothing worn through its
+   * minutes, after that activity and before a death (D-340, D-481).
+   */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
   | { kind: "moved"; minute: number; from: Hex; to: Hex }
@@ -565,6 +574,11 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const warmMeal = mealMinute(run.warmMeal);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
   const character = wornMinute(run.character);
+  const worn: GameEvent[] = breakingClothing(run.character).map((item) => ({
+    kind: "pieceBroke",
+    minute,
+    item,
+  }));
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
   const natureEnergy = regainedNatureEnergy(
     run.natureEnergy,
@@ -586,6 +600,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       },
       events: [
         ...streakLossEvents(run.streak, lived.healthLoss, minute),
+        ...worn,
         { kind: "characterDied", minute, cause },
       ],
       picks: false,
@@ -615,7 +630,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         streak,
         ...world,
       },
-      events: [...lossEvents, ...worldEvents],
+      events: [...lossEvents, ...worldEvents, ...worn],
       picks: false,
     };
 
@@ -653,6 +668,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       ...worldEvents,
       { kind: "activityFinished", minute, activity: finished.activity },
       ...landed.events,
+      ...worn,
     ],
     picks: true,
   };

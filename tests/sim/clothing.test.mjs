@@ -216,10 +216,10 @@ test("a cap worn through 60 minutes outside combat and the 5 minutes of an encou
 
 // Catches a piece that stays on past its minutes, one broken at the 480 minutes of its kind's data and
 // not at the 300 of its own, one that breaks a minute early or insulates nothing in its last minute,
-// one that goes to the backpack, and an event of its break.
-test("a cap with one minute left insulates through that minute and breaks in it, the head empty and no event of it", () => {
+// one that goes to the backpack, and one with no event of its break.
+test("a cap with one minute left insulates through that minute and breaks in it, the head empty and one event of it", () => {
   // decision: D-481 "Each breaks at the limit of minutes or of blows of its piece, a number the data give its kind (D-471), and leaves its slot, and its wear lasts from map run to map run, as a weapon's does, and is a number of the piece."
-  // decision: D-481 "The break of a piece of clothing or of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of a shield's break."
+  // decision: D-481 "The break of a piece of clothing gives one event of the simulation and one entry of the chronicle (D-340)."
   const start = wearing({
     head: clothing("fiberCap", 10, 298, 300),
     legs: clothing("fiberLeggings", 15),
@@ -237,8 +237,13 @@ test("a cap with one minute left insulates through that minute and breaks in it,
   assert.equal(body.temperature, 36.964);
   assert.deepEqual(
     stepped.events.map((event) => event.kind),
-    ["activityFinished", "activityStarted"],
+    ["activityFinished", "pieceBroke", "activityStarted"],
   );
+  assert.deepEqual(stepped.events[1], {
+    kind: "pieceBroke",
+    minute: 2,
+    item: "fiberCap",
+  });
   // The legs alone after it: 0.024 × 85 / 100 = 0.0204.
   assert.equal(after(stepped.run, 1).body.temperature, 36.9436);
 });

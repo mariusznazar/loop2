@@ -15,7 +15,14 @@
  * gives; the window adds no wording of its own. It imports pure functions only and builds no element
  * after a DOM module's pattern (D-265). Nothing runs when the module is imported.
  */
-import { useEffect, useId, useRef, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
@@ -25,6 +32,7 @@ import type { ChronicleEntry } from "./chronicle-entries.js";
 import { runnerWords } from "./archetype-words.js";
 import { combatText } from "./combat-line.js";
 import { ReactButton } from "./controls/react-button.js";
+import { watchSentences } from "./controls/tutorial-reach.js";
 import {
   type DiscoveryLine,
   discoveryLine,
@@ -120,10 +128,46 @@ function EndWindowButtons({
   );
 }
 
+/**
+ * Keeps on the window two properties the phone layout takes the window's height from (D-370), since the stylesheet
+ * cannot know them: `--end-window-offset`, the distance from the top of the page to the window, under the menu bar
+ * and the row of warnings, and `--end-window-fixed`, the height of what does not scroll in it. Measured when the
+ * window appears and again when the header or the row of the page's sentences changes its size, or the window of the
+ * browser does.
+ */
+function useWindowRoom(window: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const element = window.current;
+    const view = element?.ownerDocument.defaultView;
+    if (element === null || view === null || view === undefined) return;
+    const place = (): void => {
+      const top = element.getBoundingClientRect().top + view.scrollY;
+      element.style.setProperty("--end-window-offset", `${top}px`);
+      const fixed = [
+        ...element.querySelectorAll(":scope > :not(.end-window-body)"),
+      ].reduce((sum, part) => sum + part.getBoundingClientRect().height, 0);
+      element.style.setProperty("--end-window-fixed", `${fixed}px`);
+    };
+    place();
+    const Observer = view.ResizeObserver;
+    const observer =
+      typeof Observer === "function" ? new Observer(place) : null;
+    const header = element.ownerDocument.querySelector("header");
+    if (header !== null) observer?.observe(header);
+    watchSentences(observer, element.ownerDocument);
+    view.addEventListener("resize", place);
+    return () => {
+      observer?.disconnect();
+      view.removeEventListener("resize", place);
+    };
+  }, [window]);
+}
+
 /** The window once the map run has ended; it mounts when the window appears and takes the focus then. */
 function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const root = useRef<HTMLElement>(null);
   const titleId = useId();
+  useWindowRoom(root);
   // The window takes the focus once, when it appears, and never again while it stands: a later draw
   // leaves the focus where the player put it. Nothing is joined that would need undoing.
   useEffect(() => {

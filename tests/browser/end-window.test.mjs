@@ -107,6 +107,22 @@ for (const height of [740, 640])
     });
   });
 
+// Catches a window cut to a room too low for its heading and buttons, the last of them drawn outside its frame.
+test("on a screen too low for the window its frame still holds a line of the report and every button", async () => {
+  // decision: D-370 "Where that room is too low for the heading, the buttons and a line of the middle part, the window is as tall as these three and the page scrolls to its buttons."
+  await game.onPage({ layout: "phone", player }, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 440 });
+    const dialog = await openWindow(page);
+    const frame = await boxOf(dialog);
+    const buttons = await boxOf(dialog.locator(".end-window-buttons"));
+    // Precondition: the window does not fit on the screen.
+    assert.ok(buttons.y + buttons.height > 440);
+    assert.ok(buttons.y + buttons.height <= frame.y + frame.height);
+    const report = await boxOf(dialog.locator(".end-window-body"));
+    assert.ok(report.height >= TOUCH, `the report is ${report.height} high`);
+  });
+});
+
 // Catches a window with one way on drawn as the list of many: its button leaving the row of „Restart”.
 // The page is wider than a phone held upright, still in the phone layout: at 360 px the three buttons
 // fill the row to under a pixel, so whether they share it turns on how a system sets the font, while

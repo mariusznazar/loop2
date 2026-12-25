@@ -687,20 +687,24 @@
 
 /*
  * The end-of-run window in the phone layout (D-396, D-370): as wide as the content column, which is the
- * width of the window, and so tall that its buttons stay in sight. 80vh above leaves room for the menu
- * bar in a window 720 px high where the bar is one line; in a page area 360 px wide the bar wraps „Konto”
- * onto a second line and is 116 px high, and the grid of the screen puts its gap of `--space-xl`, 56 px,
- * between the bar and the window, so the window starts 172 px down and 80vh of a window 740 px high
- * (592 px) would end 23 px under its lower edge, the buttons with it. The height is the window's less 220
- * px: the 172 px, and a line of the row of warnings under the bar, about 48 px, which a failed save puts
- * there (D-208); a layout dimension, which D-43 leaves out, chosen from the measurement of the bar and
- * the window in a real browser. The unit is `svh`, the height of the window with the browser's bars
+ * width of the window, and as tall as all the room under the menu bar, and under the row of warnings
+ * where it stands, less 16 px (`--space-l`) at the bottom of the screen. The stylesheet cannot know the
+ * height of the menu bar, so `end-window.tsx` writes the distance from the top of the page to the window
+ * into `--end-window-offset`; the value beside it, which leaves room for a menu bar of two lines and for
+ * one line of warnings under it, stands only until it is written. Under a long notice (D-286) that room
+ * can be lower than the heading and the buttons, whose height it writes into `--end-window-fixed`: the
+ * window then keeps them and a line of the report, 48 px with its padding, in its frame, and the page
+ * scrolls. The unit is `svh`, the height of the window with the browser's bars
  * shown: Chrome on Android counts `vh` with its address bar hidden, while the window opens with the
  * page at its top and the bar in sight (D-370), so `vh` would put the buttons under the lower edge.
  */
 @media (width < 1280px) {
   .end-window {
-    max-height: calc(100svh - 220px);
+    max-height: max(
+      var(--end-window-fixed, 0px) + var(--touch-target-min) + 2 *
+        var(--frame-width),
+      100svh - var(--end-window-offset, 204px) - var(--space-l)
+    );
   }
 
   /*

@@ -193,3 +193,46 @@ test("a step of a later moment at an element taller than the window leaves it wh
   // them alone: 400.
   assert.equal(later(400), 400);
 });
+
+// The page of a map run on a phone: a window 360 × 640 px and a bar of tabs 52 px high that sticks to its top.
+const PHONE = { width: 360, height: 640 };
+const BAR_HEIGHT = 52;
+const ROW_FRAME = { width: 344, height: 200 };
+
+/** A scroll of a step of a later moment at `element`, under the bar of tabs, from a page scrolled well down. */
+const laterUnderBar = (element) =>
+  laterScroll({
+    element: { left: 8, right: 352, ...element },
+    size: ROW_FRAME,
+    area: PHONE,
+    zones: [],
+    phone: true,
+    cover: BAR_HEIGHT,
+    scroll: { now: 1000, max: 2000 },
+  });
+
+// Catches a step that leaves its element under the bar of tabs stuck to the top of the window, or scrolls it
+// there: the bar would lie over what the step lights up.
+test("a step of a later moment at an element under the bar of tabs, or scrolled past, scrolls its top to the foot of the bar", () => {
+  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  assert.equal(laterUnderBar({ top: 10, bottom: 85 }), -42);
+  assert.equal(laterUnderBar({ top: -125, bottom: -28 }), -177);
+  assert.equal(laterUnderBar({ top: 52, bottom: 127 }), 0);
+  // An element taller than what the bar leaves of the window stays where the player reads it.
+  assert.equal(laterUnderBar({ top: -600, bottom: 400 }), 0);
+});
+
+// Catches the scroll to the top of the window that forgets the bar of tabs, where no scroll holds the frame whole.
+test("where no scroll holds the frame whole, a step scrolls its element's top to the foot of the bar of tabs", () => {
+  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  const by = standingScroll({
+    element: { left: 8, top: 300, right: 352, bottom: 1300 },
+    size: { width: 344, height: 700 },
+    area: PHONE,
+    zones: [],
+    phone: true,
+    cover: BAR_HEIGHT,
+    scroll: { now: 0, max: 2000 },
+  });
+  assert.equal(by, 248);
+});

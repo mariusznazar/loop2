@@ -5,7 +5,7 @@
 import { gearSlots, newGear, newGearPieces } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { GearSlot } from "./data/gear.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import type { Piece } from "./pieces.js";
 import type { GearPieces, RunCharacter, WarmMeal } from "./types.js";
@@ -118,4 +118,11 @@ export function wornMinute<C extends Worn>(worn: C): C {
       gearPieces: { ...after.gearPieces, [slot]: left },
     };
   }, worn);
+}
+
+/** The pieces of clothing that break in the game minute `wornMinute` counts, in the order of the gear slots. */
+export function breakingClothing(worn: Worn): ItemId[] {
+  return clothingOn(worn.gearPieces).flatMap(({ piece }) =>
+    wornOnce(piece) === null ? [piece.kind] : [],
+  );
 }
