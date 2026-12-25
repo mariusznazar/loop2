@@ -15,7 +15,9 @@
       "fiber-tunic",
       "leather-tunic",
       "fur-tunic",
-      "fiber-leggings"
+      "fiber-leggings",
+      "hide-shield",
+      "hide-carrier"
     ]
   },
   "cells": [

@@ -97,6 +97,8 @@ function layersOf(
       leatherTunic: layer("leather-tunic"),
       furTunic: layer("fur-tunic"),
       fiberLeggings: layer("fiber-leggings"),
+      hideShield: layer("hide-shield"),
+      hideCarrier: layer("hide-carrier"),
     },
   };
 }

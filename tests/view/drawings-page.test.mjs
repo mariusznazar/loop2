@@ -567,6 +567,8 @@ test("the choice of the outfit lists the outfits of the data and dresses the fig
         "nogawice z włókna",
         "kaftan ze skóry",
         "kaftan z futra",
+        "tarcza ze skóry",
+        "nosidło ze skóry",
         "komplet: kaftan z włókna",
         "komplet: kaftan ze skóry",
         "komplet: kaftan z futra",

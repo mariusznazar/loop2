@@ -772,6 +772,8 @@ const LAYERS = [
   "fiber-leggings",
   "fiber-tunic",
   "fur-tunic",
+  "hide-carrier",
+  "hide-shield",
   "leather-tunic",
   "start-head",
   "start-legs",
