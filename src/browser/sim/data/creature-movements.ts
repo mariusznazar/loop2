@@ -3,6 +3,7 @@
  * fight. An image is one frame of one of that animal's own sheets, moved by whole pixels; the rhythm,
  * the repeating and the still picture are those of a character's movement (D-710).
  */
+import type { LastingEffect } from "./actions.js";
 import type { CreatureId } from "./creatures.js";
 import type { TimedMovement } from "./movements.js";
 import type { SceneCreatureSheets, ScenePicture } from "./scene.js";
@@ -60,6 +61,30 @@ export const CREATURE_BACKS: Record<
     poses: [0, 0, 1, 1, 0, 0, 0, 4, 4, 0, 0],
   },
 };
+
+/**
+ * How far the sign of an effect goes with the part of a creature it stands at, by whole pixels the way
+ * the creature faces and up, in a frame whose drawing carries that part away while the frame itself
+ * stays: the fox leaps to a bite with its fore paws off the ground, and the sign of the cut of its blows
+ * stands at them. In the other frames a sign goes with the frame alone.
+ */
+export const CREATURE_SIGN_SHIFTS: Partial<
+  Record<
+    CreatureId,
+    Partial<
+      Record<
+        CreatureImage["sheet"],
+        Readonly<Record<number, SignShifts | undefined>>
+      >
+    >
+  >
+> = {
+  fox: { bite: { 2: { blowCut: { forward: 10, up: 6 } } } },
+};
+
+export type SignShifts = Partial<
+  Record<LastingEffect["kind"], { forward: number; up: number }>
+>;
 
 export type CreatureImage = {
   /** One of the creature's sheets in `SCENE_CREATURES`, or `poses`, its sheet in `CREATURE_POSES`. */

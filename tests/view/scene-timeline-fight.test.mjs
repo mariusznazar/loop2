@@ -25,6 +25,7 @@ import {
 
 const EXPLORE = { kind: "explore" };
 const KICK = { kind: "kick" };
+const KICK_PAW = { kind: "kickPaw" };
 const SPARK = { kind: "spark" };
 const GALE = { kind: "gale" };
 const EMBER = { kind: "ember" };
@@ -72,19 +73,30 @@ const ATTACKED = [{ kind: "attacked", minute: 2, creature: "wolf" }];
 /** The state before the attack, the mage waiting in the clearing. */
 const before = () => withRun(sent(), { minute: 1, current: null });
 
-/** A scene that reads at 1000 the attack of the wolf, with the turns given. */
-function attacked(turns = THREE_KICKS, { pace = 1, from, ...options } = {}) {
+/** A scene that reads at 1000 the attack of the wolf or another creature, with the turns given. */
+function attacked(
+  turns = THREE_KICKS,
+  { pace = 1, from, creatureId = "wolf", ...options } = {},
+) {
+  const combat = { ...COMBAT, creatureId };
+  const attack = {
+    activeCombat: combat,
+    lastCombat: { ...combat, result: null },
+  };
   const scene = sceneOf(from ?? before(), {
     turns: { kind: "noEncounter" },
     ...options,
   });
   return scene
     .tells(turns)
-    .read(1000, { ...fighting({}, from), pace }, ATTACKED);
+    .read(1000, { ...fighting(attack, from), pace }, [
+      { ...ATTACKED[0], creature: creatureId },
+    ]);
 }
 
-const wolfOf = (shown) =>
-  shown.things.find((thing) => fileOf(thing).startsWith("wolf-"));
+const beastOf = (shown, creatureId) =>
+  shown.things.find((thing) => fileOf(thing).startsWith(`${creatureId}-`));
+const wolfOf = (shown) => beastOf(shown, "wolf");
 /** The wolf as its file, the frame of it and the left edge of its frame. */
 const wolf = (shown) => {
   const thing = wolfOf(shown);
@@ -253,6 +265,42 @@ test("the fire goes down with the back of a wolf that falls, and the ice stays a
   // below its place; the back of the lying wolf is 14 lower than that of the standing one.
   assert.deepEqual(signs(5645), ["wolf-idle.png", 0, 114, 138]);
   assert.deepEqual(signs(5990), ["wolf-death.png", 3, 128, 138]);
+});
+
+test("the sign of a hurt fore paw goes with the paws of a fox that leaps to a bite, and only with the frame of a wolf and a bear", () => {
+  // decision: D-833 "The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight."
+  for (const [creatureId, from, paws] of [
+    ["fox", undefined, [10, 6]],
+    ["fox", doing(EXPLORE), [10, 6]],
+    ["wolf", undefined, [0, 0]],
+    ["bear", undefined, [0, 0]],
+  ]) {
+    const scene = attacked(turnsOf(KICK_PAW, KICK, KICK), { from, creatureId });
+    // How far the sign stands off the frame of the creature, the way it faces and up, in the leap of a
+    // bite and in every other frame.
+    const leap = new Set();
+    const other = new Set();
+    // From the threat of the second turn, with the sign on, to the end of the last.
+    for (let ms = 2700; ms < 6000; ms += 50) {
+      const shown = scene.at(ms);
+      const [sign] = marked(shown, "sign");
+      const beast = beastOf(shown, creatureId);
+      const leaps =
+        fileOf(beast) === `${creatureId}-bite.png` && beast.frame === 2;
+      const across = Math.round(sign.x - beast.x);
+      const forward = beast.faces === "left" ? -across : across;
+      (leaps ? leap : other).add(`${forward} ${beast.y - sign.y}`);
+    }
+    assert.deepEqual([leap.size, other.size], [1, 1], creatureId);
+    const [there, usual] = [leap, other].map((set) =>
+      [...set][0].split(" ").map(Number),
+    );
+    assert.deepEqual(
+      [there[0] - usual[0], there[1] - usual[1]],
+      paws,
+      creatureId,
+    );
+  }
 });
 
 test("the weapon is in the hand until it breaks, and its halves then lie behind the mage", () => {

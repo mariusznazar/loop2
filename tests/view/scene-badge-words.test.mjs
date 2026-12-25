@@ -149,9 +149,11 @@ test("no words stand over the mage while it waits, in combat and after an end of
 /**
  * Gives the elements of the scene the measures a browser would: the frame is 672 px wide, the carrier
  * of the badge stands at `carrierLeft` and the badge, 150 px wide, at `badgeLeft` inside it. What a
- * case changes it changes in the returned object.
+ * case changes it changes in the returned object. The page here has no stylesheet, so the root gets the
+ * spacing step the badge keeps from the edge.
  */
 function layOut(window, measures) {
+  window.document.documentElement.style.setProperty("--space-xs", "4px");
   const byClass = (element, names) => {
     for (const [name, value] of Object.entries(names))
       if (element.classList.contains(name)) return value();
@@ -178,12 +180,12 @@ const shiftOf = (scene) => {
   return value === "" ? 0 : Number.parseFloat(value);
 };
 
-// Catches a badge that is cut at the edge of the frame where the mage stands near it: it must be
-// moved inward by as much as it overhangs, to the left at the right edge and to the right at the left,
-// and left where it is. The overhang is written out from the measures: the badge's left edge is the
-// carrier's plus its own, so 0 + (−11) at the left edge, 544 + (−11) + 150 = 683 > 672 at the right,
-// and 272 + (−11) inside.
-test("a badge that would overhang the frame at its left or right edge is moved inward by what it overhangs, and one inside is left where it is", async () => {
+// Catches a badge that is cut at the edge of the frame or touches it where the mage stands near it: it
+// must be moved inward until the step `--space-xs`, 4 px, is left, to the left at the right edge and to
+// the right at the left, and left where it is where it keeps the step. The move is written out from the
+// measures: the badge's left edge is the carrier's plus its own, so 0 + (−11) and 15 to 4 at the left
+// edge, 544 + (−11) + 150 = 683 and 15 to 668 at the right, and 272 + (−11) inside.
+test("a badge nearer than 4 px to the left or right edge of the frame is moved inward until 4 px are left, and one farther off is left where it is", async () => {
   await withPage(async (page) => {
     const measures = {
       frameWidth: 672,
@@ -195,17 +197,28 @@ test("a badge that would overhang the frame at its left or right edge is moved i
     const draw = () =>
       drawn(page, doing({ kind: "gather", resource: "stick" }));
 
-    assert.equal(shiftOf(await draw()), 11, "at the left edge");
+    assert.equal(shiftOf(await draw()), 15, "at the left edge");
 
     measures.carrierLeft = 544;
-    assert.equal(shiftOf(await draw()), -11, "at the right edge");
+    assert.equal(shiftOf(await draw()), -15, "at the right edge");
+
+    measures.carrierLeft = 12;
+    assert.equal(shiftOf(await draw()), 3, "inside, 1 px from the left edge");
+
+    measures.carrierLeft = 532;
+    assert.equal(shiftOf(await draw()), -3, "inside, 1 px from the right");
+
+    for (const carrierLeft of [15, 529]) {
+      measures.carrierLeft = carrierLeft;
+      assert.equal(shiftOf(await draw()), 0, "4 px from an edge");
+    }
 
     measures.carrierLeft = 272;
     assert.equal(shiftOf(await draw()), 0, "inside the frame");
 
     measures.carrierLeft = 5;
     measures.badgeLeft = -30;
-    assert.equal(shiftOf(await draw()), 25, "a carrier that is not at 0");
+    assert.equal(shiftOf(await draw()), 29, "a carrier that is not at 0");
   });
 });
 
@@ -224,15 +237,15 @@ test("a badge moved inward is placed again where the window is resized", async (
       page,
       doing({ kind: "gather", resource: "stick" }),
     );
-    assert.equal(shiftOf(scene), -11, "at the right edge of the large frame");
+    assert.equal(shiftOf(scene), -15, "at the right edge of the large frame");
 
     // The window gets narrower: the frame is 336 px wide and the carrier stands at 272, so the badge,
-    // from 261 to 411, overhangs by 75.
+    // from 261 to 411, overhangs by 75 and leaves 4 px.
     measures.frameWidth = 336;
     measures.carrierLeft = 272;
     await inAct(() =>
       page.window.dispatchEvent(new page.window.Event("resize")),
     );
-    assert.equal(shiftOf(scene), -75, "at the right edge of the small frame");
+    assert.equal(shiftOf(scene), -79, "at the right edge of the small frame");
   });
 });

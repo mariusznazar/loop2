@@ -8,6 +8,7 @@ import {
   CREATURE_BOXES,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
+  CREATURE_SIGN_SHIFTS,
 } from "../../dist/browser/sim/data/creature-movements.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { EFFECT_SIGNS } from "../../dist/browser/sim/data/fight-effects.js";
@@ -226,5 +227,31 @@ test("each creature has how far its back sinks in every frame of a bite, a fall 
         `${creature} ${sheet}`,
       );
     }
+  }
+});
+
+test("the sign at a fore paw goes by as much as the paws do in a drawing that lifts them", () => {
+  // decision: D-833 "The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight."
+  const { along } = EFFECT_SIGNS.blowCut.images[0].place;
+  for (const [creature, sheets] of Object.entries(CREATURE_SIGN_SHIFTS)) {
+    const { left, right } = CREATURE_BOXES[creature];
+    const column = Math.round(left + along * (right - left));
+    /** The lowest row of the paws within 6 columns of `middle`. */
+    const paws = (sheet, frame, middle) =>
+      lowestRow(
+        framePixels(sheetsOf(creature)[sheet], frame).map((row) =>
+          row.slice(middle - 6, middle + 7),
+        ),
+      );
+    const standing = paws("idle", 0, column);
+    for (const [sheet, frames] of Object.entries(sheets))
+      for (const [frame, { blowCut }] of Object.entries(frames)) {
+        const middle = column - blowCut.forward;
+        assert.equal(
+          standing - paws(sheet, Number(frame), middle),
+          blowCut.up,
+          `${creature} ${sheet} ${frame}`,
+        );
+      }
   }
 });
