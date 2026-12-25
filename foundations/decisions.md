@@ -5633,8 +5633,9 @@ at least 3:1 against the ground it lies on.
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
   invariant and no test checks where the pixels of a picture come from, that a picture of the pack
-  gives way only to a drawing the human chose, what the view draws without a file, and that the
-  colour of an effect other than the frost stands out from the ground. An
+  gives way only to a drawing the human chose, that the campfire behind the login card is dimmed
+  with the rest of the picture, what the view draws without a file, and that the colour of an effect
+  other than the frost stands out from the ground. An
   agent compares a change with that part:
   - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
     Pixel Crawler; the snow,
@@ -15617,13 +15618,14 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
-- **Verification:** No invariant and no test checks the carry of a shield's wear through a map run, or
-  the item of „Plecy” worn through the game minutes of map runs. An agent compares a change with that
-  part:
+- **Verification:** No invariant and no test checks the carry of a shield's wear through a map run,
+  the chronicle at the break of a shield, or the item of „Plecy” worn through the game minutes of map
+  runs. An agent compares a change with that part:
   - complies: the item of „Plecy” raising the backpack by the same pieces after many map runs as when
     it was made
   - violates: a shield that enters its next map run with the blows it took set back to nothing; an
-    item of „Plecy” that wears with the minutes it is worn
+    entry of the chronicle at the break of a shield; an item of „Plecy” that wears with the minutes it
+    is worn
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by

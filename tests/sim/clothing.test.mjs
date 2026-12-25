@@ -216,7 +216,7 @@ test("a cap worn through 60 minutes outside combat and the 5 minutes of an encou
 
 // Catches a piece that stays on past its minutes, one broken at the 480 minutes of its kind's data and
 // not at the 300 of its own, one that breaks a minute early or insulates nothing in its last minute,
-// one that goes to the backpack, and an event of its break.
+// one that goes to the backpack, and one with no event of its break.
 test("a cap with one minute left insulates through that minute and breaks in it, the head empty and one event of it", () => {
   // decision: D-481 "Each breaks at the limit of minutes or of blows of its piece, a number the data give its kind (D-471), and leaves its slot, and its wear lasts from map run to map run, as a weapon's does, and is a number of the piece."
   // decision: D-481 "The break of a piece of clothing gives one event of the simulation and one entry of the chronicle (D-340)."
