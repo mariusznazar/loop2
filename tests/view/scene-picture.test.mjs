@@ -1544,13 +1544,21 @@ test("a meeting shows the icon of the archetype on one plaque after the things i
 });
 
 // Catches a figure that stands for no meeting, outlives the stop or stands at the end of the map run.
-test("the drawing holds the met archetype's sheets at the stop of its meeting alone", () => {
+test("the drawing holds the met archetype in its starting clothes at the stop of its meeting alone", () => {
   // decision: D-322 "Where the map run ends in that game minute, the scene shows no such figure"
   const meeting = discovering({ archetypes: ["craftsman"] });
   const { met } = sceneDrawing(meeting);
   assert.deepEqual(
-    [met.idle.href, met.run.href, met.idle.frames, met.run.frames],
-    ["/sprites/craftsman-idle.png", "/sprites/craftsman-run.png", 4, 6],
+    [met.dress.map(({ pictures }) => pictures.frames.file), met.run.frames],
+    [
+      [
+        "craftsman-body.png",
+        "craftsman-start-legs.png",
+        "craftsman-start-torso.png",
+        "craftsman-start-head.png",
+      ],
+      6,
+    ],
   );
   assert.equal(sceneDrawing(discovering({ creatures: ["wolf"] })).met, null);
   assert.equal(sceneDrawing({ ...meeting, discovery: null }).met, null);

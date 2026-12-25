@@ -45,7 +45,7 @@ import {
   WALK_MS,
 } from "./scene-movement.js";
 import type { Doing, MovementData } from "./scene-movement.js";
-import type { SceneDrawing } from "./scene-picture.js";
+import type { SceneDrawing, SceneMet } from "./scene-picture.js";
 import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
 import {
@@ -329,7 +329,7 @@ function lyingNow(
     memory.fight?.place.creature ??
     creaturePlace(
       characterX(shown, instant),
-      drawing.mage.idle.width,
+      drawing.mage.figure.frame.width,
       SCENE_CREATURES[creature].bite.width,
       SCENE.width,
     );
@@ -360,8 +360,22 @@ function creatureEndThings(
 }
 
 /**
+ * The met archetype in one frame of a ready sheet, standing where `place` says: a figure of its
+ * starting clothes (D-322).
+ */
+function metThing(
+  { figure, dress, columns }: SceneMet,
+  sheet: "idle" | "run",
+  frame: number,
+  { x, y, faces }: Pick<SceneFigure, "x" | "y" | "faces">,
+): SceneFigure {
+  const column = columns[sheet].first + frame;
+  return readyFigure(figure, dress, column, { x, y, faces });
+}
+
+/**
  * The met archetype: standing beside the mage at the stop of its meeting, and after „Wznów” running off
- * to the right edge; its sheets face right. It stands beside the place where the mage is drawn, which for
+ * to the right edge; its frames face right. It stands beside the place where the mage is drawn, which for
  * a walk that is over at once under reduced motion is the walk's place, and the mage turns to it there.
  */
 function figureThings(
@@ -370,27 +384,20 @@ function figureThings(
   shown: Shown,
   instant: SceneInstant,
   lying: CreatureId | null,
-): { things: SceneThing[]; mageFaces: Facing | null } {
+): { things: SceneFigure[]; mageFaces: Facing | null } {
   const mage =
     onTheWay(shown, instant) && memory.round === null
       ? shown
       : { x: characterX(shown, instant), from: null };
   const standing = metFigure(drawing, mage, lying);
   const things =
-    standing === null
-      ? []
-      : [
-          thingOf(standing.idle, {
-            faces: standing.faces,
-            mirrored: standing.faces === "left",
-          }),
-        ];
+    standing === null ? [] : [metThing(standing.met, "idle", 0, standing)];
   const { shown: out, start } = memory.figureEffects;
   const share = effectShare(start, instant);
   if (out !== null && share !== null) {
-    const x = out.sprite.x + ran(out.run, share, instant);
-    const frame = onceFrame(out.sprite, share, instant);
-    things.push(thingOf(out.sprite, { frame, x }));
+    const x = out.x + ran(out.run, share, instant);
+    const frame = onceFrame(out.met.run, share, instant);
+    things.push(metThing(out.met, "run", frame, { ...out, x }));
   }
   return { things, mageFaces: standing?.mageFaces ?? null };
 }

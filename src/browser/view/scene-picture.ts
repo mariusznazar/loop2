@@ -37,11 +37,14 @@ import type {
 import { dressOf, type Dress } from "./worn-layers.js";
 
 /**
- * The archetype the player meets at this stop (D-541): the sheets of its figure and the key that tells
- * one meeting from the next. Where it stands is the scene's to say from where the mage is drawn
- * (`metFigure`).
+ * The archetype the player meets at this stop (D-541): its figure in its starting clothes, the frames
+ * its run off counts, and the key that tells one meeting from the next. Where it stands is the scene's
+ * to say from where the mage is drawn (`metFigure`).
  */
-export type SceneMet = { key: string; idle: SceneSprite; run: SceneSprite };
+export type SceneMet = { key: string } & Pick<
+  SceneDrawing["mage"],
+  "figure" | "dress" | "columns" | "run"
+>;
 
 /** The scene of the map run as plain data for drawing; pure, no DOM, no URL built from a name. */
 export type SceneDrawing = {
@@ -131,11 +134,12 @@ function metOf(
 ): SceneMet | null {
   const archetype = state.discovery?.archetypes[0];
   if (standing !== "discovery" || archetype === undefined) return null;
-  const sheets = MAGES[archetype];
   return {
     key: `met:${run.minute}`,
-    idle: spriteOf(sheets.idle),
-    run: spriteOf(sheets.run),
+    figure: ARCHETYPE_FIGURES[archetype],
+    dress: dressOf(archetype, null),
+    columns: SCENE_LAYER_SHEETS[archetype],
+    run: spriteOf(MAGES[archetype].run),
   };
 }
 

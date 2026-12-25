@@ -197,7 +197,7 @@ export function creatureStands(
     ? null
     : creaturePlace(
         shown.x,
-        drawing.mage.idle.width,
+        drawing.mage.figure.frame.width,
         drawing.creature.bite.width,
         SCENE.width,
       );
@@ -448,7 +448,7 @@ function effectsAfter(
     state,
     events,
     memory.fight?.place.x ?? shown.x,
-    drawing.mage.idle.width,
+    drawing.mage.figure.frame.width,
     SCENE.width,
   );
   const start = reading.times.scene;

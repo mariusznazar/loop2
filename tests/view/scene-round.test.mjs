@@ -239,11 +239,9 @@ for (const [where, ms, x] of PLACES) {
       .at(ms)
       .things.find((thing) => fileOf(thing) === "craftsman-idle.png");
     assert.equal(figure.x, x + 28);
-    const [mage] = scene
+    const mage = scene
       .at(ms)
-      .things.filter(
-        (thing) => "layers" in thing || fileOf(thing).startsWith("mage"),
-      );
+      .things.find((thing) => fileOf(thing).startsWith("mage"));
     assert.equal(mage.x, x);
   });
 }

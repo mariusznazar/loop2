@@ -7,7 +7,7 @@ import {
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
-import { doing, withRun } from "./scene-timeline-fixture.mjs";
+import { doing, sceneOf, withRun } from "./scene-timeline-fixture.mjs";
 
 // The frame is 336 pixels wide and the mage's frame 64, its figure within columns 20 to 44 where it faces
 // right and 19 to 43 where it faces left (`SCENE_FIGHT`); those envelopes stand 2 clear columns apart, so
@@ -92,8 +92,8 @@ test("the met craftsman stands on the right of the mage, the two facing each oth
   const { stop, memory } = stopAfterSticks();
   const figure = figureOf(stop, memory);
   assert.deepEqual(
-    [figure.idle.href, figure.idle.x, figure.idle.y, figure.faces],
-    ["/sprites/craftsman-idle.png", AT_STICKS + 28, GROUND, "left"],
+    [figure.x, figure.y, figure.faces],
+    [AT_STICKS + 28, GROUND, "left"],
   );
   assert.equal(memory.shown.facing, "right");
 });
@@ -109,7 +109,7 @@ test("the craftsman stands on the left where the figure does not fit on the righ
   ]) {
     const memory = standingAt(mageX, state);
     const figure = figureOf(state, memory);
-    assert.deepEqual([figure.idle.x, figure.faces], [x, faces], `${mageX}`);
+    assert.deepEqual([figure.x, figure.faces], [x, faces], `${mageX}`);
     assert.equal(memory.shown.facing, faces === "left" ? "right" : "left");
   }
   const walking = walkingTo(
@@ -137,7 +137,7 @@ test("with a wolf attacking in the same minute the craftsman stands on the other
   ]) {
     const memory = standingAt(mageX, state);
     const figure = figureOf(state, memory);
-    assert.deepEqual([figure.idle.x, figure.faces], [x, faces], `${mageX}`);
+    assert.deepEqual([figure.x, figure.faces], [x, faces], `${mageX}`);
     assert.equal(memory.shown.facing, mageFaces, `${mageX}`);
   }
 });
@@ -147,7 +147,7 @@ test("a scene drawn first at the stop, as after a load, puts the craftsman besid
   const state = meeting();
   const memory = read(firstMemory(state, []), state);
   assert.equal(memory.shown.x, RIGHT_EDGE);
-  assert.equal(figureOf(state, memory).idle.x, 247);
+  assert.equal(figureOf(state, memory).x, 247);
 });
 
 test("no craftsman stands where the map run ends in the minute of the meeting", () => {
@@ -169,8 +169,8 @@ test("after „Wznów” the craftsman runs from its place to the right edge, on
   const after = read(memory, resumed);
   const { shown } = after.figureEffects;
   assert.deepEqual(
-    [shown.sprite.href, shown.sprite.x, shown.sprite.y, shown.faces, shown.run],
-    ["/sprites/craftsman-run.png", 70, GROUND, "right", 266],
+    [shown.x, shown.y, shown.faces, shown.run],
+    [70, GROUND, "right", 266],
   );
   assert.equal(figureOf(resumed, after), null);
   assert.equal(after.shown.facing, "right");
@@ -209,4 +209,37 @@ test("a map run that ends or starts anew at the stop runs no craftsman off", () 
     { kind: "noEncounter" },
   );
   assert.equal(anew.figureEffects.shown, null);
+});
+
+test("the met craftsman stands and runs off as a figure in its starting clothes, whatever the character wears", () => {
+  // decision: D-322 "At the discovery of an archetype (D-541) the icon of the archetype comes out on a plaque as the icon of every other thing discovered does, and the figure of the archetype already stands beside the character in its starting clothes and in the frames of standing"
+  const { character } = doing(EXPLORE).run;
+  const gear = {
+    ...character.gear,
+    head: "fiberCap",
+    torso: "leatherTunic",
+    legs: "fiberLeggings",
+  };
+  const worn = { character: { ...character, gear } };
+  const stop = meeting(EXPLORE, worn);
+  const scene = sceneOf(doing(GATHER, worn)).read(1000, stop);
+  const filesAt = (ms) => {
+    const met = scene
+      .at(ms)
+      .things.find((thing) =>
+        thing.layers?.some(({ picture }) =>
+          picture.file.startsWith("craftsman-"),
+        ),
+      );
+    return [...new Set(met?.layers.map(({ picture }) => picture.file))].sort();
+  };
+  const STARTING = [
+    "craftsman-body.png",
+    "craftsman-start-head.png",
+    "craftsman-start-legs.png",
+    "craftsman-start-torso.png",
+  ];
+  assert.deepEqual(filesAt(1000), STARTING);
+  scene.read(1000, { ...stop, paused: false, discovery: null });
+  assert.deepEqual(filesAt(1150), STARTING);
 });

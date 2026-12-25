@@ -492,6 +492,12 @@ const resumed = () => ({ ...meeting(), paused: false, discovery: null });
 const craftsmanOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("craftsman"));
 // The craftsman is a figure too, so the character is told apart by its own sheets.
+/** Whether the layers of a figure are turned over; of a figure it is all of them or none. */
+const mirroredOf = (figure) => {
+  const turned = new Set(figure.layers.map((layer) => layer.mirrored));
+  assert.equal(turned.size, 1);
+  return turned.has(true);
+};
 const mageOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("mage-"));
 
@@ -504,10 +510,10 @@ test("the met craftsman stands on its first frame beside the held mage, and the 
   const shown = metAtSticks().at(1000);
   const figure = craftsmanOf(shown);
   assert.deepEqual(
-    [...image(figure), figure.x, figure.y, figure.faces, figure.mirrored],
+    [...image(figure), figure.x, figure.y, figure.faces, mirroredOf(figure)],
     ["craftsman-idle.png", 0, 70, 136, "left", true],
   );
-  assert.equal(craftsmanOf(metAtSticks().at(1500)).frame, 0);
+  assert.equal(image(craftsmanOf(metAtSticks().at(1500)))[1], 0);
   assert.equal(mageOf(shown).faces, "right");
   assert.ok(shown.things.indexOf(figure) < shown.things.indexOf(mageOf(shown)));
 });
@@ -517,7 +523,7 @@ test("after „Wznów” the craftsman runs off to the right edge in its frames 
   const scene = metAtSticks().read(1000, resumed());
   const at = (ms) => {
     const figure = craftsmanOf(scene.at(ms));
-    return [...image(figure), figure.x, figure.mirrored];
+    return [...image(figure), figure.x, mirroredOf(figure)];
   };
   assert.deepEqual(at(1000), ["craftsman-run.png", 0, 70, false]);
   assert.deepEqual(at(1150), ["craftsman-run.png", 3, 203, false]);

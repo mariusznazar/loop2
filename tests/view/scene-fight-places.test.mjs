@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import {
   SCENE,
   SCENE_CREATURES,
   SCENE_FIGHT,
-  SCENE_MAGES,
+  SCENE_LAYER_SHEETS,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import { metFigure } from "../../dist/browser/view/scene-archetype.js";
 import { creaturePlace } from "../../dist/browser/view/scene-fight.js";
+import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
 import { filledAt } from "./layout-rules.mjs";
+import { decodePng } from "./png-pixels.mjs";
 
 // The line a character stands on, the width of its frame, and the columns at the front of the fox's
 // figure that are its muzzle.
@@ -38,6 +41,35 @@ const sheetPixels = (sheet, cell, left, bottom, mirrored) =>
     mirrored ? sheet.width - 1 - x : x,
     y,
   ]);
+
+const decoded = new Map();
+const pixelsOf = (file) => {
+  if (!decoded.has(file)) decoded.set(file, decodePng(file).pixels);
+  return decoded.get(file);
+};
+
+/**
+ * The filled pixels of a character in its starting clothes in the frame of a ready sheet at `column` of
+ * its layers' frames pictures, which hold a line of cells for each depth, placed as `sheetPixels` does.
+ */
+function characterPixels(archetype, column, left, bottom, mirrored) {
+  return readyFrame(dressOf(archetype, null), column, false).flatMap(
+    ({ picture: { file, width, height, frames }, cell }) => {
+      const sheet = pixelsOf(file);
+      const filled = [];
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const line = Math.floor(cell / frames) * height + y;
+          if (sheet[line][(cell % frames) * width + x][3] > 0)
+            filled.push([
+              left + (mirrored ? width - 1 - x : x),
+              bottom - height + y,
+            ]);
+        }
+      return filled;
+    },
+  );
+}
 
 const meet = (a, b) => {
   const taken = new Set(a.map(String));
@@ -71,10 +103,10 @@ test("a creature stands clear of a character that lies dead beside it, on either
         creature.x >= 0 && creature.x + creature.width <= SCENE.width,
         `${id} at ${mageX}: out of the scene`,
       );
-      for (const [archetype, { death }] of Object.entries(SCENE_MAGES)) {
-        const lying = sheetPixels(
-          death,
-          death.frames - 1,
+      for (const [archetype, { death }] of Object.entries(SCENE_LAYER_SHEETS)) {
+        const lying = characterPixels(
+          archetype,
+          death.first + death.frames - 1,
           mageX,
           GROUND,
           creature.side === "left",
@@ -108,25 +140,25 @@ test("the muzzle of the fox does not reach the mushroom in a fight at the herb, 
 
 test("the figure of an archetype met beside an attacking creature stands on neither the creature nor the character", () => {
   for (const [id, sheets] of Object.entries(SCENE_CREATURES))
-    for (const [archetype, sheet] of Object.entries(SCENE_MAGES))
+    for (const [archetype, { idle }] of Object.entries(SCENE_LAYER_SHEETS))
       for (const mageX of PLACES) {
         const creature = standingCreature(id, mageX);
         const drawing = {
-          met: { key: "met", idle: sheet.idle },
+          met: { key: "met" },
           creature: { bite: sheets.bite },
-          mage: { idle: sheet.idle },
+          mage: { figure: ARCHETYPE_FIGURES[archetype] },
         };
         const figure = metFigure(drawing, { x: mageX, from: null });
-        const met = sheetPixels(
-          sheet.idle,
-          0,
-          figure.idle.x,
+        const met = characterPixels(
+          archetype,
+          idle.first,
+          figure.x,
           GROUND,
           figure.faces === "left",
         );
-        const mage = sheetPixels(
-          sheet.idle,
-          0,
+        const mage = characterPixels(
+          archetype,
+          idle.first,
           mageX,
           GROUND,
           creature.side === "left",
