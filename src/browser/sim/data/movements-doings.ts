@@ -18,9 +18,18 @@ import type {
   MovementImage,
   PartPose,
   Plays,
-  ThingPose,
 } from "./movements.js";
-import { AT_SIDE } from "./ready-hands.js";
+import {
+  AHEAD,
+  AT_SIDE,
+  BACK,
+  DOWN_AHEAD,
+  DOWN_BEHIND,
+  HANGS,
+  RISES,
+  UP_AHEAD,
+  UP_BEHIND,
+} from "./ready-hands.js";
 
 type Parts = MovementImage["parts"];
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
@@ -36,16 +45,6 @@ const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
 const WAIST: Arm = { drawing: "bent" };
 const BROW: Arm = { drawing: "bent", turns: 1 };
 const CHEST: Arm = { drawing: "folded" };
-
-/** Where a held thing points; one that has no way of its own hangs. */
-const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
-const RISES: ThingPose = { drawing: "straight", turns: 2 };
-const BACK: ThingPose = { drawing: "straight", turns: 3 };
-const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
-const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
-const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
-const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
 
 const image = (
   torso: Parts["torso"]["drawing"],

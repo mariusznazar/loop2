@@ -2,7 +2,8 @@
  * The near hand of each ready frame of each archetype and how the weapon the character wields lies in it
  * (D-540), by the column of the frame in the pictures of the layers. A finished frame keeps no point of
  * its hand, so it is written here: the place and the depth are those the materials of the character give
- * (`joinFigure` in `scripts/mage-sprites.mjs`), and a test holds the two together.
+ * (`joinFigure` in `scripts/mage-sprites.mjs`), and a test holds the two together. The ways a held thing can
+ * point, which the movements and these frames share, stand here too.
  */
 import type { ArchetypeId } from "./archetypes.js";
 import type { CellPixel } from "./figures.js";
@@ -16,13 +17,15 @@ export type ReadyHand = CellPixel & {
   own?: Readonly<Partial<Record<ThingId, WeaponPose>>>;
 };
 
-/** Where the weapon points on a figure facing right. */
-const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
-const BACK: ThingPose = { drawing: "straight", turns: 3 };
-const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
-const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
-const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
+/** Where a held thing points on a figure facing right; the movements share these names. */
+export const HANGS: ThingPose = { drawing: "straight" };
+export const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
+export const RISES: ThingPose = { drawing: "straight", turns: 2 };
+export const BACK: ThingPose = { drawing: "straight", turns: 3 };
+export const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
+export const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
+export const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
+export const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
 
 /**
  * Level ahead from an arm that hangs, held behind its middle, so that the hand covers little of a short

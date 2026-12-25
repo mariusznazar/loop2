@@ -16,9 +16,16 @@ import type {
   PartPose,
   PlayRow,
   Plays,
-  ThingPose,
 } from "./movements.js";
-import { AT_SIDE } from "./ready-hands.js";
+import {
+  AHEAD,
+  AT_SIDE,
+  DOWN_AHEAD,
+  DOWN_BEHIND,
+  HANGS,
+  UP_AHEAD,
+  UP_BEHIND,
+} from "./ready-hands.js";
 
 type Parts = MovementImage["parts"];
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
@@ -36,14 +43,6 @@ const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
 /** The hand before the waist, and under the chin. */
 const WAIST: Arm = { drawing: "bent" };
 const CHEST: Arm = { drawing: "folded" };
-
-/** Where a held thing points. */
-const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
-const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
-const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
-const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
-const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
 
 /** The near knee lifted to the waist, and the same leg thrown out level. */
 const KNEE_UP: Legs = {

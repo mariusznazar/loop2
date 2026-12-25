@@ -16,9 +16,15 @@ import type {
   MovementImage,
   PartPose,
   Plays,
-  ThingPose,
 } from "./movements.js";
-import { AT_SIDE } from "./ready-hands.js";
+import {
+  AHEAD,
+  AT_SIDE,
+  DOWN_AHEAD,
+  DOWN_BEHIND,
+  HANGS,
+  UP_AHEAD,
+} from "./ready-hands.js";
 
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
 type Legs = Pick<MovementImage["parts"], "nearLeg" | "farLeg">;
@@ -33,13 +39,6 @@ const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
 /** The hand before the waist. */
 const WAIST: Arm = { drawing: "bent" };
-
-/** Where a held thing points. */
-const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
-const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
-const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
-const DOWN_BEHIND: ThingPose = { drawing: "slanted", turns: 3 };
 
 /** The near leg swept out low at the paw of a creature, over a bent far one. */
 const LEG_LOW_OUT: Legs = {

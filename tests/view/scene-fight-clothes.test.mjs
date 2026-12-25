@@ -6,6 +6,7 @@
 // one, from 2475, breaks it: the bite takes the first 293.75 ms of it, a share of its own 400 ms.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { advanceMinutes } from "../../dist/browser/sim/game.js";
 import { encounterTurns } from "../../dist/browser/sim/run-readouts.js";
 import { attackedRun, shieldedWithCap } from "../sim/attack-fixture.mjs";
@@ -159,9 +160,10 @@ function armed(program, { item = "stick", piece = null, left = 8, spare = 0 }) {
       ...character,
       gear: { ...character.gear, mainHand: item },
       gearPieces: { ...character.gearPieces, mainHand: piece },
-      // „Rzuć” is an action of the branch „Rzut bronią”.
+      // „Rzuć” is an action of the branch „Rzut bronią”, „Zawierucha” of one of „Podmuch”.
       skills: {
         ...character.skills,
+        gustSpell: { practice: 0, ranks: { galeOpening: 1 } },
         oneHandedCombat: { practice: 0, ranks: { weaponThrow: 1 } },
       },
       wear: { ...character.wear, stick: 8 - left },
@@ -187,15 +189,26 @@ function told(scene) {
   return runs;
 }
 
-test("the weapon stays in the hand in every turn whose movement leaves the hand free", () => {
+/** The spells of a fight, those to come included. */
+const SPELLS = Object.keys(ACTIONS).filter(
+  (kind) => ACTIONS[kind].combat && ACTIONS[kind].natureEnergy !== undefined,
+);
+
+test("the weapon stays in the hand at a kick and at every spell of a fight", () => {
   // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
   // decision: D-832 "A hand that casts a spell in a fight holds no other thing and counts as free, so the weapon stays in it (D-540)."
-  for (const kind of ["kick", "spark", "gust"]) {
+  assert.ok(SPELLS.length > 0, "precondition");
+  for (const kind of ["kick", ...SPELLS]) {
     const program = programFromRules(
       { condition: ALWAYS, action: { kind } },
       { condition: ALWAYS, action: { kind: "kick" } },
     );
-    assert.deepEqual(told(fight(armed(program, {}))), [1], kind);
+    const state = armed(program, {});
+    assert.ok(
+      JSON.stringify(encounterTurns(state)).includes(`"${kind}"`),
+      `precondition: ${kind} is done in the fight`,
+    );
+    assert.deepEqual(told(fight(state)), [1], kind);
   }
 });
 

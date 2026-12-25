@@ -341,9 +341,11 @@ Pick the pose so that the weapon clears the face and the beard, stays above the 
 hand and, in the image of `still`, shows at least half of its drawing; the spear is the longest and the
 knives are covered the most. The ready frames, which are no parts, take the hand and the pose from
 `READY_HANDS` in `src/browser/sim/data/ready-hands.ts`, one row for each frame of an archetype's sheet; `own`
-gives one weapon a pose of its own there. `tests/view/weapon-hand.test.mjs` names every movement and image, and
-`tests/ready-hands.test.mjs` every ready frame, that lacks a pose or breaks these rules. Look at the weapons in „Broń” of the drawings page, alone and with a full
-outfit.
+gives one weapon a pose of its own there. Of the ready frames the rule of the half holds
+in those shown under reduced motion, save the last two of the craftsman's dying, where its head lies before
+the arm. `tests/view/weapon-hand.test.mjs` names every movement and image, and `tests/ready-hands.test.mjs`
+every ready frame, that lacks a pose or breaks these rules. Look at the weapons in „Broń” of the drawings
+page, alone and with a full outfit.
 
 A new picture in `assets/sprites/` also goes into point 2 on the graphics in `README.md` and into the
 table of packs `PACK_OF_SPRITE` in `tests/view/icons.test.mjs`.

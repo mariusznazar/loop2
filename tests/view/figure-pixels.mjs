@@ -13,7 +13,7 @@ function pixelsOf(file) {
 }
 
 /** A pixel of a cell of `width` and `height` as it lies after quarter turns against the clock. */
-const turned = ([x, y], turns, width, height) =>
+export const turned = ([x, y], turns, width, height) =>
   [
     [x, y],
     [y, width - 1 - x],

@@ -15,7 +15,7 @@ import {
 } from "../../dist/browser/sim/data/scene.js";
 import { figureLayers } from "../../dist/browser/view/scene-figure.js";
 import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
-import { faceOf, faults, filled, OUTFITS } from "./figure-pixels.mjs";
+import { faceOf, faults, filled, OUTFITS, turned } from "./figure-pixels.mjs";
 
 const CHARACTERS = Object.keys(ARCHETYPES);
 const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon);
@@ -52,12 +52,7 @@ function imageOf(character, movement, image, gear, held = {}) {
 
 /** The point of a part's cell where its layer lies in the frame. */
 function handPoint({ picture: { width, height }, x, y, turns }, point) {
-  const [right, down] = [
-    [point.x, point.y],
-    [point.y, width - 1 - point.x],
-    [width - 1 - point.x, height - 1 - point.y],
-    [height - 1 - point.y, point.x],
-  ][turns];
+  const [right, down] = turned([point.x, point.y], turns, width, height);
   return { x: x + right, y: y + down };
 }
 
