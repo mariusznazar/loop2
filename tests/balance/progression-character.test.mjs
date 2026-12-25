@@ -28,6 +28,7 @@ import {
   walkTo,
   wander,
 } from "../sim/reference-programs.mjs";
+import { WARM_MAP } from "./progression-fixture.mjs";
 
 // The character the mode `progression` builds from what a reference program names (D-438): its passive
 // branches, bought from its practice, and its gear, put on from the stock brought out of the maps
@@ -42,18 +43,7 @@ import {
 // on them (D-438). A practice of gathering of 160 gives the three points of the three ranks of „Wprawne
 // oko”, which raise the chance of gathering (D-379).
 
-const MADE_UP_MAP = {
-  region: "Las",
-  width: 4,
-  height: 4,
-  entrance: { col: 1, row: 1 },
-  ambientTemperature: 36,
-  stepMinutes: 5,
-  solving: { streak: 240 },
-  solvingText: "bez utraty zdrowia",
-  goalText: "Przetrwać.",
-  completionText: "Rozwiązana",
-};
+const MADE_UP_MAP = { ...WARM_MAP, solving: { streak: 240 } };
 const resource = (id) => ({ id, density: 1, stock: 12, renewMinutes: 30 });
 const MAPS_LAID = {
   gearWorkshop: {

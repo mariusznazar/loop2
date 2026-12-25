@@ -28,6 +28,7 @@ import {
   walkTo,
   wander,
 } from "../sim/reference-programs.mjs";
+import { WARM_MAP, medianOf } from "./progression-fixture.mjs";
 
 // The mode `progression` where a map's data name the craftsman (D-438, D-448, D-982), on made-up warm
 // maps laid by an overlay and measured in the order of LADDER. Larder holds sticks and berries. Meet,
@@ -38,28 +39,17 @@ import {
 
 const MAGE = "elementalMage";
 const CRAFTSMAN = "craftsman";
-const MADE_UP_MAP = {
-  region: "Las",
-  width: 4,
-  height: 4,
-  entrance: { col: 1, row: 1 },
-  ambientTemperature: 36,
-  stepMinutes: 5,
-  solvingText: "bez utraty zdrowia",
-  goalText: "Przetrwać.",
-  completionText: "Rozwiązana",
-};
 const lays = (id) => ({ id, density: 1, stock: 12, renewMinutes: 30 });
 const CLUB_MADE = { madeHere: { items: [{ item: "club", count: 1 }] } };
 const MADE_UP_MAPS = {
   orderLarder: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Larder",
     resources: [lays("stick"), lays("berry")],
     solving: { streak: 10, backpackItem: { item: "berry", count: 3 } },
   },
   orderMeet: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Meet",
     width: 6,
     height: 6,
@@ -71,7 +61,7 @@ const MADE_UP_MAPS = {
     opensAfter: "orderLarder",
   },
   orderClub: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Order",
     resources: [lays("mushroom")],
     solving: CLUB_MADE,
@@ -79,14 +69,14 @@ const MADE_UP_MAPS = {
     measuredBy: CRAFTSMAN,
   },
   orderAfter: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "After",
     resources: [lays("berry")],
     solving: { streak: 30 },
     opensAfter: "orderMeet",
   },
   orderClub2: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Order 2",
     resources: [lays("berry")],
     solving: CLUB_MADE,
@@ -98,19 +88,19 @@ const LADDER = Object.keys(MADE_UP_MAPS);
 /** Maps of one stock attempt each, laid beside the others for the tests of the runs of a stock. */
 const FED_MAPS = {
   orderPatch: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Patch",
     resources: [lays("mushroom")],
     solving: { streak: 10, backpackItem: { item: "mushroom", count: 1 } },
   },
   orderRopes: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Ropes",
     resources: [lays("fiber")],
     solving: { madeHere: { items: [{ item: "rope", count: 1 }] } },
   },
   orderFlint: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Flint",
     resources: [lays("stick")],
     solving: { madeHere: { items: [{ item: "flint", count: 1 }] } },
@@ -259,14 +249,6 @@ function fullMeasurement() {
   });
   return fullResult;
 }
-
-const medianOf = (numbers) => {
-  const sorted = [...numbers].sort((a, b) => a - b);
-  const middle = sorted.length / 2;
-  return Number.isInteger(middle)
-    ? Math.round((sorted[middle - 1] + sorted[middle]) / 2)
-    : sorted[Math.floor(middle)];
-};
 
 /** What the first solving of a map pays a new character of `archetype` by `programId`, and its share. */
 function firstOn(mapId, programId, archetype) {

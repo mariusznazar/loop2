@@ -24,6 +24,7 @@ import {
   walkTo,
   wander,
 } from "../sim/reference-programs.mjs";
+import { WARM_MAP } from "./progression-fixture.mjs";
 
 // The quick measurement of the mode `progression` (D-980) against the full one, on made-up maps laid by
 // an overlay apart from the game's maps, in the order of LADDER. All but Dead are warm, so a character
@@ -35,36 +36,25 @@ import {
 // which its best program solves on some of the seeds; the program written for it, the thing program,
 // takes stone and berries and solves none.
 
-const MADE_UP_MAP = {
-  region: "Las",
-  width: 4,
-  height: 4,
-  entrance: { col: 1, row: 1 },
-  ambientTemperature: 36,
-  stepMinutes: 5,
-  solvingText: "bez utraty zdrowia",
-  goalText: "Przetrwać.",
-  completionText: "Rozwiązana",
-};
 const STICKS = { id: "stick", density: 1, stock: 12, renewMinutes: 30 };
 const BERRIES = { id: "berry", density: 1, stock: 8, renewMinutes: 40 };
 const STONES = { id: "stone", density: 1, stock: 12, renewMinutes: 30 };
 const MADE_UP_MAPS = {
   quickLarder: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Larder",
     resources: [STICKS, BERRIES],
     solving: { streak: 10, backpackItem: { item: "berry", count: 5 } },
   },
   quickQuarry: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Quarry",
     resources: [STONES, STICKS],
     solving: { streak: 320 },
     opensAfter: "quickLarder",
   },
   quickHill: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Hill",
     width: 3,
     height: 3,
@@ -73,7 +63,7 @@ const MADE_UP_MAPS = {
     opensAfter: "quickQuarry",
   },
   quickDead: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Dead",
     ambientTemperature: -40,
     resources: [],
@@ -81,7 +71,7 @@ const MADE_UP_MAPS = {
     opensAfter: "quickHill",
   },
   quickWall: {
-    ...MADE_UP_MAP,
+    ...WARM_MAP,
     name: "Wall",
     width: 5,
     height: 5,

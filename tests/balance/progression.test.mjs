@@ -36,6 +36,7 @@ import {
   forestLoopWithStock,
   forestSettledPatrol,
 } from "../sim/reference-programs.mjs";
+import { medianOf } from "./progression-fixture.mjs";
 
 // The progression measurement of the balance instrument: the state each map is measured from, built
 // through the game's own functions from what the maps before it gave, and the table of its result.
@@ -43,15 +44,6 @@ import {
 
 const SEEDS = seedRange(1, 8);
 const FEW = ["forestBest", "forestLoopWithStock", "emptyProgram"];
-
-/** The median of the numbers as a person counts it, a middle pair taken as its rounded mean. */
-function medianOf(numbers) {
-  const sorted = [...numbers].sort((a, b) => a - b);
-  const middle = sorted.length / 2;
-  return Number.isInteger(middle)
-    ? Math.round((sorted[middle - 1] + sorted[middle]) / 2)
-    : sorted[Math.floor(middle)];
-}
 
 /** The cells of each line of a Markdown table, the separator line left out. */
 function cellsOf(table) {
