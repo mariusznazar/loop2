@@ -35,6 +35,7 @@ export const fireLeftBelow = (value) => ({
   value,
 });
 export const awayFromFire = { kind: "awayFromCampfire" };
+export const emptyPlace = (place) => ({ kind: "emptyPlace", place });
 /** A list of two or more conditions that all have to hold, and one of which any has to. */
 export const all = (...parts) => ({ connective: "all", parts });
 export const any = (...parts) => ({ connective: "any", parts });
@@ -1573,6 +1574,221 @@ export const slopeFlintCamp = program({
   ],
 });
 
+/**
+ * The craftsman's program for an order map: he lives naked by a campfire that a flint lights and makes
+ * the pieces the map asks for. The first fire waits for a tile that holds everything of `site`, so that
+ * he seldom leaves it later; a character who settles where the material is missing only survives. Fuel
+ * and food take most of his time, so he keeps few of both and gathers the material in what is left.
+ * Dried berries wait for a time with no fresh ones, since one fills him as three do and takes one place.
+ *
+ * `left` holds while the order is not made, `make` are the rules of making, and `material` lists
+ * `[condition, resource]`: what he gathers and walks to while the condition holds. `weapon` is a weapon
+ * he strikes with before a stick, and `leaves` lists the things of a beaten wolf he throws away.
+ */
+function orderCamp({
+  take,
+  site,
+  left,
+  make,
+  material = [],
+  weapon,
+  leaves = ["wolfHide", "wolfFang"],
+}) {
+  const noFood = all(itemBelow("berry", 1), itemBelow("driedBerry", 1));
+  return program({
+    take,
+    groups: [
+      {
+        name: "Jedzenie",
+        rules: [
+          [satietyBelow(35), eatItem("driedBerry")],
+          [satietyBelow(60), eat],
+        ],
+      },
+      {
+        name: "Walka",
+        rules: [
+          ...(weapon ? [[always, strikeWith(weapon)]] : []),
+          ...FIGHT.rules,
+        ],
+      },
+      {
+        name: "Miejsce w plecaku",
+        rules: leaves.map((item) => [always, drop(item)]),
+      },
+      {
+        name: "Miejsce na ognisko",
+        when: all(itemAtLeast("stick", 8), awayFromFire),
+        rules: [
+          [always, explore],
+          ...site.map((resource) => [hereBelow(resource, 1), wander]),
+          [always, craftFire],
+        ],
+      },
+      {
+        name: "Zimno",
+        when: temperatureBelow(36),
+        rules: [
+          [always, flintFire],
+          [itemBelow("stick", 2), gather("stick")],
+          [temperatureBelow(35.5), walkToFire],
+        ],
+      },
+      {
+        name: "Bez ognia",
+        when: all(temperatureBelow(36), fireLeftBelow(1)),
+        rules: [
+          [itemAtLeast("stick", 8), craftFire],
+          [itemBelow("stick", 8), gather("stick")],
+          [always, walkToFire],
+          [itemBelow("stick", 8), walkTo("stick")],
+          [always, explore],
+          [itemBelow("stick", 8), wander],
+        ],
+      },
+      {
+        name: "Głód",
+        when: all(satietyBelow(50), noFood),
+        rules: [
+          [always, gather("berry")],
+          [itemBelow("stick", 2), gather("stick")],
+          [always, walkTo("berry")],
+          [always, explore],
+          [always, wander],
+        ],
+      },
+      { name: "Zamówienie", when: left, rules: make },
+      {
+        name: "Suszenie",
+        when: all(itemAtLeast("berry", 4), itemBelow("driedBerry", 2)),
+        rules: [[always, craft("driedBerry")]],
+      },
+      {
+        name: "Najpierw",
+        rules: [
+          [itemBelow("stick", 2), gather("stick")],
+          [itemBelow("berry", 1), gather("berry")],
+        ],
+      },
+      {
+        name: "Materiał",
+        when: left,
+        rules: material.map(([lacks, resource]) => [lacks, gather(resource)]),
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [itemBelow("stick", 3), gather("stick")],
+          [itemBelow("berry", 3), gather("berry")],
+        ],
+      },
+      {
+        name: "Droga",
+        when: any(left, itemBelow("stick", 2)),
+        rules: [
+          [always, explore],
+          [itemBelow("stick", 2), walkTo("stick")],
+          [itemBelow("berry", 1), walkTo("berry")],
+          ...material.map(([lacks, resource]) => [lacks, walkTo(resource)]),
+          [
+            any(
+              itemBelow("stick", 2),
+              itemBelow("berry", 1),
+              ...material.map(([lacks]) => lacks),
+            ),
+            wander,
+          ],
+        ],
+      },
+      { name: "Obóz", rules: [[always, walkToFire]] },
+    ].filter(({ rules }) => rules.length > 0),
+  });
+}
+
+/**
+ * For „Las — polana”, which asks for eight ropes and keeps fiber out: the craftsman settles where
+ * sticks, berries and fiber lie and twists each rope as soon as he has its three pieces of fiber.
+ */
+export const forestGladeRopes = orderCamp({
+  take: [
+    ["flint", 1],
+    ["stick", 8],
+    ["berry", 6],
+  ],
+  site: ["stick", "berry", "fiber"],
+  left: itemBelow("rope", 8),
+  make: [[itemAtLeast("fiber", 3), craft("rope")]],
+  material: [[itemBelow("fiber", 3), "fiber"]],
+});
+
+/**
+ * For „Zbocze — rumowisko”, which asks for four hatchets and keeps out stone, sticks, rope and fiber: he
+ * brings no fuel, so the sticks of the first campfire come before everything, and the flint and six
+ * berries leave exactly their eight places in the backpack. A hatchet waits for a third stick, two
+ * being the next fire. One of the four hangs at his belt, where it shortens the gathering of sticks.
+ */
+export const slopeScreeHatchets = orderCamp({
+  take: [
+    ["flint", 1],
+    ["berry", 6],
+  ],
+  site: ["stick", "berry"],
+  left: itemBelow("stoneHatchet", 3),
+  make: [
+    [emptyPlace("pocket"), equip("stoneHatchet")],
+    [itemAtLeast("stick", 3), craft("stoneHatchet")],
+    [all(itemAtLeast("fiber", 3), itemBelow("rope", 1)), craft("rope")],
+  ],
+  material: [
+    [itemBelow("stone", 1), "stone"],
+    [all(itemBelow("fiber", 3), itemBelow("rope", 1)), "fiber"],
+  ],
+});
+
+/**
+ * For „Zbocze — przełęcz”, which asks for a cap, a tunic and leggings of fiber: he puts each on as
+ * soon as it is made, the smallest first, so that the next one is made in less cold. A place left
+ * empty is a piece still to be made.
+ */
+export const slopePassClothes = orderCamp({
+  take: [
+    ["flint", 1],
+    ["stick", 8],
+    ["berry", 6],
+  ],
+  site: ["stick", "berry", "fiber"],
+  left: any(emptyPlace("head"), emptyPlace("torso"), emptyPlace("legs")),
+  make: [
+    [always, equip("fiberTunic")],
+    [always, equip("fiberLeggings")],
+    [always, equip("fiberCap")],
+    [emptyPlace("head"), craft("fiberCap")],
+    [emptyPlace("legs"), craft("fiberLeggings")],
+    [emptyPlace("torso"), craft("fiberTunic")],
+  ],
+  material: [[itemBelow("fiber", 8), "fiber"]],
+});
+
+/**
+ * For „Las — wilczy trop”, which asks for five knives of wolf fang: the wolves come to him, so he
+ * keeps his fire, his berries and his health, makes a knife of each fang and strikes with the first.
+ */
+export const forestWolfTrailKnives = orderCamp({
+  take: [
+    ["flint", 1],
+    ["stick", 8],
+    ["berry", 6],
+  ],
+  site: ["stick", "berry"],
+  left: itemBelow("fangKnife", 4),
+  make: [
+    [always, craft("fangKnife")],
+    [emptyPlace("mainHand"), equip("fangKnife")],
+  ],
+  weapon: "fangKnife",
+  leaves: ["wolfHide"],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1623,6 +1839,10 @@ export const REFERENCE_PROGRAMS = {
   wastelandDenFrost,
   ravineFrostEmber,
   slopeFlintCamp,
+  forestGladeRopes,
+  slopeScreeHatchets,
+  slopePassClothes,
+  forestWolfTrailKnives,
 };
 
 /**
@@ -1681,6 +1901,10 @@ export const REFERENCE_PROGRAM_MAPS = {
   wastelandDenFrost: "wastelandDen",
   ravineFrostEmber: "forestRavine",
   slopeFlintCamp: "slope",
+  forestGladeRopes: "forestGlade",
+  slopeScreeHatchets: "slopeScree",
+  slopePassClothes: "slopePass",
+  forestWolfTrailKnives: "forestWolfTrail",
 };
 
 /**
@@ -1736,6 +1960,10 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   wastelandDenFrost: "elementalMage",
   ravineFrostEmber: "elementalMage",
   slopeFlintCamp: "craftsman",
+  forestGladeRopes: "craftsman",
+  slopeScreeHatchets: "craftsman",
+  slopePassClothes: "craftsman",
+  forestWolfTrailKnives: "craftsman",
 };
 
 /**
@@ -1786,4 +2014,8 @@ export const REFERENCE_PROGRAM_NEEDS = {
   wastelandDenEmber: { branches: ["strongerSpark"] },
   wastelandDenFrost: { branches: ["strongerSpark"] },
   ravineFrostEmber: { branches: ["strongerSpark"] },
+  forestGladeRopes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  slopeScreeHatchets: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  slopePassClothes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  forestWolfTrailKnives: { branches: ["keenEye", "quickMeal", "quickFlint"] },
 };

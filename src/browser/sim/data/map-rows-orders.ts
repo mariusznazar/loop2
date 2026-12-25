@@ -124,7 +124,7 @@ export const ORDER_ROWS = {
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.05, cooldownMinutes: 40 }],
     solving: {
       streak: 240,
       madeHere: { items: [{ item: "fangKnife", count: 5 }] },
