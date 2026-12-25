@@ -737,6 +737,36 @@ test("the picture on the card of a character wears what the tiles of its gear sh
   });
 });
 
+// Catches a picture band or a card that draws the figure of another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman in the picture band and on its card", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    await mount(
+      page,
+      propsOf(withCharacter(teamOf(1), 1, { archetypeId: "craftsman" })),
+    );
+    await settle();
+    const craftsman = [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ];
+    assert.deepEqual(
+      drawnOn(page.root.querySelector(".camp-member canvas")),
+      craftsman,
+      "the picture band",
+    );
+    assert.deepEqual(
+      drawnOn(page.root.querySelector(".character-portrait-card canvas")),
+      craftsman,
+      "the card",
+    );
+  });
+});
+
 // Catches the empty team drawn with no sentence, or with the sentence of the screen Mapy (D-51); the
 // creation of the first character must stand beside it, its field open from the start, with no
 // „Anuluj” and no closing by Escape, and with no plaque of the resurrection, which speaks of a team's characters.

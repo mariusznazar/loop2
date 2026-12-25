@@ -2245,6 +2245,34 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
   });
 });
 
+// Catches a header picture or a figure among the slots drawn from another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman in the header card and among the slots", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389)"
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    await mount(page, propsOf(stateWith({ archetypeId: "craftsman" })));
+    await settle();
+    const craftsman = [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ];
+    assert.deepEqual(
+      drawnOn(headerCanvas(page.root)),
+      craftsman,
+      "the header card",
+    );
+    assert.deepEqual(
+      drawnOn(slotsCanvas(page.root)),
+      craftsman,
+      "among the slots",
+    );
+  });
+});
+
 // Catches a figure or a header picture that keeps the starting clothes, that keeps a thing the player took
 // off until the screen is entered again, that wears the gear of the manual map run in place of the tiles',
 // and a worn place left out of the figures.

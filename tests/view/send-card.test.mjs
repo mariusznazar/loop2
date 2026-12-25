@@ -340,6 +340,26 @@ test("the card holds a tile for each character in the order of creation: its pic
   });
 });
 
+// Catches a tile that draws the figure of another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman on its tile", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf("Ala");
+    const [ala] = state.team.characters;
+    const characters = [{ ...ala, archetypeId: "craftsman" }];
+    const craftsman = { ...state, team: { ...state.team, characters } };
+    await mount(page, propsOf(craftsman, "forest"));
+    await settle();
+    assert.deepEqual(drawnOn(tiles(page.root)[0].querySelector("canvas")), [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ]);
+  });
+});
+
 // Catches a tile whose picture draws the starting clothes whatever the tiles of the gear hold, keeps the
 // dress of the moment the card was first drawn, shows one character's gear on another's tile, or leaves a
 // tile that takes no pick undressed.
