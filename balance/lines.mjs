@@ -60,8 +60,9 @@ const textName = (item) => JSON.stringify(item);
 
 /**
  * The name of an entry of a fed attempt. The chunk takes the own items out of the take list by identity,
- * so which places of the list they are belongs to the name; and it brings them out once for all its
- * entries, so an entry with other own items than `args` has would get the result of another start.
+ * so which places of the list they are belongs to the name; and the key of the line holds the own items
+ * of the first entry of `args` alone, so an entry with other ones would stand under the key of another
+ * start.
  */
 function fedEntryName({ take, ownItems }, args) {
   if (!isDeepStrictEqual(ownItems, args.entries[0]?.ownItems))
