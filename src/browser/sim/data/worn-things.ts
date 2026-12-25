@@ -91,7 +91,11 @@ function layersOf(
       torso: layer("start-torso"),
       legs: layer("start-legs"),
     },
-    worn: { fiberTunic: layer("fiber-tunic") },
+    worn: {
+      fiberTunic: layer("fiber-tunic"),
+      leatherTunic: layer("leather-tunic"),
+      furTunic: layer("fur-tunic"),
+    },
   };
 }
 

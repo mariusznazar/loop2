@@ -10,7 +10,7 @@
       "head": "head",
       "nearArm": "torso"
     },
-    "worn": ["fiber-tunic"]
+    "worn": ["fiber-tunic", "leather-tunic", "fur-tunic"]
   },
   "cells": [
     {

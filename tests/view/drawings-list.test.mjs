@@ -765,6 +765,17 @@ const SWING_AT_GATHER = [
   { gather: { movements: "swing" } },
 ];
 
+// The layers the data give each character, by the ends of their files' names.
+const LAYERS = [
+  "body",
+  "fiber-tunic",
+  "fur-tunic",
+  "leather-tunic",
+  "start-head",
+  "start-legs",
+  "start-torso",
+];
+
 test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
   const data = moving(...SWING_AT_GATHER);
   for (const [identifier, parts] of [
@@ -785,13 +796,7 @@ test("a movement added to the data is a row at each character, with both facings
       { faces: "left", x: 176, y: 136 },
     ]);
     const character = parts.slice(0, -"-parts".length);
-    const layers = [
-      "body",
-      "fiber-tunic",
-      "start-head",
-      "start-legs",
-      "start-torso",
-    ].map((name) => `${character}-${name}-parts`);
+    const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
       [parts, "rod", ...layers].map((name) => `/sprites/${name}.png`).sort(),
@@ -920,9 +925,7 @@ test("the ready motions of a character other than bending are figures of layers,
     rowOf(mage, "idle")
       .cells[0].loads.map((load) => load.href)
       .sort(),
-    ["body", "fiber-tunic", "start-head", "start-legs", "start-torso"].map(
-      (name) => `/sprites/mage-${name}.png`,
-    ),
+    LAYERS.map((name) => `/sprites/mage-${name}.png`),
   );
   assert.equal(ready("death").grey, true);
   assert.equal(ready("idle").grey, false);
