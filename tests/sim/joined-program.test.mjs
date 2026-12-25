@@ -18,6 +18,7 @@ import {
 import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { chillRuleGroupName } from "../../dist/browser/sim/understanding.js";
+import { all, any } from "./reference-programs.mjs";
 import {
   fullUnderstanding,
   newKnowingGame,
@@ -36,8 +37,6 @@ const DODGE = { kind: "dodge" };
 const YES = { kind: "itemBelow", item: "stick", value: 5 };
 const NO = { kind: "itemAtLeast", item: "stick", value: 1 };
 const COLD_ENERGY = { kind: "natureEnergyBelow", value: 30 };
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 
 const rule = (id, condition, action) => ({ id, condition, action });
 const group = (id, condition, rules) => ({

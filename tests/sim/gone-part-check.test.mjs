@@ -18,6 +18,7 @@ import {
   ProgramCheckError,
 } from "../../dist/browser/sim/program-check.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { all } from "./reference-programs.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -26,7 +27,6 @@ const GONE_ACTION = { gone: "Wytwórz — tłuk" };
 const GONE_CONDITION = { gone: "Zapas poniżej 8 szt. · tłuk" };
 const GONE_OTHER = { gone: "Stary warunek" };
 const GONE_ENTRY = { gone: "tłuk", count: 2 };
-const all = (...parts) => ({ connective: "all", parts });
 
 const rule = (id, condition = ALWAYS, action = EXPLORE) => ({
   id,

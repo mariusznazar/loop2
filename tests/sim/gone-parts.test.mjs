@@ -28,6 +28,7 @@ import {
   repertoireOf,
   undiscoveredConditionPart,
 } from "../../dist/browser/sim/understanding.js";
+import { all, any } from "./reference-programs.mjs";
 import {
   fullUnderstanding,
   newKnowingGame,
@@ -44,8 +45,6 @@ const NO = { kind: "itemAtLeast", item: "stick", value: 1 };
 const GONE_ACTION = { gone: "Wytwórz — tłuk" };
 const GONE_STOCK = { gone: "Zapas poniżej 8 szt. · tłuk" };
 const GONE_CONNECTIVE = { gone: "na przemian" };
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const reason = (name) => `nie działa w tej wersji: ${name}`;
 
 const rule = (id, condition, action) => ({ id, condition, action });

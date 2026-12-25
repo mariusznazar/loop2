@@ -20,13 +20,12 @@ import {
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { RuleListView } from "../../dist/browser/view/rule-list.js";
 import { conditionSentence } from "../../dist/browser/view/rule-sentence.js";
+import { all, any } from "../sim/reference-programs.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
 
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const ALWAYS = { kind: "always" };
 const STICKS = { kind: "itemAtLeast", item: "stick", value: 5 };
 const BERRIES = { kind: "itemAtLeast", item: "berry", value: 2 };

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { all, any } from "./reference-programs.mjs";
 import {
   completedByAll,
   newKnowingGame,
@@ -31,8 +32,6 @@ const WANDER = { kind: "wander" };
 const EXPLORE = { kind: "explore" };
 const SENSE_MOSS = { kind: "sense", resource: "moss" };
 const natureEnergyBelow = (value) => ({ kind: "natureEnergyBelow", value });
-const all = (...parts) => ({ connective: "all", parts });
-const any = (...parts) => ({ connective: "any", parts });
 const rule = (condition, action) => ({ condition, action });
 
 // The program of the list's first entry, which a new game's team carries, stored as given.
