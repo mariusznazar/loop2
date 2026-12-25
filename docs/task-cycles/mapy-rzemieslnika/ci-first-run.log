@@ -1,0 +1,153 @@
+part (4)	Run npm test -- --part "$PART"	﻿2026-12-25T13:51:55.1617463Z ##[group]Run npm test -- --part "$PART"
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1617835Z [36;1mnpm test -- --part "$PART"[0m
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1642514Z shell: /usr/bin/bash -e {0}
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1642822Z env:
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1643205Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1643637Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1644054Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1644473Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1644853Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1645245Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1645576Z   PART: 4
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.1646149Z ##[endgroup]
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.2509466Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.2509860Z > loop2@0.0.0 test
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.2510397Z > python -B scripts/test.py --part 4
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.2510608Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7967206Z test file: tests/browser/credits-window.test.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7967895Z test file: tests/browser/end-window.test.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7968368Z test file: tests/browser/lost-answer.test.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7968873Z test file: tests/browser/screen-acts.test.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7969445Z test file: tests/browser/screen-layout.test.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7969962Z test file: tests/agent_workflow/test_loop2_balance_skill.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7970569Z test file: tests/agent_workflow/test_loop2_deploy_skill.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7971010Z test file: tests/agent_workflow/test_loop2_play_skill.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7971374Z test file: tests/agent_workflow/test_loop2_scene_art_skill.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7971779Z test file: tests/agent_workflow/test_scene_art_contrast.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7972145Z test file: tests/agent_workflow/test_scene_art_flashes.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7972581Z test file: tests/agent_workflow/test_scene_art_grid.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7972936Z test file: tests/agent_workflow/test_scene_art_preview.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7973290Z test file: tests/agent_workflow/test_scene_art_recolor.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7973898Z test file: tests/agent_workflow/test_scene_art_refusals.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7974428Z test file: tests/agent_workflow/test_scene_art_sheet_frames.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7975056Z test file: tests/agent_workflow/test_the_way_pin_hook.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7975620Z test file: tests/agent_workflow/test_tracked_file_private_paths.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7976129Z test file: tests/deploy/test_account_backup_stream.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7976623Z test file: tests/deploy/test_account_storage.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7977332Z test file: tests/deploy/test_check_address_workflow.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7977975Z test file: tests/deploy/test_deploy_workflow.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7978346Z test file: tests/deploy/test_loop2_backup.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7978676Z test file: tests/deploy/test_loop2_deploy_build.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7979269Z test file: tests/deploy/test_loop2_deploy_commit.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7979733Z test file: tests/deploy/test_loop2_deploy_dump.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7980206Z test file: tests/deploy/test_loop2_deploy_input.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7980708Z test file: tests/deploy/test_loop2_deploy_switch.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7981147Z test file: tests/deploy/test_loop2_image_icons.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7981637Z test file: tests/deploy/test_loop2_log_storage.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7982091Z test file: tests/deploy/test_loop2_tunnel_image.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7982573Z test file: tests/deploy/test_loop2_watch.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7983067Z test file: tests/deploy/test_loop2_watch_message.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.7983519Z test file: tests/deploy/test_restore_trial.py
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.8620752Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.8621106Z > loop2@0.0.0 build
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.8621431Z > node scripts/build.mjs
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:55.8621777Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.2414326Z Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-headless-shell-linux64.zip
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.6085852Z |                                                                                |   0% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.8510526Z |■■■■■■■■                                                                        |  10% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.8922697Z |■■■■■■■■■■■■■■■■                                                                |  20% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.9368867Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.9622422Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:58.9983080Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:59.0208889Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:59.0504508Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:59.0896667Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:59.1254722Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:51:59.1658875Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.1 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.3906210Z Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to a place on the CI runner
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.3909268Z Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7077853Z |                                                                                |   0% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7276641Z |■■■■■■■■                                                                        |  10% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7361232Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7416645Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7455364Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7487405Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7515316Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7534099Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7555663Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7569999Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.7588295Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:01.8047848Z FFmpeg (playwright ffmpeg v1013) downloaded to a place on the CI runner
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:03.2721789Z ✔ the ✕ of „Autorzy grafiki” lies on no text of the list at its start, middle and end, computer layout (1161.520306ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:03.7346161Z ✔ the ✕ of „Autorzy grafiki” lies on no text of the list at its start, middle and end, phone layout (462.106329ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:05.4968612Z ✔ with many maps opened the report stays readable at 360 × 740 (1466.066809ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:06.1775803Z ✔ with many maps opened the report stays readable at 360 × 640 (680.637705ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:06.8452786Z ✖ with one map opened its button stands beside Restart on a phone (665.51996ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:07.3969153Z ✔ with many maps opened every button is in sight in the computer layout (553.98402ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:09.2859268Z ✔ after a lost answer and an expired session another account keeps its own game and sees it (1580.871801ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:10.3973705Z ✔ a kept game that is carried in part leaves the server's save standing, with the sentence of another browser (1111.852167ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:11.3116246Z ✔ a kept game that is refused whole leaves the server's save standing, with the sentence of another browser (914.217593ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:17.4452448Z ✔ a restored game whose first save lost its answer goes on, with no sentence of another browser (6134.631882ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:23.3810525Z ✔ every screen longer than the window keeps each tab in sight on top and open to a tap as it scrolls (5618.440184ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:24.6402319Z ✔ an address opened in the computer layout gives its screen the focus, with no ring and no scroll (1259.260009ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:25.8577727Z ✔ an address opened in the phone layout gives its screen the focus, with no ring and no scroll (1216.396565ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:27.1887198Z ✔ a rule dragged in the computer layout lands in another group, where its one line stood (1331.452172ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:29.4858773Z ✔ a rule dragged in the phone layout lands in another group, where its one line stood (2294.546043ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:31.3061848Z ✔ every kind of screen the game knows has a screen measured here (1229.653529ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:32.0054935Z ✔ headquarters fits the computer layout under each of its tabs (699.303787ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:32.5091278Z ✔ character fits the computer layout under each of its tabs (503.241565ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:33.0871520Z ✔ programs fits the computer layout under each of its tabs (578.265613ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:33.6047263Z ✔ program fits the computer layout under each of its tabs (517.489266ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:35.0902037Z ✔ run fits the computer layout under each of its tabs (1484.380659ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:36.2625428Z ✔ maps fits the computer layout under each of its tabs (1171.711224ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:36.6480501Z ✔ map fits the computer layout under each of its tabs (386.898125ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:37.4062576Z ✔ knowledge fits the computer layout under each of its tabs (758.153141ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:37.7859041Z ✔ accounts fits the computer layout under each of its tabs (375.665851ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:38.3465891Z ✔ the open pick of an action fits the computer layout (564.15358ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:38.8255787Z ✔ every form of the login card fits the computer layout (478.726631ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:39.3524666Z ✔ headquarters fits the phone layout under each of its tabs (527.332454ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:39.8765148Z ✔ character fits the phone layout under each of its tabs (524.065608ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:40.5144557Z ✔ programs fits the phone layout under each of its tabs (637.703506ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:41.1651307Z ✔ program fits the phone layout under each of its tabs (650.641426ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:42.5009539Z ✔ run fits the phone layout under each of its tabs (1335.195193ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:43.6632533Z ✔ maps fits the phone layout under each of its tabs (1162.887006ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:44.0478682Z ✔ map fits the phone layout under each of its tabs (384.071875ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:44.8746476Z ✔ knowledge fits the phone layout under each of its tabs (825.852186ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:45.2490173Z ✔ accounts fits the phone layout under each of its tabs (375.607147ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:45.7650997Z ✔ the open pick of an action fits the phone layout (515.648182ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:46.6134770Z ✔ a text of Teraz longer than two lines stays inside its row on a phone (848.885529ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:47.1088941Z ✔ every form of the login card fits the phone layout (493.786024ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:48.1461614Z ✔ the run with a mark standing and its explanation unfolded fits the computer layout (1037.729857ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:49.0120365Z ✔ the run with a mark standing and its explanation unfolded fits the phone layout (866.509212ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.0359551Z ✔ the cause of a pair set apart stays in sight under the bar of tabs in the computer layout (1023.754357ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.8839012Z ✔ the cause of a pair set apart stays in sight under the bar of tabs in the phone layout (847.69904ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9397527Z ℹ tests 43
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9397973Z ℹ suites 0
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9398335Z ℹ pass 42
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9398723Z ℹ fail 1
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9399032Z ℹ cancelled 0
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9399427Z ℹ skipped 0
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9399689Z ℹ todo 0
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9399990Z ℹ duration_ms 49103.458395
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9413233Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9413804Z ✖ failing tests:
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9414061Z 
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9414287Z test at tests/browser/end-window.test.mjs:111:1
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9414819Z ✖ with one map opened its button stands beside Restart on a phone (665.51996ms)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9415274Z   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9415648Z   
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9415842Z   599 !== 543
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9416054Z   
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9416489Z       at file://tests/browser/end-window.test.mjs:121:12
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9417234Z       at async Object.onPage (file://tests/browser/local-game.mjs:226:17)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9417820Z       at async TestContext.<anonymous> (file://tests/browser/end-window.test.mjs:112:3)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9418295Z       at async Test.run (node:internal/test_runner/test:1409:7)
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9418763Z       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9419109Z     generatedMessage: true,
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9419355Z     code: 'ERR_ASSERTION',
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9419599Z     actual: 599,
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9419818Z     expected: 543,
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9420098Z     operator: 'strictEqual',
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9420582Z     diff: 'simple'
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9420784Z   }
+part (4)	Run npm test -- --part "$PART"	2026-12-25T13:52:50.9691123Z ##[error]Process completed with exit code 1.
