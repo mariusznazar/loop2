@@ -376,9 +376,9 @@ test("the picture in the header card is the one of the shared part at its larger
       "the field of 96 px",
     );
     assert.equal(
-      declared(picture, "background-size")?.replace(/\s+/g, " "),
-      "var(--portrait-head-sheet-width) var(--portrait-head-sheet-height)",
-      "the sheet at the scale 2.25",
+      declared(picture.querySelector(".standing-figure"), "height"),
+      "var(--portrait-head-sheet-height)",
+      "the frame at the scale 2.25",
     );
     assert.equal(declared(picture, "animation-name"), null, "it stands still");
   });
