@@ -369,8 +369,8 @@ export const SCENE_MOMENTS = {
  * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
- * where a part of the prop stays seen in every image of its movement: at the fibre as far right as that
- * lets it, so that the whole character keeps clear of the frame's edge, also as it runs across.
+ * where a part of the prop stays seen in every image of its movement, and at the fibre far enough to the
+ * right for the whole character to keep clear of the frame's edge, also as it runs across.
  */
 export const SCENE_PROPS = {
   stick: {

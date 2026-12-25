@@ -60,16 +60,19 @@ const MAGE_STANDS = Object.values(SCENE_PROPS).flatMap(({ mageAt, across }) =>
   [mageAt, across.mageAt].map((x) => x + FIGURE.left),
 );
 
+/** How many columns past the side of its standing figure a character reaches as it gathers and runs. */
+const MOVING_REACH = 3;
+
 /**
  * The characters and creatures. The figure of a character met while a creature attacks stands left of the
- * mage where it fits in the frame there; the farthest to the left is the one met at the fibre, which
- * starts at column 6. A creature runs in from the edge of the frame on the side it stands on.
+ * mage where it fits in the frame there; the farthest to the left is the character that runs across the
+ * fibre, which starts at column 4. A creature runs in from the edge of the frame on the side it stands on.
  */
-const FIGURES = {
+export const FIGURES = {
   name: "a character or a creature",
   left: Math.min(
     ...MAGE_STANDS.flatMap((x) => [
-      x,
+      x - MOVING_REACH,
       x - SCENE_FIGHT.metGap - FIGURE.width,
     ]).filter((x) => x >= 0),
   ),

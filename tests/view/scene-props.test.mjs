@@ -20,7 +20,7 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
-import { filledAt } from "./layout-rules.mjs";
+import { FIGURES, filledAt } from "./layout-rules.mjs";
 import { decodePng } from "./png-pixels.mjs";
 
 // The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
@@ -172,6 +172,10 @@ test("in every image of its movement, at both places, each character is whole in
           const columns = pixels.map(([x]) => x);
           assert.ok(Math.min(...columns) >= 0, `${at}: out on the left`);
           assert.ok(
+            Math.min(...columns) >= FIGURES.left,
+            `${at}: left of the columns no wall may cover`,
+          );
+          assert.ok(
             Math.max(...columns) < SCENE.width,
             `${at}: out on the right`,
           );
@@ -203,6 +207,10 @@ test("a character that runs between the two places of a prop is whole in the fra
               );
               const at = `${archetype}, ${resource} from ${mageAt}, frame ${frame}`;
               assert.ok(Math.min(...columns) >= 0, `${at}: out on the left`);
+              assert.ok(
+                Math.min(...columns) >= FIGURES.left,
+                `${at}: left of the columns no wall may cover`,
+              );
               assert.ok(
                 Math.max(...columns) < SCENE.width,
                 `${at}: out on the right`,
