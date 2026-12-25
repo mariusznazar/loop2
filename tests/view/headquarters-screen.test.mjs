@@ -4,7 +4,15 @@
 // shows of the game state and of the clock's moment, what its acts hand the page, and that
 // nothing on it sends a character. Real focus order, Enter in a field and rendering are the browser
 // check's (D-88), so a focus case here holds only what jsdom shows.
-import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  press,
+  settle,
+  typeInto,
+  withPage,
+} from "./page-document.mjs";
 import { test } from "node:test";
 import {
   ARCHETYPES,
@@ -2597,10 +2605,12 @@ test("the picture band is a picture: nothing in it takes the keyboard or a click
       0,
     );
     const pictures = all(camp, "img");
-    assert.ok(
-      pictures.length >= 1 + 1 + 1 + 3,
-      "the clearing, the fire, the chest, three characters",
+    assert.equal(
+      pictures.length,
+      1 + 1 + 1,
+      "the clearing, the fire, the chest",
     );
+    assert.equal(all(camp, ".camp-member canvas").length, 3);
     for (const picture of pictures)
       assert.equal(picture.getAttribute("alt"), "");
     const before = camp.innerHTML;
@@ -2614,6 +2624,43 @@ test("the picture band is a picture: nothing in it takes the keyboard or a click
     assert.deepEqual(calls, []);
     assert.equal(camp.innerHTML, before);
     assert.equal(screen.element.querySelector(".camp"), camp);
+  });
+});
+
+// Catches a band that draws its characters in the starting clothes whatever their tiles hold, one that keeps
+// the dress of the moment the screen was opened, or one whose figures stand still where no setting asks it.
+test("a character of the picture band stands moving in the gear its tiles show, and follows a change of it", async () => {
+  // decision: D-389 "Each character in the picture band wears what it wears in the scene"
+  // decision: D-389 "The picture band moves as the scene does"
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf(1);
+    const [{ gear }] = state.team.characters;
+    const capped = withCharacter(state, 1, {
+      gear: { ...gear, head: "fiberCap", secondHand: "hideShield" },
+    });
+    const { screen } = await mount(page, propsOf(capped));
+    await settle();
+    const worn = () => drawnOn(page.root.querySelector(".camp-member canvas"));
+    assert.deepEqual(worn(), [
+      "mage-body.png",
+      "mage-fiber-cap.png",
+      "mage-hide-shield.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ]);
+    assert.ok(
+      page.root.querySelector(
+        ".camp-member-sprite > .standing-figure.standing-figure-moving",
+      ),
+    );
+    await inAct(() => screen.update(propsOf(state)));
+    assert.deepEqual(worn(), [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ]);
   });
 });
 

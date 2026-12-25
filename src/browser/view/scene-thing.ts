@@ -64,7 +64,8 @@ export type SceneLayer = FigureLayer & {
  * the front, are placed in the frame and turned and mirrored as they show. With `grey` every one of
  * them is drawn grey.
  */
-export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces" | "grey"> & {
+export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
+  grey: boolean;
   width: number;
   height: number;
   sink: number;

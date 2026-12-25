@@ -4,7 +4,13 @@
 // the amber layer of the stylesheet of the tutorial. Its fire burns and stands still under the setting for
 // reduced motion by the rule the band already has in styles.css; what a window shows and where it stands are
 // the walk of a later slice, and a jsdom test does not show the layout (D-88).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  settle,
+  withPage,
+} from "./page-document.mjs";
 import {
   gameStylesheetNames,
   gameStylesheetText,
@@ -97,4 +103,31 @@ test("the tutorial's stylesheet is linked after the game's and lays the amber la
     text,
     /\.tutorial-picture::after\s*\{[^}]*background:\s*var\(--tutorial-picture-layer\)/,
   );
+});
+
+// Catches a window's picture that dresses the characters in their gear, as the band of Siedziba does.
+test("the character in the picture of a window stands in its starting clothes, whatever its gear holds", () => {
+  // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear"
+  const state = oneAtCamp();
+  const [character] = state.team.characters;
+  const gear = { ...character.gear, head: "fiberCap" };
+  const capped = {
+    ...state,
+    team: { ...state.team, characters: [{ ...character, gear }] },
+  };
+  return withPage(async ({ window, root }) => {
+    const drawnOn = drawnPictures(window);
+    const reactRoot = createRoot(root);
+    await inAct(() =>
+      reactRoot.render(createElement(TutorialPicture, { state: capped })),
+    );
+    await settle();
+    assert.deepEqual(drawnOn(root.querySelector(".camp-member canvas")), [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ]);
+    await inAct(() => reactRoot.unmount());
+  });
 });

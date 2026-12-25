@@ -12,8 +12,8 @@
  * order of creation, with no measuring of the window and no code that runs at its change.
  *
  * It moves by CSS alone, at the beat of the scene's frames and with no interval, timer or animation frame
- * of its own: the stylesheet runs the frames of the burning fire and of each character's idle sheet, and
- * leaves them on the first frame under the system's setting for reduced motion (D-316, D-317). The fire
+ * of its own: the stylesheets run the frames of the burning fire and of each character's standing figure, and
+ * leave them on the first frame under the system's setting for reduced motion (D-316, D-317). The fire
  * stands for no campfire of the game state; it always burns.
  *
  * The picture band is a picture: no element of it takes the keyboard or a click, it is hidden from assistive
@@ -27,6 +27,7 @@ import { campDrawing } from "./camp-picture.js";
 import type { CampDrawing } from "./camp-picture.js";
 import { Sheet } from "./scene-sheet.js";
 import type { SceneSprite } from "./scene-sprite.js";
+import { StandingFigure } from "./standing-figure.js";
 
 /** The size a picture is drawn at: its own, at `PICTURE_PIXEL` times each pixel. */
 function drawnSize(sprite: SceneSprite): CSSProperties {
@@ -36,7 +37,7 @@ function drawnSize(sprite: SceneSprite): CSSProperties {
   };
 }
 
-/** One character of the row: a cell of the row's width and the band's height, its sheet centred on it. */
+/** One character of the row: a cell of the row's width and the band's height, its figure centred on it. */
 function Member({
   member,
   camp,
@@ -61,15 +62,28 @@ function Member({
           bottom: lift.character * PICTURE_PIXEL,
         }}
       >
-        <Sheet sprite={member.idle} />
+        <StandingFigure
+          archetypeId={member.archetypeId}
+          gear={member.gear}
+          moving
+        />
       </div>
     </div>
   );
 }
 
-/** The picture band of the game state: the characters at the camp, the fire and the chest, over the clearing. */
-export function Camp({ state }: { state: GameState }) {
-  const camp = campDrawing(state);
+/**
+ * The picture band of the game state: the characters at the camp, the fire and the chest, over the clearing.
+ * The characters wear their gear, or their starting clothes where `startingClothes` is set.
+ */
+export function Camp({
+  state,
+  startingClothes,
+}: {
+  state: GameState;
+  startingClothes?: boolean;
+}) {
+  const camp = campDrawing(state, { startingClothes });
   const { background, fire, chest, members, gap, lift } = camp;
   return (
     <div

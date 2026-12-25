@@ -123,3 +123,30 @@ test("a character stands in the idle sheet of its archetype", () => {
     frames: 4,
   });
 });
+
+// Catches a band that drops what a character wears, takes another character's gear, or keeps the gear where its
+// caller asks for the starting clothes.
+test("a character of the band wears its own gear, and its starting clothes where the caller asks for them", () => {
+  // decision: D-389 "Each character in the picture band wears what it wears in the scene"
+  // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear"
+  const team = teamOf(2);
+  const [first, second] = team.team.characters;
+  const gear = { ...second.gear, head: "fiberCap" };
+  const state = {
+    ...team,
+    team: { ...team.team, characters: [first, { ...second, gear }] },
+  };
+  const worn = (options) =>
+    campDrawing(state, options).members.map((member) => [
+      member.archetypeId,
+      member.gear && member.gear.head,
+    ]);
+  assert.deepEqual(worn(), [
+    ["elementalMage", null],
+    ["elementalMage", "fiberCap"],
+  ]);
+  assert.deepEqual(worn({ startingClothes: true }), [
+    ["elementalMage", null],
+    ["elementalMage", null],
+  ]);
+});
