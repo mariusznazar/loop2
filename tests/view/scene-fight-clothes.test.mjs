@@ -104,7 +104,7 @@ const CAP = ["fiber-cap"];
 const SHIELD = ["hide-shield"];
 
 test("„Załóż” shows the thing from the end of its movement, the run's gear still unchanged", () => {
-  // decision: D-540 "in a fight what the turn shown leaves on it"
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it"
   const state = attacked(PUT_ON_CAP);
   assert.equal(state.run.character.gear.head, null, "precondition");
   const scene = fight(state);
