@@ -22,7 +22,11 @@ import type {
   PlayedBy,
   PlayedMovement,
 } from "../view/scene-movement.js";
-import { onceByFile, partPictures } from "../view/scene-pictures.js";
+import {
+  layersOfArchetype,
+  onceByFile,
+  partPictures,
+} from "../view/scene-pictures.js";
 import { spriteOf } from "../view/scene-sprite.js";
 
 type Named = Readonly<Record<string, { name: string }>>;
@@ -54,8 +58,7 @@ export function layersOfWardrobe({
   archetype,
   layers,
 }: Wardrobe): LayerPictures[] {
-  const { body, start, worn } = layers[archetype]!;
-  return [body, ...Object.values(start), ...Object.values(worn)];
+  return layersOfArchetype(layers[archetype]!);
 }
 
 /** A figure in a movement, twice: at each place of `stands`, facing the way it says. */

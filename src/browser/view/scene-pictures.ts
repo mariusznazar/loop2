@@ -54,14 +54,21 @@ export const partPictures = (figures: readonly Figure[]) =>
 
 type Layers = Readonly<Record<string, ArchetypeLayers>>;
 
+/** Every layer of one archetype, also those of the items no outfit of the moment wears. */
+export const layersOfArchetype = ({
+  body,
+  start,
+  worn,
+}: ArchetypeLayers): LayerPictures[] => [
+  body,
+  ...Object.values(start),
+  ...Object.values(worn),
+];
+
 /** One of the two pictures of every layer of every character, worn now or not. */
 const layerPictures = (layers: Layers, of: keyof LayerPictures) =>
   Object.values(layers)
-    .flatMap(({ body, start, worn }) => [
-      body,
-      ...Object.values(start),
-      ...Object.values(worn),
-    ])
+    .flatMap(layersOfArchetype)
     .map((layer) => layer[of]);
 
 /** The pictures with each file once. */

@@ -59,11 +59,11 @@ export type SceneLayer = FigureLayer & {
 };
 
 /**
- * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
- * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
- * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
- * the front, are placed in the frame and turned and mirrored as they show. With `grey` every one of
- * them is drawn grey.
+ * A thing drawn as layers of pictures, the figure of a described movement or a ready figure, which
+ * the scene treats as one (D-711). `x` is the left edge of the figure's frame and `y` the line it
+ * stands on, as of a thing of one picture; `sink` rows of the frame lie below that line. Its layers,
+ * from the back to the front, are placed in the frame and turned and mirrored as they show. With
+ * `grey` every one of them is drawn grey.
  */
 export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
   grey: boolean;
