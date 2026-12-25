@@ -562,7 +562,9 @@ test("the choice of the outfit lists the outfits of the data and dresses the fig
       [...list.options].map((option) => option.textContent),
       [
         "ubranie startowe",
+        "czapka z włókna",
         "kaftan z włókna",
+        "nogawice z włókna",
         "kaftan ze skóry",
         "kaftan z futra",
         "komplet: kaftan z włókna",
@@ -592,7 +594,9 @@ test("the choice of the outfit lists the outfits of the data and dresses the fig
     assert.ok(!shown("postój").has("mage-fiber-tunic.png"));
 
     await inAct(() => {
-      list.value = list.options[1].value;
+      list.value = [...list.options].find(
+        (option) => option.textContent === "kaftan z włókna",
+      ).value;
       fire(list, "change");
     });
     for (const label of ["postój", "bieg", "śmierć"]) {

@@ -10,7 +10,13 @@
       "head": "head",
       "nearArm": "torso"
     },
-    "worn": ["fiber-tunic", "leather-tunic", "fur-tunic"]
+    "worn": [
+      "fiber-cap",
+      "fiber-tunic",
+      "leather-tunic",
+      "fur-tunic",
+      "fiber-leggings"
+    ]
   },
   "cells": [
     {

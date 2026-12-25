@@ -768,6 +768,8 @@ const SWING_AT_GATHER = [
 // The layers the data give each character, by the ends of their files' names.
 const LAYERS = [
   "body",
+  "fiber-cap",
+  "fiber-leggings",
   "fiber-tunic",
   "fur-tunic",
   "leather-tunic",
