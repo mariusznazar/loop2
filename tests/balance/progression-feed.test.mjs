@@ -654,7 +654,8 @@ test("the runs of a second attempt bring back what their program takes", () => {
 });
 
 // Catches a second attempt made though a first one holds the list, which would replace it with fewer
-// runs.
+// runs, and first attempts cut to what the chest lacks, which would leave no chest full.
+// decision: D-952 "The runs of a first attempt bring out all that their program names."
 // decision: D-952 "Where no first attempt from an empty chest holds the whole list, each candidate whose chest at the end of its attempt holds as many pieces as the chest of the game takes gets a second attempt from an empty chest, and the fed attempts come only after these."
 test("no candidate gets a second attempt where a first attempt holds the whole list", () => {
   const sticks = {
