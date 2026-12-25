@@ -456,13 +456,13 @@ export const CAMP = {
 };
 
 /**
- * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of
- * its picture: the character's standing frames of `SCENE_MAGES`, laid of the layers of its dress, the
- * picture a character of the picture band stands in, in a box that shows the figure and leaves out the
- * frame's empty rows. In every standing frame, in any dress, both characters stand within columns 20 to
- * 44 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred across it
- * and its bottom edge on the box's bottom edge holds each whole, the mage reaching the top row of the
- * box.
+ * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of its
+ * picture: the character's standing frames of `SCENE_MAGES`, laid of the layers of its dress, the picture a
+ * character of the picture band stands in, in a box that shows the figure and leaves out the frame's empty
+ * rows. In every standing frame, in any dress and with any weapon in the hand, both characters stand within
+ * columns 20 to 44 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred
+ * across it and its bottom edge on the box's bottom edge holds each whole, the mage reaching the top row of
+ * the box.
  */
 export const CHARACTER_FIGURE = { width: 32, height: 34 } as const satisfies {
   width: number;

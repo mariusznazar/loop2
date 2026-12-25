@@ -16,8 +16,15 @@ import type {
   MovementImage,
   PartPose,
   Plays,
-  ThingPose,
 } from "./movements.js";
+import {
+  AHEAD,
+  AT_SIDE,
+  DOWN_AHEAD,
+  DOWN_BEHIND,
+  HANGS,
+  UP_AHEAD,
+} from "./ready-hands.js";
 
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
 type Legs = Pick<MovementImage["parts"], "nearLeg" | "farLeg">;
@@ -32,12 +39,6 @@ const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
 /** The hand before the waist. */
 const WAIST: Arm = { drawing: "bent" };
-
-/** Where a held thing points. */
-const HANGS: ThingPose = { drawing: "straight" };
-const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
-const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
-const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
 
 /** The near leg swept out low at the paw of a creature, over a bent far one. */
 const LEG_LOW_OUT: Legs = {
@@ -108,6 +109,7 @@ const PRIES_HEARTH: DescribedMovement = {
   beatMs: 240,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { near: "crowbar" },
 };
 
@@ -128,6 +130,7 @@ const RINGS_BELL: DescribedMovement = {
       },
       things: { far: HANGS },
       beats: 2,
+      weapon: DOWN_BEHIND,
     },
     {
       parts: {
@@ -140,11 +143,13 @@ const RINGS_BELL: DescribedMovement = {
       things: { far: DOWN_AHEAD },
       beats: 2,
       shift: { forward: 0, up: 1 },
+      weapon: DOWN_BEHIND,
     },
   ],
   beatMs: 170,
   repeats: true,
   still: 0,
+  weaponHand: "free",
   holds: { far: "bell" },
 };
 
@@ -194,6 +199,7 @@ const RAISES_LIGHT: DescribedMovement = {
   beatMs: 300,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: { near: "lightHoop" },
 };
 
@@ -212,7 +218,7 @@ const THROWS: DescribedMovement = {
         farArm: HIGH,
         ...ASTRIDE,
       },
-      things: { near: UP_BEHIND },
+      things: { near: DOWN_BEHIND },
       beats: 4,
       shift: { forward: -4, up: 0 },
       order: FACE_FREE,
@@ -255,6 +261,7 @@ const THROWS: DescribedMovement = {
   beatMs: 50,
   repeats: false,
   still: 0,
+  weaponHand: "busy",
   holds: { near: null },
 };
 
@@ -273,6 +280,7 @@ const KICKS_PAW: DescribedMovement = {
       beats: 2,
       shift: { forward: 6, up: 0 },
       order: FACE_FREE,
+      weapon: UP_AHEAD,
     },
     {
       parts: {
@@ -285,6 +293,7 @@ const KICKS_PAW: DescribedMovement = {
       beats: 4,
       shift: { forward: 13, up: 0 },
       order: LEG_FREE,
+      weapon: DOWN_BEHIND,
     },
     {
       parts: {
@@ -296,6 +305,7 @@ const KICKS_PAW: DescribedMovement = {
       },
       shift: { forward: 5, up: 0 },
       order: FACE_FREE,
+      weapon: AHEAD,
     },
     {
       parts: {
@@ -306,11 +316,13 @@ const KICKS_PAW: DescribedMovement = {
         ...STANDING,
       },
       order: FACE_FREE,
+      weapon: AT_SIDE,
     },
   ],
   beatMs: 50,
   repeats: false,
   still: 1,
+  weaponHand: "free",
   holds: {},
 };
 

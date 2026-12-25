@@ -255,8 +255,10 @@ number opens (D-772), outside a fight and in it, stand in `src/browser/sim/data/
      pixels), `order` (the parts from back to front) and `things` (below);
    - `beatMs`, `repeats`, and `still`, the index of the image shown under reduced motion (D-317);
    - `when`: `way`, `place` or `both`, `place` where not given;
-   - `holds`: the hands that hold a thing, each with a thing or with `null` for the play to fill;
-     `{}` for empty hands.
+   - `holds`: the hands that hold a thing of the movement, each with a thing or with `null` for the play
+     to fill; `{}` where it brings none. The weapon the character wields is never written here;
+   - `weaponHand` and, in each image, `weapon`: whether the weapon stays in the hand ("The weapon hand of a
+     movement" below).
 2. Its play, in `PLAYS`, under the kind of the doing. The kind of an action is its key in `ACTIONS`.
    The states that are no action are the rows of `STATES` (`hitTaken`, `hitHeldOff`, `readiness`); a new
    state is one more row there, and `src/browser/view/scene-fight-frame.ts`, which reads the fight, makes
@@ -289,7 +291,7 @@ a pixel.
 
 Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement (D-720). Actions may share
 a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź” and „Idź — ognisko”
-go in the ordinary step, the sheet `run`, with empty hands. A new action adds its row in `DOING_PLAYS`,
+go in the ordinary step, the sheet `run`, with the weapon in the hand and no other thing. A new action adds its row in `DOING_PLAYS`,
 under the kind of the action, and, where no movement of the data suits it:
 
 1. a described movement in `DOING_MOVEMENTS`, with `still` naming an image that shows the thing in the
@@ -324,6 +326,27 @@ behind its arm.
 - A play gives another thing, or fills a `null`, with `things: { near: "<thing>" }`, in its row or in
   the row of a target. It does so only for a hand the movement holds.
 
+### The weapon hand of a movement
+
+The near hand holds the weapon of the main hand (D-540), and every movement says in `weaponHand` whether
+that hand is `free` for it:
+
+- `busy`: the near hand gathers, works, steadies or works at what the far hand holds, or holds a thing of
+  the movement. The weapon is not seen, and no image gives `weapon`.
+- `free`: the near hand only rests or swings, or casts a spell in a fight. Every image gives `weapon`: the
+  `drawing` and `turns` of a thing in a hand and, where needed, `shift`, whole pixels that move the grip off
+  the hand along the weapon. One pose serves every weapon, those to come included.
+
+Pick the pose so that the weapon clears the face and the beard, stays above the ground, still lies on the
+hand and, in the image of `still`, shows at least half of its drawing; the spear is the longest and the
+knives are covered the most. The ready frames, which are no parts, take the hand and the pose from
+`READY_HANDS` in `src/browser/sim/data/ready-hands.ts`, one row for each frame of an archetype's sheet; `own`
+gives one weapon a pose of its own there. Of the ready frames the rule of the half holds
+in those shown under reduced motion, save the last two of the craftsman's dying, where its head lies before
+the arm. `tests/view/weapon-hand.test.mjs` names every movement and image, and `tests/ready-hands.test.mjs`
+every ready frame, that lacks a pose or breaks these rules. Look at the weapons in „Broń” of the drawings
+page, alone and with a full outfit.
+
 A new picture in `assets/sprites/` also goes into point 2 on the graphics in `README.md` and into the
 table of packs `PACK_OF_SPRITE` in `tests/view/icons.test.mjs`.
 
@@ -344,6 +367,9 @@ The mage and the craftsman draw all six parts apart, so the head and the legs sh
 names them. The lowest row of the torso and the legs stands on the ground, and nothing holds the head
 above it: of a figure lying down, look on the page whether the head and the brim of the mage's hat stay
 above the ground, and name another drawing of the head where they do not.
+
+Its row in `READY_HANDS` gives the near hand of every frame of its sheet ("The weapon hand of a movement"
+above).
 
 To take the movements of the game it needs every drawing that the movements of `PLAYS` ask for;
 `tests/view/scene-figure.test.mjs` fails where an archetype lacks one, and holds every point to a
@@ -395,12 +421,15 @@ and names a row whose still picture another row shows.
 
 ### A weapon
 
-A weapon is an item of `ITEMS` with `weapon` and a row of `THINGS` under the same identifier, its straight
+A weapon is an item of `ITEMS` with `weapon` and a row of `WEAPON_THINGS` under the same identifier, its straight
 and its slanted drawing in two cells of `assets/sprites/held-weapons.png`: append them to the sheet and
 raise `frames` of `HELD_WEAPONS` in `src/browser/sim/data/held-things.ts`. „Uderz” holds the very weapon it
 strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line. A
 thrown weapon flies from the hand where the last image that shows it ends, also with no other line.
-`tests/view/held-things.test.mjs` names a weapon with no row. A thing „Ucisk” heals with is a row of
+In every other movement that leaves the hand free, and standing, going and dying, the character holds it by
+the poses the data give for all weapons ("The weapon hand of a movement" above), so a new weapon adds a pose
+only where `tests/view/weapon-hand.test.mjs` or `tests/ready-hands.test.mjs` names one. `tests/view/held-things.test.mjs` names a weapon with
+no row. A thing „Ucisk” heals with is a row of
 `DOING_THINGS` under the item's identifier.
 
 ### A spell and a sign

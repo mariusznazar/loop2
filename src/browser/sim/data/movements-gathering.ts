@@ -1,11 +1,16 @@
 /**
  * The movements with which a character gathers the resources, and the row of a play that gives each
- * resource its movement; resources may share one (D-720). Both actions that gather take the same rows. The hands are empty: the
- * description of an image cannot say which side of a thing a hand that carries it shows, and what is
- * gathered flies to the character on its own (D-365).
+ * resource its movement; resources may share one (D-720). Both actions that gather take the same rows.
+ * No hand holds what it gathers: the description of an image cannot say which side of a thing a hand that
+ * carries it shows, and what is gathered flies to the character on its own (D-365).
  */
 import { ASTRIDE, CROUCHED, KNEELING, STANDING } from "./movement-legs.js";
-import type { DescribedMovement, MovementImage, PlayRow } from "./movements.js";
+import type {
+  DescribedMovement,
+  MovementImage,
+  PlayRow,
+  WeaponPose,
+} from "./movements.js";
 import type { ResourceId } from "./resources.js";
 
 /** Sticks: the near hand takes them from the ground and lays them on the far arm. */
@@ -54,6 +59,7 @@ const STICKS = {
   beatMs: 230,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
 
@@ -93,6 +99,7 @@ const BERRIES = {
   beatMs: 160,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
 
@@ -131,6 +138,7 @@ const MOSS = {
   beatMs: 230,
   repeats: true,
   still: 0,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
 
@@ -176,6 +184,7 @@ const FIBRE = {
   beatMs: 200,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
 
@@ -225,8 +234,16 @@ const STONE = {
   beatMs: 300,
   repeats: true,
   still: 1,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
+
+/** The weapon points ahead from the knee the hand rests on. */
+const WEAPON_AHEAD: WeaponPose = {
+  drawing: "straight",
+  turns: 1,
+  shift: { forward: 1, up: -1 },
+};
 
 const TWISTS_UP = {
   parts: {
@@ -236,6 +253,7 @@ const TWISTS_UP = {
     farArm: { drawing: "bent" },
     ...CROUCHED,
   },
+  weapon: WEAPON_AHEAD,
 } as const satisfies MovementImage;
 
 const TWISTS_DOWN = {
@@ -247,6 +265,7 @@ const TWISTS_DOWN = {
     farArm: { drawing: "slanted" },
     ...CROUCHED,
   },
+  weapon: WEAPON_AHEAD,
 } as const satisfies MovementImage;
 
 /** A mushroom: twisted out by the far hand in a crouch that does not rise, the near one on the knee. */
@@ -256,6 +275,7 @@ const MUSHROOM = {
   beatMs: 350,
   repeats: true,
   still: 0,
+  weaponHand: "free",
   holds: {},
 } as const satisfies DescribedMovement;
 
@@ -296,6 +316,7 @@ const HERB = {
   beatMs: 150,
   repeats: true,
   still: 2,
+  weaponHand: "busy",
   holds: {},
 } as const satisfies DescribedMovement;
 

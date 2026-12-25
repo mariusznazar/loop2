@@ -116,6 +116,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/craftsman-sprites.test.mjs
   tests/scene-stills.test.mjs
   tests/mage-sprites.test.mjs
+  tests/ready-hands.test.mjs
   tests/node-script-support.mjs
   tests/png-check.test.mjs
   tests/drawing-variants.test.mjs

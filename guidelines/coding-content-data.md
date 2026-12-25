@@ -54,6 +54,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/movements-doings.ts` | copy | — |
 | `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |
+| `src/browser/sim/data/ready-hands.ts` | copy | — |
 | `src/browser/sim/data/revelations.ts` | copy | — |
 | `src/browser/sim/data/scene-landscape.ts` | copy | — |
 | `src/browser/sim/data/scene.ts` | copy | — |

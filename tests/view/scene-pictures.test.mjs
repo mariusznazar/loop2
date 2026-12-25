@@ -7,7 +7,8 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 
 // The common set of D-552's pictures, written out: the bend sheets of both archetypes, the creatures, the
-// props, both flames, the dust, the animals' poses and the pictures of the spells and the signs.
+// props, both flames, the dust, the animals' poses and the pictures of the spells, the signs and the
+// weapons.
 const COMMON = [
   "mage-bend",
   "craftsman-bend",
@@ -38,6 +39,7 @@ const COMMON = [
   "fox-poses",
   "fight-spells",
   "fight-signs",
+  "held-weapons",
 ].map((name) => `/sprites/${name}.png`);
 
 // The layers the game's data give each character: the body, the starting clothes and each thing worn.
@@ -94,7 +96,7 @@ const GAME_SET = [
   ...GAME_LAYERS.flatMap((layer) => [`${layer}.png`, `${layer}-parts.png`]),
   ...MARSH_OWN,
   ...readdirSync(SPRITES)
-    .filter((name) => name.startsWith("held-"))
+    .filter((name) => name.startsWith("held-") && name !== "held-weapons.png")
     .map((name) => `/sprites/${name}`),
 ];
 
@@ -218,7 +220,7 @@ const filesOf = (plays) =>
   ).map(({ file }) => `/sprites/${file}`);
 
 test("plays of described movements add every archetype's parts, those of every layer too, and the things that end up in a hand", () => {
-  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
+  // decision: D-711 "The part drawings and the pictures of the held things other than the weapons are among the pictures the scene loads (D-552) only while the game's data play a described movement; the pictures of the weapons are among them together with the layers of the figure."
   // Every play of "wave" puts another thing where the movement brings the rag.
   const files = filesOf({
     gather: { movements: "swing" },
@@ -244,8 +246,8 @@ test("plays of described movements add every archetype's parts, those of every l
   );
 });
 
-test("plays of sheets alone add the frames of every layer, and no part and no thing", () => {
-  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
+test("plays of sheets alone add the frames of every layer and the weapons, and no part and no other thing", () => {
+  // decision: D-711 "The part drawings and the pictures of the held things other than the weapons are among the pictures the scene loads (D-552) only while the game's data play a described movement; the pictures of the weapons are among them together with the layers of the figure."
   const files = filesOf({ gather: { movements: "stand" } });
   assert.deepEqual(files.sort(), [...COMMON, ...LAYER_FRAMES].sort());
 });

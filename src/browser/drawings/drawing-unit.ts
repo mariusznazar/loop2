@@ -57,7 +57,7 @@ export type DrawingSurroundings = Pick<
 
 /**
  * The map everything but the backgrounds stands on, the warmth of the streak all are shown at and what
- * the figures of the characters wear, null in their starting clothes.
+ * the figures of the characters wear and wield, null in their starting clothes with empty hands.
  */
 export type DrawingChoice = MapScene & {
   warmth: number;

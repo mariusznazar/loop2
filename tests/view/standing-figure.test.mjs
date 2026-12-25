@@ -21,8 +21,13 @@ const LAYERS = [
   "hide-shield",
   "hide-carrier",
 ];
+const WEAPONS = "/sprites/held-weapons.png";
+/** What a character's standing figures are drawn from: its layers and the weapons for its hand. */
 const filesOf = (character) =>
-  LAYERS.map((layer) => `/sprites/${character}-${layer}.png`).sort();
+  [
+    ...LAYERS.map((layer) => `/sprites/${character}-${layer}.png`),
+    WEAPONS,
+  ].sort();
 
 const answered = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -58,13 +63,23 @@ function heldLoader() {
 /** Gives every canvas of the case a context that writes down what is drawn on it. */
 function watchDrawing(window) {
   const drawn = [];
+  const UPRIGHT = [1, 0, 0, 1, 0, 0];
+  let matrix = UPRIGHT;
   const pen = {
     imageSmoothingEnabled: true,
+    setTransform: (...given) => (matrix = given),
+    resetTransform: () => (matrix = UPRIGHT),
     clearRect: (...box) => drawn.push(["clear", ...box]),
     drawImage(picture, sx, sy, sw, sh, x, y, width, height) {
       assert.equal(pen.imageSmoothingEnabled, false, "drawn unsmoothed");
-      assert.deepEqual([sw, sh, width, height], [64, 64, 64, 64]);
-      drawn.push([picture.href, sx, sy, x, y]);
+      const side = picture.href === WEAPONS ? 20 : 64;
+      assert.deepEqual([sw, sh, width, height], [side, side, side, side]);
+      // The left and top edges of the cell where it lands, and which way its bottom points.
+      const [a, b, c, d, e, f] = matrix;
+      const left = Math.min(0, a * width, c * height) + a * x + c * y + e;
+      const top = Math.min(0, b * width, d * height) + b * x + d * y + f;
+      const turned = d === 1 ? [] : [`bottom to ${c},${d}`];
+      drawn.push([picture.href, sx, sy, left, top, ...turned]);
     },
   };
   window.HTMLCanvasElement.prototype.getContext = () => pen;
@@ -175,10 +190,43 @@ test("a changed dress is drawn once, in one pass in the order of the scene", () 
     assert.deepEqual(atCommit, pass(DRESSED), "drawn before the paint");
     assert.deepEqual(drawn, pass(DRESSED));
     drawn.length = 0;
-    // The same dress in another object, and a thing in the main hand, are no change of the dress.
-    await figure.show({ ...MAGE, gear: { ...gear, mainHand: "flintAxe" } });
+    // The same dress in another object is no change of it.
+    await figure.show({ ...MAGE, gear: { ...gear, mainHand: null } });
     assert.deepEqual(drawn, []);
-    assert.equal(loader.asked.length, LAYERS.length);
+    assert.equal(loader.asked.length, filesOf("mage").length);
+    await figure.remove();
+  }));
+
+test("a weapon of the main hand is drawn in the near hand of each frame, under the layers of its arm, and goes with it", () =>
+  withPage(async ({ window, document }) => {
+    // decision: D-445 "The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
+    const drawn = watchDrawing(window);
+    const loader = heldLoader();
+    const figure = mounting(document, createStandingPictures(loader));
+    await figure.show(MAGE);
+    await loader.come();
+    drawn.length = 0;
+    await figure.show({ ...MAGE, gear: { mainHand: "club" } });
+    const weapons = drawn.filter(([href]) => href === WEAPONS);
+    // The straight club, the third cell of its sheet, pointing ahead in each of the four frames.
+    assert.deepEqual(
+      weapons.map(([, sx, sy, x, , way]) => [sx, sy, Math.floor(x / 64), way]),
+      [0, 1, 2, 3].map((frame) => [40, 0, frame, "bottom to 1,0"]),
+    );
+    assert.deepEqual(
+      drawn.filter(([href]) => href !== WEAPONS),
+      pass(STARTING),
+    );
+    // Of the first frame the near arm is the last depth, its layers lying over the weapon.
+    const first = drawn.slice(1).filter(([, , , x]) => x < 64);
+    assert.equal(first.at(-1 - STARTING.at(-1).length)[0], WEAPONS);
+    // Another weapon of the same file is another picture.
+    drawn.length = 0;
+    await figure.show({ ...MAGE, gear: { mainHand: "stick" } });
+    assert.ok(drawn.some(([href, sx]) => href === WEAPONS && sx === 0));
+    drawn.length = 0;
+    await figure.show(MAGE);
+    assert.deepEqual(drawn, pass(STARTING));
     await figure.remove();
   }));
 
@@ -194,7 +242,7 @@ test("a later figure of an archetype whose pictures are here is drawn as it moun
     const second = mounting(document, pictures);
     await second.show(MAGE);
     assert.deepEqual(drawn, pass(STARTING));
-    assert.equal(loader.asked.length, LAYERS.length);
+    assert.equal(loader.asked.length, filesOf("mage").length);
     await first.remove();
     await second.remove();
   }));
@@ -262,7 +310,11 @@ test("a figure turned into another archetype shows nothing of the one before whi
     const before = figure.host.querySelector("canvas");
     loader.asked.length = 0;
     await figure.show({ archetypeId: "craftsman", gear: null });
-    assert.deepEqual([...loader.asked].sort(), filesOf("craftsman"));
+    // The weapons are the same picture for every archetype.
+    assert.deepEqual(
+      [...loader.asked].sort(),
+      filesOf("craftsman").filter((href) => href !== WEAPONS),
+    );
     assert.ok(figure.host.querySelector("canvas") !== before, "a clear canvas");
     await loader.come();
     loader.asked.length = 0;

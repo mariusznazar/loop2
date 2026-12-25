@@ -125,7 +125,7 @@ export type FightFrame = {
   /** The share of its run-in the creature has made; null where it does not run in. */
   runIn: number | null;
   character: FightCharacter;
-  /** What the character wears; null where the plan says nothing of it and the run's gear shows. */
+  /** What the character wears and wields; null where the plan says nothing of it and the run's gear shows. */
   worn: Worn | null;
   signs: (FightEffect<SignPlace> & { kind: LastingEffect["kind"] })[];
   spell: FightSpell | null;
@@ -436,10 +436,10 @@ function signsAt(
 }
 
 /**
- * What the character wears after the step or, at false, what it wore before it, `ms` into the step: the
- * change comes at the end of the character's movement, after „Załóż”, or of the blow in its answer,
- * where a bite breaks the shield, and at the end of the step where the figure lacks that movement. The
- * still picture of reduced motion shows what the step leaves.
+ * What the character wears and wields after the step or, at false, what it wore before it, `ms` into the
+ * step: the change comes at the end of the character's movement, after „Załóż”, or of the blow in its
+ * answer, where a bite breaks the shield, and at the end of the step where the figure lacks that movement.
+ * The still picture of reduced motion shows what the step leaves.
  */
 function changedBy(
   step: TurnStep,
@@ -456,8 +456,8 @@ function changedBy(
 }
 
 /**
- * What the character wears at an instant (D-540, D-831): before the steps of a turn, and through a turn
- * passed over, what the turn begins with; from its steps on what they have left.
+ * What the character wears and wields at an instant (D-540, D-831): before the steps of a turn, and through
+ * a turn passed over, what the turn begins with; from its steps on what they have left.
  */
 function wornAt(
   turns: readonly PlannedTurn[],

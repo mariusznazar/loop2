@@ -26,6 +26,7 @@ import {
   layersOfArchetype,
   onceByFile,
   partPictures,
+  WEAPON_PICTURES,
 } from "../view/scene-pictures.js";
 import { spriteOf } from "../view/scene-sprite.js";
 
@@ -53,12 +54,18 @@ export function wardrobeOf(
   return { archetype: character, layers } as Wardrobe;
 }
 
-/** Every layer of a character, also those of the items its outfit of the moment leaves out. */
-export function layersOfWardrobe({
-  archetype,
-  layers,
-}: Wardrobe): LayerPictures[] {
-  return layersOfArchetype(layers[archetype]!);
+/**
+ * One of the two pictures of every layer of a character and those of the weapons, also what the choice
+ * of the moment leaves out.
+ */
+export function picturesOfWardrobe(
+  { archetype, layers }: Wardrobe,
+  of: keyof LayerPictures,
+): ScenePicture[] {
+  return [
+    ...layersOfArchetype(layers[archetype]!).map((layer) => layer[of]),
+    ...WEAPON_PICTURES,
+  ];
 }
 
 /** A figure in a movement, twice: at each place of `stands`, facing the way it says. */
@@ -160,7 +167,7 @@ function presentCell(
         ...partPictures([figure]),
         ...(wardrobe === undefined
           ? []
-          : layersOfWardrobe(wardrobe).map(({ parts }) => parts)),
+          : picturesOfWardrobe(wardrobe, "parts")),
       ]).map(load),
       ...Object.values(held).flatMap((id) => {
         const picture = things[id]?.picture;

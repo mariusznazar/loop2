@@ -5223,7 +5223,7 @@ It holds also the common layout of the screens — the place of the screens (`.a
 
 In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion. It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area. It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it.
 
-The figure wears what the character has on its gear at the head, the torso, the legs, the second hand and the back, as in the scene (D-540), and changes at once when the player puts an item on or takes it off.
+The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -12930,7 +12930,7 @@ In the computer layout (D-396) the screen of a map run has two columns under one
 
 The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock, the bar of the solving condition with its numbers (D-133), „Pauza” or „Wznów” as the main button of the screen (D-274), the switch of the pace (D-130), and after the end of the map run „Koniec przejścia”, which opens the end-of-run window, then „Restart” as a plain button, the warnings of D-188 and „Zakończ” with its text and its frame in `danger`.
 
-The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing. The badge of a piece kept piece by piece gives its damage beside its wear (D-467), while the backpack counts by kind, and the lines below the backpack (D-186) stand under the badges of the gear.
+The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives. The lines below the backpack (D-186) stand under the badges of the gear.
 
 The editing of a rule or a rule group belongs to the area of the program: it is not seen while the end-of-run window stands and stands again as it was once that window closes, and it closes when the question „Zapisać, odrzucić, wrócić?” of D-173 appears, so that the question is seen and takes the focus.
 
@@ -12942,26 +12942,9 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282
-- **Verification:** tests: the header above areas of their own for the world, the program and the
-  tabs, the tabs „Kronika” and „Teren” holding the chronicle or the table of revealed tiles one at a
-  time as the player picks, „Kronika” picked at every send; the editing of a rule closing as the question „Zapisać,
-  odrzucić, wrócić?” appears; the editing of a rule or of a rule group standing in the program panel in place of its list, with the tabs, their content and the drawing of the map standing where they were and „← Program” changing no tab; the editing not seen while the window of the end of a run stands and standing again as it was, with its pick open and its typed text, once the window closes; the world from the top: the scene with „Teraz” and „Potem” in one card, the body row as a card for each value it holds, four for a mage, and under it the backpack and the gear as badges at the left of the drawing of the map, which
-  stands in a column of its own on a computer and under them on a phone, and the line of a tile; a bar under each value of the body
-  row and the explanation of a value open right under its cells and above the backpack; the header
-  holding the character's name at its start, as the link „← {imię postaci}” to its screen Postać,
-  the map's name, the clock, the bar of the solving condition, „Pauza” or „Wznów”, the pace, and
-  after the end „Koniec przejścia”, which opens the window, „Restart”, the warnings of D-188 after it and „Zakończ”, „Pauza” or „Wznów” drawn as the main button, „Restart” as a plain one
-  and „Zakończ” as a destructive one; the window in place of the screen after a death and a
-  completion, the header and the areas hidden under it, the lines of the end standing in it and not
-  in the world area, „✕” and Escape closing it and uncovering the screen, the window opening again
-  at every entry and closing when the question stands; the window opening once the scene's effect of
-  the end has played, the scene uncovered while it plays, and at once at an entry on the screen,
-  after a reload or a load, under reduced motion, and where the scene cannot be drawn, stops being
-  drawn during the effect or still waits for its pictures; the gear naming the main hand before the
-  pockets, from a stick and two bandages to „nic”, the piece of a club in the main hand giving its
-  blows left and its damage as one number beside its wear, and the backpack counting two clubs as
-  one kind. For the two columns, the clock while the editing of a rule stands, the place of the window under the menu bar
-  and the width of the badges, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks the two columns, the clock while the editing of a
+  rule stands, that the editing stands again as it was once the end-of-run window closes, the place of
+  that window under the menu bar and the width of the badges. An agent compares a change with that part:
   - complies: on the screen of a map run of Las in a window 1280 px wide, the world and under it the
     area with the tabs in the left column and the program in the right column, the scene, „Teraz /
     Potem”, the body row, the backpack, the gear and the drawing of the map in sight together with
@@ -12986,7 +12969,7 @@ and the animation of the mage. The division into the world on the left and the p
 Needs and the goal stand high, because they stay readable at a fast pace when moments no longer do,
 and the frame „Teraz / Potem” stands right under the scene, in one block with it, so that the scene and what the character does in it read together. The body row stands as cards, so that each value reads as a thing of its own with its bar and its note. The explanation of a value opens right under
 the cards of the body row and above the backpack, as in loop, so its words stand next to the value
-they explain (D-337, D-450). The backpack and the gear stand as badges with the icons of their items beside the drawing of the map, so the player finds a piece by the icon that the program and Wiedza give it and the column of the world grows no taller by them, and the player sees in a map run what the character holds in its hand and at its belt without leaving the screen. A badge of the gear gives the damage of a piece kept piece by piece beside its wear, since the pieces of a kind differ in damage and the player reads in a map run which piece strikes; the backpack counts pieces by kind, so that its badges stay few. The program takes the whole right column,
+they explain (D-337, D-450). The backpack and the gear stand as badges with the icons of their items beside the drawing of the map, so the player finds a piece by the icon that the program and Wiedza give it and the column of the world grows no taller by them, and the player sees in a map run what the character holds in its hand and at its belt without leaving the screen. The backpack counts pieces by kind, so that its badges stay few. The program takes the whole right column,
 since the player reads and writes it for most of a map run: a rule and the buttons of the program
 wrap into fewer lines, and a rule opened in place (D-288) takes no column of its own. The program is
 to be as wide as in loop, where it takes the rest of the width between the column of the world and
@@ -13734,6 +13717,19 @@ The band of a discovery (D-122) stands above the tabs, under the body row, which
 
 *Rationale:* in one column the world and the program stood one under the other, with the chronicle under the whole program, so the place of the chronicle depended on the length of the program and fell far down with several groups; the tabs give the program, the chronicle and the backpack one place each under the parts the player watches all the time. The scene, „Teraz / Potem” and the body row stand above the tabs whatever is picked, since they say what the character does and how it is, which the player needs while reading the program or the chronicle, and the character may die while the player looks at another tab. The table of revealed tiles stands under the drawing of the map in „Plecak”, so a tap on a tile marks its row in sight (D-19), and „Kronika” holds the chronicle alone, with no tabs inside a tab. The header keeps the controls of time in sight, the pause and the pace, and puts „Restart” and „Zakończ”, which the player uses seldom, behind „⋯”, so the header takes fewer lines on a narrow screen. „Program” is picked first, since the player reads and writes the program for most of a map run, and the pick holds as the pick of „Kronika” and „Teren” does in the computer layout (D-346). The band of a discovery stands above the tabs, since the map run stands paused until the player reads it and a band hidden in another tab would leave the player looking at a screen that stopped for no seen reason; the question of „Zakończ” and the rule a click on „Teraz” or „Potem” leads to stand in the program, so these acts pick „Program”, where the player then looks. The counters say from under each tab what waits in it, so the player sees new entries of the chronicle and a full backpack without opening the tab. The counter of „Kronika” lives with the entries it counts, so it never points at entries a reload has lost (D-339), and at zero it has nothing to count. Accepted with it: on a phone the program and the chronicle are not seen together, while the player reads them together to check why the character did what it did, so the player switches tabs; „Restart” and „Zakończ” take two taps; the tab „Plecak” holds the drawing and the table of the map besides the backpack, so its name does not say all it holds; the counter of „Kronika” needs to know which entries the player has seen; after a reload the chronicle gives the paragraph of the last encounter back (D-339) while „Program” stands picked and the counter of „Kronika” stands at zero, so the counter does not tell the player that the paragraph waits there, and a counter missing at zero looks the same as one that stopped working.
 *Rejected:* the world, the program and the area with the tabs „Kronika” and „Teren” one above the other in one column — the place of the chronicle depends on the length of the program, so with several groups it falls far down; „Restart”, the warning of a cut trip plan and „Zakończ” in the header of the phone layout too — a long header, which with the bar of the solving condition and three buttons breaks into several lines on a phone; the counter of „Kronika” in the game state and in the save — it outlives a reload, while the entries it counts do not (D-339), so „+5” would point at entries that are gone, and the format of the save changes with refusals at its load; the same counter in the storage of the browser — the same entries gone after a reload, and a new key of the storage read with care for its faults; „+0” under „Kronika” at zero — a fixed text that tells the player nothing, where the mockup draws the counter only with a number of new entries.
+
+### D-930 — What does the gear on the screen of a map run name?
+
+The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear. The badge of a weapon kept piece by piece in the main hand gives its damage beside its wear, and the badge of a tool kept piece by piece in a pocket the uses it has left (D-467). The badge of a piece in the other hand, on the head, the torso, the legs or the back gives neither its wear nor its enchantment.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-311 · derives from D-455 · derives from D-467
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the figure of the scene wears what the character has on, so a card that says „nic” beside a dressed figure contradicts it. The weapon is out of the hand while the hand works, and the card is where the player sees that the character still has it. The badge of the main hand gives the damage of a weapon kept piece by piece beside its wear, since the pieces of a kind differ in damage and the player reads in a map run which piece strikes. The wear of what is worn is read on the screen Postać (D-467), and the badges stay short.
+*Rejected:* the wear of what is worn as well, as „kaftan ze skóry na tułowiu (Kaftan ze skóry — 480/900 min, −26 % chłodu)” — the player sees how much is left, as with the weapon, but five long badges come, on a phone likely two rows each.
 
 ## Chronicle
 
@@ -14675,7 +14671,9 @@ A movement drawn for a character or a creature whose drawing the human chose ent
 
 The scene shows the character of the map run by the frames of its archetype, which the game's data name for each archetype. What the decisions of the foundation give the mage as the figure of the scene, of the picture band of Siedziba and of the screen Postać — where it goes for an action, how it walks, what stands over its head, where it stands in the frame — holds for the figure of every archetype.
 
-Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield and a pack on the back, each seen from the moment it is put on until it is taken off or worn out. The clothes an archetype starts in are a part of its figure and no item: they take no slot and give no warmth, and a worn item covers them. Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it (D-830).
+Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield, a pack on the back and a weapon in the hand, each seen from the moment it is put on until it is taken off or worn out. A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing.
+
+The clothes an archetype starts in are a part of its figure and no item: they take no slot and give no warmth, and a worn item covers them. Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it (D-830).
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -14685,8 +14683,8 @@ Once its own drawing is chosen (D-271), the figure wears, in the scene and in ev
   - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth
 - **Origin:** none
 
-*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. The figure wears what the character has on, so that a player sees what it wears without reading; in a fight the clothes follow the turn shown, since the gear of the run changes only once the fight is resolved, and „Załóż” would otherwise end with nothing seen. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
-*Rejected:* the decisions of the scene kept for the mage alone — the work that brings the figure of each archetype would rewrite them; for what the figure wears outside the scene and in a fight: unknown.
+*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. The figure wears what the character has on, so that a player sees what it wears without reading; in a fight the clothes follow the turn shown, since the gear of the run changes only once the fight is resolved, and „Załóż” would otherwise end with nothing seen. A hand holds one thing at a time, and the tool in it tells the action; the gear card still says that the character has the weapon. Accepted with it: through a long gathering the weapon is not seen. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
+*Rejected:* the decisions of the scene kept for the mage alone — the work that brings the figure of each archetype would rewrite them; for the weapon while the hand works: the weapon at the belt — always seen, but every weapon has to be set and looked over on every character in each movement of a busy hand; the weapon in the hand in place of the tool — the movement stops saying what the character does; for what the figure wears outside the scene and in a fight: unknown.
 
 ### D-551 — What does the player see where the browser cannot draw the scene?
 
@@ -14843,12 +14841,12 @@ The scene puts the figure of a described movement (D-710) together from the part
 
 An animal moves by a description of its own, made of its own frames (D-834). A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
 
-The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement.
+The part drawings and the pictures of the held things other than the weapons are among the pictures the scene loads (D-552) only while the game's data play a described movement; the pictures of the weapons are among them together with the layers of the figure.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710 · derives from D-834
-- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement; an animal moving by the frames of its own description. For the part no invariant and no test holds, an agent compares a change with the decision:
+- **Verification:** No invariant and no test checks that the drawing of an arm holds nothing the hand holds. An agent compares a change with that part:
   - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
   - violates: a weapon painted into the drawing of an arm
 - **Origin:** none
@@ -14864,9 +14862,9 @@ One action a fight holds departs from this: at „Załóż” the character draw
 
 The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource. Resources may share a movement, since the character goes to the prop of the very resource it gathers.
 
-Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement, which the game's data name and which enters the game together with the action. These actions may share a movement and a thing held in the hand, with one another and with a gathering. At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with nothing in its hands.
+Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement, which the game's data name and which enters the game together with the action. These actions may share a movement and a thing held in the hand, with one another and with a gathering. At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with no prop in its hands.
 
-Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
+Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” does it differ with the item. The weapon the character wields is no prop of an action: D-540 says when it is in the hand. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
 
 Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
@@ -14925,24 +14923,26 @@ Under the system's setting for reduced motion (D-317) a turn shows one still pic
 
 ### D-832 — What does the character hold in a blow or while it dresses a wound?
 
-While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with, and while it dresses its wounds with „Ucisk” in a fight the very bandage or compress it uses, for the time of the action. A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same. At „Załóż” in a fight the character holds no weapon, whatever it puts on.
+While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with, and while it dresses its wounds with „Ucisk” in a fight it holds, for the time of the action, the very bandage or compress it uses. A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same. At „Załóż” in a fight the character holds no weapon, whatever it puts on.
 
-A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn.
+A hand that casts a spell in a fight holds no other thing and counts as free, so the weapon stays in it (D-540).
 
-At „Rzuć” the character holds the very weapon it throws until the hand lets it go; the weapon then flies whole to the creature, and the hand stays empty. Under reduced motion the one still picture shows the weapon in the hand drawn back.
+A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty until another weapon comes into it.
+
+At „Rzuć” the character holds the very weapon it throws until the hand lets it go; the weapon then flies whole to the creature, and the hand stays empty until another weapon comes into it. Under reduced motion the one still picture shows the weapon in the hand drawn back.
 
 Neither the hand nor the thing in it covers the face of the character.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-144 · derives from D-711 · derives from D-720 · derives from D-774
-- **Verification:** tests: the very weapon, bandage or compress held for the action; an empty hand where the data hold no picture of the thing; no weapon at „Załóż”; a weapon that breaks falling in two pieces at the end of the blow, the hand empty to the end of the turn; the thrown weapon held until the hand lets it go, then on its way to the creature, with no flight under reduced motion; no hand and no thing over the skin or the eyes of a face, or over the craftsman's beard. An agent compares a change with the part no invariant and no test holds:
-  - complies: a weapon held clear of the mage's beard
-  - violates: a thing in a hand that stands over the mage's beard
+- **Relations:** derives from D-144 · derives from D-540 · derives from D-711 · derives from D-720 · derives from D-774
+- **Verification:** No invariant and no test checks that the hands, and a thing in them other than a weapon, stay clear of the mage's beard. An agent compares a change with that part:
+  - complies: a bandage held clear of the mage's beard
+  - violates: a bandage in the hand that stands over the mage's beard
 - **Origin:** none
 
-*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human. A throw loses its weapon (D-774), so the player has to see which weapon goes and where; the flight of a thrown weapon is the choice of the change's maker.
-*Rejected:* for the thrown weapon: gone from the hand with no flight — a throw then looks like a thrust after which the weapon vanishes; for the weapon in a blow: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon and for the face: unknown.
+*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human. A throw loses its weapon (D-774), so the player has to see which weapon goes and where; the flight of a thrown weapon is the choice of the change's maker. A hand that casts holds nothing, so the weapon stays in it and does not come and go between the turns.
+*Rejected:* for the weapon at a spell: gone at the spells the same hand casts and kept at the others — the spells look cleaner, but where the program mixes blows and spells the weapon comes and goes every turn; gone at every spell — the simplest rule, but it comes and goes the most, and at a spell of the other hand the hand is free; for the thrown weapon: gone from the hand with no flight — a throw then looks like a thrust after which the weapon vanishes; for the weapon in a blow: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon, for how long the hand stays empty and for the face: unknown.
 
 ### D-833 — How is one blow or spell of a fight told from another?
 
@@ -15455,7 +15455,7 @@ An empty slot of the gear stays empty until a rule puts something on it or the c
   - violates: that gathering shortened by the hatchet of the backpack
 - **Origin:** none
 
-*Rationale:* where an empty hand is refilled only when an action needs the piece, the rule of a program that says what goes into the hand, standing above the strike, decides it, and without such a rule the strike takes the stick itself, as the strike of the predecessor game took its weapon from the backpack. Accepted with it: until the first strike the hand is empty, so the line of the gear on the screen of a map run says „nic” though the strike works. Where several pieces of the kind fit, the action takes the one that came first to the backpack, a pick by no number of the piece (D-474). A gathering works without a hatchet and the hatchet gives only a gain, so the gathering asks for none and takes none, and the rule „Zawsze → Załóż — Toporek” (D-458) is what brings one from the backpack.
+*Rationale:* where an empty hand is refilled only when an action needs the piece, the rule of a program that says what goes into the hand, standing above the strike, decides it, and without such a rule the strike takes the stick itself, as the strike of the predecessor game took its weapon from the backpack. Accepted with it: until the first strike the hand is empty, so the gear on the screen of a map run names no weapon, and says „nic” where the character has nothing else on its gear, though the strike works. Where several pieces of the kind fit, the action takes the one that came first to the backpack, a pick by no number of the piece (D-474). A gathering works without a hatchet and the hatchet gives only a gain, so the gathering asks for none and takes none, and the rule „Zawsze → Załóż — Toporek” (D-458) is what brings one from the backpack.
 *Rejected:* the refill at once, whenever a slot empties, at the entry to a map run or after a piece wears out — the game puts a piece of the same kind from the backpack into it and a rule of a program serves only to change it for another item, so that a rule such as „when the main hand is empty” would hardly ever apply, at the entry with an empty hand the game itself would pick a kind where several fit, and the pockets would fill themselves with bandages from the backpack and come back with the character though they stand on no list of what it brings out; the gathering itself taking a hatchet from the backpack into an empty pocket where no pocket holds one — the sentence on a fitting piece narrowed to the item the action uses, with its verification, an entry of the chronicle more for a refill outside combat, and three actions outside combat treating an empty place in three ways, of middling cost to undo; a new condition „Brak w wyposażeniu — Toporek” that puts a spare from the backpack on exactly when no pocket holds a hatchet — a new condition in the simulation, in the program editor and in the rule panel and a change of the conditions on a place, while the rule „Zawsze → Załóż — Toporek” does the same with no new condition, cheap to undo.
 
 ### D-458 — Which action puts a piece on the gear, and what does it do?

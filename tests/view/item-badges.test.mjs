@@ -107,7 +107,7 @@ test("the cap in the heading is the character's carrying capacity", () => {
 
 // Catches two clubs of the backpack standing in two badges, where the backpack counts by kind.
 test("two clubs of the backpack are one badge „2 × tłuk”", () => {
-  // decision: D-311 "The badge of a piece kept piece by piece gives its damage beside its wear (D-467), while the backpack counts by kind"
+  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds"
   assert.deepEqual(backpackBadges(carrying({ club: 2 })), {
     heading: "Plecak 2/15",
     badges: [{ icon: "wood-club", text: "2 × tłuk" }],
@@ -133,9 +133,9 @@ test("the badges of the backpack change nothing of the character", () => {
   assert.deepEqual(character, before);
 });
 
-// Catches a „nic” or an empty badge for a character that holds nothing: the heading alone stands then.
-test("a character holding nothing has no badge of the gear, whatever blows it has lost", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+// Catches a „nic” or an empty badge for a character with nothing on its gear: the heading alone stands then.
+test("a character with nothing on its gear has no badge of it, whatever blows it has lost", () => {
+  // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   assert.deepEqual(gearBadges(holding({})), []);
   assert.deepEqual(gearBadges(holding({}, { stick: 7, club: 19 })), []);
 });
@@ -205,7 +205,7 @@ test("a counted item that is no weapon in the main hand has its place and no wor
 // Catches the counted items of the pockets each in a badge of their own, the count dropped for several,
 // and the count written for one.
 test("bandages of the pockets stand in one badge with their count, „2 × opatrunek pod ręką”, and one bandage with no count", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+  // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   assert.deepEqual(
     gearBadges(holding({ pocket1: "bandage", pocket2: "bandage" })),
     [{ icon: "first-aid-kit", text: "2 × opatrunek pod ręką" }],
@@ -228,7 +228,7 @@ test("bandages of the pockets stand in one badge with their count, „2 × opatr
 // Catches the pockets standing before the main hand where the slots of the gear list them in another
 // order, and the main hand's badge standing last.
 test("the main hand comes first, then the pockets, whatever the order of the slots", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+  // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   assert.deepEqual(
     gearBadges(
       holding(
@@ -247,9 +247,47 @@ test("the main hand comes first, then the pockets, whatever the order of the slo
   );
 });
 
+// Catches a worn thing left out, named without its place, or with its wear or its enchantment, and one
+// standing before the pockets.
+test("what is worn follows the pockets, each by its name and its place alone, however worn and enchanted", () => {
+  // decision: D-930 "The badge of a piece in the other hand, on the head, the torso, the legs or the back gives neither its wear nor its enchantment."
+  const worn = {
+    secondHand: "hideShield",
+    head: "fiberCap",
+    torso: "fiberTunic",
+    legs: "fiberLeggings",
+    back: "hideCarrier",
+  };
+  const words = [
+    "tarcza ze skóry w drugiej ręce",
+    "czapka z włókna na głowie",
+    "kaftan z włókna na tułowiu",
+    "nogawice z włókna na nogach",
+    "nosidło ze skóry na plecach",
+  ];
+  const pieces = {
+    ...NO_PIECES,
+    torso: {
+      kind: "fiberTunic",
+      numbers: { insulation: 12, minutes: 480 },
+      wear: 200,
+      enchantment: { kind: "warmth", value: 60 },
+    },
+  };
+  const texts = (gear) =>
+    gearBadges(holding(gear, NEW, pieces)).map(({ text }) => text);
+  assert.deepEqual(texts(worn), words);
+  assert.deepEqual(texts({ ...worn, mainHand: "stick", pocket1: "bandage" }), [
+    "patyk w ręku (Patyk — 8/8 ciosów)",
+    "opatrunek pod ręką",
+    ...words,
+  ]);
+});
+
 // Catches the words of a tool built with the minutes it shortens, which the badge leaves out, and a count
 // that is not its uses less its wear.
 test("a toporek of a pocket is the badge „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes", () => {
+  // decision: D-930 "The badge of a weapon kept piece by piece in the main hand gives its damage beside its wear, and the badge of a tool kept piece by piece in a pocket the uses it has left (D-467)."
   // decision: D-467 "On the screen of a map run each such hatchet stands in a badge of its own in the gear, in the order of the pockets, as „{rzecz} pod ręką ({Przedmiot} — {n}/{limit} użyć)”, such as „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes."
   assert.deepEqual(
     gearBadges(
@@ -390,9 +428,10 @@ test("a club in the hand with no piece of it is a fault, not read from the count
   );
 });
 
-// Catches a worn clothing or shield added to the badges of the gear of a map run, which hold the main hand
-// and the pockets alone.
-test("the badges of the gear of a map run name the main hand and the pockets, and none of what the character wears", () => {
+// Catches the wear of a shield and of a clothing standing in the badge of a map run beside that of the
+// weapon.
+test("the badges of a map run give the numbers of the weapon and none of a shield and a cap", () => {
+  // decision: D-930 "The badge of a piece in the other hand, on the head, the torso, the legs or the back gives neither its wear nor its enchantment."
   const club = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 6 };
   const cap = {
     kind: "fiberCap",
@@ -423,6 +462,8 @@ test("the badges of the gear of a map run name the main hand and the pockets, an
         text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
       },
       { icon: "first-aid-kit", text: "opatrunek pod ręką" },
+      { icon: "tribal-shield", text: "tarcza ze skóry w drugiej ręce" },
+      { icon: "winter-hat", text: "czapka z włókna na głowie" },
     ],
   );
 });

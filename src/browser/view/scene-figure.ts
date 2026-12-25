@@ -14,6 +14,7 @@ import type {
   CellPixel,
   Figure,
   FilledBox,
+  HeldThing,
   PictureCell,
   Things,
 } from "../sim/data/figures.js";
@@ -22,6 +23,7 @@ import type {
   Hand,
   MovementImage,
   ThingId,
+  WeaponPose,
 } from "../sim/data/movements.js";
 import { LAYER_ORDER } from "../sim/data/worn-things.js";
 import type { Facing } from "./scene-memory.js";
@@ -59,11 +61,18 @@ type SetCell = FigureLayer & {
   at: (pixel: CellPixel) => CellPixel;
 };
 
+/** A drawing of a thing to be put into a hand, its grip `off` the point of the hand. */
+type InHand = {
+  cell: AnyCell;
+  turns: QuarterTurns;
+  off: { forward: number; up: number };
+};
+
 /** What an image asks of a figure: the drawings found and those the figure lacks. */
 type Asked = {
   parts: Map<FigurePart, AnyCell>;
-  /** The thing in the hand of an arm, with its quarter turns, by the arm. */
-  things: Map<FigurePart, { cell: AnyCell; turns: QuarterTurns }>;
+  /** The thing in the hand of an arm, by the arm. */
+  things: Map<FigurePart, InHand>;
   lacked: LackedDrawing[];
 };
 
@@ -76,13 +85,27 @@ const ARMS = [
 
 const HELD_AT = LAYER_ORDER.indexOf("held");
 
+const inHand = (
+  thing: HeldThing,
+  { drawing, turns = 0, shift: off = { forward: 0, up: 0 } }: WeaponPose,
+): InHand => {
+  const { cell, grip } = thing[drawing];
+  const drawn = { picture: thing.picture, cell, points: { grip } };
+  return { cell: drawn, turns, off };
+};
+
 const quarterTurns = (turns: number) => (((turns % 4) + 4) % 4) as QuarterTurns;
 
+/**
+ * The drawings an image asks for. The weapon the character wields goes into the near hand in the image
+ * that says how it lies there, which one of a hand that holds or works at a thing never does (D-540).
+ */
 function askedOf(
   figure: Figure,
-  { parts, things: poses }: MovementImage,
+  { parts, things: poses, weapon: weaponPose }: MovementImage,
   held: HeldThings,
   things: Things,
+  weapon: HeldThing | undefined,
 ): Asked {
   const asked: Asked = { parts: new Map(), things: new Map(), lacked: [] };
   const body = figure.torso[parts.torso.drawing];
@@ -108,12 +131,10 @@ function askedOf(
       asked.lacked.push({ thing: id });
       continue;
     }
-    const { cell, grip } = thing[pose.drawing];
-    asked.things.set(arm, {
-      cell: { picture: thing.picture, cell, points: { grip } },
-      turns: pose.turns ?? 0,
-    });
+    asked.things.set(arm, inHand(thing, pose));
   }
+  if (weapon !== undefined && weaponPose && figure.parts.nearArm !== null)
+    asked.things.set("nearArm", inHand(weapon, weaponPose));
   return asked;
 }
 
@@ -158,22 +179,21 @@ function setCell(
   };
 }
 
-/**
- * The layers of one part where its cell is set, from the back to the front, with the thing its arm
- * holds at the thing's place in the order of the data. Without a dress the part is its own cell.
- */
-function partLayers(
-  part: FigurePart,
-  cell: SetCell,
-  thing: SetCell | null,
-  dress: Dress | undefined,
-): SetCell[] {
-  const worn = dress
-    ?.filter(({ parts }) => parts.includes(part))
-    .map(({ entry, pictures }) => ({
-      entry,
-      layer: { ...cell, picture: pictures.parts },
-    })) ?? [{ entry: "body" as const, layer: cell }];
+/** The cell of a thing set by its grip in a hand at `hand`. */
+const setThing = ({ cell, turns, off }: InHand, hand: CellPixel): SetCell =>
+  setCell(
+    cell,
+    "grip",
+    { x: hand.x + off.forward, y: hand.y - off.up },
+    turns,
+    false,
+  );
+
+/** Layers from the back to the front with the held thing at its place in the order of the data. */
+export function aroundHeld<Layer>(
+  worn: readonly { entry: (typeof LAYER_ORDER)[number]; layer: Layer }[],
+  thing: Layer | null,
+): Layer[] {
   const under = worn.filter(
     ({ entry }) => LAYER_ORDER.indexOf(entry) < HELD_AT,
   );
@@ -185,13 +205,62 @@ function partLayers(
   ];
 }
 
+/** A cell set for a figure facing right as it shows in the frame of the figure that `faces` that way. */
+function seen(
+  { picture, cell, x, y, turns, mirrored, width }: SetCell,
+  faces: Facing,
+  frameWidth: number,
+): FigureLayer {
+  const facesLeft = faces === "left";
+  return {
+    picture,
+    cell,
+    x: facesLeft ? frameWidth - width - x : x,
+    y,
+    // Mirrored whole, a figure turns the other way.
+    turns: facesLeft ? quarterTurns(-turns) : turns,
+    mirrored: mirrored !== facesLeft,
+  };
+}
+
+/** A thing with its grip on `hand`, a pixel of the frame of a figure facing right. */
+export function thingLayer(
+  thing: HeldThing,
+  pose: WeaponPose,
+  hand: CellPixel,
+  faces: Facing,
+  frameWidth: number,
+): FigureLayer {
+  return seen(setThing(inHand(thing, pose), hand), faces, frameWidth);
+}
+
+/**
+ * The layers of one part where its cell is set, from the back to the front, with the thing its arm
+ * holds. Without a dress the part is its own cell.
+ */
+function partLayers(
+  part: FigurePart,
+  cell: SetCell,
+  thing: SetCell | null,
+  dress: Dress | undefined,
+): SetCell[] {
+  const worn = dress?.layers
+    .filter(({ parts }) => parts.includes(part))
+    .map(({ entry, pictures }) => ({
+      entry,
+      layer: { ...cell, picture: pictures.parts },
+    })) ?? [{ entry: "body" as const, layer: cell }];
+  return aroundHeld(worn, thing);
+}
+
 /**
  * The layers of a figure in one image, from the back to the front, with the things of `held` in its
  * hands. The lowest filled row of the torso and the legs stands on the figure's line, whatever the
  * length of its legs, and the image's shift moves it from there. A figure that lacks a drawing of the
  * image gives null, so that it is never drawn in half (D-711). In a `dress` each part is the dress's
  * layers that cover it, in the cell, at the place and with the turn of the figure's own drawing,
- * which alone says how low the figure reaches.
+ * which alone says how low the figure reaches, and the near hand has the weapon of the dress where the
+ * image says how it lies.
  */
 export function figureLayers(
   figure: Figure,
@@ -201,7 +270,7 @@ export function figureLayers(
   faces: Facing,
   dress?: Dress,
 ): FigureLayer[] | null {
-  const asked = askedOf(figure, image, held, things);
+  const asked = askedOf(figure, image, held, things, dress?.weapon?.thing);
   const torso = asked.parts.get("torso");
   if (asked.lacked.length > 0 || torso === undefined) return null;
   const drawnLeft = figure.drawnFacing === "left";
@@ -228,30 +297,19 @@ export function figureLayers(
     if (cell === undefined) return [];
     const held = asked.things.get(part);
     const thing =
-      held === undefined
-        ? null
-        : setCell(
-            held.cell,
-            "grip",
-            cell.at(cell.points.hand),
-            held.turns,
-            false,
-          );
+      held === undefined ? null : setThing(held, cell.at(cell.points.hand));
     return partLayers(part, cell, thing, dress);
   });
   const lowest = Math.max(...[...cells.values()].map((cell) => cell.lowest));
   const { forward, up } = image.shift ?? { forward: 0, up: 0 };
   const down = figure.frame.height - figure.sink - 1 - lowest - up;
-  const facesLeft = faces === "left";
-  return layers.map(({ picture, cell, x, y, turns, mirrored, width }) => ({
-    picture,
-    cell,
-    x: facesLeft ? figure.frame.width - width - (x + forward) : x + forward,
-    y: y + down,
-    // Mirrored whole, a figure turns the other way.
-    turns: facesLeft ? quarterTurns(-turns) : turns,
-    mirrored: mirrored !== facesLeft,
-  }));
+  return layers.map((layer) =>
+    seen(
+      { ...layer, x: layer.x + forward, y: layer.y + down },
+      faces,
+      figure.frame.width,
+    ),
+  );
 }
 
 /**
@@ -266,7 +324,8 @@ export function lackedDrawings(
 ): LackedDrawing[] {
   const lacked = new Map<string, LackedDrawing>();
   for (const image of movement.images)
-    for (const drawing of askedOf(figure, image, held, things).lacked)
+    for (const drawing of askedOf(figure, image, held, things, undefined)
+      .lacked)
       lacked.set(JSON.stringify(drawing), drawing);
   return [...lacked.values()];
 }

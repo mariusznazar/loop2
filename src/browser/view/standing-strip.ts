@@ -1,15 +1,22 @@
 /**
- * The strip a standing figure of the pages is drawn as (D-389, D-445, D-550): the four standing
- * frames of an archetype side by side, each laid of the layers of a dress on one canvas, and the
- * store of the pictures of those layers, one for the page. The layers are joined at their own pixels,
- * before any scaling, so no seam shows between them. Which frames stand, and which files the layers
- * are, stands in the game's data. Nothing is asked for and nothing drawn when the module is imported.
+ * The strip a standing figure of the pages is drawn as (D-389, D-445, D-550): the four standing frames of
+ * an archetype side by side, each laid of the layers of a dress, the weapon in the hand among them, on one
+ * canvas, and the store of the pictures of those layers, one for the page. The layers are joined at their
+ * own pixels, before any scaling, so no seam shows between them. Which frames stand, and which files the
+ * layers are, stands in the game's data. Nothing is asked for and nothing drawn when the module is
+ * imported.
  */
 import type { ArchetypeId } from "../sim/data/archetypes.js";
+import type { QuarterTurns } from "../sim/data/figure-parts.js";
 import { SCENE_MAGES } from "../sim/data/scene.js";
 import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
 import { errorWords } from "./last-resort.js";
-import { layersOfArchetype, loadPicture } from "./scene-pictures.js";
+import {
+  layersOfArchetype,
+  loadPicture,
+  onceByFile,
+  WEAPON_PICTURES,
+} from "./scene-pictures.js";
 import { spriteOf } from "./scene-sprite.js";
 import { type Dress, readyFrame } from "./worn-layers.js";
 
@@ -21,8 +28,27 @@ export function standingStrip(archetypeId: ArchetypeId) {
 }
 
 /**
+ * The placing of a cell of the pen, with its left and top edges as turned at `x`, `y`, for each count of
+ * quarter turns against the clock. Written out in whole numbers, so that no pixel is blended.
+ */
+const TURNED: Record<
+  QuarterTurns,
+  (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ) => [number, number, number, number, number, number]
+> = {
+  0: (x, y) => [1, 0, 0, 1, x, y],
+  1: (x, y, width) => [0, -1, 1, 0, x, y + width],
+  2: (x, y, width, height) => [-1, 0, 0, -1, x + width, y + height],
+  3: (x, y, _width, height) => [0, 1, -1, 0, x + height, y],
+};
+
+/**
  * Draws the standing frames in a dress on a canvas of the strip's size, clearing it first. `pictures`
- * holds the picture of every layer of the dress under its URL.
+ * holds the picture of every layer of the dress and of its weapon under its URL.
  */
 export function drawStanding(
   pen: CanvasRenderingContext2D,
@@ -35,25 +61,34 @@ export function drawStanding(
   pen.clearRect(0, 0, width, height);
   pen.imageSmoothingEnabled = false;
   for (let frame = 0; frame < frames; frame += 1)
-    for (const { picture, cell } of readyFrame(dress, first + frame, false))
+    for (const layer of readyFrame(dress, first + frame, false)) {
+      const { picture, cell, x, y, turns } = layer;
+      const left = frame * frameWidth + x;
+      pen.setTransform(
+        ...TURNED[turns](left, y, picture.width, picture.height),
+      );
       pen.drawImage(
         pictures.get(spriteOf(picture).href)!,
         (cell % picture.frames) * picture.width,
         Math.floor(cell / picture.frames) * picture.height,
         picture.width,
         picture.height,
-        frame * frameWidth,
+        0,
         0,
         picture.width,
         picture.height,
       );
+    }
+  pen.resetTransform();
 }
 
-/** The frames pictures of every layer of an archetype, worn now or not. */
+/** The frames pictures of every layer of an archetype and those of the weapons, shown now or not. */
 function standingHrefs(archetypeId: ArchetypeId): string[] {
-  return layersOfArchetype(ARCHETYPE_LAYERS[archetypeId]).map(
-    ({ frames }) => spriteOf(frames).href,
-  );
+  const layers = layersOfArchetype(ARCHETYPE_LAYERS[archetypeId]);
+  return onceByFile([
+    ...layers.map(({ frames }) => frames),
+    ...WEAPON_PICTURES,
+  ]).map((picture) => spriteOf(picture).href);
 }
 
 export type StandingPictures = {

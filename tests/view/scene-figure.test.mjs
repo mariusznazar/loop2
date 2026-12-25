@@ -512,7 +512,7 @@ const dressed = (entry, name, ...parts) => ({
   depths: [],
 });
 
-const DRESS = [
+const DRESS_LAYERS = [
   dressed("secondHand", "shield", "farArm"),
   dressed(
     "body",
@@ -529,6 +529,7 @@ const DRESS = [
   dressed("head", "cap", "head"),
   dressed("back", "carrier", "torso"),
 ];
+const DRESS = { layers: DRESS_LAYERS, weapon: null };
 
 const placeAndCell = ({ cell, x, y, turns, mirrored }) => ({
   cell,
@@ -572,6 +573,37 @@ test("each part wears the layers that cover it where the body's drawing lies, th
       ].map(placeAndCell),
     );
   }
+});
+
+test("the weapon of the dress lies in the near hand, off its point by the image's shift, only where the image says how", () => {
+  // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
+  const weapon = { id: "club", thing: CLUBS.club, hands: [] };
+  const armed = { layers: DRESS_LAYERS, weapon };
+  const clubOf = (image, held, dress, faces = "right") =>
+    figureLayers(PARTS, image, held, CLUBS, faces, dress).filter(
+      ({ picture }) => picture === CLUBS.club.picture,
+    );
+  const pose = { drawing: "straight" };
+  const [held] = clubOf(
+    imageOf(KNEELING.parts, { things: { near: pose } }),
+    { near: "club" },
+    DRESS,
+  );
+  const free = imageOf(KNEELING.parts, { weapon: pose });
+  assert.deepEqual(clubOf(free, {}, armed), [held]);
+  assert.deepEqual(clubOf(free, {}, DRESS), []);
+  assert.deepEqual(clubOf(imageOf(KNEELING.parts), {}, armed), []);
+  const shifted = imageOf(KNEELING.parts, {
+    weapon: { ...pose, shift: { forward: 2, up: 3 } },
+  });
+  const [moved] = clubOf(shifted, {}, armed);
+  assert.deepEqual([moved.x, moved.y], [held.x + 2, held.y - 3]);
+  const [heldLeft] = clubOf(free, {}, armed, "left");
+  const [movedLeft] = clubOf(shifted, {}, armed, "left");
+  assert.deepEqual(
+    [movedLeft.x, movedLeft.y],
+    [heldLeft.x - 2, heldLeft.y - 3],
+  );
 });
 
 test("a ready frame makes a figure of every layer of the dress, mirrored whole when it faces left", () => {

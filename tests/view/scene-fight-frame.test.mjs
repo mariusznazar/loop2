@@ -146,7 +146,7 @@ test("before the spell that takes the turn the creature stands still, and after 
 });
 
 test("the hand holds the weapon until the end of the blow that breaks it, and two halves of it then drop", () => {
-  // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn."
+  // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty until another weapon comes into it."
   const plan = planOf([turnOf(BITE, BREAKS)]);
   const before = frameAt(plan, 4300);
   assert.deepEqual([mage(before)[1], before.pieces], [{}, []]);
@@ -321,6 +321,7 @@ test("a thrown weapon leaves the hand, flies ahead whole, and its power leaves i
 });
 
 test("a thrown weapon flies to the left where the character faces left, and shows no flight under reduced motion", () => {
+  // decision: D-832 "Under reduced motion the one still picture shows the weapon in the hand drawn back."
   const throwing = character("throwWeapon", "hurt", { thing: "club" });
   const looks = [turnOf(throwing).look];
   const plan = planOf(fightTurns(looks, "wolf"));

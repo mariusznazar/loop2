@@ -1,8 +1,9 @@
 /**
  * What the drawings page shows (D-600): a pure function of the data the scene draws from and of the
- * variants found, which returns the groups of the page, each with its rows, their cells and the crop
- * of the group, and the outfits the characters can be shown in. It knows no character, creature, spell or
- * thing by name, so whatever the data give appears by itself. Nothing runs when the module is imported.
+ * variants found, which returns the groups of the page, each with its rows, their cells and the crop of the
+ * group, and the outfits and the weapons the characters can be shown with. It knows no character, creature,
+ * spell or thing by name, so whatever the data give appears by itself. Nothing runs when the module is
+ * imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -16,7 +17,8 @@ import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
 import type { GearPlace } from "../sim/data/gear.js";
-import { ITEMS } from "../sim/data/items.js";
+import { WEAPON_THINGS } from "../sim/data/held-things.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { DOING_KINDS } from "../sim/data/movements.js";
@@ -44,6 +46,7 @@ import { mapLandscape } from "../view/map-landscape.js";
 import type { LandscapeTables } from "../view/map-landscape.js";
 import type { SceneHour } from "../view/scene-look.js";
 import { GAME_MOVEMENTS } from "../view/scene-movement.js";
+import { onceByFile } from "../view/scene-pictures.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-thing.js";
@@ -51,7 +54,11 @@ import type { StageLandscape } from "../view/stage.js";
 import type { dressOf } from "../view/worn-layers.js";
 import { creatureRows, signRows, spellRows, weaponRows } from "./clip-rows.js";
 import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";
-import { layersOfWardrobe, movementRows, wardrobeOf } from "./movement-rows.js";
+import {
+  movementRows,
+  picturesOfWardrobe,
+  wardrobeOf,
+} from "./movement-rows.js";
 import type {
   MovementDrawing,
   MovementRowsData,
@@ -401,8 +408,8 @@ function readyCell(
       y: line + figure.sink,
       grey,
     },
-    loads: layersOfWardrobe(wardrobe).map(({ frames }) => {
-      const { href } = spriteOf(frames);
+    loads: onceByFile(picturesOfWardrobe(wardrobe, "frames")).map((picture) => {
+      const { href } = spriteOf(picture);
       return { href, address: href };
     }),
   };
@@ -728,8 +735,27 @@ export function drawingsList(
   ];
 }
 
-/** The items the characters wear, as the view dresses them; the starting clothes where null. */
+/** The items the characters wear and wield, as the view shows them. */
 export type OutfitGear = NonNullable<Parameters<typeof dressOf>[1]>;
+
+/** One choice of the weapon in the hand of all characters; an empty hand where null. */
+export type WeaponChoice = {
+  key: string;
+  label: string;
+  item: OutfitGear["mainHand"];
+};
+
+/** The weapons to choose from: none and each one the data hold a picture of in the hand. */
+export function weaponsOf({ names }: DrawingsData): WeaponChoice[] {
+  return [
+    { key: "none", label: "bez broni", item: null },
+    ...(Object.keys(WEAPON_THINGS) as ItemId[]).map((id) => ({
+      key: id,
+      label: own(names.items, id)?.name ?? id,
+      item: id,
+    })),
+  ];
+}
 
 /** One choice of the outfit of all characters. */
 export type Outfit = { key: string; label: string; gear: OutfitGear | null };

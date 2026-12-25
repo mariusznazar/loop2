@@ -114,7 +114,7 @@ function badgesUnder(card, name) {
 // Catches the backpack drawn as a line of text, a heading that drops its cap, a kind split into one badge
 // for each piece, or the items out of the order of the data.
 test("the backpack stands under „Plecak 3/15” as one badge for each kind, with its icon, its count and its name", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
   await withPage(async ({ document }) => {
     const container = await draw(
       document,
@@ -129,9 +129,9 @@ test("the backpack stands under „Plecak 3/15” as one badge for each kind, wi
   });
 });
 
-// Catches a „nic” under an empty backpack, which D-311 gives to the gear alone, or a badge of no kind.
+// Catches a „nic” under an empty backpack, which D-930 gives to the gear alone, or a badge of no kind.
 test("an empty backpack is the heading „Plecak 0/15” alone, with no badge and no „nic”", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
   await withPage(async ({ document }) => {
     const container = await draw(document, holding({}));
     const [pack] = cardsOf(container);
@@ -147,7 +147,7 @@ test("an empty backpack is the heading „Plecak 0/15” alone, with no badge an
 // Catches the gear counted into the backpack (D-455), a gear badge missing its place, and a pocket item
 // counted once for each pocket.
 test("the gear stands under „Wyposażenie” as badges, the main hand first and two bandages as one, and none of it is in the backpack", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+  // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
   await withPage(async ({ document }) => {
     const container = await draw(
@@ -200,10 +200,10 @@ test("a club in the hand gives its damage beside its wear, and each toporek of t
   });
 });
 
-// Catches the word „nic” missing under the heading, or standing among badges, where the character holds
-// nothing.
-test("a character holding nothing has „nic” under „Wyposażenie” and no badge", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it, each naming its piece and its place, such as „tłuk w ręku” or „2 × opatrunek pod ręką”, with „nic” under the heading where the character holds nothing."
+// Catches the word „nic” missing under the heading, or standing among badges, where the character has
+// nothing on its gear.
+test("a character with nothing on its gear has „nic” under „Wyposażenie” and no badge", async () => {
+  // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   await withPage(async ({ document }) => {
     const container = await draw(document, holding({}));
     const [pack] = cardsOf(container);
@@ -220,7 +220,7 @@ test("a character holding nothing has „nic” under „Wyposażenie” and no 
 // class, or the drawing without its name.
 test("the first card holds the backpack, the gear and then the lines below the backpack, the second „Rysunek mapy”, the drawing and the line of a tile", async () => {
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list"
-  // decision: D-311 "The badge of a piece kept piece by piece gives its damage beside its wear (D-467), while the backpack counts by kind, and the lines below the backpack (D-186) stand under the badges of the gear."
+  // decision: D-311 "The lines below the backpack (D-186) stand under the badges of the gear."
   await withPage(async ({ document }) => {
     const base = holding({
       backpack: { stick: 5 },
