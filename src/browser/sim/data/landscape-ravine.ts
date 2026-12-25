@@ -59,6 +59,12 @@ export const RAVINE = {
   mayLeave: {},
 } as const satisfies SceneKind;
 
+/**
+ * How much of the sky the mist lays over the foot of the far wall, and at most over the ground and the walls
+ * before it: enough to tell mist, and the far wall still stands on the ground between the others.
+ */
+const IN_MIST = 0.65;
+
 export const RAVINE_LAYOUTS = {
   /** The gap in the middle, the stream on the right and the overhang on the left. */
   ravine1: {
@@ -93,6 +99,7 @@ export const RAVINE_LAYOUTS = {
       },
     ],
     groundEnd: null,
+    mostFootHaze: IN_MIST,
     plaques: { left: { x: 85, y: 40 }, right: { x: 270, y: 40 } },
   },
   /** The gap on the left, with the stream running out of it to the left edge, and one long wall on the right. */
@@ -145,6 +152,7 @@ export const RAVINE_LAYOUTS = {
       },
     ],
     groundEnd: null,
+    mostFootHaze: IN_MIST,
     plaques: { left: { x: 110, y: 40 }, right: { x: 250, y: 40 } },
   },
 } as const satisfies Record<string, SceneLayout>;
