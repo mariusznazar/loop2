@@ -212,9 +212,16 @@ function stepLength(
   );
 }
 
+/** Whether the effect of the character's action in combat has `field` in the data. */
+function combatHas(step: CharacterStep, field: string): boolean {
+  const { combat }: ActionDef = ACTIONS[step.action];
+  return combat !== undefined && field in combat;
+}
+
 /**
  * The hit of a blow, a kick or a throw that hurts the creature, and the length of its answer; null at any
- * other step, a spell among them, whose picture shows when it reaches the creature (D-831, D-833).
+ * other step: at a spell, whose picture shows when it reaches the creature, and at a dodge, which moves
+ * away and hurts at its own moment, with no hit to wait for (D-831, D-833, D-144).
  */
 function hitOf(
   step: TurnStep,
@@ -223,6 +230,7 @@ function hitOf(
 ): StepHit | null {
   if (step.side !== "character" || step.answer !== "hurt") return null;
   if (SPELL_PICTURES[step.action] !== undefined) return null;
+  if (combatHas(step, "reducesNextDamageBy")) return null;
   const { movement } = chooseMovement(
     movements,
     plays,
@@ -271,11 +279,8 @@ function blowEnds(movement: DescribedMovement): number {
   return movementLength({ ...movement, images });
 }
 
-const throws = (step: TurnStep): boolean => {
-  if (step.side !== "character") return false;
-  const { combat }: ActionDef = ACTIONS[step.action];
-  return combat !== undefined && "throws" in combat;
-};
+const throws = (step: TurnStep): boolean =>
+  step.side === "character" && combatHas(step, "throws");
 
 /** Where the hand of a throw lets the weapon go: the last image that shows it, and when it ends. */
 function letsGo(movement: DescribedMovement): { at: number; ends: number } {

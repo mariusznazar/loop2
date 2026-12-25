@@ -177,6 +177,23 @@ test("a spell and a gust are answered from their start, as their pictures show w
   assert.deepEqual(hits, [null, null]);
 });
 
+// Catches the answer to a dodge held back until the dodge is over, as if the dodge were a blow.
+test("„Odskocz” with „Kontra” hurts the wolf from its start, in a step no longer than the two movements", () => {
+  // decision: D-831 "In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them, and no movement goes slower than its own length."
+  const [turn] = fightTurns([turnOf(character("dodge", "hurt")).look], "wolf");
+  const plan = planOf([turn]);
+  const [{ begins, ends }] = plan.turns[0].steps;
+  assert.deepEqual([begins, ends], [4600, 5000]);
+  assert.deepEqual(
+    [4600, 4700, 4999].map((at) => beast(frameAt(plan, at))),
+    [
+      ["wolf-poses.png", 6, -3, 0],
+      ["wolf-poses.png", 6, -4, 0],
+      ["wolf-idle.png", 0, 0, 0],
+    ],
+  );
+});
+
 test("the creature falls in the last step while the character stands", () => {
   const plan = planOf([turnOf(KICK, { side: "fall", signs: [] })]);
   const frame = frameAt(plan, 4600 + 150);
