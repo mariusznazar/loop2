@@ -521,8 +521,8 @@ stands behind them:
 A rung is a game map that differs from the map that opens it by its numbers and by the look of its
 scene alone — its layout of the landscape, its time of day and its weather — and that the ladder
 mechanism makes from a row naming that map (D-448, D-464). It stands
-in the game maps' data, `src/browser/sim/data/maps.ts`, or `map-rows-orders.ts` beside it for a rung
-of an order map, as a row of its own (D-464), and the game
+in the game maps' data, `src/browser/sim/data/maps.ts`, or for a rung of an order map
+`src/browser/sim/data/map-rows-orders.ts`, as a row of its own (D-464), and the game
 takes everything the row does not give from the map that opens it, save the figure of an archetype,
 which no rung carries (D-464). To add a rung:
 
