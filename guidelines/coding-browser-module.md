@@ -132,6 +132,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/trip-plan.tsx`                   | copy        | —        |
 | `src/browser/view/waiting-screen.tsx`              | copy        | —        |
 | `src/browser/view/world-area.tsx`                  | copy        | —        |
+| `src/browser/view/worn-layers.ts`                  | copy        | —        |
 
 ## Rules
 

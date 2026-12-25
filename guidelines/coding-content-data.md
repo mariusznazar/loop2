@@ -59,6 +59,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/skills.ts` | copy | — |
 | `src/browser/sim/data/things-doings.ts` | copy | — |
 | `src/browser/sim/data/traits.ts` | copy | — |
+| `src/browser/sim/data/worn-things.ts` | copy | — |
 
 `former-names.ts` (D-549) to tabela dawnych nazw: dla każdego katalogu danych, w którym
 zniknął identyfikator, autor dopisuje jeden wiersz z tym identyfikatorem jako kluczem.

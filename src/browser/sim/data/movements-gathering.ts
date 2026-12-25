@@ -1,6 +1,6 @@
 /**
  * The movements with which a character gathers the resources, and the row of a play that gives each
- * resource its own (D-364). Both actions that gather take the same rows. The hands are empty: the
+ * resource its movement; resources may share one (D-720). Both actions that gather take the same rows. The hands are empty: the
  * description of an image cannot say which side of a thing a hand that carries it shows, and what is
  * gathered flies to the character on its own (D-365).
  */

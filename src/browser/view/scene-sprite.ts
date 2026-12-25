@@ -15,6 +15,8 @@ export type SceneSprite = {
   width: number;
   height: number;
   frames: number;
+  /** Lines of frames, where the picture has more than one. */
+  rows?: number;
 };
 
 /** A sprite placed in the scene: its left edge and the line it stands on, in the scene's pixels. */
@@ -29,6 +31,7 @@ export function spriteOf(picture: ScenePicture): SceneSprite {
     width: picture.width,
     height: picture.height,
     frames: picture.frames,
+    ...(picture.rows !== undefined && { rows: picture.rows }),
   };
 }
 

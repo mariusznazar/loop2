@@ -12,6 +12,11 @@ export type ScenePicture = {
   height: number;
   /** Frames the file holds in a row from its left edge; a still picture holds one. */
   frames: number;
+  /**
+   * Lines of such rows the file holds from its top edge, one where not given. A frame is counted
+   * along a line and then down.
+   */
+  rows?: number;
 };
 
 /**
@@ -112,6 +117,30 @@ export const SCENE_MAGES = {
     bend: ScenePicture;
     death: ScenePicture;
   }
+>;
+
+/** The columns of a layer's frames picture one sheet takes: the first and how many. */
+export type SceneLayerColumns = { first: number; frames: number };
+
+/**
+ * Where the frames of standing, running and dying of each archetype stand in the frames picture of each
+ * of its layers (worn-things.ts), a column for each frame, the sheets side by side in this order.
+ * Bending has none, since it stays a finished picture (D-710).
+ */
+export const SCENE_LAYER_SHEETS = {
+  elementalMage: {
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
+    death: { first: 10, frames: 6 },
+  },
+  craftsman: {
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
+    death: { first: 10, frames: 8 },
+  },
+} as const satisfies Record<
+  ArchetypeId,
+  Record<"idle" | "run" | "death", SceneLayerColumns>
 >;
 
 /**
