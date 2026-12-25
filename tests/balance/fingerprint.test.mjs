@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -349,6 +349,135 @@ test("while the file of the maps counts as code, a changed number of any map cha
     changed(before, keysOf(await takeFingerprint({ root }))),
     ALL,
   );
+});
+
+/** A file of the copy that no other file loads, where a test puts rows of maps for the maps' file to load. */
+const ROWS_FILE = `${SIM}/data/map-rows-probe.js`;
+const importRows = (from) => `import { PROBE_ROWS } from "${from}";\n`;
+
+// decision: D-981 "The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument, the game's data"
+test("a changed number in a data file that only the file of the maps loads changes exactly the keys of the lines that play its map", async (t) => {
+  const lines = { ...LINES, "runs on the probe": ["runSeeds", runs("probe")] };
+  // Each copy counts by its own instrument, so its tables in memory are those of its own files.
+  const keysAt = async (ambientTemperature, everywhere = "") => {
+    const root = treeCopy(t);
+    symlinkSync(
+      path.join(REPOSITORY, "node_modules"),
+      path.join(root, "node_modules"),
+      "junction",
+    );
+    const row = { ...MAPS.forestEdge, name: "Probe", ambientTemperature };
+    writeFileSync(
+      path.join(root, ROWS_FILE),
+      `export const PROBE_ROWS = ${JSON.stringify({ probe: row })};\n`,
+    );
+    append(
+      root,
+      MAPS_FILE,
+      `${importRows("./map-rows-probe.js")}Object.assign(MAPS, PROBE_ROWS);\n`,
+    );
+    append(root, LOADED, everywhere);
+    const copy = pathToFileURL(path.join(root, "balance/fingerprint.mjs"));
+    const { takeFingerprint: takeOwn } = await import(copy.href);
+    return keysOf(await takeOwn(), lines);
+  };
+  assert.deepEqual(changed(await keysAt(7), await keysAt(8)), [
+    "runs on the probe",
+  ]);
+  const second = `${importRows("./data/map-rows-probe.js")}export const rows = () => PROBE_ROWS;\n`;
+  assert.deepEqual(
+    changed(await keysAt(7, second), await keysAt(8, second)),
+    Object.keys(lines),
+  );
+});
+
+test("a file only the file of the maps loads counts as code once it holds more than plain data, another loaded file imports it or the file of the maps counts as code", async (t) => {
+  const root = treeCopy(t);
+  const plain = "export const PROBE_ROWS = {};\n";
+  const fromMaps = [MAPS_FILE, importRows("./map-rows-probe.js")];
+  const cases = {
+    "plain data": [
+      `// A comment with a "quote".
+export const PROBE_ROWS = {
+  /* another { comment */ probe: {
+    name: "a // b { \\" ${"`"} ż", 'other-key': 'it\\'s', 3: null,
+    numbers: [-5, 0.015, 1_000, 2e-3,], open: true, shut: false, none: [], empty: {},
+  },
+};
+export const MORE = [[{ id: "wolf" }], "x"];\n`,
+      false,
+    ],
+    "a second loaded file": [
+      plain,
+      true,
+      [LOADED, importRows("./data/map-rows-probe.js")],
+    ],
+    "a file of the instrument": [
+      plain,
+      true,
+      ["balance/engine.mjs", importRows(`../${ROWS_FILE}`)],
+    ],
+    "an import at run time": [
+      plain,
+      true,
+      [MAPS_FILE, 'import("./map-rows-probe.js");\n'],
+    ],
+    "the file of the maps as code": [
+      plain,
+      true,
+      [LOADED, 'export { ROWS } from "./data/maps.js";\n'],
+    ],
+    "an imported value": [
+      'import { BALANCE } from "./balance.js";\nexport const PROBE_ROWS = { a: BALANCE };\n',
+      true,
+    ],
+    "a bare import": [`import "./balance.js";\n${plain}`, true],
+    "a re-export": [`export * from "./balance.js";\n${plain}`, true],
+    ...Object.fromEntries(
+      [
+        "1 + 1",
+        "1 - 1",
+        '"a" + "b"',
+        "[1][0]",
+        "{ a: 1 }.a",
+        "{ a: 1 - 1 }",
+        "{ a: () => 1 }",
+        "{ a() {} }",
+        "{ get a() { return 1; } }",
+        "{ ...{ a: 1 } }",
+        "{ ['a']: 1 }",
+        "{ a: Infinity }",
+        "{ Infinity }",
+        "[...[1]]",
+        "[,]",
+        "Math.max(1, 2)",
+        "`a`",
+        "/a/",
+        "!1",
+        "1, OTHER = 2",
+        '"a" // a comment ends here \u2028 + "b"',
+      ].map((value) => [
+        value,
+        [`export const PROBE_ROWS = ${value};\n`, true],
+      ]),
+    ),
+    "a variable": ["export let PROBE_ROWS = {};\n", true],
+    "a statement": [`${plain}globalThis.probe = 1;\n`, true],
+  };
+  for (const [name, [source, expected, also]] of Object.entries(cases)) {
+    writeFileSync(path.join(root, ROWS_FILE), source);
+    const restores = [fromMaps, ...(also ? [also] : [])].map(([file, text]) =>
+      append(root, file, text),
+    );
+    const before = keysOf(await takeFingerprint({ root }));
+    append(root, ROWS_FILE, "// another comment\n");
+    assert.deepEqual(
+      changed(before, keysOf(await takeFingerprint({ root }))),
+      expected ? ALL : [],
+      name,
+    );
+    for (const restore of restores.reverse()) restore();
+  }
 });
 
 test("a function in the data of a map leaves the lines that play it no key, and the file of the maps counts as code for the others", async (t) => {

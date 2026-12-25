@@ -131,15 +131,17 @@ function textOf(value, place, holders = [], spared = undefined) {
   return entriesText(value, place, inside, spared);
 }
 
+function bytesOf(root, file) {
+  try {
+    return readFileSync(path.join(root, file));
+  } catch (error) {
+    throw new NoFingerprint(`${file} cannot be read: ${error.message}`);
+  }
+}
+
 /** Each of the files of `root` with the digest of its bytes. */
 function hashedFiles(root, files) {
-  return files.map((file) => {
-    try {
-      return [file, sha256(readFileSync(path.join(root, file)))];
-    } catch (error) {
-      throw new NoFingerprint(`${file} cannot be read: ${error.message}`);
-    }
-  });
+  return files.map((file) => [file, sha256(bytesOf(root, file))]);
 }
 
 /** Every code file of the instrument, also one no run needs: a simpler rule that errs towards counting. */
@@ -292,11 +294,60 @@ async function takeMapsAlone(root, inputs) {
 }
 
 /**
+ * Whether `source`, the text of a module esbuild has read, is plain data and nothing else: constants
+ * exported by name, each a list, an object with written keys, a string, a number, a boolean or null. The
+ * text is reduced step by step, each such value to one `0`, so whatever is not known here stays in it and
+ * the answer is no: also a value that is written another way than the game's data are.
+ */
+function isPlainDataModule(source) {
+  let text = source
+    .replace(
+      /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/.*|\/\*[\s\S]*?\*\//g,
+      (part) => (part.startsWith("/") ? " " : "0"),
+    )
+    .replace(/(?<![\w$.])-?\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?(?![\w$.])/gi, "0")
+    .replace(/\s*([[\]{}:,;=])\s*/g, "$1")
+    .replace(/(?<=[{,])[\w$]+:/g, ":")
+    .replace(/(?<=[[,:=])(?:true|false|null)(?=[\]},;])/g, "0");
+  for (let before; before !== text;) {
+    before = text;
+    text = text.replace(/\[(?:0,)*0?\]|\{(?::0,)*(?::0)?\}/g, "0");
+  }
+  return /^(?:export const [\w$]+=0;)+$/.test(text.trim());
+}
+
+/**
+ * The files of plain data that only the maps' file loads, by a plain import. While the maps' file is left
+ * out of the code, nothing of them reaches a run but through the values of `MAPS`, so they are left out
+ * with it.
+ */
+function dataOfMapsAlone(root, inputs) {
+  const importsOf = (file) =>
+    Object.entries(inputs).flatMap(([importer, { imports }]) =>
+      imports
+        .filter((each) => each.path === file)
+        .map(({ kind }) => ({ importer, kind })),
+    );
+  return Object.keys(inputs).filter((file) => {
+    const taken = importsOf(file);
+    return (
+      taken.length > 0 &&
+      taken.every(
+        ({ importer, kind }) =>
+          importer === MAPS_FILE && kind === "import-statement",
+      ) &&
+      isPlainDataModule(bytesOf(root, file).toString("utf8"))
+    );
+  });
+}
+
+/**
  * The code of the game: each loaded file outside the instrument with its digest. The maps' file is left
  * out only while its importers take `MAPS` alone and `MAPS` is plain data: then no function of it can
- * run once it has loaded, and what it did while loading stands in the values. Else it counts as code,
- * and the values of all the maps with it, `everyMap`, since its functions could read any of them past
- * the table; where those have no text either, nothing can be told of what such a function reads.
+ * run once it has loaded, and what it did while loading stands in the values; the files of data that it
+ * alone loads are left out with it. Else it counts as code, and the values of all the maps with it,
+ * `everyMap`, since its functions could read any of them past the table; where those have no text either,
+ * nothing can be told of what such a function reads.
  */
 async function gameCode(root, inputs, ofInstrument, everyMap) {
   const files = Object.keys(inputs).filter(
@@ -311,7 +362,8 @@ async function gameCode(root, inputs, ofInstrument, everyMap) {
     );
   const alone = await takeMapsAlone(root, inputs);
   const byValue = alone && everyMap.reason === undefined;
-  const hashed = files.filter((file) => !byValue || file !== MAPS_FILE).sort();
+  const leftOut = byValue ? [MAPS_FILE, ...dataOfMapsAlone(root, inputs)] : [];
+  const hashed = files.filter((file) => !leftOut.includes(file)).sort();
   return {
     files: hashedFiles(root, hashed),
     everyMap: alone ? null : need(everyMap),
