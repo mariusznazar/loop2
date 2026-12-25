@@ -35,6 +35,9 @@ export const fireLeftBelow = (value) => ({
   value,
 });
 export const awayFromFire = { kind: "awayFromCampfire" };
+/** A list of two or more conditions that all have to hold, and one of which any has to. */
+export const all = (...parts) => ({ connective: "all", parts });
+export const any = (...parts) => ({ connective: "any", parts });
 
 export const explore = { kind: "explore" };
 export const wander = { kind: "wander" };
@@ -44,11 +47,13 @@ export const gather = (resource) => ({ kind: "gather", resource });
 export const patrol = (resource) => ({ kind: "patrol", resource });
 export const craftFire = { kind: "craftCampfire" };
 export const lightFire = { kind: "lightCampfire" };
+export const flintFire = { kind: "flintCampfire" };
 // The three verbs with a target keep the item each acted on before: „Zapal” the stick, „Zasil” the
 // stick and „Zjedz” the berry (D-443).
 export const lightItem = { kind: "lightItem", item: "stick" };
 export const feedFire = { kind: "feedCampfire", item: "stick" };
 export const eat = { kind: "eat", item: "berry" };
+export const eatItem = (item) => ({ kind: "eat", item });
 export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
@@ -1468,6 +1473,106 @@ function lairClubProgram() {
   });
 }
 
+/**
+ * For Zbocze, the first map measured with the craftsman (D-438): he has no „Otul”, so he lives by a
+ * campfire that a flint lights, and wears nothing. He takes one stone and nine sticks, which are a
+ * flint, a campfire and its first fire, and five berries. The first fire waits for a tile that has
+ * sticks and berries; until then the cold takes less health than a fire on a poor tile would cost him.
+ * At the fire he keeps two sticks for the next one and eats before his satiety takes health, gathers
+ * stones to the ten the map asks for and sticks up to eight, so that he can build the next campfire
+ * where the stones are. He leaves the hide and the fang of a wolf, whose places the stones need, and
+ * brings the stones out.
+ */
+export const slopeFlintCamp = program({
+  take: [
+    ["stone", 1],
+    ["stick", 9],
+    ["berry", 5],
+  ],
+  bring: [["stone", 15]],
+  groups: [
+    {
+      name: "Jedzenie",
+      when: satietyBelow(70),
+      rules: [
+        [always, eatItem("mushroom")],
+        [always, eat],
+      ],
+    },
+    {
+      name: "Walka",
+      rules: [
+        [always, strike],
+        [always, kick],
+      ],
+    },
+    { name: "Krzesiwo", rules: [[itemBelow("flint", 1), craft("flint")]] },
+    {
+      name: "Miejsce na kamień",
+      rules: [
+        [always, drop("wolfHide")],
+        [always, drop("wolfFang")],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36),
+      rules: [
+        [always, flintFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [temperatureBelow(35.6), walkToFire],
+      ],
+    },
+    {
+      name: "Miejsce na ognisko",
+      when: all(itemAtLeast("stick", 8), awayFromFire),
+      rules: [
+        [always, explore],
+        [hereBelow("stick", 1), wander],
+        [hereBelow("berry", 1), wander],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Głód",
+      when: all(
+        satietyBelow(70),
+        itemBelow("berry", 1),
+        itemBelow("mushroom", 1),
+      ),
+      rules: [
+        [always, gather("berry")],
+        [always, gather("mushroom")],
+        [itemBelow("stick", 2), gather("stick")],
+        [always, walkTo("berry")],
+        [always, walkTo("mushroom")],
+        [always, explore],
+        [always, wander],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stone", 10), gather("stone")],
+        [itemBelow("stick", 8), gather("stick")],
+      ],
+    },
+    {
+      name: "Droga",
+      when: any(itemBelow("stone", 10), itemBelow("stick", 2)),
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [always, walkTo("stone")],
+        [always, wander],
+      ],
+    },
+    { name: "Obóz", rules: [[always, walkToFire]] },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1517,6 +1622,7 @@ export const REFERENCE_PROGRAMS = {
   wastelandDenEmber,
   wastelandDenFrost,
   ravineFrostEmber,
+  slopeFlintCamp,
 };
 
 /**
@@ -1574,6 +1680,7 @@ export const REFERENCE_PROGRAM_MAPS = {
   wastelandDenEmber: "wastelandDen",
   wastelandDenFrost: "wastelandDen",
   ravineFrostEmber: "forestRavine",
+  slopeFlintCamp: "slope",
 };
 
 /**
@@ -1628,6 +1735,7 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   wastelandDenEmber: "elementalMage",
   wastelandDenFrost: "elementalMage",
   ravineFrostEmber: "elementalMage",
+  slopeFlintCamp: "craftsman",
 };
 
 /**
