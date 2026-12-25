@@ -3,9 +3,9 @@
  * with the tabs and the chronicle, its header with the bar of the solving condition, the band of a
  * discovery, the question „Zapisać, odrzucić, wrócić?”, the end-of-run window, the rows „Teraz” and
  * „Potem”, the row of the body, and the world area with the place and the frame of the scene, its badge and
- * plaques, its still picture and its sentence, and the sheet of pictures that Siedziba and Postać draw their
- * figures with. The page links it after styles.css, and it reads each value of appearance from the design
- * tokens of tokens.css by var(--…).
+ * plaques, its still picture and its sentence, and the sheet of pictures that the picture band of
+ * Siedziba draws its fire and its chest with. The page links it after styles.css, and it reads each
+ * value of appearance from the design tokens of tokens.css by var(--…).
  */
 
 /*
@@ -1256,9 +1256,9 @@
 }
 
 /*
- * A sheet of pictures, which the screens Siedziba and Postać draw their figures with: the picture holds
- * all frames side by side, `--frames` is their number, and the sheet shows one of them, the first where
- * it stands still.
+ * A sheet of pictures, which the picture band of Siedziba draws its fire and its chest with: the
+ * picture holds all frames side by side, `--frames` is their number, and the sheet shows one of them,
+ * the first where it stands still.
  */
 .scene-sheet {
   width: 100%;

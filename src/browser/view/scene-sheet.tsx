@@ -1,5 +1,5 @@
 /**
- * A sheet of pictures, which the screens that show a figure by its frames draw with, and the
+ * A sheet of pictures, which the picture band draws its fire and its chest with, and the
  * percentage of a whole, which the scene places its page elements by. Nothing runs when the module is
  * imported.
  */
