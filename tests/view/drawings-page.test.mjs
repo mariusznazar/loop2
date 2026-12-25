@@ -26,6 +26,7 @@ const { GAME_DRAWINGS } = await import(
 );
 const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
+const LICENCE_LINK = "Treść licencji biblioteki three.js";
 const MAGE = "elementalMage";
 const MAGE_SHEETS = GAME_DRAWINGS.characters[MAGE];
 // The map the data give first, which the page opens on, then one of the forest and one of the ravine,
@@ -207,6 +208,12 @@ const rowNamed = (group, label) => {
 const cellsOf = (row) => [...row.querySelectorAll("figure.drawing-cell")];
 const labelOf = (cell) => cell.querySelector("figcaption").textContent;
 
+/** The foot of the page: the link to the licence of three.js, which every state of the page keeps. */
+const footOf = (document) =>
+  [...document.querySelectorAll("a")].find(
+    (link) => link.textContent === LICENCE_LINK,
+  );
+
 /** Holds the page's state while nothing drawn is shown: one sentence, every section hidden, the foot kept. */
 function assertCannotShow(document) {
   const sentences = [...document.querySelectorAll(".drawings-cannot")];
@@ -216,7 +223,7 @@ function assertCannotShow(document) {
   assert.ok(drawn.length > 0, "the sections are kept while hidden");
   for (const section of drawn)
     assert.ok(section.hidden, "a section of drawings is hidden");
-  assert.ok(document.querySelector(".drawings-foot"), "the foot stays");
+  assert.ok(footOf(document), "the foot stays");
 }
 
 test("the page lists the groups and rows of the data, the invented character and thing too", () =>
@@ -546,7 +553,7 @@ test("a list of variants that cannot be read gives one sentence and the foot", (
       0,
       "no drawings",
     );
-    assert.ok(document.querySelector(".drawings-foot"), "the foot stays");
+    assert.ok(footOf(document), "the foot stays");
   }));
 
 test("the choices of the outfit and of the weapon list those of the data and dress and arm the figures of the characters", () =>

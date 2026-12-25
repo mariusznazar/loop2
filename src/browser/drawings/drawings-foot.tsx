@@ -32,7 +32,7 @@ export function createNoVariantsPage(): HTMLElement {
 
 export function DrawingsFoot() {
   return (
-    <section className="card drawings-foot">
+    <section className="card">
       <p className="drawings-licence">
         <a href={THREE_LICENCE_FILE} target="_blank" rel="noopener noreferrer">
           Treść licencji biblioteki three.js
