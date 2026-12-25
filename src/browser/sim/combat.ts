@@ -42,6 +42,7 @@ import type {
   CombatOutcome,
   CombatResult,
   ConditionContext,
+  Gear,
   MapRun,
   Program,
   RunCharacter,
@@ -412,6 +413,17 @@ function outcomeOf(fight: Fight): CombatOutcome {
   return fight.fled ? "characterFled" : "creatureDeparted";
 }
 
+/** The gear the character has after each side's part of a turn, whether that side acted or not. */
+export type TurnGear = { creature: Gear; character: Gear };
+
+/** The gear the two states of a fight hold, one after each side's part of a turn. */
+function turnGear(afterCreature: Fight, afterCharacter: Fight): TurnGear {
+  return {
+    creature: { ...afterCreature.character.gear },
+    character: { ...afterCharacter.character.gear },
+  };
+}
+
 /**
  * One combat turn (D-146, D-140): the creature that attacked acts first and the character answers,
  * unless the creature's action killed it; or, where `characterFirst`, the character acts first and the
@@ -425,13 +437,14 @@ function combatTurn(
   creatureId: CreatureId,
   program: Program,
   characterFirst: boolean,
-): { fight: Fight; exchange: CombatExchange } {
+): { fight: Fight; exchange: CombatExchange; gear: TurnGear } {
   if (characterFirst) {
     const character = characterTurn(run, fight, program);
     if (outcomeOf(character.fight) !== "creatureDeparted")
       return {
         fight: character.fight,
         exchange: { creatureAction: null, characterAction: character.action },
+        gear: turnGear(character.fight, character.fight),
       };
     const creature = creatureTurn(run, character.fight, creatureId);
     return {
@@ -441,6 +454,7 @@ function combatTurn(
         characterAction: character.action,
         ...creature.effects,
       },
+      gear: turnGear(creature.fight, character.fight),
     };
   }
   const creature = creatureTurn(run, fight, creatureId);
@@ -452,6 +466,7 @@ function combatTurn(
         characterAction: null,
         ...creature.effects,
       },
+      gear: turnGear(creature.fight, creature.fight),
     };
   const character = characterTurn(run, creature.fight, program);
   return {
@@ -461,6 +476,7 @@ function combatTurn(
       characterAction: character.action,
       ...creature.effects,
     },
+    gear: turnGear(creature.fight, character.fight),
   };
 }
 
@@ -474,12 +490,15 @@ function combatTurn(
  * turns, each turn whose creature's action a stun or slowing took counted in it (D-146, D-140). A character
  * with „Rozbłysk” acts first in every turn, and the result says so (D-140). The order and the turns
  * read the character's skills as the map of the map run lets them act (`skillsOn`, D-120).
+ *
+ * Beside the result it gives the gear each turn leaves, for the scene. That stays out of the result
+ * and its records, which the saved game holds (D-481).
  */
-export function resolveCombat(
+export function resolveTurns(
   run: MapRun,
   creatureId: CreatureId,
   program: Program,
-): CombatResult {
+): { result: CombatResult; gearAfterTurns: TurnGear[] } {
   // The turns read this map run; their result holds no skills, so the character keeps its own.
   const skills = skillsOn(run.character.skills, run.mapId);
   const acting: MapRun = { ...run, character: { ...run.character, skills } };
@@ -499,6 +518,7 @@ export function resolveCombat(
     fled: false,
   };
   const exchanges: CombatExchange[] = [];
+  const gearAfterTurns: TurnGear[] = [];
   const ruleStarts: Record<number, number> = {};
 
   for (
@@ -518,10 +538,11 @@ export function resolveCombat(
     if (ruleId !== undefined)
       ruleStarts[ruleId] = (ruleStarts[ruleId] ?? 0) + 1;
     exchanges.push(turnResult.exchange);
+    gearAfterTurns.push(turnResult.gear);
   }
 
   const { character } = fight;
-  return {
+  const result: CombatResult = {
     characterHealth: fight.characterHealth,
     creatureHealth: fight.creatureHealth,
     outcome: outcomeOf(fight),
@@ -537,4 +558,14 @@ export function resolveCombat(
     natureEnergy: fight.natureEnergy,
     wrap: fight.wrap && { ...fight.wrap },
   };
+  return { result, gearAfterTurns };
+}
+
+/** The result `resolveTurns` gives for the encounter, without the gear of its turns. */
+export function resolveCombat(
+  run: MapRun,
+  creatureId: CreatureId,
+  program: Program,
+): CombatResult {
+  return resolveTurns(run, creatureId, program).result;
 }

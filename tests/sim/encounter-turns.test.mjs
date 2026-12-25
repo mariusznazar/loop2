@@ -76,7 +76,11 @@ function attacked(
 
 /** What the game itself resolves the attack under way to, by passing its minutes. */
 function played(state) {
-  const { state: after, events } = advanceMinutes(
+  const {
+    state: after,
+    events,
+    gearAfterTurns,
+  } = advanceMinutes(
     state,
     state.run.activeCombat.resolveMinute - state.run.minute,
   );
@@ -86,7 +90,7 @@ function played(state) {
     events.flatMap((e) => (e.kind === "combatExchange" ? [e.exchange] : [])),
     result.exchanges,
   );
-  return { kind: "turns", result };
+  return { kind: "turns", result, gearAfterTurns };
 }
 
 /** The turns resolved on the map run as it stands, its remaining minutes not passed. */
