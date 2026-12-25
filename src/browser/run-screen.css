@@ -679,6 +679,11 @@
   border-top: var(--frame-width) solid var(--divider);
 }
 
+/* The „Otwarte: …” buttons: a box of their own only where the phone layout scrolls them (below). */
+.end-window-ways {
+  display: contents;
+}
+
 /*
  * The end-of-run window in the phone layout (D-396, D-370): as wide as the content column, which is the
  * width of the window, and so tall that its buttons stay in sight. 80vh above leaves room for the menu
@@ -695,6 +700,28 @@
 @media (width < 1280px) {
   .end-window {
     max-height: calc(100svh - 220px);
+  }
+
+  /*
+   * With three or more „Otwarte: …” buttons they scroll in a box of their own, so the report keeps
+   * room above them; „Restart” and „Zakończ” stand outside it. The box shows two rows of buttons and
+   * half of the third, the cut button saying that the list goes on: 140 px, under 30 % of a window
+   * 640 px high. Its padding leaves room for the focus ring, which a scrolling box would cut, and the
+   * margin takes that room back.
+   */
+  .end-window-ways:has(> :nth-child(3)) {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 calc(100% + 2 * var(--space-xs));
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    max-height: calc(
+      var(--space-xs) + 2 * (var(--touch-target-min) + var(--space-s)) +
+        var(--touch-target-min) / 2
+    );
+    margin: calc(-1 * var(--space-xs));
+    padding: var(--space-xs);
+    overflow-y: auto;
   }
 }
 
