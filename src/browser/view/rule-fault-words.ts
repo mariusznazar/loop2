@@ -166,10 +166,14 @@ function coveringCondition(covering: CoveringRow): {
   );
   if (shown.length === 0)
     return { text: conditionSentence(covering.condition), bare: true };
-  return { text: shown.map(joinedSentence).join(" i "), bare: false };
+  const words = shown.length > 1 ? joinedSentence : conditionSentence;
+  return { text: shown.map(words).join(" i "), bare: false };
 }
 
-/** A list joined with „lub” is set in round brackets, as the row writes it (D-288); other conditions stand bare. */
+/**
+ * A condition beside another, joined to it by „i”: a list joined with „lub” is set in round brackets,
+ * as the row writes it (D-288); other conditions stand bare.
+ */
 function joinedSentence(condition: JoinedCondition): string {
   const text = conditionSentence(condition);
   return "parts" in condition && condition.connective === "any"

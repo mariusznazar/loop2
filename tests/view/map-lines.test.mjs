@@ -344,6 +344,13 @@ test("the table „Teren” gives the grid, the entrance, the step and the minut
   ]);
 });
 
+// A temperature below zero is written with the minus sign „−” (U+2212), not with a hyphen.
+test("a temperature of the surroundings below zero is written with the minus sign", () => {
+  // decision: D-327 "„Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333)."
+  const rows = terrainRows({ ...forest, ambientTemperature: -5 });
+  assert.equal(rows.at(-1).note, " — otoczenie \u22125 °C");
+});
+
 // D-327: a step above the usual one (5 minutes, the step most maps of the data give) costs more, one
 // below it costs less, and the note stands apart from the value, as the renewal of a resource does. At
 // 37 °C the body never cools below the chill threshold, so the minutes without fire are left out.

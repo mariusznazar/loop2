@@ -32,6 +32,11 @@ export function whole(value: number): string {
   return `${Math.floor(value)}`;
 }
 
+/** A number written with the minus sign „−” (U+2212) in place of the hyphen of a negative one. */
+export function withMinusSign(number: string | number): string {
+  return String(number).replace("-", "\u2212");
+}
+
 /** The values of the body row a cell stands for. */
 export type BodyCellId = "temperature" | "satiety" | "health" | "natureEnergy";
 
@@ -345,7 +350,7 @@ export function bodyExplanation(
         ? " w tym, co postać ma na sobie"
         : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
-      const ambient = `Otoczenie ${plain(map.ambientTemperature)} °C`;
+      const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
         ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;

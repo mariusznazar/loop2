@@ -212,6 +212,29 @@ test("a group condition that is a list joined with „lub” is quoted in round 
   );
 });
 
+test("a single condition joined with „lub” is quoted with no brackets, as the row writes it", () => {
+  // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width"
+  const any = {
+    connective: "any",
+    parts: [stickBelow(8), stickAtLeast(2)],
+  };
+  const quote =
+    "Do tej reguły postać nie dojdzie. Wyżej stoi „Zapas poniżej 8 szt. · Patyk lub Mam co najmniej 2 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.";
+  for (const [condition, groupCondition] of [
+    [any, ALWAYS],
+    [ALWAYS, any],
+  ]) {
+    const covering = { condition, groupCondition, action: { kind: "wander" } };
+    assert.equal(
+      ruleFaultWords(
+        { kind: "covered", by: "wander" },
+        { name: NAME, action: { kind: "explore" }, covering },
+      ),
+      quote,
+    );
+  }
+});
+
 test("a contradiction inside the rule names both numbers, the lower one first", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
