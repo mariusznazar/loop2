@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { composeMaps, MAPS } from "../../dist/browser/sim/data/maps.js";
 import { playCampaign, programsOf } from "../../balance/campaign.mjs";
 import { measureRow } from "../../balance/check-map.mjs";
@@ -20,6 +21,7 @@ import {
   always,
   craft,
   program,
+  REFERENCE_PROGRAM_ARCHETYPES,
   REFERENCE_PROGRAMS,
 } from "../sim/reference-programs.mjs";
 
@@ -159,6 +161,17 @@ test("the archetype of a map is the one its data name, the mage where they name 
     assert.equal(archetypeOf("clubOrder"), "craftsman");
     assert.equal(archetypeOf("forestEdge"), "elementalMage");
   }));
+
+// Catches a program written with no archetype, or with a name the data lack, which would count for no
+// character.
+test("every reference program names an archetype of the data, and no name stands for no program", () => {
+  assert.deepEqual(
+    Object.keys(REFERENCE_PROGRAM_ARCHETYPES).sort(),
+    Object.keys(REFERENCE_PROGRAMS).sort(),
+  );
+  for (const [id, archetype] of Object.entries(REFERENCE_PROGRAM_ARCHETYPES))
+    assert.ok(Object.hasOwn(ARCHETYPES, archetype), id);
+});
 
 const player = {
   name: "probe",

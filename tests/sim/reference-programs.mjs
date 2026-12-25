@@ -3,7 +3,9 @@
 // `Program` of the game (src/browser/sim/types.ts), written in the short notation below, under an
 // English identifier; REFERENCE_PROGRAMS holds them all by that identifier. A program is written
 // here and nowhere else, and each carries the trip plan it is run with: what it takes from the
-// chest and what it brings out. The group names are the game's own words, as the player sees them.
+// chest and what it brings out. Beside each program the file names the map it is written for
+// (REFERENCE_PROGRAM_MAPS) and the archetype (REFERENCE_PROGRAM_ARCHETYPES), and a program counts only
+// for a character of that archetype (D-427). The group names are the game's own words, as the player sees them.
 
 export const always = { kind: "always" };
 export const temperatureBelow = (value) => ({
@@ -1572,6 +1574,60 @@ export const REFERENCE_PROGRAM_MAPS = {
   wastelandDenEmber: "wastelandDen",
   wastelandDenFrost: "wastelandDen",
   ravineFrostEmber: "forestRavine",
+};
+
+/**
+ * The archetype each reference program is written for, by its identifier (D-427): the balance
+ * instrument counts a program only for a character of that archetype.
+ */
+export const REFERENCE_PROGRAM_ARCHETYPES = {
+  forestOldAcceptance: "elementalMage",
+  forestNaive: "elementalMage",
+  forestDecent: "elementalMage",
+  forestBest: "elementalMage",
+  forestSettled: "elementalMage",
+  forestLoopWithStock: "elementalMage",
+  forestLoopWithStockV1: "elementalMage",
+  forestDeepNaive: "elementalMage",
+  forestDeepDecent: "elementalMage",
+  forestDeepBest: "elementalMage",
+  forestDeepBestNoStock: "elementalMage",
+  forestSettledPatrol: "elementalMage",
+  forestDeepSettledPatrol: "elementalMage",
+  measureFireOnly: "elementalMage",
+  measureFireOnlyWithSticks: "elementalMage",
+  emptyProgram: "elementalMage",
+  forestWorkingS6B3M3F3: "elementalMage",
+  forestWorkingS5B3M6F0: "elementalMage",
+  forestWorkingS5B3M6F0CampAtMoss: "elementalMage",
+  forestWorkingS4B2M4F4: "elementalMage",
+  deadZoneNoFire: "elementalMage",
+  wastelandCleanFlame: "elementalMage",
+  forestSettledVariantExample: "elementalMage",
+  forestBandages: "elementalMage",
+  slopeStoneKeeper: "elementalMage",
+  ravineClub: "elementalMage",
+  forestSettledWrap: "elementalMage",
+  forestDeepSparkBest: "elementalMage",
+  deadZoneClubAndBandages: "elementalMage",
+  slopeToporekKeeper: "elementalMage",
+  forestClearcutStay: "elementalMage",
+  forestClearcutRoam: "elementalMage",
+  wastelandWrap: "elementalMage",
+  wastelandDenFight: "elementalMage",
+  wastelandDenGust: "elementalMage",
+  forestClearcutMaker: "elementalMage",
+  slopeStoneCarrier: "elementalMage",
+  slopeRidgeFire: "elementalMage",
+  slopeRidgeTunic: "elementalMage",
+  slopeRidgeWarmTunic: "elementalMage",
+  forestLairClub: "elementalMage",
+  forestLairFlameClub: "elementalMage",
+  forestClearcut2Bandages: "elementalMage",
+  slopeBandages: "elementalMage",
+  wastelandDenEmber: "elementalMage",
+  wastelandDenFrost: "elementalMage",
+  ravineFrostEmber: "elementalMage",
 };
 
 /**

@@ -1,9 +1,11 @@
 // The craftsman's things of the balance instrument (D-477): which things are the work of an archetype
-// other than the measured one, on which maps they stand (D-438), what a list needs raw for them, and
-// their making from a stock, and the enchanting of a worn one as a mage at the first level does it
-// (D-794). Each thing is read from the data: it is the work of another archetype where no skill of the
-// measured archetype grows its making and a skill of another one does. Nothing here writes a file,
-// reads the clock or draws a number, and the values given are not changed.
+// other than a given one, on which maps they stand for the measured character (D-438, D-982), what a
+// list needs raw for them, their making from a stock, the enchanting of a worn one as a mage at the
+// first level does it (D-794), and the stone a craftsman is given for its flint (D-438). Each thing is
+// read from the data: it is the work of another archetype where no skill of the given archetype grows
+// its making and a skill of another one does, and a craftsman's thing where some archetype cannot make
+// it, which the instrument makes itself whoever is measured. Nothing here writes a file, reads the
+// clock or draws a number, and the values given are not changed.
 
 import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../dist/browser/sim/data/archetypes.js";
@@ -37,9 +39,19 @@ export function isWorkOfAnother(item, archetype) {
 }
 
 /**
- * Whether `item` stands on the map `mapId` (D-438). A thing of another archetype stands only on a map
- * that follows the meeting map in the order of the rows of `maps`, the map whose own row places the
- * figure of the archetype that makes the thing; any other thing stands on every map.
+ * Whether `item` is a craftsman's thing: one that some archetype cannot make, which in the data is
+ * each thing the craftsman alone makes. The instrument makes it from a stock whoever is measured
+ * (D-477, D-982).
+ */
+export function isCraftsmanThing(item) {
+  return Object.keys(ARCHETYPES).some((name) => isWorkOfAnother(item, name));
+}
+
+/**
+ * Whether `item` stands on the map `mapId` for a character of `archetype` (D-438). A thing of another
+ * archetype stands only on a map that follows the meeting map in the order of the rows of `maps`, the
+ * map whose own row places the figure of the archetype that makes the thing; any other thing stands on
+ * every map.
  */
 export function existsOnMap(item, mapId, archetype, maps = MAPS) {
   if (!isWorkOfAnother(item, archetype)) return true;
@@ -54,14 +66,33 @@ export function existsOnMap(item, mapId, archetype, maps = MAPS) {
 }
 
 /**
- * The list with each thing of another archetype replaced by its ingredients by its recipe, opened
- * until no such thing is left, and the counts of one thing added (D-477). The other entries stay.
+ * What a character of `archetype` is given for the map `mapId`, the only thing given to a character
+ * (D-438): one stone for its flint, where the archetype has no nature energy, so that it lights with a
+ * flint (D-560), and no map before `mapId` in the order of the rows of `maps` lays stone at a density
+ * above 0. Else nothing.
  */
-export function rawListOf(list, archetype) {
+export function givenTo(mapId, archetype, maps = MAPS) {
+  if (ARCHETYPES[archetype].hasNatureEnergy) return [];
+  const order = Object.keys(maps);
+  const laid = order
+    .slice(0, order.indexOf(mapId))
+    .some((id) =>
+      maps[id].resources.some(
+        (resource) => resource.id === "stone" && resource.density > 0,
+      ),
+    );
+  return laid ? [] : [{ item: "stone", count: 1 }];
+}
+
+/**
+ * The list with each craftsman's thing replaced by its ingredients by its recipe, opened until no such
+ * thing is left, and the counts of one thing added (D-477). The other entries stay.
+ */
+export function rawListOf(list) {
   const counts = new Map();
   const open = (item, count) => {
     const recipe = ITEMS[item].recipe;
-    if (recipe === undefined || !isWorkOfAnother(item, archetype)) {
+    if (recipe === undefined || !isCraftsmanThing(item)) {
       counts.set(item, (counts.get(item) ?? 0) + count);
       return;
     }
@@ -71,24 +102,22 @@ export function rawListOf(list, archetype) {
   return [...counts].map(([item, count]) => ({ item, count }));
 }
 
-/** Whether `item` is a thing of another archetype that has a recipe, so that the making can make it. */
-function canBeMade(item, archetype) {
-  return ITEMS[item].recipe !== undefined && isWorkOfAnother(item, archetype);
+/** Whether `item` is a craftsman's thing that has a recipe, so that the making can make it. */
+function canBeMade(item) {
+  return ITEMS[item].recipe !== undefined && isCraftsmanThing(item);
 }
 
 /**
- * The stock after one piece of `item` is made, or null where an ingredient lacks. An ingredient of
- * another archetype that the stock lacks is made first from its own ingredients (intermediate things
- * included). A piece kept piece by piece stands last in the chest with the numbers of the middle of
+ * The stock after one piece of `item` is made, or null where an ingredient lacks. An ingredient that
+ * is a craftsman's thing and that the stock lacks is made first from its own ingredients (intermediate
+ * things included). A piece kept piece by piece stands last in the chest with the numbers of the middle of
  * its kind (`pieceOfKind`), so no chance and no branch takes part.
  */
-function makeOne(stock, item, archetype) {
+function makeOne(stock, item) {
   let state = stock;
   for (const use of ITEMS[item].recipe.uses) {
     while ((state.chest[use.item] ?? 0) < use.count) {
-      const made = canBeMade(use.item, archetype)
-        ? makeOne(state, use.item, archetype)
-        : null;
+      const made = canBeMade(use.item) ? makeOne(state, use.item) : null;
       if (made === null) return null;
       state = made;
     }
@@ -105,20 +134,20 @@ function makeOne(stock, item, archetype) {
 }
 
 /**
- * The stock after the things of another archetype that the list names are made from it, in the order
- * of the list, up to each entry's count (D-477). A thing is made while the stock holds its ingredients;
+ * The stock after the craftsman's things that the list names are made from it, in the order of the
+ * list, up to each entry's count (D-477). A thing is made while the stock holds its ingredients;
  * one short of an ingredient it is not made, and the stock keeps what it holds. An entry that is no
- * thing of another archetype with a recipe is not made here. The stock given is not changed.
+ * craftsman's thing with a recipe is not made here. The stock given is not changed.
  */
-export function makeFromStock(stock, list, archetype) {
+export function makeFromStock(stock, list) {
   let state = {
     chest: { ...stock.chest },
     chestPieces: [...stock.chestPieces],
   };
   for (const { item, count } of list) {
-    if (!canBeMade(item, archetype)) continue;
+    if (!canBeMade(item)) continue;
     for (let made = 0; made < count; made += 1) {
-      const next = makeOne(state, item, archetype);
+      const next = makeOne(state, item);
       if (next === null) break;
       state = next;
     }

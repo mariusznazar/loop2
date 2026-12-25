@@ -1,16 +1,22 @@
 // The character the mode `progression` of the balance instrument builds for a reference program: the
 // ranks bought from a practice, of the branches that open an action the program's rules use and of the
 // passive branches it names, and the gear it names, put on from the stock brought out for it (D-438,
-// D-477). The craftsman's things the program names are made from that stock first, on the maps where
-// they stand (`balance/craftwork.mjs`), and a worn one the program names an enchantment for is
-// enchanted with a fang of the stock (D-794). What a program names is read by
+// D-477). The functions take the archetype of the measured character, the mage where none is given:
+// a craftsman holds no practice of a skill it lacks and is given the stone for its flint where D-438
+// gives it. The craftsman's things the program names are made from that stock first, on the maps where
+// they stand for that archetype, which for the craftsman are all of them (`balance/craftwork.mjs`,
+// D-982), and a worn one the program names an enchantment for is enchanted with a fang of the stock
+// (D-794). What a program names is read by
 // `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
 // with `putOnPiece`, the game's act of the screen Postać, so the character holds what a player's
 // would after the same acts, and its map runs end as they end in the game (invariant
 // instrument-game-agreement). Nothing here writes a file or reads the clock.
 
 import { fitsSlot } from "../dist/browser/sim/character.js";
-import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+} from "../dist/browser/sim/data/archetypes.js";
 import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
 import { ENCHANTING_PIECE } from "../dist/browser/sim/data/enchanting.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
@@ -19,7 +25,8 @@ import { buyBranch } from "../dist/browser/sim/skills.js";
 import {
   enchantWith,
   existsOnMap,
-  isWorkOfAnother,
+  givenTo,
+  isCraftsmanThing,
   makeFromStock,
   rawListOf,
 } from "./craftwork.mjs";
@@ -49,15 +56,31 @@ export function neededBranches(program) {
 }
 
 /**
- * The skills of a character with `practice` ({ skillId: n }) who has bought, with the game's
- * `buyBranch`, every rank of each branch `program` needs to act and of each branch of `named`, the
+ * The skills of a character of `archetype` with `practice` ({ skillId: n }) who has bought, with the
+ * game's `buyBranch`, every rank of each branch `program` needs to act and of each branch of `named`, the
  * passive branches it names, as far as the practice reaches, in its points and in the tiers its levels
  * open (D-494), and no other. The branches are
  * taken in the order of their data, each rank in turn, so an earlier one takes the points first.
+ * Another archetype than the mage leaves out the practice of a skill it lacks; the practice given to a
+ * mage is its own, and one of a skill it lacks is refused by name.
  */
-export function skillsFor(program, practice, named = []) {
+export function skillsFor(
+  program,
+  practice,
+  named = [],
+  archetype = CREATED_ARCHETYPE,
+) {
   const wanted = new Set([...neededBranches(program), ...named]);
-  let state = makeState({ skills: buildSkills({ practice }) });
+  const held =
+    archetype === CREATED_ARCHETYPE
+      ? practice
+      : Object.fromEntries(
+          Object.entries(practice).filter(([id]) =>
+            ARCHETYPES[archetype].predispositions.includes(id),
+          ),
+        );
+  const skills = buildSkills({ practice: held }, archetype);
+  let state = makeState({ skills, archetype });
   const [character] = state.team.characters;
   for (const branchId of Object.keys(BRANCHES).filter((id) => wanted.has(id))) {
     for (;;) {
@@ -105,49 +128,57 @@ function putOnAll(state, worn) {
   return next;
 }
 
-/** Whether `item` is a craftsman's thing: the work of another archetype than the measured character's. */
-function isThing(item) {
-  return isWorkOfAnother(item, CREATED_ARCHETYPE);
-}
-
-/** Whether `item` stands on the map `mapId` for the measured character (D-438). */
-function standsOn(item, mapId) {
-  return existsOnMap(item, mapId, CREATED_ARCHETYPE);
-}
-
-/** Of the items of `gear`, those that stand on the map `mapId`. */
-export function gearOnMap(gear, mapId) {
-  return gear.filter((item) => standsOn(item, mapId));
+/** Of the items of `gear`, those that stand on the map `mapId` for a character of `archetype` (D-438). */
+export function gearOnMap(gear, mapId, archetype = CREATED_ARCHETYPE) {
+  return gear.filter((item) => existsOnMap(item, mapId, archetype));
 }
 
 /**
  * The list a program names for the map `mapId`: its take list with one piece of each item of `gear`,
- * the craftsman's things left out where they do not stand on the map (D-477).
+ * what does not stand on the map for a character of `archetype` left out (D-477, D-982).
  */
-export function namedList(take, gear, mapId) {
-  return stockList(take, gear).filter(({ item }) => standsOn(item, mapId));
+export function namedList(take, gear, mapId, archetype = CREATED_ARCHETYPE) {
+  return stockList(take, gear).filter(({ item }) =>
+    existsOnMap(item, mapId, archetype),
+  );
 }
 
 /**
  * The list the stock of `namedList` is gathered for: each craftsman's thing replaced by its raw
  * ingredients (D-477), and for each item of `enchanted` that stands on the map, the fang its
- * enchantment uses up, beside any fang a recipe asks (D-794).
+ * enchantment uses up, beside any fang a recipe asks (D-794). What the character is given for the map
+ * (`givenTo`) the stock is not asked for.
  */
-export function rawNamedList(take, gear, mapId, enchanted = {}) {
+export function rawNamedList(
+  take,
+  gear,
+  mapId,
+  enchanted = {},
+  archetype = CREATED_ARCHETYPE,
+) {
   const { item, count } = ENCHANTING_PIECE;
-  const fangs = gearOnMap(Object.keys(enchanted), mapId).map(() => ({
+  const fangs = gearOnMap(Object.keys(enchanted), mapId, archetype).map(() => ({
     item,
     count,
   }));
-  return rawListOf(
-    [...namedList(take, gear, mapId), ...fangs],
-    CREATED_ARCHETYPE,
+  const raw = rawListOf([...namedList(take, gear, mapId, archetype), ...fangs]);
+  const given = givenTo(mapId, archetype);
+  return given.reduce(
+    (list, gift) =>
+      list
+        .map((entry) =>
+          entry.item === gift.item
+            ? { ...entry, count: entry.count - gift.count }
+            : entry,
+        )
+        .filter((entry) => entry.count > 0),
+    raw,
   );
 }
 
 /** Of the items of `gear`, the craftsman's things. */
 export function thingsAmong(gear) {
-  return gear.filter(isThing);
+  return gear.filter(isCraftsmanThing);
 }
 
 /**
@@ -159,7 +190,7 @@ function withMade(stock, list, held) {
     item,
     count: count - held(item),
   }));
-  return makeFromStock(stock, missing, CREATED_ARCHETYPE);
+  return makeFromStock(stock, missing);
 }
 
 /**
@@ -181,13 +212,13 @@ function enchantAll(state, enchanted) {
 }
 
 /**
- * The craftsman's things that stand on the map `mapId` (D-438), of those a candidate on that map
- * names: the things of its `gear` and of the take list of its `program`.
+ * The craftsman's things that stand on the map `mapId` for a character of `archetype` (D-438), of
+ * those a candidate on that map names: the things of its `gear` and of the take list of its `program`.
  */
-export function standingThings({ mapId, program, gear = [] }) {
-  return namedList(program.tripPlan.take, gear, mapId)
+export function standingThings({ mapId, program, gear = [], archetype }) {
+  return namedList(program.tripPlan.take, gear, mapId, archetype)
     .map(({ item }) => item)
-    .filter(isThing);
+    .filter(isCraftsmanThing);
 }
 
 /**
@@ -226,11 +257,20 @@ export function withThings(
   return enchantAll(dressed, enchanted);
 }
 
+/** The stock with each entry of `given` added to its chest. The stock given is not changed. */
+function withGiven(stock, given) {
+  const chest = { ...stock.chest };
+  for (const { item, count } of given) chest[item] = (chest[item] ?? 0) + count;
+  return { ...stock, chest };
+}
+
 /**
- * What a map run starts with once the craftsman's things of `list`, the list a program names for the
- * map its stock was brought out for, are made from `stock` and the items of `worn`, the gear it names
- * there, are put on from it over `gear`, the gear the caller gives ({ slot: item }): the `gear` of the
- * character with its `gearPieces`, and the `chest` counts with their `chestPieces` that stay. Each item
+ * What a map run of a character of `archetype` on the map `mapId` starts with. What it is given for
+ * the map (`givenTo`) is put into the chest of `stock` first. Then the craftsman's things of `list`,
+ * the list a program names for the map its stock was brought out for, are made from that stock and the
+ * items of `worn`, the gear it names there, are put on from it over `gear`, the gear the caller gives
+ * ({ slot: item }): the `gear` of the character with its `gearPieces`, and the `chest` counts with their
+ * `chestPieces` that stay. Each item
  * goes on with the game's `putOnPiece` in the order of the list, so the piece that came first into the
  * chest is worn (D-474), with its numbers and wear, and a piece the slot held goes back to the chest.
  * An item the chest lacks leaves its slot as it was, and so does an item of a pocket where no pocket is
@@ -240,14 +280,20 @@ export function withThings(
  */
 export function wornFromStock(
   stock,
-  { list, gear: worn, enchanted = {} },
+  { list, gear: worn, enchanted = {}, mapId, archetype = CREATED_ARCHETYPE },
   gear,
 ) {
-  const made = withMade(stock, list, (item) => stock.chest[item] ?? 0);
+  const supplied = withGiven(stock, givenTo(mapId, archetype));
+  const made = withMade(supplied, list, (item) => supplied.chest[item] ?? 0);
   if (worn.length === 0)
     return { gear, chest: made.chest, chestPieces: made.chestPieces };
   const dressed = putOnAll(
-    makeState({ gear, chest: made.chest, chestPieces: made.chestPieces }),
+    makeState({
+      gear,
+      chest: made.chest,
+      chestPieces: made.chestPieces,
+      archetype,
+    }),
     worn,
   );
   const fromStock = Object.entries(enchanted).filter(

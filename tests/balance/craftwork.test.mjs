@@ -1,22 +1,34 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
   canEnchant,
   enchantWith,
   existsOnMap,
+  givenTo,
   isWorkOfAnother,
   makeFromStock,
   rawListOf,
 } from "../../balance/craftwork.mjs";
+import {
+  gearOnMap,
+  namedList,
+  rawNamedList,
+  skillsFor,
+  standingThings,
+  wornFromStock,
+} from "../../balance/character.mjs";
+import { program } from "../sim/reference-programs.mjs";
 
-// The craftsman's things of the balance instrument (D-477): the work of another archetype than the
-// measured mage, the maps where it exists, its raw ingredients, and its making from a stock. The
-// expected values are written out from the data of the items (`src/browser/sim/data/items.ts`), the
-// maps and the skills' pairs, by hand.
+// The craftsman's things of the balance instrument (D-477, D-982): the work of another archetype than
+// the mage, the maps where it exists for the measured character, its raw ingredients, its making from
+// a stock, and what a craftsman is given. The expected values are written out from the data of the
+// items (`src/browser/sim/data/items.ts`), the maps and the skills' pairs, by hand.
 
 const MAGE = "elementalMage";
+const CRAFTSMAN = "craftsman";
 const CRAFTSMAN_THINGS = [
   "stoneHatchet",
   "rope",
@@ -96,7 +108,7 @@ test("a map set without the craftsman's figure refuses to say where his things s
 });
 
 test("a stone hatchet is brought out raw as one stone, one stick and three fibres", () => {
-  assert.deepEqual(rawListOf([{ item: "stoneHatchet", count: 1 }], MAGE), [
+  assert.deepEqual(rawListOf([{ item: "stoneHatchet", count: 1 }]), [
     { item: "stone", count: 1 },
     { item: "stick", count: 1 },
     { item: "fiber", count: 3 },
@@ -105,14 +117,11 @@ test("a stone hatchet is brought out raw as one stone, one stick and three fibre
 
 test("the raw list keeps the other entries and adds the counts of one thing", () => {
   assert.deepEqual(
-    rawListOf(
-      [
-        { item: "stone", count: 1 },
-        { item: "hideCarrier", count: 1 },
-        { item: "berry", count: 2 },
-      ],
-      MAGE,
-    ),
+    rawListOf([
+      { item: "stone", count: 1 },
+      { item: "hideCarrier", count: 1 },
+      { item: "berry", count: 2 },
+    ]),
     [
       { item: "stone", count: 1 },
       { item: "wolfHide", count: 2 },
@@ -121,13 +130,10 @@ test("the raw list keeps the other entries and adds the counts of one thing", ()
     ],
   );
   assert.deepEqual(
-    rawListOf(
-      [
-        { item: "stoneHatchet", count: 1 },
-        { item: "stick", count: 2 },
-      ],
-      MAGE,
-    ),
+    rawListOf([
+      { item: "stoneHatchet", count: 1 },
+      { item: "stick", count: 2 },
+    ]),
     [
       { item: "stone", count: 1 },
       { item: "stick", count: 3 },
@@ -137,7 +143,7 @@ test("the raw list keeps the other entries and adds the counts of one thing", ()
 });
 
 test("a count of several pieces is opened by its recipe for each piece", () => {
-  assert.deepEqual(rawListOf([{ item: "hideShield", count: 2 }], MAGE), [
+  assert.deepEqual(rawListOf([{ item: "hideShield", count: 2 }]), [
     { item: "stick", count: 6 },
     { item: "wolfHide", count: 2 },
   ]);
@@ -149,11 +155,7 @@ test("a stone hatchet made from a stock takes out its stone, its stick and the r
     chestPieces: [],
   };
   const snapshot = JSON.stringify(before);
-  const after = makeFromStock(
-    before,
-    [{ item: "stoneHatchet", count: 1 }],
-    MAGE,
-  );
+  const after = makeFromStock(before, [{ item: "stoneHatchet", count: 1 }]);
   assert.equal(after.chest.stoneHatchet, 1);
   assert.equal(after.chest.stone, 0);
   assert.equal(after.chest.stick, 0);
@@ -172,11 +174,7 @@ test("a stone hatchet made from a stock takes out its stone, its stick and the r
 
 test("a thing one ingredient short is not made, and the stock keeps what it holds", () => {
   const stock = { chest: { stone: 1, stick: 1, fiber: 2 }, chestPieces: [] };
-  const after = makeFromStock(
-    stock,
-    [{ item: "stoneHatchet", count: 1 }],
-    MAGE,
-  );
+  const after = makeFromStock(stock, [{ item: "stoneHatchet", count: 1 }]);
   assert.equal(after.chest.stoneHatchet ?? 0, 0);
   assert.equal(after.chest.stone, 1);
   assert.equal(after.chest.stick, 1);
@@ -189,7 +187,7 @@ test("a list is made in its order, each piece as long as the stock holds its ing
     chest: { stone: 2, stick: 2, fiber: 3, stoneKnife: 1 },
     chestPieces: [pieceOfKind("stoneKnife")],
   };
-  const after = makeFromStock(stock, [{ item: "club", count: 2 }], MAGE);
+  const after = makeFromStock(stock, [{ item: "club", count: 2 }]);
   // One club: its rope made of the three fibres, then stone, stick and rope taken out. The second
   // club lacks the fibres for its rope and is not made.
   assert.equal(after.chest.club, 1);
@@ -205,7 +203,7 @@ test("a list is made in its order, each piece as long as the stock holds its ing
 
 test("a counted thing made from a stock is counted and gives no piece", () => {
   const stock = { chest: { wolfHide: 2, fiber: 3 }, chestPieces: [] };
-  const after = makeFromStock(stock, [{ item: "hideCarrier", count: 1 }], MAGE);
+  const after = makeFromStock(stock, [{ item: "hideCarrier", count: 1 }]);
   assert.equal(after.chest.hideCarrier, 1);
   assert.equal(after.chest.wolfHide, 0);
   assert.equal(after.chest.rope, 0);
@@ -215,7 +213,7 @@ test("a counted thing made from a stock is counted and gives no piece", () => {
 
 test("an entry that is no work of another archetype is not made here", () => {
   const stock = { chest: { berry: 3 }, chestPieces: [] };
-  const after = makeFromStock(stock, [{ item: "driedBerry", count: 1 }], MAGE);
+  const after = makeFromStock(stock, [{ item: "driedBerry", count: 1 }]);
   assert.equal(after.chest.berry, 3);
   assert.equal(after.chest.driedBerry ?? 0, 0);
 });
@@ -254,4 +252,102 @@ test("a worn club takes „płomyk” of 4 for one fang of the chest, and withou
   assert.deepEqual(made.chest, { wolfFang: 1, stick: 1 });
   assert.equal(JSON.stringify(worn), snapshot);
   assert.equal(enchantWith(worn, { stick: 1 }, "club", "flame"), null);
+});
+
+const CLOTHES = ["fiberCap", "fiberTunic", "fiberLeggings"];
+
+/** What a character of `archetype` starts a map run on `mapId` with, from a stock of `chest`. */
+function startOn(mapId, archetype, take, gear, chest) {
+  return wornFromStock(
+    { chest, chestPieces: [] },
+    {
+      list: namedList(take, gear, mapId, archetype),
+      gear: gearOnMap(gear, mapId, archetype),
+      mapId,
+      archetype,
+    },
+    {},
+  );
+}
+
+const worn = (start) => Object.values(start.gear).filter(Boolean).sort();
+
+// Catches the craftsman's own things left out on the meeting map, and not made because they are no
+// work of another archetype for it.
+test("the craftsman's fibre clothing is made on Zbocze from the stock's fibre and worn there, each piece only where its fibre suffices", () => {
+  assert.deepEqual(rawNamedList([], CLOTHES, "slope", {}, CRAFTSMAN), [
+    { item: "fiber", count: 18 },
+  ]);
+  const full = startOn("slope", CRAFTSMAN, [], CLOTHES, { fiber: 18 });
+  assert.deepEqual(worn(full), [...CLOTHES].sort());
+  assert.equal(full.chest.fiber, 0);
+  // The cap takes 4 and the tunic 8, so 17 pieces leave 5 of the 6 the leggings ask.
+  const short = startOn("slope", CRAFTSMAN, [], CLOTHES, { fiber: 17 });
+  assert.deepEqual(worn(short), ["fiberCap", "fiberTunic"]);
+  assert.equal(short.chest.fiber, 5);
+  assert.deepEqual(
+    standingThings({
+      mapId: "slope",
+      program: program({ groups: [] }),
+      gear: CLOTHES,
+      archetype: CRAFTSMAN,
+    }),
+    CLOTHES,
+  );
+});
+
+test("the mage measured on Zbocze gets no craftsman's thing and no stone", () => {
+  assert.deepEqual(rawNamedList([], CLOTHES, "slope"), []);
+  const start = startOn("slope", MAGE, [], CLOTHES, { fiber: 18 });
+  assert.deepEqual(worn(start), []);
+  assert.deepEqual(start.chest, { fiber: 18 });
+});
+
+// Catches no stone given, a stone given where a map before lays one, and the given stone still asked
+// of the stock.
+test("the craftsman is given one stone, for its flint, where no map before lays stone, and none where one does", () => {
+  const take = [{ item: "flint", count: 1 }];
+  // Zbocze is the first map that lays stone, so the stock of its flint asks for the stick alone.
+  assert.deepEqual(rawNamedList(take, [], "slope", {}, CRAFTSMAN), [
+    { item: "stick", count: 1 },
+  ]);
+  const start = startOn("slope", CRAFTSMAN, take, [], { stick: 1 });
+  assert.equal(start.chest.flint, 1);
+  assert.equal(start.chest.stone, 0);
+  assert.equal(startOn("slope", CRAFTSMAN, [], [], {}).chest.stone, 1);
+
+  assert.deepEqual(rawNamedList(take, [], "slopeRidge", {}, CRAFTSMAN), [
+    { item: "stone", count: 1 },
+    { item: "stick", count: 1 },
+  ]);
+  const later = startOn("slopeRidge", CRAFTSMAN, take, [], { stick: 1 });
+  assert.equal(later.chest.flint ?? 0, 0);
+  assert.equal(later.chest.stone ?? 0, 0);
+});
+
+test("stone laid before at a density above 0 ends the gift, and stone laid at none does not", () => {
+  const laying = (density) => ({
+    ...MAPS,
+    forestEdge: {
+      ...MAPS.forestEdge,
+      resources: [{ id: "stone", density, stock: 1 }],
+    },
+  });
+  assert.deepEqual(givenTo("slope", CRAFTSMAN, laying(0.1)), []);
+  assert.deepEqual(givenTo("slope", CRAFTSMAN, laying(0)), [
+    { item: "stone", count: 1 },
+  ]);
+  assert.deepEqual(givenTo("slope", MAGE), []);
+});
+
+test("a craftsman holds no practice of a skill it lacks, and the mage is still refused one by name", () => {
+  const practice = { flameSpell: 10, weaponCrafting: 10 };
+  const idle = program({ groups: [] });
+  const skills = skillsFor(idle, practice, [], CRAFTSMAN);
+  assert.equal(skills.weaponCrafting.practice, 10);
+  assert.deepEqual(
+    Object.keys(skills).sort(),
+    [...ARCHETYPES.craftsman.predispositions].sort(),
+  );
+  assert.throws(() => skillsFor(idle, practice), /weaponCrafting/);
 });

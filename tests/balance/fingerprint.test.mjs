@@ -817,8 +817,9 @@ async function wholeTableUses(root) {
 /**
  * The uses of the whole table that were judged: the two of the game read the set of the resources that
  * lie on any map, which every key holds; that of the stock is made by the caller of the chunks, whose
- * answer goes into a start; that of the craftwork reads the order of the maps, which the caller settles
- * and hands on as the things that stand on the map.
+ * answer goes into a start; those of the craftwork read the order of the maps, and the gift of a stone
+ * what they lay, which the caller settles and hands on as the things that stand on the map and as the
+ * chest of a start.
  */
 const JUDGED_USES = {
   [`${SIM}/action-targets.js`]: [
@@ -829,6 +830,7 @@ const JUDGED_USES = {
   ],
   "balance/craftwork.mjs": [
     "export function existsOnMap(item, mapId, archetype, maps = MAPS) {",
+    "export function givenTo(mapId, archetype, maps = MAPS) {",
   ],
   "balance/stock.mjs": ["!Object.keys(MAPS).some((each) => lays(each, item));"],
 };
