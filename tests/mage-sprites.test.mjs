@@ -19,7 +19,12 @@ import {
 } from "../.claude/skills/loop2-scene-art/image.mjs";
 import { ARCHETYPE_FIGURES } from "../dist/browser/sim/data/figures.js";
 import { readFigure } from "../scripts/mage-materials.mjs";
-import { joinFigure, makeSprites } from "../scripts/mage-sprites.mjs";
+import {
+  joinFigure,
+  joinLayerFrames,
+  joinLayerParts,
+  makeSprites,
+} from "../scripts/mage-sprites.mjs";
 import {
   assertUsage,
   copyFromRepository,
@@ -48,6 +53,8 @@ const COLOURS = {
 const CLEAR = [0, 0, 0, 0];
 const CLOTHES_PIXEL = [90, 90, 90, 255];
 const CELL = 8;
+// The layers of a figure in its starting clothes.
+const DRESSED = ["body", "start-head", "start-torso", "start-legs"];
 
 // A picture of one cell with the colour at each of the pixels [x, y].
 function cellPicture(pixels, colour) {
@@ -66,7 +73,7 @@ function drawing(part, pixels, points = {}) {
     layers: {
       body: cellPicture(pixels, COLOURS[part]),
       start: cellPicture([], CLEAR),
-      kaftan: cellPicture([], CLEAR),
+      "fiber-tunic": cellPicture([], CLEAR),
     },
   };
 }
@@ -86,7 +93,7 @@ function figure(drawings, ...frames) {
         head: "head",
         nearArm: "torso",
       },
-      kaftan: "torso",
+      worn: ["fiber-tunic"],
     },
     drawings: new Map(
       PARTS.map((part) => [part, new Map([["one", drawings[part]]])]),
@@ -121,7 +128,7 @@ const runs = () =>
   );
 
 test("the parts lie from back to front in the figure's order", () => {
-  const sheet = joinFigure(figure(runs()), []).sheets.idle;
+  const sheet = joinFigure(figure(runs()), DRESSED).sheets.idle;
   assert.deepEqual(
     [0, 1, 2, 3, 4, 5].map((step) => pixelAt(sheet, 20 + step, 40)),
     [
@@ -137,7 +144,8 @@ test("the parts lie from back to front in the figure's order", () => {
 
 test("a frame's own order takes the place of the figure's", () => {
   const reversed = [...PARTS].reverse();
-  const sheet = joinFigure(figure(runs(), { order: reversed }), []).sheets.idle;
+  const sheet = joinFigure(figure(runs(), { order: reversed }), DRESSED).sheets
+    .idle;
   assert.deepEqual(pixelAt(sheet, 20, 40), COLOURS.farArm);
 });
 
@@ -176,7 +184,10 @@ function seen(sheet) {
 }
 
 test("each part's point lands on the torso's point for it, frame by frame", () => {
-  const { sheets } = joinFigure(figure(dots(), {}, { base: [30, 50] }), []);
+  const { sheets } = joinFigure(
+    figure(dots(), {}, { base: [30, 50] }),
+    DRESSED,
+  );
   assert.deepEqual([sheets.idle.width, sheets.idle.height], [128, 64]);
   assert.deepEqual(seen(sheets.idle), [
     "farArm 18,38",
@@ -200,7 +211,7 @@ test("a shift moves a part from its point by whole pixels", () => {
     nearArm: { shift: [-2, 2] },
     farLeg: { shift: [1, 1] },
   };
-  const joined = joinFigure(figure(dots(), frame), []);
+  const joined = joinFigure(figure(dots(), frame), DRESSED);
   assert.deepEqual(seen(joined.sheets.idle), [
     "farArm 18,38",
     "farLeg 20,41",
@@ -218,7 +229,7 @@ test("a quarter turn of the torso carries its points and turns no part on them",
     [3, 3],
     [3, 2],
   ]);
-  const joined = joinFigure(figure(parts, { torso: { turns: 1 } }), []);
+  const joined = joinFigure(figure(parts, { torso: { turns: 1 } }), DRESSED);
   assert.deepEqual(seen(joined.sheets.idle), [
     "farArm 18,42",
     "farLeg 20,41",
@@ -244,7 +255,7 @@ test("the hand points fall where the arms' drawings have them, after their turns
   ];
   for (const [turns, hand] of expected.entries()) {
     const parts = dots(undefined, arm, [3, 6]);
-    const joined = joinFigure(figure(parts, { nearArm: { turns } }), []);
+    const joined = joinFigure(figure(parts, { nearArm: { turns } }), DRESSED);
     assert.deepEqual(joined.hands.idle[0], {
       nearArm: hand,
       farArm: [18, 41],
@@ -266,7 +277,7 @@ function materials() {
     height: CELL,
     data: new Uint8Array(width * CELL * 4),
   });
-  const layers = { body: layer(), start: layer(), kaftan: layer() };
+  const layers = { body: layer(), start: layer(), "fiber-tunic": layer() };
   for (const [column, part] of PARTS.entries())
     layers.body.data.set(COLOURS[part], (3 * width + column * CELL + 3) * 4);
   const split = {
@@ -370,12 +381,32 @@ const REFUSED = {
     /\(nearLeg one\)\.points: unknown name knee/,
   ],
   "an unknown gear place": [
-    ({ split }) => (split.gear.kaftan = "cloak"),
-    /parts\.json: gear\.kaftan: unknown name cloak/,
+    ({ split }) => (split.gear.start.head = "cloak"),
+    /parts\.json: gear\.start\.head: unknown name cloak/,
   ],
   "a partly transparent pixel": [
-    ({ layers }) => layers.kaftan.data.set([1, 2, 3, 128], 4),
-    /kaftan\.png: the pixel at 1,0 is partly transparent/,
+    ({ layers }) => layers["fiber-tunic"].data.set([1, 2, 3, 128], 4),
+    /fiber-tunic\.png: the pixel at 1,0 is partly transparent/,
+  ],
+  "a listed layer with no file": [
+    ({ split }) => split.gear.worn.push("fur-tunic"),
+    /fur-tunic\.png: cannot be read \(ENOENT\)/,
+  ],
+  "a picture that is not listed": [
+    ({ split }) => (split.gear.worn = []),
+    /fiber-tunic\.png: gear\.worn does not list it/,
+  ],
+  "a worn layer's name that is no file name of an item": [
+    ({ split }) => split.gear.worn.push("../body"),
+    /parts\.json: gear\.worn\[1\]: it is not lower-case words with hyphens/,
+  ],
+  "a worn layer listed twice": [
+    ({ split }) => split.gear.worn.push("fiber-tunic"),
+    /parts\.json: gear\.worn\[1\]: fiber-tunic is listed twice/,
+  ],
+  "a worn layer named as the body": [
+    ({ split }) => split.gear.worn.push("body"),
+    /parts\.json: gear\.worn\[1\]: body names another layer/,
   ],
   "a visible pixel that would leave the frame": [
     ({ frames }) => (frames.death[1].base = [64, 40]),
@@ -405,7 +436,7 @@ for (const [what, [change, message]] of Object.entries(REFUSED))
 for (const file of [
   "body.png",
   "start.png",
-  "kaftan.png",
+  "fiber-tunic.png",
   "parts.json",
   "frames.json",
 ])
@@ -430,8 +461,8 @@ test("the command writes the four sheets and the parts of the mage in its starti
   // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) => {
-    // The kaftan lies one pixel right of the near arm's body pixel, which no picture may show.
-    layers.kaftan.data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4);
+    // The tunic lies one pixel right of the near arm's body pixel, which no picture may show.
+    layers["fiber-tunic"].data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4);
     // The starting clothes lie over the head's body pixel.
     layers.start.data.set(CLOTHES_PIXEL, (3 * 48 + 4 * CELL + 3) * 4);
   });
@@ -554,10 +585,15 @@ for (const [archetype, character] of [
     }
   });
 
-test("the committed kaftan joins the committed mage in every frame", () => {
+test("the committed tunic joins the committed mage in every frame", () => {
   const mage = readFigure(materialsOf(REPOSITORY));
-  const plain = joinFigure(mage, []).sheets;
-  const clad = joinFigure(mage, ["kaftan"]).sheets;
+  const plain = joinFigure(mage, DRESSED).sheets;
+  const clad = joinFigure(mage, [
+    "body",
+    "start-head",
+    "start-legs",
+    "fiber-tunic",
+  ]).sheets;
   for (const [name, sheet] of Object.entries(clad))
     for (let left = 0; left < sheet.width; left += 64) {
       const frameOf = (picture) => crop(picture, left, 0, 64, 64, name).data;
@@ -579,31 +615,146 @@ const PLACES = {
   nearLeg: [21, 40],
   torso: [24, 44],
 };
-for (const [place, bare] of Object.entries({
+function clothedDots() {
+  const parts = dots();
+  for (const { layers } of Object.values(parts)) {
+    const { data } = layers.body;
+    layers.start = {
+      width: CELL,
+      height: CELL,
+      data: data.map((value, at) =>
+        data[at - (at % 4) + 3] === 0 ? value : CLOTHES_PIXEL[at % 4],
+      ),
+    };
+  }
+  return parts;
+}
+for (const [place, dressed] of Object.entries({
   head: ["head"],
   torso: ["farArm", "torso", "nearArm"],
   legs: ["farLeg", "nearLeg"],
 }))
-  test(`a worn item of the gear place ${place} hides the starting clothes of that place and of no other`, () => {
+  test(`the starting clothes of the gear place ${place} lie on the parts of that place and on no other`, () => {
     // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
-    const parts = dots();
-    for (const { layers } of Object.values(parts)) {
-      const { data } = layers.body;
-      layers.start = {
-        width: CELL,
-        height: CELL,
-        data: data.map((value, at) =>
-          data[at - (at % 4) + 3] === 0 ? value : CLOTHES_PIXEL[at % 4],
-        ),
-      };
-    }
-    const given = figure(parts);
-    given.gear.kaftan = place;
-    const sheet = joinFigure(given, ["kaftan"]).sheets.idle;
+    const sheet = joinFigure(figure(clothedDots()), ["body", `start-${place}`])
+      .sheets.idle;
     for (const [part, at] of Object.entries(PLACES))
       assert.deepEqual(
         pixelAt(sheet, ...at),
-        bare.includes(part) ? COLOURS[part] : CLOTHES_PIXEL,
+        dressed.includes(part) ? CLOTHES_PIXEL : COLOURS[part],
         part,
       );
+  });
+
+test("the layers are joined from back to front as the list gives them, and nothing else is drawn", () => {
+  const parts = clothedDots();
+  parts.head.layers["fiber-tunic"] = cellPicture([[3, 3]], COLOURS.farArm);
+  const at = (layers) =>
+    pixelAt(joinFigure(figure(parts), layers).sheets.idle, ...PLACES.head);
+  assert.deepEqual(at(["start-head", "fiber-tunic"]), COLOURS.farArm);
+  assert.deepEqual(at(["fiber-tunic", "start-head"]), CLOTHES_PIXEL);
+  assert.deepEqual(at(["start-head", "body"]), COLOURS.head);
+  assert.deepEqual(at(["start-legs"]), CLEAR);
+});
+
+test("a layer the figure does not have is refused by its name", () => {
+  for (const name of ["start", "start-back", "fur-tunic"])
+    assert.throws(
+      () => joinFigure(figure(dots()), ["body", name]),
+      (error) =>
+        error instanceof Refusal && error.message.includes(`no layer ${name}`),
+      name,
+    );
+});
+
+test("a layer's frames picture holds each part at the depth of its rank in the frame's own order", () => {
+  const reversed = [...PARTS].reverse();
+  const given = figure(dots(), {}, { base: [30, 50], order: reversed });
+  const [first, second] = given.sheets.idle;
+  // One column each, in the order standing, running, dying; bending has none.
+  given.sheets = {
+    idle: [first],
+    run: [second],
+    bend: [first, first],
+    death: [first],
+  };
+  const picture = joinLayerFrames(given, "body");
+  assert.deepEqual([picture.width, picture.height], [3 * 64, 6 * 64]);
+  const at = (column, depth, part, [x, y]) =>
+    `${part} ${column * 64 + x},${depth * 64 + y}`;
+  const plain = (column) => [
+    at(column, 0, "farArm", [18, 38]),
+    at(column, 1, "farLeg", [19, 40]),
+    at(column, 2, "nearLeg", [21, 40]),
+    at(column, 3, "torso", [24, 44]),
+    at(column, 4, "head", [20, 38]),
+    at(column, 5, "nearArm", [22, 38]),
+  ];
+  assert.deepEqual(
+    seen(picture),
+    [
+      ...plain(0),
+      at(1, 0, "nearArm", [32, 48]),
+      at(1, 1, "head", [30, 48]),
+      at(1, 2, "torso", [34, 54]),
+      at(1, 3, "nearLeg", [31, 50]),
+      at(1, 4, "farLeg", [29, 50]),
+      at(1, 5, "farArm", [28, 48]),
+      ...plain(2),
+    ].sort(),
+  );
+});
+
+test("a layer's parts picture holds a cell for each drawing, with that layer alone", () => {
+  const picture = joinLayerParts(figure(clothedDots()), "start-legs");
+  assert.deepEqual([picture.width, picture.height], [6 * CELL, CELL]);
+  assert.equal(
+    picture.data.filter((value, at) => at % 4 === 3 && value !== 0).length,
+    2,
+  );
+  // The cells of the far and the near leg, the second and the third.
+  assert.deepEqual(pixelAt(picture, CELL + 3, 3), CLOTHES_PIXEL);
+  assert.deepEqual(pixelAt(picture, 2 * CELL + 3, 3), CLOTHES_PIXEL);
+});
+
+// The layers of a ready frame laid depth over depth, within a depth from back to front, give the
+// frame the layers joined at once give.
+for (const [character, columns] of [
+  ["mage", 16],
+  ["craftsman", 18],
+])
+  test(`the layer pictures of the ${character} give the joined frames when laid depth over depth`, () => {
+    const made = readFigure(
+      join(REPOSITORY, "assets", "sprite-sources", character),
+    );
+    const layers = ["body", "start-head", "start-legs", "fiber-tunic"];
+    const pictures = layers.map((layer) => joinLayerFrames(made, layer));
+    for (const picture of pictures)
+      assert.deepEqual([picture.width, picture.height], [columns * 64, 6 * 64]);
+    const { sheets } = joinFigure(made, layers);
+    const frames = ["idle", "run", "death"].flatMap((name) =>
+      Array.from({ length: sheets[name].width / 64 }, (_, index) =>
+        crop(sheets[name], index * 64, 0, 64, 64, name),
+      ),
+    );
+    for (const [column, expected] of frames.entries()) {
+      const laid = new Uint8Array(64 * 64 * 4);
+      for (let depth = 0; depth < 6; depth++)
+        for (const picture of pictures) {
+          const { data } = crop(
+            picture,
+            column * 64,
+            depth * 64,
+            64,
+            64,
+            character,
+          );
+          for (let at = 0; at < data.length; at += 4)
+            if (data[at + 3] !== 0) laid.set(data.subarray(at, at + 4), at);
+        }
+      assert.ok(
+        Buffer.from(laid).equals(Buffer.from(expected.data)),
+        `column ${column}`,
+      );
+    }
   });

@@ -10,7 +10,7 @@
       "head": "head",
       "nearArm": "torso"
     },
-    "kaftan": "torso"
+    "worn": ["fiber-tunic"]
   },
   "cells": [
     {

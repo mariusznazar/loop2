@@ -36,28 +36,30 @@ const POINTS = {
 };
 const PARTS = Object.keys(POINTS);
 const BODY = [200, 0, 0, 255];
-const KAFTAN = [0, 0, 200, 255];
+const TUNIC = [0, 0, 200, 255];
 const CLEAR = [0, 0, 0, 0];
 const CELL = 8;
+// The layers of the craftsman in his starting clothes.
+const DRESSED = ["body", "start-head", "start-torso", "start-legs"];
 
 const materialsOf = (root) =>
   join(root, "assets", "sprite-sources", "craftsman");
 const spritesOf = (root) => join(root, "assets", "sprites");
 
 // Materials of a made-up craftsman: a row of cells, one for each part, whose drawing "one" is a pixel
-// of the body at 3,3 where all its points stand; the kaftan lays its own colour one pixel right of
+// of the body at 3,3 where all its points stand; the tunic lays its own colour one pixel right of
 // the torso's pixel, so no sheet of the starting clothes may show it. The torso's base is at 20,40 in
 // every frame, so every part's pixel falls there.
 function writeMaterials(root, change = () => {}) {
   const directory = materialsOf(root);
   mkdirSync(directory, { recursive: true });
   const width = PARTS.length * CELL;
-  for (const layer of ["body", "start", "kaftan"]) {
+  for (const layer of ["body", "start", "fiber-tunic"]) {
     const data = new Uint8Array(width * CELL * 4);
     for (const [column, part] of PARTS.entries()) {
       const at = (3 * width + column * CELL + 3) * 4;
       if (layer === "body") data.set(BODY, at);
-      if (layer === "kaftan" && part === "torso") data.set(KAFTAN, at + 4);
+      if (layer === "fiber-tunic" && part === "torso") data.set(TUNIC, at + 4);
     }
     writePicture(join(directory, `${layer}.png`), {
       width,
@@ -70,7 +72,7 @@ function writeMaterials(root, change = () => {}) {
     order: PARTS,
     gear: {
       start: Object.fromEntries(PARTS.map((part) => [part, "legs"])),
-      kaftan: "torso",
+      worn: ["fiber-tunic"],
     },
     cells: PARTS.map((part, column) => ({
       at: [column, 0],
@@ -123,7 +125,7 @@ test("the command writes the four sheets and the parts of the craftsman in his s
   assert.deepEqual([run.width, run.height], [384, 64]);
   assert.deepEqual(pixelAt(run, 84, 40), BODY);
   assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
-  // A cell for each part in one row; the kaftan's pixel, right of the torso's, is not among them.
+  // A cell for each part in one row; the tunic's pixel, right of the torso's, is not among them.
   const parts = readPicture(join(spritesOf(root), "craftsman-parts.png"));
   assert.deepEqual([parts.width, parts.height], [48, 8]);
   assert.deepEqual(
@@ -179,10 +181,15 @@ test("the committed pictures of the craftsman are what the script makes of the c
   }
 });
 
-test("the committed kaftan joins the committed craftsman in every frame", () => {
+test("the committed tunic joins the committed craftsman in every frame", () => {
   const craftsman = readFigure(materialsOf(REPOSITORY));
-  const plain = joinFigure(craftsman, []).sheets;
-  const clad = joinFigure(craftsman, ["kaftan"]).sheets;
+  const plain = joinFigure(craftsman, DRESSED).sheets;
+  const clad = joinFigure(craftsman, [
+    "body",
+    "start-head",
+    "start-legs",
+    "fiber-tunic",
+  ]).sheets;
   for (const [name, sheet] of Object.entries(clad))
     for (let left = 0; left < sheet.width; left += 64) {
       const frameOf = (picture) => crop(picture, left, 0, 64, 64, name).data;
