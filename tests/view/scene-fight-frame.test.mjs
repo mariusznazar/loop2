@@ -383,7 +383,6 @@ test("a thrown weapon leaves the hand, flies ahead whole, and its power leaves i
 });
 
 test("a thrown weapon flies to the left where the character faces left, and shows no flight under reduced motion", () => {
-  // decision: D-832 "Under reduced motion the one still picture shows the weapon in the hand drawn back."
   const throwing = character("throwWeapon", "hurt", { thing: "club" });
   const looks = [turnOf(throwing).look];
   const plan = planOf(fightTurns(looks, "wolf"));
