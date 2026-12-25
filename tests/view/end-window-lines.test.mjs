@@ -451,7 +451,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
   );
   // Pustkowie opens Pustkowie — legowisko and then Pustkowie II, and Zbocze opens Zbocze — grań and then Zbocze II
-  // (their opensAfter in the maps' data, D-466).
+  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps.
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
     [
@@ -464,6 +464,10 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [
       { mapId: "slopeRidge", text: "Otwarte: Zbocze — grań →" },
       { mapId: "slope2", text: "Otwarte: Zbocze II →" },
+      { mapId: "forestGlade", text: "Otwarte: Las — polana →" },
+      { mapId: "slopeScree", text: "Otwarte: Zbocze — rumowisko →" },
+      { mapId: "slopePass", text: "Otwarte: Zbocze — przełęcz →" },
+      { mapId: "forestWolfTrail", text: "Otwarte: Las — wilczy trop →" },
     ],
   );
   // Martwa strefa opens Martwa strefa II, which opens Martwa strefa III (D-466).

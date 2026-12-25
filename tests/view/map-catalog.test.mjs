@@ -198,8 +198,8 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     const { draw } = await mount(page, { solvedMaps: FOUR });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy 6 czeka", "Co daje lista po zasobach", "Postęp 4 z 29"],
-      "six open maps wait, and the four solved of the twenty-nine of the data",
+      ["Krainy 6 czeka", "Co daje lista po zasobach", "Postęp 4 z 33"],
+      "six open maps wait, and the four solved of the thirty-three of the data",
     );
     const counters = all(page.root, ".tab-counter");
     assert.deepEqual(
@@ -212,7 +212,7 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     await draw({ solvedMaps: Object.keys(MAPS) });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy", "Co daje lista po zasobach", "Postęp 29 z 29"],
+      ["Krainy", "Co daje lista po zasobach", "Postęp 33 z 33"],
       "no map waits: nothing under „Krainy”",
     );
     assert.equal(all(page.root, ".tab-counter.invites").length, 0);
@@ -234,7 +234,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     ]);
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 15 rozwiązanych", "0 z 6 rozwiązanych", "0 z 8 rozwiązanych"],
+      ["4 z 17 rozwiązanych", "0 z 8 rozwiązanych", "0 z 8 rozwiązanych"],
       "the words of the computer layout; the counts are those of the data, the maps not opened included",
     );
     assert.equal(
@@ -247,7 +247,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     );
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 15", "0 z 6", "0 z 8"],
+      ["4 z 17", "0 z 8", "0 z 8"],
       "the window got narrower: the phone layout",
     );
     assert.equal(
@@ -359,11 +359,11 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
-    // Las holds fifteen maps in the data (maps.ts and the rungs of Las, D-466), Zbocze six and Pustkowie
+    // Las holds seventeen maps in the data (maps.ts and the rungs of Las, D-466), Zbocze eight and Pustkowie
     // eight; no map of the last two is open before Las — głębiej is solved.
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 15", "Zbocze · 0 z 6", "Pustkowie · 0 z 8"],
+      ["Las · 1 z 17", "Zbocze · 0 z 8", "Pustkowie · 0 z 8"],
       "the counter counts the maps not yet opened too, and a region with no open map stands",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
@@ -375,25 +375,25 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     );
     assert.deepEqual(
       regions.map((region) => all(region, ".maps-catalog-empty-place").length),
-      [13, 6, 8],
-      "an empty place for each map of the region not yet opened, Las two of its fifteen known",
+      [15, 8, 8],
+      "an empty place for each map of the region not yet opened, Las two of its seventeen known",
     );
     const places = all(page.root, ".maps-catalog-empty-place");
     assert.deepEqual(
       places.map((place) => place.textContent),
-      Array(27).fill(""),
+      Array(31).fill(""),
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      Array(27).fill("true"),
+      Array(31).fill("true"),
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
     assert.equal(all(page.root, ".maps-catalog-empty-place").length, 0);
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 15"],
+      ["Las · 1 z 17"],
       "a region the text finds no map in does not stand",
     );
   });
@@ -762,8 +762,8 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
 // a region out of the order of the regions, and a map out of the data's order inside its region.
 test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
-  // The fifteen maps this case solves, of the twenty-nine of the data; the other fourteen stand unsolved, so
-  // the counters of the regions read 10 of 15, 2 of 6 and 3 of 8.
+  // The fifteen maps this case solves, of the thirty-three of the data; the other eighteen stand unsolved, so
+  // the counters of the regions read 10 of 17, 2 of 8 and 3 of 8.
   const solvedMaps = [
     "forestEdge",
     "forest",
@@ -785,8 +785,8 @@ test("the three walls stand in their regions, and each region lists its maps in 
     await mount(page, { solvedMaps });
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 10 z 15",
-      "Zbocze · 2 z 6",
+      "Las · 10 z 17",
+      "Zbocze · 2 z 8",
       "Pustkowie · 3 z 8",
     ]);
     assert.deepEqual(
@@ -804,12 +804,21 @@ test("the three walls stand in their regions, and each region lists its maps in 
           "Las — głębiej IV",
           "Las — wyręb",
           "Las — wyręb II",
+          "Las — polana",
+          "Las — wilczy trop",
           "Las — matecznik",
           "Las — jar",
           "Las — jar II",
           "Las — wataha II",
         ],
-        ["Zbocze", "Zbocze — grań", "Zbocze — grań II", "Zbocze II"],
+        [
+          "Zbocze",
+          "Zbocze — grań",
+          "Zbocze — grań II",
+          "Zbocze II",
+          "Zbocze — rumowisko",
+          "Zbocze — przełęcz",
+        ],
         [
           "Pustkowie",
           "Pustkowie — legowisko",

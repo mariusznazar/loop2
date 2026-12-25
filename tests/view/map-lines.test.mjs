@@ -78,7 +78,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
-  // The data's order of D-466 for all 29 maps of the data, the rungs of D-464 and D-465 included.
+  // The data's order of D-466 for all 33 maps of the data, the rungs of D-464 and D-465 included.
   assert.deepEqual(sendMaps(), [
     "forestEdge",
     "forest",
@@ -100,6 +100,10 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestGlade",
+    "slopeScree",
+    "slopePass",
+    "forestWolfTrail",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -183,7 +187,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // Each wall stands after the map that opens it, in the data's order: Las — wyręb after Las — głębiej IV,
   // Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze; Martwa strefa waits for Las — jar.
   // The rungs that open with them stand in the same order: Pustkowie II after Pustkowie, Zbocze II after
-  // Zbocze, and Las — wataha II after Las — wataha.
+  // Zbocze, and Las — wataha II after Las — wataha. The four order maps, which Zbocze opens, stand after
+  // Zbocze II and before Las — matecznik.
   assert.deepEqual(
     sendMaps([
       "forestEdge",
@@ -211,6 +216,10 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "slope",
       "slopeRidge",
       "slope2",
+      "forestGlade",
+      "slopeScree",
+      "slopePass",
+      "forestWolfTrail",
       "forestLair",
       "forestRavine",
       "forestPack2",
