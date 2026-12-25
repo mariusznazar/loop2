@@ -451,7 +451,7 @@ test("a reading that carries the attack together with the end of a gathering sho
 
 // --- the order of the things -----------------------------------------------------------------------
 
-test("the things are ordered from the props up: fire, dust, creature, met figure, the character", () => {
+test("the things are ordered from the props up: fire, creature, met figure, the character, and the dust in front of it", () => {
   // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const fight = withRun(carrying(inCombat(), "stick", 2), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
@@ -473,10 +473,10 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     "moss.png",
     "dry-grass.png",
     "fire.png",
-    "dust.png",
     "wolf-run.png",
     "craftsman-idle",
     "mage-idle",
+    "dust.png",
   ]);
 });
 

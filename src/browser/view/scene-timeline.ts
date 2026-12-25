@@ -677,11 +677,12 @@ export function sceneAt(
     things: [
       ...propThings(drawing),
       ...fireThings(drawing, instant),
-      ...dustThings(memory, instant),
       ...fight,
       ...creatureEndThings(memory, lying, instant),
       ...figure.things,
       character,
+      // Over the character, whose hands reach into the prop and would hide the whole cloud.
+      ...dustThings(memory, instant),
     ],
     view,
     character,
