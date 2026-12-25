@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { send } from "../../dist/browser/sim/game.js";
-import { CHARACTER_ID, knownTeam } from "./known-game.mjs";
+import { CHARACTER_ID, FIRST_MAP, knownTeam } from "./known-game.mjs";
 import {
   LAYOUTS,
   openGame,
@@ -19,13 +19,9 @@ const openedBy = (mapId) =>
   Object.values(MAPS).filter((map) => map.opensAfter === mapId).length;
 const [widest] = Object.keys(MAPS).sort((a, b) => openedBy(b) - openedBy(a));
 
-/** The team of `knownTeam`, every map solved, with a map run of `widest` that has just completed. */
-function completed() {
-  const sent = send(
-    knownTeam(),
-    { mapId: widest, characterId: CHARACTER_ID },
-    0,
-  ).state;
+/** The team of `knownTeam`, every map solved, with a map run of `mapId` that has just completed. */
+function completed(mapId) {
+  const sent = send(knownTeam(), { mapId, characterId: CHARACTER_ID }, 0).state;
   const { run } = sent;
   return {
     ...sent,
@@ -42,9 +38,12 @@ function completed() {
 const TOUCH = 48;
 
 let player;
+let single;
 const game = withLocalGame(async () => {
   player = await game.newPlayer();
-  await player.putState(completed());
+  await player.putState(completed(widest));
+  single = await game.newPlayer();
+  await single.putState(completed(FIRST_MAP));
 });
 
 async function openWindow(page) {
@@ -106,6 +105,21 @@ for (const height of [740, 640])
       assert.deepEqual(await Promise.all(fixed.map(boxOf)), before);
     });
   });
+
+// Catches a window with one way on drawn as the list of many: its button leaving the row of „Restart”.
+test("with one map opened its button stands beside Restart on a phone", async () => {
+  await game.onPage({ layout: "phone", player: single }, async ({ page }) => {
+    const dialog = await openWindow(page);
+    // Precondition: the first map of the game opens one map.
+    assert.equal(openedBy(FIRST_MAP), 1);
+    const restart = dialog.getByRole("button", {
+      name: "Restart",
+      exact: true,
+    });
+    const way = dialog.getByRole("button", { name: /^Otwarte: / });
+    assert.equal((await boxOf(way)).y, (await boxOf(restart)).y);
+  });
+});
 
 // Catches the list of the phone reaching the computer layout.
 test("with many maps opened every button is in sight in the computer layout", async () => {

@@ -526,7 +526,8 @@
  * in the size of a title in `text-strong`, or in `positive` after a completion, and „✕” beside the
  * two; in the middle the part that scrolls, with its sections parted by a line in `divider`, their
  * names section headings with no card, the window being a block already; at the bottom the buttons,
- * which stay in sight while the middle scrolls. The last
+ * which stay in sight while the middle scrolls (in the phone layout three or more „Otwarte: …” scroll
+ * in a box of their own, below). The last
  * minutes and the paragraph of the last encounter are chronicle text, so they stand in Geist Mono
  * (D-46) with the rows of the chronicle. The bar of time is a track in `highlight` with each piece
  * filled in `text` (D-368) and a gap of `--frame-width` between pieces, four bar widths high, 8 px, as
