@@ -12942,24 +12942,9 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282
-- **Verification:** tests: the header above areas of their own for the world, the program and the
-  tabs, the tabs „Kronika” and „Teren” holding the chronicle or the table of revealed tiles one at a
-  time as the player picks, „Kronika” picked at every send; the editing of a rule closing as the question „Zapisać,
-  odrzucić, wrócić?” appears; the editing of a rule or of a rule group standing in the program panel in place of its list, with the tabs, their content and the drawing of the map standing where they were and „← Program” changing no tab; the editing not seen while the window of the end of a run stands and standing again as it was, with its pick open and its typed text, once the window closes; the world from the top: the scene with „Teraz” and „Potem” in one card, the body row as a card for each value it holds, four for a mage, and under it the backpack and the gear as badges at the left of the drawing of the map, which
-  stands in a column of its own on a computer and under them on a phone, and the line of a tile; a bar under each value of the body
-  row and the explanation of a value open right under its cells and above the backpack; the header
-  holding the character's name at its start, as the link „← {imię postaci}” to its screen Postać,
-  the map's name, the clock, the bar of the solving condition, „Pauza” or „Wznów”, the pace, and
-  after the end „Koniec przejścia”, which opens the window, „Restart”, the warnings of D-188 after it and „Zakończ”, „Pauza” or „Wznów” drawn as the main button, „Restart” as a plain one
-  and „Zakończ” as a destructive one; the window in place of the screen after a death and a
-  completion, the header and the areas hidden under it, the lines of the end standing in it and not
-  in the world area, „✕” and Escape closing it and uncovering the screen, the window opening again
-  at every entry and closing when the question stands; the window opening once the scene's effect of
-  the end has played, the scene uncovered while it plays, and at once at an entry on the screen,
-  after a reload or a load, under reduced motion, and where the scene cannot be drawn, stops being
-  drawn during the effect or still waits for its pictures; the backpack counting two clubs as
-  one kind. For the two columns, the clock while the editing of a rule stands, the place of the window under the menu bar
-  and the width of the badges, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks the two columns, the clock while the editing of a
+  rule stands, that the editing stands again as it was once the end-of-run window closes, the place of
+  that window under the menu bar and the width of the badges. An agent compares a change with that part:
   - complies: on the screen of a map run of Las in a window 1280 px wide, the world and under it the
     area with the tabs in the left column and the program in the right column, the scene, „Teraz /
     Potem”, the body row, the backpack, the gear and the drawing of the map in sight together with
@@ -13740,9 +13725,7 @@ The gear stands under the heading „Wyposażenie” as badges with the icons of
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-455 · derives from D-467
-- **Verification:** tests: the main hand before the pockets and both before what is worn, each by its name and its place; what is worn by its name and its place alone, worn down and enchanted; a club in the main hand giving its blows left and its damage as one number beside its wear; a hatchet in a pocket giving the uses it has left; „nic” with nothing on the gear alone. No invariant and no test checks the width of the badges. An agent compares a change with that part:
-  - complies: a character with a weapon, three pockets of different things and five worn things, whose badges break into rows within their column in a window 360 px wide
-  - violates: a badge of a worn thing that scrolls the page to the side
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the figure of the scene wears what the character has on, so a card that says „nic” beside a dressed figure contradicts it. The weapon is out of the hand while the hand works, and the card is where the player sees that the character still has it. The badge of the main hand gives the damage of a weapon kept piece by piece beside its wear, since the pieces of a kind differ in damage and the player reads in a map run which piece strikes. The wear of what is worn is read on the screen Postać (D-467), and the badges stay short.
@@ -14695,7 +14678,7 @@ The clothes an archetype starts in are a part of its figure and no item: they ta
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** tests: the weapon in the hand in every image of a movement whose data leave the hand free and in the frames of standing, going and dying, and in no image of another movement. No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, and that the starting clothes take no slot and give no warmth. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, and that the starting clothes take no slot and give no warmth. An agent compares a change with that part:
   - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene
   - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth
 - **Origin:** none
@@ -14863,7 +14846,7 @@ The part drawings and the pictures of the held things other than the weapons are
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710 · derives from D-834
-- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things other than the weapons loaded only while a play names a described movement, the pictures of the weapons together with the layers of the figure; an animal moving by the frames of its own description. For the part no invariant and no test holds, an agent compares a change with the decision:
+- **Verification:** No invariant and no test checks that the drawing of an arm holds nothing the hand holds. An agent compares a change with that part:
   - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
   - violates: a weapon painted into the drawing of an arm
 - **Origin:** none
@@ -14953,9 +14936,9 @@ Neither the hand nor the thing in it covers the face of the character.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-144 · derives from D-540 · derives from D-711 · derives from D-720 · derives from D-774
-- **Verification:** tests: the very weapon, bandage or compress held for the action; an empty hand where the data hold no picture of the thing; no weapon at „Załóż”; the weapon in the hand at a spell of a fight; a weapon that breaks falling in two pieces at the end of the blow, the hand empty until another weapon comes into it; the thrown weapon held until the hand lets it go, then on its way to the creature, with no flight under reduced motion; no hand and no thing over the skin or the eyes of a face, or over the craftsman's beard. An agent compares a change with the part no invariant and no test holds:
-  - complies: a weapon held clear of the mage's beard
-  - violates: a thing in a hand that stands over the mage's beard
+- **Verification:** No invariant and no test checks that the hands, and a thing in them other than a weapon, stay clear of the mage's beard. An agent compares a change with that part:
+  - complies: a bandage held clear of the mage's beard
+  - violates: a bandage in the hand that stands over the mage's beard
 - **Origin:** none
 
 *Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human. A throw loses its weapon (D-774), so the player has to see which weapon goes and where; the flight of a thrown weapon is the choice of the change's maker. A hand that casts holds nothing, so the weapon stays in it and does not come and go between the turns.

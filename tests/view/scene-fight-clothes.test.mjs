@@ -78,6 +78,7 @@ test("the figure stands dressed in the run's gear while the wolf runs in", () =>
 });
 
 test("a shield that breaks is gone from the end of the blow in the character's answer", () => {
+  // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield, a pack on the back and a weapon in the hand, each seen from the moment it is put on until it is taken off or worn out."
   // The blow of the hurt ends 300 ms into its own 400, that of a blow held off 150 ms into its own.
   for (const [reduction, gone] of [
     [2, 2695.3],

@@ -287,6 +287,7 @@ test("what is worn follows the pockets, each by its name and its place alone, ho
 // Catches the words of a tool built with the minutes it shortens, which the badge leaves out, and a count
 // that is not its uses less its wear.
 test("a toporek of a pocket is the badge „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes", () => {
+  // decision: D-930 "The badge of a weapon kept piece by piece in the main hand gives its damage beside its wear, and the badge of a tool kept piece by piece in a pocket the uses it has left (D-467)."
   // decision: D-467 "On the screen of a map run each such hatchet stands in a badge of its own in the gear, in the order of the pockets, as „{rzecz} pod ręką ({Przedmiot} — {n}/{limit} użyć)”, such as „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes."
   assert.deepEqual(
     gearBadges(

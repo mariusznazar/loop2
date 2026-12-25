@@ -63,6 +63,7 @@ test("every movement says whether it leaves the weapon hand free", () => {
 });
 
 test("every image of a movement with the weapon hand free says how the weapon lies in it, and no image of another", () => {
+  // decision: D-720 "The weapon the character wields is no prop of an action: D-540 says when it is in the hand."
   // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
   assert.ok(FREE.length > 0, "precondition");
   for (const [id, { images, weaponHand, holds }] of DESCRIBED) {
@@ -100,6 +101,7 @@ for (const character of CHARACTERS)
   });
 
 test("a weapon thrown or struck with leaves the face free, the beard with it, and half of the thrown one shows in the still image", () => {
+  // decision: D-832 "Under reduced motion the one still picture shows the weapon in the hand drawn back."
   // decision: D-832 "Neither the hand nor the thing in it covers the face of the character."
   const wrong = [];
   for (const id of ["strike", "throwWeapon"])
