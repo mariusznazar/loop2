@@ -1,0 +1,135 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "frost": [
+  "#234756",
+  "#f3fbff"
+ ],
+ "results": {
+  "forestEdge": {
+   "streak0": {
+    "ratio": 3.0862324157309207,
+    "x": 84,
+    "y": 24,
+    "hex": "#948d95",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   },
+   "full": {
+    "ratio": 3.0859391263310036,
+    "x": 93,
+    "y": 23,
+    "hex": "#ab877e",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   },
+   "completion": {
+    "ratio": 3.085897089744307,
+    "x": 15,
+    "y": 109,
+    "hex": "#b68733",
+    "width": 336,
+    "height": 153,
+    "layout": "phone",
+    "fire": false
+   },
+   "coldDeath": {
+    "ratio": 3.089505780042099,
+    "x": 2,
+    "y": 113,
+    "hex": "#7d8fba",
+    "width": 336,
+    "height": 153,
+    "layout": "phone",
+    "fire": false
+   }
+  },
+  "wasteland": {
+   "streak0": {
+    "ratio": 3.0854781732615058,
+    "x": 154,
+    "y": 22,
+    "hex": "#8e8e9c",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   },
+   "full": {
+    "ratio": 3.085234417718944,
+    "x": 154,
+    "y": 22,
+    "hex": "#a48986",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   },
+   "completion": {
+    "ratio": 3.085943828303978,
+    "x": 196,
+    "y": 272,
+    "hex": "#c1822d",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": true
+   },
+   "coldDeath": {
+    "ratio": 3.090694497577145,
+    "x": 16,
+    "y": 208,
+    "hex": "#7e8dc6",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   }
+  },
+  "slope": {
+   "streak0": {
+    "ratio": 3.0977659218419538,
+    "x": 320,
+    "y": 37,
+    "hex": "#8b8f9f",
+    "width": 336,
+    "height": 153,
+    "layout": "phone",
+    "fire": false
+   },
+   "full": {
+    "ratio": 3.0905822508500806,
+    "x": 320,
+    "y": 37,
+    "hex": "#a48988",
+    "width": 336,
+    "height": 153,
+    "layout": "phone",
+    "fire": false
+   },
+   "completion": {
+    "ratio": 3.09776730699824,
+    "x": 653,
+    "y": 92,
+    "hex": "#b4873d",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   },
+   "coldDeath": {
+    "ratio": 3.0855969841372914,
+    "x": 647,
+    "y": 78,
+    "hex": "#738ecf",
+    "width": 672,
+    "height": 304,
+    "layout": "computer",
+    "fire": false
+   }
+  }
+ }
+}

@@ -1,0 +1,26 @@
+forestGlade streak0 {"ratio":3.1166468720437783,"x":56,"y":30,"hex":"#87919d","width":672,"height":304,"layout":"computer","fire":false}
+forestGlade full {"ratio":3.1400423958335737,"x":56,"y":30,"hex":"#a18c87","width":672,"height":304,"layout":"computer","fire":false}
+forestGlade completion {"ratio":3.1257136676300643,"x":56,"y":30,"hex":"#b4893d","width":672,"height":304,"layout":"computer","fire":false}
+forestGlade coldDeath {"ratio":3.1459659968223295,"x":58,"y":31,"hex":"#718dcb","width":672,"height":304,"layout":"computer","fire":false}
+slopeScree streak0 {"ratio":3.086509367597955,"x":3,"y":17,"hex":"#b38196","width":336,"height":153,"layout":"phone","fire":false}
+slopeScree full {"ratio":3.0859011224136865,"x":3,"y":17,"hex":"#c27d78","width":336,"height":153,"layout":"phone","fire":false}
+slopeScree completion {"ratio":3.085627188432973,"x":74,"y":27,"hex":"#be833b","width":672,"height":304,"layout":"computer","fire":false}
+slopeScree coldDeath {"ratio":3.0885088987543776,"x":0,"y":182,"hex":"#8d89c4","width":672,"height":304,"layout":"computer","fire":false}
+slopePass streak0 {"ratio":3.086984774475909,"x":597,"y":22,"hex":"#888fa3","width":672,"height":304,"layout":"computer","fire":false}
+slopePass full {"ratio":3.0867216752161863,"x":0,"y":205,"hex":"#a38989","width":672,"height":304,"layout":"computer","fire":false}
+slopePass completion {"ratio":3.0885337855312747,"x":1,"y":210,"hex":"#b3883e","width":672,"height":304,"layout":"computer","fire":false}
+slopePass coldDeath {"ratio":3.0855969841372914,"x":24,"y":186,"hex":"#738ecf","width":672,"height":304,"layout":"computer","fire":false}
+forestWolfTrail streak0 {"ratio":3.085900147966171,"x":15,"y":56,"hex":"#9b8a9b","width":672,"height":304,"layout":"computer","fire":false}
+forestWolfTrail full {"ratio":3.088319838155247,"x":13,"y":29,"hex":"#ae8585","width":336,"height":153,"layout":"phone","fire":false}
+forestWolfTrail completion {"ratio":3.086829405040217,"x":18,"y":57,"hex":"#b58740","width":672,"height":304,"layout":"computer","fire":false}
+forestWolfTrail coldDeath {"ratio":3.0860840439796866,"x":22,"y":246,"hex":"#768cd7","width":672,"height":304,"layout":"computer","fire":true}
+ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)
+✔ measure (319842.329ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320254.24

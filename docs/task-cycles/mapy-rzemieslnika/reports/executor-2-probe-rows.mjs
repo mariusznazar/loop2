@@ -1,0 +1,27 @@
+// The game's own rows, in TypeScript form, compiled by the repository's tsc into a file maps.js alone loads.
+import { cpSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { takeFingerprint } from "../../balance/fingerprint.mjs";
+const tree = ".runs/executor-2/tree";
+cpSync("src", `${tree}/src`, { recursive: true });
+cpSync("balance", `${tree}/balance`, { recursive: true });
+cpSync("tests/sim/reference-programs.mjs", `${tree}/tests/sim/reference-programs.mjs`);
+for (const f of ["tsconfig.browser.json", "tsconfig.sim.json", "package.json"]) cpSync(f, `${tree}/${f}`);
+const maps = `${tree}/src/browser/sim/data/maps.ts`;
+const text = readFileSync(maps, "utf8").replaceAll("\r\n", "\n");
+const from = text.indexOf("export const ROWS = {");
+const to = text.indexOf("\n/**", from);
+const rows = text.slice(from, to).replace("ROWS", "ORDER_ROWS");
+writeFileSync(`${tree}/src/browser/sim/data/map-rows-orders.ts`, `import type { MapRow } from "./map-defs.js";\n${rows}`);
+writeFileSync(maps, `import { ORDER_ROWS } from "./map-rows-orders.js";\n${text.slice(0, from)}export const ROWS = { ...ORDER_ROWS };\n${text.slice(to)}`);
+console.log("end of rows:", JSON.stringify(rows.slice(-60).replace(/[^\x20-\x7e\n]/g, "?")));
+const tsc = spawnSync(process.execPath, ["node_modules/typescript-compiler/bin/tsc", "-p", `${tree}/tsconfig.sim.json`, "--noEmit", "false", "--outDir", `${tree}/dist/browser/sim`], { encoding: "utf8" });
+console.log("tsc", tsc.status, tsc.stdout.slice(0, 600));
+const key = async () => { const r = (await takeFingerprint({ root: tree })).gameOf({ programIds: ["forestBest"] }); return r.digest ?? r.reason; };
+const file = `${tree}/dist/browser/sim/data/map-rows-orders.js`;
+console.log(readFileSync(file, "utf8").slice(0, 60));
+const before = await key();
+appendFileSync(file, "// x\n");
+console.log("comment leaves the key:", before === (await key()));
+appendFileSync(file, "export const n = 1 + 1;\n");
+console.log("computed changes the key:", before !== (await key()));
