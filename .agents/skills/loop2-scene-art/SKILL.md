@@ -119,12 +119,14 @@ into a decision, a test or a rule of style.
    name is the width of its frames:
 
    ```sh
-   node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
+   node .claude/skills/loop2-scene-art/sheet-frames.mjs cut assets/sprites/mage-bend.png --at 128,0 --frame 64x64 --count 1 --out .runs/<name>/mage.png
+   node .claude/skills/loop2-scene-art/sheet-frames.mjs measure .runs/<name>/mage.png <new-frame-file>#<w>
    ```
 
    The numbers are in pixels of the scene, which the screen shows once or twice as large
    (D-349): twice in the computer layout, and once or twice in the phone layout.
-   Choose the figure to compare with: the mage for a character, the mage or the wolf for a creature.
+   Choose the figure to compare with: the mage for a character, the mage or the wolf for a creature. The
+   first command cuts out the standing mage, the third frame of its sheet of bending.
 
 2. **The colour of an effect against the prop it stands at, and not against the ground alone.**
 
@@ -174,7 +176,7 @@ into a decision, a test or a rule of style.
    icon), which cover what lies under them:
 
    ```sh
-   node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put assets/sprites/mage-idle.png@<x>,<y>#0/64
+   node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put assets/sprites/mage-bend.png@<x>,<y>#2/64
    ```
 
    A picture is laid by the box of its visible pixels, its top left corner at the place named in the
@@ -190,9 +192,12 @@ into a decision, a test or a rule of style.
 
 A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
 `assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
-above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The same run makes
-`assets/sprites/mage-parts.png` or `assets/sprites/craftsman-parts.png`, the drawings of the character's
-parts for a described movement (section "Movements"). After a change of a part, a drawing or a point,
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The script writes, for
+each layer (`body`, `start-head`, `start-torso`, `start-legs` and each worn thing), the frames of standing,
+running and dying, `assets/sprites/<character>-<layer>.png`, and the drawings of the parts for a described
+movement (section "Movements"), `<character>-<layer>-parts.png`; and it writes `<character>-bend.png`, the
+bending in the starting clothes. The game lays the layers of what a character wears over its body.
+After a change of a part, a drawing or a point,
 bring the character's figure in `src/browser/sim/data/figures.ts` to the same cells, points and boxes;
 `tests/mage-sprites.test.mjs` and `tests/view/scene-figure.test.mjs` fail while they differ.
 
@@ -200,6 +205,31 @@ bring the character's figure in `src/browser/sim/data/figures.ts` to the same ce
 node scripts/mage-sprites.mjs
 node scripts/craftsman-sprites.mjs
 ```
+
+## A new worn thing
+
+A thing worn on the body is one whose item has `head`, `torso`, `legs`, `secondHand` or `back` as its
+`fits`. `<name>` is its identifier in lower-case words with hyphens, `fiber-cap` for `fiberCap`.
+
+1. Draw its material for each character, `assets/sprite-sources/mage/<name>.png` and
+   `assets/sprite-sources/craftsman/<name>.png`, of the size and cells of `body.png`, each pixel opaque or
+   clear, drawn in the cell of every drawing of the parts of its place (`WORN_PLACES` in
+   `src/browser/sim/data/worn-things.ts`).
+2. Add `<name>` to `gear.worn` in `assets/sprite-sources/mage/parts.json` and
+   `assets/sprite-sources/craftsman/parts.json`.
+3. Run the two commands above; each writes `<character>-<name>.png` and `<character>-<name>-parts.png`
+   in `assets/sprites/`.
+4. Add its entry to `worn` in `src/browser/sim/data/worn-things.ts`, the item's identifier with
+   `layer("<name>")`.
+5. Name the four new files in point 2 of the list of `README.md` on the graphics and in `PACK_OF_SPRITE`
+   in `tests/view/icons.test.mjs`, under the game's own drawings.
+6. Run `npm run drawings` and look at the characters in the outfits that hold the new thing.
+7. Run the tests that name what is missing: `tests/view/worn-coverage.test.mjs` (an item with no layer,
+   or a part it is not drawn on), `tests/mage-sprites.test.mjs` (a pixel outside its place, a file
+   that differs from the materials) and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
+   Add the thing to the lists written by hand in `tests/view/scene-pictures.test.mjs` (`GAME_LAYERS`),
+   `tests/view/standing-figure.test.mjs` (`LAYERS`), `tests/view/drawings-list.test.mjs` (`LAYERS`) and
+   `tests/view/drawings-page.test.mjs` (the outfits offered).
 
 ## Movements
 

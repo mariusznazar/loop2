@@ -8,8 +8,7 @@
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE, SCENE_CREATURES, SCENE_FIGHT } from "../sim/data/scene.js";
 import { creaturePlace } from "./scene-fight.js";
-import type { SceneDrawing } from "./scene-picture.js";
-import type { ScenePlacedSprite } from "./scene-sprite.js";
+import type { SceneDrawing, SceneMet } from "./scene-picture.js";
 
 type Side = "right" | "left";
 
@@ -17,19 +16,20 @@ type Side = "right" | "left";
 type MageStands = { x: number; from: number | null };
 
 /**
- * The met figure standing: its standing sheet placed, the way it faces, its sheets facing right, and
- * the way the mage turns to it, or null where a creature holds the mage's attention.
+ * The met figure standing: whom it is, the left edge of its frame and the line it stands on, the way it
+ * faces, its frames facing right, and the way the mage turns to it, or null where a creature holds the
+ * mage's attention.
  */
 export type MetFigure = {
-  key: string;
-  idle: ScenePlacedSprite;
+  met: SceneMet;
+  x: number;
+  y: number;
   faces: Side;
   mageFaces: Side | null;
 };
 
-/** The met figure running off: its run sheet where it starts, and how far it runs. */
-export type MetFigureOut = {
-  sprite: ScenePlacedSprite;
+/** The met figure running off: whom it is, where it starts, and how far it runs. */
+export type MetFigureOut = Pick<MetFigure, "met" | "x" | "y"> & {
   faces: "right";
   run: number;
 };
@@ -65,7 +65,7 @@ function withCreature(
   mageX: number,
   creatureWidth: number,
 ): { x: number; side: Side } {
-  const { width } = drawing.mage.idle;
+  const { width } = drawing.mage.figure.frame;
   const creature = creaturePlace(mageX, width, creatureWidth, SCENE.width);
   const other = creature.side === "right" ? "left" : "right";
   const across = beside(other, mageX, width);
@@ -93,7 +93,7 @@ export function metFigure(
     (lying === null ? null : SCENE_CREATURES[lying].bite.width);
   if (met === null) return null;
   const mageX = mage.from ?? mage.x;
-  const { width } = drawing.mage.idle;
+  const { width } = drawing.mage.figure.frame;
   const right = beside("right", mageX, width);
   const { x, side } =
     creatureWidth !== null
@@ -105,8 +105,9 @@ export function metFigure(
             side: "left" as const,
           };
   return {
-    key: met.key,
-    idle: { ...met.idle, x, y: SCENE.groundLine },
+    met,
+    x,
+    y: SCENE.groundLine,
     faces: side === "right" ? "left" : "right",
     mageFaces: creatureWidth === null ? side : null,
   };
@@ -122,11 +123,7 @@ export function metFigureLeaves(
   lying: CreatureId | null = null,
 ): MetFigureOut | null {
   const figure = metFigure(drawing, mage, lying);
-  if (figure === null || drawing.met === null) return null;
-  const { x, y } = figure.idle;
-  return {
-    sprite: { ...drawing.met.run, x, y },
-    faces: "right",
-    run: SCENE.width - x,
-  };
+  if (figure === null) return null;
+  const { met, x, y } = figure;
+  return { met, x, y, faces: "right", run: SCENE.width - x };
 }

@@ -13,6 +13,7 @@ import type {
 } from "./figure-parts.js";
 import type { ThingId } from "./movements.js";
 import type { ScenePicture } from "./scene.js";
+import { ARCHETYPE_LAYERS } from "./worn-things.js";
 
 /** A pixel of a cell, from its left and top edges. */
 export type CellPixel = { x: number; y: number };
@@ -82,15 +83,11 @@ export type HeldThing = {
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
 
 /**
- * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that
- * joins its sheets makes the picture (D-539) from the materials, whose points stand below.
+ * Every drawing of every part of the mage's body, a cell for each: the parts picture of its body layer,
+ * which the mage's script writes (D-539) from the materials, whose points stand below. A figure laid
+ * without a dress is the body alone.
  */
-const MAGE_PARTS = {
-  file: "mage-parts.png",
-  width: 48,
-  height: 48,
-  frames: 22,
-} as const satisfies ScenePicture;
+const MAGE_PARTS = ARCHETYPE_LAYERS.elementalMage.body.parts;
 
 /** The two arms of the mage differ in their points only where they hang. */
 const MAGE_ARM_POINTS = {
@@ -119,13 +116,8 @@ const MAGE_LEGS = {
   },
 } as const;
 
-/** Every drawing of every part of the craftsman, made as the mage's are and in the same cells. */
-const CRAFTSMAN_PARTS = {
-  file: "craftsman-parts.png",
-  width: 48,
-  height: 48,
-  frames: 22,
-} as const satisfies ScenePicture;
+/** Every drawing of every part of the craftsman's body, made as the mage's are and in the same cells. */
+const CRAFTSMAN_PARTS = ARCHETYPE_LAYERS.craftsman.body.parts;
 
 /** Both arms of the craftsman are drawn at the same pixels, the far one in darker tones. */
 const CRAFTSMAN_ARM_POINTS = {

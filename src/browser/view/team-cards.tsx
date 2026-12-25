@@ -205,7 +205,11 @@ export function TeamCard({
       }
     >
       <div className="team-member-head">
-        <CharacterPortrait archetypeId={character.archetypeId} size="card" />
+        <CharacterPortrait
+          archetypeId={character.archetypeId}
+          size="card"
+          gear={character.gear}
+        />
         <div className="team-member-who">
           <a
             ref={name}

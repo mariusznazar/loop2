@@ -310,7 +310,10 @@ function GearBody({
         <div className="character-gear-left">
           {slotsOf(LEFT_PLACES).map(tile)}
         </div>
-        <CharacterFigure archetypeId={character.archetypeId} />
+        <CharacterFigure
+          archetypeId={character.archetypeId}
+          gear={character.gear}
+        />
         <div className="character-gear-right">
           {slotsOf(RIGHT_PLACES).map(tile)}
         </div>

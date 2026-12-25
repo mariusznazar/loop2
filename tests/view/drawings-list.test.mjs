@@ -10,7 +10,7 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 
-const { drawingsList, GAME_DRAWINGS } = await import(
+const { drawingsList, GAME_DRAWINGS, outfitsOf } = await import(
   new URL("drawings/drawings-list.js", DRAWINGS_MODULES)
 );
 
@@ -394,7 +394,8 @@ test("two variants of a character stand in one row with the present drawing firs
     cells.map((cell) => cell.label),
     ["obecny", "b-2", "b-10"],
   );
-  assert.equal(cells[0].drawing.picture.href, "/sprites/mage-run.png");
+  assert.equal(cells[0].drawing.kind, "ready");
+  assert.deepEqual(cells[0].drawing.columns, { first: 4, frames: 6 });
   assert.equal(
     cells[1].drawing.picture.href,
     `sprite-variants/characters/${MAGE}/b-2/run.png`,
@@ -752,11 +753,26 @@ const SWING_AT_GATHER = [
   { gather: { movements: "swing" } },
 ];
 
+// The layers the data give each character, by the ends of their files' names.
+const LAYERS = [
+  "body",
+  "fiber-cap",
+  "fiber-leggings",
+  "fiber-tunic",
+  "fur-tunic",
+  "hide-carrier",
+  "hide-shield",
+  "leather-tunic",
+  "start-head",
+  "start-legs",
+  "start-torso",
+];
+
 test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
   const data = moving(...SWING_AT_GATHER);
-  for (const [identifier, parts] of [
-    [MAGE, "mage-parts"],
-    ["craftsman", "craftsman-parts"],
+  for (const [identifier, character] of [
+    [MAGE, "mage"],
+    ["craftsman", "craftsman"],
   ]) {
     const rows = movementRows(data, [], identifier);
     assert.deepEqual(
@@ -771,9 +787,11 @@ test("a movement added to the data is a row at each character, with both facings
       { faces: "right", x: 112, y: 136 },
       { faces: "left", x: 176, y: 136 },
     ]);
+    // The figure's own cells are the body's parts picture, one of the layers'.
+    const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      [parts, "rod"].map((name) => `/sprites/${name}.png`),
+      ["rod", ...layers].map((name) => `/sprites/${name}.png`).sort(),
     );
   }
   // An animal moves by its own descriptions alone.
@@ -824,7 +842,7 @@ test("a variant of a character is a gap in a movement's row that names the part 
   const [, gap] = row.cells;
   assert.equal(gap.label, "a");
   assert.equal(gap.drawing, undefined);
-  assert.deepEqual(gap.missing, ["mage-parts.png"]);
+  assert.deepEqual(gap.missing, ["mage-body-parts.png"]);
 });
 
 test("a figure that lacks a drawing or a thing is a gap that names it", () => {
@@ -865,7 +883,7 @@ test("every picture the scene loads is on the list, also with a play that names 
     (picture) => `/sprites/${picture.file}`,
   );
   // Precondition: the play brings the parts and both things into the set.
-  for (const name of ["mage-parts", "craftsman-parts", "rod", "pan"])
+  for (const name of ["mage-body-parts", "craftsman-body-parts", "rod", "pan"])
     assert.ok(set.includes(`/sprites/${name}.png`), name);
   const shown = new Set(
     drawingsList(data, []).flatMap((group) =>
@@ -878,4 +896,94 @@ test("every picture the scene loads is on the list, also with a play that names 
     set.filter((href) => !shown.has(href)),
     [],
   );
+});
+
+test("the ready motions of a character other than bending are figures of layers, and load every layer", () => {
+  const mage = groupOf(drawingsList(GAME_DRAWINGS, []), "characters", MAGE);
+  const ready = (key) => rowOf(mage, key).cells[0].drawing;
+  assert.deepEqual(
+    ["idle", "run", "death"].map((key) => [
+      ready(key).kind,
+      ready(key).columns.first,
+      ready(key).columns.frames,
+    ]),
+    [
+      ["ready", 0, 4],
+      ["ready", 4, 6],
+      ["ready", 10, 6],
+    ],
+  );
+  assert.deepEqual(
+    rowOf(mage, "idle")
+      .cells[0].loads.map((load) => load.href)
+      .sort(),
+    LAYERS.map((name) => `/sprites/mage-${name}.png`),
+  );
+  assert.equal(ready("death").grey, true);
+  assert.equal(ready("idle").grey, false);
+  const bend = ready("bend");
+  assert.equal(bend.kind, "sprite");
+  assert.equal(bend.picture.href, "/sprites/mage-bend.png");
+});
+
+test("a character the data give no layers is a gap in its ready motions, never a figure", () => {
+  const data = {
+    ...GAME_DRAWINGS,
+    characters: { baker: GAME_DRAWINGS.characters[MAGE] },
+  };
+  const baker = groupOf(drawingsList(data, []), "characters", "baker");
+  assert.deepEqual(rowOf(baker, "idle").cells[0], {
+    label: "obecny",
+    missing: ["warstwy"],
+  });
+});
+
+test("the outfits are the starting clothes, each worn item with layers alone and one full outfit for each item of the torso", () => {
+  const items = {
+    hat: { name: "czapka", fits: "head" },
+    coat: { name: "kaftan", fits: "torso" },
+    bare: { name: "rzecz bez rysunku", fits: "legs" },
+    hose: { name: "nogawice", fits: "legs" },
+    breeches: { name: "portki", fits: "legs" },
+    cloak: { name: "peleryna", fits: "torso" },
+    pack: { name: "nosidło", fits: "back" },
+    board: { name: "tarcza", fits: "secondHand" },
+    rake: { name: "grabie", fits: "mainHand" },
+  };
+  const worn = Object.fromEntries(
+    Object.keys(items)
+      .filter((id) => id !== "bare")
+      .map((id) => [id, {}]),
+  );
+  // The layers of the second character add nothing twice.
+  const layers = { [MAGE]: { worn }, craftsman: { worn: { hat: {} } } };
+  const data = {
+    ...GAME_DRAWINGS,
+    layers,
+    names: { ...GAME_DRAWINGS.names, items },
+  };
+  const outfits = outfitsOf(data);
+  const full = (torso) => ({
+    head: "hat",
+    torso,
+    legs: "hose",
+    secondHand: "board",
+    back: "pack",
+  });
+  assert.deepEqual(
+    outfits.map(({ label, gear }) => [label, gear]),
+    [
+      ["ubranie startowe", null],
+      ["czapka", { head: "hat" }],
+      ["kaftan", { torso: "coat" }],
+      ["nogawice", { legs: "hose" }],
+      ["portki", { legs: "breeches" }],
+      ["peleryna", { torso: "cloak" }],
+      ["nosidło", { back: "pack" }],
+      ["tarcza", { secondHand: "board" }],
+      ["komplet: kaftan", full("coat")],
+      ["komplet: peleryna", full("cloak")],
+    ],
+  );
+  assert.equal(new Set(outfits.map(({ key }) => key)).size, outfits.length);
 });

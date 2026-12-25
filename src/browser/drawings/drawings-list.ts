@@ -1,8 +1,8 @@
 /**
  * What the drawings page shows (D-600): a pure function of the data the scene draws from and of the
  * variants found, which returns the groups of the page, each with its rows, their cells and the crop
- * of the group. It knows no character, creature, spell or thing by name, so whatever the data give appears by
- * itself. Nothing runs when the module is imported.
+ * of the group, and the outfits the characters can be shown in. It knows no character, creature, spell or
+ * thing by name, so whatever the data give appears by itself. Nothing runs when the module is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -14,6 +14,8 @@ import {
 import { CREATURES } from "../sim/data/creatures.js";
 import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
+import type { Figure } from "../sim/data/figures.js";
+import type { GearPlace } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { MapDef } from "../sim/data/map-defs.js";
@@ -29,12 +31,15 @@ import {
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import type {
+  SceneLayerColumns,
   SceneLowFlame,
   ScenePicture,
   SceneSpot,
 } from "../sim/data/scene.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
 import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
+import { ARCHETYPE_LAYERS, WORN_PLACES } from "../sim/data/worn-things.js";
+import type { WornPlace } from "../sim/data/worn-things.js";
 import { mapLandscape } from "../view/map-landscape.js";
 import type { LandscapeTables } from "../view/map-landscape.js";
 import type { SceneHour } from "../view/scene-look.js";
@@ -43,10 +48,15 @@ import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-thing.js";
 import type { StageLandscape } from "../view/stage.js";
+import type { dressOf } from "../view/worn-layers.js";
 import { creatureRows, signRows, spellRows, weaponRows } from "./clip-rows.js";
 import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";
-import { movementRows } from "./movement-rows.js";
-import type { MovementDrawing, MovementRowsData } from "./movement-rows.js";
+import { layersOfWardrobe, movementRows, wardrobeOf } from "./movement-rows.js";
+import type {
+  MovementDrawing,
+  MovementRowsData,
+  Wardrobe,
+} from "./movement-rows.js";
 
 export type DrawingKind = "characters" | "creatures" | "things" | "landscapes";
 
@@ -69,12 +79,16 @@ export type Variant = {
 };
 
 type Sheets = Readonly<Record<string, ScenePicture>>;
+/** A motion of a character: a sheet, or the columns it takes in the frames pictures of its layers. */
+type CharacterMotions = Readonly<
+  Record<string, ScenePicture | SceneLayerColumns>
+>;
 type Named = Readonly<Record<string, { name: string }>>;
 
 /** The data the scene draws from and the names it gives what it draws. */
 export type DrawingsData = Omit<MovementRowsData, "names"> &
   Omit<ClipData, "names" | "things"> & {
-    characters: Readonly<Record<string, Sheets>>;
+    characters: Readonly<Record<string, CharacterMotions>>;
     creatures: Readonly<Record<string, Sheets>>;
     sinks: Readonly<Record<string, number>>;
     props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
@@ -92,7 +106,12 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       characters: Named;
       creatures: Named;
       resources: Named;
-      items: ClipData["names"]["items"];
+      items: Readonly<
+        Record<
+          string,
+          ClipData["names"]["items"][string] & { fits?: GearPlace }
+        >
+      >;
       doings: Named;
       campfire: { name: string; extinguished: { name: string } };
     };
@@ -110,6 +129,7 @@ export const GAME_DRAWINGS: DrawingsData = {
   maps: MAPS,
   ...GAME_MOVEMENTS,
   figures: ARCHETYPE_FIGURES,
+  layers: ARCHETYPE_LAYERS,
   poses: CREATURE_POSES,
   creatureMovements: CREATURE_MOVEMENTS,
   spells: SPELL_PICTURES,
@@ -137,6 +157,18 @@ export type SpriteDrawing = {
   mark?: SceneMark;
 };
 
+/** A ready motion of a character as a figure of layers, in the outfit the page has chosen. */
+export type ReadyDrawing = {
+  kind: "ready";
+  figure: Pick<Figure, "frame" | "sink">;
+  wardrobe: Wardrobe;
+  columns: SceneLayerColumns;
+  /** The left edge of the figure's frame and the line it ends on, in the scene's pixels. */
+  x: number;
+  y: number;
+  grey: boolean;
+};
+
 /** What a map gives the stage: its landscape and the hour that lights it (D-620). */
 export type MapScene = { landscape: StageLandscape; hour: SceneHour };
 
@@ -148,7 +180,12 @@ export type PictureLoad = { href: string; address: string };
 /** A drawing under its label, or the gap a variant leaves, naming the files that are missing. */
 export type DrawingCell = { label: string } & (
   | {
-      drawing: SpriteDrawing | LandscapeDrawing | MovementDrawing | ClipDrawing;
+      drawing:
+        | SpriteDrawing
+        | ReadyDrawing
+        | LandscapeDrawing
+        | MovementDrawing
+        | ClipDrawing;
       loads: readonly PictureLoad[];
     }
   | { missing: readonly string[] }
@@ -216,6 +253,8 @@ function boxesOf({ cells }: DrawingRow) {
       const { x, y, picture } = drawing;
       return [{ x, y, width: picture.width, height: picture.height }];
     }
+    if (drawing.kind === "ready")
+      return [{ x: drawing.x, y: drawing.y, ...drawing.figure.frame }];
     if (drawing.kind === "movement")
       return drawing.stands.map(({ x, y }) => ({
         x,
@@ -306,6 +345,24 @@ function spriteCell(
   };
 }
 
+/** In the place of each variant that part of its drawing, or the gap it leaves. */
+function variantCells(
+  variants: readonly Variant[],
+  part: string,
+  stands: (variant: Variant) => Stands,
+): DrawingCell[] {
+  return variants.map((variant) => {
+    const file = fileOf(variant, part);
+    if (file === undefined) return gap(variant, [part]);
+    const { address: href, width, height, frames } = file;
+    return spriteCell(
+      variant.label,
+      { href, width, height, frames },
+      stands(variant),
+    );
+  });
+}
+
 /** The present sheet and, in the same place, that part of every variant or the gap it leaves. */
 function cellsOf(
   present: ScenePicture,
@@ -315,27 +372,50 @@ function cellsOf(
 ): DrawingCell[] {
   return [
     spriteCell(PRESENT_LABEL, spriteOf(present), stands(null)),
-    ...variants.map((variant) => {
-      const file = fileOf(variant, part);
-      if (file === undefined) return gap(variant, [part]);
-      const { address: href, width, height, frames } = file;
-      return spriteCell(
-        variant.label,
-        { href, width, height, frames },
-        stands(variant),
-      );
-    }),
+    ...variantCells(variants, part, stands),
   ];
 }
 
 /**
- * A character or a creature: a row for each motion of its present sheets, and after them the rows of
+ * The present figure of a character in a ready motion, dressed in the chosen outfit, so it loads every
+ * layer. A character the data give no figure or no layers has the gap instead.
+ */
+function readyCell(
+  data: DrawingsData,
+  character: string,
+  columns: SceneLayerColumns,
+  { middle, line, grey = false }: Stands,
+): DrawingCell {
+  const figure = own(data.figures, character);
+  const wardrobe = wardrobeOf(data.layers, character);
+  if (figure === undefined || wardrobe === undefined)
+    return { label: PRESENT_LABEL, missing: ["warstwy"] };
+  return {
+    label: PRESENT_LABEL,
+    drawing: {
+      kind: "ready",
+      figure,
+      wardrobe,
+      columns,
+      x: Math.floor(middle - figure.frame.width / 2),
+      y: line + figure.sink,
+      grey,
+    },
+    loads: layersOfWardrobe(wardrobe).map(({ frames }) => {
+      const { href } = spriteOf(frames);
+      return { href, address: href };
+    }),
+  };
+}
+
+/**
+ * A character or a creature: a row for each motion of its present drawing, and after them the rows of
  * its movements: the described ones of a character, or the creature's own.
  */
 function figureGroup(
   kind: "characters" | "creatures",
   identifier: string,
-  sheets: Sheets,
+  sheets: CharacterMotions,
   data: DrawingsData,
   variants: readonly Variant[],
 ): DrawingGroup {
@@ -347,17 +427,26 @@ function figureGroup(
         ? (own(data.sinks, identifier) ?? 0)
         : (variant.sink ?? 0);
   const sheetRows: DrawingRow[] = Object.entries(sheets).map(
-    ([motion, picture]) => ({
-      kind,
-      key: motion,
-      label: own(MOTION_LABELS, motion) ?? motion,
-      cells: cellsOf(picture, found, motion, (variant) => ({
+    ([motion, present]) => {
+      const stands = (variant: Variant | null) => ({
         middle: MIDDLE,
         line: SCENE.groundLine + sink(variant),
         // The death of a character is grey; the fallen creature is not, as in the scene.
         grey: kind === "characters" && motion === "death",
-      })),
-    }),
+      });
+      return {
+        kind,
+        key: motion,
+        label: own(MOTION_LABELS, motion) ?? motion,
+        cells:
+          "file" in present
+            ? cellsOf(present, found, motion, stands)
+            : [
+                readyCell(data, identifier, present, stands(null)),
+                ...variantCells(found, motion, stands),
+              ],
+      };
+    },
   );
   const labels = found.map((variant) => variant.label);
   const stands = { middle: MIDDLE, line: SCENE.groundLine };
@@ -636,5 +725,54 @@ export function drawingsList(
         ? []
         : [landscapeGroup(identifier, kind, data, variants)],
     ),
+  ];
+}
+
+/** The items the characters wear, as the view dresses them; the starting clothes where null. */
+export type OutfitGear = NonNullable<Parameters<typeof dressOf>[1]>;
+
+/** One choice of the outfit of all characters. */
+export type Outfit = { key: string; label: string; gear: OutfitGear | null };
+
+const STARTING_OUTFIT: Outfit = {
+  key: "start",
+  label: "ubranie startowe",
+  gear: null,
+};
+
+/**
+ * The outfits to choose from: the starting clothes, each worn item alone and one full outfit for each
+ * item of the torso, with the first item of every other place. An item is offered where a character has
+ * layers for it, in the order of the data.
+ */
+export function outfitsOf({ layers, names }: DrawingsData): Outfit[] {
+  const drawn = Object.values(layers).flatMap((each) =>
+    Object.keys(each?.worn ?? {}),
+  );
+  const items = Object.entries(names.items).flatMap(([id, { name, fits }]) =>
+    fits !== undefined && Object.hasOwn(WORN_PLACES, fits) && drawn.includes(id)
+      ? [{ id, name, place: fits as WornPlace }]
+      : [],
+  );
+  const firsts = new Map<WornPlace, string>();
+  for (const { place, id } of items)
+    if (!firsts.has(place)) firsts.set(place, id);
+  // The ids are those of the items' table, which the gear holds.
+  const gearOf = (worn: Iterable<[WornPlace, string]>) =>
+    Object.fromEntries(worn) as OutfitGear;
+  return [
+    STARTING_OUTFIT,
+    ...items.map(({ id, name, place }) => ({
+      key: `item:${id}`,
+      label: name,
+      gear: gearOf([[place, id]]),
+    })),
+    ...items
+      .filter(({ place }) => place === "torso")
+      .map(({ id, name }) => ({
+        key: `full:${id}`,
+        label: `komplet: ${name}`,
+        gear: gearOf(new Map([...firsts, ["torso", id]])),
+      })),
   ];
 }

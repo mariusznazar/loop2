@@ -119,6 +119,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/stage-overlay.ts`                | copy        | —        |
 | `src/browser/view/stage-things.ts`                 | copy        | —        |
 | `src/browser/view/stage.ts`                        | copy        | —        |
+| `src/browser/view/standing-figure.tsx`             | copy        | —        |
+| `src/browser/view/standing-strip.ts`               | copy        | —        |
 | `src/browser/view/state-store.ts`                  | copy        | —        |
 | `src/browser/view/status-row.ts`                   | copy        | —        |
 | `src/browser/view/tabs-area.tsx`                   | copy        | —        |
@@ -132,6 +134,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/trip-plan.tsx`                   | copy        | —        |
 | `src/browser/view/waiting-screen.tsx`              | copy        | —        |
 | `src/browser/view/world-area.tsx`                  | copy        | —        |
+| `src/browser/view/worn-layers.ts`                  | copy        | —        |
 
 ## Rules
 

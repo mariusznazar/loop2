@@ -3,7 +3,14 @@
 // of the picture and of the plaque's words are written out from the task and the decisions, not
 // computed by the code under test (D-73). Real pointing, real focus and the look in a browser are
 // checked there (D-88); here the focus is set where a browser would have put it.
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  press,
+  settle,
+  withPage,
+} from "./page-document.mjs";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -49,8 +56,8 @@ const MINUTE = 60_000;
 
 // --- the picture -----------------------------------------------------------------------------
 
-test("the picture on the card is a field of 56 px with the idle sheet drawn 336 by 84 px, shifted by -14 and -28 px", () => {
-  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+test("the picture on the card is a field of 56 px with the strip laid 336 by 84 px, shifted by -14 and -28 px", () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-card-size"), "56px");
   assert.equal(tokenValue("portrait-card-sheet-width"), "336px");
   assert.equal(tokenValue("portrait-card-sheet-height"), "84px");
@@ -60,19 +67,11 @@ test("the picture on the card is a field of 56 px with the idle sheet drawn 336 
     ruleOf(".character-portrait-card"),
     /width: var\(--portrait-card-size\)/,
   );
-  assert.match(
-    ruleOf(".character-portrait-card"),
-    /background-size: var\(--portrait-card-sheet-width\) var\(--portrait-card-sheet-height\)/,
-  );
-  assert.match(
-    ruleOf(".character-portrait-card"),
-    /background-position: var\(--portrait-card-shift-x\) var\(--portrait-card-shift-y\)/,
-  );
 });
 
-test("the picture in the header card is a field of 96 px with the idle sheet drawn 576 by 144 px, shifted by -24 and -48 px, radius 8 px", () => {
+test("the picture in the header card is a field of 96 px with the strip laid 576 by 144 px, shifted by -24 and -48 px, radius 8 px", () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
-  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-head-size"), "96px");
   assert.equal(tokenValue("portrait-head-sheet-width"), "576px");
   assert.equal(tokenValue("portrait-head-sheet-height"), "144px");
@@ -111,25 +110,67 @@ test("the field of the picture holds its frame inside its size", () => {
   assert.match(ruleOf(".character-portrait"), /box-sizing: border-box/);
 });
 
-test("the picture is drawn from the idle sheet of the archetype, and it is hidden from a reader of the screen with no control", async () => {
-  // The card is named by the character's name, so the picture is hidden from its readers (D-445).
+// Catches a picture that draws the sheet in the starting clothes behind the figure, one that moves, one
+// that takes the keyboard or the click, one read out to a reader of the screen, and one that draws no figure.
+test("the picture is the standing figure in the gear given, still and hidden from a reader of the screen", async () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it."
-  await withPage(async ({ document }) => {
+  await withPage(async ({ window, document }) => {
+    const drawnOn = drawnPictures(window);
     const { host, root } = await draw(
       document,
       createElement(CharacterPortrait, {
         archetypeId: "elementalMage",
         size: "card",
+        gear: { head: "fiberCap", secondHand: "hideShield" },
       }),
     );
+    await settle();
     const picture = host.querySelector(".character-portrait");
-    assert.ok(picture, "the picture stands");
+    assert.ok(picture.classList.contains("character-portrait-card"));
     assert.equal(picture.getAttribute("aria-hidden"), "true");
+    assert.equal(picture.style.backgroundImage, "", "no sheet behind it");
     assert.equal(picture.querySelector("button, a, input"), null);
     assert.equal(picture.textContent, "");
-    assert.match(picture.style.backgroundImage, /\/sprites\/mage-idle\.png/);
+    assert.equal(picture.querySelector(".standing-figure-moving"), null);
+    assert.deepEqual(
+      drawnOn(picture.querySelector(".standing-figure canvas")),
+      [
+        "mage-body.png",
+        "mage-fiber-cap.png",
+        "mage-hide-shield.png",
+        "mage-start-legs.png",
+        "mage-start-torso.png",
+      ],
+    );
     await inAct(() => root.unmount());
   });
+});
+
+// Catches a strip laid at another size or shift than the tokens of its field, or not clipped to the field
+// and to one frame: the field would show another part of the figure than the decision's.
+test("the strip of the picture stands at the size and shift of its field, one frame of it, clipped in the field", () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  assert.match(ruleOf(".character-portrait"), /position: relative/);
+  assert.match(ruleOf(".character-portrait"), /overflow: hidden/);
+  assert.match(
+    ruleOf(".character-portrait .standing-figure"),
+    /position: absolute/,
+  );
+  for (const [size, token] of [
+    ["card", "portrait-card"],
+    ["head", "portrait-head"],
+    ["tile", "character-tile"],
+  ]) {
+    const figure = ruleOf(`.character-portrait-${size} .standing-figure`);
+    for (const declaration of [
+      `width: calc(var(--${token}-sheet-width) / var(--frames))`,
+      `height: var(--${token}-sheet-height)`,
+      `left: var(--${token}-shift-x)`,
+      `top: var(--${token}-shift-y)`,
+    ])
+      assert.ok(figure.includes(declaration), `${size}: ${declaration}`);
+  }
 });
 
 // --- the plaque ------------------------------------------------------------------------------

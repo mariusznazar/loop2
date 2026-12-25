@@ -1,7 +1,8 @@
 /**
  * A figure in one image of a described movement, as layers of pictures from the back to the front
- * (D-711), and the drawings a movement asks for that a figure lacks. The figure, the image and the
- * things are arguments. Pure; nothing runs when the module is imported.
+ * (D-711), in a dress or in its own cells, and the drawings a movement asks for that a figure lacks.
+ * The figure, the image, the things and the dress are arguments. Pure; nothing runs when the module
+ * is imported.
  */
 import {
   FIGURE_PARTS,
@@ -22,8 +23,10 @@ import type {
   MovementImage,
   ThingId,
 } from "../sim/data/movements.js";
+import { LAYER_ORDER } from "../sim/data/worn-things.js";
 import type { Facing } from "./scene-memory.js";
 import type { HeldThings } from "./scene-movement.js";
+import type { Dress } from "./worn-layers.js";
 
 /** One cell of a figure, placed. The cell is mirrored first and turned after. */
 export type FigureLayer = PictureCell & {
@@ -70,6 +73,8 @@ const ARMS = [
   ["near", "nearArm"],
   ["far", "farArm"],
 ] as const satisfies readonly (readonly [Hand, FigurePart])[];
+
+const HELD_AT = LAYER_ORDER.indexOf("held");
 
 const quarterTurns = (turns: number) => (((turns % 4) + 4) % 4) as QuarterTurns;
 
@@ -154,10 +159,39 @@ function setCell(
 }
 
 /**
+ * The layers of one part where its cell is set, from the back to the front, with the thing its arm
+ * holds at the thing's place in the order of the data. Without a dress the part is its own cell.
+ */
+function partLayers(
+  part: FigurePart,
+  cell: SetCell,
+  thing: SetCell | null,
+  dress: Dress | undefined,
+): SetCell[] {
+  const worn = dress
+    ?.filter(({ parts }) => parts.includes(part))
+    .map(({ entry, pictures }) => ({
+      entry,
+      layer: { ...cell, picture: pictures.parts },
+    })) ?? [{ entry: "body" as const, layer: cell }];
+  const under = worn.filter(
+    ({ entry }) => LAYER_ORDER.indexOf(entry) < HELD_AT,
+  );
+  const over = worn.slice(under.length);
+  return [
+    ...under.map(({ layer }) => layer),
+    ...(thing === null ? [] : [thing]),
+    ...over.map(({ layer }) => layer),
+  ];
+}
+
+/**
  * The layers of a figure in one image, from the back to the front, with the things of `held` in its
  * hands. The lowest filled row of the torso and the legs stands on the figure's line, whatever the
  * length of its legs, and the image's shift moves it from there. A figure that lacks a drawing of the
- * image gives null, so that it is never drawn in half (D-711).
+ * image gives null, so that it is never drawn in half (D-711). In a `dress` each part is the dress's
+ * layers that cover it, in the cell, at the place and with the turn of the figure's own drawing,
+ * which alone says how low the figure reaches.
  */
 export function figureLayers(
   figure: Figure,
@@ -165,6 +199,7 @@ export function figureLayers(
   held: HeldThings,
   things: Things,
   faces: Facing,
+  dress?: Dress,
 ): FigureLayer[] | null {
   const asked = askedOf(figure, image, held, things);
   const torso = asked.parts.get("torso");
@@ -191,10 +226,18 @@ export function figureLayers(
   const layers = (image.order ?? USUAL_ORDER).flatMap((part) => {
     const cell = cells.get(part);
     if (cell === undefined) return [];
-    const thing = asked.things.get(part);
-    if (thing === undefined) return [cell];
-    const hand = cell.at(cell.points.hand);
-    return [setCell(thing.cell, "grip", hand, thing.turns, false), cell];
+    const held = asked.things.get(part);
+    const thing =
+      held === undefined
+        ? null
+        : setCell(
+            held.cell,
+            "grip",
+            cell.at(cell.points.hand),
+            held.turns,
+            false,
+          );
+    return partLayers(part, cell, thing, dress);
   });
   const lowest = Math.max(...[...cells.values()].map((cell) => cell.lowest));
   const { forward, up } = image.shift ?? { forward: 0, up: 0 };

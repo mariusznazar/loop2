@@ -27,7 +27,7 @@ import {
   type ViewRect,
 } from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
-import { spriteOf, type ScenePoint } from "./scene-sprite.js";
+import { spriteOf, type ScenePoint, type SceneSprite } from "./scene-sprite.js";
 import type { SceneGlow, SceneShown } from "./scene-timeline.js";
 import type { SceneFigure, SceneLayer, SceneThing } from "./scene-thing.js";
 import { groundPlace } from "./stage-camera.js";
@@ -130,18 +130,20 @@ function materialOf(
 
 /**
  * A card of one unit that shows one frame of a sheet, or the `share` of the frame, its zero in the middle of
- * its lower edge. The frame is mirrored first and turned after, by quarter turns against the clock, by
- * which corner of the cell goes to which corner of the card, so no pixel is made anew (D-711).
+ * its lower edge. Frames are counted along the lines of the sheet. The frame is mirrored first and turned
+ * after, by quarter turns against the clock, by which corner of the cell goes to which corner of the card,
+ * so no pixel is made anew (D-711).
  */
 function frameGeometry(
   frame: number,
-  frames: number,
+  { frames, rows = 1 }: Pick<SceneSprite, "frames" | "rows">,
   turns: QuarterTurns,
   mirrored: boolean,
   share: Share,
 ): PlaneGeometry {
   const geometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const uv = geometry.getAttribute("uv");
+  const [column, line] = [frame % frames, Math.floor(frame / frames)];
   for (let corner = 0; corner < uv.count; corner++) {
     const right = uv.getX(corner);
     const down = 1 - uv.getY(corner);
@@ -155,7 +157,7 @@ function frameGeometry(
     const inPart = mirrored ? 1 - across : across;
     const inFrame = share.left + inPart * share.width;
     const fromTop = share.top + below * share.height;
-    uv.setXY(corner, (frame + inFrame) / frames, 1 - fromTop);
+    uv.setXY(corner, (column + inFrame) / frames, 1 - (line + fromTop) / rows);
   }
   return geometry;
 }
@@ -275,15 +277,16 @@ export function addThings(
 
   const geometryOf = (
     frame: number,
-    frames: number,
+    sheet: Pick<SceneSprite, "frames" | "rows">,
     turns: QuarterTurns = 0,
     mirrored = false,
     share: Share = ALL,
   ) => {
     const { left, top, width, height } = share;
-    const key = `${frame}/${frames} ${turns} ${mirrored} ${left},${top},${width},${height}`;
+    const { frames, rows = 1 } = sheet;
+    const key = `${frame}/${frames}/${rows} ${turns} ${mirrored} ${left},${top},${width},${height}`;
     return kept(geometries, key, () =>
-      frameGeometry(frame, frames, turns, mirrored, share),
+      frameGeometry(frame, sheet, turns, mirrored, share),
     );
   };
 
@@ -303,11 +306,11 @@ export function addThings(
     grey,
     mark,
   }: SceneThing): Card {
-    const { href, width, height, frames } = picture;
+    const { href, width, height } = picture;
     // Only a burning flame has embers; dust and a grey fire have none.
     const embers = !grey && (mark === "full-flame" || mark === "small-flame");
     const material = pictureMaterial(href, grey, embers);
-    const geometry = geometryOf(frame, frames);
+    const geometry = geometryOf(frame, picture);
     // Flames and dust let the light through, and a spell and a sign are no solid things, so they throw no
     // shadow. A grey fire is out: its stones and wood shade the ground as any prop does.
     const throwsShadow = grey || mark === undefined;
@@ -341,8 +344,8 @@ export function addThings(
       width: seen.width,
       height: seen.height,
       mirrored: false,
-      geometry: geometryOf(cell, picture.frames, turns, layer.mirrored, share),
-      material: pictureMaterial(spriteOf(picture).href, false, false),
+      geometry: geometryOf(cell, picture, turns, layer.mirrored, share),
+      material: pictureMaterial(spriteOf(picture).href, figure.grey, false),
       throwsShadow: true,
     };
   }
@@ -354,7 +357,7 @@ export function addThings(
     const material = kept(materials, key, () =>
       materialOf(map, { grey: false, embers: false }),
     );
-    const geometry = geometryOf(0, 1);
+    const geometry = geometryOf(0, { frames: 1 });
     return {
       x,
       y,

@@ -1,14 +1,18 @@
-import { CAMP, SCENE_FIRE, SCENE_MAGES } from "../sim/data/scene.js";
-import type { ScenePicture } from "../sim/data/scene.js";
+import { CAMP, SCENE_FIRE } from "../sim/data/scene.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
-import type { CharacterId, GameState } from "../sim/types.js";
+import type { CharacterId, Gear, GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneSprite } from "./scene-sprite.js";
 
-/** A character drawn in the picture band: its number, for the element's key, and the sheet it stands in. */
+/**
+ * A character drawn in the picture band: its number, for the element's key, and what its standing figure
+ * is laid of.
+ */
 export type CampMember = {
   id: CharacterId;
-  idle: SceneSprite;
+  archetypeId: ArchetypeId;
+  /** What the character wears in the band; null for the starting clothes. */
+  gear: Gear | null;
 };
 
 /**
@@ -34,8 +38,6 @@ export type CampDrawing = {
   lift: { character: number; fire: number; chest: number };
 };
 
-const MAGES: Record<ArchetypeId, { idle: ScenePicture }> = SCENE_MAGES;
-
 /**
  * How many characters the row at the left of the fire holds at the widest band: the clearing's
  * half, less the half of the fire and the gap, in cells. A narrower band holds fewer, which the
@@ -57,14 +59,21 @@ function atCamp(state: GameState, id: CharacterId): boolean {
   return state.run?.character.id !== id && state.loops[id] === undefined;
 }
 
-/** The picture band of the state: the characters at the camp in the order of creation (D-54), at most `campCapacity()`. */
-export function campDrawing(state: GameState): CampDrawing {
+/**
+ * The picture band of the state: the characters at the camp in the order of creation (D-54), at most
+ * `campCapacity()`, each in its gear, or in its starting clothes where the caller asks for them (D-540).
+ */
+export function campDrawing(
+  state: GameState,
+  { startingClothes = false }: { startingClothes?: boolean } = {},
+): CampDrawing {
   const members = state.team.characters
     .filter((character) => atCamp(state, character.id))
     .slice(0, campCapacity())
     .map((character) => ({
       id: character.id,
-      idle: spriteOf(MAGES[character.archetypeId].idle),
+      archetypeId: character.archetypeId,
+      gear: startingClothes ? null : character.gear,
     }));
   return {
     background: spriteOf(CAMP.background),

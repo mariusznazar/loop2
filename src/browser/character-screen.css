@@ -271,12 +271,9 @@
 
 /*
  * The figure of the character (D-445) in the tab „Wyposażenie”: a box whose size TypeScript gives
- * from the data, at twice the size of the picture band, with the idle sheet inside it at its place, on the
- * flat background of its card. The sheet's frames are those of `.scene-sheet` of run-screen.css, which
- * the picture band of Siedziba draws its characters with too. They change at the beat of the frames of
- * the scene and of the picture band, 160 ms (D-319, D-389), by the keyframes `scene-frames` of
- * styles.css, and only where the system's setting asks for no less motion; under that setting the figure
- * stands on its first frame.
+ * from the data, at twice the size of the picture band, with the standing figure inside it at its place,
+ * on the flat background of its card. The standing figure and its motion are those of the picture band
+ * too, in standing-figure.css.
  */
 .character-figure {
   position: relative;
@@ -286,15 +283,6 @@
 
 .character-figure-sprite {
   position: absolute;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .character-figure img {
-    animation-name: scene-frames;
-    animation-duration: calc(var(--frames) * 160ms);
-    animation-timing-function: steps(var(--frames));
-    animation-iteration-count: infinite;
-  }
 }
 
 /*

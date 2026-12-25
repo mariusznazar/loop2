@@ -1,8 +1,8 @@
 /**
  * What stands in the scene of both sides of a fight at an instant of its plan (D-831): the image of the
- * creature, the movement of the character with what it holds, the signs on the creature, the picture of
- * a spell and the pieces of a weapon that broke or was thrown, and how long the steps of the turns are, which the plan
- * takes. It says nothing of where the sides stand in the scene.
+ * creature, the movement of the character with what it holds and wears, the signs on the creature, the
+ * picture of a spell and the pieces of a weapon that broke or was thrown, and how long the steps of the
+ * turns are, which the plan takes. It says nothing of where the sides stand in the scene.
  * It names no creature, action or thing: they come from the plan, the sides and the data (D-18). Pure:
  * no page and no clock, so a plan and an instant always give the same answer.
  */
@@ -56,7 +56,12 @@ import {
   type MovementData,
 } from "./scene-movement.js";
 import { spriteOf, type SceneSprite } from "./scene-sprite.js";
-import type { CharacterStep, TurnLook, TurnStep } from "./scene-turn-looks.js";
+import type {
+  CharacterStep,
+  TurnLook,
+  TurnStep,
+  Worn,
+} from "./scene-turn-looks.js";
 
 /** How far each half of a broken weapon drifts from where it broke, in the scene's pixels. */
 const APART_PX = 3;
@@ -120,6 +125,8 @@ export type FightFrame = {
   /** The share of its run-in the creature has made; null where it does not run in. */
   runIn: number | null;
   character: FightCharacter;
+  /** What the character wears; null where the plan says nothing of it and the run's gear shows. */
+  worn: Worn | null;
   signs: (FightEffect<SignPlace> & { kind: LastingEffect["kind"] })[];
   spell: FightSpell | null;
   /** The pieces of the weapon that broke in the turn, or the whole weapon in the flight of a throw. */
@@ -428,11 +435,56 @@ function signsAt(
   });
 }
 
+/**
+ * What the character wears after the step or, at false, what it wore before it, `ms` into the step: the
+ * change comes at the end of the character's movement, after „Załóż”, or of the blow in its answer,
+ * where a bite breaks the shield, and at the end of the step where the figure lacks that movement. The
+ * still picture of reduced motion shows what the step leaves.
+ */
+function changedBy(
+  step: TurnStep,
+  ms: number | null,
+  lengthMs: number,
+  sides: FightSides,
+): boolean {
+  if (ms === null) return true;
+  const { movement } = characterMovement(characterDoing(step), ms, sides);
+  if (movement.kind !== "described") return ms >= lengthMs;
+  return step.side === "character"
+    ? ms >= movementLength(movement)
+    : ms >= blowEnds(movement);
+}
+
+/**
+ * What the character wears at an instant (D-540, D-831): before the steps of a turn, and through a turn
+ * passed over, what the turn begins with; from its steps on what they have left.
+ */
+function wornAt(
+  turns: readonly PlannedTurn[],
+  instant: FightInstant,
+  at: number,
+  reducedMotion: boolean,
+  sides: FightSides,
+): Worn | null {
+  if (instant.kind === "runIn" || instant.kind === "stands") return null;
+  if (instant.turn === null) return null;
+  const { look, steps, shown, stillsShown } = turns[instant.turn];
+  if (instant.kind === "step") {
+    const now = look.steps[instant.step];
+    const before = instant.step === 0 ? look : look.steps[instant.step - 1];
+    const { lengthMs } = steps[instant.step];
+    const changed = changedBy(now, instant.ms, lengthMs, sides);
+    return (changed ? now : before).worn ?? null;
+  }
+  const after = (reducedMotion ? stillsShown : shown) && at >= steps[0].begins;
+  return (after ? look.steps[look.steps.length - 1] : look).worn ?? null;
+}
+
 function stepFrame(
   { look, steps }: PlannedTurn,
   { step, ms, losingMs }: StepInstant,
   sides: FightSides,
-): Omit<FightFrame, "runIn" | "signs"> {
+): Omit<FightFrame, "runIn" | "signs" | "worn"> {
   const now = look.steps[step];
   const doing = creatureDoing(now, losingMs);
   // A lost turn goes on under the steps at its own time.
@@ -457,7 +509,7 @@ function threatFrame(
   ms: number | null,
   pieces: FightPiece[],
   sides: FightSides,
-): Omit<FightFrame, "runIn" | "signs"> {
+): Omit<FightFrame, "runIn" | "signs" | "worn"> {
   return {
     creature: creatureImage(sides.creature, "threat", ms),
     character: characterMovement(
@@ -479,7 +531,7 @@ function waitFrame(
   { ms, losingMs }: Extract<FightInstant, { kind: "wait" }>,
   pieces: FightPiece[],
   sides: FightSides,
-): Omit<FightFrame, "runIn" | "signs"> {
+): Omit<FightFrame, "runIn" | "signs" | "worn"> {
   const acts = look.steps.some((step) => step.side === "character");
   const doing: Doing | null = acts ? { kind: "readiness", target: null } : null;
   return {
@@ -503,6 +555,7 @@ export function fightFrame(
 ): FightFrame {
   const instant = fightAt(plan, at, reducedMotion);
   const signs = signsAt(plan.turns, instant, at, reducedMotion, sides);
+  const worn = wornAt(plan.turns, instant, at, reducedMotion, sides);
   if (instant.kind === "runIn" || instant.kind === "stands") {
     const running = instant.kind === "runIn";
     const ran = running ? Math.max(0, at - (plan.runIn?.begins ?? at)) : 0;
@@ -510,6 +563,7 @@ export function fightFrame(
       creature: creatureImage(sides.creature, running ? "runIn" : null, ran),
       runIn: running ? instant.share : null,
       character: characterMovement(null, reducedMotion ? null : at, sides),
+      worn,
       signs,
       spell: null,
       pieces: [],
@@ -520,6 +574,7 @@ export function fightFrame(
     return {
       ...stepFrame(plan.turns[instant.turn], instant, sides),
       runIn: null,
+      worn,
       signs,
     };
   // Pieces lie only after the steps of a turn whose blows have shown.
@@ -529,5 +584,5 @@ export function fightFrame(
     instant.kind === "wait"
       ? waitFrame(plan.turns[instant.turn], instant, pieces, sides)
       : threatFrame(instant.ms, pieces, sides);
-  return { ...frame, runIn: null, signs };
+  return { ...frame, runIn: null, worn, signs };
 }

@@ -1,23 +1,43 @@
-// Joins the parts of the mage into the finished sheets of standing, running, bending and dying that
-// the game draws, and into the picture of its parts that a described movement puts together (D-539,
-// D-711). It is run by hand before a commit, never by the build.
+// Joins the parts of the mage into the pictures the game takes: for the body, the starting clothes of
+// each gear place and each worn item a picture of its frames of standing, running and dying and one of
+// every drawing of the parts, and the finished sheet of bending in the starting clothes (D-539, D-711).
+// It is run by hand before a commit, never by the build.
 //
 //   node scripts/mage-sprites.mjs
 //
 // From the materials in `assets/sprite-sources/mage/`, whose files `mage-materials.mjs` reads, it
-// makes the mage in its starting clothes and writes `assets/sprites/mage-idle.png`, `mage-run.png`,
-// `mage-bend.png`, `mage-death.png` and `mage-parts.png`, which are not edited by hand. Nothing is
-// written unless all four sheets join. Built-in modules and the skill's picture code only.
-import { mkdirSync } from "node:fs";
+// writes `assets/sprites/mage-<layer>.png` and `mage-<layer>-parts.png` of each layer and
+// `mage-bend.png`. Nothing is written unless everything joins. It also names, and leaves in place,
+// each `mage-` picture there that it no longer makes. After a change of an input, run it, remove the
+// files it names as obsolete and commit all it wrote; none of it is edited by hand. Built-in modules
+// and the skill's picture code only.
+//
+// A new worn thing, `<name>` being its item's identifier in lower-case words with hyphens:
+// 1. Draw `<name>.png` in the materials of both characters, `assets/sprite-sources/mage/` and
+//    `assets/sprite-sources/craftsman/`, in the cell of every drawing of the parts of its place.
+// 2. Add `<name>` to `gear.worn` in `parts.json` of both.
+// 3. Run `node scripts/mage-sprites.mjs` and `node scripts/craftsman-sprites.mjs`.
+// 4. Add the item's entry, `layer("<name>")`, to `worn` in `src/browser/sim/data/worn-things.ts`.
+// 5. Name its four files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
+// 6. Look at it on the drawings page (`npm run drawings`).
+// 7. Run `worn-coverage` and `icons` of `tests/view/` and `tests/mage-sprites.test.mjs`, which name
+//    what is missing, and add it to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and
+//    `drawings-page` there.
+import { mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import { writePicture } from "../.claude/skills/loop2-scene-art/image.mjs";
-import { PARTS, readFigure } from "./mage-materials.mjs";
+import { GEAR_PLACES, PARTS, readFigure } from "./mage-materials.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const USAGE = "usage: node scripts/mage-sprites.mjs";
 const FRAME = 64;
+// The starting clothes of one gear place are the layer `start-<place>`.
+const START_LAYERS = GEAR_PLACES.map((place) => `start-${place}`);
+const STARTING = ["body", ...START_LAYERS];
+// The sheets a layer's frames picture holds, in this order; bending stays a finished picture (D-710).
+const LAYER_SHEETS = ["idle", "run", "death"];
 
 export class UsageError extends Error {}
 
@@ -27,6 +47,12 @@ function turned([x, y], turns) {
   for (let turn = 0; turn < turns; turn++) place = [place[1], -place[0]];
   return place;
 }
+
+const blank = (width, height) => ({
+  width,
+  height,
+  data: new Uint8Array(width * height * 4),
+});
 
 const offset = (from, to) => [to[0] - from[0], to[1] - from[1]];
 const moved = (...steps) =>
@@ -51,21 +77,30 @@ function placesOf(figure, frame) {
   );
 }
 
-// The layers of a part that are seen, from below: the body, the starting clothes unless a worn item
-// takes their gear place, and the worn items.
-function seenLayers(figure, part, worn) {
-  const hidden = worn.some(
-    (item) => figure.gear[item] === figure.gear.start[part],
-  );
-  return ["body", ...(hidden ? [] : ["start"]), ...worn];
+// The pictures of the materials a part takes for the layers asked for, from back to front: the
+// starting clothes of a gear place lie on the parts of that place alone.
+function picturesOf(figure, part, drawing, layers) {
+  const { layers: pictures } = figure.drawings.get(part).get(drawing);
+  return layers.flatMap((layer) => {
+    if (START_LAYERS.includes(layer))
+      return `start-${figure.gear.start[part]}` === layer
+        ? [{ layer, ...pictures.start }]
+        : [];
+    if (layer !== "body" && !figure.gear.worn.includes(layer))
+      throw new Refusal(`${figure.name}: it has no layer ${layer}`);
+    return [{ layer, ...pictures[layer] }];
+  });
 }
 
-// The visible pixels of a drawing in the layers that are seen, from below, so that a later one lies
-// over an earlier one at the same place.
-function* seenPixels(figure, part, drawing, worn) {
-  const { layers } = figure.drawings.get(part).get(drawing);
-  for (const layer of seenLayers(figure, part, worn)) {
-    const { width, height, data } = layers[layer];
+// The visible pixels of a drawing in the layers asked for, from back to front, so that a later one
+// lies over an earlier one at the same place.
+function* seenPixels(figure, part, drawing, layers) {
+  for (const { layer, width, height, data } of picturesOf(
+    figure,
+    part,
+    drawing,
+    layers,
+  )) {
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const at = (y * width + x) * 4;
@@ -75,15 +110,24 @@ function* seenPixels(figure, part, drawing, worn) {
   }
 }
 
-// Draws one part of one frame into the sheet, whose frame starts at the column `left`.
-function drawPart(sheet, left, figure, part, move, place, worn, where) {
+// Draws one part of one frame into the sheet, whose frame starts at the pixel `[left, top]`.
+function drawPart(
+  sheet,
+  [left, top],
+  figure,
+  part,
+  move,
+  place,
+  layers,
+  where,
+) {
   const { points } = figure.drawings.get(part).get(move.drawing);
   const pivot = points[PARTS[part].placedBy];
   for (const { layer, x, y, colour } of seenPixels(
     figure,
     part,
     move.drawing,
-    worn,
+    layers,
   )) {
     const [column, row] = moved(
       place,
@@ -93,7 +137,7 @@ function drawPart(sheet, left, figure, part, move, place, worn, where) {
       throw new Refusal(
         `${where}: the visible pixel at ${x},${y} of the ${part}'s ${move.drawing} in the ${layer} layer would leave the frame`,
       );
-    sheet.data.set(colour, (row * sheet.width + left + column) * 4);
+    sheet.data.set(colour, ((top + row) * sheet.width + left + column) * 4);
   }
 }
 
@@ -114,85 +158,126 @@ function handsOf(figure, frame, places) {
   );
 }
 
+// Draws the parts of the frames of one sheet side by side, each in its frame's own order; `topOf`
+// gives the row of pixels a part's frame starts on from the part's rank in that order.
+function drawFrames(picture, left, figure, name, layers, topOf) {
+  return figure.sheets[name].map((frame, index) => {
+    const places = placesOf(figure, frame);
+    const where = `${figure.name}: ${name}, frame ${index + 1}`;
+    for (const [rank, part] of frame.order.entries())
+      drawPart(
+        picture,
+        [left + index * FRAME, topOf(rank)],
+        figure,
+        part,
+        frame.parts[part],
+        places[part],
+        layers,
+        where,
+      );
+    return handsOf(figure, frame, places);
+  });
+}
+
 /**
- * The four sheets of the figure wearing the items of `worn`, as pictures, and for each frame of each
- * sheet where the two hand points fall, counted within the frame. It touches no file.
+ * The four sheets of the figure joined of `layers`, a list from back to front of "body",
+ * "start-<gear place>" and the names of worn layers, as pictures, and for each frame of each sheet
+ * where the two hand points fall, counted within the frame. It touches no file.
  */
-export function joinFigure(figure, worn) {
+export function joinFigure(figure, layers) {
   const sheets = {};
   const hands = {};
   for (const [name, frames] of Object.entries(figure.sheets)) {
-    const width = frames.length * FRAME;
-    const sheet = {
-      width,
-      height: FRAME,
-      data: new Uint8Array(width * FRAME * 4),
-    };
-    hands[name] = frames.map((frame, index) => {
-      const places = placesOf(figure, frame);
-      const where = `${figure.name}: ${name}, frame ${index + 1}`;
-      for (const part of frame.order)
-        drawPart(
-          sheet,
-          index * FRAME,
-          figure,
-          part,
-          frame.parts[part],
-          places[part],
-          worn,
-          where,
-        );
-      return handsOf(figure, frame, places);
-    });
-    sheets[name] = sheet;
+    sheets[name] = blank(frames.length * FRAME, FRAME);
+    hands[name] = drawFrames(sheets[name], 0, figure, name, layers, () => 0);
   }
   return { sheets, hands };
 }
 
 /**
- * Every drawing of every part of the figure in its starting clothes, unturned, a cell for each in one
- * row: the parts in the order of PARTS, the drawings of a part in the order the materials give them.
- * Only `src/browser/sim/data/figures.ts` says again which cell holds which drawing.
+ * One layer's frames of standing, running and dying side by side, in six rows: each part of a frame
+ * in the row of its depth, its rank in the frame's own order, 0 at the top. It touches no file.
  */
-export function joinParts(figure) {
+export function joinLayerFrames(figure, layer) {
+  const count = LAYER_SHEETS.reduce(
+    (sum, name) => sum + figure.sheets[name].length,
+    0,
+  );
+  const picture = blank(count * FRAME, Object.keys(PARTS).length * FRAME);
+  let left = 0;
+  for (const name of LAYER_SHEETS) {
+    drawFrames(picture, left, figure, name, [layer], (rank) => rank * FRAME);
+    left += figure.sheets[name].length * FRAME;
+  }
+  return picture;
+}
+
+/**
+ * One layer's picture of every drawing of the parts, unturned, a cell for each in one row: the parts
+ * in the order of PARTS, the drawings of a part in the order the materials give them. Only
+ * `src/browser/sim/data/figures.ts` says again which cell holds which drawing. It touches no file.
+ */
+export function joinLayerParts(figure, layer) {
   const cells = [...figure.drawings].flatMap(([part, drawings]) =>
     [...drawings.keys()].map((drawing) => ({ part, drawing })),
   );
   const { width, height } = figure.drawings
     .get(cells[0].part)
     .get(cells[0].drawing).layers.body;
-  const picture = {
-    width: width * cells.length,
-    height,
-    data: new Uint8Array(width * cells.length * height * 4),
-  };
+  const picture = blank(width * cells.length, height);
   for (const [index, { part, drawing }] of cells.entries())
-    for (const { x, y, colour } of seenPixels(figure, part, drawing, []))
+    for (const { x, y, colour } of seenPixels(figure, part, drawing, [layer]))
       picture.data.set(colour, (y * picture.width + index * width + x) * 4);
   return picture;
 }
 
-/**
- * Writes the pictures of the character whose materials lie in the directory of that name, after all of
- * them have joined; returns the files written.
- */
-export function makePictures(repository, character) {
-  const figure = readFigure(
-    join(repository, "assets", "sprite-sources", character),
-  );
-  const pictures = {
-    ...joinFigure(figure, []).sheets,
-    parts: joinParts(figure),
-  };
-  mkdirSync(join(repository, "assets", "sprites"), { recursive: true });
-  return Object.entries(pictures).map(([name, picture]) => {
-    const file = `assets/sprites/${character}-${name}.png`;
-    writePicture(join(repository, file), picture);
-    return file;
-  });
+// Every picture of the figure, by the end of its file's name.
+function picturesFor(figure) {
+  const pictures = { bend: joinFigure(figure, STARTING).sheets.bend };
+  for (const layer of [...STARTING, ...figure.gear.worn]) {
+    pictures[layer] = joinLayerFrames(figure, layer);
+    pictures[`${layer}-parts`] = joinLayerParts(figure, layer);
+  }
+  return pictures;
 }
 
-/** Writes the pictures of the mage; returns the files written. */
+/**
+ * Writes the pictures of the character whose materials lie in the directory of that name, after all of
+ * them have joined. Returns the files written and the pictures of the character that are no longer
+ * made, which stay where they are.
+ */
+export function makePictures(repository, character) {
+  const pictures = picturesFor(
+    readFigure(join(repository, "assets", "sprite-sources", character)),
+  );
+  const directory = join(repository, "assets", "sprites");
+  mkdirSync(directory, { recursive: true });
+  const made = Object.entries(pictures).map(([name, picture]) => {
+    const file = `${character}-${name}.png`;
+    writePicture(join(directory, file), picture);
+    return file;
+  });
+  const obsolete = readdirSync(directory)
+    .filter(
+      (file) =>
+        file.startsWith(`${character}-`) &&
+        /\.png$/i.test(file) &&
+        !made.includes(file),
+    )
+    .sort();
+  const path = (file) => `assets/sprites/${file}`;
+  return { written: made.map(path), obsolete: obsolete.map(path) };
+}
+
+/** The lines a command prints of what `makePictures` returned. */
+export function reportOf({ written, obsolete }) {
+  return [
+    ...written.map((file) => `wrote ${file}`),
+    ...obsolete.map((file) => `obsolete ${file}: remove it`),
+  ];
+}
+
+/** Writes the pictures of the mage; returns what `makePictures` returns. */
 export function makeSprites(repository = REPOSITORY) {
   return makePictures(repository, "mage");
 }
@@ -211,7 +296,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     process.exit(2);
   }
   try {
-    for (const path of makeSprites()) console.log(`wrote ${path}`);
+    for (const line of reportOf(makeSprites())) console.log(line);
   } catch (error) {
     console.error(
       `error: ${error instanceof Error ? error.message : String(error)}`,

@@ -479,3 +479,43 @@ test("a step lasts as long as the longer of its two movements, and a spell flash
     ],
   );
 });
+
+/** The turn whose look wears `begins` first and, after each step, the next of `left`. */
+const dressed = (begins, left, turn) => ({
+  ...turn,
+  look: {
+    ...turn.look,
+    worn: begins,
+    steps: turn.look.steps.map((step, index) => ({
+      ...step,
+      worn: left[index],
+    })),
+  },
+});
+const BARE = {};
+const CAPPED = { head: "fiberCap" };
+
+test("the character wears what the turn begins with before its steps and what they leave after them", () => {
+  // The turn of 4700 ms from 300: the two steps of 400 ms begin at 4200.
+  const plan = planOf([dressed(BARE, [BARE, CAPPED], turnOf(BITE, KICK))]);
+  assert.deepEqual(
+    [200, 2000, 4200, 4999, 5000].map((at) => frameAt(plan, at).worn),
+    [null, BARE, BARE, BARE, CAPPED],
+  );
+});
+
+test("a figure that lacks the movement of a step changes its clothes at the end of the step", () => {
+  const data = {
+    ...GAME_MOVEMENTS,
+    plays: { ...GAME_MOVEMENTS.plays, hitTaken: undefined },
+  };
+  const sides = { ...SIDES, data };
+  const plan = planOf([dressed(CAPPED, [BARE, BARE], turnOf(BITE, KICK))]);
+  // The blow of the hurt would end 300 ms into the step.
+  assert.deepEqual(
+    [4599, 4601].map((at) => frameAt(plan, at, sides).worn),
+    [CAPPED, BARE],
+  );
+  assert.deepEqual(frameAt(plan, 4499).worn, CAPPED);
+  assert.deepEqual(frameAt(plan, 4501).worn, BARE);
+});

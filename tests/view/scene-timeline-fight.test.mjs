@@ -13,6 +13,7 @@ import {
   movementImage,
 } from "../../dist/browser/view/scene-movement.js";
 import { sceneFigure } from "../../dist/browser/view/scene-thing.js";
+import { dressOf } from "../../dist/browser/view/worn-layers.js";
 import {
   characterOf,
   doing,
@@ -91,7 +92,7 @@ const wolf = (shown) => {
 };
 
 const MAGE = ARCHETYPE_FIGURES.elementalMage;
-/** The mage at 144 in the image that `movement` has `ms` after its start. */
+/** The mage at 144, in its starting clothes, in the image that `movement` has `ms` after its start. */
 const posed = (movement, ms, held = {}, faces = "right") =>
   sceneFigure(
     MAGE,
@@ -99,6 +100,7 @@ const posed = (movement, ms, held = {}, faces = "right") =>
     held,
     GAME_MOVEMENTS.things,
     { x: 144, y: 136, faces },
+    dressOf("elementalMage", null),
   );
 /** The character of the figure's layers, the halves of a broken weapon left out. */
 const whole = (shown) => ({

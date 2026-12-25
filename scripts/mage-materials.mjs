@@ -5,17 +5,19 @@
 // when it is imported.
 //
 // The directory holds:
-// - `body.png`, `start.png`, `kaftan.png`: the layers, all of one size, cut into regular cells; one
-//   cell holds one drawing of one part, the same in every layer. `body` is the figure without its
-//   starting clothes, `start` those clothes, `kaftan` the fibre kaftan. A pixel is opaque or clear.
+// - `body.png`, `start.png` and a PNG for each worn thing, named after its item (`fiber-tunic.png`):
+//   the layers, all of one size, cut into regular cells; one cell holds one drawing of one part, the
+//   same in every layer. `body` is the figure without its starting clothes, `start` those clothes. A
+//   pixel is opaque or clear. The directory holds no PNG but these.
 // - `parts.json`: the split of the figure.
 //     { "cell": [width, height],
 //       "order": [the six parts from back to front],
-//       "gear": { "start": { <part>: "head" | "torso" | "legs" }, "kaftan": "torso" },
+//       "gear": { "start": { <part>: "head" | "torso" | "legs" }, "worn": [<layer>] },
 //       "cells": [{ "at": [column, row], "part": <part>, "drawing": <name>,
 //                   "points": { <point>: [x, y] } }] }
 //   A point is a pixel of its cell. A part gives the point it is placed by and the points it
-//   carries, as PARTS lists them.
+//   carries, as PARTS lists them. `gear.start` says which gear place each part's starting clothes
+//   belong to; `gear.worn` names the worn layers, and no place: the item's row says where it is worn.
 // - `frames.json`: the frames of the four sheets.
 //     { "idle": [<frame>], "run": [...], "bend": [...], "death": [...] }
 //   where a frame is
@@ -26,7 +28,7 @@
 //   the part is placed by.
 //
 // The names of the drawings are those the materials give; this module lists none.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import { crop, readPicture } from "../.claude/skills/loop2-scene-art/image.mjs";
@@ -45,10 +47,13 @@ export const PARTS = {
   head: { placedBy: "neck", carries: [], on: "neck" },
   nearArm: { placedBy: "pivot", carries: ["hand"], on: "nearShoulder" },
 };
-export const LAYERS = ["body", "start", "kaftan"];
+// The layers every figure has; `gear.worn` names the others.
+const OWN_LAYERS = ["body", "start"];
+// The end of the file of the sheet of bending, which no worn layer may take.
+const BEND = "bend";
 export const SHEETS = ["idle", "run", "bend", "death"];
 const PART_NAMES = Object.keys(PARTS);
-const GEAR_PLACES = ["head", "torso", "legs"];
+export const GEAR_PLACES = ["head", "torso", "legs"];
 const SHIFT_LIMIT = 2;
 
 function refuse(place, reason) {
@@ -109,9 +114,9 @@ function readJson(path) {
   }
 }
 
-function readLayers(directory) {
+function readLayers(directory, names) {
   const pictures = {};
-  for (const layer of LAYERS) {
+  for (const layer of names) {
     const path = join(directory, `${layer}.png`);
     const picture = readPicture(path);
     const { width, height, data } = picture;
@@ -123,29 +128,41 @@ function readLayers(directory) {
           `the pixel at ${pixel % width},${Math.floor(pixel / width)} is partly transparent (alpha ${data[at]})`,
         );
       }
-    const first = pictures[LAYERS[0]] ?? picture;
+    const first = pictures.body ?? picture;
     if (width !== first.width || height !== first.height)
       refuse(
         path,
-        `it is ${width} x ${height}, where ${LAYERS[0]}.png is ${first.width} x ${first.height}`,
+        `it is ${width} x ${height}, where body.png is ${first.width} x ${first.height}`,
       );
     pictures[layer] = picture;
   }
+  for (const file of readdirSync(directory))
+    if (/\.png$/i.test(file) && !names.some((name) => file === `${name}.png`))
+      refuse(join(directory, file), "gear.worn does not list it");
   return pictures;
 }
 
+// The names of the worn layers. Each is a file name of the directory, so its form is held to one.
+function wornOf(value, place) {
+  if (!Array.isArray(value)) refuse(place, "it is not a list");
+  for (const [index, name] of value.entries()) {
+    const where = `${place}[${index}]`;
+    if (typeof name !== "string" || !/^[a-z]+(-[a-z]+)*$/.test(name))
+      refuse(where, "it is not lower-case words with hyphens");
+    if ([...OWN_LAYERS, BEND].includes(name) || name.startsWith("start-"))
+      refuse(where, `${name} names another layer`);
+    if (value.indexOf(name) !== index) refuse(where, `${name} is listed twice`);
+  }
+  return value;
+}
+
 function gearOf(value, place) {
-  const gear = objectOf(value, place, ["start", "kaftan"]);
+  const gear = objectOf(value, place, ["start", "worn"]);
   objectOf(gear.start, `${place}.start`, PART_NAMES);
-  for (const [what, name] of [
-    ...Object.entries(gear.start).map(([part, name]) => [
-      `start.${part}`,
-      name,
-    ]),
-    ["kaftan", gear.kaftan],
-  ])
+  for (const [part, name] of Object.entries(gear.start))
     if (!GEAR_PLACES.includes(name))
-      refuse(`${place}.${what}`, `unknown name ${name}`);
+      refuse(`${place}.start.${part}`, `unknown name ${name}`);
+  wornOf(gear.worn, `${place}.worn`);
   return gear;
 }
 
@@ -185,7 +202,7 @@ function drawingsOf(cells, size, layers, place) {
     if (drawings.get(part).has(drawing))
       refuse(where, `the drawing ${drawing} of ${part} is given twice`);
     const pixels = Object.fromEntries(
-      LAYERS.map((layer) => [
+      Object.keys(layers).map((layer) => [
         layer,
         crop(layers[layer], column * width, row * height, width, height, where),
       ]),
@@ -260,7 +277,6 @@ function sheetsOf(value, order, drawings, place) {
 
 /** The figure of the materials in the directory, or a Refusal that names the file and the place. */
 export function readFigure(directory) {
-  const layers = readLayers(directory);
   const path = join(directory, "parts.json");
   const split = objectOf(readJson(path), path, [
     "cell",
@@ -272,6 +288,7 @@ export function readFigure(directory) {
   if (size.some((side) => side < 1)) refuse(`${path}: cell`, "it has no size");
   const order = orderOf(split.order, `${path}: order`);
   const gear = gearOf(split.gear, `${path}: gear`);
+  const layers = readLayers(directory, [...OWN_LAYERS, ...gear.worn]);
   const drawings = drawingsOf(split.cells, size, layers, `${path}: cells`);
   const recipe = join(directory, "frames.json");
   const sheets = sheetsOf(readJson(recipe), order, drawings, recipe);

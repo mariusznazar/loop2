@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
 import { sceneFigure } from "../../dist/browser/view/scene-thing.js";
+import { dressOf } from "../../dist/browser/view/worn-layers.js";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
 import {
   characterOf,
@@ -278,6 +279,7 @@ test("at the stop of a discovery the character by the lying wolf stands ready, w
       {},
       {},
       { x, y: 136, faces },
+      dressOf("elementalMage", null),
     ).layers;
   const berry = { kind: "gather", resource: "berry" };
   const moss = { kind: "gather", resource: "moss" };

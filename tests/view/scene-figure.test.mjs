@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { THINGS } from "../../dist/browser/sim/data/held-things.js";
+import { ARCHETYPE_LAYERS } from "../../dist/browser/sim/data/worn-things.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   figureLayers,
@@ -16,6 +17,11 @@ import {
   playedMovements,
   movementImage,
 } from "../../dist/browser/view/scene-movement.js";
+import {
+  readyFigure,
+  sceneFigure,
+} from "../../dist/browser/view/scene-thing.js";
+import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
 import { decodePng } from "./png-pixels.mjs";
 
 const WIDTH = 14;
@@ -498,6 +504,105 @@ test("a thing with no row is lacking only in the hand of an arm drawn apart", ()
   );
 });
 
+/** A layer of a dress made here, its picture of the parts named by the layer alone. */
+const dressed = (entry, name, ...parts) => ({
+  entry,
+  pictures: { parts: { file: name, width: 3, height: 5, frames: 2 } },
+  parts,
+  depths: [],
+});
+
+const DRESS = [
+  dressed("secondHand", "shield", "farArm"),
+  dressed(
+    "body",
+    "bare",
+    "farArm",
+    "farLeg",
+    "nearLeg",
+    "torso",
+    "head",
+    "nearArm",
+  ),
+  dressed("legs", "leggings", "farLeg", "nearLeg"),
+  dressed("torso", "tunic", "farArm", "torso", "nearArm"),
+  dressed("head", "cap", "head"),
+  dressed("back", "carrier", "torso"),
+];
+
+const placeAndCell = ({ cell, x, y, turns, mirrored }) => ({
+  cell,
+  x,
+  y,
+  turns,
+  mirrored,
+});
+
+test("each part wears the layers that cover it where the body's drawing lies, the held thing between the shield and the arm", () => {
+  const things = {
+    near: { drawing: "straight" },
+    far: { drawing: "straight" },
+  };
+  const image = imageOf(KNEELING.parts, { things });
+  const held = { near: "club", far: "club" };
+  for (const faces of ["right", "left"]) {
+    const [farClub, farArm, farLeg, nearLeg, torso, head, nearClub, nearArm] =
+      layersOf(PARTS, image, faces, held);
+    const worn = figureLayers(PARTS, image, held, CLUBS, faces, DRESS);
+    assert.deepEqual(
+      worn.map(({ picture: { file } }) => file),
+      [
+        ...["shield", "club", "bare", "tunic"],
+        ...["bare", "leggings"],
+        ...["bare", "leggings"],
+        ...["bare", "tunic", "carrier"],
+        ...["bare", "cap"],
+        ...["club", "bare", "tunic"],
+      ],
+    );
+    assert.deepEqual(
+      worn.map(placeAndCell),
+      [
+        ...[farArm, farClub, farArm, farArm],
+        ...[farLeg, farLeg],
+        ...[nearLeg, nearLeg],
+        ...[torso, torso, torso],
+        ...[head, head],
+        ...[nearClub, nearArm, nearArm],
+      ].map(placeAndCell),
+    );
+  }
+});
+
+test("a ready frame makes a figure of every layer of the dress, mirrored whole when it faces left", () => {
+  const { craftsman } = ARCHETYPE_FIGURES;
+  const dress = dressOf("craftsman", null);
+  for (const [faces, mirrored] of [
+    ["right", false],
+    ["left", true],
+  ]) {
+    const place = { x: 10, y: 136, faces };
+    const figure = readyFigure(craftsman, dress, 3, place);
+    assert.ok(figure?.layers.length > 0);
+    assert.deepEqual(figure, {
+      ...place,
+      width: 64,
+      height: 64,
+      sink: 0,
+      grey: false,
+      layers: readyFrame(dress, 3, mirrored),
+    });
+  }
+});
+
+test("a figure of a described movement is in colour and wears the dress it is given", () => {
+  const image = imageOf();
+  const place = { x: 10, y: 136, faces: "right" };
+  const worn = sceneFigure(PARTS, image, {}, CLUBS, place, DRESS);
+  assert.equal(worn.grey, false);
+  assert.ok(worn.layers.some(({ picture: { file } }) => file === "cap"));
+});
+
 const spriteFiles = readdirSync(
   new URL("../../assets/sprites/", import.meta.url),
 );
@@ -643,8 +748,14 @@ for (const [name, figure] of Object.entries(ARCHETYPE_FIGURES))
       ),
     ];
     assert.ok(cells.length > 0);
+    // The cells name the body's parts; the points and boxes are those of the body in its starting
+    // clothes, whose parts pictures hold the same cells.
+    const { start } = ARCHETYPE_LAYERS[name];
     for (const { picture: source, cell, points, box } of cells) {
-      const filled = filledIn(source, cell);
+      const layers = [source, ...Object.values(start).map((l) => l.parts)].map(
+        (layer) => filledIn(layer, cell),
+      );
+      const filled = (x, y) => layers.some((holds) => holds(x, y));
       for (const [point, { x, y }] of Object.entries(points))
         assert.ok(filled(x, y), `${source.file} ${cell} ${point}`);
       if (box !== undefined)

@@ -33,6 +33,10 @@ const PAGE_GLOBALS = [
 const PRODUCT_LINE = /^(saved-game-load|saved-game-rescue|uncaught) /;
 const REPORT_LIMIT = 300;
 
+// Kept across the cases of a file: the product's store of pictures is one for the page and asks for
+// no picture twice while it is on its way.
+const heldPictures = [];
+
 /**
  * Leaves the focus on the body, where a browser leaves it. jsdom keeps it on a
  * disabled control, whose blur() does nothing, so it goes to an element outside
@@ -53,6 +57,17 @@ function openWindow() {
     pretendToBeVisual: true,
   });
   const { document, MutationObserver } = window;
+  // jsdom loads and decodes no picture. One held back leaves a screen with standing figures as it is
+  // while they are on their way; `drawnPictures` makes them come.
+  window.HTMLImageElement.prototype.decode = () =>
+    new Promise((resolve) => heldPictures.push(resolve));
+  // Nor does it draw: once a file's pictures have come, a later window's figures draw on nothing.
+  const { getContext } = window.HTMLCanvasElement.prototype;
+  window.HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    return kind === "2d"
+      ? { clearRect() {}, drawImage() {} }
+      : getContext.call(this, kind, ...rest);
+  };
   new MutationObserver(() => {
     if (document.activeElement.matches(":disabled")) moveFocusAway(document);
   }).observe(document, { attributeFilter: ["disabled"], subtree: true });
@@ -106,6 +121,28 @@ export async function withPage(body) {
   if (reports.length > 0) {
     throw new Error(`Reported through console.error: ${reports[0]}`);
   }
+}
+
+/**
+ * Makes the pictures held back so far, and those a screen of this window asks for from now on, come,
+ * and writes down what each canvas is drawn with. Returns the files, without the directory, drawn on a canvas since it was last
+ * cleared. Call it before the screen is mounted, and `settle` after.
+ */
+export function drawnPictures(window) {
+  const drawn = new WeakMap();
+  window.HTMLImageElement.prototype.decode = () => Promise.resolve();
+  for (const come of heldPictures.splice(0)) come();
+  window.HTMLCanvasElement.prototype.getContext = function () {
+    const canvas = this;
+    return {
+      clearRect: () => drawn.set(canvas, new Set()),
+      drawImage: (picture) =>
+        drawn
+          .get(canvas)
+          .add(picture.getAttribute("src").replace("/sprites/", "")),
+    };
+  };
+  return (canvas) => [...(drawn.get(canvas) ?? [])].sort();
 }
 
 /** Awaits `action`, a mount or an event among them, inside React's act. */

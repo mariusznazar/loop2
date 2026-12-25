@@ -6,7 +6,7 @@ import {
   startingBody,
   startingNatureEnergy,
 } from "./body.js";
-import { resolveCombat } from "./combat.js";
+import { resolveTurns, type TurnGear } from "./combat.js";
 import { attackCooldownPassed } from "./combat-spells.js";
 import {
   copyGearPieces,
@@ -699,20 +699,27 @@ export function stepMinute(
 /**
  * Finishes an already advanced minute: combat turns, death, completion, attack and ordinary pick.
  * The caller supplies its current repertoire-filtered program after ordinary discoveries.
- * Returned events contain only this phase, not the input phase's events. Inputs stay unchanged.
+ * Returned events contain only this phase, not the input phase's events. Where a fight was resolved,
+ * the gear each of its turns left is returned too. Inputs stay unchanged.
  */
 export function finishMinute(
   stepped: MinuteBeforePick,
   map: MapDef,
   program: Program,
-): { run: MapRun; events: GameEvent[] } {
+): { run: MapRun; events: GameEvent[]; gearAfterTurns?: TurnGear[] } {
   let run = stepped.run;
   if (mapRunEnded(run)) return { run, events: [] };
   const events: GameEvent[] = [];
   const combat = run.activeCombat;
   let picks = stepped.picks;
+  const fought: { gearAfterTurns?: TurnGear[] } = {};
   if (combat && run.minute >= combat.resolveMinute) {
-    const result = resolveCombat(run, combat.creatureId, program);
+    const { result, gearAfterTurns } = resolveTurns(
+      run,
+      combat.creatureId,
+      program,
+    );
+    fought.gearAfterTurns = gearAfterTurns;
     run = {
       ...run,
       // The gear, the backpack, their pieces and the blows lost as the turns left them (D-457, D-145).
@@ -759,7 +766,7 @@ export function finishMinute(
         minute: run.minute,
         cause: "combat",
       });
-      return { run, events };
+      return { run, events, ...fought };
     }
     picks = true;
   }
@@ -771,7 +778,7 @@ export function finishMinute(
       ...(combat && { attackCooldownStart: run.minute }),
     };
     events.push({ kind: "mapRunCompleted", minute: run.minute });
-    return { run, events };
+    return { run, events, ...fought };
   }
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
@@ -803,7 +810,11 @@ export function finishMinute(
   }
   if (picks) {
     const picked = pickActivity(run, program);
-    return { run: picked.run, events: [...events, ...picked.events] };
+    return {
+      run: picked.run,
+      events: [...events, ...picked.events],
+      ...fought,
+    };
   }
-  return { run, events };
+  return { run, events, ...fought };
 }

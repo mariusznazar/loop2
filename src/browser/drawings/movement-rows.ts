@@ -1,11 +1,17 @@
 /**
  * The rows the drawings page gives a character for the described movements of the data (D-600, D-711):
  * one for each movement together with what its hands hold, as the function the loading of pictures uses
- * lists them. It knows no movement, doing or thing by name. Nothing runs when the module is imported.
+ * lists them, and what a character of the page is dressed from. It knows no movement, doing or thing by
+ * name. Nothing runs when the module is imported.
  */
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import type { Figure, Things } from "../sim/data/figures.js";
 import type { DescribedMovement } from "../sim/data/movements.js";
 import type { ScenePicture } from "../sim/data/scene.js";
+import type {
+  ArchetypeLayers,
+  LayerPictures,
+} from "../sim/data/worn-things.js";
 import { lackedDrawings } from "../view/scene-figure.js";
 import type { LackedDrawing } from "../view/scene-figure.js";
 import type { Facing } from "../view/scene-memory.js";
@@ -16,15 +22,44 @@ import type {
   PlayedBy,
   PlayedMovement,
 } from "../view/scene-movement.js";
-import { onceByFile, partPictures } from "../view/scene-pictures.js";
+import {
+  layersOfArchetype,
+  onceByFile,
+  partPictures,
+} from "../view/scene-pictures.js";
 import { spriteOf } from "../view/scene-sprite.js";
 
 type Named = Readonly<Record<string, { name: string }>>;
 
 export type MovementRowsData = MovementData & {
   figures: Readonly<Record<string, Figure>>;
+  /** The layers each character is dressed from; one the data give none keeps its own cells. */
+  layers: Readonly<Partial<Record<string, ArchetypeLayers>>>;
   names: { doings: Named; resources: Named; items: Named };
 };
+
+/** What a figure of the page is dressed from in the outfit the page has chosen. */
+export type Wardrobe = {
+  archetype: ArchetypeId;
+  layers: Readonly<Partial<Record<ArchetypeId, ArchetypeLayers>>>;
+};
+
+export function wardrobeOf(
+  layers: MovementRowsData["layers"],
+  character: string,
+): Wardrobe | undefined {
+  if (!Object.hasOwn(layers, character)) return undefined;
+  // The data name the layers by the archetype, and a made-up character of a test has its own.
+  return { archetype: character, layers } as Wardrobe;
+}
+
+/** Every layer of a character, also those of the items its outfit of the moment leaves out. */
+export function layersOfWardrobe({
+  archetype,
+  layers,
+}: Wardrobe): LayerPictures[] {
+  return layersOfArchetype(layers[archetype]!);
+}
 
 /** A figure in a movement, twice: at each place of `stands`, facing the way it says. */
 export type MovementDrawing = {
@@ -33,6 +68,8 @@ export type MovementDrawing = {
   movement: DescribedMovement;
   held: HeldThings;
   things: Things;
+  /** Absent for a figure the data give no layers. */
+  wardrobe?: Wardrobe;
   /** The left edge of the figure's frame and the line it ends on, in the scene's pixels. */
   stands: readonly { faces: Facing; x: number; y: number }[];
 };
@@ -94,6 +131,7 @@ function presentCell(
   { movement, held }: PlayedMovement,
   things: Things,
   { middle, line }: Stands,
+  wardrobe: Wardrobe | undefined,
 ): MovementCell {
   const label = PRESENT_LABEL;
   const lacked = lackedDrawings(figure, movement, held, things);
@@ -111,13 +149,19 @@ function presentCell(
       movement,
       held,
       things,
+      wardrobe,
       stands: [
         { faces: "right", x: middle - figure.frame.width, y },
         { faces: "left", x: middle, y },
       ],
     },
     loads: [
-      ...onceByFile(partPictures([figure])).map(load),
+      ...onceByFile([
+        ...partPictures([figure]),
+        ...(wardrobe === undefined
+          ? []
+          : layersOfWardrobe(wardrobe).map(({ parts }) => parts)),
+      ]).map(load),
       ...Object.values(held).flatMap((id) => {
         const picture = things[id]?.picture;
         return picture === undefined ? [] : load(picture);
@@ -141,11 +185,12 @@ export function movementRows(
   const figure = data.figures[character];
   const missing = onceByFile(partPictures([figure])).map(({ file }) => file);
   const { movements, plays, things } = data;
+  const wardrobe = wardrobeOf(data.layers, character);
   return playedMovements(movements, plays, things).map((played) => ({
     key: JSON.stringify([played.id, played.held.near, played.held.far]),
     label: labelOf(played.by, data.names),
     cells: [
-      presentCell(figure, played, data.things, stands),
+      presentCell(figure, played, data.things, stands, wardrobe),
       ...variants.map((variant) => ({ label: variant, missing })),
     ],
   }));

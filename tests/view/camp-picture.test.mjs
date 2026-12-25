@@ -8,6 +8,7 @@ import {
   campCapacity,
   campDrawing,
 } from "../../dist/browser/view/camp-picture.js";
+import { standingStrip } from "../../dist/browser/view/standing-strip.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const NOW = 1_800_000_000_000;
@@ -111,15 +112,42 @@ test("the fire of the picture band is the burning fire in its frames, whatever t
   assert.deepEqual(campDrawing(newGame()).fire, fire);
 });
 
-// Catches a character in a sheet of another pose or a size that is not the file's: the picture band shows the idle
-// sheet, four frames of 64 × 64, with the figure in its lower half, which the files hold.
-test("a character stands in the idle sheet of its archetype", () => {
+// Catches a character drawn in another pose or a size that is not its pictures': the picture band shows the
+// standing frames, four of 64 × 64, laid side by side.
+test("a character stands in the standing frames of its archetype", () => {
   // decision: D-389 "The picture band moves as the scene does"
   const [member] = campDrawing(teamOf(1)).members;
-  assert.deepEqual(member.idle, {
-    href: "/sprites/mage-idle.png",
-    width: 64,
+  assert.deepEqual(standingStrip(member.archetypeId), {
+    width: 256,
     height: 64,
+    frameWidth: 64,
     frames: 4,
   });
+});
+
+// Catches a band that drops what a character wears, takes another character's gear, or keeps the gear where its
+// caller asks for the starting clothes.
+test("a character of the band wears its own gear, and its starting clothes where the caller asks for them", () => {
+  // decision: D-389 "Each character in the picture band wears what it wears in the scene"
+  // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear"
+  const team = teamOf(2);
+  const [first, second] = team.team.characters;
+  const gear = { ...second.gear, head: "fiberCap" };
+  const state = {
+    ...team,
+    team: { ...team.team, characters: [first, { ...second, gear }] },
+  };
+  const worn = (options) =>
+    campDrawing(state, options).members.map((member) => [
+      member.archetypeId,
+      member.gear && member.gear.head,
+    ]);
+  assert.deepEqual(worn(), [
+    ["elementalMage", null],
+    ["elementalMage", "fiberCap"],
+  ]);
+  assert.deepEqual(worn({ startingClothes: true }), [
+    ["elementalMage", null],
+    ["elementalMage", null],
+  ]);
 });

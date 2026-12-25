@@ -450,3 +450,51 @@ test("turns do not look the same where the thing, the health taken, the break, t
     [false, false, false, false, false],
   );
 });
+
+const GEAR = {
+  mainHand: "stick",
+  secondHand: "hideShield",
+  head: null,
+  torso: null,
+  legs: null,
+  back: null,
+};
+const CAPPED = { ...GEAR, head: "fiberCap" };
+const BROKEN = { ...CAPPED, secondHand: null };
+/** The turns of a fight in which the creature acts first, told with the gear each side leaves. */
+const dressedLooks = (after) =>
+  turnLooks(
+    {
+      exchanges: [turn(bite(), did(PUT_ON)), turn(bite(), did(KICK))],
+      characterFirst: false,
+      outcome: "creatureDefeated",
+    },
+    GEAR,
+    after,
+  );
+
+test("a look holds the worn places before its first step and as each step leaves them", () => {
+  const looks = dressedLooks([
+    { creature: GEAR, character: CAPPED },
+    { creature: BROKEN, character: BROKEN },
+  ]);
+  const shield = { secondHand: "hideShield" };
+  const both = { head: "fiberCap", secondHand: "hideShield" };
+  const cap = { head: "fiberCap" };
+  assert.deepEqual(
+    looks.map(({ worn, steps }) => [worn, steps.map((step) => step.worn)]),
+    [
+      [shield, [shield, both]],
+      // The fall changes nothing.
+      [both, [cap, cap, cap]],
+    ],
+  );
+});
+
+test("turns that differ in the clothes alone do not look the same", () => {
+  const kept = { creature: GEAR, character: GEAR };
+  const capped = { creature: GEAR, character: CAPPED };
+  const [one] = dressedLooks([kept, kept]);
+  const [other] = dressedLooks([capped, capped]);
+  assert.equal(sameTurnLook(one, other), false);
+});

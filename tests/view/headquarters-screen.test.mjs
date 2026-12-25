@@ -4,14 +4,21 @@
 // shows of the game state and of the clock's moment, what its acts hand the page, and that
 // nothing on it sends a character. Real focus order, Enter in a field and rendering are the browser
 // check's (D-88), so a focus case here holds only what jsdom shows.
-import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  press,
+  settle,
+  typeInto,
+  withPage,
+} from "./page-document.mjs";
 import { test } from "node:test";
 import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
 } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { SCENE_MAGES } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
   createHeadquarters,
@@ -634,8 +641,10 @@ test("each character stands in a card in the order of creation, with its picture
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
     const state = withCharacter(teamOf(), 2, { generation: 2 });
     await mount(page, propsOf(state));
+    await settle();
     const rows = all(page.root, ".team-member");
     assert.deepEqual(
       rows.map((row) => text(row, ".team-member-name")),
@@ -654,7 +663,6 @@ test("each character stands in a card in the order of creation, with its picture
       rows.map((row) => text(row, ".team-member-generation") ?? null),
       [null, "pokolenie 2", null],
     );
-    const sheet = SCENE_MAGES[CREATED_ARCHETYPE].idle.file;
     for (const row of rows) {
       assert.equal(text(row, ".team-member-archetype"), ARCHETYPE);
       assert.equal(
@@ -669,7 +677,10 @@ test("each character stands in a card in the order of creation, with its picture
       assert.ok(picture.classList.contains("character-portrait-card"));
       assert.equal(picture.classList.contains("card"), false);
       assert.equal(picture.getAttribute("aria-hidden"), "true");
-      assert.ok(picture.style.backgroundImage.includes(sheet));
+      assert.ok(
+        drawnOn(picture.querySelector("canvas")).includes("mage-body.png"),
+        "the figure of the character's archetype",
+      );
       assert.equal(
         picture.nextElementSibling.firstElementChild,
         row.querySelector(".team-member-name"),
@@ -684,6 +695,74 @@ test("each character stands in a card in the order of creation, with its picture
     assert.deepEqual(
       rows.map((row) => text(row, ".team-member-facts")),
       [ARCHETYPE, `pokolenie 2 · ${ARCHETYPE}`, ARCHETYPE],
+    );
+  });
+});
+
+// Catches a card whose picture draws the starting clothes whatever the tiles of the gear hold, or keeps the
+// dress of the moment the screen was opened.
+test("the picture on the card of a character wears what the tiles of its gear show, and follows a change of them", async () => {
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it (D-830)."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf(2);
+    const [{ gear }] = state.team.characters;
+    const capped = withCharacter(state, 1, {
+      gear: { ...gear, head: "fiberCap", secondHand: "hideShield" },
+    });
+    const { screen } = await mount(page, propsOf(capped));
+    await settle();
+    const worn = () =>
+      all(page.root, ".team-member").map((row) =>
+        drawnOn(row.querySelector(".character-portrait-card canvas")),
+      );
+    const starting = [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ];
+    assert.deepEqual(worn(), [
+      [
+        "mage-body.png",
+        "mage-fiber-cap.png",
+        "mage-hide-shield.png",
+        "mage-start-legs.png",
+        "mage-start-torso.png",
+      ],
+      starting,
+    ]);
+    await inAct(() => screen.update(propsOf(state)));
+    assert.deepEqual(worn(), [starting, starting]);
+  });
+});
+
+// Catches a picture band or a card that draws the figure of another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman in the picture band and on its card", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    await mount(
+      page,
+      propsOf(withCharacter(teamOf(1), 1, { archetypeId: "craftsman" })),
+    );
+    await settle();
+    const craftsman = [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ];
+    assert.deepEqual(
+      drawnOn(page.root.querySelector(".camp-member canvas")),
+      craftsman,
+      "the picture band",
+    );
+    assert.deepEqual(
+      drawnOn(page.root.querySelector(".character-portrait-card canvas")),
+      craftsman,
+      "the card",
     );
   });
 });
@@ -2597,10 +2676,12 @@ test("the picture band is a picture: nothing in it takes the keyboard or a click
       0,
     );
     const pictures = all(camp, "img");
-    assert.ok(
-      pictures.length >= 1 + 1 + 1 + 3,
-      "the clearing, the fire, the chest, three characters",
+    assert.equal(
+      pictures.length,
+      1 + 1 + 1,
+      "the clearing, the fire, the chest",
     );
+    assert.equal(all(camp, ".camp-member canvas").length, 3);
     for (const picture of pictures)
       assert.equal(picture.getAttribute("alt"), "");
     const before = camp.innerHTML;
@@ -2614,6 +2695,44 @@ test("the picture band is a picture: nothing in it takes the keyboard or a click
     assert.deepEqual(calls, []);
     assert.equal(camp.innerHTML, before);
     assert.equal(screen.element.querySelector(".camp"), camp);
+  });
+});
+
+// Catches a band that draws its characters in the starting clothes whatever their tiles hold, one that keeps
+// the dress of the moment the screen was opened, or one whose figures stand still where no setting asks it.
+test("a character of the picture band stands moving in the gear its tiles show, and follows a change of it", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-389 "Each character in the picture band wears what it wears in the scene"
+  // decision: D-389 "The picture band moves as the scene does"
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf(1);
+    const [{ gear }] = state.team.characters;
+    const capped = withCharacter(state, 1, {
+      gear: { ...gear, head: "fiberCap", secondHand: "hideShield" },
+    });
+    const { screen } = await mount(page, propsOf(capped));
+    await settle();
+    const worn = () => drawnOn(page.root.querySelector(".camp-member canvas"));
+    assert.deepEqual(worn(), [
+      "mage-body.png",
+      "mage-fiber-cap.png",
+      "mage-hide-shield.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ]);
+    assert.ok(
+      page.root.querySelector(
+        ".camp-member-sprite > .standing-figure.standing-figure-moving",
+      ),
+    );
+    await inAct(() => screen.update(propsOf(state)));
+    assert.deepEqual(worn(), [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ]);
   });
 });
 

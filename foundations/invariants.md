@@ -1356,7 +1356,7 @@ The game's credits hold, for every pack of pictures under `assets/sprites/` whos
 
 ## scene-picture-coverage
 
-Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement. Every action of a fight that those data hold, „Załóż” included, names in them a movement that no other action names, one that strikes or heals with an item has for each such item a picture in the hand that no other item has, and every creature that those data hold names in them a movement for each thing it does or meets in a fight.
+Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement. Every action of a fight that those data hold, „Załóż” included, names in them a movement that no other action names, one that strikes or heals with an item has for each such item a picture in the hand that no other item has, and every creature that those data hold names in them a movement for each thing it does or meets in a fight. Every item that those data hold and that is worn on the head, the torso, the legs, in the second hand or on the back names in them for each archetype a picture for the scene that no other of them names.
 
 - **Method:** test
 - **Rests on:** none

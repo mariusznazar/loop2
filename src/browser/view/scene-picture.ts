@@ -16,7 +16,11 @@ import {
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
-import type { SceneGlowBoxes, ScenePicture } from "../sim/data/scene.js";
+import type {
+  SceneGlowBoxes,
+  SceneMageMotions,
+  ScenePicture,
+} from "../sim/data/scene.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
@@ -33,24 +37,31 @@ import type {
   SceneSprite,
   SceneStanding,
 } from "./scene-sprite.js";
+import { dressOf, type Dress } from "./worn-layers.js";
 
 /**
- * The archetype the player meets at this stop (D-541): the sheets of its figure and the key that tells
- * one meeting from the next. Where it stands is the scene's to say from where the mage is drawn
- * (`metFigure`).
+ * The archetype the player meets at this stop (D-541): its figure in its starting clothes, the frames
+ * its run off counts, and the key that tells one meeting from the next. Where it stands is the scene's
+ * to say from where the mage is drawn (`metFigure`).
  */
-export type SceneMet = { key: string; idle: SceneSprite; run: SceneSprite };
+export type SceneMet = { key: string } & Pick<
+  SceneDrawing["mage"],
+  "figure" | "dress" | "columns"
+>;
 
 /** The scene of the map run as plain data for drawing; pure, no DOM, no URL built from a name. */
 export type SceneDrawing = {
   standing: SceneStanding;
   mage: {
-    idle: SceneSprite;
-    run: SceneSprite;
     bend: SceneSprite;
-    death: SceneSprite;
+    /** Whose layers dress it. */
+    archetype: ArchetypeId;
     /** How the mage draws the parts a described movement names. */
     figure: Figure;
+    /** The layers the mage wears: what it has on its gear in this map run (D-540). */
+    dress: Dress;
+    /** Where the frames of standing, running and dying stand in the frames pictures of the layers. */
+    columns: Omit<SceneMageMotions, "bend">;
     /** The boxes of the glow of Otulina round this character. */
     glow: SceneGlowBoxes;
     goal: MageGoal;
@@ -92,15 +103,13 @@ export type SceneDrawing = {
   moment: SceneMoment | null;
 };
 
-const MAGES: Record<
-  ArchetypeId,
-  {
-    idle: ScenePicture;
-    run: ScenePicture;
-    bend: ScenePicture;
-    death: ScenePicture;
-  }
-> = SCENE_MAGES;
+const MAGES: Record<ArchetypeId, SceneMageMotions> = SCENE_MAGES;
+
+/** The motions of an archetype that are drawn from the layers. */
+function columnsOf(archetype: ArchetypeId): Omit<SceneMageMotions, "bend"> {
+  const { idle, run, death } = MAGES[archetype];
+  return { idle, run, death };
+}
 
 /**
  * How the scene stands; the reasons ordered as the game states them, the death first. The body row reads
@@ -125,11 +134,11 @@ function metOf(
 ): SceneMet | null {
   const archetype = state.discovery?.archetypes[0];
   if (standing !== "discovery" || archetype === undefined) return null;
-  const sheets = MAGES[archetype];
   return {
     key: `met:${run.minute}`,
-    idle: spriteOf(sheets.idle),
-    run: spriteOf(sheets.run),
+    figure: ARCHETYPE_FIGURES[archetype],
+    dress: dressOf(archetype, null),
+    columns: columnsOf(archetype),
   };
 }
 
@@ -300,7 +309,6 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   );
   if (character === undefined)
     throw new Error("the character of the map run is not in the team");
-  const sheets = MAGES[character.archetypeId];
   const props = MAPS[run.mapId].resources.map(({ id }) => ({
     resource: id,
     ...placedOf(SCENE_PROPS[id]),
@@ -311,11 +319,11 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   return {
     standing,
     mage: {
-      idle: spriteOf(sheets.idle),
-      run: spriteOf(sheets.run),
-      bend: spriteOf(sheets.bend),
-      death: spriteOf(sheets.death),
+      bend: spriteOf(MAGES[character.archetypeId].bend),
+      archetype: character.archetypeId,
       figure: ARCHETYPE_FIGURES[character.archetypeId],
+      dress: dressOf(character.archetypeId, run.character.gear),
+      columns: columnsOf(character.archetypeId),
       glow: SCENE_GLOWS[character.archetypeId],
       goal: goalOf(run),
       doing,

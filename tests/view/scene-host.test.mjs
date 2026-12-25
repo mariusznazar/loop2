@@ -18,6 +18,7 @@ import {
   characterOf,
   doing,
   fileOf,
+  image,
   sent,
   waiting,
   withRun,
@@ -42,6 +43,9 @@ const paused = (state) => ({ ...state, paused: true });
 const dead = () =>
   withRun(doing(STICKS), { death: { minute: 4, cause: "hunger" } });
 const DIED = { kind: "characterDied", minute: 4, cause: "hunger" };
+// The first and the last frame of the mage's fall, of its six.
+const FALL_BEGINS = ["mage-death", 0];
+const LIES = ["mage-death", 5];
 
 /** The sticks gathered: the reading that carries it sends an icon to the character for 300 ms. */
 const GATHERED = {
@@ -240,8 +244,8 @@ test("the stage gets the canvas with its context, the pictures of its map and th
   assert.equal(canvas, canvases[0]);
   assert.deepEqual(context, { kind: "webgl2" });
   assert.equal(
-    pictures.get("/sprites/mage-run.png"),
-    "picture /sprites/mage-run.png",
+    pictures.get("/sprites/mage-body.png"),
+    "picture /sprites/mage-body.png",
   );
   assert.equal(look, "the look");
 });
@@ -383,7 +387,7 @@ const shownLandscape = (parts) => [
 
 test("entering a map asks for the common set and that of its kind alone", async () => {
   const bench = await onForest();
-  assert.ok(bench.hrefs.includes("/sprites/mage-run.png"));
+  assert.ok(bench.hrefs.includes("/sprites/mage-body.png"));
   assert.deepEqual(
     bench.hrefs.filter((href) => /marsh|dunes/.test(href)),
     own("marsh"),
@@ -585,7 +589,7 @@ test("a walk cut by a death stops at the place reached and the character falls t
   bench.pass(160);
   bench.host.read(dead(), [DIED]);
   const fallen = characterOf(only(bench));
-  assert.deepEqual([fileOf(fallen), fallen.x], ["mage-death.png", 216.75]);
+  assert.deepEqual([fileOf(fallen), fallen.x], ["mage-death", 216.75]);
 });
 
 test("a character whose walk is over turns to the creature that attacks it", async () => {
@@ -615,15 +619,14 @@ test("the effect of a death plays frame by frame while the scene stands, then no
   bench.pass(90_000);
   bench.host.read(dead(), [DIED]);
   const first = only(bench);
-  assert.equal(characterOf(first).frame, 0);
+  assert.deepEqual(image(characterOf(first)), FALL_BEGINS);
   const length = first.momentEnds - 95_000;
   assert.ok(length > 0);
   bench.frame(length - 1);
   assert.equal(only(bench).moves, true);
   assert.equal(bench.asked(), 1);
   bench.frame(1);
-  const last = characterOf(only(bench));
-  assert.equal(last.frame, last.picture.frames - 1);
+  assert.deepEqual(image(characterOf(only(bench))), LIES);
   assert.equal(bench.asked(), 0);
 });
 
@@ -769,12 +772,11 @@ for (const [name, put] of Object.entries(HIDDEN)) {
     // decision: D-317 "The three moments in which time stands still"
     const bench = await standing(doing(STICKS));
     bench.host.read(dead(), [DIED]);
-    assert.equal(characterOf(only(bench)).frame, 0);
+    assert.deepEqual(image(characterOf(only(bench))), FALL_BEGINS);
     put(bench, true);
     put(bench, false);
     const shown = only(bench);
-    const { frame, picture } = characterOf(shown);
-    assert.equal(frame, picture.frames - 1);
+    assert.deepEqual(image(characterOf(shown)), LIES);
     assert.equal(shown.momentEnds, null);
     assert.equal(bench.asked(), 0);
   });
@@ -821,8 +823,7 @@ test("a change to reduced motion ends a walk and a moment, and a change back pla
   fall.drawn();
   for (const reduced of [true, false]) {
     fall.reducedMotion.set(reduced);
-    const { frame, picture } = characterOf(only(fall));
-    assert.equal(frame, picture.frames - 1);
+    assert.deepEqual(image(characterOf(only(fall))), LIES);
     assert.equal(fall.asked(), 0);
   }
 });
@@ -867,7 +868,7 @@ test("a moment that begins with the map run started plays", async () => {
   const bench = await standing(doing(EXPLORE));
   const { events } = restart(doing(STICKS));
   bench.host.read(dead(), [...events, DIED]);
-  assert.equal(characterOf(only(bench)).frame, 0);
+  assert.deepEqual(image(characterOf(only(bench))), FALL_BEGINS);
   assert.equal(bench.asked(), 1);
 });
 
@@ -878,8 +879,7 @@ test("a new game view begins with a first draw, which plays nothing of what its 
   assert.equal(bench.host.elements(), null);
   assert.equal(bench.asked(), 0);
   bench.host.read(dead(), [DIED]);
-  const { frame, picture } = characterOf(only(bench));
-  assert.equal(frame, picture.frames - 1);
+  assert.deepEqual(image(characterOf(only(bench))), LIES);
 });
 
 // --- what the page draws over the canvas -----------------------------------------------------------

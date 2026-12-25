@@ -89,13 +89,14 @@ const until = (end, action, { pace = 1, minute = 0, carry = 0 } = {}) => ({
 /** What the character is at an instant: the sheet that shows, or the place of its image. */
 function showing(scene, ms) {
   const { character } = scene.at(ms);
-  if (!("layers" in character)) return fileOf(character).split(".")[0];
+  const file = fileOf(character);
+  if (file !== "mage-parts") return file.split(".")[0];
   // The mage's torso, in a cell of 48 pixels, stands in the middle of its frame of 64, so its left
   // edge is off the eighth column by the shift of the image.
   const torso = ARCHETYPE_FIGURES.elementalMage.torso.upright;
   const body = character.layers.find(
     ({ picture, cell }) =>
-      picture.file === torso.picture.file && cell === torso.cell,
+      picture.file === "mage-body-parts.png" && cell === torso.cell,
   );
   return Math.abs(body.x - 8);
 }

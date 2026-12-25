@@ -166,6 +166,7 @@ function Tile({
             <CharacterPortrait
               archetypeId={character.archetypeId}
               size="tile"
+              gear={character.gear}
             />
           ),
           line: tileLine(state, character.id, nowMs).map(

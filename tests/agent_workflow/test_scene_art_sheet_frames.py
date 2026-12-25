@@ -145,14 +145,14 @@ class SheetFrames(unittest.TestCase):
             self.assertIn("frame 0: figure 3 px wide, 5 px high (x 2-5, y 1-6", result.stdout)
             self.assertIn("frame 1: no visible pixel", result.stdout)
 
-    def test_the_box_of_the_visible_pixels_of_frame_0_of_the_idle_files_of_the_wolf_and_the_mage(
-        self,
-    ):
-        # Frame 0 of each file, its frames 64 px wide: the wolf's figure is 62 px wide and 32 px
-        # high, the mage's 22 px wide and 34 px high.
+    def test_the_box_of_the_visible_pixels_of_the_standing_wolf_and_the_standing_mage(self):
+        # Frame 0 of the wolf's idle file, its frames 64 px wide, is 62 px wide and 32 px high; the
+        # standing mage, the third frame of its bending, is 22 px wide and 34 px high.
         wolf = os.path.join(support.SPRITES, "wolf-idle.png")
-        mage = os.path.join(support.SPRITES, "mage-idle.png")
-        result = support.run_script("sheet-frames.mjs", "measure", wolf, mage, "--frame", "64")
+        bend, _ = support.read_png(os.path.join(support.SPRITES, "mage-bend.png"))
+        with tempfile.TemporaryDirectory() as directory:
+            mage = support.write_png(directory, "mage.png", [row[128:192] for row in bend])
+            result = support.run_script("sheet-frames.mjs", "measure", wolf, mage, "--frame", "64")
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         self.assertIn(
@@ -161,7 +161,7 @@ class SheetFrames(unittest.TestCase):
         )
         self.assertIn(
             "figure 22 px wide, 34 px high",
-            next(line for line in lines if "mage-idle.png frame 0" in line),
+            next(line for line in lines if "mage.png frame 0" in line),
         )
         self.assertIn("height 1.06 times, width 0.35 times", result.stdout)
 

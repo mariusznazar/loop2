@@ -59,6 +59,7 @@ import {
   newMapRun,
   type GameEvent,
 } from "./run.js";
+import type { TurnGear } from "./combat.js";
 import type {
   ArchetypeFigure,
   Character,
@@ -78,6 +79,9 @@ import type { Traits } from "./data/traits.js";
 
 /** What every state-changing function of the game returns. */
 export type GameResult = { state: GameState; events: GameEvent[] };
+
+/** The gear each turn of a resolved fight left, where one was resolved; else no field. */
+type Fought = { gearAfterTurns?: TurnGear[] };
 
 const MS_PER_SECOND = 1000;
 
@@ -650,7 +654,10 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * time calls `settleDeath` and `settleCompletion`, as a saved document holding a death unsettled is
  * refused at the load (D-221).
  */
-export function advanceMinutes(state: GameState, minutes: number): GameResult {
+export function advanceMinutes(
+  state: GameState,
+  minutes: number,
+): GameResult & Fought {
   if (
     typeof minutes !== "number" ||
     !Number.isInteger(minutes) ||
@@ -669,7 +676,7 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (span.revealed)
     next = { ...next, discovery: span.revealed, paused: !mapRunEnded(run) };
   if (run.completion) next = completionSettled(next, run, map);
-  return { state: next, events: span.events };
+  return { state: next, events: span.events, ...span.fought };
 }
 
 /** What a span of game minutes leaves, before its map run is put back into the game state. */
@@ -687,6 +694,8 @@ type Span = {
   /** What the minute that stopped the span revealed; null where no discovery stopped it. */
   revealed: Understanding | null;
   events: GameEvent[];
+  /** Of the last fight resolved in the span. */
+  fought: Fought;
 };
 
 /**
@@ -702,6 +711,7 @@ function passMinutes(
   minutes: number,
 ): Span {
   const events: GameEvent[] = [];
+  const fought: Fought = {};
   let current = state;
   let run: MapRun = start;
   let record = recordOf(start);
@@ -732,6 +742,8 @@ function passMinutes(
       program = programNow();
     }
     const finished = finishMinute(stepped, map, program);
+    if (finished.gearAfterTurns)
+      fought.gearAfterTurns = finished.gearAfterTurns;
     // Collect the entire minute once in catalog order, including its attack, after the
     // earlier discovery has already informed the program used by this final phase.
     const together = finished.events.some(
@@ -773,7 +785,7 @@ function passMinutes(
     ));
     if (mapRunEnded(run) || revealed) break;
   }
-  return { state: current, run, record, copy, revealed, events };
+  return { state: current, run, record, copy, revealed, events, fought };
 }
 
 /**

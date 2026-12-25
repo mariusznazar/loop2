@@ -23,13 +23,21 @@ const BODY = { file: "made-body.png", width: 6, height: 10, frames: 1 };
 /** Two cells, each 8 wide and 4 high. */
 const ARM = { file: "made-arm.png", width: 8, height: 4, frames: 2 };
 const STONE = { file: "made-stone.png", width: 20, height: 20, frames: 1 };
+/** Three lines of two cells, each cell 8 wide and 4 high. */
+const LINED = {
+  file: "made-lined.png",
+  width: 8,
+  height: 4,
+  frames: 2,
+  rows: 3,
+};
 
 const LOOK = {
   otulinaGlow: { colour: 0xffffff, coreOpacity: 0.5, rimOpacity: 0.2 },
 };
 
 const PICTURES = new Map(
-  [BODY, ARM, STONE].map((picture) => [
+  [BODY, ARM, STONE, LINED].map((picture) => [
     spriteOf(picture).href,
     { file: picture.file, width: picture.width, height: picture.height },
   ]),
@@ -344,6 +352,44 @@ test("two halves of one cell and the whole cell are three different pictures", (
   assert.deepEqual(lower[0], [0, 0.5]);
   assert.deepEqual(whole[0], [0, 1]);
   assert.deepEqual(whole[2], [0, 0]);
+});
+
+// Cell 3 is the second of the middle line, cell 4 the first of the last one.
+for (const [name, cell, mirrored, [left, right, top, low]] of [
+  ["on the middle line", 3, false, [0.5, 1, 2 / 3, 1 / 3]],
+  ["on the last line", 4, false, [0, 0.5, 1 / 3, 0]],
+  ["on the middle line, mirrored", 3, true, [1, 0.5, 2 / 3, 1 / 3]],
+]) {
+  test(`a cell ${name} of a picture of several lines shows that line`, () => {
+    const figure = figureOf([layer(LINED, 2, 3, { cell, mirrored })]);
+    const shown = corners(drawn({ things: [figure] })[0]).flat();
+    const expected = [left, top, right, top, left, low, right, low];
+    assert.equal(shown.length, expected.length);
+    for (const [at, value] of shown.entries())
+      assert.ok(Math.abs(value - expected[at]) < 1e-6, `${shown}`);
+  });
+}
+
+/** The share of grey the material's shader gets. */
+function greyShareOf({ material }) {
+  const shader = {
+    vertexShader: "#include <fog_vertex>\n",
+    fragmentShader: "void main() {\n#include <map_fragment>\n}",
+    uniforms: {},
+  };
+  material.onBeforeCompile(shader);
+  return shader.uniforms.greyShare.value;
+}
+
+test("a grey figure is grey in the cards of every layer, and a figure in colour in none", () => {
+  // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
+  const layers = [layer(ARM, 8, 3), layer(BODY, 4, 6)];
+  const grey = figureOf(layers, { grey: true });
+  const colour = figureOf(layers, { x: 200, grey: false });
+  assert.deepEqual(
+    drawn({ things: [grey, colour] }).map(greyShareOf),
+    [1, 1, 0, 0],
+  );
 });
 
 test("the glow lies right under the thing named as the character, under all its layers", () => {

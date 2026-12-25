@@ -3,7 +3,14 @@
 // state and of the moment, what its purchase and stop hand to the page, and which buttons refuse.
 // Real focus order, rendering and motion are the browser check's (D-88), so a focus case here holds
 // only what jsdom shows, and a colour case reads which token a rule of the real stylesheet lands on.
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  press,
+  settle,
+  withPage,
+} from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { declarationsOf } from "./rule-reading.mjs";
 import { test } from "node:test";
@@ -19,11 +26,9 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
-import {
-  CHARACTER_FIGURE,
-  SCENE_MAGES,
-} from "../../dist/browser/sim/data/scene.js";
+import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { standingStrip } from "../../dist/browser/view/standing-strip.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
@@ -125,6 +130,20 @@ const LOOP = {
 
 /** Opens the tree whose fold the screen labels with the tree's name, by a click on that fold. */
 const openTree = (root, name) => press(buttonLabelled(root, name));
+
+/** The canvases of the screen's two standing figures: the header card's and the one among the slots. */
+const headerCanvas = (root) =>
+  root.querySelector(".character-header .standing-figure canvas");
+const slotsCanvas = (root) =>
+  root.querySelector(".character-figure .standing-figure canvas");
+
+/** The layers of a mage in the starting clothes. */
+const STARTING_MAGE = [
+  "mage-body.png",
+  "mage-start-head.png",
+  "mage-start-legs.png",
+  "mage-start-torso.png",
+];
 
 /** The tile of the branch named `name`, found by its „Kup”. */
 const tileOf = (root, name) =>
@@ -335,31 +354,32 @@ test("the header card stands as a card of a section, on panel with its frame in 
   });
 });
 
-// Catches the picture drawn at the size of the card on Siedziba, in the sheet of another archetype, moving,
-// read aloud, or taking a click or a key.
-test("the picture in the header card is the one of the shared part at its larger size, drawn from the archetype's idle sheet, hidden from a reader of the screen with no control", async () => {
-  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+// Catches the picture drawn at the size of the card on Siedziba, as the sheet of another archetype or of
+// the starting clothes behind a dressed figure, moving, read aloud, or taking a click or a key.
+test("the picture in the header card is the one of the shared part at its larger size, the standing figure in the character's gear, hidden from a reader of the screen with no control", async () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
     const camp = stateWith();
     await mount(page, propsOf(camp));
+    await settle();
     const picture = headerOf(page.root).firstElementChild;
     assert.ok(picture.classList.contains("character-portrait-head"));
     assert.equal(picture.getAttribute("aria-hidden"), "true");
     assert.equal(picture.textContent, "");
     assert.equal(picture.querySelector("button, a, input, [tabindex]"), null);
-    assert.equal(
-      picture.style.backgroundImage,
-      `url("/sprites/${SCENE_MAGES[CREATED_ARCHETYPE].idle.file}")`,
-    );
+    assert.equal(picture.style.backgroundImage, "", "no sheet behind it");
+    assert.deepEqual(drawnOn(headerCanvas(page.root)), STARTING_MAGE);
+    assert.equal(picture.querySelector(".standing-figure-moving"), null);
     assert.equal(
       declared(picture, "width"),
       "var(--portrait-head-size)",
       "the field of 96 px",
     );
     assert.equal(
-      declared(picture, "background-size")?.replace(/\s+/g, " "),
-      "var(--portrait-head-sheet-width) var(--portrait-head-sheet-height)",
-      "the sheet at the scale 2.25",
+      declared(picture.querySelector(".standing-figure"), "height"),
+      "var(--portrait-head-sheet-height)",
+      "the frame at the scale 2.25",
     );
     assert.equal(declared(picture, "animation-name"), null, "it stands still");
   });
@@ -1101,21 +1121,23 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 
 // --- the tab „Wyposażenie”: the figure --------------------------------------------------------
 
-// Catches a figure drawn from another sheet or at another scale than twice the character's in the
+// Catches a figure drawn from other frames or at another scale than twice the character's in the
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the tab „Wyposażenie”, drawn from the character's sheet in the picture band at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
-  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
+test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
   // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
-  // decision: D-550 "Siedziba, the screen Postać and the scene show a standing figure from the same picture files."
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
     const camp = stateWith();
-    // The picture band draws the character, which is at the camp, from this sheet.
-    const sheet = campDrawing(camp).members[0].idle;
+    // The picture band draws the character, which is at the camp, at the size of this strip's frame.
+    const strip = standingStrip(campDrawing(camp).members[0].archetypeId);
     const { screen } = await mount(page, propsOf(camp));
+    await settle();
     const figure = () => page.root.querySelector(".character-figure");
     const check = () => {
       const gear = page.root.querySelector(".character-screen-gear");
@@ -1129,20 +1151,21 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
         1,
         "and nowhere else",
       );
-      assert.equal(
-        figure().querySelector("img").getAttribute("src"),
-        sheet.href,
+      assert.ok(
+        figure().querySelector(".standing-figure-moving"),
+        "it moves in its standing frames",
       );
+      assert.deepEqual(drawnOn(slotsCanvas(page.root)), STARTING_MAGE);
       // The band draws a pixel of its pictures at 2 px; the figure at twice that, 4 px.
       const sprite = figure().querySelector(".character-figure-sprite");
-      assert.equal(sprite.style.width, `${sheet.width * 4}px`);
-      assert.equal(sprite.style.height, `${sheet.height * 4}px`);
+      assert.equal(sprite.style.width, `${strip.frameWidth * 4}px`);
+      assert.equal(sprite.style.height, `${strip.height * 4}px`);
       assert.equal(figure().style.width, `${CHARACTER_FIGURE.width * 4}px`);
       assert.equal(figure().style.height, `${CHARACTER_FIGURE.height * 4}px`);
       assert.equal(
         sprite.style.left,
-        `${((CHARACTER_FIGURE.width - sheet.width) / 2) * 4}px`,
-        "the sheet stands centred across the box",
+        `${((CHARACTER_FIGURE.width - strip.frameWidth) / 2) * 4}px`,
+        "the frame stands centred across the box",
       );
       assert.equal(sprite.style.bottom, "0px");
       assert.equal(figure().getAttribute("aria-hidden"), "true");
@@ -2219,5 +2242,117 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
     await inAct(() => screen.update(propsOf(gatheringAt(450, {}))));
     assert.deepEqual(rolesOf("Zwinne palce"), reached);
     assert.equal(nimble().disabled, false);
+  });
+});
+
+// Catches a header picture or a figure among the slots drawn from another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman in the header card and among the slots", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389)"
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    await mount(page, propsOf(stateWith({ archetypeId: "craftsman" })));
+    await settle();
+    const craftsman = [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ];
+    assert.deepEqual(
+      drawnOn(headerCanvas(page.root)),
+      craftsman,
+      "the header card",
+    );
+    assert.deepEqual(
+      drawnOn(slotsCanvas(page.root)),
+      craftsman,
+      "among the slots",
+    );
+  });
+});
+
+// Catches a figure or a header picture that keeps the starting clothes, that keeps a thing the player took
+// off until the screen is entered again, that wears the gear of the manual map run in place of the tiles',
+// and a worn place left out of the figures.
+test("the figure among the slots and the picture in the header card wear what the tiles of the gear show, at once after a put on or a take off, also in a manual map run whose worn thing broke", async () => {
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show"
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  // decision: D-445 "The figure wears what the character has on its gear at the head, the torso, the legs, the second hand and the back, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const bare = stateWith();
+    const wearing = (gear) =>
+      stateWith({ gear: { ...bare.team.characters[0].gear, ...gear } });
+    const { screen } = await mount(page, propsOf(bare));
+    await settle();
+    const bothWear = (files, message) => {
+      for (const canvas of [slotsCanvas, headerCanvas])
+        assert.deepEqual(drawnOn(canvas(page.root)), files, message);
+    };
+    const show = (state) => inAct(() => screen.update(propsOf(state)));
+    for (const [slot, item, files] of [
+      [
+        "head",
+        "fiberCap",
+        [
+          "mage-body.png",
+          "mage-fiber-cap.png",
+          "mage-start-legs.png",
+          "mage-start-torso.png",
+        ],
+      ],
+      [
+        "torso",
+        "furTunic",
+        [
+          "mage-body.png",
+          "mage-fur-tunic.png",
+          "mage-start-head.png",
+          "mage-start-legs.png",
+        ],
+      ],
+      [
+        "legs",
+        "fiberLeggings",
+        [
+          "mage-body.png",
+          "mage-fiber-leggings.png",
+          "mage-start-head.png",
+          "mage-start-torso.png",
+        ],
+      ],
+      ["secondHand", "hideShield", [...STARTING_MAGE, "mage-hide-shield.png"]],
+      ["back", "hideCarrier", [...STARTING_MAGE, "mage-hide-carrier.png"]],
+    ]) {
+      await show(wearing({ [slot]: item }));
+      bothWear([...files].sort(), `${item} put on`);
+      await show(bare);
+      bothWear(STARTING_MAGE, `${item} taken off`);
+    }
+    const worn = wearing({ head: "fiberCap" });
+    const started = send(worn, { mapId: "forest", characterId: ID }, 1).state;
+    const broken = {
+      ...started,
+      run: {
+        ...started.run,
+        character: {
+          ...started.run.character,
+          gear: { ...started.run.character.gear, head: null },
+        },
+      },
+    };
+    await show(broken);
+    bothWear(
+      [
+        "mage-body.png",
+        "mage-fiber-cap.png",
+        "mage-start-legs.png",
+        "mage-start-torso.png",
+      ],
+      "the cap the tile still shows",
+    );
   });
 });

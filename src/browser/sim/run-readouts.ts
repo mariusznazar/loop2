@@ -2,7 +2,7 @@
 // „Teraz” and „Potem”, and the turns of the attack under way. They read the state and change
 // nothing, so they change with the screen and not with the commands of `game.ts`, from which they
 // take only the span of the game, to read ahead.
-import { attackContext } from "./combat.js";
+import { attackContext, type TurnGear } from "./combat.js";
 import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
@@ -117,12 +117,12 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
 }
 
 /**
- * What the attack under way comes to: the turns with their outcome, or none of them because the map
- * is solved in an earlier minute of the attack (D-71), or none counted yet because the attack ends
- * farther away than a fight lasts, or no attack under way.
+ * What the attack under way comes to: the turns with their outcome and the gear each of them leaves,
+ * or none of them because the map is solved in an earlier minute of the attack (D-71), or none counted
+ * yet because the attack ends farther away than a fight lasts, or no attack under way.
  */
 export type EncounterTurns =
-  | { kind: "turns"; result: CombatResult }
+  | { kind: "turns"; result: CombatResult; gearAfterTurns: TurnGear[] }
   | { kind: "mapSolvedFirst" }
   | { kind: "notYet" }
   | { kind: "noEncounter" };
@@ -153,7 +153,12 @@ function countTurns(state: GameState): EncounterTurns {
   // The game's own minutes, so that the turns read the campfires and the tiles as they will stand
   // in the minute of the turns (D-141); one by one, since a span stops at a discovery.
   let passed = state;
-  while (passed.run!.activeCombat) passed = advanceMinutes(passed, 1).state;
+  let gearAfterTurns: TurnGear[] | undefined;
+  while (passed.run!.activeCombat)
+    ({ state: passed, gearAfterTurns } = advanceMinutes(passed, 1));
   const result = passed.run!.lastCombat!.result;
-  return result ? { kind: "turns", result } : { kind: "mapSolvedFirst" };
+  // The minute that gives the result gives the gear of its turns.
+  return result
+    ? { kind: "turns", result, gearAfterTurns: gearAfterTurns! }
+    : { kind: "mapSolvedFirst" };
 }

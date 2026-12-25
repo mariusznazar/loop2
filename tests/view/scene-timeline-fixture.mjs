@@ -58,18 +58,60 @@ export const doing = (action, patch) =>
 export const waiting = () => during({ kind: "wait" });
 
 const FIGURES = /^\/sprites\/(mage|craftsman)-/;
-/** The file a thing shows, of a figure put together from parts the file of its parts. */
-export const fileOf = (thing) =>
-  "layers" in thing
-    ? thing.layers[0].picture.file
-    : thing.picture.href.replace("/sprites/", "");
+// A layer of a character's own body, in a ready frame or in the drawings of its parts.
+const BODY = /^(mage|craftsman)-body(-parts)?\.png$/;
+// The columns of the frames pictures of the layers, the motions side by side: how many frames each
+// takes. Written out here, so that a frame told wrong by the code under test shows.
+const MOTIONS = {
+  mage: [
+    ["idle", 4],
+    ["run", 6],
+    ["death", 6],
+  ],
+  craftsman: [
+    ["idle", 4],
+    ["run", 6],
+    ["death", 8],
+  ],
+};
+
+/** The motion and the frame of a column of the frames picture of a layer of the character. */
+function motionAt(who, column) {
+  let frame = column;
+  for (const [motion, frames] of MOTIONS[who]) {
+    if (frame < frames) return { motion, frame };
+    frame -= frames;
+  }
+  throw new Error(`no motion at column ${column}`);
+}
+
+/**
+ * What a thing shows: of a thing of one picture its file and frame; of a ready figure of layers the
+ * character and the motion it stands in, as `mage-idle`, and the frame of the motion; of a figure put
+ * together from parts the character and `parts`.
+ */
+function told(thing) {
+  if (!("layers" in thing))
+    return {
+      file: thing.picture.href.replace("/sprites/", ""),
+      frame: thing.frame,
+    };
+  const body = thing.layers.find(({ picture }) => BODY.test(picture.file));
+  // A figure with no dress is the drawings of its parts alone.
+  if (body === undefined) return { file: thing.layers[0].picture.file };
+  const [, who, parts] = BODY.exec(body.picture.file);
+  if (parts) return { file: `${who}-parts` };
+  const { motion, frame } = motionAt(who, body.cell % body.picture.frames);
+  return { file: `${who}-${motion}`, frame };
+}
+export const fileOf = (thing) => told(thing).file;
 export const characterOf = (shown) =>
   shown.things.find(
     (thing) => "layers" in thing || FIGURES.test(thing.picture.href),
   );
 
 /** The file and the frame that show. */
-export const image = (thing) => [fileOf(thing), thing.frame];
+export const image = (thing) => [told(thing).file, told(thing).frame];
 
 /**
  * A scene that takes readings and is asked what it shows, each at a scene time and a moment time in

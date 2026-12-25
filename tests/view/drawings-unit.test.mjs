@@ -385,7 +385,7 @@ test("a cell of a described movement gives the stage the figure of layers facing
   // The lowest filled row of the torso, its row 25, falls on row 61 of the frame, over the two rows of
   // the sink; the base of the torso, its column 10, stands over column 30, and over 34 where mirrored.
   const layer = { picture: TORSO, cell: 0, y: 36, turns: 0 };
-  const figure = { y: 136, width: 64, height: 64, sink: 2 };
+  const figure = { y: 136, width: 64, height: 64, sink: 2, grey: false };
   assert.deepEqual(bench.draws[0].shown.things, [
     {
       ...figure,
@@ -809,4 +809,102 @@ test("the page tells of all canvases whose sight changed at one instant in one c
       ["two", true],
     ],
   ]);
+});
+
+/** A layer of made pictures, a frames sheet of twenty columns and a sheet of parts. */
+const layer = (name) => ({
+  frames: { file: `${name}.png`, width: 64, height: 64, frames: 20, rows: 6 },
+  parts: { file: `${name}-parts.png`, width: 16, height: 32, frames: 1 },
+});
+
+const WARDROBE = {
+  archetype: "made",
+  layers: {
+    made: {
+      body: layer("body"),
+      start: {
+        head: layer("hat"),
+        torso: layer("shirt"),
+        legs: layer("hose"),
+      },
+      worn: { coat: layer("coat") },
+    },
+  },
+};
+
+const COAT = { torso: "coat" };
+
+/** A cell of the death of a figure of layers: two frames from column four, grey. */
+const ready = () => ({
+  label: "obecny",
+  loads: [],
+  drawing: {
+    kind: "ready",
+    figure: { frame: { width: 64, height: 64 }, sink: 2 },
+    wardrobe: WARDROBE,
+    columns: { first: 4, frames: 2 },
+    x: 144,
+    y: 138,
+    grey: true,
+  },
+});
+
+const filesOf = ({ layers }) =>
+  [...new Set(layers.map(({ picture }) => picture.file))].sort();
+const hrefs = (...names) => names.map((name) => `${name}.png`);
+
+test("a cell of a ready motion gives the stage a grey or coloured figure of the layers of the chosen outfit", () => {
+  const bench = setUp();
+  const cell = ready();
+  bench.see(bench.place(rowOf(cell), cell));
+  bench.frame(160);
+  const [first, second] = bench.draws.map(({ shown }) => shown.things[0]);
+  assert.deepEqual(
+    { ...first, layers: null },
+    {
+      layers: null,
+      faces: "right",
+      x: 144,
+      y: 136,
+      width: 64,
+      height: 64,
+      sink: 2,
+      grey: true,
+    },
+  );
+  assert.deepEqual(filesOf(first), hrefs("body", "hat", "hose", "shirt"));
+  // The body fills all six depths, in the column of the sheet's frame.
+  const cellsOfBody = (figure) =>
+    figure.layers
+      .filter(({ picture }) => picture.file === "body.png")
+      .map((each) => each.cell);
+  assert.deepEqual(cellsOfBody(first), [4, 24, 44, 64, 84, 104]);
+  assert.deepEqual(cellsOfBody(second), [5, 25, 45, 65, 85, 105]);
+});
+
+test("another outfit draws the figures of layers anew and nothing that wears nothing", () => {
+  const bench = setUp();
+  const cell = ready();
+  const moved = described([postureAt(0)]);
+  moved.drawing.wardrobe = WARDROBE;
+  const sheet = sprite("bush", 1);
+  const canvases = [cell, moved, sheet].map((each) =>
+    bench.place(rowOf(each), each),
+  );
+  bench.see(...canvases);
+  const choose = (gear) =>
+    bench.unit.choose({ landscape: FOREST, hour: HOUR, warmth: 0, gear });
+  const [ofReady, ofMoved] = canvases;
+  const wears = (canvas) => filesOf(canvas.copies.at(-1).shown.things[0]);
+  assert.deepEqual(wears(ofMoved), ["body-parts.png", "shirt-parts.png"]);
+
+  choose(COAT);
+  assert.deepEqual(copiesOf(canvases), [2, 2, 1]);
+  assert.deepEqual(wears(ofReady), hrefs("body", "coat", "hat", "hose"));
+  assert.deepEqual(wears(ofMoved), ["body-parts.png", "coat-parts.png"]);
+
+  choose(COAT);
+  assert.deepEqual(copiesOf(canvases), [2, 2, 1]);
+  choose(null);
+  assert.deepEqual(wears(ofReady), hrefs("body", "hat", "hose", "shirt"));
 });

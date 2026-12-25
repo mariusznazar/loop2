@@ -12,6 +12,11 @@ export type ScenePicture = {
   height: number;
   /** Frames the file holds in a row from its left edge; a still picture holds one. */
   frames: number;
+  /**
+   * Lines of such rows the file holds from its top edge, one where not given. A frame is counted
+   * along a line and then down.
+   */
+  rows?: number;
 };
 
 /**
@@ -72,47 +77,56 @@ export const SCENE = {
   clearingX: 144,
   /**
    * Left edge of the mage's frame at the right edge of the frame, always the same place. The standing
-   * mage takes columns 21 to 42 and rows 30 to 63 of its frame, so at 275 its last column is 317, inside
-   * the frame of 336; the envelope of columns 20 to 44 ends at 319, with 16 pixels to spare.
+   * mage in its starting clothes takes columns 21 to 42 and rows 30 to 63 of its frame, so at 275
+   * its last column is 317, inside the frame of 336; the envelope of columns 20 to 44 ends at 319, with 16 pixels to spare.
    */
   rightEdgeX: 275,
   /** The way the mage faces where it stands there: off the frame, where its way leads. */
   rightEdgeFaces: "right",
 } as const;
 
+/** The columns of a layer's frames picture one motion takes: the first and how many. */
+export type SceneLayerColumns = { first: number; frames: number };
+
 /**
- * The sheets of each archetype, by the archetype of the character: idle, run, bend and death, each in
- * its frame size. Both characters' sheets are the game's own drawings, joined from their parts by
- * `scripts/mage-sprites.mjs` and `scripts/craftsman-sprites.mjs` (D-539). The frames of the mage's bend
- * sheet are the full bend, the half bend, the standing frame and the half bend again, so that a loop of
- * them bends and rises; the craftsman's bend sheet is six frames. No action shows a bend sheet now, since
- * each resource is gathered in a described movement (D-710). The death sheet
- * of the mage is six frames in which it falls and lies, the last frame the mage lying down, which is where
- * the sheet stands once it has played and wherever the scene shows the last image of a death at once
- * (D-322). The craftsman's death sheet has its own frame count, eight, as the data below gives it.
+ * What each motion of an archetype is drawn from: standing, running and dying by the columns their
+ * frames take in the frames picture of each of its layers (worn-things.ts), a column for each frame,
+ * the motions side by side in this order, and bending by a sheet of its own, a finished picture
+ * (D-710).
+ */
+export type SceneMageMotions = {
+  idle: SceneLayerColumns;
+  run: SceneLayerColumns;
+  bend: ScenePicture;
+  death: SceneLayerColumns;
+};
+
+/**
+ * The motions of each archetype, by the archetype of the character. Both characters' pictures are the
+ * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs` and
+ * `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
+ * standing, running and dying, and the bend sheet in the starting clothes. The frames of the mage's
+ * bend sheet are the full bend, the half bend, the standing frame and the half bend again, so that a
+ * loop of them bends and rises; the craftsman's bend sheet is six frames. No action shows a bend sheet
+ * now, since each resource is gathered in a described movement (D-710). The mage's frames of dying are
+ * six, in which it falls and lies, the last one the mage lying down, which is where the scene stands
+ * once they have played and wherever it shows the last image of a death at once (D-322). The
+ * craftsman's frames of dying have their own count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {
   elementalMage: {
-    idle: { file: "mage-idle.png", width: 64, height: 64, frames: 4 },
-    run: { file: "mage-run.png", width: 64, height: 64, frames: 6 },
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
     bend: { file: "mage-bend.png", width: 64, height: 64, frames: 4 },
-    death: { file: "mage-death.png", width: 64, height: 64, frames: 6 },
+    death: { first: 10, frames: 6 },
   },
   craftsman: {
-    idle: { file: "craftsman-idle.png", width: 64, height: 64, frames: 4 },
-    run: { file: "craftsman-run.png", width: 64, height: 64, frames: 6 },
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
     bend: { file: "craftsman-bend.png", width: 64, height: 64, frames: 6 },
-    death: { file: "craftsman-death.png", width: 64, height: 64, frames: 8 },
+    death: { first: 10, frames: 8 },
   },
-} as const satisfies Record<
-  ArchetypeId,
-  {
-    idle: ScenePicture;
-    run: ScenePicture;
-    bend: ScenePicture;
-    death: ScenePicture;
-  }
->;
+} as const satisfies Record<ArchetypeId, SceneMageMotions>;
 
 /**
  * A box of the glow of Otulina in a character's frame: how many columns from the frame's left edge it
@@ -133,7 +147,7 @@ export type SceneGlowBoxes = { standing: SceneGlowBox; lying: SceneGlowBox };
 /**
  * The boxes of the glow of Otulina by the archetype of the character. The mage's standing box reaches 13
  * pixels beyond the sides of its standing figure and 12 over and under it, and its lying box the same
- * round the last frame of its death sheet, where it lies. The craftsman's boxes are centred on its
+ * round the last of its frames of dying, where it lies. The craftsman's boxes are centred on its
  * narrower figure in the same two places and reach about 18 pixels beyond its sides.
  */
 export const SCENE_GLOWS = {
@@ -419,8 +433,8 @@ export const SCENE_PROPS = {
  * on the scene alone (D-315), and as wide as the widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
  * picture, the rectangle 26 × 21 at 179, 75 of the pack's sheet of interior props with every pixel moved
  * unchanged, the same at every count of what it holds (D-271). The fire is
- * the burning fire of the scene (`SCENE_FIRE`), always burning, and a character stands in its idle sheet
- * (`SCENE_MAGES`), so the picture band names no archetype of its own.
+ * the burning fire of the scene (`SCENE_FIRE`), always burning, and a character stands in its standing
+ * frames (`SCENE_MAGES`), so the picture band names no archetype of its own.
  *
  * A character takes `cell` pixels of the row, its frame reaching beyond the cell on both sides, where the
  * frame is transparent. The row, the fire and the chest are `gap` pixels apart. `lift` is how far above
@@ -443,11 +457,12 @@ export const CAMP = {
 
 /**
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of
- * its picture: the character's idle sheet of `SCENE_MAGES`, the picture a character of the picture band
- * stands in, in a box that shows the figure and leaves out the frame's empty rows. In every frame of its
- * idle sheet the mage stands within columns 21 to 42 and rows 30 to 63 of its frame of 64 × 64, and the
- * craftsman within the same, so a box of 32 × 34 with the frame centred across it and its bottom edge
- * on the box's bottom edge holds each whole, the mage reaching the top row of the box.
+ * its picture: the character's standing frames of `SCENE_MAGES`, laid of the layers of its dress, the
+ * picture a character of the picture band stands in, in a box that shows the figure and leaves out the
+ * frame's empty rows. In every standing frame, in any dress, both characters stand within columns 20 to
+ * 44 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred across it
+ * and its bottom edge on the box's bottom edge holds each whole, the mage reaching the top row of the
+ * box.
  */
 export const CHARACTER_FIGURE = { width: 32, height: 34 } as const satisfies {
   width: number;

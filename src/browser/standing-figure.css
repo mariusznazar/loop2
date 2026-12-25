@@ -1,0 +1,30 @@
+/*
+ * The standing figure of a character as the pages show it (standing-figure.tsx): the canvas holds all
+ * standing frames side by side, `--frames` is their number, and the box of the place shows one of
+ * them, the first where it stands still. The place gives the box its size.
+ */
+.standing-figure {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.standing-figure canvas {
+  display: block;
+  width: calc(var(--frames) * 100%);
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/*
+ * The frames change every 160 ms (D-319, D-389, D-445), only where the place asks for motion and the
+ * system's setting asks for no less of it (D-317); the keyframes `scene-frames` stand in styles.css.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .standing-figure-moving canvas {
+    animation-name: scene-frames;
+    animation-duration: calc(var(--frames) * 160ms);
+    animation-timing-function: steps(var(--frames));
+    animation-iteration-count: infinite;
+  }
+}

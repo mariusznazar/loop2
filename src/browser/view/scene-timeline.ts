@@ -45,7 +45,7 @@ import {
   WALK_MS,
 } from "./scene-movement.js";
 import type { Doing, MovementData } from "./scene-movement.js";
-import type { SceneDrawing } from "./scene-picture.js";
+import type { SceneDrawing, SceneMet } from "./scene-picture.js";
 import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
 import {
@@ -53,9 +53,10 @@ import {
   FRAME_MS,
   loopFrame,
   onceFrame,
+  onSheet,
   ran,
+  readyFigure,
   sceneFigure,
-  sheetThing,
   sinceStart,
   thingOf,
 } from "./scene-thing.js";
@@ -328,7 +329,7 @@ function lyingNow(
     memory.fight?.place.creature ??
     creaturePlace(
       characterX(shown, instant),
-      drawing.mage.idle.width,
+      drawing.mage.figure.frame.width,
       SCENE_CREATURES[creature].bite.width,
       SCENE.width,
     );
@@ -359,8 +360,22 @@ function creatureEndThings(
 }
 
 /**
+ * The met archetype in one frame of a ready sheet, standing where `place` says: a figure of its
+ * starting clothes (D-322).
+ */
+function metThing(
+  { figure, dress, columns }: SceneMet,
+  sheet: "idle" | "run",
+  frame: number,
+  { x, y, faces }: Pick<SceneFigure, "x" | "y" | "faces">,
+): SceneFigure {
+  const column = columns[sheet].first + frame;
+  return readyFigure(figure, dress, column, { x, y, faces });
+}
+
+/**
  * The met archetype: standing beside the mage at the stop of its meeting, and after „Wznów” running off
- * to the right edge; its sheets face right. It stands beside the place where the mage is drawn, which for
+ * to the right edge; its frames face right. It stands beside the place where the mage is drawn, which for
  * a walk that is over at once under reduced motion is the walk's place, and the mage turns to it there.
  */
 function figureThings(
@@ -369,27 +384,20 @@ function figureThings(
   shown: Shown,
   instant: SceneInstant,
   lying: CreatureId | null,
-): { things: SceneThing[]; mageFaces: Facing | null } {
+): { things: SceneFigure[]; mageFaces: Facing | null } {
   const mage =
     onTheWay(shown, instant) && memory.round === null
       ? shown
       : { x: characterX(shown, instant), from: null };
   const standing = metFigure(drawing, mage, lying);
   const things =
-    standing === null
-      ? []
-      : [
-          thingOf(standing.idle, {
-            faces: standing.faces,
-            mirrored: standing.faces === "left",
-          }),
-        ];
+    standing === null ? [] : [metThing(standing.met, "idle", 0, standing)];
   const { shown: out, start } = memory.figureEffects;
   const share = effectShare(start, instant);
   if (out !== null && share !== null) {
-    const x = out.sprite.x + ran(out.run, share, instant);
-    const frame = onceFrame(out.sprite, share, instant);
-    things.push(thingOf(out.sprite, { frame, x }));
+    const x = out.x + ran(out.run, share, instant);
+    const frame = onceFrame(out.met.columns.run, share, instant);
+    things.push(metThing(out.met, "run", frame, { ...out, x }));
   }
   return { things, mageFaces: standing?.mageFaces ?? null };
 }
@@ -402,7 +410,7 @@ function momentLength(drawing: SceneDrawing, moment: SceneMoment): number {
         ? 0
         : PLAQUE_MS + (moment.plaques.length - 1) * PLAQUE_GAP_MS;
     case "death":
-      return drawing.mage.death.frames * FRAME_MS;
+      return drawing.mage.columns.death.frames * FRAME_MS;
     case "completion":
       return Math.max(...moment.specks.map((speck) => speck.delay)) + SPECK_MS;
   }
@@ -434,28 +442,24 @@ function momentPlayed(
 }
 
 /**
- * The character after its death, `passed` milliseconds into its fall or, at null, lying: the frames of
- * its death sheet, played once, which falls to the right. It falls toward the middle of the frame, so
- * that the fallen character lies inside the frame whichever way it faced, and it is grey (D-322).
+ * The character after its death, `passed` milliseconds into its fall or, at null, lying: a figure of its
+ * dress in the frames of dying, played once, which fall to the right. It falls toward the middle of the
+ * frame, so that the fallen character lies inside the frame whichever way it faced, and it is grey in
+ * every layer (D-322).
  */
-function fallenThing(
+function fallenFigure(
   drawing: SceneDrawing,
   shown: Shown,
   passed: number | null,
-): SceneThing {
-  const { death } = drawing.mage;
-  const last = death.frames - 1;
+): SceneFigure {
+  const { figure, dress, columns } = drawing.mage;
+  const last = columns.death.frames - 1;
+  const frame =
+    passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last);
   const faces = shown.x + SCENE.mageMiddle > SCENE.width / 2 ? "left" : "right";
-  return {
-    picture: death,
-    frame:
-      passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last),
-    x: shown.x,
-    y: SCENE.groundLine,
-    faces,
-    mirrored: faces === "left",
-    grey: true,
-  };
+  const place = { x: shown.x, y: SCENE.groundLine, faces } as const;
+  const column = columns.death.first + frame;
+  return { ...readyFigure(figure, dress, column, place), grey: true };
 }
 
 /**
@@ -489,11 +493,12 @@ function characterThing(
   const faces = lyingSide ?? toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet")
-    return sheetThing(mage[movement.sheet], shown.start, instant, place);
+    return onSheet(mage, movement.sheet, shown.start, instant, place);
   const still = ready || instant.reducedMotion;
   const passed = still ? null : sinceStart(start, instant);
   const image = movementImage(movement, passed, givenMs);
-  return sceneFigure(mage.figure, image, held, data.things, place);
+  const { figure, dress } = mage;
+  return sceneFigure(figure, image, held, data.things, place, dress);
 }
 
 /**
@@ -656,7 +661,7 @@ export function sceneAt(
   const view = viewShown(drawing, memory, moment.ends, instant);
   const turns = fightShown(drawing, memory, instant, data);
   const character = dead
-    ? fallenThing(drawing, shown, moment.passed)
+    ? fallenFigure(drawing, shown, moment.passed)
     : (turns?.character ??
       characterThing(
         drawing,

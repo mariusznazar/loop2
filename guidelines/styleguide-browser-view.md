@@ -156,9 +156,11 @@ w rozmiarze własnym, niezależnym od rozmiaru sceny, więc ten sam przy obu roz
 stoi w TypeScripcie (`src/browser/view/camp.tsx`, `src/browser/view/camp-picture.ts`) jako liczby pikseli
 obrazka razy rozmiar piksela obrazka, wpisane w style elementów, a jej liczby w danych gry, w
 `src/browser/sim/data/scene.ts`; arkusz stylów obozu nie wpisuje żadnej długości obrazka (D-349, D-389).
-Tak samo ludzik na ekranie Postać: rozmiar jego pola i położenie arkusza stoją w TypeScripcie
+Tak samo ludzik na ekranie Postać: rozmiar jego pola oraz rozmiar i położenie klatki w polu stoją w TypeScripcie
 (`src/browser/view/character-figure.tsx`) jako liczby pikseli obrazka razy rozmiar piksela obrazka, a pole
 w danych gry, w `src/browser/sim/data/scene.ts`; arkusz stylów ekranu nie wpisuje długości obrazka (D-445).
+Ludzika w polu rysuje wspólna część, `src/browser/view/standing-figure.tsx`, z warstw na jednym płótnie, a jej arkusz,
+`src/browser/standing-figure.css`, układa pasek klatek w procentach pola i nie wpisuje żadnej długości obrazka.
 Geometria pasa krainy na ekranie Mapy — obraz krainy w dwukrotnym powiększeniu pikseli, 1344 × 200 px, nigdy
 w skali ułamkowej (D-389), i położenia kółek zygzaka na ścieżce, ich odstępy i wysokości, 36 % i 62 %
 wysokości pasa — stoi w TypeScripcie widoku pasa, nie w arkuszu: rozmiar obrazu jako liczby pikseli obrazka
@@ -166,12 +168,13 @@ razy rozmiar piksela obrazka, położenia kółek jako liczby pikseli i procenty
 elementów; arkusz ekranu nie wpisuje żadnej długości obrazu krainy (reguła The screen Mapy, D-43, D-272).
 Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać i na jej kafelku w karcie
 „Wyślij na wyprawę” tego wyjątku nie ma: pole
-obrazka, rozmiar, w jakim rysowany jest arkusz stania, i jego przesunięcie w polu, które pokazuje część
-klatki w skali ułamkowej (D-446; na kafelku pole 40 px, arkusz 240 × 60 px i przesunięcie −10 px i −20 px, jak rysuje je makieta,
+obrazka, rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie w polu, które pokazuje część
+klatki w skali ułamkowej (D-446; na kafelku pole 40 px, pasek 240 × 60 px i przesunięcie −10 px i −20 px, jak rysuje je makieta,
 D-272), są tokenami `src/browser/tokens.css` (`--portrait-card-*`, `--portrait-head-*` i tokeny kafelka), każdy z nazwanym źródłem, a czyta je arkusz części, `src/browser/character-portrait.css`;
-`src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby, a nazwę pliku arkusza stania i jego
-klatkę 64 px bierze z danych gry, z `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia
-(D-446, D-272, D-43).
+`src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy pliku: obrazek rysuje wspólny
+ludzik, który nazwy plików warstw i ich klatkę 64 px bierze z danych gry, z
+`src/browser/sim/data/worn-things.ts`, a klatki stania z `src/browser/sim/data/scene.ts`; część czyta te dane
+i ich nie zmienia (D-446, D-272, D-43).
 Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu ciepła passy, efektów odkrycia, śmierci i rozwiązania, ruchu kamery i tur walki), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
 (płynnej zmiany długości, pulsu, drgania i gaśnięcia napisu ciosu) i arkusza od dołu Siedziby ani dwóch
 szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czas klatki arkusza i czas krótkiego
@@ -858,9 +861,11 @@ Strona rysunków (`src/browser/drawings/`, D-600) otwiera się na komputerze dew
 osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żadnego
 wariantu rysunku nie zawiera. Pokazuje:
 
-- na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, i przełącznik passy:
+- na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, przełącznik passy:
   „0”, na którym strona się otwiera, albo „wymagana”, z pełnym ciepłem
-  wymaganej passy (D-620);
+  wymaganej passy (D-620), i wybór „Ubranie” obu postaci, za którym idą ich wiersze:
+  „ubranie startowe”, na którym strona się otwiera, każda rzecz noszona sama i „komplet: {rzecz}”
+  dla każdej rzeczy na tułów, z pierwszą rzeczą każdego innego miejsca;
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
 - wiersz tła idzie za passą, nie za mapą: każda jego komórka to krajobraz jednej mapy
@@ -922,7 +927,9 @@ Plik zaczyna się komentarzem, który mówi, co zawiera, a wartości wyglądu cz
 z tokenów przez `var(--…)` (reguła No value in place of a design token).
 Reguły ekranu piszesz w arkuszu tego ekranu, nigdy w `src/browser/styles.css`
 ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, część
-wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Arkusz
+wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Tak ludzik stojący,
+którego rysują Siedziba, Postać i karta „Wyślij na wyprawę”, ma arkusz
+`src/browser/standing-figure.css`. Arkusz
 ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
 Visible focus).
 
@@ -944,8 +951,8 @@ tekstu i która nie należy do żadnej części z własnym arkuszem — tak jak 
 treści autorów grafiki, które nazywają złożoną sekcję na karcie logowania i okno
 „Autorzy grafiki” na Siedzibie, należą do `src/browser/credits.css`: regułę, której lista selektorów nazywa klasy więcej
 niż jednego ekranu, i regułę zdania, które rysuje kilka ekranów. Dziś to, poza
-wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek obrazków pasa obozu
-Siedziby z `@keyframes`, których używa też ekran Postać. Taka reguła stoi
+wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek ognia pasa obozu
+Siedziby z `@keyframes`, których używa też wspólny ludzik, `src/browser/standing-figure.css`. Taka reguła stoi
 w całości w `src/browser/styles.css`, nie w pliku własnym, a komentarz przy niej
 mówi, że stoi tam z tego powodu. Reguły jednego ekranu tam nie stoją; wygląd
 wspólnej kontrolki stoi tylko tam (D-265). Strona
@@ -1643,16 +1650,22 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Bad:** Rzemieślnik z czarnym konturem wszędzie tym samym kolorem albo o płaskich plamach w dwóch odcieniach; lis narysowany jak mag, z kilkoma gładkimi płaszczyznami; wilk przyciemniony albo obwiedziony po to, żeby odcinał się od śniegu.
 
 Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
-Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`,
+Wzorem są obrazki maga `assets/sprites/mage-*.png` — warstwy ciała, ubrania startowego i rzeczy
+noszonych oraz arkusz schylania `mage-bend.png`, którego trzecia klatka to cała stojąca figura —
+i arkusze `assets/sprites/wolf-*.png`,
 a obok nich w grze stoją w tym stylu rzemieślnik
 (`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`,
 z krawędzią ciemniejszą niż u wilka, w większości prawie czarną)
 i lis (`assets/sprites/fox-*.png`). Postacie różnią się od siebie sylwetką,
 a nie samym kolorem, i tak samo zwierzęta, także na późniejszych rysunkach.
-Materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
-`node scripts/mage-sprites.mjs`; materiały rzemieślnika stoją w
-`assets/sprite-sources/craftsman/`, a jego arkusze składa
-`node scripts/craftsman-sprites.mjs`. Liczby i kolory niżej odczytano
+Materiały maga stoją w `assets/sprite-sources/mage/`, a materiały rzemieślnika w
+`assets/sprite-sources/craftsman/`. Skrypty `node scripts/mage-sprites.mjs` i
+`node scripts/craftsman-sprites.mjs` składają z nich dla każdej warstwy — ciała bez ubrania,
+ubrania startowego trzech miejsc i każdej rzeczy noszonej — obrazek klatek stania, biegu i śmierci
+i obrazek rysunków części, a osobno arkusz schylania w ubraniu startowym; gotowych plików nie
+poprawia się ręcznie. Gra kładzie warstwy tego, co postać nosi, na jej ciele, jedną na drugiej.
+Jak dodać rzecz noszoną, mówi sekcja „A new worn thing” skilla
+`.claude/skills/loop2-scene-art/SKILL.md`. Liczby i kolory niżej odczytano
 z rysunków maga i wilka, liczby w pikselach obrazka z pierwszej klatki stania.
 Piksel jest w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze
 styl stąd, a nie odgaduje go z obrazka.
@@ -1719,7 +1732,7 @@ Wilk:
 - **Good:** Karty postaci bez własnego tła, w ramce `control-border`.
 - **Bad:** Puste kafle po ostatnim przedmiocie; błysk pasa obozu.
 
-Plik: `src/browser/view/headquarters.tsx` z `src/browser/headquarters.css` — obszary, siatka kart, kafle; pas obozu w `src/browser/view/camp.tsx`.
+Plik: `src/browser/view/headquarters.tsx` z `src/browser/headquarters.css` — obszary, siatka kart, kafle; pas obozu w `src/browser/view/camp.tsx`; postacie pasa i obrazki na kartach (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1753,7 +1766,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Dwa tłuki ze skrzynki jako dwie komórki wyboru.
 - **Bad:** Liczba ciosów na kafelku miejsca; ludzik w trzykrotności obrazka.
 
-Plik: `src/browser/view/character-screen.tsx` z `src/browser/character-screen.css` — obszary, karta nagłówka, zakładki; „Wyposażenie” w `src/browser/view/character-gear.tsx`, „Umiejętności” w `src/browser/view/character-trees.tsx`.
+Plik: `src/browser/view/character-screen.tsx` z `src/browser/character-screen.css` — obszary, karta nagłówka, zakładki; „Wyposażenie” w `src/browser/view/character-gear.tsx`, „Umiejętności” w `src/browser/view/character-trees.tsx`; ludzika (`src/browser/view/character-figure.tsx`) i obrazek w karcie nagłówka (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1788,7 +1801,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
 
-Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; karta w `src/browser/view/send-card.tsx`.
+Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; karta w `src/browser/view/send-card.tsx`; obrazek postaci na jej kafelku (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1872,7 +1885,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
 - **Bad:** Szron pod ciepłem i złotem sceny.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, krajobraz i światło mapy `src/browser/view/map-landscape.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts`, `src/browser/view/scene-thing.ts` i `src/browser/view/scene-movement.ts`, walka `src/browser/view/scene-fight*.ts` (plan tur, klatka walki i to, co scena z niej pokazuje), kamera `src/browser/view/scene-closer-view.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, krajobraz i światło mapy `src/browser/view/map-landscape.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts`, `src/browser/view/scene-thing.ts` i `src/browser/view/scene-movement.ts`, walka `src/browser/view/scene-fight*.ts` (plan tur, klatka walki i to, co scena z niej pokazuje), warstwy tego, co postać nosi, `src/browser/view/worn-layers.ts`, spotkana postać archetypu `src/browser/view/scene-archetype.ts`, kamera `src/browser/view/scene-closer-view.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1882,13 +1895,13 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
-- Warstwy sceny od dołu: na płótnie niebo; dalekie pasy; podłoże; ślady na podłożu; stojące rzeczy i boczne ściany od najdalszych, z cieniami; pasma mgły albo pyłu z pogody; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, w walce obrazy zaklęcia i znaki skutków, spotkana postać archetypu, poświata Otuliny i mag (w ruchu z opisu może być figurą z kilku obrazków w jednej płaszczyźnie, D-711, z rzeczą w ręce jako jednym z nich; połówki broni, która pękła, i broń w locie rzutu leżą za figurą, a poświata pod wszystkimi, także pod nimi i pod dalszą ręką); nad nimi ziarna śniegu albo pyłu; na tak narysowanym obrazie poświata jasnych miejsc i rozmycie góry, dalej ciepło albo złoto, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Mgła, która gęstnieje z odległością, i zamglenie dalekich pasów należą do rysowania krajobrazu, a drżenie gorącego powietrza rusza tylko krajobrazem. Powód: ciepło i złoto barwią to, co pod nimi, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo ani skała nie zasłania figury, ognia ani rekwizytu (D-622).
+- Warstwy sceny od dołu: na płótnie niebo; dalekie pasy; podłoże; ślady na podłożu; stojące rzeczy i boczne ściany od najdalszych, z cieniami; pasma mgły albo pyłu z pogody; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, w walce obrazy zaklęcia i znaki skutków, spotkana postać archetypu, poświata Otuliny i mag (figura z kilku obrazków w jednej płaszczyźnie: w staniu, biegu i śmierci z warstw ciała i tego, co nosi, a w ruchu z opisu z części figury, D-711, z rzeczą w ręce jako jednym z nich; połówki broni, która pękła, i broń w locie rzutu leżą za figurą, a poświata pod wszystkimi, także pod nimi i pod dalszą ręką); nad nimi ziarna śniegu albo pyłu; na tak narysowanym obrazie poświata jasnych miejsc i rozmycie góry, dalej ciepło albo złoto, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Mgła, która gęstnieje z odległością, i zamglenie dalekich pasów należą do rysowania krajobrazu, a drżenie gorącego powietrza rusza tylko krajobrazem. Powód: ciepło i złoto barwią to, co pod nimi, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo ani skała nie zasłania figury, ognia ani rekwizytu (D-622).
 - Walkę scena pokazuje turami, które zachodzą, ruchami obu stron: postaci z opisu (`src/browser/sim/data/movements-fight.ts`), stworzenia z klatek jego arkuszy (`src/browser/sim/data/creature-movements.ts`), z obrazami zaklęć i znakami skutków, które trwają przez tury albo do końca walki (`src/browser/sim/data/fight-effects.ts`), tymi samymi po mocy zaklętej broni, od chwili trafienia i bez błysku. Postać trzyma rzecz, którą uderza, rzuca albo opatruje ranę, a rzucona broń leci z ręki do stworzenia. Co zajmuje turę, ile trwa i co widać przy krótkim czasie, mówią D-830–D-833. Powód: walka pokazuje, co robi program (D-830).
 - Kamera w walce pokazuje mniejszy prostokąt kadru, powiększony 1,28 raza na cały obraz, więc wszystko w scenie rośnie o tyle samo; dolna krawędź prostokąta leży na dolnej krawędzi kadru, a jego środek na środku między obiema stronami, w granicach kadru. Każdy ruch kamery trwa 400 ms czasu rzeczywistego w każdym tempie, zaczyna i kończy wolno, rusza od tego, co widać w tej chwili, i stoi w pauzie gracza; na przystanku kamera wraca razem z efektem chwili. Po wczytaniu gry albo powrocie na ekran w trakcie walki stoi od razu blisko, a pod ograniczeniem ruchu zawsze pokazuje cały kadr. Rozmycie góry obrazu i drżenie gorącego powietrza liczą się w liniach płótna, więc dostają pokazywany prostokąt; szron i drobinki światła nie ruszają się z kamerą. Powód: D-835; krajobraz jest sprawdzony dla jednego miejsca kamery (D-622).
 - Ikona zebranej rzeczy leci między miejscami, w których widać rekwizyt i postać, w swojej wielkości, a plakietki odkrycia stoją w swoich miejscach kadru. Plakietka nad głową stoi tylko przy zwykłym widoku: w walce jej nie ma (D-320), a w powrocie kamery, najwyżej 400 ms, czeka, aż kamera wróci. Powód: idąc za głową, ruszałaby się z kamerą, a stojąc w zwykłym miejscu w czasie powrotu, zasłaniałaby twarz.
 - Obraz sceny nie trzęsie się przy ciosach. Powód: cios czyta się z ruchu obu stron (D-833).
 - Ciepło passy i złoto ukończenia to jeden krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`, a złoto stoi w miejscu ciepła: kolor to token `--scene-warmth` albo `--scene-gold`, krycie z tokenu idzie liniowo w proporcji siły, a krycie ciepła daje pora dnia; każdy piksel przesuwa odcień wzorem trybu mieszania „color” z CSS i odzyskuje swoją luminancję WCAG, a chłodna warstwa leży nad tym tym samym wzorem, bez przywracania luminancji. Utrata passy prowadzi ciepło równo od tego, jakie stało, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a ciepło i złoto nie zmieniają jasności obrazu (D-620).
-- Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce arkusza stania, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
+- Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce stania, złożona z warstw ciała i ubrania startowego, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej klatki patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
 - Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i cieple sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
 - Szron płótno rysuje po wykończeniu obrazu, pod samymi drobinkami światła, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia, od dwóch pikseli grubości, obrys razem z wypełnieniem (D-372); obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, pogody, ciepła, złota, chłodnej warstwy, wykończenia albo krajobrazu, która zmienia to, co leży pod szronem, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: na jasnym tle szron odcina obrys, a na ciemnym wypełnienie, z 3:1 (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
 - Nieruchomy obrazek krajobrazu rodzaju miejsca mapy stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy. Pokazuje układ pierwszej mapy tego rodzaju, w pełnym świetle dnia, bez pory, pogody, rekwizytów i ogniska (D-551), a składa go `scripts/scene-stills.mjs`. Gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).

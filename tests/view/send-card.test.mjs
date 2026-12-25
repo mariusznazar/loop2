@@ -12,7 +12,15 @@
 // judging of judging-lines.test.mjs; here stand what the card draws of them, in which roles and with what an
 // act hands the page. Where the card lies in a real window, at the two sizes, is the browser check's (D-88): jsdom
 // lays nothing out and leaves the blocks of `@media` out.
-import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  fire,
+  inAct,
+  press,
+  settle,
+  withPage,
+} from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -296,7 +304,7 @@ test("where no character takes a pick the card holds no list and no lines, the t
 // D-329, D-54, D-217, D-272: a tile for each character in the order of creation, a button with the picture,
 // the name, the line of where the character is and the round mark at the right, the line with no dot before
 // it. Catches a tile missing, tiles out of the order of creation, a line of another character, a dot before
-// the line, and a picture drawn from a file the data do not give the archetype.
+// the line, and a tile with no picture or one read aloud.
 test("the card holds a tile for each character in the order of creation: its picture, its name, its line of where it is and its resurrection with no dot, and the round mark of the pick", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick"
   // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-447)."
@@ -327,8 +335,76 @@ test("the card holds a tile for each character in the order of creation: its pic
       );
       assert.ok(picture, "the picture of the character on the tile");
       assert.equal(picture.getAttribute("aria-hidden"), "true");
-      assert.match(picture.style.backgroundImage, /\/sprites\/mage-idle\.png/);
+      assert.equal(picture.style.backgroundImage, "", "no sheet behind it");
     }
+  });
+});
+
+// Catches a tile that draws the figure of another archetype, the mage's, for a craftsman.
+test("a craftsman stands as the craftsman on its tile", async () => {
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf("Ala");
+    const [ala] = state.team.characters;
+    const characters = [{ ...ala, archetypeId: "craftsman" }];
+    const craftsman = { ...state, team: { ...state.team, characters } };
+    await mount(page, propsOf(craftsman, "forest"));
+    await settle();
+    assert.deepEqual(drawnOn(tiles(page.root)[0].querySelector("canvas")), [
+      "craftsman-body.png",
+      "craftsman-start-head.png",
+      "craftsman-start-legs.png",
+      "craftsman-start-torso.png",
+    ]);
+  });
+});
+
+// Catches a tile whose picture draws the starting clothes whatever the tiles of the gear hold, keeps the
+// dress of the moment the card was first drawn, shows one character's gear on another's tile, or leaves a
+// tile that takes no pick undressed.
+test("the picture on each tile wears what the tiles of that character's gear show, on a tile that takes no pick too, and follows a change of them", async () => {
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it (D-830)."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = looping(teamOf("Ala", "Bob"), 2);
+    const [ala, bob] = state.team.characters;
+    const geared = (first, second) => ({
+      ...state,
+      team: {
+        ...state.team,
+        characters: [
+          { ...ala, gear: { ...ala.gear, ...first } },
+          { ...bob, gear: { ...bob.gear, ...second } },
+        ],
+      },
+    });
+    const { screen } = await mount(
+      page,
+      propsOf(geared({}, { head: "fiberCap" }), "forest"),
+    );
+    await settle();
+    const worn = () =>
+      tiles(page.root).map((tile) =>
+        drawnOn(tile.querySelector(".character-portrait-tile canvas")),
+      );
+    const starting = [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ];
+    const capped = [
+      "mage-body.png",
+      "mage-fiber-cap.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ];
+    assert.deepEqual(worn(), [starting, capped]);
+    await inAct(() =>
+      screen.update(propsOf(geared({ head: "fiberCap" }, {}), "forest")),
+    );
+    assert.deepEqual(worn(), [capped, starting]);
   });
 });
 
