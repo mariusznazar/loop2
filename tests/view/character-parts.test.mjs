@@ -3,7 +3,14 @@
 // of the picture and of the plaque's words are written out from the task and the decisions, not
 // computed by the code under test (D-73). Real pointing, real focus and the look in a browser are
 // checked there (D-88); here the focus is set where a browser would have put it.
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+import {
+  assert,
+  drawnPictures,
+  inAct,
+  press,
+  settle,
+  withPage,
+} from "./page-document.mjs";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -130,6 +137,69 @@ test("the picture is drawn from the idle sheet of the archetype, and it is hidde
     assert.match(picture.style.backgroundImage, /\/sprites\/mage-idle\.png/);
     await inAct(() => root.unmount());
   });
+});
+
+// Catches a picture that, given the gear, still draws the sheet in the starting clothes, one that moves, one
+// that takes the keyboard or the click, one read out to a reader of the screen, and one that draws no figure.
+test("given the gear, the picture is the standing figure in it, still and hidden from a reader of the screen", async () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it."
+  await withPage(async ({ window, document }) => {
+    const drawnOn = drawnPictures(window);
+    const { host, root } = await draw(
+      document,
+      createElement(CharacterPortrait, {
+        archetypeId: "elementalMage",
+        size: "card",
+        gear: { head: "fiberCap", secondHand: "hideShield" },
+      }),
+    );
+    await settle();
+    const picture = host.querySelector(".character-portrait");
+    assert.ok(picture.classList.contains("character-portrait-card"));
+    assert.equal(picture.getAttribute("aria-hidden"), "true");
+    assert.equal(picture.style.backgroundImage, "", "no sheet behind it");
+    assert.equal(picture.querySelector("button, a, input"), null);
+    assert.equal(picture.textContent, "");
+    assert.equal(picture.querySelector(".standing-figure-moving"), null);
+    assert.deepEqual(
+      drawnOn(picture.querySelector(".standing-figure canvas")),
+      [
+        "mage-body.png",
+        "mage-fiber-cap.png",
+        "mage-hide-shield.png",
+        "mage-start-legs.png",
+        "mage-start-torso.png",
+      ],
+    );
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches a strip laid at another size or shift than the sheet of its field, or not clipped to the field
+// and to one frame: the field would show another part of the figure than the sheet did.
+test("the strip of the picture stands at the size and shift of its field's sheet, one frame of it, clipped in the field", () => {
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  assert.match(ruleOf(".character-portrait"), /position: relative/);
+  assert.match(ruleOf(".character-portrait"), /overflow: hidden/);
+  assert.match(
+    ruleOf(".character-portrait .standing-figure"),
+    /position: absolute/,
+  );
+  for (const [size, token] of [
+    ["card", "portrait-card"],
+    ["head", "portrait-head"],
+    ["tile", "character-tile"],
+  ]) {
+    const figure = ruleOf(`.character-portrait-${size} .standing-figure`);
+    for (const declaration of [
+      `width: calc(var(--${token}-sheet-width) / var(--frames))`,
+      `height: var(--${token}-sheet-height)`,
+      `left: var(--${token}-shift-x)`,
+      `top: var(--${token}-shift-y)`,
+    ])
+      assert.ok(figure.includes(declaration), `${size}: ${declaration}`);
+  }
 });
 
 // --- the plaque ------------------------------------------------------------------------------

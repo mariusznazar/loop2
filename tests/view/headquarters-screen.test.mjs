@@ -19,7 +19,6 @@ import {
   CREATED_ARCHETYPE,
 } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { SCENE_MAGES } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
   createHeadquarters,
@@ -642,8 +641,10 @@ test("each character stands in a card in the order of creation, with its picture
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
     const state = withCharacter(teamOf(), 2, { generation: 2 });
     await mount(page, propsOf(state));
+    await settle();
     const rows = all(page.root, ".team-member");
     assert.deepEqual(
       rows.map((row) => text(row, ".team-member-name")),
@@ -662,7 +663,6 @@ test("each character stands in a card in the order of creation, with its picture
       rows.map((row) => text(row, ".team-member-generation") ?? null),
       [null, "pokolenie 2", null],
     );
-    const sheet = SCENE_MAGES[CREATED_ARCHETYPE].idle.file;
     for (const row of rows) {
       assert.equal(text(row, ".team-member-archetype"), ARCHETYPE);
       assert.equal(
@@ -677,7 +677,10 @@ test("each character stands in a card in the order of creation, with its picture
       assert.ok(picture.classList.contains("character-portrait-card"));
       assert.equal(picture.classList.contains("card"), false);
       assert.equal(picture.getAttribute("aria-hidden"), "true");
-      assert.ok(picture.style.backgroundImage.includes(sheet));
+      assert.ok(
+        drawnOn(picture.querySelector("canvas")).includes("mage-body.png"),
+        "the figure of the character's archetype",
+      );
       assert.equal(
         picture.nextElementSibling.firstElementChild,
         row.querySelector(".team-member-name"),
@@ -693,6 +696,44 @@ test("each character stands in a card in the order of creation, with its picture
       rows.map((row) => text(row, ".team-member-facts")),
       [ARCHETYPE, `pokolenie 2 · ${ARCHETYPE}`, ARCHETYPE],
     );
+  });
+});
+
+// Catches a card whose picture draws the starting clothes whatever the tiles of the gear hold, or keeps the
+// dress of the moment the screen was opened.
+test("the picture on the card of a character wears what the tiles of its gear show, and follows a change of them", async () => {
+  // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show, in the scene what the character has in that map run and in a fight what the turn shown leaves on it (D-830)."
+  await withPage(async (page) => {
+    const drawnOn = drawnPictures(page.window);
+    const state = teamOf(2);
+    const [{ gear }] = state.team.characters;
+    const capped = withCharacter(state, 1, {
+      gear: { ...gear, head: "fiberCap", secondHand: "hideShield" },
+    });
+    const { screen } = await mount(page, propsOf(capped));
+    await settle();
+    const worn = () =>
+      all(page.root, ".team-member").map((row) =>
+        drawnOn(row.querySelector(".character-portrait-card canvas")),
+      );
+    const starting = [
+      "mage-body.png",
+      "mage-start-head.png",
+      "mage-start-legs.png",
+      "mage-start-torso.png",
+    ];
+    assert.deepEqual(worn(), [
+      [
+        "mage-body.png",
+        "mage-fiber-cap.png",
+        "mage-hide-shield.png",
+        "mage-start-legs.png",
+        "mage-start-torso.png",
+      ],
+      starting,
+    ]);
+    await inAct(() => screen.update(propsOf(state)));
+    assert.deepEqual(worn(), [starting, starting]);
   });
 });
 
