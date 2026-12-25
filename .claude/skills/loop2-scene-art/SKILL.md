@@ -215,7 +215,8 @@ A thing worn on the body is one whose item has `head`, `torso`, `legs`, `secondH
    `assets/sprite-sources/craftsman/<name>.png`, of the size and cells of `body.png`, each pixel opaque or
    clear, drawn in the cell of every drawing of the parts of its place (`WORN_PLACES` in
    `src/browser/sim/data/worn-things.ts`).
-2. Add `<name>` to `gear.worn` in `parts.json` of both directories.
+2. Add `<name>` to `gear.worn` in `assets/sprite-sources/mage/parts.json` and
+   `assets/sprite-sources/craftsman/parts.json`.
 3. Run the two commands above; each writes `<character>-<name>.png` and `<character>-<name>-parts.png`
    in `assets/sprites/`.
 4. Add its entry to `worn` in `src/browser/sim/data/worn-things.ts`, the item's identifier with
