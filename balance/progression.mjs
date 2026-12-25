@@ -1034,7 +1034,7 @@ export function renderProgression({
     mapsBeforeSeeds === undefined
       ? ""
       : `, measured on seeds ${seedsText(mapsBeforeSeeds)}`;
-  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it${before}, each by that map's best program, the best of the programs written for that map or for a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (${parts.join("; ")}).\n`;
+  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype${before}, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (${parts.join("; ")}).\n`;
   const text = `${table}\n${sentence}${enchantedLine(rows, comparisons)}${charactersLine(others)}\n${openerTable(maps, basis)}\n${rulesLine(maps)}`;
   return comparisons.length === 0
     ? text

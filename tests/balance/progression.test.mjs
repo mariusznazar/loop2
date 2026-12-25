@@ -574,7 +574,10 @@ test("with tuning seeds a map and its opener are measured on them, with the char
   assert.deepEqual(tuned.seeds, tuningSeeds);
   const text = renderProgression(tuned);
   assert.ok(text.includes("| Solved (seeds 9-11) |"), text);
-  assert.ok(text.includes("before it, measured on seeds 1-8,"), text);
+  assert.ok(
+    text.includes("of the same archetype, measured on seeds 1-8,"),
+    text,
+  );
 });
 
 test("the same measurement gives the same result twice", async () => {
