@@ -108,8 +108,12 @@ for (const height of [740, 640])
   });
 
 // Catches a window with one way on drawn as the list of many: its button leaving the row of „Restart”.
+// The page is wider than a phone held upright, still in the phone layout: at 360 px the three buttons
+// fill the row to under a pixel, so whether they share it turns on how a system sets the font, while
+// the list takes a row of its own at any width.
 test("with one map opened its button stands beside Restart on a phone", async () => {
   await game.onPage({ layout: "phone", player: single }, async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 740 });
     const dialog = await openWindow(page);
     // Precondition: the first map of the game opens one map.
     assert.equal(openedBy(FIRST_MAP), 1);
