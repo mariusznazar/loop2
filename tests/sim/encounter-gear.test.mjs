@@ -146,6 +146,7 @@ test("the gear of the turns is handed on only where a fight was resolved", () =>
 });
 
 test("a fight that broke a shield leaves the saved game, the events and the records of the turns as before", () => {
+  // decision: D-481 "The break of a shield gives no event of the simulation and no entry of the chronicle, and the record of a turn of an encounter holds nothing of it."
   const { state, events } = advanceMinutes(
     attacked(KICK, { worn: shield(3) }),
     5,
