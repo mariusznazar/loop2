@@ -10,7 +10,7 @@ import { SCENE } from "../sim/data/scene.js";
 import { pageSurroundings } from "../view/scene-host.js";
 import type { SceneSurroundings } from "../view/scene-host.js";
 import { shownAtRest } from "../view/scene-timeline.js";
-import { sceneFigure } from "../view/scene-thing.js";
+import { readyFigure, sceneFigure } from "../view/scene-thing.js";
 import type { SceneShown } from "../view/scene-timeline.js";
 import type { SceneFigure } from "../view/scene-thing.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
@@ -20,14 +20,17 @@ import type {
   StageParts,
   StagePictures,
 } from "../view/stage.js";
+import { dressOf } from "../view/worn-layers.js";
 import type {
   Crop,
   DrawingCell,
   DrawingRow,
   MapScene,
+  OutfitGear,
+  ReadyDrawing,
 } from "./drawings-list.js";
 import { motionFrames } from "./motion.js";
-import type { MovementDrawing } from "./movement-rows.js";
+import type { MovementDrawing, Wardrobe } from "./movement-rows.js";
 
 /** Whether canvases of the page can be seen, told of all that changed at one instant together. */
 export type SightWatch = {
@@ -52,8 +55,14 @@ export type DrawingSurroundings = Pick<
   ) => SightWatch;
 };
 
-/** The map everything but the backgrounds stands on, and the warmth of the streak all are shown at. */
-export type DrawingChoice = MapScene & { warmth: number };
+/**
+ * The map everything but the backgrounds stands on, the warmth of the streak all are shown at and what
+ * the figures of the characters wear, null in their starting clothes.
+ */
+export type DrawingChoice = MapScene & {
+  warmth: number;
+  gear: OutfitGear | null;
+};
 
 /** What decides whether the page shows the drawings or its sentence in their place. */
 export type DrawingNews =
@@ -88,7 +97,7 @@ export type DrawingUnit = {
    * pixels and leaves its size in the page to the page. Returns the end of it.
    */
   add: (canvas: HTMLCanvasElement, place: DrawingPlace) => () => void;
-  /** Sets the drawings on another map or streak, all at once. */
+  /** Sets the drawings on another map, streak or outfit, all at once. */
   choose: (choice: DrawingChoice) => void;
   /** Ends the drawing and gives back every context. */
   dispose: () => void;
@@ -110,6 +119,8 @@ type Instant = MapScene & {
   weatherTime: number;
   warmth: number;
   density: number;
+  /** Null for a drawing that wears nothing of the choice, so it is not drawn anew with it. */
+  gear: OutfitGear | null;
 };
 
 /** A canvas of the page with what it is to show, and what it shows; null while it shows nothing valid. */
@@ -127,7 +138,8 @@ const same = (one: Instant | null, other: Instant): boolean =>
   one.hour === other.hour &&
   one.weatherTime === other.weatherTime &&
   one.warmth === other.warmth &&
-  one.density === other.density;
+  one.density === other.density &&
+  one.gear === other.gear;
 
 const isBackground = ({ cell }: DrawingPlace): boolean =>
   cell.drawing.kind === "landscape";
@@ -136,31 +148,53 @@ const isBackground = ({ cell }: DrawingPlace): boolean =>
 const moves = ({ cell: { drawing } }: DrawingPlace): boolean => {
   if (drawing.kind === "movement") return drawing.movement.images.length > 1;
   if (drawing.kind === "clip") return drawing.clip.images.length > 1;
+  if (drawing.kind === "ready") return drawing.columns.frames > 1;
   return (
     drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1
   );
 };
 
+const dressed = ({ archetype, layers }: Wardrobe, gear: OutfitGear | null) =>
+  dressOf(archetype, gear, layers);
+
+/** The figure of a ready motion in one of its frames, facing right as its sheets do. */
+function readyShown(
+  { figure, wardrobe, columns, x, y, grey }: ReadyDrawing,
+  frame: number,
+  gear: OutfitGear | null,
+): SceneFigure {
+  // The cell gives the lower edge of the frame, the scene takes the line the figure stands on.
+  const place = { faces: "right", x, y: y - figure.sink } as const;
+  const dress = dressed(wardrobe, gear);
+  const column = columns.first + frame;
+  return { ...readyFigure(figure, dress, column, place), grey };
+}
+
 /** The figure of a described movement in one of its images, once at each place it stands (D-711). */
 function figuresOf(
-  { figure, movement, held, things, stands }: MovementDrawing,
+  { figure, movement, held, things, stands, wardrobe }: MovementDrawing,
   image: number,
+  gear: OutfitGear | null,
 ): SceneFigure[] {
+  const dress = wardrobe && dressed(wardrobe, gear);
   // The list gives a figure that lacks a drawing of the movement a gap, never a cell.
   return stands.map(({ faces, x, y }) => {
     // The cell gives the lower edge of the frame, the scene takes the line the figure stands on.
     const place = { faces, x, y: y - figure.sink };
-    return sceneFigure(figure, movement.images[image], held, things, place);
+    const posed = movement.images[image];
+    return sceneFigure(figure, posed, held, things, place, dress);
   });
 }
 
 /** The cell as the scene would show it alone, with all but the warmth and the weather at rest. */
 function shownOf(
   { cell: { drawing } }: DrawingPlace,
-  { frame, warmth, weatherTime }: Instant,
+  { frame, warmth, weatherTime, gear }: Instant,
 ): SceneShown {
   const things: SceneShown["things"] = [];
-  if (drawing.kind === "movement") things.push(...figuresOf(drawing, frame));
+  if (drawing.kind === "ready") things.push(readyShown(drawing, frame, gear));
+  if (drawing.kind === "movement")
+    things.push(...figuresOf(drawing, frame, gear));
   if (drawing.kind === "clip")
     things.push(
       ...drawing.clip.images[frame].sprites.map((sprite) => ({
@@ -417,6 +451,7 @@ export function createDrawingUnit(
       const background = drawing.kind === "landscape";
       const { landscape, hour } = background ? drawing : choice;
       const moving = !background && !reducedMotion && weatherMoves(hour);
+      const wears = drawing.kind === "ready" || drawing.kind === "movement";
       const instant: Instant = {
         frame: shown[row.cells.indexOf(cell)] ?? 0,
         landscape,
@@ -424,6 +459,7 @@ export function createDrawingUnit(
         weatherTime: moving ? now : 0,
         warmth: choice.warmth,
         density,
+        gear: wears ? choice.gear : null,
       };
       if (!same(placed.drawn, instant)) due.push({ placed, instant });
     }

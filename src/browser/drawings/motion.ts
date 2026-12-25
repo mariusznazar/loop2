@@ -23,7 +23,10 @@ const CREATURE_FAST_MOTIONS: ReadonlySet<string> = new Set(["run", "death"]);
 
 /** The sheet of a cell that shows frames: its number of frames and whether it stands on its first frame. */
 function sheetOf(cell: DrawingCell): { frames: number; still: boolean } | null {
-  if (!("drawing" in cell) || cell.drawing.kind !== "sprite") return null;
+  if (!("drawing" in cell)) return null;
+  if (cell.drawing.kind === "ready")
+    return { frames: cell.drawing.columns.frames, still: false };
+  if (cell.drawing.kind !== "sprite") return null;
   return { frames: cell.drawing.picture.frames, still: cell.drawing.still };
 }
 

@@ -233,3 +233,20 @@ test("a cell of a clip moves by its own time and stands on its still image under
   ]);
   assert.deepEqual(imagesAt([clip], [900], true), [[1]]);
 });
+
+/** A cell of a ready motion of `frames` frames drawn from the layers. */
+const ready = (frames) => ({
+  label: "ready",
+  loads: [],
+  drawing: { kind: "ready", columns: { first: 10, frames }, grey: false },
+});
+
+test("a cell of a ready motion drawn from layers plays like a sheet of as many frames", () => {
+  const run = row("characters", "run", [ready(6), cell(4)]);
+  assert.deepEqual(framesAt(run, 800), [5, 3]);
+  assert.deepEqual(framesAt(run, 960), [0, 0]);
+  const death = row("characters", "death", [ready(6)]);
+  assert.deepEqual(framesAt(death, 1959), [5]);
+  assert.deepEqual(framesAt(death, 1960), [0]);
+  assert.deepEqual(framesAt(death, 0, true), [5]);
+});

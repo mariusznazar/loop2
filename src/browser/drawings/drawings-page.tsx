@@ -1,6 +1,6 @@
 /**
- * The drawings page (D-600): the choice of the map and of the streak at the top, and under it every
- * drawing of the list, by kind. The page loads the pictures, gives them to the drawing unit and tells it
+ * The drawings page (D-600): the choice of the map, of the streak and of the outfit of the characters
+ * at the top, and under it every drawing of the list, by kind. The page loads the pictures, gives them to the drawing unit and tells it
  * each choice; what the unit draws on, the opener of the stage and the loading of a picture come in as
  * arguments. Nothing runs when the module is imported.
  */
@@ -20,12 +20,13 @@ import type {
   DrawingUnit,
   DrawingUnitDeps,
 } from "./drawing-unit.js";
-import { drawingsList, drawnMaps } from "./drawings-list.js";
+import { drawingsList, drawnMaps, outfitsOf } from "./drawings-list.js";
 import type {
   DrawingGroup,
   DrawingKind,
   DrawingsData,
   DrawnMap,
+  Outfit,
   Variant,
 } from "./drawings-list.js";
 
@@ -134,15 +135,46 @@ type PageProps = {
   /** The maps to choose from; their landscapes and hours stay the same objects, which the unit compares. */
   maps: readonly DrawnMap[];
   groups: readonly DrawingGroup[];
+  /** Made once, so that the unit tells an outfit by the object itself. */
+  outfits: readonly Outfit[];
 };
 
-function Page({ deps, maps, groups }: PageProps) {
+/** A choice of one of the options of a list, under its name. */
+function ListChoice({
+  name,
+  options,
+  value,
+  onChoose,
+}: {
+  name: string;
+  options: readonly (readonly [string, string])[];
+  value: string;
+  onChoose: (value: string) => void;
+}) {
+  return (
+    <div className="drawings-choice">
+      <span className="part-name" aria-hidden="true">
+        {name}
+      </span>
+      <ReactSelectList
+        label={name}
+        options={options}
+        value={value}
+        onChange={(event) => onChoose(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function Page({ deps, maps, groups, outfits }: PageProps) {
   const [map, setMap] = useState(maps[0].key);
   const [warmth, setWarmth] = useState(0);
+  const [outfit, setOutfit] = useState(outfits[0].key);
   const { landscape, hour } = maps.find(({ key }) => key === map) ?? maps[0];
+  const { gear } = outfits.find(({ key }) => key === outfit) ?? outfits[0];
   const choice = useMemo(
-    () => ({ landscape, hour, warmth }),
-    [landscape, hour, warmth],
+    () => ({ landscape, hour, warmth, gear }),
+    [landscape, hour, warmth, gear],
   );
   const [cannotDraw, setCannotDraw] = useState(false);
   const unit = useDrawingUnit(deps, groups, choice, setCannotDraw);
@@ -150,17 +182,12 @@ function Page({ deps, maps, groups }: PageProps) {
     <>
       <h1 className="drawings-title">Przegląd rysunków</h1>
       <div className="drawings-choices">
-        <div className="drawings-choice">
-          <span className="part-name" aria-hidden="true">
-            Mapa
-          </span>
-          <ReactSelectList
-            label="Mapa"
-            options={maps.map(({ key, name }) => [key, name] as const)}
-            value={map}
-            onChange={(event) => setMap(event.target.value)}
-          />
-        </div>
+        <ListChoice
+          name="Mapa"
+          options={maps.map(({ key, name }) => [key, name] as const)}
+          value={map}
+          onChoose={setMap}
+        />
         <div className="drawings-choice">
           <span className="part-name" aria-hidden="true">
             Passa
@@ -172,6 +199,12 @@ function Page({ deps, maps, groups }: PageProps) {
             onChoose={setWarmth}
           />
         </div>
+        <ListChoice
+          name="Ubranie"
+          options={outfits.map(({ key, label }) => [key, label] as const)}
+          value={outfit}
+          onChoose={setOutfit}
+        />
       </div>
       {cannotDraw && (
         <p className="drawings-cannot" role="status">
@@ -223,8 +256,9 @@ export function createDrawingsPage(
   // Made once: the unit knows a row and a cell by the object itself.
   const groups = drawingsList(data, variants);
   const maps = drawnMaps(data);
+  const outfits = outfitsOf(data);
   flushSync(() => {
-    root.render(<Page {...{ deps, maps, groups }} />);
+    root.render(<Page {...{ deps, maps, groups, outfits }} />);
   });
   return { element, dispose: () => root.unmount() };
 }

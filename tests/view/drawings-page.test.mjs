@@ -97,6 +97,7 @@ function fakeBrowser({ noContext = false, noStage = false } = {}) {
             landscape: parts.landscape,
             hour: parts.look.hour,
             warmth: shown.strengths.warmth,
+            things: shown.things,
           };
         },
         release() {
@@ -226,6 +227,8 @@ test("the page lists the groups and rows of the data, the invented character and
     const data = {
       ...GAME_DRAWINGS,
       characters: { ...GAME_DRAWINGS.characters, baker: MAGE_SHEETS },
+      figures: { ...GAME_DRAWINGS.figures, baker: GAME_DRAWINGS.figures[MAGE] },
+      layers: { ...GAME_DRAWINGS.layers, baker: GAME_DRAWINGS.layers[MAGE] },
       names: {
         ...GAME_DRAWINGS.names,
         characters: {
@@ -430,7 +433,8 @@ test("the maps to choose from are those of the data whose kind and layout are dr
     };
     await mount(root, browser, { data });
     assert.deepEqual(
-      [...document.querySelectorAll("select.select-list option")].map(
+      // The map is the first of the page's lists.
+      [...document.querySelector("select.select-list").options].map(
         (option) => option.textContent,
       ),
       ["Jar zmyślony", "Las zmyślony", "Las drugi"],
@@ -543,4 +547,51 @@ test("a list of variants that cannot be read gives one sentence and the foot", (
       "no drawings",
     );
     assert.ok(document.querySelector(".drawings-foot"), "the foot stays");
+  }));
+
+test("the choice of the outfit lists the outfits of the data and dresses the figures of the characters", () =>
+  withPage(async ({ window, document, root }) => {
+    const browser = fakeBrowser();
+    browser.penOn(window);
+    await mount(root, browser);
+    const list = [...document.querySelectorAll("select.select-list")].find(
+      (each) =>
+        each.closest(".drawings-choice").textContent.includes("Ubranie"),
+    );
+    assert.deepEqual(
+      [...list.options].map((option) => option.textContent),
+      ["ubranie startowe", "kaftan z włókna", "komplet: kaftan z włókna"],
+    );
+
+    const mage = groupNamed(
+      document,
+      GAME_DRAWINGS.names.characters[MAGE].name,
+    );
+    /** The files of the layers the first canvas of the first cell of a row shows. */
+    const shown = (label) => {
+      const [canvas] = cellsOf(rowNamed(mage, label))[0].querySelectorAll(
+        "canvas",
+      );
+      const [thing] = lastCopies(browser).get(canvas).things;
+      // A figure of layers names each file of the data, a sheet its address.
+      const files = thing.layers
+        ? thing.layers.map(({ picture }) => picture.file)
+        : [thing.picture.href.replace("/sprites/", "")];
+      return new Set(files);
+    };
+    const bend = lastCopies(browser).size;
+    assert.ok(shown("postój").has("mage-start-torso.png"));
+    assert.ok(!shown("postój").has("mage-fiber-tunic.png"));
+
+    await inAct(() => {
+      list.value = list.options[1].value;
+      fire(list, "change");
+    });
+    for (const label of ["postój", "bieg", "śmierć"]) {
+      assert.ok(shown(label).has("mage-fiber-tunic.png"), label);
+      assert.ok(!shown(label).has("mage-start-torso.png"), label);
+    }
+    assert.ok(shown("Wędruj").has("mage-fiber-tunic-parts.png"));
+    assert.deepEqual([...shown("schylanie")], ["mage-bend.png"]);
+    assert.equal(lastCopies(browser).size, bend);
   }));
