@@ -409,6 +409,10 @@ const REFUSED = {
     ({ split }) => split.gear.worn.push("body"),
     /parts\.json: gear\.worn\[1\]: body names another layer/,
   ],
+  "a worn layer named as the sheet of bending": [
+    ({ split }) => split.gear.worn.push("bend"),
+    /parts\.json: gear\.worn\[1\]: bend names another layer/,
+  ],
   "a worn layer's pixel that would leave the frame": [
     ({ layers, frames }) => {
       // Four right of the far arm's point, so only the tunic passes the frame's edge.

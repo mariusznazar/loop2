@@ -9,7 +9,7 @@ import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { SCENE_MAGES } from "../sim/data/scene.js";
 import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
 import { errorWords } from "./last-resort.js";
-import { loadPicture } from "./scene-pictures.js";
+import { layersOfArchetype, loadPicture } from "./scene-pictures.js";
 import { spriteOf } from "./scene-sprite.js";
 import { type Dress, readyFrame } from "./worn-layers.js";
 
@@ -51,8 +51,7 @@ export function drawStanding(
 
 /** The frames pictures of every layer of an archetype, worn now or not. */
 function standingHrefs(archetypeId: ArchetypeId): string[] {
-  const { body, start, worn } = ARCHETYPE_LAYERS[archetypeId];
-  return [body, ...Object.values(start), ...Object.values(worn)].map(
+  return layersOfArchetype(ARCHETYPE_LAYERS[archetypeId]).map(
     ({ frames }) => spriteOf(frames).href,
   );
 }

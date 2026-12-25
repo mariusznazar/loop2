@@ -49,6 +49,8 @@ export const PARTS = {
 };
 // The layers every figure has; `gear.worn` names the others.
 const OWN_LAYERS = ["body", "start"];
+// The end of the file of the sheet of bending, which no worn layer may take.
+const BEND = "bend";
 export const SHEETS = ["idle", "run", "bend", "death"];
 const PART_NAMES = Object.keys(PARTS);
 export const GEAR_PLACES = ["head", "torso", "legs"];
@@ -147,7 +149,7 @@ function wornOf(value, place) {
     const where = `${place}[${index}]`;
     if (typeof name !== "string" || !/^[a-z]+(-[a-z]+)*$/.test(name))
       refuse(where, "it is not lower-case words with hyphens");
-    if (OWN_LAYERS.includes(name) || name.startsWith("start-"))
+    if ([...OWN_LAYERS, BEND].includes(name) || name.startsWith("start-"))
       refuse(where, `${name} names another layer`);
     if (value.indexOf(name) !== index) refuse(where, `${name} is listed twice`);
   }
