@@ -334,7 +334,7 @@ test("a map is also measured with the character of the map that opens it, and is
   const edge = maps.find((map) => map.mapId === "forestEdge");
   assert.equal(forest.opener, "forestEdge");
   assert.equal(forest.openerBestShare, edge.bestShare);
-  // Skraj lasu opens no map, so its character is a new one: no practice and no stock.
+  // No map opens Skraj lasu, so its character is a new one: no practice and no stock.
   const shares = FEW.map(
     (programId) =>
       sweep({
@@ -356,7 +356,10 @@ test("a map is also measured with the character of the map that opens it, and is
 // stock that the maps before the opener give. The practice enters a measured run only through the
 // ranks of a branch that opens an action, and no opener of the game's maps holds the practice that buys
 // one, so the character starts here with a made-up practice of gathering, 160: its three levels give
-// the three points of the branch the patrol program needs.
+// the three points of the branch the patrol program needs. Catches too the comparison measured with the
+// map's own practice, which holds what the first solving of the opener paid: Las buys that branch either
+// way, so the made-up maps further down show it, where 40 of gathering leave Mid, which opens the wall,
+// short of the branch and the practice of the wall buys it.
 // decision: D-448 "A map is harder than the map that opens it: measured with one character on both maps — the one the balance instrument's mode `progression` builds for the map that opens it, from what the maps before that one gave —"
 test("a map whose opener stands after other maps is compared with the practice and the stock the opener was measured with, where that practice buys a rank", async () => {
   const programIds = ["forestBest", "forestDeepSettledPatrol"];
@@ -405,6 +408,39 @@ test("a map whose opener stands after other maps is compared with the practice a
   );
   assert.equal(deep.withOpenerShare, expected);
   assert.equal(deep.openerBestShare, forest.bestShare);
+
+  await withTrialMaps(async () => {
+    const trial = await measureProgression({
+      mapIds: ["trialMid", "trialWall"],
+      ladder: TRIAL_LADDER,
+      seeds: SEEDS,
+      programIds: TRIAL_PROGRAMS,
+      practice: { smallItemGathering: 40 },
+    });
+    const [mid, wall] = trial.maps;
+    const wallShare = (practice) =>
+      Math.max(
+        ...TRIAL_PROGRAMS.map(
+          (programId) =>
+            trialShare(
+              "trialWall",
+              REFERENCE_PROGRAMS[programId],
+              practice,
+              trial.rows.find(
+                (row) =>
+                  row.mapId === "trialMid" && row.programId === programId,
+              ).stock.chest,
+            ).solvedShare,
+        ),
+      );
+    assert.equal(wall.opener, "trialMid", "precondition");
+    assert.notEqual(
+      wallShare(mid.practiceIn),
+      wallShare(wall.practiceIn),
+      "precondition: the opener's practice and the map's own give different best shares",
+    );
+    assert.equal(wall.withOpenerShare, wallShare(mid.practiceIn));
+  });
 });
 
 // decision: D-438 "In one measurement of the balance instrument in its mode `progression`, a map can be solved where its best reference program, played with the character built from what the maps before it gave, solves at least one of the seeds 1 to 500"

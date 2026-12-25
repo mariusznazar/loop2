@@ -374,8 +374,7 @@ export const ROWS = {
   // The line of Las — wyręb stops at this one rung: in the measurement of a second rung, on the data of that
   // moment, the second paid the practice of „Otul” that lifted the character of Zbocze over the third
   // threshold of that spell, and the margin by which Zbocze — grań, which stands after this line, measures
-  // harder than Zbocze fell from 168, its margin with this one rung, to 1 run of 500. That margin still read
-  // „yes”; it was taken as the check overturned, so the line is shortened (D-449, D-485).
+  // harder than Zbocze fell from 168, its margin with this one rung, to 1 run of 500.
   forestClearcut2: {
     opensAfter: "forestClearcut",
     layout: "clearcut2",
@@ -447,9 +446,8 @@ export const ROWS = {
   // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
   // the character of Zbocze over the third threshold of that spell, with the line of Pustkowie as it stands
   // here, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
-  // fell to 1 run of 500 in the measurement of a second rung. That margin still read „yes”; it was taken
-  // as the check overturned, so the line is shortened (D-449, D-485). Its bears come oftener and sooner
-  // than the legowisko's, and its streak is longer.
+  // fell to 1 run of 500 in the measurement of a second rung. Its bears come oftener and sooner than the
+  // legowisko's, and its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
     layout: "den2",
