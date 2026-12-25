@@ -21,7 +21,8 @@
 // 5. Name its four files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
 // 6. Look at it on the drawings page (`npm run drawings`).
 // 7. Run `worn-coverage`, `worn-layers` and `icons` of `tests/view/`, which name what is missing,
-//    and add it to the lists of `scene-pictures`, `drawings-list` and `drawings-page` there.
+//    and add it to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and
+//    `drawings-page` there.
 import { mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

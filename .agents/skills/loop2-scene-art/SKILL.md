@@ -227,8 +227,8 @@ A thing worn on the body is one whose item has `head`, `torso`, `legs`, `secondH
    or a part it is not drawn on), `tests/view/worn-layers.test.mjs` (a pixel outside its place, a file
    that differs from the materials) and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
    Add the thing to the lists written by hand in `tests/view/scene-pictures.test.mjs` (`GAME_LAYERS`),
-   `tests/view/drawings-list.test.mjs` (`LAYERS`) and `tests/view/drawings-page.test.mjs` (the outfits
-   offered).
+   `tests/view/standing-figure.test.mjs` (`LAYERS`), `tests/view/drawings-list.test.mjs` (`LAYERS`) and
+   `tests/view/drawings-page.test.mjs` (the outfits offered).
 
 ## Movements
 
