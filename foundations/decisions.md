@@ -8775,13 +8775,16 @@ Each rank of a branch of „Opatrywanie małych ran” gives the effect below, a
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191
-- **Verification:** No invariant and no test checks the size of the gain of „Wprawne oko”, some prices of
-  the branches, these numbers standing in the data of the character skills, „Szybka ręka” on every thing
-  to light, „Szybki posiłek” and „Pożywny posiłek” on every food beyond the berry, or „Mocniejszy zwój”
-  on the poultice. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the size of the gain of „Wprawne oko”; the price of
+  „Obchód”, of „Czysty płomień”, of each rank of „Szybka ręka”, of the second and the third rank of
+  „Wprawne oko” and of „Wprawny krok”, of the third of „Oszczędne dorzucanie”, of the second of „Szybki
+  posiłek” and of the first of „Długi krok” and of „Cięższy kop”; these numbers standing in the data of
+  the character skills; „Szybka ręka” on every thing to light; „Szybki posiłek” and „Pożywny posiłek” on
+  every food beyond the berry; or „Mocniejszy zwój” on the poultice. An agent compares a change with that
+  part:
   - complies: „Obchód” bought for 3 points; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka”
     shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
-  - violates: a rank of „Wprawne oko”, „Pełna garść” or „Szybka ręka” bought for a price other than the
+  - violates: a rank of „Szybka ręka” or the third rank of „Wprawne oko” bought for a price other than the
     one listed; „Wprawne oko” adding 4 percentage points; a number of a branch written into the code of
     the simulation rather than into the data; „Szybki posiłek” shortening „Zjedz — Jagoda” alone;
     „Pożywny posiłek” raising the satiety of the berry alone
@@ -13475,28 +13478,28 @@ While the end-of-run window (D-368) stands, the header and the three areas of th
 
 The window is as tall as its content, up to a part of the height of the browser window in the computer
 layout and, in the phone layout, up to all the room under the menu bar, and under the row of warnings
-where it stands, less 16 px at the bottom of the screen.
+where it stands, less 16 px at the bottom of the screen. Where that room is too low for the heading, the
+buttons and a line of the middle part, the window is as tall as these three and the page scrolls to its
+buttons.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-368 · derives from D-311 · derives from D-280
-- **Verification:** No invariant and no test checks the place, the size and the look of the window. An
-  agent compares a change with that part:
+- **Verification:** No invariant and no test checks the place, the width and the look of the window, or
+  its height in the computer layout. An agent compares a change with that part:
   - complies: after a death the window standing under the menu bar and the row of warnings, as wide
     as the content column of the screens, 1344 px at most in a window 1920 px wide and the width of the
     window in the phone layout at a page area 360 px wide; in the computer layout a window with many
     rules that never fired as tall as a part of the browser window, its middle part scrolling while „✕”,
-    „Restart” and „Zakończ” stay in sight; in the phone layout with no row of warnings the same window
-    ending 16 px above the bottom of the screen
+    „Restart” and „Zakończ” stay in sight
   - violates: the window wider or narrower than the content column of the screens in either
     layout; a dimmed
-    backdrop; the window taller than the room it has, its buttons below the lower edge; the
-    buttons or the heading scrolling away with the sections; in the phone layout room kept for a row of
-    warnings that does not stand
+    backdrop; in the computer layout the window taller than its part of the browser window, its buttons
+    below the lower edge; the buttons or the heading scrolling away with the sections
 - **Origin:** none
 
-*Rationale:* the window covers the screen of a map run from its header down, and the menu bar with the row of warnings under it stays above the window and works, so the player with the window open sees a failed save (D-208) and a broken game (D-323); a click on the menu bar leaves the screen of the map run, and on the return the window opens again. The height of the menu bar and of the row of warnings under it is not known to the stylesheet, so a window as a block in their place keeps its buttons in sight where a layer positioned over the screen would put them below the lower edge of a tall screen, and a screen left out of the drawing cannot be reached by the keyboard under the window. On a phone the window may take all the room under what stays above it, since a part of the height of the window leaves the report a narrow strip with empty room below; 16 px stay free so that the buttons do not touch the edge of the screen, at the price of as many pixels of the report. The height of the phone window is the answer of the day's advisor for the human, whom the human has not yet confirmed. The window takes the focus so that Escape works at once; nothing traps it, since the menu bar above the window stays reachable (D-311); and Escape is read in the window because on the document it would meet the menu „Konto” (D-285) and the rule panel. The window covers the whole screen, so there is nothing to dim, and the file of design tokens holds no value for a backdrop. A menu „⋯” open at the end closes as the window opens, so that after „✕” the player reads the scene and the program with no menu over them, which is what „✕” is for (D-368). Accepted with it: the menu „⋯” does not stand again as it was, while the editing of a rule does (D-311); the window does not cover the whole page as the end of the old Loop does; the covered screen, the scene included, is not seen while the window stands, so an effect of the end on the scene is seen before the window opens or after „✕”; a player who had scrolled the screen is at its top when the window opens, and the scroll is not kept after the window closes; a player of the keyboard whose focus stands outside the window, after a click on the page, finds that Escape closes nothing.
-*Rejected:* the window covering the menu bar too — to go to another screen the player must first close the window, and the window hides the row under the menu bar, so neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; a layer positioned over the screen — the height of the menu bar and of the row under it is not known to the stylesheet, a tall screen under the layer would put the buttons below the lower edge of the window, and the keyboard would still reach the controls it covers; a trap of the focus with the window as the only part of the page that answers — the menu bar above the window must stay reachable (D-311); a listener for Escape on the document — it would meet the menu „Konto” (D-285) and the rule panel; a window narrower than the screen — the screen beneath it would show beside it and would need a backdrop, a value the token file lacks; a dimmed backdrop — it needs a value the token file lacks, and there is nothing to dim; the window taking the focus without moving the page — the page, shortened as the screen goes, would keep a scroll that hides part of the window; the menu bar made to stick to the top of the page — a change of layout outside the end of a map run; the menu „⋯” keeping its state, open again under „⋯” after „✕” — the open menu covers the top of the last image of the scene until the player closes it; for the height on a phone: the row of warnings in the scrolled part of the window — the player can press „Restart” without seeing it; the height kept at a part of the browser window — a narrow strip of the report; the window down to the very bottom of the screen — its buttons touch the edge of the screen.
+*Rationale:* the window covers the screen of a map run from its header down, and the menu bar with the row of warnings under it stays above the window and works, so the player with the window open sees a failed save (D-208) and a broken game (D-323); a click on the menu bar leaves the screen of the map run, and on the return the window opens again. The height of the menu bar and of the row of warnings under it is not known to the stylesheet, so a window as a block in their place keeps its buttons in sight where a layer positioned over the screen would put them below the lower edge of a tall screen, and a screen left out of the drawing cannot be reached by the keyboard under the window. On a phone the window may take all the room under what stays above it, since a part of the height of the window leaves the report a narrow strip with empty room below; 16 px stay free so that the buttons do not touch the edge of the screen, at the price of as many pixels of the report. A long notice above the window can leave less room than its heading and buttons need; the window then holds them and a line of the report in its frame, since a button drawn outside the frame looks like a fault, at the price that the player scrolls the page to them. The height of the phone window is the answer of the day's advisor for the human, whom the human has not yet confirmed. The window takes the focus so that Escape works at once; nothing traps it, since the menu bar above the window stays reachable (D-311); and Escape is read in the window because on the document it would meet the menu „Konto” (D-285) and the rule panel. The window covers the whole screen, so there is nothing to dim, and the file of design tokens holds no value for a backdrop. A menu „⋯” open at the end closes as the window opens, so that after „✕” the player reads the scene and the program with no menu over them, which is what „✕” is for (D-368). Accepted with it: the menu „⋯” does not stand again as it was, while the editing of a rule does (D-311); the window does not cover the whole page as the end of the old Loop does; the covered screen, the scene included, is not seen while the window stands, so an effect of the end on the scene is seen before the window opens or after „✕”; a player who had scrolled the screen is at its top when the window opens, and the scroll is not kept after the window closes; a player of the keyboard whose focus stands outside the window, after a click on the page, finds that Escape closes nothing.
+*Rejected:* the window covering the menu bar too — to go to another screen the player must first close the window, and the window hides the row under the menu bar, so neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; a layer positioned over the screen — the height of the menu bar and of the row under it is not known to the stylesheet, a tall screen under the layer would put the buttons below the lower edge of the window, and the keyboard would still reach the controls it covers; a trap of the focus with the window as the only part of the page that answers — the menu bar above the window must stay reachable (D-311); a listener for Escape on the document — it would meet the menu „Konto” (D-285) and the rule panel; a window narrower than the screen — the screen beneath it would show beside it and would need a backdrop, a value the token file lacks; a dimmed backdrop — it needs a value the token file lacks, and there is nothing to dim; the window taking the focus without moving the page — the page, shortened as the screen goes, would keep a scroll that hides part of the window; the menu bar made to stick to the top of the page — a change of layout outside the end of a map run; the menu „⋯” keeping its state, open again under „⋯” after „✕” — the open menu covers the top of the last image of the scene until the player closes it; for the height on a phone: the row of warnings in the scrolled part of the window — the player can press „Restart” without seeing it; the height kept at a part of the browser window — a narrow strip of the report; the window down to the very bottom of the screen — its buttons touch the edge of the screen; for the window in a room too low for it: unknown.
 
 ### D-371 — Who remembers whether the end-of-run window is open, and where does „Koniec przejścia” stand?
 
@@ -13824,16 +13827,14 @@ what ended in that minute and before the start of the next action and before a d
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-457 · derives from D-480 · derives from D-145 · derives from D-444 · derives from D-561 · derives from D-481
-- **Verification:** No invariant and no test checks the entry at the break of a piece of clothing, the
-  paragraph of an encounter naming no loot, or the names of a list written in lower case, since the
-  data give the names of the loot in lower case already. An agent compares a change with that part:
-  - complies: a cap and a tunic breaking in one game minute giving „Czapka z włókna pękła” and then the
-    entry of the tunic; the paragraph of an encounter with a beaten wolf giving its turns and its result
-    and naming neither the skin nor the fang; a thing of the loot whose data begin its name with a
-    capital letter written in lower case in the list of the entry
-  - violates: one entry for two pieces broken in one minute; the entry of a broken piece after the
-    start of the next action; the loot named in the paragraph of the encounter; a name in a list of the
-    loot written with the capital letter its data give it
+- **Verification:** No invariant and no test checks the paragraph of an encounter naming no loot, or the
+  names of a list written in lower case, since the data give the names of the loot in lower case
+  already. An agent compares a change with that part:
+  - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and
+    naming neither the skin nor the fang; a thing of the loot whose data begin its name with a capital
+    letter written in lower case in the list of the entry
+  - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written
+    with the capital letter its data give it
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
@@ -14882,13 +14883,10 @@ Under the system's setting for reduced motion (D-317) a turn shows one still pic
 - **Based on:** none
 - **Relations:** derives from D-317 · derives from D-710 · derives from D-791 · derives from D-830
 - **Verification:** No invariant and no test checks what the creature and the character do in the
-  threat, or when the answer of a creature to a blow, a kick and a throw begins and where its time comes
-  from. An agent compares a change with that part:
+  threat. An agent compares a change with that part:
   - complies: a threat in which the creature sways with its head down and its teeth bared while the
-    character stands ready; a creature that flinches when the thrown club reaches it, in a turn as long
-    as before
-  - violates: a threat that is one still frame of the creature standing; a creature that flinches while
-    the arm is still drawn back; a turn made longer to hold the flinch
+    character stands ready
+  - violates: a threat that is one still frame of the creature standing
 - **Origin:** none
 
 *Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds a threat that tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it is getting up or stuck in the rime, and a threat there would say otherwise. A loss shown before the blow that causes it would turn cause and effect round, and the hit is a part of the blow, so the loss waits for its end. A passed-over turn shown later would put the picture behind the fight. The answer to a hit begins at the hit, so that the effect does not show before its cause, and the turn keeps its length, so the time comes from the threat, which shows no blow. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns, the threat before the blows and the start of the answer at the hit are answers of the day's advisor for the human, whom the human has not yet confirmed.
@@ -15619,15 +15617,13 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
-- **Verification:** No invariant and no test checks the event and the entry of the chronicle at the
-  break of a piece of clothing, the carry of a shield's wear through a map run, or the item of „Plecy”
-  worn through the game minutes of map runs. An agent compares a change with that part:
-  - complies: a cap that breaks in a manual map run, the chronicle of that map run holding one entry
-    of it; the item of „Plecy” raising the backpack by the same pieces after many map runs as when
+- **Verification:** No invariant and no test checks the carry of a shield's wear through a map run, or
+  the item of „Plecy” worn through the game minutes of map runs. An agent compares a change with that
+  part:
+  - complies: the item of „Plecy” raising the backpack by the same pieces after many map runs as when
     it was made
-  - violates: a shield that enters its next map run with the blows it took set back to nothing; a
-    piece of clothing that breaks with no entry of the chronicle; an entry of the chronicle at the
-    break of a shield; an item of „Plecy” that wears with the minutes it is worn
+  - violates: a shield that enters its next map run with the blows it took set back to nothing; an
+    item of „Plecy” that wears with the minutes it is worn
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by
