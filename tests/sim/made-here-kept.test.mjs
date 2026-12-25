@@ -2,7 +2,8 @@
 // takes on a map run that holds marks, which piece „Załóż” and the refill of an empty hand take, and
 // the mark living through every copy the game makes of a piece: D-474, D-484, D-457, D-458 and D-471
 // in foundations/decisions.md. The cases pass a made-up map with an order of its own, whose
-// streak no case reaches, so that none depends on the order maps of the data. Every number is written out here.
+// streak no case reaches, so that none depends on the order maps of the data. Every number is
+// written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";

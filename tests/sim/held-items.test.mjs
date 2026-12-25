@@ -3,7 +3,8 @@
 // minute in which its completion is checked with at least that many pieces of the item in the
 // backpack, a piece in the gear counting for none (D-455), and a change of the program leaves it, the
 // pieces being no progress. Each case lays it on a made-up map, the map of Las with the solving
-// condition replaced, so that none depends on the maps of the data that ask for such pieces. Every number is written out here.
+// condition replaced, so that none depends on the maps of the data that ask for such pieces. Every
+// number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
