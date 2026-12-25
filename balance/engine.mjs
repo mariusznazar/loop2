@@ -45,6 +45,14 @@ export const DEFAULT_CAP_MINUTES = BALANCE.judgingCapMinutes;
  */
 export const GAME_MADE_AT_MS = 0;
 
+/**
+ * The archetype whose character a map is measured with: the one the map's data name, and
+ * `CREATED_ARCHETYPE`, the mage, where they name none or the data have no such map.
+ */
+export function archetypeOf(mapId) {
+  return MAPS[mapId]?.measuredBy ?? CREATED_ARCHETYPE;
+}
+
 /** How a map run stands: `solved` after its completion, `death` after its death, else `cap`, still open. */
 export function outcomeOf(run) {
   return run.completion ? "solved" : run.death ? "death" : "cap";
@@ -64,11 +72,12 @@ export function fullUnderstanding() {
 
 /**
  * Character skills from a short description: `{ practice: { skillId: n }, ranks: { branchId: n } }`.
- * Every predisposition of `CREATED_ARCHETYPE`, the mage, is present, as in a mage the
- * game creates. A rank is set as it stands, also one the points of the character would not buy.
+ * Every predisposition of `archetype`, the mage where none is given, is present, as in a character
+ * of it the game creates, and practice or a rank of another skill is refused. A rank is set as it
+ * stands, also one the points of the character would not buy.
  */
-export function buildSkills(spec = {}) {
-  const skills = newSkills(ARCHETYPES[CREATED_ARCHETYPE].predispositions);
+export function buildSkills(spec = {}, archetype = CREATED_ARCHETYPE) {
+  const skills = newSkills(ARCHETYPES[archetype].predispositions);
   for (const [id, practice] of Object.entries(spec.practice ?? {})) {
     if (!skills[id]) throw new Error(`skills: unknown skill ${id}`);
     skills[id].practice = practice;
@@ -76,6 +85,10 @@ export function buildSkills(spec = {}) {
   for (const [branchId, rank] of Object.entries(spec.ranks ?? {})) {
     const branch = BRANCHES[branchId];
     if (!branch) throw new Error(`skills: unknown branch ${branchId}`);
+    if (!skills[branch.skill])
+      throw new Error(
+        `skills: the ${archetype} has no skill of the branch ${branchId}`,
+      );
     skills[branch.skill].ranks[branchId] = rank;
   }
   return skills;
@@ -309,7 +322,8 @@ function lootOf(run, equipment, program, map) {
 }
 
 /**
- * One map run of the explicit `seed`, to its end or to `capMinutes`, started with the equipment
+ * One map run of the explicit `seed`, to its end or to `capMinutes`, of a character of the map's
+ * archetype (`archetypeOf`), with a new one's skills where none are given, started with the equipment
  * `chest` gives by the program's take list as a send to a map not yet solved takes it, and with the
  * `gear` given (empty where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
  * is discovered and no game minute pauses. Gives how the map run ended, `solved`, `death` with its
@@ -320,7 +334,7 @@ export function runOnce(options) {
     mapId,
     program,
     seed,
-    skills = buildSkills(),
+    skills = buildSkills({}, archetypeOf(mapId)),
     gear = {},
     gearPieces,
     chest = {},
@@ -335,6 +349,7 @@ export function runOnce(options) {
     chest,
     chestPieces,
     solvedMaps: prerequisitesOf(mapId),
+    archetype: archetypeOf(mapId),
   });
   const started = startOf(state, mapId, seed, skills);
   const { map, equipment, reduced } = started;

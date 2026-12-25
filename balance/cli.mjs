@@ -30,7 +30,13 @@ import { campaignSweep, programsOf } from "./campaign.mjs";
 import { renderTable } from "./check-map.mjs";
 import { programsWithoutThing } from "./counted-programs.mjs";
 import { describePrograms, programLabels } from "./describe.mjs";
-import { buildGear, buildSkills, seedRange, sweep } from "./engine.mjs";
+import {
+  archetypeOf,
+  buildGear,
+  buildSkills,
+  seedRange,
+  sweep,
+} from "./engine.mjs";
 import { takeFingerprint } from "./fingerprint.mjs";
 import { savedRecords } from "./lines.mjs";
 import { loopSweep } from "./loop.mjs";
@@ -355,6 +361,15 @@ function loadProgram(text) {
   }
 }
 
+/** The skills the flags `--practice` and `--ranks` give the character `mapId` is measured with. */
+function skillsOf({ practice, ranks }, mapId) {
+  try {
+    return buildSkills({ practice, ranks }, archetypeOf(mapId));
+  } catch (error) {
+    throw new UsageError(`--practice or --ranks: ${error.message}`);
+  }
+}
+
 /** The measurement the flags of sweep, trace and loop describe, checked against the data in memory. */
 function measurementOf(options) {
   const mapId = required(options.map, "--map");
@@ -367,12 +382,7 @@ function measurementOf(options) {
   for (const item of Object.keys(chest))
     if (!Object.hasOwn(ITEMS, item))
       throw new UsageError(`--chest: no item ${item} in the game's data`);
-  let skills;
-  try {
-    skills = buildSkills({ practice: options.practice, ranks: options.ranks });
-  } catch (error) {
-    throw new UsageError(`--practice or --ranks: ${error.message}`);
-  }
+  const skills = skillsOf(options, mapId);
   return { mapId, program, chest, skills, gear: options.gear };
 }
 
@@ -539,12 +549,9 @@ async function runCheckMap(options, overlays) {
     throw new UsageError(
       `--programs: ${unknownProgram} is no reference program (the programs command lists them)`,
     );
-  let skills;
-  try {
-    skills = buildSkills({ practice: options.practice, ranks: options.ranks });
-  } catch (error) {
-    throw new UsageError(`--practice or --ranks: ${error.message}`);
-  }
+  const skills = new Map(
+    mapIds.map((mapId) => [mapId, skillsOf(options, mapId)]),
+  );
   const labels = programLabels(REFERENCE_PROGRAMS);
   const rows = await withThreads(
     { threads: options.threads ?? 1, overlays },
@@ -556,7 +563,7 @@ async function runCheckMap(options, overlays) {
               mapId,
               programLabel: labels[programId],
               program: REFERENCE_PROGRAMS[programId],
-              skills,
+              skills: skills.get(mapId),
               gear: options.gear,
             }),
           ),

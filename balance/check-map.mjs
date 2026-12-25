@@ -33,8 +33,8 @@ export function chestOf(program) {
 /**
  * The row of one map and one program, which the row names by its neutral label: the sweep's figures
  * and the earning loop's balance, from the game's own simulation run through the engine. The chest
- * is the program's take list; the skills are the ones given, a new character's where none are, and
- * the gear is the one given to the sweep's character, empty where none is.
+ * is the program's take list; the character is of the map's archetype, its skills the ones given, a
+ * new one's where none are, and the gear is the one given to the sweep's character, empty where none is.
  */
 export function measureRow(options) {
   const { sweepSeeds = CHECK_SWEEP_SEEDS, loopSeeds = CHECK_LOOP_SEEDS } =
