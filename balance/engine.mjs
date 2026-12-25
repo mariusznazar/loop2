@@ -322,8 +322,8 @@ function lootOf(run, equipment, program, map) {
 }
 
 /**
- * One map run of the explicit `seed`, to its end or to `capMinutes`, of a character of the map's
- * archetype (`archetypeOf`), with a new one's skills where none are given, started with the equipment
+ * One map run of the explicit `seed`, to its end or to `capMinutes`, of a character of `archetype`,
+ * the map's own (`archetypeOf`) where none is given, with a new one's skills where none are given, started with the equipment
  * `chest` gives by the program's take list as a send to a map not yet solved takes it, and with the
  * `gear` given (empty where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
  * is discovered and no game minute pauses. Gives how the map run ended, `solved`, `death` with its
@@ -334,7 +334,8 @@ export function runOnce(options) {
     mapId,
     program,
     seed,
-    skills = buildSkills({}, archetypeOf(mapId)),
+    archetype = archetypeOf(mapId),
+    skills = buildSkills({}, archetype),
     gear = {},
     gearPieces,
     chest = {},
@@ -349,7 +350,7 @@ export function runOnce(options) {
     chest,
     chestPieces,
     solvedMaps: prerequisitesOf(mapId),
-    archetype: archetypeOf(mapId),
+    archetype,
   });
   const started = startOf(state, mapId, seed, skills);
   const { map, equipment, reduced } = started;

@@ -46,7 +46,7 @@ import {
   measureProgression,
   renderProgression,
 } from "./progression.mjs";
-import { uncountedMap } from "./progression-refusals.mjs";
+import { uncountedMap, wallOfAnother } from "./progression-refusals.mjs";
 import { fingerprintLines, savedLine } from "./progression-text.mjs";
 import {
   BUDGET_TEXT,
@@ -155,10 +155,11 @@ ${Object.entries(COMMAND_FLAGS)
 --maps        the maps of the overlays to check, as sampleMap; default all of them; for
               progression the maps of the game, as forest,forestDeep; default all of them
 --programs    identifiers of the reference programs to check; default all of them; for progression, a
-              program counts for a map's best program only on the map it is written for and the maps after it
+              program counts for a map's best program only on the map it is written for and the maps after
+              it, and only for the archetype it is written for
 --thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:
               each wall is also measured with its best other program and with this one, both with the
-              stock of the maps before it
+              stock its character has from the maps before it
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
 --full        for progression, the full measurement: every program on every map to the last seed, with the
@@ -629,17 +630,19 @@ function checkThingProgram(options) {
 
 /**
  * Refuses programs of `--programs` none of which counts on a map measured, a map of `--maps` or one
- * before it in the order of the game maps' data, since each is written for a map after it (D-438); and,
- * with `--thing-program`, a wall of `--maps` on which no program besides the thing program and those of
- * `--holder-programs` counts. The thing program itself counts on the walls whatever map it is written
- * for.
+ * whose measurement it needs, since each is written for a map after it or for another archetype than the
+ * one that measures it (D-427, D-438); and, with `--thing-program`, a wall of `--maps` on which no program
+ * besides the thing program and those of `--holder-programs` counts, or that another archetype measures
+ * than the one the thing program is written for. The thing program itself counts on the walls whatever
+ * map it is written for.
  */
 function checkCounting(options) {
   const programIds = options.programs ?? Object.keys(REFERENCE_PROGRAMS);
   const thing = options.thingProgram;
   const holders = options.holderPrograms ?? [];
+  const mapIds = options.maps ?? Object.keys(MAPS);
   const uncounted = uncountedMap({
-    mapIds: options.maps ?? Object.keys(MAPS),
+    mapIds,
     ladder: Object.keys(MAPS),
     programIds,
     others:
@@ -651,12 +654,17 @@ function checkCounting(options) {
     const named =
       holders.length === 0 ? "" : " and those --holder-programs names";
     throw new UsageError(
-      `--programs: no program besides ${thing}, which --thing-program names,${named} counts on ${uncounted.mapId}, each being written for a map after it`,
+      `--programs: no program besides ${thing}, which --thing-program names,${named} counts on ${uncounted.mapId}, each being written for a map after it or for another archetype`,
     );
   }
   if (uncounted)
     throw new UsageError(
-      `--programs: no program it names counts on ${uncounted.mapId}, the map measured first without one, each being written for a map after it`,
+      `--programs: no program it names counts on ${uncounted.mapId}, the map measured first without one, each being written for a map after it or for another archetype than the ${uncounted.archetype}`,
+    );
+  const strange = thing !== undefined && wallOfAnother(mapIds, thing);
+  if (strange)
+    throw new UsageError(
+      `--thing-program: ${thing} is not written for the ${strange.archetype}, which measures ${strange.mapId}`,
     );
 }
 

@@ -23,6 +23,7 @@ import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_MAPS,
 } from "../tests/sim/reference-programs.mjs";
+import { archetypeOfProgram } from "./counted-programs.mjs";
 import { prerequisitesOf } from "./engine.mjs";
 import { OVERLAY_TABLES } from "./overlay.mjs";
 import { needsOf } from "./program-needs.mjs";
@@ -464,6 +465,7 @@ function gameMaterial(parts, choice) {
         {
           program: REFERENCE_PROGRAMS[programId],
           mapId: REFERENCE_PROGRAM_MAPS[programId],
+          archetype: archetypeOfProgram(programId),
           needs: needsOf(programId),
         },
         `the program ${programId}`,

@@ -7,7 +7,8 @@
 // from their chunks, the results in the order of the seeds, by the functions that put them together on
 // one thread. The chunks wait for a worker by rank, those the next maps wait for first. A
 // chunk carries what it is counted from as data, the candidates of a stock with the passive branches
-// their programs name and the map runs with the gear put on from their stock among it. Each
+// their programs name and the map runs with the gear put on from their stock among it, each with the
+// archetype and the practice of its character. Each
 // worker holds its own copy of the game's modules, so the overlays of the command are laid in
 // each worker before its first chunk, in the order the command laid them in the main thread
 // (glossary term overlay). A chunk is counted by the same function in a worker as in the main
