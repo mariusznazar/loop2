@@ -181,7 +181,11 @@ function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
     ) : null;
   return (
     <section className="card character-header" {...lit("characterHeaderCard")}>
-      <CharacterPortrait archetypeId={character.archetypeId} size="head" />
+      <CharacterPortrait
+        archetypeId={character.archetypeId}
+        size="head"
+        gear={character.gear}
+      />
       <div className="character-header-who">
         <h2 ref={name} tabIndex={-1} className="character-screen-name">
           {character.name}
