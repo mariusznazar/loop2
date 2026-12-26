@@ -1817,40 +1817,43 @@ export const forestWolfTrailKnives = knivesCamp(5);
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /**
- * For „Zbocze — żleb”, which asks for eight pieces of ore, lays no stone and keeps out ore and a spare
- * pickaxe: he goes in with the pickaxe in his hand and a hide carrier on his back, for the places his
- * six stones take. While the stones last he sharpens the pickaxe as soon as it has borne what a stone
- * gives back, before it can break; with an empty hand, as an earning loop may start him after one broke
- * (D-460), he makes a new one of two of the stones and his rope. A stick strikes only from an empty
- * hand, so in a fight he takes one in place of the pickaxe and puts the pickaxe on again after it. He
- * brings the ore out for a whetstone.
+ * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
+ * of it: he goes in with the pickaxe in his hand and `whet`, what he sharpens it with. While that lasts he
+ * sharpens the pickaxe as soon as it has borne what one sharpening gives back, before it can break; with
+ * an empty hand, as an earning loop may start him after one broke (D-460), he makes a new one of two
+ * stones and his rope. A stick strikes only from an empty hand, so in a fight he takes one in place of
+ * the pickaxe and puts the pickaxe on again after it. He brings the ore out for a whetstone.
  */
-export const slopeGullyOre = orderCamp({
-  take: [
-    ["flint", 1],
-    ["stone", 6],
-    ["rope", 1],
-    ["stick", 8],
-    ["berry", 4],
-  ],
-  bring: [["ore", 15]],
-  site: ["stick", "berry", "ore"],
-  left: itemBelow("ore", 8),
-  makeWhen: always,
-  make: [
-    [itemAtLeast("pickaxe", 1), equip("pickaxe")],
-    [emptyPlace("mainHand"), craft("pickaxe")],
-    [always, sharpen("pickaxe")],
-  ],
-  material: [[itemBelow("ore", 8), "ore"]],
-  takes: chip,
-  fight: [
-    [always, strike],
-    // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
-    [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
-    [always, kick],
-  ],
-});
+const oreCamp = (count, whet) =>
+  orderCamp({
+    take: [["flint", 1], ...whet, ["rope", 1], ["stick", 8], ["berry", 4]],
+    bring: [["ore", 15]],
+    site: ["stick", "berry", "ore"],
+    left: itemBelow("ore", count),
+    makeWhen: always,
+    make: [
+      [itemAtLeast("pickaxe", 1), equip("pickaxe")],
+      [emptyPlace("mainHand"), craft("pickaxe")],
+      [always, sharpen("pickaxe")],
+    ],
+    material: [[itemBelow("ore", count), "ore"]],
+    takes: chip,
+    fight: [
+      [always, strike],
+      // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
+      [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
+      [always, kick],
+    ],
+  });
+
+/**
+ * For „Zbocze — żleb”, which asks for eight: he sharpens with six stones, whose places a hide carrier on
+ * his back gives, since no map before this one gives the ore of a whetstone.
+ */
+export const slopeGullyOre = oreCamp(8, [["stone", 6]]);
+
+/** For „Zbocze — żleb II”, which asks for nine, with the list of „Zbocze — żleb”. */
+export const slopeGullyNineOre = oreCamp(9, [["stone", 6]]);
 
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
@@ -1910,6 +1913,7 @@ export const REFERENCE_PROGRAMS = {
   slopeScreeFiveHatchets,
   forestWolfTrailSixKnives,
   slopeGullyOre,
+  slopeGullyNineOre,
 };
 
 /**
@@ -1976,6 +1980,7 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeScreeFiveHatchets: "slopeScree2",
   forestWolfTrailSixKnives: "forestWolfTrail2",
   slopeGullyOre: "slopeGully",
+  slopeGullyNineOre: "slopeGully2",
 };
 
 /**
@@ -2039,6 +2044,7 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeScreeFiveHatchets: "craftsman",
   forestWolfTrailSixKnives: "craftsman",
   slopeGullyOre: "craftsman",
+  slopeGullyNineOre: "craftsman",
 };
 
 /**
@@ -2099,6 +2105,10 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["keenEye", "quickMeal", "quickFlint"],
   },
   slopeGullyOre: {
+    branches: ["keenEye", "quickMeal", "quickFlint"],
+    gear: ["pickaxe", "hideCarrier"],
+  },
+  slopeGullyNineOre: {
     branches: ["keenEye", "quickMeal", "quickFlint"],
     gear: ["pickaxe", "hideCarrier"],
   },
