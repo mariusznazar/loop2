@@ -35,6 +35,8 @@ export const MINUTES_BY_ACTION = {
   enchantEmber: 0,
   enchantFrost: 0,
   enchantWarmth: 0,
+  chip: 0,
+  split: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -1276,6 +1278,8 @@ export const DOCUMENT = {
         enchantEmber: 0,
         enchantFrost: 0,
         enchantWarmth: 0,
+        chip: 0,
+        split: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },

@@ -7,6 +7,8 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 const SOURCES = {
   gather: "gathers",
   patrol: "gathers",
+  chip: "gathers",
+  split: "gathers",
   craft: "makes",
   equip: "putsBack",
   dismantleCampfire: "returns",
