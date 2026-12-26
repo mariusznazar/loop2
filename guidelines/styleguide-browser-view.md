@@ -402,11 +402,8 @@ brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Prawdziwoś�
 - **Bad:** Strona składa ręcznie stan gry i rysuje z niego mapę gry albo trafia do wyniku `npm run build`.
 
 Strona wszystkich stanów to `src/browser/kitchen-sink/index.html` — kod
-produktu, nie część tekstu styleguide'u. Buduje ją i otwiera lokalnie osobna
-komenda `npm run kitchen-sink`; nic, co pisze `npm run build`, a to trafia na
-serwer testowy, jej nie zawiera (D-45). Strona pokazuje każdą wspólną kontrolkę
-w jej postaci React (D-269), w każdym stanie albo z powodem, dla którego stan
-nie dotyczy — przycisk także jako główny i jako akcję sekcji (D-274), jako
+produktu, nie część tekstu styleguide'u. Poza tym, co mówi D-45, pokazuje
+przycisk także jako główny i jako akcję sekcji (D-274), jako
 zakładkę wybraną i niewybraną, także z licznikiem i z kropką (D-276), w `positive` (D-44,
 D-39), przerywany (D-44), jako kafel przedmiotu, jako kafel rzeczy (w spoczynku, otwarty, z plakietką „nowe” i otwarty z nią) i jako przycisk objaśnienia
 (D-44, D-503, D-217, D-535), każdy w swoich stanach, i jako zwijak zwinięty i otwarty (D-500), pasek
@@ -414,28 +411,19 @@ zakładek przewijany w bok (D-276), przełącznik ustawienia wyłączony (ustawi
 nie działa), włączony i nieaktywny (nie da się go użyć) (D-501), pole wyboru zaznaczone i niezaznaczone, z objaśnieniem i bez, oraz zablokowane w obu stanach (D-44), przełącznik
 złączonych przycisków z każdym przyciskiem w mocy i nie w mocy, „⋯” z menu zamkniętym
 i otwartym, z ostrzeżeniem i bez, i plakietkę przedmiotu z samą nazwą, z liczbą, ze słowami
-zużycia i z napisem dłuższym niż wiersz przy 360 px, na `highlight` z ramką
-w `divider` (D-501, D-130), komórkę wyboru
-także z opisem pod nazwą (D-486), przycisk niszczący z ramką w `danger`
+zużycia i z napisem dłuższym niż wiersz przy 360 px (D-501), komórkę wyboru
+także z opisem pod nazwą (D-486), przycisk niszczący
 w spoczynku, pod kursorem, przy fokusie i wyłączony, gdy czeka na serwer
-(D-44, D-402) — krok i okno samouczka (D-501, D-482) na `panel` z ramką
-w `accent` i z tekstem zmyślonym: w spoczynku, a przy pozostałych stanach
-z powodem, dla którego nie dotyczą (reguła States of shared controls) — próbkę karty sekcji z nagłówkiem sekcji (`text-strong`,
-rozmiar nagłówka sekcji, belka w `accent` po lewej) i z nagłówkiem grupy
-wewnątrz niej (`text-strong`, rozmiar treści, bez belki, licznik
-w `text-secondary`) — formularze
-logowania i zakładania konta, „Nie pamiętam hasła” i „Ustaw nowe hasło”
-czekające na serwer i ze zdaniem odmowy pod nimi oraz formularz „Nie pamiętam
-hasła” ze zdaniem odpowiedzi na prośbę w `text` z belką (D-45, D-222),
+(D-44, D-402) — krok i okno samouczka (D-501, D-482)
+z tekstem zmyślonym: w spoczynku, a przy pozostałych stanach
+z powodem, dla którego nie dotyczą (reguła States of shared controls) — próbkę karty sekcji z nagłówkiem sekcji
+i z nagłówkiem grupy wewnątrz niej (reguła Section headings, group headings and cards) — oraz
 część menu „Konto” dla niepotwierdzonego adresu (D-157) z przyciskiem „Wyślij
-ponownie” czekającym na serwer („Wysyłanie…”) i ze zdaniem odmowy obok
-przycisku, zbudowaną na stronie z postaci React wspólnych kontrolek (D-269)
-(wszystko z wartościami zmyślonymi, bez stanu gry), każdą rolę
-z tabeli Roles, `accent`, `on-accent` i `running` też, i próbki wyglądu kafelków w każdym stanie, narysowane rolami —
-nigdy rysunek gry ze stanu gry (D-04, D-45). Nowa wspólna kontrolka, nowy stan
+ponownie” czekającym na serwer i ze zdaniem odmowy obok
+przycisku (wszystko z wartościami zmyślonymi, bez stanu gry). Nowa wspólna kontrolka, nowy stan
 albo nowa rola trafia na stronę w tej samej zmianie.
 
-Źródła strony stoją w `src/browser/kitchen-sink/`. Poza tym katalogiem strona
+Poza katalogiem `src/browser/kitchen-sink/` strona
 importuje tylko moduły, których używa gra; kod potrzebny tylko jej zostaje
 w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 `src/browser/view/`, gdzie trafiłby do wyniku `npm run build`.
@@ -447,45 +435,24 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 - **Good:** Strona rysunków na górze z wyborem mapy i przełącznikiem passy, a pod nimi wiersze, za którymi idzie wybór; każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło w dwukrotnej wielkości tylko w układzie komputera; rysuje go kod sceny.
 - **Bad:** Strona rysunków z ikoną lecącą po zbieraniu albo plakietką odkrycia; rysunek rekwizytu, który gra pokazuje, a strona go nie ma; rysunek na stronie narysowany osobnym kodem, który wygląda inaczej niż w grze.
 
-Strona rysunków (`src/browser/drawings/`, D-600) otwiera się na komputerze dewelopera
-osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żadnego
-wariantu rysunku nie zawiera. Pokazuje:
+Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
 
-- na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, przełącznik passy:
-  „0”, na którym strona się otwiera, albo „wymagana”, z pełnym ciepłem
-  wymaganej passy (D-620), i dwa wybory obu postaci, za którymi idą ich wiersze: „Broń”,
-  „bez broni”, na którym strona się otwiera, albo jedna z broni, i „Ubranie”:
-  „ubranie startowe”, na którym strona się otwiera, każda rzecz noszona sama i „komplet: {rzecz}”
-  dla każdej rzeczy na tułów, z pierwszą rzeczą każdego innego miejsca;
+- na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory obu postaci,
+  za którymi idą ich wiersze: „Broń” i „Ubranie”;
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
-- wiersz tła idzie za passą, nie za mapą: każda jego komórka to krajobraz jednej mapy
-  w jej własnej porze dnia i pogodzie, a wariant krajobrazu bierze porę i pogodę pierwszej
-  mapy swojego rodzaju;
-- pozostałe rysunki sceny w krajobrazie, świetle i pogodzie wybranej mapy; ruchoma
+- rysunki sceny poza tłami w krajobrazie, świetle i pogodzie wybranej mapy; ruchoma
   pogoda rusza się pod nimi, a w tłach i pod ograniczeniem ruchu stoi. Powód: rysunek
   ocenia się w tym świetle, w którym pokazuje go gra (D-620);
 - wiersz z jedną komórką może stać obok drugiego;
 - lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
   słowem, że brakuje; bez rysunku;
-- na dole odnośnik do tekstu licencji three.js; podziękowań nie ma, bo żaden obrazek sceny ich nie
-  wymaga (D-271), a ikon na stronie nie ma.
 
-Na stronie nie ma ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
+Na stronie nie ma podziękowań, bo żaden obrazek sceny ich nie wymaga (D-271), ani żadnych ikon.
+Nie ma na niej ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
 plakietki odkrycia i plakietki nad głową), szronu, poświaty, drobinek światła ani
 pełnego złota rozwiązanej mapy. Nie ma też nieruchomych obrazków krajobrazów. Powód: strona
 pokazuje rysunki sceny, a ikony interfejsu mają własne wielkości i nie są rysunkami sceny.
-
-Rysunki strony rysuje kod sceny (`openStage` z `src/browser/view/stage.ts`), więc wariant
-wygląda na stronie tak jak w grze. Gdy kontekstu rysowania nie da się uzyskać, stage nie
-może się otworzyć, zawodzi albo traci kontekst, albo obrazek się nie wczytuje, wszystkie
-rysunki znikają, a stoi jedno zdanie po polsku, że rysunków nie da się teraz pokazać;
-po odzyskaniu kontekstu wracają.
-
-Zmiana, która wprowadza nowy rodzaj rysunku sceny, dokłada go na stronę w tej samej
-zmianie (D-600). Warianty rysunku stoją w `assets/sprite-variants/`, poza
-`assets/sprites/`, aż człowiek wybierze (D-601); strona pokazuje to, co stoi w grze,
-i wybory, które jeszcze są otwarte.
 
 Strona jest w Reakcie jak strona wszystkich stanów. Poza `src/browser/drawings/` importuje
 tylko moduły, których używa gra (reguła _Strona wszystkich stanów z Reactem_ w
@@ -539,31 +506,24 @@ w arkuszu ekranu, `src/browser/maps-screen.css`, nie w `src/browser/styles.css`
 - **Good:** Reguły układu telefonu ekranu Programy w bloku `@media (width < 1280px)` w arkuszu tego ekranu, z komentarzem „D-396”, po regułach układu komputera, które ten blok zmienia; ekran przejścia w układzie telefonu w jednej kolumnie — nagłówek, scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz.
 - **Bad:** `@media screen and (width < 1280px)`; `@media (max-width: 720px)` albo `@media (min-width: 1074px)` jako osobny wygląd; osobny układ dla okna węższego niż 1280 px, a szerszego niż telefon; reguła układu komputera przepisana tak, żeby pasowała do telefonu; obszar strony 360 px wpisany w arkusz; ekran z dwiema kolumnami obok siebie w układzie telefonu.
 
-Gra ma dwa układy i jeden próg między nimi (D-396). Okno, którego obszar strony ma 1280 px
-szerokości albo więcej, pokazuje układ komputera, a każde węższe okno, także okno komputera,
-pokazuje układ telefonu, projektowany pod telefon trzymany pionowo, z obszarem strony szerokim
-na 360 px. Obszar strony to obszar strony wewnątrz okna przeglądarki, który podają `innerWidth`
-i `document.documentElement.clientWidth`; nie jest rozdzielczością ekranu. Wąskie okno komputera
-jest telefonem, nie wąskim komputerem: nie ma trzeciego układu ani osobnego wyglądu dla okna
-węższego niż 1280 px, a szerszego niż telefon, i progi 720 px oraz 1074 px nie wyznaczają
-osobnego wyglądu.
+Obszar strony, o którym mówi D-396, podają `innerWidth` i
+`document.documentElement.clientWidth`.
 
 Jak układ telefonu się zapisuje:
 
 - Reguły układu telefonu stoją w blokach `@media (width < 1280px)`, w składni zakresu i z liczbą z
   D-396 zapisaną tak, jak stoi. Blok stoi w arkuszu, do którego należy element (reguła A stylesheet
-  of its own for each screen and each shared part, D-421): w arkuszu ekranu albo części, a dla
-  wspólnych kontrolek i wspólnego układu w `src/browser/styles.css`. Każdy blok ma komentarz, który
+  of its own for each screen and each shared part, D-421). Każdy blok ma komentarz, który
   nazywa D-396, i stoi po regułach układu komputera, które zmienia; reguł układu komputera blok
   nie dotyka.
 - Blok nie ma typu nośnika: `@media (width < 1280px)`, nigdy `@media screen and (width < 1280px)`.
   Powód: jsdom, w którym działają testy, stosuje blok `@media` tylko wtedy, gdy jego lista zawiera
   słowo `screen`, więc blok ze słowem `screen` obowiązywałby w testach przy każdej szerokości.
 - Próg 1280 px stoi w każdej regule `@media`, a jego źródłem jest komentarz D-396 przy niej i ta
-  reguła. Nie ma na niego tokenu: CSS nie czyta własności niestandardowej w warunku `@media`,
-  a D-43 próg zwalnia. Obszaru 360 px nie ma w żadnym arkuszu gry: stoi tylko w skillu `loop2-play`,
-  w tej regule i w pudełku próbki plakietki przedmiotu na stronie wszystkich stanów
-  (`src/browser/kitchen-sink/kitchen-sink.css`), które pokazuje ją przy szerokości obszaru telefonu.
+  reguła. Nie ma na niego tokenu: CSS nie czyta własności niestandardowej w warunku `@media`.
+  Obszaru 360 px nie ma w żadnym arkuszu gry; ma go tylko pudełko próbki plakietki przedmiotu
+  na stronie wszystkich stanów (`src/browser/kitchen-sink/kitchen-sink.css`), które pokazuje ją
+  przy szerokości obszaru telefonu.
 - Poza progiem 1280 px nie ma żadnego innego progu szerokości w regule `@media`, z jednym
   wyjątkiem: progiem, przy którym scena w układzie telefonu przechodzi na większy rozmiar (D-349). Warunek `prefers-reduced-motion` nie jest progiem szerokości.
   Warunek `hover: none` też nie jest progiem szerokości ani osobnym układem: bloki
@@ -585,25 +545,16 @@ Jak układ telefonu się zapisuje:
 
 Co układ telefonu robi z ekranem:
 
-- Treść ma szerokość okna pomniejszoną o boczny odstęp strony, a najwyżej 1344 px, jak w układzie
-  komputera (D-280); odstęp strony w układzie telefonu to 8 px z każdej strony, na którym stoi
-  rachunek rozmiaru sceny (D-349).
+- Boczny odstęp strony w układzie telefonu to 8 px z każdej strony; na nim stoi rachunek
+  rozmiaru sceny (D-349).
 - Tekst ma te same rozmiary w obu układach: treść, nagłówek sekcji, nazwy, napisy drobne
-  i tytuł ekranu, który ma 24 px także w układzie telefonu. Układy różnią się wysokościami
-  kontrolek (reguła Main button, secondary action and tab), nie pismem.
+  i tytuł ekranu, który ma 24 px także w układzie telefonu.
 - Obszary ekranu stoją w jednej kolumnie, jeden pod drugim (D-282): ekran przejścia — nagłówek,
   scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz (D-311, D-276); inny ekran, na
   przykład Mapy albo Postać — w kolejności, w jakiej obszary stoją w układzie komputera, od
   lewej do prawej; zakładka „Wyposażenie” ekranu Postać, której dwie kolumny stoją w układzie
   komputera obok siebie, ma w układzie telefonu jedną kolumnę: ludzik z kafelkami pierwszy, a pod nim to,
-  co stoi w drugiej kolumnie (D-282). Ekran, którego obszary układ telefonu mógłby ułożyć tylko obok siebie, narusza
-  D-282.
-- Usterkę układu telefonu naprawia się tam, gdzie pokazuje ją okno szerokości telefonu, wyższe niż
-  szerokie: przy obszarze strony 360 px, a gdy usterka stoi przy innej szerokości, jak napisy komórek
-  wyboru przy 1100 px, przy tej szerokości. Usterki w oknie węższym niż 360 px albo widocznej tylko
-  w oknie szerszym niż wysokie, jak telefon obrócony bokiem, nie naprawia się, a usterki układu
-  komputera w oknie niższym niż 720 px też nie, gdy żadna decyzja nie mówi, jak gra wygląda tam
-  (D-396).
+  co stoi w drugiej kolumnie (D-282).
 
 Przegląd zmiany ekranu czyta, czy zmiana ma reguły obu układów, czy blok układu telefonu stoi tak,
 jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta bez powodu.
@@ -615,29 +566,22 @@ jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta 
 - **Good:** Tabela odkrytych kafelków i lista kont ułożone tak, że mieszczą się w szerokości ramki przy obszarze strony 360 px: tekst zawija się w swojej kolumnie albo kolumny stają jedna pod drugą; napis komórki wyboru czynności łamie się w komórce; polana pasa obozu przycięta po bokach ramką pasa, która niczego nie przewija; pasek zakładek szerszy od swojej ramki, przewijany w niej w bok, gdy strona się nie przewija; pas krainy na ekranie Mapy z większą liczbą kółek, niż mieści jego ramka, przewijany w niej przeciągnięciem, gdy strona się nie przewija.
 - **Bad:** Ramka, w której tabelę przeciąga się palcem w bok; napis wychodzący poza ramkę komórki albo przycisku; ekran szerszy od okna, który przewija stronę w bok; ramka z paskiem przewijania w poziomie, dodanym po to, żeby za szeroka treść się zmieściła; pas krainy, który zamiast przewijać się w swojej ramce rozszerza stronę.
 
-W układzie telefonu każdy ekran mieści się w szerokości okna i nic nie przewija się w bok: ani
-strona, ani ramka, w której stoi tabela, lista albo okno (D-396). Wyjątki są trzy, a trzeci, tylko dla strony rysunków, stoi niżej: pasek
-zakładek szerszy od swojej ramki i pas krainy na ekranie Mapy, dłuższy od swojego obszaru:
-każdy przewija się w bok w swojej ramce, a strona zachowuje szerokość
-okna (D-276, D-331, D-396; reguły States of shared controls i The screen Mapy). Żaden napis nie wychodzi poza ramkę,
-w której stoi. Powód: gracz, który przeciąga palcem tabelę w bok, przewija w bok, a gry
-granej na telefonie od początku do końca bez przewijania w bok to wyklucza. Tabela albo lista,
-która w układzie komputera ma kolumny obok siebie, w układzie telefonu układa się tak, żeby zmieścić
-się w szerokości swojej ramki — zawija tekst albo przestawia kolumny — nie dostaje przewijania.
-Tekst, który wpisał gracz, łamie się w swoim wierszu (reguła A name typed by the player breaks in
-its row). Przycięcie obrazka ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o
-ile niczego, z czym gracz działa, nie chowa (D-349, D-389).
+Tabela albo lista, która w układzie komputera ma kolumny obok siebie, w układzie telefonu układa
+się tak, żeby zmieścić się w szerokości swojej ramki — zawija tekst albo przestawia kolumny — nie
+dostaje przewijania (D-396). Powód: gracz, który przeciąga palcem tabelę w bok, przewija w bok, a
+gry granej na telefonie od początku do końca bez przewijania w bok to wyklucza. Przycięcie obrazka
+ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o ile niczego, z czym gracz
+działa, nie chowa (D-349, D-389).
 
-Trzeci wyjątek, tylko dla strony rysunków (`src/browser/drawings/`, D-600): wiersz komórek, który
-jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek dotyczy tylko
-tej strony, nie innego ekranu ani części.
+Poza wyjątkami z D-396 jest jeden, tylko dla strony rysunków (`src/browser/drawings/`, D-600):
+wiersz komórek, który jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek
+dotyczy tylko tej strony, nie innego ekranu ani części.
 
 Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px
 `scrollsToTheSide` mówi `false`, a listy `framesThatScrollToTheSide` i `textOverItsFrame` są puste.
 Pasek zakładek, który przewija się w bok, i pas krainy na ekranie Mapy mogą stać na pierwszej
-z tych list i są zgodne z regułą, o ile przewijają się w swojej ramce, a strona zachowuje szerokość
-okna. Stałe testy z `tests/browser/` czytają ten pomiar na każdym ekranie z każdą jego zakładką,
-w jednym stanie gry (D-691); przegląd zmiany czyta go w pozostałych stanach zmienionego ekranu.
+z tych list, bo są wyjątkami D-396. Przegląd zmiany czyta ten pomiar w stanach zmienionego ekranu
+innych niż stan, w którym czytają go stałe testy z `tests/browser/` (D-691).
 
 ### Everything is done by touch, and every control holds the touch target
 
@@ -646,35 +590,21 @@ w jednym stanie gry (D-691); przegląd zmiany czyta go w pozostałych stanach zm
 - **Good:** Reguła przeniesiona przeciągnięciem całego wiersza myszą albo, na ekranie dotykowym, po przytrzymaniu palca; zaznaczenie wiersza tabeli odkrytych kafelków dotknięciem kafelka obok zaznaczenia najechaniem; przycisk niszczący w `danger` już w spoczynku; `min-height: var(--touch-target-min)` w bloku `@media (width < 1280px)` reguły wiersza listy, który jest odnośnikiem.
 - **Bad:** Czynność, którą da się zrobić tylko przeciągnięciem myszą albo tylko po najechaniu kursorem; przycisk niższy albo węższy niż `--touch-target-min` w układzie telefonu; zwijak 40 px w nagłówku grupy reguł bez własnego pola 48 × 48 px; `min-height: 48px` wpisane zamiast tokenu; kontrolka bez swojego celu dotyku tylko dlatego, że jej reguła stoi w arkuszu ekranu, a nie we wspólnym.
 
-W układzie telefonu wszystko, co gra oferuje, robi się dotykiem (D-396): logowanie, pisanie i
-zmiana programu, puszczenie przejścia i pętli, odczyt raportu z powrotu, odbiór wprawy i kupno
-gałęzi. Żadna czynność nie ma za jedyną drogę najechania kursorem ani przeciągania myszą.
-Najechanie albo przeciągnięcie wolno zostawić w układzie komputera jako dodatek do drogi dotykiem:
+Najechanie albo przeciągnięcie wolno zostawić w układzie komputera jako dodatek do drogi dotykiem
+(D-396).
 
-- rysunek mapy: najechanie kursorem na kafelek zaznacza jego wiersz w tabeli odkrytych kafelków,
-  a dotknięcie kafelka palcem zaznacza ten wiersz i trzyma zaznaczenie, aż dotknięcie gdzie indziej
-  je zdejmie; kliknięcie myszą w kafelek niczego nie zmienia (D-19);
-- reguły i grupy reguł: przenosi je przeciągnięcie całego wiersza albo nagłówka, myszą i, na ekranie
-  dotykowym, palcem po przytrzymaniu, więc mysz nie jest jedyną drogą (D-288);
-- kolor albo wygląd, który pojawia się dopiero pod kursorem, nie niesie żadnej wiedzy, bez której
-  gracz telefonu nie może działać: to, co gracz ma wiedzieć przed dotknięciem, stoi w spoczynku, jak
-  tekst przycisku niszczącego w `danger` (D-44).
+Kolor albo wygląd, który pojawia się dopiero pod kursorem, nie niesie żadnej wiedzy, bez której
+gracz telefonu nie może działać: to, co gracz ma wiedzieć przed dotknięciem, stoi w spoczynku, jak
+tekst przycisku niszczącego w `danger` (D-44).
 
-Każda kontrolka układu telefonu — przycisk w każdym rodzaju, strzałka, „✕”, komórka wyboru, lista
-wyboru, pole liczby i pole tekstowe, pozycja paska menu, odnośnik menu „Konto”, wiersz listy,
-który jest odnośnikiem do ekranu — ma cel dotyku wysoki i szeroki na co najmniej `--touch-target-min`
-(D-396). Kontrolką jest to, co reguła Visible focus nazywa kontrolką: każdy element, na który
-klawiatura wchodzi, odnośniki też. Wartość tokenu `--touch-target-min` w pliku tokenów pochodzi ze
+Wartość tokenu `--touch-target-min` w pliku tokenów pochodzi ze
 źródła zapisanego w fakcie środowiska `android-touch-target-size`: wskazówek Androida o dostępności,
 w których dp czytamy jako piksel strony, czyli jednostkę, w której liczy się obszar strony. Źródło
-zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy układu telefonu, a reguły
-układu komputera zostają takie, jakie są.
+zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy układu telefonu.
 
 - Minimum czyta `var(--touch-target-min)` w `min-width` i `min-height`, nigdy liczby wpisanej do
   arkusza (reguła No value in place of a design token). Rośnie pole dotyku, nie tekst: tekst stoi
-  w środku celu, a linia bieżącej pozycji paska zostaje przy tekście. Wspólna kontrolka,
-  którą makieta rysuje niżej niż 48 px, ma w układzie telefonu 48 px wysokości
-  (reguła Main button, secondary action and tab).
+  w środku celu, a linia bieżącej pozycji paska zostaje przy tekście.
 - Zwijak, narysowany na 40 px, trzyma cel 48 × 48 px wierszem, w którym stoi, bo cały
   wiersz zwija jak on, a w nagłówku grupy reguł, gdzie kliknięcie w inne miejsce nie
   zwija, własnym polem 48 × 48 px wokół kwadratu (D-396, D-500).
@@ -687,11 +617,9 @@ układu komputera zostają takie, jakie są.
   kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
 - Wiersz, który otwiera się dotknięciem, otwiera się dotknięciem w dowolnym miejscu poza
   swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wyjątkiem jest pole
-  dotyku znaku „!” wiersza reguły: stoi w prawej kolumnie, gdzie żaden tekst nie jest dotykany,
-  a dotknięcie w nim tylko rozwija wyjaśnienie i niczego nie zmienia (D-305). Wiersz reguły nie
-  ma przycisku poza znakiem wyjaśnienia (D-305), a nagłówek grupy ma tylko zwijak i, gdy grupa
-  jest zwinięta, ten znak: przesuwanie i usuwanie stoją w edycji, więc chybione dotknięcie niczego
-  nie przesuwa ani nie usuwa (D-288).
+  dotyku znaku „!” wiersza reguły: stoi w prawej kolumnie, gdzie żaden tekst nie jest dotykany
+  (D-305). Nagłówek grupy ma tylko zwijak i, gdy grupa jest zwinięta, ten znak, więc chybione
+  dotknięcie niczego nie przesuwa ani nie usuwa (D-288).
 
 Przegląd zmiany czyta każdą kontrolkę zmienionego ekranu wobec minimum, w pomiarze z
 `.claude/skills/loop2-play/SKILL.md` (lista `touchAreasSmallerThan48`), i każdą czynność wobec
@@ -708,16 +636,14 @@ Ekran projektuje się od razu w obu układach: zmiana, która dodaje albo zmieni
 reguły układu komputera i bloki układu telefonu w tej samej zmianie. Jak agent sprawdza zmianę,
 mówi sekcja „Check the phone layout” skilla `.claude/skills/loop2-play/SKILL.md` (D-396):
 
-- układ komputera w Chromium przy obszarze strony 1280 × 720 px, w sesji bez dotyku — nie przy
-  rozdzielczości ekranu 1280 × 720 px, bo obszar strony jest wtedy mniejszy; strony mapy, której
-  karta „Wyślij na wyprawę” stoi przytrzymana w oknie, nie sprawdza test układu, tylko agent w tym
+- układ komputera w Chromium przy obszarze strony 1280 × 720 px, w sesji bez dotyku; strony mapy,
+  której karta „Wyślij na wyprawę” stoi przytrzymana w oknie, nie sprawdza test układu, tylko agent w tym
   oknie, przy karcie z kilkoma postaciami i rozwiniętym wynikiem oceny, także na mapie o krótkiej
   lewej kolumnie (reguła The screen Mapy);
 - układ telefonu w Chromium przy obszarze strony szerokim na 360 px, w oknie wyższym niż szerokie,
   z obsługą dotyku; czynność robi się dotknięciem (`tap`), nie kliknięciem myszy, bo reguła, która
-  czeka na dotyk, kliknięcia myszy nie widzi; do tego pomiar tego, że nic nie przewija się w bok — poza
-  paskiem zakładek i pasem krainy ekranu Mapy, które przewijają się w swojej ramce, a strona zachowuje
-  szerokość okna (reguła Nothing scrolls to the side in the phone layout, and no text crosses its frame) —
+  czeka na dotyk, kliknięcia myszy nie widzi; do tego pomiar tego, że nic nie przewija się w bok poza
+  wyjątkami reguły Nothing scrolls to the side in the phone layout, and no text crosses its frame,
   że żaden napis nie przekracza swojej ramki i że żadna kontrolka nie jest mniejsza niż minimum celu dotyku;
 - inny obszar strony, gdy usterkę widać przy nim, jak 1100 px, i powrót do 1280 × 720 px przez
   zamknięcie sesji i otwarcie zwykłej, bo samo `resize` zostawia dotyk sesji;
@@ -727,8 +653,7 @@ mówi sekcja „Check the phone layout” skilla `.claude/skills/loop2-play/SKIL
   przejść.
 
 Zrzut, który dostaje człowiek, powstaje według sekcji „Show a screenshot to the human” tego
-skilla. Test w jsdom nie sprawdza układu telefonu (reguła Two layouts and one threshold between
-them), więc zielony test nie zastępuje tego sprawdzenia.
+skilla.
 
 ### Main button, secondary action and tab
 
