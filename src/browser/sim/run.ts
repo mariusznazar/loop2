@@ -208,6 +208,13 @@ function startActivity(
         // The minutes of eating come from the food row of its target (D-387).
         minutes = ITEMS[action.item][ACTIONS.eat.minutes.fromTarget]!.minutes;
         break;
+      case "chip":
+      case "split": {
+        // The minutes of both come from the mark of extraction of the material they name (D-953).
+        const { fromTarget } = ACTIONS[action.kind].minutes;
+        minutes = ITEMS[action.resource][fromTarget]!.minutes;
+        break;
+      }
     }
     minutes = actionMinutes(
       minutes,

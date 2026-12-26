@@ -50,6 +50,8 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   walkToCampfire: null,
   gather: null,
   patrol: null,
+  chip: "Odłupanie",
+  split: "Rozłupanie",
   drop: "Wyrzucenie",
   craftCampfire: null,
   lightCampfire: "Zapalenie ogniska",

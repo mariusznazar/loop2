@@ -59,15 +59,20 @@ function checkResource(
   return value as ResourceId;
 }
 
-/** A resource of the map that „Przywołaj” takes as its target: one the data mark as food (D-775). */
-function checkFoodResource(
+/**
+ * A resource of the map that a kind of action takes as its target: one of those the row of the kind
+ * narrows the resources to, as the food for „Przywołaj” (D-775) and the materials taken by
+ * extraction for „Odłup” (D-953).
+ */
+function checkTargetResource(
+  kind: Action["kind"],
   value: unknown,
   allowed: ReadonlySet<string>,
 ): ResourceId {
   const resource = checkResource(value, allowed);
-  if (!resourceTargets("summon").includes(resource))
+  if (!resourceTargets(kind).includes(resource))
     throw new ProgramCheckError(
-      `program: resource ${resource} is not a target of the action kind summon`,
+      `program: resource ${resource} is not a target of the action kind ${kind}`,
     );
   return resource;
 }
@@ -401,19 +406,22 @@ export function checkAction(
         kind: "walkTo",
         resource: checkResource(value.resource, allowed),
       };
-    // „Wyczuj” takes a resource of the maps as the actions of walking and gathering do (D-289).
-    case "gather":
-    case "patrol":
+    // „Wyczuj” takes any resource of the maps, as the walk to a resource does (D-289).
     case "sense":
       return {
-        kind: value.kind,
+        kind: "sense",
         resource: checkResource(value.resource, allowed),
       };
-    // „Przywołaj” takes only the resources its row marks as its targets, the foods (D-775).
+    // The gatherings, the extractions and „Przywołaj” take only the resources their rows narrow
+    // them to (D-775, D-953).
+    case "gather":
+    case "patrol":
+    case "chip":
+    case "split":
     case "summon":
       return {
-        kind: "summon",
-        resource: checkFoodResource(value.resource, allowed),
+        kind: value.kind,
+        resource: checkTargetResource(value.kind, value.resource, allowed),
       };
     // A verb with a target names an item among the verb's targets, and the action is built from the
     // two fields alone.

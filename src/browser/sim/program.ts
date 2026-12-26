@@ -640,6 +640,10 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return backpackCount(backpack) < backpackCap(run.character)
         ? null
         : "plecak pełny";
+    // Nothing carries the two out, so no program starts them.
+    case "chip":
+    case "split":
+      return "w ręku: nic";
     case "craftCampfire":
       if (!revealedHere(run)) return "kafelek nieodkryty";
       if (campfireHere(run) !== undefined) return "tu już stoi ognisko";

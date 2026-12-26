@@ -76,6 +76,10 @@ export type Action =
   | { kind: "walkToCampfire" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
+  /** „Odłup — {materiał}”: takes a material from the tile by extraction (D-953). */
+  | { kind: "chip"; resource: ResourceId }
+  /** „Rozłup — {materiał}”: takes several pieces at once, and the pickaxe breaks (D-953). */
+  | { kind: "split"; resource: ResourceId }
   /** „Wyrzuć — {rzecz}”: takes a piece of the item out of the backpack, and the piece is lost (D-484). */
   | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
