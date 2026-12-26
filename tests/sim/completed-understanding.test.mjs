@@ -217,6 +217,14 @@ test("a carried game that knows no creature gets nothing of the set of combat", 
     for (const id of ids) assert.ok(!carried[list].includes(id), id);
 });
 
+test("a carried game that holds the hatchet gets no pickaxe, which a gathered stone brings", () => {
+  // decision: D-548 "Any other event is one of play, which carrying never supposes, so it adds nothing"
+  const lists = { items: ["stone", "stoneHatchet"] };
+  const carried = completedUnderstanding(held(lists), newUnderstanding());
+  assert.ok(carried.items.includes("stoneHatchet"), "precondition");
+  assert.ok(!carried.items.includes("pickaxe"));
+});
+
 test("a held tree brings what its branch opens when the game is carried, and a tree not held brings none", () => {
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens"
   // decision: D-548 "Carrying adds to the Understanding of the document what a new game holds from its start"

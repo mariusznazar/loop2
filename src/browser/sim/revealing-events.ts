@@ -106,12 +106,12 @@ function craftingsOfAny(item: ItemId): Revelation[] {
  * of a death; a finished exploration from its revealed tile and the items that tile holds; a landing
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); either of the two
  * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering,
- * or a „Przywołaj”, from the pieces that entered the backpack; a crafting from the campfire put on the
+ * a „Przywołaj”, an „Odłup” or a „Rozłup” from the pieces that entered the backpack; a crafting from the campfire put on the
  * tile, and a „Wytwórz” from the piece of its target that entered the backpack; a lighting by the
  * spell from its successful effect, which reveals the condition and a fire started, and a lighting by
  * the flint from its successful effect, which reveals a fire started alone (D-121); a piece of an item
- * some recipe uses from the pieces that entered the backpack by a gathering, a patrol or a
- * „Przywołaj”, or that the loot of a beaten creature took into it, and not from loot lost for want of
+ * some recipe uses from the pieces that entered the backpack by a gathering, a patrol, a
+ * „Przywołaj” or an extraction, or that the loot of a beaten creature took into it, and not from loot lost for want of
  * room (D-121, D-480). The effect of an action takes hold only where the character lives, so in the
  * minute of death only the body's event happens.
  */
@@ -154,10 +154,13 @@ export function happened(
     case "sense":
       found.push(...tileHoldings(after, events), ...meetings(after, events));
       break;
-    // A summoned piece reveals what the same thing gathered reveals (D-121).
+    // A summoned piece reveals what the same thing gathered reveals (D-121), and so does an extracted one
+    // (D-958); a missed „Odłup” puts nothing into the backpack.
     case "gather":
     case "patrol":
     case "summon":
+    case "chip":
+    case "split":
       {
         const entered = (Object.keys(ITEMS) as ItemId[]).filter(
           (item) =>
