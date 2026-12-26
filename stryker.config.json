@@ -83,6 +83,7 @@
       "tests/sim/exploring-reveal.test.mjs",
       "tests/sim/extracted-here-data.test.mjs",
       "tests/sim/extraction-tools.test.mjs",
+      "tests/sim/extraction.test.mjs",
       "tests/sim/fault-marks.test.mjs",
       "tests/sim/fault-marks-kept.test.mjs",
       "tests/sim/first-map-balance.test.mjs",

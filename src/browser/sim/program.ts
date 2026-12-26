@@ -62,6 +62,7 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import type {
   Action,
@@ -640,10 +641,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return backpackCount(backpack) < backpackCap(run.character)
         ? null
         : "plecak pełny";
-    // Nothing carries the two out, so no program starts them.
     case "chip":
     case "split":
-      return "w ręku: nic";
+      return extractionRefusal(
+        run.character,
+        stockHere(run, action.resource),
+        action,
+      );
     case "craftCampfire":
       if (!revealedHere(run)) return "kafelek nieodkryty";
       if (campfireHere(run) !== undefined) return "tu już stoi ognisko";

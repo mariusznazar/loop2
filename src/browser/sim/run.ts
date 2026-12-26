@@ -30,6 +30,7 @@ import {
   sumPractice,
   targetItem,
 } from "./skills.js";
+import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
@@ -104,9 +105,10 @@ export type GameEvent =
     }
   | { kind: "activityFinished"; minute: number; activity: Activity }
   /**
-   * A piece broke of its wear: the toporek a gathering wore out or the flint a striking did, after
-   * the activity that ends in that minute (D-145, D-561), or a piece of clothing worn through its
-   * minutes, after that activity and before a death (D-340, D-481).
+   * A piece broke: the toporek a gathering wore out, the flint a striking did or the tool an
+   * extraction wore out or split with, after the activity that ends in that minute (D-145, D-561,
+   * D-953), or a piece of clothing worn through its minutes, after that activity and before a death
+   * (D-340, D-481).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
@@ -380,18 +382,18 @@ function extinguishedEvents(
 
 /**
  * What an activity that ends leaves of its map run: the fields of a landing on the campfire or the
- * backpack, the tiles, the generator of gathering and the practice. Each kind of action gives it
- * whole and new, so that no field stands in two copies of which one would go stale.
+ * backpack, the tiles, the generators of gathering and of extraction and the practice. Each kind of
+ * action gives it whole and new, so that no field stands in two copies of which one would go stale.
  */
 type ActivityLeft = Landing &
-  Pick<MapRun, "tiles" | "gatherRandom" | "practice">;
+  Pick<MapRun, "tiles" | "gatherRandom" | "extractionRandom" | "practice">;
 
 /** What the landing of an action leaves, and the events of the landing in their order. */
 type Landed = { left: ActivityLeft; events: GameEvent[] };
 
 /**
  * The landing of `action` in `minute`, from what the minute left before it: a gathering, an
- * exploring, „Wyczuj”, a move onto `stepTo`, or an action on the campfire or the backpack. Practice
+ * extraction, an exploring, „Wyczuj”, a move onto `stepTo`, or an action on the campfire or the backpack. Practice
  * is added only where the effect takes hold (D-193).
  */
 function actionLanded(
@@ -429,6 +431,8 @@ function actionLanded(
           : [{ kind: "pieceBroke", minute, item: gathered.broken }],
     };
   }
+  if (action.kind === "chip" || action.kind === "split")
+    return extractedHere(left, action, skills, minute, asked);
   if (action.kind === "explore") return explored(left, skills, minute);
   if (action.kind === "sense") return sensedHere(left, action, skills, minute);
   if (action.kind === "summon") return summonedHere(left, action, skills);
@@ -456,6 +460,43 @@ function actionLanded(
           },
     events:
       broken === null ? [] : [{ kind: "pieceBroke", minute, item: broken }],
+  };
+}
+
+/**
+ * The landing of „Odłup” or „Rozłup”. Practice follows the success the extraction gives back and not
+ * the change of the state, since a miss changes it by the wear of the tool alone (D-193, D-953).
+ */
+function extractedHere(
+  left: ActivityLeft,
+  action: ExtractionAction,
+  skills: CharacterSkills,
+  minute: number,
+  asked: readonly ItemId[],
+): Landed {
+  const end = finishExtraction(
+    {
+      tiles: left.tiles,
+      character: left.character,
+      madeHereCounts: left.madeHereCounts,
+      extractionRandom: left.extractionRandom,
+    },
+    action,
+    skills,
+    asked,
+  );
+  return {
+    left: {
+      ...left,
+      ...end.state,
+      practice: end.succeeded
+        ? practiced(left.practice, action.kind)
+        : left.practice,
+    },
+    events:
+      end.broken === null
+        ? []
+        : [{ kind: "pieceBroke", minute, item: end.broken }],
   };
 }
 
@@ -656,6 +697,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     flintRandom: run.flintRandom,
     tiles: world.tiles,
     gatherRandom: run.gatherRandom,
+    extractionRandom: run.extractionRandom,
     practice: run.practice,
   };
   const landed =

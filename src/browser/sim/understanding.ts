@@ -330,6 +330,8 @@ function actionHeld(repertoire: Repertoire, action: Action): boolean {
     case "walkTo":
     case "gather":
     case "patrol":
+    case "chip":
+    case "split":
     case "sense":
     case "summon":
       return repertoire.items.includes(action.resource);
@@ -353,6 +355,8 @@ export function actionInRepertoire(
     case "walkTo":
     case "gather":
     case "patrol":
+    case "chip":
+    case "split":
     case "sense":
     case "summon":
       return repertoire.items.includes(action.resource);
@@ -531,6 +535,8 @@ function undiscoveredActionPart(
     (action.kind === "walkTo" ||
       action.kind === "gather" ||
       action.kind === "patrol" ||
+      action.kind === "chip" ||
+      action.kind === "split" ||
       action.kind === "sense" ||
       action.kind === "summon") &&
     !repertoire.items.includes(action.resource)

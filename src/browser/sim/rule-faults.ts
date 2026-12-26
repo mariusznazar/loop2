@@ -15,6 +15,7 @@ import { CREATURES } from "./data/creatures.js";
 import { GEAR_SLOTS } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
+import { extractionAmount } from "./extraction.js";
 import { gatheringAmount } from "./gathering.js";
 import { holdsActionOfToday, isGonePart } from "./gone-parts.js";
 import {
@@ -142,7 +143,11 @@ function supplyOf(
     if (!("resource" in action) || action.resource !== item) continue;
     const below = highestBelow(alternatives, item);
     if (below === null) return null;
-    const bound = below - 1 + gatheringAmount(skills, action.kind === "patrol");
+    const amount =
+      action.kind === "chip" || action.kind === "split"
+        ? extractionAmount(action, skills)
+        : gatheringAmount(skills, action.kind === "patrol");
+    const bound = below - 1 + amount;
     const stopsAt = Math.max(below, supply?.stopsAt ?? 0);
     if (supply !== null && bound <= supply.bound) supply.stopsAt = stopsAt;
     else supply = { bound, gatherer: rule.id, below, stopsAt };
