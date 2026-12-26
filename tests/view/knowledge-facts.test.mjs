@@ -71,6 +71,26 @@ test("a tool that shortens nothing gives its uses and its making in its base val
   }
 });
 
+// Catches a made-up tool whose data leave the shortening out, read as a missing number: its line must give
+// its uses and its making, and the served action's name must not come before a minute that is not there.
+test("a made-up tool whose data leave the shortening out gives its uses and its making, with no minutes", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"
+  ITEMS.madeUpTool = {
+    ...ITEMS.stoneHatchet,
+    tool: { uses: 27 },
+  };
+  try {
+    assert.equal(
+      itemBaseValues("madeUpTool"),
+      joined(
+        `${BASE}wytrzymuje 27_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
+      ),
+    );
+  } finally {
+    delete ITEMS.madeUpTool;
+  }
+});
+
 // Catches a line that hides the name of an item the player has not discovered: the lines name the
 // data's items whatever the Understanding holds, since they take no Understanding at all (D-487).
 test("the line of where an item comes from names an item the player has not discovered", () => {

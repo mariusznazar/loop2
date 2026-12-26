@@ -128,14 +128,15 @@ function gearParts(row: ItemDef): string[] {
     );
   if (row.tool !== undefined) {
     // A tool that shortens nothing gives no minutes and no served action: a zero is no number the player
-    // feels in the game (D-416).
-    if (row.tool.shortening > 0) {
+    // feels in the game (D-416), and so is a missing one, which the data may leave out.
+    const shortening = row.tool.shortening ?? 0;
+    if (shortening > 0) {
       const { verb, target } = row.serves ?? {};
       const served =
         typeof verb !== "string" || target === undefined
           ? ""
           : `${ACTIONS[verb].label} — ${targetName(ITEMS[target].name)} `;
-      parts.push(`${served}o ${withUnit(row.tool.shortening, "min")} szybciej`);
+      parts.push(`${served}o ${withUnit(shortening, "min")} szybciej`);
     }
     parts.push(`wytrzymuje ${counted(row.tool.uses, USES)}`);
   }
