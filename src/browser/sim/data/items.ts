@@ -835,7 +835,7 @@ const ITEM_ROWS = {
     revealedBy: { kind: "gathered", item: "ore" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "ore", count: 2 }], minutes: 20 },
-    tool: { uses: 4 },
+    tool: { uses: 6 },
     drawn: { uses: "fixed" },
     genitive: "osełki",
     standsInFor: "stone",

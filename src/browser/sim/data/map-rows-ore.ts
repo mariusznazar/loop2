@@ -21,7 +21,7 @@ export const ORE_ROWS = {
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.5, stock: 15 },
-      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "stick", density: 0.4, stock: 8, renewMinutes: 40 },
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
