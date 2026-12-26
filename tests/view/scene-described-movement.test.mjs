@@ -337,6 +337,7 @@ test("at a stop the scene time holds the movement, which goes on from there afte
 
 test("under reduced motion the character stands at its place at once, on the still image", () => {
   // decision: D-317 "The description of each movement (D-710) names the image the movement stands on under that setting."
+  // decision: D-710 "The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317)."
   const plays = {
     explore: { movements: "once" },
     wander: { movements: "onTheWay" },

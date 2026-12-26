@@ -767,7 +767,7 @@ const moving = (movements, plays) => ({
   things: { rod: thing("rod.png"), pan: thing("pan.png") },
 });
 
-/** The rows a character has after the four of its sheets. */
+/** The rows a character has after the three of its sheets. */
 const movementRows = (data, variants = [], identifier = MAGE) =>
   groupOf(drawingsList(data, variants), "characters", identifier).rows.slice(3);
 

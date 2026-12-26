@@ -61,6 +61,7 @@ test("with more time than its length, the movement goes no slower", () => {
 });
 
 test("after the end, a movement that does not repeat stands on its last image", () => {
+  // decision: D-710 "Given less time than its length, the whole movement goes faster, and given more it goes no slower; one that does not repeat stands on its last image"
   const movement = described();
   assert.equal(shown(movement, 500, null), 2);
   assert.equal(shown(movement, 60_000, null), 2);

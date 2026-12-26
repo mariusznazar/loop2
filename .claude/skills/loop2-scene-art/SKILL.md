@@ -174,7 +174,8 @@ into a decision, a test or a rule of style.
    "The screen of a map run" of the style guide gives, the last `--put` on top, and look at the preview.
    The still picture holds the sky, the ground and the landscape already, and the preview shows no light and
    none of the elements of the page that stand over the canvas (the badge, the plaques, the flying
-   icon), which cover what lies under them:
+   icon), which cover what lies under them. The mage the command below lays, `.runs/<name>/mage.png`, is the
+   file that `node scripts/mage-sprites.mjs --standing .runs/<name>/mage.png` writes, as in check 1:
 
    ```sh
    node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put .runs/<name>/mage.png@<x>,<y>

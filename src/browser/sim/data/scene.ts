@@ -103,8 +103,8 @@ export type SceneMageMotions = {
  * The motions of each archetype, by the archetype of the character. Both characters' pictures are the
  * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs` and
  * `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
- * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the last one the mage lying down, which is where the scene stands
- * once they have played and wherever it shows the last image of a death at once (D-322). The
+ * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the
+ * last one the mage lying down, which is where the scene stands once they have played and wherever it shows the last image of a death at once (D-322). The
  * craftsman's frames of dying have their own count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {

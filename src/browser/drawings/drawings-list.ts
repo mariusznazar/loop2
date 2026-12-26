@@ -86,16 +86,17 @@ export type Variant = {
 };
 
 type Sheets = Readonly<Record<string, ScenePicture>>;
-/** A motion of a character: a sheet, or the columns it takes in the frames pictures of its layers. */
-type CharacterMotions = Readonly<
-  Record<string, ScenePicture | SceneLayerColumns>
->;
+/**
+ * The motions of a figure, each a sheet, as a creature's are, or the columns it takes in the frames
+ * pictures of its layers, as a character's are.
+ */
+type FigureMotions = Readonly<Record<string, ScenePicture | SceneLayerColumns>>;
 type Named = Readonly<Record<string, { name: string }>>;
 
 /** The data the scene draws from and the names it gives what it draws. */
 export type DrawingsData = Omit<MovementRowsData, "names"> &
   Omit<ClipData, "names" | "things"> & {
-    characters: Readonly<Record<string, CharacterMotions>>;
+    characters: Readonly<Record<string, FigureMotions>>;
     creatures: Readonly<Record<string, Sheets>>;
     sinks: Readonly<Record<string, number>>;
     props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
@@ -421,7 +422,7 @@ function readyCell(
 function figureGroup(
   kind: "characters" | "creatures",
   identifier: string,
-  sheets: CharacterMotions,
+  sheets: FigureMotions,
   data: DrawingsData,
   variants: readonly Variant[],
 ): DrawingGroup {

@@ -14826,9 +14826,8 @@ Given less time than its length, the whole movement goes faster, and given more 
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-271 · derives from D-316 · narrows D-316 · narrows D-319
 - **Verification:** No invariant and no test checks that the gathering of each resource uses no sheet
-  while standing, running and dying stay on the sheets, what each hand holds in a description, the
-  image a movement stands on under reduced motion, or that one that does not repeat stands on its
-  last image. An agent compares a change with the decision:
+  while standing, running and dying stay on the sheets, or what each hand holds in a description. An
+  agent compares a change with the decision:
   - complies: a blow of a new action written once in the data of movements, for every archetype
   - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
