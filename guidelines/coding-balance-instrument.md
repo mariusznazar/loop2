@@ -12,30 +12,30 @@ kodowania.
 
 ## Files of this kind
 
-| File                           | Status   | Decision |
-| ------------------------------ | -------- | -------- |
-| `balance/engine.mjs`           | exemplar | D-437    |
-| `balance/best-share.mjs`       | copy     | —        |
-| `balance/campaign.mjs`         | copy     | —        |
-| `balance/character.mjs`        | copy     | —        |
-| `balance/check-map.mjs`        | copy     | —        |
-| `balance/cli.mjs`              | copy     | —        |
-| `balance/counted-programs.mjs` | copy     | —        |
-| `balance/craftwork.mjs`        | copy     | —        |
-| `balance/describe.mjs`         | copy     | —        |
-| `balance/fingerprint.mjs`      | copy     | —        |
-| `balance/lines.mjs`            | copy     | —        |
-| `balance/loop.mjs`             | copy     | —        |
-| `balance/map-watch.mjs`        | copy     | —        |
-| `balance/overlay.mjs`          | copy     | —        |
-| `balance/program-needs.mjs`    | copy     | —        |
-| `balance/progression.mjs`      | copy     | —        |
-| `balance/progression-refusals.mjs` | copy | —    |
-| `balance/progression-text.mjs` | copy     | —        |
-| `balance/stock.mjs`            | copy     | —        |
-| `balance/threads.mjs`          | copy     | —        |
-| `balance/trace.mjs`            | copy     | —        |
-| `balance/worker.mjs`           | copy     | —        |
+| File | Status | Decision |
+| --- | --- | --- |
+| `balance/engine.mjs` | exemplar | D-437 |
+| `balance/best-share.mjs` | copy | — |
+| `balance/campaign.mjs` | copy | — |
+| `balance/character.mjs` | copy | — |
+| `balance/check-map.mjs` | copy | — |
+| `balance/cli.mjs` | copy | — |
+| `balance/counted-programs.mjs` | copy | — |
+| `balance/craftwork.mjs` | copy | — |
+| `balance/describe.mjs` | copy | — |
+| `balance/fingerprint.mjs` | copy | — |
+| `balance/lines.mjs` | copy | — |
+| `balance/loop.mjs` | copy | — |
+| `balance/map-watch.mjs` | copy | — |
+| `balance/overlay.mjs` | copy | — |
+| `balance/program-needs.mjs` | copy | — |
+| `balance/progression.mjs` | copy | — |
+| `balance/progression-refusals.mjs` | copy | — |
+| `balance/progression-text.mjs` | copy | — |
+| `balance/stock.mjs` | copy | — |
+| `balance/threads.mjs` | copy | — |
+| `balance/trace.mjs` | copy | — |
+| `balance/worker.mjs` | copy | — |
 
 ## Rules
 

@@ -13,18 +13,18 @@ Czytaj również ogólne wytyczne kodowania.
 
 ## Files of this kind
 
-| File                                         | Status   | Decision |
-| -------------------------------------------- | -------- | -------- |
-| `src/browser/sim/saved-game.ts`              | exemplar | D-213    |
-| `src/browser/sim/carried-save.ts`            | reader   | D-206    |
-| `src/browser/sim/carried-team.ts`            | reader   | D-206    |
-| `src/browser/sim/carried-programs.ts`        | reader   | D-206    |
-| `src/browser/sim/carried-outings.ts`         | reader   | D-546    |
-| `src/browser/sim/carried-trees.ts`           | reader   | D-545    |
-| `src/browser/sim/carried-numbers.ts`         | reader   | D-206    |
-| `src/browser/sim/closed-outings.ts`          | reader   | D-546    |
-| `src/browser/sim/completed-understanding.ts` | reader   | D-206    |
-| `src/browser/sim/kept-copy.ts`               | reader   | D-546    |
+| File | Status | Decision |
+| --- | --- | --- |
+| `src/browser/sim/saved-game.ts` | exemplar | D-213 |
+| `src/browser/sim/carried-save.ts` | reader | D-206 |
+| `src/browser/sim/carried-team.ts` | reader | D-206 |
+| `src/browser/sim/carried-programs.ts` | reader | D-206 |
+| `src/browser/sim/carried-outings.ts` | reader | D-546 |
+| `src/browser/sim/carried-trees.ts` | reader | D-545 |
+| `src/browser/sim/carried-numbers.ts` | reader | D-206 |
+| `src/browser/sim/closed-outings.ts` | reader | D-546 |
+| `src/browser/sim/completed-understanding.ts` | reader | D-206 |
+| `src/browser/sim/kept-copy.ts` | reader | D-546 |
 
 ## Rules
 
