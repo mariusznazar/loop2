@@ -5,7 +5,9 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 
 test("Zbocze — żleb is a map of ore without stone that Zbocze opens, measured by the craftsman", () => {
   assert.ok("slopeGully" in MAPS, "precondition: the map stands in the data");
-  const { layout, time, weather, ...map } = MAPS.slopeGully;
+  // Its look is judged by eye and held by no number.
+  const map = structuredClone(MAPS.slopeGully);
+  for (const look of ["layout", "time", "weather"]) delete map[look];
   assert.deepEqual(map, {
     name: "Zbocze — żleb",
     region: "Zbocze",
