@@ -284,7 +284,8 @@ test("the names of the present data label the groups and their motions", () => {
       "Zbierz · jagoda, Obchód · jagoda",
       "Zbierz · mech, Obchód · mech",
       "Zbierz · włókno, Obchód · włókno",
-      "Zbierz · kamień, Obchód · kamień",
+      // The ore shares the stone's movement, so one row carries both.
+      "Zbierz · kamień, Zbierz · ruda, Obchód · kamień, Obchód · ruda",
       "Zbierz · grzyb, Obchód · grzyb",
       "Zbierz · zioło, Obchód · zioło",
       "Eksploruj",
