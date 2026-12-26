@@ -391,9 +391,9 @@ export function actionCellLabel(state: GameState, kind: ActionKind): string {
 }
 
 /**
- * The value the action field shows while its pick is closed: an action that names an item or a
- * resource — the verb, its target and its price, „Wytwórz — Opatrunek (2 mchy)”, „Odłup — Ruda (10 użyć
- * kilofa)”; any other the name of its cell in the pick.
+ * The value the action field shows while its pick is closed: an action that names an item — the verb,
+ * its target and its price, „Wytwórz — Opatrunek (2 mchy)”; one that names a resource and has a price
+ * the same, „Odłup — Ruda (10 użyć kilofa)”; any other the name of its cell in the pick.
  */
 export function actionFieldValue(state: GameState, action: Action): string {
   if (namesItem(action)) {
@@ -403,8 +403,7 @@ export function actionFieldValue(state: GameState, action: Action): string {
   }
   if (namesResource(action)) {
     const price = actionPriceText(state, action.kind, action.resource);
-    const sentence = actionSentence(action);
-    return price === null ? sentence : `${sentence} (${price})`;
+    if (price !== null) return `${actionSentence(action)} (${price})`;
   }
   return actionCellLabel(state, action.kind);
 }

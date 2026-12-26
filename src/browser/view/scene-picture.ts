@@ -170,14 +170,7 @@ function doingOf(run: GameMapRun): SceneDoing | null {
   if (underWay === null) return null;
   const { action, endMinute } = underWay;
   let target: SceneDoing["target"] = null;
-  // „Odłup” and „Rozłup” name their ore in the action, though the rule sentence names none (D-720): the
-  // character turns to its prop by that name.
-  if (
-    action.kind === "chip" ||
-    action.kind === "split" ||
-    namesResource(action)
-  )
-    target = action.resource;
+  if (namesResource(action)) target = action.resource;
   else if (namesItem(action)) target = action.item;
   return { kind: action.kind, target, endMinute };
 }

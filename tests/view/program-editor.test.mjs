@@ -1712,7 +1712,7 @@ test("the action field shows the verb, its target and its price; an action with 
   assert.equal(actionFieldValue(state, { kind: "kick" }), "Kopnij");
   assert.equal(
     actionFieldValue(state, { kind: "gather", resource: "stick" }),
-    "Zbierz — Patyk",
+    "Zbierz",
   );
   assert.equal(
     actionFieldValue(state, { kind: "craftCampfire" }),

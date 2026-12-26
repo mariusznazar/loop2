@@ -425,6 +425,8 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
     assert.deepEqual(cellsIn(gridOf(page.root, "Czynność")).map(bareNameOf), [
       "Zbierz",
       "Obchód",
+      "Odłup",
+      "Rozłup",
       "Wyrzuć",
     ]);
     const text = squashed(panelOf(page.root));
@@ -489,7 +491,13 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
       await press(pill(page.root, group));
       return cellsIn(gridOf(page.root, "Czynność")).map(nameOf);
     };
-    assert.deepEqual(await names("Zbieranie"), ["Zbierz", "Obchód", "Wyrzuć"]);
+    assert.deepEqual(await names("Zbieranie"), [
+      "Zbierz",
+      "Obchód",
+      "Odłup",
+      "Rozłup",
+      "Wyrzuć",
+    ]);
     assert.deepEqual(await names("Ogień"), [
       "Wytwórz — ognisko (6 patyków)",
       "Zapal — ognisko (2 patyki, 10 energii natury)",
