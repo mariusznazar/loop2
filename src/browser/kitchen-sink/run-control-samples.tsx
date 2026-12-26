@@ -36,7 +36,7 @@ const STATES: readonly (readonly [State, string])[] = [
   ["loading", "ładowanie"],
 ];
 
-/** Why a state does not apply, in the words of the styleguide's rule. */
+/** Why a state does not apply, as the page states it. */
 const NOT_APPLYING = {
   switchError: "Nie dotyczy: przełącznik nie ma niepoprawnej wartości.",
   switchEmpty: "Nie dotyczy: przełącznik nie ma pozycji ani wpisu.",

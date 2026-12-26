@@ -13,7 +13,7 @@ import type { TileFace } from "../view/controls/react-button.js";
 import { Forced, NOT_APPLYING, reason } from "./sample-parts.js";
 import type { State } from "./sample-parts.js";
 
-/** Why a state does not apply to a tile of the gear, in the words of the styleguide's rule. */
+/** Why a state does not apply to a tile of the gear, as the page states it. */
 const TILE_NOT_APPLYING = {
   error: "Nie dotyczy: kafelek nie ma wpisu, który mógłby być błędny.",
   loading:
@@ -53,7 +53,7 @@ function tileSample(
   };
 }
 
-/** Why a state does not apply to an item tile, in the words of the styleguide's rule (D-503). */
+/** Why a state does not apply to an item tile, as the page states it (D-503). */
 const ITEM_TILE_NOT_APPLYING = {
   empty:
     "Nie dotyczy: kafel jest jednym przedmiotem, nie listą; siatka bez przedmiotów nie ma kafli (D-503).",
@@ -88,7 +88,7 @@ function itemTileSample(count: string | undefined, expanded: boolean) {
 }
 
 /**
- * Why a state does not apply to a tile of a thing, in the words of the styleguide's rule (D-535). The
+ * Why a state does not apply to a tile of a thing, as the page states it (D-535). The
  * kind takes no disabled flag, so no state of the game can disable it.
  */
 const THING_TILE_NOT_APPLYING = {

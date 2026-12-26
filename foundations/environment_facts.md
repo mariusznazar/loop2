@@ -1437,6 +1437,12 @@ The metafile of a bundle esbuild 0.28.2 makes lists under `inputs` every file re
 
 - **Source:** https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/internal/bundler/bundler.go § findReachableFiles — "// Find all files reachable from all entry points. This order should be" · "// Include this file and all files it imports" · "if record.SourceIndex.IsValid() {" · "visit(record.SourceIndex.GetIndex())" · "// Include all files reachable from any entry point" · § Bundle.Compile — "allReachableFiles := findReachableFiles(files, b.entryPoints)" · "metafileJSON = b.generateMetadataJSON(outputFiles, allReachableFiles, &options)" · § Bundle.generateMetadataJSON — "for _, sourceIndex := range allReachableFiles {" · "if b.files[sourceIndex].inputFile.OmitFromSourceMapsAndMetafile {" · "sb.WriteString(file.jsonMetadataChunk)" · § ScanBundle — "source, ast, ok := globalRuntimeCache.parseRuntime(&options)" · "OmitFromSourceMapsAndMetafile: true,"; read 2026-12-24
 
+## prettier-markdown-table-columns
+
+Unless its option `proseWrap`, whose default is `preserve`, is `never`, Prettier 3.9.10 pads the cells of a Markdown table it formats with spaces to the width of their columns.
+
+- **Source:** https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/language-markdown/print/table.js § printTable — “if (options.proseWrap !== "never") {” · “return [breakParent, alignedTable];” · “const spaces = columnMaxWidths[columnIndex] - width;” · “return `${" ".repeat(before)}${text}${" ".repeat(after)}`;” · https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/common/common-options.evaluate.js § options, proseWrap — “default: "preserve",”; read 2026-12-26
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

@@ -92,6 +92,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/browser/**
   eslint.config.mjs
   prettier.config.mjs
+  .prettierignore
   ruff.toml
   stryker.config.json
   requirements-quality.in

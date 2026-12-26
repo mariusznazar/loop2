@@ -1025,6 +1025,22 @@ The exemplar for kind `python-script` is `scripts/test.py`, and its kind guideli
 *Rationale:* the frame of a command is the same in both languages, but how a file tells an import from a direct run and how it refuses differ, so the Python scripts have an exemplar of their own (D-537). The exemplar works only when run directly and refuses a wrong number of arguments, a missing file and a file that is no test with code 2 and a sentence on the error output. Its refusal writes no line of the usage, so the kind asks for none, and the exemplar keeps the rules of its own kind as it stands. Accepted with it: a second file of guidelines, a second decision and a second invariant for three scripts; the two kinds refuse differently, so a new command in Python may refuse with no hint of how it is called.
 *Rejected:* a kind for the Node.js scripts alone — the Python scripts of the directory stay with no row and no exemplar; three kinds, for building, for deployment and for entry points — three files of guidelines, three decisions and three invariants, and building has no file worth copying; no exemplar, the scripts left under the deferral of D-28 — a new script has no row, no exemplar and no reason for one; a new script written in the frame of the exemplar with no kind — the frame binds that one script, and no test checks it; a refusal with a line of the usage required and added to the exemplar — one rule of refusal for both kinds, at the price of a change in the script every run of the tests goes through, at a place a full run does not reach; that line required and the exemplar left without it — the exemplar breaks a rule of its own kind.
 
+### D-932 — How are the tables of the guidelines laid out?
+
+The tables of the files `guidelines/*.md`, outside fenced code, carry no spaces that align their columns: one space stands between the content of a cell and `|`, and the line under the header holds `---` in every column. Prettier does not format those files.
+
+- **Scope:** agent-workflow · build-tools
+- **Based on:** prettier-markdown-table-columns
+- **Relations:** none
+- **Verification:** No invariant and no test checks that Prettier does not format those files. An
+  agent compares a change with that part:
+  - complies: a change that adds a file to `guidelines/`, with the folder still left out of Prettier's formatting
+  - violates: the line that leaves `guidelines/` out of Prettier removed or narrowed, so that Prettier formats a file of guidelines
+- **Origin:** none
+
+*Rationale:* An agent reads the guidelines of a part whole, and the spaces that align a table cost it as much as text while they say nothing. On 2026-12-26 the guidelines an agent reads before it changes a screen came to 197 thousand tokens with the padding and 131 thousand without it, past the 150 thousand that one piece of work may read, and the testing guidelines alone to 77 thousand and 29 thousand; the product's own people measured it, counting a token for each 2.5 characters, and the record is not open to a reader of the repository. Prettier aligns the columns of a Markdown table by default, so formatting those files would bring the padding back.
+*Rejected:* the padding taken out of the styleguide alone — the guidelines an agent reads before it changes a screen then stay at about 182 thousand tokens, past what one piece of work may read, by the same measurement.
+
 ## Testing discipline
 
 The testing discipline loop2 adopts: the levels, shape and exemplars of tests, the mechanisms they exercise and the deliberate exclusions.
@@ -6164,6 +6180,23 @@ The variants `a`, `b` and `c` of the forest are the exception: the map Las keeps
 
 *Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository. The three forests were not turned down but put by: the human keeps the present forest on Las and wants the others for maps to come. Accepted with it: the page goes on showing them.
 *Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there; for the variants of the forest: unknown.
+
+### D-931 — How long may the styleguide of the browser view be?
+
+The styleguide of the browser view, `guidelines/styleguide-browser-view.md`, holds at most 170 000 characters, the whole file counted in Unicode characters with an end of line as one. Only a change of this decision, with its reason, raises the limit, and only when the styleguide holds no repeated text left to remove. No rule of the styleguide is moved out of the repository to meet the limit.
+
+- **Scope:** browser-view · agent-workflow
+- **Based on:** none
+- **Relations:** none
+- **Verification:** No invariant and no test checks that only a change of this decision raises the
+  limit, only when no repeated text is left to remove, and that no rule is moved out of the
+  repository to meet it. An agent compares a change with that part:
+  - complies: a change that makes room for a new requirement by removing text the styleguide repeats
+  - violates: the limit its test holds raised with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
+- **Origin:** none
+
+*Rationale:* An agent that changes a screen reads the styleguide whole, together with the other guidelines of the browser view, and every character of it takes room from the task and the code. A shortening alone does not hold: on 2026-12-26 the general rules stood 27 percent above their length after a shortening of eight days earlier, a measurement the product's own people made and whose record is not open to a reader of the repository. The limit stands on the whole file, since a limit on the general rules alone could be passed by text in the section of a screen. A rule moved out of the repository no longer reaches the agent that changes a screen. Accepted with it: an addition that does not fit, where nothing is repeated, waits for a change of this decision.
+*Rejected:* a sentence in the styleguide alone, with no limit — nothing still guards the sum; a limit of 120 000 characters on the general rules alone — a rule of a screen's section that has to move to the general rules could break it, and text in the section of a screen passes it by.
 
 ## Maps: their content, time and solving
 
