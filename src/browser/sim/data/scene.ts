@@ -357,8 +357,8 @@ export const SCENE_MOMENTS = {
 /**
  * The prop of each resource, one of its own (D-720). The scene shows those of the map's resources, and
  * every one has a place that no other takes, also of resources no map holds together today, so that a
- * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
- * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
+ * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the ore, the
+ * sticks and the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
  * where a part of the prop stays seen in every image of its movement, and at the fibre far enough to the
@@ -413,6 +413,14 @@ export const SCENE_PROPS = {
     mageAt: 187,
     mageFaces: "left",
     across: { mageAt: 150, mageFaces: "right" },
+  },
+  // In the picture of the stones until the ore has one of its own.
+  ore: {
+    picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
+    place: { x: 59, y: 132 },
+    mageAt: 21,
+    mageFaces: "right",
+    across: { mageAt: 50, mageFaces: "left" },
   },
 } as const satisfies Record<ResourceId, ScenePropSpot>;
 

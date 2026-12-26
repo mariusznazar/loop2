@@ -106,6 +106,16 @@ export const RESOURCES = {
     iconTitle: "Herbs bundle icon",
     description: "Lecznicze zioło, materiał do okładów na rany.",
   },
+  ore: {
+    name: "ruda",
+    gender: "feminine",
+    accusative: "rudę",
+    instrumental: "rudą",
+    plural: { few: "rudy", many: "rud" },
+    icon: "rock",
+    iconTitle: "Rock icon",
+    description: "Twarda ruda, którą ze skały odłupuje tylko kilof.",
+  },
 } as const satisfies Record<string, ResourceDef>;
 
 export type ResourceId = keyof typeof RESOURCES;

@@ -78,8 +78,14 @@ const withCatalogItems = (counts) => ({
   hideShield: 0,
 });
 
-/** `backpack` with the count of „nosidło ze skóry” at none (D-479). */
-const withCarrierCount = (backpack) => ({ ...backpack, hideCarrier: 0 });
+/** `backpack` with the counts of „nosidło ze skóry” and of the things of extraction at none. */
+const withCarrierCount = (backpack) => ({
+  ...backpack,
+  hideCarrier: 0,
+  ore: 0,
+  pickaxe: 0,
+  whetstone: 0,
+});
 // The document of the current version is written out below as it stands, `DOCUMENT` with a manual
 // map run and `HEADQUARTERS` with none, and each earlier version has a small document of its own
 // further down, which the load refuses as another version whatever its game holds.

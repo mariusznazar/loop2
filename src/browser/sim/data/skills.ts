@@ -124,6 +124,8 @@ const skills = {
       { action: "sharpen", item: "stoneHatchet" },
       { action: "craft", item: "flint" },
       { action: "craft", item: "hideCarrier" },
+      { action: "craft", item: "pickaxe" },
+      { action: "craft", item: "whetstone" },
     ],
     thresholds: [5, 12, 22, 35, 55, 80, 110, 145, 185],
   },

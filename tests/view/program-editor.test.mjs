@@ -1405,6 +1405,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kamień", true, NOT_ON_MAP],
         ["Grzyb", true, NOT_ON_MAP],
         ["Zioło", true, NOT_ON_MAP],
+        ["Ruda", true, NOT_ON_MAP],
       ],
     );
     const here = conditionTargetPick(during, {
@@ -1422,6 +1423,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kamień", false, true, NOT_ON_MAP],
         ["Grzyb", false, true, NOT_ON_MAP],
         ["Zioło", false, true, NOT_ON_MAP],
+        ["Ruda", false, true, NOT_ON_MAP],
       ],
     );
     // „Zapas poniżej” stays bound to no map: the backpack can be filled elsewhere.
@@ -1461,6 +1463,9 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Tarcza ze skóry", false, null],
         ["Toporek", false, null],
         ["Krzesiwo", false, null],
+        ["Ruda", false, null],
+        ["Kilof", false, null],
+        ["Osełka", false, null],
         ["Nosidło ze skóry", false, null],
       ],
     );
@@ -1478,6 +1483,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kamień", false],
         ["Grzyb", false],
         ["Zioło", false],
+        ["Ruda", false],
       ],
     );
   } finally {
@@ -1545,6 +1551,8 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["hideShield", false, false, null],
       ["stoneHatchet", false, false, null],
       ["flint", false, false, null],
+      ["pickaxe", false, false, null],
+      ["whetstone", false, false, null],
       ["hideCarrier", false, false, null],
     ],
   );
@@ -1797,6 +1805,8 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["hideShield", false, false],
         ["stoneHatchet", false, false],
         ["flint", false, false],
+        ["pickaxe", false, false],
+        ["whetstone", false, false],
         ["hideCarrier", false, false],
         ["splint", true, false],
       ],
@@ -1888,6 +1898,8 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "hideShield",
       "stoneHatchet",
       "flint",
+      "pickaxe",
+      "whetstone",
       "hideCarrier",
     ],
   );
@@ -2099,6 +2111,7 @@ test("every resource of the data has the forms of its name that its count takes 
     stone: ["kamień", "kamienie", "kamieni"],
     mushroom: ["grzyb", "grzyby", "grzybów"],
     herb: ["zioło", "zioła", "ziół"],
+    ore: ["ruda", "rudy", "rud"],
   };
   assert.deepEqual(Object.keys(RESOURCES), Object.keys(forms));
   for (const [id, [one, few, many]] of Object.entries(forms)) {

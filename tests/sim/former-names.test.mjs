@@ -133,6 +133,9 @@ const REGISTER = {
     "stoneHatchet",
     "flint",
     "hideCarrier",
+    "ore",
+    "pickaxe",
+    "whetstone",
   ],
   skills: [
     "exploration",

@@ -339,6 +339,8 @@ export const GATHERING_TARGETS = {
   stone: { movements: "gatherStone" },
   mushroom: { movements: "gatherMushroom" },
   herb: { movements: "gatherHerb" },
+  // The stone's movement until the ore has one of its own.
+  ore: { movements: "gatherStone" },
 } as const satisfies Partial<
   Record<ResourceId, Partial<PlayRow<keyof typeof GATHERING_MOVEMENTS>>>
 >;

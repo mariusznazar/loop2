@@ -684,6 +684,7 @@ test("every resource of the map is defined in the resource data, with name and i
     "stone",
     "mushroom",
     "herb",
+    "ore",
   ]);
   assert.deepEqual(
     Object.values(RESOURCES).map((r) => [r.name, r.icon]),
@@ -695,6 +696,7 @@ test("every resource of the map is defined in the resource data, with name and i
       ["kamień", "rock"],
       ["grzyb", "mushrooms"],
       ["zioło", "herbs-bundle"],
+      ["ruda", "rock"],
     ],
   );
   assert.deepEqual(RESOURCES.stone.plural, {
@@ -708,6 +710,10 @@ test("every resource of the map is defined in the resource data, with name and i
   assert.deepEqual(RESOURCES.herb.plural, {
     few: "zioła",
     many: "ziół",
+  });
+  assert.deepEqual(RESOURCES.ore.plural, {
+    few: "rudy",
+    many: "rud",
   });
   for (const entry of MAPS.forest.resources) assert.ok(entry.id in RESOURCES);
 });
@@ -724,6 +730,7 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
       ["rock", "Rock icon"],
       ["mushrooms", "Mushrooms icon"],
       ["herbs-bundle", "Herbs bundle icon"],
+      ["rock", "Rock icon"],
     ],
   );
 });
@@ -1157,7 +1164,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint and the hide carrier, with their words and their uses", () => {
+test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe and the whetstone, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1190,6 +1197,9 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     "hideShield",
     "stoneHatchet",
     "flint",
+    "ore",
+    "pickaxe",
+    "whetstone",
     "hideCarrier",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
@@ -1301,6 +1311,55 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   );
 });
 
+// Catches ore taken as a gathered material is, without the mark of extraction, and a mark with other
+// numbers than the ones the material starts with.
+test("the ore is a counted material that carries the mark of extraction with its numbers", () => {
+  // decision: D-953 "It lasts 15 game minutes, hits with a chance of 70 in 100, drawn from a random generator of its own (D-22), and a hit brings one ore into the backpack."
+  assert.deepEqual(withoutPinnedWords(ITEMS.ore), {
+    name: "ruda",
+    plural: { few: "rudy", many: "rud" },
+    icon: "rock",
+    iconTitle: "Rock icon",
+    revealedBy: { kind: "tileHolds", item: "ore" },
+    keeping: "counted",
+    extraction: {
+      minutes: 15,
+      chance: 0.7,
+      uses: 10,
+      splitPieces: 2,
+      splitUsesLeft: 20,
+    },
+  });
+});
+
+// Catches a pickaxe or a whetstone made of other pieces or in other minutes, revealed by another event,
+// and a whetstone with no name to stand after „użycie”.
+test("the pickaxe and the whetstone are made from their pieces in their minutes and revealed by the first stone and the first ore", () => {
+  // decision: D-953 "The pickaxe is a tool kept piece by piece (D-469), made of two stones, one stick and one rope in 40 game minutes, with 30 uses in the data, which chance, the level of its maker and „Wytrzymałe narzędzia” change as they change those of a hatchet."
+  // decision: D-955 "The whetstone is the first thing made of ore: the craftsman makes it of two ores in 20 game minutes, which grows „Wytwarzanie narzędzi”, and it is kept piece by piece, lies in the backpack and fits no slot."
+  assert.deepEqual(ITEMS.pickaxe.recipe, {
+    uses: [
+      { item: "stone", count: 2 },
+      { item: "stick", count: 1 },
+      { item: "rope", count: 1 },
+    ],
+    minutes: 40,
+  });
+  assert.deepEqual(ITEMS.whetstone.recipe, {
+    uses: [{ item: "ore", count: 2 }],
+    minutes: 20,
+  });
+  assert.deepEqual(ITEMS.pickaxe.revealedBy, {
+    kind: "gathered",
+    item: "stone",
+  });
+  assert.deepEqual(ITEMS.whetstone.revealedBy, {
+    kind: "gathered",
+    item: "ore",
+  });
+  assert.equal(ITEMS.whetstone.genitive, "osełki");
+});
+
 test("the fang's description says what the fang makes and what it binds, with no number and no origin", () => {
   // decision: D-487 "Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds."
   assert.equal(
@@ -1330,10 +1389,19 @@ test("every kind kept piece by piece draws each number of its row from an interv
       (property) => item[property] !== undefined,
     );
     assert.equal(given.length, 1, `${id} gives the numbers of one kind`);
-    const names = numbersOfKind[given[0]];
+    // A tool that shortens no action gives no shortening (D-469), so its row names the uses alone.
+    const names = numbersOfKind[given[0]].filter(
+      (name) => name !== "shortening" || item.tool.shortening !== undefined,
+    );
     assert.deepEqual(Object.keys(item[given[0]]), names, id);
     assert.deepEqual(Object.keys(item.drawn), names, id);
     for (const name of names) {
+      // A fixed number is drawn by no chance, so it has no interval (D-472).
+      if (item.drawn[name] === "fixed") {
+        const fixed = item[given[0]][name];
+        assert.ok(Number.isInteger(fixed) && fixed >= 1, `${id} ${name}`);
+        continue;
+      }
       const { width, bonus } = item.drawn[name];
       assert.ok(
         Number.isInteger(width) && width >= 0 && width % 2 === 0,
@@ -1611,6 +1679,8 @@ test("every item of a resource takes its words from the resource, and every item
         "stoneHatchet",
         "flint",
         "hideCarrier",
+        "pickaxe",
+        "whetstone",
       ].includes(id)
     )
       continue;
@@ -1672,6 +1742,9 @@ test("every item carries the gender, the accusative and the instrumental of its 
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
       flint: ["neuter", "krzesiwo", "krzesiwem"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
+      ore: ["feminine", "rudę", "rudą"],
+      pickaxe: ["masculine", "kilof", "kilofem"],
+      whetstone: ["feminine", "osełkę", "osełką"],
     },
   );
 });
@@ -1713,6 +1786,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       hideShield: "secondHand",
       stoneHatchet: "pocket",
       hideCarrier: "back",
+      pickaxe: "mainHand",
     },
   );
 });
@@ -1814,6 +1888,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "sharpen", item: "stoneHatchet" },
           { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
+          { action: "craft", item: "pickaxe" },
+          { action: "craft", item: "whetstone" },
         ],
       ],
       [
@@ -2105,7 +2181,14 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint", "pickaxe"],
+  },
+  {
+    // D-955: the first gathered ore brings the whetstone.
+    event: { kind: "gathered", item: "ore" },
+    actions: [],
+    conditions: [],
+    items: ["whetstone"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -2274,7 +2357,7 @@ const ROWS = [
     conditions: [],
     items: [],
   },
-  ...["stick", "berry", "moss", "fiber", "stone"].map((item) => ({
+  ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
     // Each item with the revealed tile that holds it.
     event: { kind: "tileHolds", item },
     actions: [],
@@ -2391,6 +2474,9 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "hideShield",
     "stoneHatchet",
     "flint",
+    "ore",
+    "pickaxe",
+    "whetstone",
     "hideCarrier",
   ]);
 });

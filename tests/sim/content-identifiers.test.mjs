@@ -97,6 +97,7 @@ const ENTRIES = [
   { kind: "resource", id: "stone", name: "kamień" },
   { kind: "resource", id: "mushroom", name: "grzyb" },
   { kind: "resource", id: "herb", name: "zioło" },
+  { kind: "resource", id: "ore", name: "ruda" },
   { kind: "item", id: "stick", name: "patyk" },
   { kind: "item", id: "berry", name: "jagoda" },
   { kind: "item", id: "moss", name: "mech" },
@@ -126,6 +127,9 @@ const ENTRIES = [
   { kind: "item", id: "stoneHatchet", name: "toporek" },
   { kind: "item", id: "flint", name: "krzesiwo" },
   { kind: "item", id: "hideCarrier", name: "nosidło ze skóry" },
+  { kind: "item", id: "ore", name: "ruda" },
+  { kind: "item", id: "pickaxe", name: "kilof" },
+  { kind: "item", id: "whetstone", name: "osełka" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
   {
     kind: "archetype",

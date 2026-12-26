@@ -85,6 +85,19 @@ export type ItemDef = {
     /** Game minutes eating one piece takes, before bought branches (D-387). */
     minutes: number;
   };
+  /**
+   * Present for a material taken by extraction alone, its mark (D-953): the game minutes one attempt
+   * takes, the chance that it hits, the uses it takes from the pickaxe, the pieces „Rozłup” brings and
+   * the fewest uses the pickaxe has left for it. It stands on the item and not on the resource, since
+   * the trial data of the balance instrument replace items alone.
+   */
+  extraction?: {
+    minutes: number;
+    chance: number;
+    uses: number;
+    splitPieces: number;
+    splitUsesLeft: number;
+  };
   /** Present for an item that „Zapal” and „Skrzesaj” light, to burn on its own (D-443, D-560). */
   lightable?: {
     /** Minutes the lit piece burns. */
@@ -757,6 +770,62 @@ const ITEM_ROWS = {
       shortening: { width: 0, bonus: 0 },
       uses: { width: 6, bonus: 2 },
     },
+  },
+  ore: {
+    ...wordsOf("ore"),
+    revealedBy: { kind: "tileHolds", item: "ore" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-953, D-18).
+    extraction: {
+      minutes: 15,
+      chance: 0.7,
+      uses: 10,
+      splitPieces: 2,
+      splitUsesLeft: 20,
+    },
+  },
+  pickaxe: {
+    name: "kilof",
+    gender: "masculine",
+    accusative: "kilof",
+    instrumental: "kilofem",
+    plural: { few: "kilofy", many: "kilofów" },
+    // The hatchet's icon until the pickaxe has one of its own.
+    icon: "hatchet",
+    iconTitle: "Hatchet icon",
+    description: "Narzędzie, którym odłupuje się rudę ze skały.",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 2 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 40,
+    },
+    // Held where a weapon is and no weapon, so no strike or throw takes it (D-456).
+    fits: "mainHand",
+    // No shortening: it shortens no action (D-953). The width and the bonus are the hatchet's.
+    tool: { uses: 30 },
+    drawn: { uses: { width: 6, bonus: 2 } },
+  },
+  whetstone: {
+    name: "osełka",
+    gender: "feminine",
+    accusative: "osełkę",
+    instrumental: "osełką",
+    plural: { few: "osełki", many: "osełek" },
+    // The stone wheel's icon until the whetstone has one of its own.
+    icon: "stone-wheel",
+    iconTitle: "Stone wheel icon",
+    description: "Osełka, która zastępuje kamień przy ostrzeniu.",
+    revealedBy: { kind: "gathered", item: "ore" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "ore", count: 2 }], minutes: 20 },
+    tool: { uses: 4 },
+    drawn: { uses: "fixed" },
+    genitive: "osełki",
   },
   hideCarrier: {
     name: "nosidło ze skóry",

@@ -968,13 +968,14 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   // The first gathered stone brings the club, the stone knife, the spear and the stone hatchet (D-121),
   // and with them the two trees they grow, „Wytwarzanie broni” and „Wytwarzanie narzędzi” (D-195).
   // „Napraw” grows the club, so it enters with the club's minute and the weapon tree (D-121). The flint
-  // is revealed by the first stone as well (its row, D-560), so the minute reveals it too.
+  // is revealed by the first stone as well (its row, D-560), so the minute reveals it too, as the pickaxe.
   assert.deepEqual(gathering.revealed.items, [
     "club",
     "stoneKnife",
     "spear",
     "stoneHatchet",
     "flint",
+    "pickaxe",
   ]);
   assert.deepEqual(gathering.revealed.trees, [
     "weaponCrafting",
