@@ -9,7 +9,8 @@ has at least 3:1 against `bracket`, `highlight` and `panel`,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
-against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `positive`, `satiety-fill` and
+against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `text-secondary`, the
+knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and
 `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their
 track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and
 `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each
@@ -25,8 +26,9 @@ Reading of the sentence:
   six-digit hexadecimal colour `#rrggbb` — a role missing, declared twice or holding anything
   else cannot be shown to keep its pairs, and is flagged;
 - the pairs and thresholds are written out below as the sentence lists them; `text-disabled` is
-  in three of them alone, against `page`, `panel` and `highlight` at 2:1, pairs of its own: no
-  threshold of the text roles and no 3:1 holds it, and it is held against no other background;
+  a foreground in three of them alone, against `page`, `panel` and `highlight` at 2:1, pairs of
+  its own: no threshold of the text roles and no 3:1 holds it there, and it is held against no
+  other background; as the track of a switch it carries the knob, `text-secondary`, at 3:1;
 - the pairs of the body row are held at full opacity, the values as the file holds them: the dim
   phase of the alarm's pulse, which D-42 exempts, is no pair, and two zones of the scale are no
   pair either, since a gap in `panel` stands between them (D-42); `positive`, `text-strong` and
@@ -40,9 +42,10 @@ Reading of the sentence:
 Covers: every pair of the sentence on the file's values; and controls: the ratio of hand-checked
 colour pairs (black on white 21, mid grey #808080 on white 3.949 and on black 5.317, #a0a0a0 on
 white 2.615, a dark grey on black through the linear branch 1.061), made-up token text whose pairs
-all pass, with `text-disabled` at 2.817:1 on every background, above its floor and below 3:1, and
+all pass, with `text-disabled` at 2.817:1 on every background, above its floor and below 3:1, the
+knob of a switch at 4.099:1 on it, and
 the marker of the scale in white at 3.949:1 on each zone in mid grey, and made-up token text failing
-each kind of pair, the track's at 1.846:1 on `panel` and at 1.925:1 on `page` and on `highlight`, a fill of the body row at 1.846:1 on its
+each kind of pair, the knob's at 1.888:1 on its track, the track's at 1.846:1 on `panel` and at 1.925:1 on `page` and on `highlight`, a fill of the body row at 1.846:1 on its
 track, a zone and the warming frame at 1.846:1 on `panel`, the marker at 1:1 on a zone and the frame
 of the window at 1.846:1 on `panel` and on `rule-winning` among them, missing a role, a role of the
 body row among them, declaring one only inside a comment, declaring one twice and giving one a value
@@ -124,6 +127,8 @@ PAIRS = tuple(
         ("tile-revealed", "tile-hidden", NON_TEXT_THRESHOLD),
     ]
     + [("text-disabled", background, TRACK_THRESHOLD) for background in TRACK_BACKGROUNDS]
+    # The knob of a switch of a setting that is off, on its track.
+    + [("text-secondary", "text-disabled", NON_TEXT_THRESHOLD)]
     + [(fill, BODY_ROW_TRACK, NON_TEXT_THRESHOLD) for fill in BODY_ROW_FILLS]
     + [(role, "panel", NON_TEXT_THRESHOLD) for role in (*TEMPERATURE_ZONES, "warming-frame")]
     + [("scale-marker", zone, NON_TEXT_THRESHOLD) for zone in TEMPERATURE_ZONES]
@@ -261,6 +266,8 @@ PASSING = {
     "selected": "#808080",
     # 2.817:1 on black: above the track's floor, below the thresholds of the text roles and of 3:1.
     "text-disabled": "#555555",
+    # 4.099:1 on that track, the knob of a switch.
+    "text-secondary": "#c0c0c0",
     "control-border": "#808080",
     "focus": "#808080",
     # Black is the background of a bracket, as of the other backgrounds; #808080 stands 5.317:1 on it.
@@ -379,6 +386,10 @@ FLAGGED = {
     "tile-revealed at 1:1 against tile-hidden": (
         changed({"tile-revealed": "#000000", "character": "#ffffff"}),
         "--tile-revealed #000000 on --tile-hidden",
+    ),
+    "the knob of a switch at 1.888:1 on its track": (
+        changed({"text-secondary": "#808080"}),
+        "--text-secondary #808080 on --text-disabled #555555",
     ),
     "the track of the practice bar at 1.846:1 on panel": (
         changed({"text-disabled": "#3a3a3a"}),
