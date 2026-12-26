@@ -412,131 +412,32 @@ Kontrolki odstępujące od tej listy stanów:
   Disabled — zaznaczenie zostaje widoczne w `text-disabled`, a objaśnienie
   w `text-secondary`. Powód odstępstwa: pole nie przyjmuje wpisu ani pozycji,
   a jego wartość niesie samo zaznaczenie, nie napis przycisku.
-- `src/browser/view/controls/react-select-list.tsx`
-  — lista wyboru: error nie
-  dotyczy, bo lista podaje tylko poprawne pozycje; loading nie dotyczy, bo
-  żaden formularz czekający na serwer jej nie ma.
-- `src/browser/view/controls/react-number-field.tsx`
-  — pole liczby: loading nie
-  dotyczy, bo żaden formularz czekający na serwer go nie ma.
 - `src/browser/view/controls/react-pick-cell.tsx`
-  — komórka wyboru, czyli jedna
-  pozycja wyboru w edycji reguły i grupy (D-288, D-44): default — ramka w
-  `control-border`, tekst w `text`, bez wypełnienia, a w wyborze miejsca wyposażenia
-  na ekranie Postać na tle `panel`, bo blok wyboru stoi tam na `highlight`, jak
-  rysuje makieta ekranu Postać (wiersz 81); wypełnienie, którego miejsce nie
-  podaje, zostaje przezroczyste, a miejsce podaje je własnością
-  `--pick-cell-fill`; hover — tło `highlight`; visible focus —
-  obwódka z reguły Visible focus (D-47); wybrana wygląda jak przycisk wybrany
-  w grupie, z ramką w `selected` i tekstem w `text-strong` (D-40);
-  wyszarzona (stan disabled) ma ramkę przerywaną w `text-disabled` — słowo
-  kluczowe `dashed`, bez nowej wartości — z nazwą też w `text-disabled` i z powodem w `text-secondary` (D-289), który łamie się tylko między słowami, a nazwa komórki także w słowie, gdy żaden odstęp nie pomaga;
-  pod kursorem nie dostaje tła `highlight` i zostaje przy wypełnieniu swojego miejsca; klawiatura dochodzi do wyszarzonej komórki, żeby przeczytać jej
-  powód, a wybór jej niczego nie robi; wybrana i zarazem wyszarzona, jak wartość reguły spoza tego, co
-  wolno wybrać (D-289), wygląda jak wyszarzona, a jej przerywana ramka stoi w `selected`, więc widać,
-  że to ona jest wybrana (D-40). Error nie dotyczy, bo komórka nie ma
-  wpisu, który mógłby być błędny; empty nie dotyczy, bo komórka jest jedną
-  pozycją, nie listą; loading nie dotyczy, bo żaden formularz czekający na
-  serwer jej nie ma. Ikona czynności w komórce jest rysowana maską w kolorze
-  tekstu obok (D-291, D-43), więc szarzeje razem z wyszarzoną komórką. Komórka z opisem, który
-  stawia w niej przełącznik „Objaśnienia” (D-486), ma go pod nazwą, w osobnej linii, w
-  `text-secondary` w rozmiarze szczegółu, łamany między słowami, a w słowie tylko tam, gdzie samo
-  słowo jest szersze od komórki; w komórce wyszarzonej opis stoi między nazwą a powodem i zostaje
-  w `text-secondary`, bo gracz czyta go przed wyborem, a `text-disabled` nie ma progu kontrastu
-  (D-42). Opis nie należy do dostępnej nazwy przycisku: jest jego opisem (`aria-describedby`), a
-  powód należy do nazwy, jak dotąd, więc czytnik ekranu podaje najpierw nazwę każdej komórki.
-  Kafelek postaci w karcie „Wyślij na wyprawę” to ta sama komórka w wyglądzie kafelka: jego stany
-  podają D-329 i D-505, a stoi stale na tle `highlight` i pod kursorem nie
-  zmienia ani tła, ani ramki (D-40), czym odchodzi od hover komórki w edycji reguły.
+  — komórka wyboru (D-44, D-288): wybrana wygląda jak przycisk wybrany w grupie,
+  z ramką w `selected` i tekstem w `text-strong` (D-40); wyszarzona (stan
+  disabled) ma powód w `text-secondary` (D-289), pod kursorem nie dostaje tła
+  `highlight` i zostaje przy wypełnieniu swojego miejsca. Opis pod nazwą (D-486)
+  łamie się między słowami, a w słowie tylko tam, gdzie samo słowo jest szersze
+  od komórki. Powód wyszarzonej komórki należy do dostępnej nazwy przycisku.
 - `src/browser/view/controls/react-button.tsx`
-  — przycisk komórki wiersza ciała, rodzaj `value-cell` (D-44, D-337, D-450): default — bez
-  własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text-strong`,
-  dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać
-  (D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
-  nazwa wartości jaśnieje do `text-strong`, a tło i ramka zostają bez zmiany; tak samo wygląda
-  komórka, której objaśnienie stoi otwarte (`aria-expanded`), więc komórka pod kursorem i komórka
-  otwarta wyglądają tak samo, a którą otwarto, mówi objaśnienie pod wierszem. Visible focus —
-  obwódka z reguły Visible focus. Disabled — cały tekst komórki w `text-disabled`, jak u każdego
-  wyłączonego przycisku. Error nie dotyczy, bo komórka nie ma wpisu; empty nie dotyczy, bo komórka
-  nie ma pozycji ani listy; loading nie dotyczy, bo komórka nie czeka na serwer, a kontrolka tego
-  rodzaju nie ma tekstu oczekiwania. Powód odstępstwa od hover: tor paska komórki stoi w `highlight`,
-  w tym samym kolorze co tło przycisku pod kursorem, więc to tło zlałoby pusty albo prawie pusty pasek
-  z tłem komórki; nazwa jaśnieje zamiast tła, jak nazwa otwartej komórki w starym Loopie (D-40).
-  Cel dotyku w układzie telefonu trzyma jak każdy przycisk. Komórka zdrowia jest przyciskiem
-  tego rodzaju i ma te same stany, a w spoczynku ramkę w `control-border`, jak komórki sytości
-  i energii natury (D-44, D-337).
+  — kafel rzeczy, `kind: "thing-tile"` (D-535): nazwa w `text-strong`, łamana
+  między słowami. Powód odstępstwa: kafel przedmiotu nie niesie nazwy ani
+  plakietki.
 - `src/browser/view/controls/react-button.tsx`
-  — kafelek miejsca wyposażenia, rodzaj wspólnego przycisku (D-44, D-461): kwadrat, który
-  zamiast tekstu niesie ikonę przedmiotu, jaki miejsce trzyma, albo bladą nazwę miejsca, gdy
-  miejsce jest puste. Default — stale na tle `highlight`, jako rzecz wyodrębniona na swojej
-  karcie, ramka w `control-border`, ikona rysowana maską
-  w `text-strong`, bo obok niej nie ma tekstu (D-43). Hover — bez zmiany tła i ramki:
-  tło `highlight` stoi w nim już w spoczynku, a kontrolka na takim tle nie zmienia go pod kursorem
-  (D-40). Visible focus — obwódka z reguły Visible focus. Wybrany w swojej
-  grupie — ramka w `selected`, jak wybrana komórka wyboru, i `aria-pressed`, a treść w tej samej
-  roli co niewybranego; wybrany jest najwyżej jeden kafelek grupy. Disabled — treść w
-  `text-disabled`, ramka w `control-border`, jak u każdego wyłączonego przycisku. Empty —
-  kafelek miejsca, które nic nie trzyma: pusta jest treść kafelka, nie lista, więc stan to
-  blada nazwa miejsca w `text-label` zamiast ikony, jak puste pole z podpowiedzią w `text-label`.
-  Error i loading nie dotyczą: kafelek nie ma wpisu i nie czeka na
-  serwer. Powód odstępstwa: kafelek ma kształt kwadratu, stałe tło
-  i treść, którą jest ikona albo nazwa, więc jego stany nie wynikają z postaci zwykłego przycisku. Cel dotyku
-  w układzie telefonu trzyma jak każdy przycisk, kwadratem o obu bokach co najmniej
-  `--touch-target-min`.
-- `src/browser/view/controls/react-button.tsx`
-  — kafel przedmiotu, `kind: "item-tile"`, rodzaj wspólnego przycisku (D-44, D-503): kwadrat,
-  który niesie ikonę przedmiotu, a przy przedmiocie liczonym w sztukach liczbę sztuk w prawym
-  dolnym rogu. Default — stale na tle `highlight`, jako rzecz wyodrębniona na swojej karcie,
-  ramka w `control-border`, ikona rysowana maską w `text-strong`, bo obok niej nie ma tekstu
-  (D-43), a liczba w rogu w `text-strong`. Hover — bez zmiany tła i ramki (D-40). Dopóki stoją szczegóły przedmiotu,
-  którego jest kafel, kafel ma ramkę w `accent`, nie w `selected`, bo `selected` znaczy wartość
-  wybraną w ustawieniu, a ramkę albo belkę tego, czego szczegóły stoją otwarte, daje `accent`
-  (D-40, D-499). Visible focus — obwódka z reguły Visible focus. Disabled — treść w
-  `text-disabled`, ramka w `control-border`, jak u każdego wyłączonego przycisku. Error, empty
-  i loading nie dotyczą: kafel jest jednym przedmiotem, nie ma wpisu i nie czeka na
-  serwer. Powód odstępstwa: kafel ma kształt kwadratu, stałe tło i treść, którą jest ikona
-  z liczbą, więc jego stany nie wynikają z postaci zwykłego przycisku. Cel dotyku w układzie telefonu
-  trzyma jak każdy przycisk, kwadratem o obu bokach co najmniej `--touch-target-min`.
-- `src/browser/view/controls/react-button.tsx`
-  — kafel rzeczy, `kind: "thing-tile"`, rodzaj wspólnego przycisku (D-44, D-535): ikona nad nazwą,
-  szerokość z siatki, a przy rzeczy nowej plakietka „nowe” w rogu. Default — stale na tle `highlight`,
-  ramka w `control-border`, ikona maską, nazwa w `text-strong` łamana między słowami; plakietka to
-  pigułka wypełniona `discovery` z napisem w `page`. Hover — bez zmiany tła i ramki (D-40). Dopóki
-  stoi karta rzeczy, ramka 2 px w `accent` i `aria-expanded` (D-499). Visible focus — obwódka z reguły
-  Visible focus. Disabled, error, empty i loading nie dotyczą: kafel zawsze da się kliknąć, nie ma
-  wpisu ani listy i nie czeka na serwer. Powód odstępstwa: kafel przedmiotu nie niesie nazwy ani
-  plakietki. Cel dotyku w układzie telefonu trzyma jak każdy przycisk.
-- `src/browser/view/controls/react-button.tsx`
-  — przycisk objaśnienia, `kind: "explain"`, rodzaj wspólnego przycisku (D-44, D-217): pigułka
-  z tekstem, która otwiera objaśnienie; dziś plakietka „♥ Wskrzeszenia {u} z {c}” na Siedzibie
-  i w karcie nagłówka ekranu Postać. Nie jest „plakietką” w znaczeniu plakietki przedmiotu,
-  plakietek „teraz” i „potem” ani plakietki odkrycia, bo te nic nie otwierają. Default — stale
-  na tle `highlight`, jako rzecz wyodrębniona na swojej karcie, w ramce w `control-border`, tekst
-  w `text`, a w `danger` przy zerze użyć (D-217); po tekście stoi znak „ⓘ”, który mówi, że
-  plakietkę da się kliknąć i który czytnik ekranu pomija: dopisek obok tekstu, nie jego część.
-  Hover — bez zmiany tła i ramki (D-40). Otwarte objaśnienie nie zmienia wyglądu przycisku,
-  a czytnikowi ekranu mówi o nim `aria-expanded`; ramki w `accent` nie ma, bo D-499 daje ją
-  tylko temu, czego szczegóły stoją otwarte obok listy albo nad nią. Visible focus — obwódka z reguły Visible focus. Disabled — tekst w
-  `text-disabled`, jak u każdego wyłączonego przycisku. Error, empty i loading nie dotyczą: przycisk nie ma
-  wpisu ani listy i nie czeka na serwer. Powód odstępstwa: wspólny przycisk jest prostokątem 40 px
-  bez własnego tła, a przycisk objaśnienia to pigułka ze stałym tłem. Cel dotyku w układzie
-  telefonu trzyma jak każdy przycisk.
+  — przycisk objaśnienia, `kind: "explain"` (D-44, D-217), nie jest „plakietką”
+  w znaczeniu plakietki przedmiotu, plakietek „teraz” i „potem” ani plakietki
+  odkrycia, bo te nic nie otwierają.
 - `src/browser/view/controls/react-tutorial-step.tsx` i `src/browser/view/controls/react-tutorial-window.tsx`
-  — krok i okno samouczka (D-501, D-482; reguła Hints of the tutorial) — wspólne kontrolki,
-  których samych się nie klika: kontrolkami w nich są zwykłe wspólne przyciski, akcja
-  poboczna, zwykły i główny (D-274, D-275). Default, w spoczynku — tło `panel`, tekst
-  w `text`, ramka w `accent` (D-40) i cień kroku albo okna, bo ekran pod nimi jest
-  przyciemniony (D-42). Hover, visible focus i disabled to stany ich przycisków, według
-  reguł tych przycisków i reguły Visible focus; przycisk nie jest wyłączany ani zabierany
-  z zasięgu. Error nie dotyczy, bo kontrolka nie ma wpisu; empty nie dotyczy, bo nie stoi
-  bez tekstu i nie ma listy; loading nie dotyczy, bo nie czeka na serwer. W układzie
-  telefonu ramka nie jest szersza niż strona, tekst łamie się w niej, a przyciski trzymają
-  cel dotyku `--touch-target-min`. Powód odstępstwa: krok i okno nie są przyciskiem ani
-  polem, więc ich stany nie wynikają z postaci żadnej z kontrolek wyżej.
+  — krok i okno samouczka (D-501, D-482) rzucają cień, bo ekran pod nimi jest
+  przyciemniony (D-42). Powód odstępstwa: krok i okno nie są przyciskiem ani
+  polem.
 
-Kontrolka, która odstępuje od listy stanów, stoi tu ze swoją ścieżką i powodem;
-reguła nie powtarza listy kontrolek, którą trzyma kod. Przegląd porównuje stany
-każdej zmienionej kontrolki z tą listą i ze stroną wszystkich stanów.
+Kontrolka stoi tu ze swoją ścieżką i powodem, gdy odstępuje od listy stanów
+czymś więcej niż stanem, który jej nie dotyczy, a tego odstępstwa nie podaje
+decyzja, niezmiennik, inna reguła ani test; powód, dla którego stan nie dotyczy,
+może stać tylko na stronie wszystkich stanów. Reguła nie powtarza listy
+kontrolek, którą trzyma kod. Przegląd porównuje stany każdej zmienionej
+kontrolki z listą stanów, z jej odstępstwami i ze stroną wszystkich stanów.
 
 ### A fault of one screen is fixed in its component
 
