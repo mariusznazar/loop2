@@ -148,7 +148,7 @@ function Gap({ onOpen }: { onOpen: () => void }) {
 
 /**
  * A sentence in pieces (`conditionParts`): plain text, and the words of an element the game no longer
- * has in the warning role, where it stands (D-547, styleguide rule "The marked words").
+ * has in the warning role, where it stands (D-547, styleguide rule "Program editor and the editing of a rule").
  */
 export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
   return pieces.map((piece, index) =>
