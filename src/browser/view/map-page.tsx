@@ -65,8 +65,8 @@ function Part({
 /**
  * „Cel” (D-327, D-133): the short sentence of the map's data, a bar at zero for each requirement of its
  * solving condition in the order and with the names of the header of a map run, the row of the pieces to
- * hold in the backpack where the condition asks them or else, on an order, the sentence of the same minute,
- * and under them the sentence of the solving condition.
+ * hold in the backpack where the condition asks them or else, where it asks for pieces made or extracted on
+ * the map, the sentence of the same minute, and under them the sentence of the solving condition.
  */
 function Goal({ mapId }: { mapId: MapId }) {
   const map = MAPS[mapId];
