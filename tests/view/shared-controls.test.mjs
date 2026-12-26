@@ -916,8 +916,7 @@ test("the stylesheets draw the bar of a cell on a track in highlight three times
 
 // Breaks: a card whose number is not `text-strong` at the size of the body, whose frame is not
 // `control-border`, whose padding or gap is the old one, whose bar is square. The card is To do 8 of the
-// task, with its look in Settlements to record, row 14 and the styleguide rules Slice 27 writes; the
-// frame is D-44's.
+// task, with its look in Settlements to record, row 14; the frame is D-44's.
 test("the button of a cell of the body row is a card: its number in text-strong at the size of the body, its name in text-label, its frame in control-border with no background of its own, its padding and gap those of the card, and its bar's track rounded by half its thickness", async () => {
   // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does."
   await withStyledPage(async ({ document, button }) => {
