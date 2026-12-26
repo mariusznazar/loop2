@@ -29,6 +29,7 @@ const COMMON = [
   "stones",
   "mushrooms",
   "herb",
+  "ore",
   "fire",
   "fire-small",
   "dust",
