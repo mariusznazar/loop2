@@ -497,8 +497,8 @@ export type MapRun = {
   tiles: Tile[];
   character: RunCharacter;
   /**
-   * For each counted item made in this map run that still counts as made here, its number, at
-   * least 1 (D-136, D-469); empty at the start of every map run.
+   * For each counted item made or extracted in this map run that still counts as made or extracted
+   * here, its number, at least 1 (D-136, D-469); empty at the start of every map run.
    */
   madeHereCounts: Partial<Record<ItemId, number>>;
   body: Body;

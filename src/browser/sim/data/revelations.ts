@@ -14,11 +14,11 @@ export type Revelation =
   | { kind: "explored" }
   /** A revealed tile that holds the item; each further revealed tile adds its own. */
   | { kind: "tileHolds"; item: ItemId }
-  /** The first piece of the item gathered. */
+  /** The first piece of the item gathered, brought by „Przywołaj” or extracted (D-121, D-958). */
   | { kind: "gathered"; item: ItemId }
   /**
    * The first piece of any item that a recipe uses to enter the backpack: gathered, brought by a patrol
-   * or taken from the loot of a beaten creature (D-121, D-480).
+   * or by „Przywołaj”, extracted or taken from the loot of a beaten creature (D-121, D-480, D-958).
    */
   | { kind: "ingredientCollected" }
   /** The first piece of the item crafted with „Wytwórz”. */
