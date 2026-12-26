@@ -118,6 +118,13 @@ const TIERS = {
     ["slowFlint", 3],
     ["dryTinder", 5],
   ],
+  extraction: [
+    ["sureBlow", 1],
+    ["quickBlow", 1],
+    ["lightHand", 3],
+    ["splitting", 4],
+    ["richVein", 6],
+  ],
   wrapSpell: [
     ["longerWrap", 1],
     ["cheaperWrap", 2],
@@ -264,6 +271,23 @@ test("the purchase refuses a branch whose tier is not reached although its point
     skillProgress(bought.team.characters[0].skills, "exploration").points,
     1,
   );
+});
+
+test("at level 3 of „Wydobycie” „Lekka ręka” is bought and „Rozłupanie” refused, and „Bogata żyła” waits for level 6", () => {
+  // decision: D-496 "„Wydobycie” holds „Pewny cios” 1, „Szybki cios” 1, „Lekka ręka” 3, „Rozłupanie” 4 and „Bogata żyła” 6, in the same data."
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
+  const atLevelThree = characterAt("extraction", 10);
+  assert.equal(
+    skillProgress(atLevelThree.team.characters[0].skills, "extraction").level,
+    3,
+  );
+  const bought = buyBranch(atLevelThree, 1, "lightHand").state;
+  assert.equal(branchRank(bought.team.characters[0].skills, "lightHand"), 1);
+  assert.equal(buyBranch(atLevelThree, 1, "splitting").state, atLevelThree);
+  // Level 5 gives four points, which pay „Bogata żyła”, and its tier of level 6 refuses it.
+  const atLevelFive = characterAt("extraction", 32);
+  assert.equal(buyBranch(atLevelFive, 1, "richVein").state, atLevelFive);
+  assert.equal(tierReached(practiced("extraction", 50), "richVein"), true);
 });
 
 test("the points bought in the tree open no tier: the level stays as practice made it", () => {

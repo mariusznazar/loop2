@@ -971,6 +971,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["walkToCampfire", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
+      ["chip", "gather"],
+      ["split", "gather"],
       ["drop", "gather"],
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
@@ -1590,9 +1592,16 @@ test("the slots of the gear are nine, the ninth „Plecy” last after the pocke
   assert.equal(GEAR_SLOTS.back, "back");
   assert.equal(GEAR_PLACES.back.name, "Plecy");
   assert.equal(Object.keys(ITEMS).at(-1), "hideCarrier");
-  // The action drop („Wyrzuć”, D-484) stands right after patrol in the actions' data.
+  // The action drop („Wyrzuć”, D-484) stands after the gatherings in the actions' data: „Obchód”,
+  // „Odłup” and „Rozłup”, then drop.
   const actions = Object.keys(ACTIONS);
-  assert.equal(actions.indexOf("drop"), actions.indexOf("patrol") + 1);
+  const patrol = actions.indexOf("patrol");
+  assert.deepEqual(actions.slice(patrol, patrol + 4), [
+    "patrol",
+    "chip",
+    "split",
+    "drop",
+  ]);
 });
 
 test("the bandage is no resource and lies on no map", () => {
@@ -1912,6 +1921,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Krzesanie ognia",
         [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
+      ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
       [
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
@@ -1983,7 +1993,13 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
   );
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
-    ["weaponCrafting", "toolCrafting", "clothingCrafting", "fireStriking"],
+    [
+      "weaponCrafting",
+      "toolCrafting",
+      "clothingCrafting",
+      "fireStriking",
+      "extraction",
+    ],
   );
 });
 
@@ -2009,7 +2025,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 21);
+  assert.equal(Object.keys(SKILLS).length, 22);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -2024,6 +2040,68 @@ test("the three trees of making give a level at the practice D-495 sets", () => 
       [3, 8, 15, 25, 40, 60, 85, 115],
       [5, 12, 22, 35, 55, 80, 110, 145, 185],
       [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
+    ],
+  );
+});
+
+// Catches a threshold, a price, a level or an effect of the tree „Wydobycie” that differs from the one
+// set for it, and a tree whose ranks cost other than 14 points.
+test("„Wydobycie” gives a level at each of nine amounts of practice, and its five branches cost 14 points", () => {
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
+  // decision: D-496 "„Wydobycie” holds „Pewny cios” 1, „Szybki cios” 1, „Lekka ręka” 3, „Rozłupanie” 4 and „Bogata żyła” 6, in the same data."
+  // decision: D-954 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  assert.equal(SKILLS.extraction.name, "Wydobycie");
+  assert.deepEqual(
+    SKILLS.extraction.thresholds,
+    [4, 10, 20, 32, 50, 72, 100, 132, 170],
+  );
+  const tree = Object.values(BRANCHES).filter(
+    (branch) => branch.skill === "extraction",
+  );
+  assert.deepEqual(
+    tree.map((branch) => [
+      branch.name,
+      branch.tier,
+      branch.costs,
+      branch.effect,
+    ]),
+    [
+      ["Pewny cios", 1, [1, 1, 2], { kind: "extractionChance", amount: 0.05 }],
+      [
+        "Szybki cios",
+        1,
+        [1, 1],
+        { kind: "duration", actions: ["chip", "split"], amount: 2 },
+      ],
+      ["Lekka ręka", 3, [1, 2], { kind: "extractionUses", amount: 2 }],
+      ["Rozłupanie", 4, [2], { kind: "action", action: "split" }],
+      ["Bogata żyła", 6, [3], { kind: "extractionAmount", amount: 1 }],
+    ],
+  );
+  assert.equal(
+    tree.flatMap((branch) => branch.costs).reduce((a, b) => a + b),
+    14,
+  );
+});
+
+// Catches a preview of the next rank that does not count from the values of extraction, in the units
+// the screen Postać writes, and one given to „Rozłupanie”, which shows its price alone.
+test("the branches of „Wydobycie” preview their end values, and „Rozłupanie” none", () => {
+  // decision: D-954 "Each rank of a branch gives the effect below"
+  assert.deepEqual(
+    Object.values(BRANCHES)
+      .filter((branch) => branch.skill === "extraction")
+      .map((branch) => branch.preview),
+    [
+      { base: 70, step: 5, unit: "%" },
+      { base: 15, step: -2, unit: "min", minimum: 1 },
+      {
+        base: 10,
+        step: -2,
+        unit: { one: "użycie", few: "użycia", many: "użyć" },
+      },
+      undefined,
+      { base: 1, step: 1, unit: "szt." },
     ],
   );
 });
@@ -2357,10 +2435,17 @@ const ROWS = [
     conditions: [],
     items: [],
   },
+  {
+    // D-954: „Rozłup”, which a branch of the tree of extraction opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "extraction" },
+    actions: ["split"],
+    conditions: [],
+    items: [],
+  },
   ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
-    // Each item with the revealed tile that holds it.
+    // Each item with the revealed tile that holds it; the tile of ore brings „Odłup” too.
     event: { kind: "tileHolds", item },
-    actions: [],
+    actions: item === "ore" ? ["chip"] : [],
     conditions: [],
     items: [item],
   })),

@@ -77,6 +77,8 @@ const REGISTER = {
     "enchantEmber",
     "enchantFrost",
     "enchantWarmth",
+    "chip",
+    "split",
   ],
   conditions: [
     "always",
@@ -160,6 +162,7 @@ const REGISTER = {
     "emberSpell",
     "frostSpell",
     "enchanting",
+    "extraction",
   ],
   branches: [
     "keenEye",
@@ -238,6 +241,11 @@ const REGISTER = {
     "weaponEmber",
     "weaponFrost",
     "cheaperEnchanting",
+    "sureBlow",
+    "quickBlow",
+    "lightHand",
+    "splitting",
+    "richVein",
   ],
   maps: [
     "forestEdge",

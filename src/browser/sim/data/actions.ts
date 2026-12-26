@@ -270,7 +270,7 @@ export const ACTIONS = {
     minutes: { fromTarget: "extraction" },
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
-    revealedBy: { kind: "tileHolds", item: "ore" },
+    revealedBy: { kind: "treeDiscovered", skill: "extraction" },
     icon: "grab",
     iconTitle: "Grab icon",
     description:

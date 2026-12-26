@@ -8,6 +8,7 @@ import {
   type BranchEffect,
   type UnitForms,
 } from "./branch-effects.js";
+import { BRANCHES_OF_EXTRACTION } from "./branches-of-extraction.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
 import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
 import { ENCHANTING_BRANCHES, ENCHANTING_SKILL } from "./enchanting.js";
@@ -152,6 +153,12 @@ const skills = {
     name: "Krzesanie ognia",
     grownBy: [{ action: "flintCampfire" }, { action: "flintItem" }],
     thresholds: [2, 6, 14, 30, 60],
+  },
+  // The craftsman's tree of taking a material from the rock with a pickaxe (D-953, D-954).
+  extraction: {
+    name: "Wydobycie",
+    grownBy: [{ action: "chip" }, { action: "split" }],
+    thresholds: [4, 10, 20, 32, 50, 72, 100, 132, 170],
   },
   // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
@@ -520,6 +527,7 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "cleanFlint" },
   },
+  ...BRANCHES_OF_EXTRACTION,
   // The branches of the spell trees after „Płomyk”, tree by tree in the order of the spells' data and within a tree
   // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the
   // effects give only the change per rank.
