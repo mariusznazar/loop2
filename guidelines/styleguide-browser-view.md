@@ -13,25 +13,25 @@ bez odstępstw zgodnie z D-38.
 
 | Role | Kind | Meaning for the user | Text on it | Decision |
 | --- | --- | --- | --- | --- |
-| `page` | background | Tu jest gra; stoi też jako napis plakietki „nowe” na jej wypełnieniu w `discovery`. | `text` | D-40 · D-513 · D-534 |
-| `panel` | background | To osobny, wydzielony blok, także taki, który leży nad ekranem. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 · D-509 |
-| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale, jak plakietka przedmiotu; stoi też jako tor paska „Teraz”. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 · D-334 · D-501 |
+| `page` | background | Tu jest gra. | `text` | D-40 · D-513 · D-534 |
+| `panel` | background | To osobny, wydzielony blok. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 · D-509 |
+| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 · D-334 · D-501 |
 | `rule-winning` | background | Ta reguła programu wygrywa teraz. | `text` | D-40 |
 | `rule-running` | background | Czynność tej reguły programu trwa teraz. | `text` | D-40 |
 | `bracket` | background | Ta lista to nawias wstawiony w warunek edycji reguły albo grupy, jaśniejszy niż ramka całego warunku. | `text` | D-40 · D-42 · D-288 |
-| `divider` | other | Tu kończy się jedna sekcja, a zaczyna następna; stoi też jako ramka pasa krainy i kółka kłódki, mapy jeszcze nieotwartej, na ekranie Mapy. | — | D-40 · D-149 |
-| `control-border` | other | To da się kliknąć albo wpisać, także kafelek postaci w karcie „Wyślij na wyprawę” na swoim stałym tle `highlight` i pierścień jego znaczka wyboru. | — | D-40 |
-| `bracket-border` | other | W nawiasie warunku to samo co `control-border` poza nim: to da się kliknąć albo wpisać; stoi też jako przerywana krawędź nawiasu. | — | D-40 · D-42 · D-288 |
-| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok: wypełnienie głównego przycisku, także „Wejdź jako {imię} →” i „Wejdź →”, i toru włączonego przełącznika ustawienia, tekst i ramka akcji sekcji, także „Oceń na 12 ziarnach” i „Puść w pętlę”, licznik pod nazwą zakładki, który zaprasza do działania, jak „{n} czeka” pod „Krainy”, linia pod wybraną zakładką i pod bieżącą pozycją paska menu, belka po lewej nagłówka sekcji, ramka albo belka tego, czego szczegóły stoją otwarte obok listy albo nad nią, ramka każdego bloku, który leży nad ekranem na `panel`, ramka edycji reguły i grupy i małe nagłówki jej sekcji, i, na ekranie Mapy, ramka i ikona albo „●” kółka mapy, która czeka, ramka karty „Wyślij na wyprawę”, kropka znaczka wyboru na kafelku wybranej postaci i linia u góry paska przypiętego do dołu ekranu w układzie telefonu. Jako tekst stoi na `page`, `panel` i `highlight`, a na obrazie tylko jako „● czeka” u dołu obrazu na górze strony mapy (D-272); poza tymi użyciami nie stoi nigdzie. | — | D-499 · D-288 |
-| `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`, z co najmniej 4,5:1; stoi też jako gałka włączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `accent`. | — | D-499 · D-40 · D-42 |
-| `selected` | other | To jest wartość wybrana w ustawieniu; w edycji reguły i grupy także otwarty wiersz warunku, linia po lewej jego wyboru, wybrana nazwa grupy wyboru i wybrana komórka; stoi też jako ramka włączonego przełącznika ustawienia, jako ramka wybranego kafelka postaci w karcie „Wyślij na wyprawę” i jako wypełnienie przycisku w mocy w przełączniku złączonych przycisków, na przykład tempa. Zakładka, bieżąca pozycja paska menu i to, co stoi otwarte, biorą `accent`, nie tę rolę. | — | D-40 · D-499 · D-288 |
-| `condition-unmet` | other | Warunek tej reguły programu albo grupy reguł nie jest spełniony; jest to pasek stanu, bez progu kontrastu. | — | D-40 |
+| `divider` | other | Tu kończy się jedna sekcja, a zaczyna następna. | — | D-40 · D-149 |
+| `control-border` | other | To da się kliknąć albo wpisać. | — | D-40 |
+| `bracket-border` | other | W nawiasie warunku to samo co `control-border` poza nim: to da się kliknąć albo wpisać. | — | D-40 · D-42 · D-288 |
+| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 |
+| `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`. | — | D-499 · D-40 · D-42 |
+| `selected` | other | To jest wartość wybrana w ustawieniu. | — | D-40 · D-499 · D-288 |
+| `condition-unmet` | other | Warunek tej reguły programu albo grupy reguł nie jest spełniony. | — | D-40 |
 | `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 · D-322 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
-| `text-secondary` | text | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 · D-447 |
+| `text-secondary` | text | Opis, wyjaśnienie albo dopisek; stoi też jako nazwa niezaznaczonej pozycji paska menu. | — | D-40 · D-42 · D-276 · D-277 · D-447 |
 | `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-276 · D-149 |
 | `text-disabled` | text | Tego teraz nie da się użyć. | — | D-40 · D-513 |
-| `running` | text | Ta czynność trwa teraz; stoi też jako wypełnienie paska „Teraz”, pasek biegnącej reguły i ramka czynności na rysunku w oknie pierwszej wyprawy. | — | D-334 · D-308 · D-482 |
+| `running` | text | Ta czynność trwa teraz. | — | D-334 · D-308 · D-482 |
 | `positive` | text | To działa, jest w porządku albo jest teraz aktywne. | — | D-39 · D-510 · D-320 · D-133 · D-331 · D-447 · D-509 · D-246 |
 | `warning` | text | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu. | — | D-39 · D-510 |
 | `danger` | text | Grozi utrata postaci, postępu albo danych. | — | D-39 · D-509 |
@@ -80,27 +80,14 @@ stoi na niej w tabeli Roles: element, któremu styl nadaje tło `page`, `panel`,
 `highlight`, `rule-winning` albo `rule-running`, dostaje kolor tekstu `text`,
 chyba że ma już inną rolę tekstu. Element albo jego część z inną rolą tekstu
 zachowuje ją na każdym z tych pięciu teł, bo każda rola rodzaju `text` stoi
-na wszystkich pięciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
-na `highlight` pod kursorem, a przycisk wybrany w grupie — w `text-strong`. Tak
-samo razem zapisuje się wypełnienie w `accent` albo `selected` i tekst na nim:
-element, który dostaje takie tło i niesie tekst, jak główny przycisk albo przycisk
-w mocy w przełączniku złączonych przycisków, dostaje kolor tekstu
-`on-accent` i żadnej innej roli (D-274, D-499, D-40). `accent`, `selected` i `on-accent` są
-w tabeli rodzaju `other`, bo trzymają inne pary niż tła i teksty wyżej:
-`accent` jako tekst stoi tylko na `page`, `panel` i `highlight`, a `on-accent`
-jako tekst tylko na `accent` i na `selected` (D-42). Tor włączonego przełącznika ustawienia
-w `accent` nie niesie tekstu, a gałka w `on-accent` na nim nie jest tekstem.
-Wartości każdej pary trzyma w kodzie reguła Contrast of every pair. Przegląd
-zmiany tabeli Roles czyta każde tło z jego tekstem. Tor paska postępu nad głową
-postaci i tor paska „Teraz” (`highlight`)
-nie mają tekstu, a kod nie ustawia na nich żadnej roli tekstu; wypełnienie
-paska „Teraz” w `running` nie jest tekstem (D-334). Tor paska wymagania
-warunku mapy w nagłówku (`highlight`) też nie ma tekstu: jego wypełnienie
-w `text` nie jest tekstem, a nazwa i liczby wymagania stoją nad paskiem
-(D-133). Tor paska wprawy drzewa na ekranie Postać nie jest tłem: stoi
-w `text-disabled`, a jego wypełnienie w `text`, i żadne z nich nie jest tekstem;
-poziom, liczby i punkty drzewa stoją obok paska (D-513, D-199). Ta reguła nie mówi, czy któryś z tych torów potrzebuje
-roli tekstu. Plakietka „nowe” ma wypełnienie w `discovery`, rolę rodzaju `text`, i napis w `page` (D-534, D-535); para ma 4,5:1 z reguły Contrast of every pair.
+na wszystkich pięciu (D-39, D-40). Tak samo razem zapisuje się wypełnienie
+w `accent` albo `selected` i tekst na nim: element z takim tłem, który niesie
+tekst, dostaje kolor tekstu `on-accent` i żadnej innej roli (D-274, D-499,
+D-40). `accent`, `selected` i `on-accent` są w tabeli rodzaju `other`, bo
+trzymają inne pary niż tła i teksty wyżej. Przegląd zmiany tabeli Roles czyta
+każde tło z jego tekstem. Ta reguła nie mówi, czy tor paska w `highlight` bez
+tekstu — nad głową postaci, „Teraz” i wymagania warunku mapy w nagłówku,
+którego nazwa i liczby stoją nad paskiem — potrzebuje roli tekstu.
 
 ### No value in place of a design token
 
@@ -232,97 +219,26 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 - **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
 
-Kontrast każdej pary liczy się z wartości pliku tokenów według definicji
-współczynnika kontrastu z WCAG 2.2 (D-42):
+Pary i ich progi, liczone z pliku tokenów, podają D-42 i niezmiennik
+`design-token-contrast`; poza nimi:
 
-- każda rola rodzaju `text` poza `text-disabled`, kolory sygnałowe i `running` także, ma
-  co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`,
-  `rule-running` i `bracket`;
-- `accent` ma co najmniej 4,5:1 na `page`, `panel` i `highlight`, co trzyma
-  każde jego użycie: tekst, linię, ramkę i wypełnienie (D-42);
-- `on-accent`, tekst na wypełnieniu głównego przycisku, ma co najmniej 4,5:1 na
-  `accent`, a jako napis przycisku w mocy w przełączniku złączonych przycisków
-  także na `selected`, jego wypełnieniu — para osobna (D-40, D-42); gałka włączonego przełącznika ustawienia w `on-accent` potrzebuje
-  wobec toru w `accent` 3:1, co ta para już daje (D-40, D-42);
-- przełącznik ustawienia rozpoznaje się dla kryterium 1.4.11 po ramce, a jego
-  stan po gałce wobec toru i, gdy jest włączony, po wypełnieniu toru w `accent`:
-  gałka wyłączonego w `text-secondary` ma co najmniej 3:1 wobec toru
-  w `text-disabled` — para osobna — a sam tor wyłączonego progu wobec tła nie ma
-  (D-42);
-- wypełnienie paska „Teraz”, `running` na torze w `highlight`, nie dokłada pary
-  ani progu: D-334 wymaga co najmniej 3:1, a `running` ma już 4,5:1 na `highlight`;
-- wypełnienie paska postępu nad głową postaci, `positive` na torze w `highlight`,
-  nie dokłada pary ani progu: D-320 wymaga dla niego co najmniej 3:1
-  wobec toru, a `positive` ma już 4,5:1 na `highlight` z pierwszego
-  punktu;
-- ramka plakietki odkrycia w scenie, `discovery` na `panel`, nie dokłada pary
-  ani progu: D-322 wymaga dla niej co najmniej 3:1 wobec `panel` (D-42), a `discovery` ma już 4,5:1 na `panel` z pierwszego punktu;
-- plakietka „nowe”, wypełnienie w `discovery` z napisem w `page`, i kropka zakładki w `discovery` nie dokładają pary ani progu: `discovery` ma już 4,5:1 na `page` i na `panel` z pierwszego punktu (D-534, D-535, D-42);
-- zielona ramka karty postaci w Siedzibie, której postać jest na mapie, w pętli
-  zarobkowej albo w przejściu ręcznym, `positive`, nie dokłada pary
-  ani progu: D-42 wymaga dla niej co najmniej 3:1 wobec barw, których dotyka —
-  `panel` karty zakładki, bo karta postaci nie ma własnego tła, i `highlight`
-  pod kursorem — a `positive` ma już 4,5:1 na obu z pierwszego punktu (D-447,
-  D-42);
-- `text-disabled` nie ma progu jako tekst; jako tor paska wprawy drzewa na
-  ekranie Postać ma co najmniej 2:1 wobec `page`, `panel` i `highlight` — pary
-  osobne, próg własny produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem,
-  na którym stoi: z `page`, bo treść zakładki nie ma karty, z `highlight` pod
-  kursorem i z `panel`; `text-disabled` ma 2,54:1 na `page`, 2,36:1 na `panel`
-  i 2,09:1 na `highlight`, liczone z `src/browser/tokens.css`; tekstu w `text-disabled` ten
-  próg nie dotyczy (D-42, D-513);
-- `control-border` i `focus` mają co najmniej 3:1 na `page`, `panel`,
-  `highlight`, `rule-winning` i `rule-running`, `focus` także na `bracket`,
-  a `bracket-border` na `bracket`, `highlight` i `panel` (D-40, D-42);
-- ramka bloku, który leży nad ekranem, w `accent` — kroku i okna samouczka, podniesionej kopii przeciąganej reguły, menu „Konto”, okna końca przejścia,
-  okienka i arkusza szczegółów przedmiotu, arkusza karty Wiedzy, objaśnienia plakietki wskrzeszeń,
-  okna „Autorzy grafiki” i menu „⋯” — ma
-  co najmniej 3:1 wobec kolorów, których dotyka (D-40, D-42): na `page`, `panel`
-  i `highlight` daje to para `accent`, a wierszy na `rule-winning`
-  i `rule-running` pod kopią przeciąganej reguły i `bracket` pod menu „⋯” wiersza
-  warunku żadna para testu z `accent` nie wymienia, więc przy zmianie jednej
-  z tych wartości sprawdza je przegląd. Przyciemnienie pod krokiem i oknem samouczka
-  nie ma progu, póki stoją, a krok, okno i podświetlony element go mają (D-42).
-  Okienko i arkusz szczegółów przedmiotu, arkusz karty Wiedzy, objaśnienie plakietki, okno „Autorzy
-  grafiki” i menu „⋯” nie rzucają cienia, a pod arkuszem na telefonie ekran nie jest
-  przyciemniony: blok, którego samouczek nie przyciemnia, odcina się od ekranu
-  bursztynową ramką, tak samo jak menu „Konto”. To świadomy wyjątek od zasady, że
-  od makiet odchodzi się tylko tam, gdzie wymusza to próg kontrastu: cień
-  i przyciemnienie makiet rozjaśnione do progu D-42 nie oddałyby tego, co makiety
-  rysują, a dołożyłyby wartości do przeliczania;
-- `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
-  progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
-  mają już próg 4,5:1 na pięciu tłach;
-- `accent` i `positive`, każde zmieszane z `panel` w udziale, który plik tokenów
-  podaje ramce i ikonie kółka mapy, której szukanie ekranu Mapy nie znajduje
-  (reguła The screen Mapy), mają co najmniej 4,5:1 wobec `panel`, tła kółka,
-  liczone z kanałów sRGB bez zaokrąglenia — para osobna, więc przy zmianie
-  palety udział liczy się od nowa (D-325, D-42);
-- `character` ma co najmniej 3:1 na `tile-revealed` i na `tile-hidden`;
-- `tile-revealed` ma co najmniej 3:1 wobec `tile-hidden`;
-- wypełnienia pasków wiersza ciała — `positive` zdrowia, `satiety-fill` sytości
-  i `text-strong` energii natury — mają co najmniej 3:1 wobec swojego toru
-  w `highlight`, liczone przy pełnym kryciu (D-39, D-40, D-42); `positive`
-  i `text-strong` mają już 4,5:1 na `highlight` z pierwszego punktu, a test
-  sprawdza tę parę i tak, jak ją wymienia niezmiennik;
-- strefy skali temperatury — `chill-zone`, `safe-zone` i `danger` — mają
-  co najmniej 3:1 wobec `panel`, tła bloku, na którym stoją, i tak samo ramka
-  przycisku komórki temperatury w obu barwach, `warming-frame` i `chill-zone`
-  (D-509, D-42);
-- `scale-marker`, ciemne boki kreski temperatury teraz, ma co najmniej 3:1
-  wobec każdej z trzech stref (D-509, D-42); jasny środek kreski w `text-strong`
-  styka się tylko z jej bokami i nie dokłada pary: od przerw między strefami,
-  które pokazują `panel`, odróżnia go próg `text-strong` na `panel` z pierwszego
-  punktu, a od ciemnych boków — to, że boki przy 3:1 wobec stref są ciemne;
-- dwie strefy skali temperatury nie tworzą pary i nie mają progu wobec siebie,
-  bo między nimi stoi wąska przerwa w kolorze `panel` (D-42);
-- przygaszona faza pulsowania alarmu — wypełnienie paska wiersza ciała albo
-  kreska razem ze swoją strefą schodzą do krycia z tokenu
-  `--alarm-pulse-dim-opacity` i wracają do pełnego, płynnie i bez końca — jest
-  wyjątkiem od progu 3:1: próg trzyma pełny kolor, a alarm niosą przez cały
-  czas czerwona liczba i dopisek; pulsowanie, a także drganie i znikający
-  napis ciosu w komórce zdrowia (D-450), ocenia się kryterium błysków WCAG 2.2
-  2.3.1 (D-42).
+- ramki w `accent` bloku nad ekranem, której D-40 daje 3:1 wobec kolorów,
+  których dotyka, żadna para testu nie sprawdza na `rule-winning`
+  i `rule-running` pod podniesioną kopią przeciąganej reguły ani na `bracket`
+  pod menu „⋯” wiersza warunku, więc przy zmianie jednej z tych wartości
+  sprawdza je przegląd;
+- brak cienia pod okienkami i arkuszami nad ekranem i pod menu „⋯” oraz brak
+  przyciemnienia ekranu pod arkuszem to świadomy wyjątek od zasady, że od
+  makiet odchodzi się tylko tam, gdzie wymusza to próg kontrastu: cień
+  i przyciemnienie makiet rozjaśnione do progu D-42 nie oddałyby tego, co
+  makiety rysują, a dołożyłyby wartości do przeliczania;
+- jasny środek kreski temperatury w `text-strong` styka się tylko z jej
+  ciemnymi bokami i nie dokłada pary: od przerw między strefami, które
+  pokazują `panel`, odróżnia go próg `text-strong` na `panel`, a od boków — ich
+  ciemność przy 3:1 wobec stref;
+- przygaszona faza pulsowania alarmu jest wyjątkiem od progu 3:1 nie tylko dla
+  wypełnienia (D-509), lecz także dla kreski skali razem z jej strefą: próg
+  trzyma pełny kolor, a alarm niosą przez cały czas czerwona liczba i dopisek.
 
 Zmieniając wartość w pliku tokenów, sprawdź ją tym testem przed scaleniem.
 Nowa rola albo nowa para wymaga zmiany decyzji ról, D-42 i niezmiennika razem
