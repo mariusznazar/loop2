@@ -1,3 +1,5 @@
+import { CHANGES, CONTENT_ICON_CREDITS } from "../sim/data/icon-credits.js";
+
 /** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg`, `knapsack.svg`, `crowbar.svg`, `foot-trip.svg`, `anvil-impact.svg`, `thrown-knife.svg` and `magnet.svg` from their pages. */
 export type IconCredit = {
   /** Author, as the source repository's licence file names the contributor of the icon's folder. */
@@ -7,9 +9,6 @@ export type IconCredit = {
   /** How the file differs from the source; CC BY 3.0 requires the credit to say it was changed. */
   changes: string;
 };
-
-/** The change made to the icon files copied from the source repository: the black background removed, the shape drawn light. */
-const CHANGES = "zmienione (bez tła, jasny kolor)";
 
 /**
  * The change made to `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg`, which were taken
@@ -342,11 +341,7 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/delapouite/stone-wheel.html",
     changes: CHANGES,
   },
-  ore: {
-    author: "Faithtoken",
-    sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
-    changes: CHANGES,
-  },
+  ...CONTENT_ICON_CREDITS,
   mining: {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
