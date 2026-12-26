@@ -344,8 +344,7 @@ stanów:
 - default — kontrolka nie ma własnego tła, widać tło pod nią; tekst w `text`,
   ramka w `control-border`, a w nawiasie warunku w `bracket-border`, którą daje
   właściwość `--place-control-border` ustawiana przez miejsce, jak `--pick-cell-fill`
-  przy wyborze na ekranie Postać (D-40). Własne wypełnienie, w `accent`, mają tylko główny
-  przycisk i tor włączonego przełącznika ustawienia; własne tło, w `highlight`,
+  przy wyborze na ekranie Postać (D-40). Własne tło, w `highlight`,
   mają stale cztery rodzaje przycisku, które stoją na swojej karcie jako rzecz
   wyodrębniona: kafelek miejsca wyposażenia, kafel przedmiotu, kafel rzeczy i przycisk
   objaśnienia (D-40);
@@ -354,230 +353,65 @@ stanów:
   ramki;
 - visible focus — obwódka z reguły Visible focus, odsunięta od kontrolki
   o `--focus-offset`, więc nie dotyka bursztynu;
-- disabled — tekst w `text-disabled`; główny przycisk i akcja sekcji tracą
-  akcent i wyglądają jak każdy wyłączony przycisk;
+- disabled — tekst w `text-disabled`;
 - error — w polach przyjmujących wpis ramka i komunikat pod polem w `warning`;
 - empty — w listach i polach: lista bez pozycji, puste pole z podpowiedzią
   w `text-label`;
 - loading — dotyczy kontrolki, która czeka na odpowiedź serwera (D-44, D-514):
-  przycisk jest wyłączony, a jego tekst stoi w `text-disabled`; przycisk
-  wysyłający formularz zmienia napis na „Logowanie…”, „Zakładanie
-  konta…”, „Wysyłanie…” (przycisk „Wyślij odnośnik” formularza „Nie pamiętam
-  hasła”) albo „Ustawianie…” (przycisk „Ustaw hasło” formularza „Ustaw nowe
-  hasło”) zależnie od formularza, a pola tego formularza są wyłączone, więc
-  też mają tekst w `text-disabled`; przycisk „Wyślij ponownie” w menu „Konto”,
-  który nie wysyła formularza, zmienia napis na „Wysyłanie…”, a przycisk
-  „Wyloguj” w tym menu czekający na zapis i na koniec sesji — na
-  „Wylogowywanie…” (D-97); menu stoi wtedy otwarte (D-285); przycisk „Przywróć
-  poprzedni zapis” na ekranie Programy, czekający na odpowiedź serwera, jest
-  wyłączony i zachowuje napis (D-544), a przycisk niszczący „Zacznij od nowa”,
-  czekający na odpowiedź na reset, jest wyłączony i zachowuje napis (D-44, D-402); tak samo przycisk „Zablokuj” z listy kont, czekający na odpowiedź serwera (D-411).
-  Dostaje go też przycisk oceny „Oceń na 12 ziarnach” w karcie „Wyślij na wyprawę”,
-  akcja sekcji, choć na serwer nie czeka: na czas liczenia oceny jest wyłączony, jego tekst
-  stoi w `text-disabled`, a napis zmienia się na „Oceniam…” (D-329, D-439).
-  Nie ma ruchomego wskaźnika. Odmowa
-  serwera i brak połączenia przy formularzu stoją jednym zdaniem pod
-  formularzem w `warning` (rola `warning`: coś się nie wykona, D-39). Wyłączony przycisk traci fokus
-  klawiatury, więc ekran po odpowiedzi przywraca go na kontrolce, od której
-  gracz zaczął. Odpowiedź na prośbę o odnośnik do zmiany hasła niczego nie
-  odmawia, więc stoi w tym samym miejscu pod formularzem „Nie pamiętam hasła”
-  jednym zdaniem w `text`, z belką po lewej w kolorze tego zdania
-  (`currentColor`) o grubości `--bar-width`, bez własnego koloru — nie
-  w `warning` i nigdy w `positive` (D-44, D-222, D-279).
+  przycisk jest wyłączony, przycisk wysyłający formularz zmienia napis, a pola
+  tego formularza są wyłączone. Nie ma ruchomego wskaźnika. Wyłączony przycisk
+  traci fokus klawiatury, więc ekran po odpowiedzi przywraca go na kontrolce,
+  od której gracz zaczął. Odpowiedź na prośbę o odnośnik do zmiany hasła
+  (D-222) ma belkę o grubości `--bar-width`.
 
 Pole hasła to pole tekstowe z ukrytym wpisem (przeglądarka maskuje znaki)
 i ma te same stany co ono. Pole z widoczną etykietą stawia jej tekst nad polem
-w `text-label`. Formularz stawia pod swoim przyciskiem jedno zdanie w `warning` (formularz „Nie pamiętam hasła” po prośbie — zdanie w `text` z belką); po błędzie,
-którego nie obsłużył żaden kod gry, karta logowania ma pod formularzem drugie
-zdanie w `warning`, „Coś w grze się zepsuło — odśwież stronę.” (D-323). Przycisk,
-który go wysyła, jest przyciskiem zatwierdzającym i ma główny wygląd (D-274).
-
-Każda wspólna kontrolka ma jedną postać, komponent Reacta (D-265). Pole
-tekstowe i pole hasła, w `src/browser/view/controls/react-text-field.tsx`, od
-listy nie odstępują.
+w `text-label`.
 
 Kontrolki odstępujące od tej listy stanów:
 
 - `src/browser/view/controls/react-button.tsx`
-  — przycisk, przycisk niszczący
-  i przycisk wybrany w grupie: error nie dotyczy, bo przycisk nie ma
-  niepoprawnej wartości; empty nie dotyczy, bo przycisk nie ma pozycji ani
-  wpisu. Przycisk niszczący ma już w spoczynku tekst i ramkę w `danger` (ramka
-  bierze kolor tekstu, D-279), w każdym układzie, jednym wyglądem; pod kursorem
-  dostaje dodatkowo tło `highlight`, jak każdy przycisk, a tekst i ramka zostają
-  w `danger`; przy fokusie rysuje się obwódka z reguły Visible focus; wyłączony
-  wygląda jak każdy wyłączony przycisk (D-44, D-39). Powód: gracz telefonu nie
-  ma kursora, który dochodzi do przycisku przed dotknięciem, więc kolor, który
-  pojawiałby się dopiero pod kursorem, nic by mu nie pokazał, i dlatego nie ma
-  osobnego wyglądu tego przycisku w układzie telefonu. Są nim „Zakończ”, „Usuń”,
-  „Usuń regułę” i „Usuń z regułami” edycji (D-288, D-296), „Usuń warunek” menu
-  „⋯” wiersza warunku i „Usuń nawias” (D-288), „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj”,
-  „Zacznij od nowa” (D-507, D-402), także jej przycisk potwierdzenia w oknie (D-507), i „Zablokuj” na liście kont (D-411), oraz
-  „Odrzuć” pytania „Zapisać, odrzucić, wrócić?” (D-173, D-507). „Restart” nim nie
-  jest: to zwykły przycisk (D-507, D-311). Przycisk wybrany w grupie ma ramkę
-  w `selected` i tekst w `text-strong` (D-40); przyciski tempa go nie mają: stoją
-  w przełączniku złączonych przycisków, niżej (D-501). Loading dotyczy zwykłego przycisku, który czeka na odpowiedź
-  serwera, i przycisku niszczącego „Zacznij od nowa”, który czeka na odpowiedź na
-  reset: jest wtedy wyłączony i zachowuje napis (D-44, D-402); przycisk wybrany
-  w grupie nie czeka na serwer.
+  — główny przycisk (D-274): pod kursorem nie bierze tła `highlight`, bo tekst
+  w `on-accent` miałby na nim kontrast około 1,2:1. Odnośnik w tym wyglądzie,
+  „Wybierz mapę →” na ekranie Postać (D-274, D-447), ma te same stany.
 - `src/browser/view/controls/react-button.tsx`
-  — główny przycisk (D-274): error i empty nie dotyczą, jak przycisku. Default —
-  wypełnienie i ramka w `accent`, tekst w `on-accent` o wadze
-  `--font-weight-emphasis`. Hover — wypełnienie bez zmiany, bez tła `highlight`,
-  tekst podkreślony. Wciśnięty — jak pod kursorem i do tego ramka o grubości
-  `--frame-width` w `on-accent` wewnątrz wypełnienia, rysowana bez `outline`
-  (reguła Visible focus). Powód odstępstwa od hover: tekst w `on-accent` na
-  `highlight` miałby kontrast około 1,2:1. Visible focus — obwódka z reguły
-  Visible focus. Disabled — traci `accent` i wygląda jak każdy wyłączony
-  przycisk: tekst w `text-disabled` o wadze `--font-weight-body`, ramka
-  w `control-border`, bez wypełnienia (także „Wejdź jako {imię} →” i „Wejdź →”
-  karty „Wyślij na wyprawę” i „Wejdź →” paska telefonu przy przejściu ręcznym,
-  które czeka albo się skończyło, i „Wejdź →” karty bez wyboru, D-287, D-329). Loading — przycisk wysyłający
-  formularz czeka na serwer wyłączony, ze zmienionym napisem. Odnośnik w tym
-  wyglądzie, „Wybierz mapę →” na ekranie Postać (D-274, D-447), ma te same stany,
-  a w spoczynku nie jest podkreślony.
+  — akcja sekcji (D-274): loading dotyczy przycisku oceny „Oceń na 12 ziarnach”,
+  który na czas liczenia oceny jest wyłączony i czyta „Oceniam…”, choć na serwer
+  nie czeka (D-329, D-439).
 - `src/browser/view/controls/react-button.tsx`
-  — akcja sekcji (D-274): error i empty nie dotyczą, jak przycisku. Default —
-  tekst w `accent` i ramka w kolorze tego tekstu (`currentColor`, D-279), bez
-  wypełnienia. Hover — tło `highlight`, ramka i tekst bez zmiany. Visible focus —
-  obwódka z reguły Visible focus. Disabled — traci `accent`: tekst
-  w `text-disabled`, ramka w `control-border`. Loading dotyczy przycisku oceny
-  „Oceń na 12 ziarnach”, który na czas liczenia oceny jest wyłączony i czyta
-  „Oceniam…”, choć na serwer nie czeka (D-329, D-439).
+  — akcja poboczna (D-275): gdy formularz czeka na serwer, jest wyłączona.
+  Spoczynek: bez odstępów po bokach, więc zaczyna się równo z polami; pod
+  kursorem tekst w `text`, a tło zostaje bez zmiany, bez `highlight`.
 - `src/browser/view/controls/react-button.tsx`
-  — przycisk w `positive` (D-44, D-39), czyli zwykły przycisk z tekstem w `positive`,
-  dziś „Odbierz” przy wierszu raportu z nieobecności (D-246): error i empty nie dotyczą, jak
-  przycisku; loading nie dotyczy, bo na serwer czeka tylko przycisk, który wysyła formularz.
-  Spoczynek: tekst w `positive`, ramka w `control-border`, bez wypełnienia; pod kursorem tło
-  `highlight`, a ramka i tekst bez zmiany; wyłączony — tekst w `text-disabled`, jak każdy
-  wyłączony przycisk. Fokus rysuje reguła Visible focus.
-- `src/browser/view/controls/react-button.tsx`
-  — przycisk przerywany (D-44, D-502), dziś zamknięte „+ nowa postać” po kartach zakładki „Drużyna” Siedziby: error
-  i empty nie dotyczą, jak przycisku; loading nie dotyczy, bo na serwer czeka tylko przycisk,
-  który wysyła formularz. Spoczynek: ramka w `control-border` przerywana — słowo kluczowe
-  `dashed`, bez nowej wartości — tekst w `text` na środku pudełka, które daje mu ekran, bez
-  wypełnienia; pod kursorem tło `highlight`, a ramka i tekst bez zmiany, nie jaśniejsza ramka
-  i jaśniejszy napis jak w starym Loopie; wyłączony — tekst w `text-disabled`, jak każdy
-  wyłączony przycisk. Fokus rysuje reguła Visible focus.
-- `src/browser/view/controls/react-button.tsx`
-  — akcja poboczna (D-275): error
-  i empty nie dotyczą, jak przycisku; loading nie dotyczy, bo na serwer czeka
-  tylko przycisk, który wysyła formularz, a akcja poboczna jest wtedy
-  wyłączona. Spoczynek: podkreślony tekst w `text-secondary`, bez ramki i bez
-  odstępów po bokach, więc zaczyna się równo z polami; pod kursorem tekst
-  w `text`, a tło zostaje bez zmiany, bez `highlight`; wyłączona — tekst
-  w `text-disabled`.
-- `src/browser/view/controls/react-button.tsx`
-  — zakładka, czyli przycisk wybrany
-  w grupie narysowany jako zakładka (D-276): error i empty nie dotyczą, jak
-  przycisku; loading nie dotyczy, bo na serwer czeka tylko przycisk, który
-  wysyła formularz, a zakładka jest wtedy wyłączona, z linią wyboru. Zakładka
-  nie ma ramki, a jej nazwa stoi w rozmiarze `--font-size-body`; wybrana ma
-  nazwę w `text-strong` o wadze `--font-weight-emphasis` i linię u dołu
-  w `accent` o grubości `--bar-width`, niewybrana — nazwę w `text-secondary`.
-  Pod nazwą zakładka może nieść licznik drobnym pismem (`--font-size-label`)
-  w `text-label`, a w `accent`, gdy licznik zaprasza do działania, albo opis
-  w `text-secondary` (D-276). Zakładka ma tę samą wysokość z licznikiem pod nazwą i bez
-  niego, żeby pasek nie skakał, gdy licznik znika przy zerze. Pod kursorem
-  tło `highlight`; wyłączona, gdy formularz czeka na serwer — tekst
-  w `text-disabled`, a linia wyboru zostaje.
+  — zakładka (D-276): nazwa stoi w rozmiarze `--font-size-body`; wybrana ma wagę
+  `--font-weight-emphasis`, a jej linia u dołu grubość `--bar-width`. Licznik pod
+  nazwą stoi drobnym pismem (`--font-size-label`). Zakładka ma tę samą wysokość
+  z licznikiem pod nazwą i bez niego, żeby pasek nie skakał, gdy licznik znika
+  przy zerze. Wyłączona, gdy formularz czeka na serwer, zachowuje linię wyboru.
 - Pasek zakładek (D-276), wspólna kontrolka w `src/browser/view/controls/`, która
-  trzyma zakładki; sam nie jest przyciskiem. Default — stoi na tle powierzchni,
-  na której leży (`page`, a na karcie logowania `panel`), pod zakładkami biegnie
-  cienka linia w `divider`, a pasek trzyma się górnej krawędzi strony, gdy treść
-  pod nim się przewija. Pasek, którego zakładki się nie mieszczą, przewija się
-  w bok w swojej ramce, z przyciąganiem do całych zakładek, bez paska
-  przewijania, z zanikiem i szewronem przy każdej krawędzi, za którą stoją
-  zakładki, a wybrana zakładka sama przewija się do widoku. Zanik i szewron to
-  rysunek, nie kontrolka: nie łapią kliknięcia ani klawiatury, bo klawiatura
-  paska to tylko jego zakładki. Hover, visible focus i disabled należą do
-  zakładek, nie do paska; error, empty i loading nie dotyczą, bo pasek nie ma
-  wpisu, nie stoi bez zakładek i nie czeka na serwer. Przy systemowym ustawieniu
-  ograniczonego ruchu pasek przewija się od razu, bez płynnego przejścia. Powód
-  odstępstwa: pasek nie jest przyciskiem ani polem.
+  trzyma zakładki; sam nie jest przyciskiem. Stoi na tle powierzchni, na której
+  leży (`page`, a na karcie logowania `panel`). Powód odstępstwa: pasek nie jest
+  przyciskiem ani polem.
 - `src/browser/view/controls/react-button.tsx`
-  — zwijak (D-500), rodzaj wspólnego przycisku, który zwija i rozwija drzewo,
-  grupę reguł, sekcję albo listę. Default — kwadrat na początku wiersza, który
-  zwija, 32 px w układzie komputera i 40 px w układzie telefonu, z ramką
-  w `control-border` i grubym szewronem, który kontrolka rysuje w kolorze swojego
-  tekstu: w prawo, gdy to, co zwija, jest zwinięte, i o ćwierć obrotu w dół, gdy
-  stoi otwarte. Hover — tło `highlight` bierze cały wiersz zwijaka, a kliknięcie
-  albo dotknięcie wiersza zwija i rozwija tak jak zwijak; ramka i szewron bez
-  zmiany. W nagłówku grupy reguł zwijak stoi pierwszy, w obu
-  układach, i tylko on zwija: nagłówek bierze `highlight` pod kursorem, a
-  kliknięcie poza zwijakiem otwiera edycję grupy (D-296). Visible focus — obwódka
-  na zwijaku; klawiatura zatrzymuje się w wierszu tylko na nim, a `aria-expanded`
-  mówi, czy to, co zwija, stoi otwarte. Disabled, error, empty i loading nie
-  dotyczą: zwijak nie ma wpisu ani listy, nie czeka na serwer i żaden stan gry go
-  nie wyłącza. Obrót przy systemowym ustawieniu ograniczonego ruchu stoi od razu.
-  Zwijak stoi przy każdym zwijaniu: wierszy drzew na ekranie Postać i w Wiedzy,
-  grup reguł, sekcji „Plan wyprawy” (D-180) i sekcji „Autorzy grafiki” (D-27);
-  ekran Mapy zwijaka nie ma. Żadne z nich nie stoi jako goły znak „▸”
-  albo „▾” ani jako znacznik elementu `details`, a wybór, który otwiera swoje
-  pozycje, jak „zmień ▾”, zachowuje swój znak. „Autorzy
-  grafiki” to podpis wiersza zwijaka w `text-secondary` drobnym pismem, bez belki
-  i bez karty; sekcją jest to, co zwijak rozwija. Powód odstępstwa: pod kursorem
-  odpowiada cały wiersz, nie sam przycisk.
-- Przełącznik ustawienia (D-501), wspólna kontrolka w
-  `src/browser/view/controls/`, taka jak „Objaśnienia” w nagłówku programu
-  (D-486): element `button` z `aria-pressed`, z napisem i z torem, po którym
-  chodzi gałka; 32 px wysokości i tekst 13 px w układzie komputera, 48 px
-  wysokości w układzie telefonu. Default — wyłączony, gdy ustawienie nie działa:
-  ramka w `control-border`, tor w `text-disabled`, gałka i napis
-  w `text-secondary`; włączony: ramka w `selected`, tor wypełniony `accent`,
-  gałka w `on-accent`, napis w `text-strong`. Hover — tło `highlight`, a ramka,
-  tor, gałka i napis bez zmiany. Visible focus — obwódka z reguły Visible focus.
-  Disabled, gdy przełącznika nie da się użyć: napis w `text-disabled`, ramka
-  w `control-border`, tor i gałka jak w wyłączonym, bez `accent`. Error, empty
-  i loading nie dotyczą: przełącznik nie ma wpisu ani listy i nie czeka na serwer.
-  Powód odstępstwa: stan niesie gałka na torze, nie tylko napis i ramka.
-- Przełącznik złączonych przycisków (D-501, D-40), wspólna kontrolka
-  `src/browser/view/controls/react-joined-switch.tsx`, taka jak tempo (D-130) i łącznik listy warunku (D-516): grupa
-  przycisków wariantu `pace` złączonych jedną ramką w `control-border`, z których
-  jeden jest w mocy, wybrany w grupie. Default — przycisk nie w mocy: tekst w `text`,
-  bez wypełnienia; w mocy: wypełnienie `selected` i napis w `on-accent`, nie w
-  `text-strong` ani `page`. Hover — przycisk nie w mocy dostaje tło `highlight`; w mocy
-  zostaje przy wypełnieniu i napisie, bo `highlight` zostawiłby ciemny napis nieczytelny.
-  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem, a pod
-  obwódką leży pasek w roli `page`, od przycisku do 2 px za linią obwódki, narysowany cieniem,
-  bo `outline` ustawia tylko reguła Visible focus. Powód: bez paska jasna obwódka zlewa się z jasnym
-  wypełnieniem przycisku w mocy, własnego albo sąsiedniego (D-42).
-  Disabled — każdy napis w `text-disabled`, wypełnienie przycisku w mocy zostaje, żeby
-  wartość było widać. Error, empty i loading nie dotyczą: przełącznik nie ma wpisu ani
-  listy i nie czeka na serwer. 36 px wysokości w układzie komputera, a w układzie
-  telefonu każdy przycisk 48 × 48 px. Powód odstępstwa: stan niesie wypełnienie, nie
-  ramka przycisku; to nie zakładki (D-276).
-- `src/browser/view/controls/react-more-menu.tsx` — przycisk „⋯” z menu (D-501): zwykły
-  wspólny przycisk w stanach zwykłego przycisku, a zamknięty wygląda tak samo
-  z ostrzeżeniem w menu i bez niego; disabled nie dotyczy, bo ekran go nie wyłącza;
-  error, empty i loading nie dotyczą: nie ma wpisu ani listy, czynności daje ekran,
-  i nie czeka na serwer. Otwarte menu stoi pod „⋯”, równo z jego prawą krawędzią, na
-  `panel` z tekstem w `text`, w ramce w `accent` (D-40), bez cienia: kliknięcie poza
-  nim zamyka je i działa tam, gdzie padło, więc tekst pod menu zostaje pod ręką, a cień
-  zepchnąłby go poniżej progu D-42. Czynności są wspólnymi przyciskami, „Zakończ”
-  niszczącym, ostrzeżenie linią tekstu w `warning`. Otwieranie, zamykanie i fokus
-  mówi D-501. Powód odstępstwa:
+  — zwijak (D-500). „Autorzy grafiki” to podpis wiersza zwijaka w `text-secondary`
+  drobnym pismem, bez belki i bez karty; sekcją jest to, co zwijak rozwija. Powód
+  odstępstwa: pod kursorem odpowiada cały wiersz, nie sam przycisk.
+- Przełącznik złączonych przycisków (D-501), wspólna kontrolka
+  `src/browser/view/controls/react-joined-switch.tsx`: pod obwódką fokusu leży
+  pasek w roli `page`, bo bez niego jasna obwódka zlewa się z jasnym wypełnieniem
+  przycisku w mocy, własnego albo sąsiedniego (D-42).
+- `src/browser/view/controls/react-more-menu.tsx` — przycisk „⋯” z menu (D-501):
+  kliknięcie poza otwartym menu zamyka je i działa tam, gdzie padło; menu stoi bez
+  cienia, bo cień zepchnąłby tekst pod nim poniżej progu D-42. Powód odstępstwa:
   stan niesie menu, nie sam przycisk.
-- `src/browser/view/controls/react-item-badge.tsx` — plakietka przedmiotu (D-501, D-40):
-  ikona przedmiotu rysowana maską i obok niej tekst, który daje ekran, jak nazwa
-  z liczbą albo słowa zużycia. Nic jej nie klika, więc nie jest przyciskiem. Default — stale na tle `highlight`, jako
-  rzecz wyodrębniona na swojej karcie, w ramce w `divider`, tekst i ikona w `text-strong`;
-  tekst dłuższy niż wiersz łamie się w niej, także w słowie, a plakietka rośnie w dół. Hover — bez zmiany. Visible focus,
-  disabled, error, empty i loading nie dotyczą: nic jej nie klika, nie ma wpisu ani
-  listy i nie czeka na serwer. Powód odstępstwa: nie jest kontrolką do kliknięcia.
-- `src/browser/view/controls/react-checkbox.tsx` — pole wyboru (D-44): native pole z etykietą
-  i, pod nią, opcjonalnym objaśnieniem; zaznaczone albo nie, a zablokowane w obu stanach. Default —
-  ramka wiersza w `control-border`, etykieta w `text`, wypełnienie zaznaczonego pola w `selected`
-  (wartość wybrana, nie działanie, więc nie `accent`), bez wypełnienia wiersza; objaśnienie pod
-  wierszem w `text-secondary` w rozmiarze szczegółu. Hover — tło `highlight` na wierszu, ramka
-  i tekst bez zmiany, a zablokowane pole go nie dostaje. Visible focus — obwódka z reguły Visible
-  focus na samym polu. Disabled — pole zablokowane w swoim stanie zaznaczenia: etykieta w
-  `text-disabled`, ramka w `control-border`, zaznaczenie zostaje widoczne w `text-disabled`, a
-  kliknięcie niczego nie zmienia; objaśnienie zostaje w `text-secondary`. Error nie dotyczy, bo pole
-  nie ma wpisu, który mógłby być błędny. Empty nie dotyczy, bo pole nie jest listą ani pozycją
-  wyboru. Loading nie dotyczy, bo pole nie czeka na serwer; gdy czeka formularz, pole stoi
-  zablokowane jak w stanie disabled. Powód odstępstwa: pole nie przyjmuje wpisu ani pozycji, a jego
-  wartość niesie samo zaznaczenie, nie napis przycisku.
+- `src/browser/view/controls/react-checkbox.tsx` — pole wyboru (D-44). Default —
+  wypełnienie zaznaczonego pola w `selected` (wartość wybrana, nie działanie,
+  więc nie `accent`), bez wypełnienia wiersza; objaśnienie pod wierszem
+  w `text-secondary` w rozmiarze szczegółu. Hover — tło `highlight` na wierszu,
+  a zablokowane pole go nie dostaje. Visible focus — obwódka na samym polu.
+  Disabled — zaznaczenie zostaje widoczne w `text-disabled`, a objaśnienie
+  w `text-secondary`. Powód odstępstwa: pole nie przyjmuje wpisu ani pozycji,
+  a jego wartość niesie samo zaznaczenie, nie napis przycisku.
 - `src/browser/view/controls/react-select-list.tsx`
   — lista wyboru: error nie
   dotyczy, bo lista podaje tylko poprawne pozycje; loading nie dotyczy, bo
