@@ -1,9 +1,10 @@
 // „Naostrz — {narzędzie}”, the first action that takes wear off a piece of the gear (D-561): its row,
-// its place in the group and in the Understanding, the mark of sharpening of the hatchet, the reasons
-// that refuse it and their order, its price and its effect on the piece of the first pocket that holds
-// the hatchet and on the stone of the backpack. Every number below is written out by hand: a
-// sharpening lasts 10 game minutes, uses up 1 stone and gives back 10 uses of wear, and a hatchet of
-// the data withstands 30 uses with a shortening of 4 minutes (D-469, D-145).
+// its place in the group and in the Understanding, the mark of sharpening of the hatchet and the
+// pickaxe, the reasons that refuse it and their order, its price and its effect on the piece of the
+// first pocket that holds the hatchet, on the pickaxe of the main hand and on the stone of the
+// backpack. Every number below is written out by hand: a sharpening lasts 10 game minutes, uses up 1
+// stone and gives back 10 uses of wear to a hatchet and 20 to a pickaxe, and of the data a hatchet
+// withstands 30 uses with a shortening of 4 minutes and a pickaxe 30 uses (D-469, D-145).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
@@ -30,6 +31,7 @@ const mapId = "forest";
 const forest = MAPS[mapId];
 const characterId = 1;
 const HATCHET = "stoneHatchet";
+const PICKAXE = "pickaxe";
 const STONE = "stone";
 const SHARPEN = { kind: "sharpen", item: HATCHET };
 const ALWAYS = { kind: "always" };
@@ -77,6 +79,69 @@ function at({ stones = 1, pockets = [], backpackHatchet = false } = {}) {
   };
 }
 
+/** A piece of the pickaxe, borne by `wear` uses. */
+const pickaxe = (wear = 0) => ({ kind: PICKAXE, numbers: { uses: 30 }, wear });
+
+/**
+ * The run of `at` with `item` in the main hand, its piece borne by `wear` uses where it is the
+ * pickaxe, and with a pickaxe worn by 25 uses in the backpack.
+ */
+function holding(item, { wear = 0, ...rest } = {}) {
+  const run = at(rest);
+  const piece = item === PICKAXE ? pickaxe(wear) : null;
+  return {
+    ...run,
+    character: {
+      ...run.character,
+      gear: { ...run.character.gear, mainHand: item },
+      gearPieces: { ...run.character.gearPieces, mainHand: piece },
+      backpack: { ...run.character.backpack, [PICKAXE]: 1 },
+      backpackPieces: [pickaxe(25)],
+    },
+  };
+}
+
+test("„Naostrz — Kilof” names the hand first, then the wear, then the stone", () => {
+  // decision: D-380 "„Naostrz — Kilof” names the hand as they do, in place of the pocket, then the wear, „za małe zużycie: {n} z {m} użyć”, then the lack of the stone, and never the lack of a whetstone."
+  const refusal = (item, state) =>
+    sharpenRefusal(holding(item, state).character, PICKAXE);
+  assert.equal(refusal(null, { stones: 0 }), "w ręku: nic");
+  assert.equal(refusal("club", { stones: 0 }), "w ręku: tłuk");
+  assert.equal(
+    refusal(PICKAXE, { stones: 0, wear: 19 }),
+    "za małe zużycie: 19 z 20 użyć",
+  );
+  assert.equal(refusal(PICKAXE, { stones: 0, wear: 20 }), "brakuje 1 × kamień");
+  assert.equal(refusal(PICKAXE, { stones: 1, wear: 20 }), null);
+});
+
+test("„Naostrz — Kilof” gives 20 uses back to the pickaxe of the main hand, not to one in the backpack", () => {
+  // decision: D-451 "„Naostrz” sharpens the tool the gear holds, a hatchet in a pocket or a pickaxe in the main hand, and where it uses up no stone it takes the use of a whetstone from the backpack (D-955)."
+  const run = holding(PICKAXE, { stones: 1, wear: 27, pockets: [12] });
+  const after = sharpened(run.character, PICKAXE);
+  assert.deepEqual(after.gearPieces.mainHand, pickaxe(7));
+  assert.deepEqual(after.gearPieces.pocket1, hatchet(12));
+  assert.deepEqual(after.backpackPieces, [pickaxe(25)]);
+  assert.equal(after.backpack[STONE], 0);
+  assert.equal(
+    sharpened(holding(null, { stones: 1 }).character, PICKAXE),
+    null,
+  );
+});
+
+test("a sharpening of the pickaxe that ends takes the stone, and its price is the stone", () => {
+  const run = holding(PICKAXE, { stones: 1, wear: 24 });
+  const { run: next } = step(
+    endingNext(run, { kind: "sharpen", item: PICKAXE }),
+  );
+  assert.equal(next.character.gearPieces.mainHand.wear, 4);
+  assert.equal(next.character.backpack[STONE], 0);
+  assert.deepEqual(
+    actionPrice("sharpen", run.character.skills, PICKAXE).pieces,
+    [{ item: STONE, count: 1 }],
+  );
+});
+
 /** The run with `action` as its current activity, ending in the next minute. */
 const endingNext = (run, action) => ({
   ...run,
@@ -100,7 +165,7 @@ test("„Naostrz — {narzędzie}” stands right after „Napraw” in the grou
   assert.equal(def.icon, "stone-wheel");
   assert.equal(
     def.description,
-    "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
+    "Ostrzy toporek w kieszeni pasa albo kilof w ręce, kamieniem lub osełką, oddając część zużycia.",
   );
   assert.equal(def.natureEnergy, undefined);
 });
@@ -121,26 +186,37 @@ test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4
   assert.equal(branch.tier, 4);
   assert.deepEqual(branch.costs, [3]);
   assert.deepEqual(branch.effect, { kind: "action", action: "sharpen" });
-  assert.equal(branch.description, "Kamień cofa 10 użyć zużycia toporka.");
+  assert.equal(
+    branch.description,
+    "Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa.",
+  );
   assert.deepEqual(
     SKILLS.toolCrafting.grownBy.filter((pair) => pair.action === "sharpen"),
-    [{ action: "sharpen", item: HATCHET }],
+    [
+      { action: "sharpen", item: HATCHET },
+      { action: "sharpen", item: PICKAXE },
+    ],
   );
 });
 
-test("only the hatchet carries the mark of sharpening: 10 uses given back for 1 stone", () => {
+test("the hatchet and the pickaxe carry the mark of sharpening: 10 and 20 uses given back for 1 stone", () => {
   // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet and the pickaxe."
   // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561)."
   assert.deepEqual(ITEMS[HATCHET].sharpen, {
     uses: { item: STONE, count: 1 },
     wear: 10,
   });
+  assert.deepEqual(ITEMS[PICKAXE].sharpen, {
+    uses: { item: STONE, count: 1 },
+    wear: 20,
+  });
   assert.equal(ITEMS.flint.sharpen, undefined);
+  assert.equal(ITEMS.whetstone.sharpen, undefined);
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].sharpen !== undefined),
-    [HATCHET],
+    [HATCHET, PICKAXE],
   );
-  assert.deepEqual(itemTargets("sharpen"), [HATCHET]);
+  assert.deepEqual(itemTargets("sharpen"), [HATCHET, PICKAXE]);
 });
 
 test("the program takes the hatchet as the target of „Naostrz” and refuses the flint", () => {

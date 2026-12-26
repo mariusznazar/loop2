@@ -631,8 +631,8 @@ export const ACTIONS = {
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
   },
   // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
-  // sharpens the piece of one in the first pocket that holds it, giving back the uses the mark names
-  // (D-561). Its icon is a stone wheel.
+  // sharpens the piece of one that the gear holds in the place its item fits, giving back the uses the
+  // mark names (D-561). Its icon is a stone wheel.
   sharpen: {
     label: "Naostrz",
     question: "Co naostrzyć?",
@@ -644,7 +644,8 @@ export const ACTIONS = {
     revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
     icon: "stone-wheel",
     iconTitle: "Stone wheel icon",
-    description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
+    description:
+      "Ostrzy toporek w kieszeni pasa albo kilof w ręce, kamieniem lub osełką, oddając część zużycia.",
   },
   // „Załataj” takes the targets of the clothing that carries the mark of patching, and outside combat
   // patches the piece of one that the character wears in its place, giving back the minutes the mark

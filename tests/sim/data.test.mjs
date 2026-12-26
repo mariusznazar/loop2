@@ -1895,6 +1895,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
           { action: "sharpen", item: "stoneHatchet" },
+          { action: "sharpen", item: "pickaxe" },
           { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
           { action: "craft", item: "pickaxe" },
@@ -1970,6 +1971,21 @@ test("the character skills grow the listed pairs of verb and target, and the wal
 test("the sentence of the branch „Naprawa” states the blows of wear the repair of the club gives back", () => {
   const stated = BRANCHES.repair.description.match(/\d+/g)?.map(Number);
   assert.deepEqual(stated, [ITEMS.club.repair.blows]);
+});
+
+// Catches a change of the uses a sharpening gives back that leaves the sentence of the branch
+// „Ostrzenie”, written by hand, stating the old numbers, and a sentence that leaves out a tool or the
+// whetstone.
+test("the sentence of the branch „Ostrzenie” states the uses a sharpening gives back to each tool and names the whetstone", () => {
+  const { description } = BRANCHES.sharpening;
+  assert.deepEqual(description.match(/\d+/g)?.map(Number), [
+    ITEMS.stoneHatchet.sharpen.wear,
+    ITEMS.pickaxe.sharpen.wear,
+  ]);
+  for (const word of ["toporka", "kilofa", "osełki"])
+    assert.ok(description.includes(word), word);
+  for (const word of ["toporek", "kilof", "osełką"])
+    assert.ok(ACTIONS.sharpen.description.includes(word), word);
 });
 
 // Catches a tree added to the data between the trees of another group, or one no archetype holds.

@@ -212,6 +212,7 @@
       "tests/sim/weapon-powers.test.mjs",
       "tests/sim/weapon-wear-runs.test.mjs",
       "tests/sim/weapon-wear.test.mjs",
+      "tests/sim/whetstone.test.mjs",
       "tests/sim/world.test.mjs"
     ]
   }

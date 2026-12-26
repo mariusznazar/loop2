@@ -123,6 +123,7 @@ const skills = {
       { action: "craft", item: "rope" },
       { action: "craft", item: "stoneHatchet" },
       { action: "sharpen", item: "stoneHatchet" },
+      { action: "sharpen", item: "pickaxe" },
       { action: "craft", item: "flint" },
       { action: "craft", item: "hideCarrier" },
       { action: "craft", item: "pickaxe" },

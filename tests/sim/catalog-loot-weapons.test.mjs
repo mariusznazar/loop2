@@ -211,6 +211,7 @@ test("the weapons and their repairs grow the tree of weapons, the toporek, its s
     { action: "craft", item: "rope" },
     { action: "craft", item: "stoneHatchet" },
     { action: "sharpen", item: "stoneHatchet" },
+    { action: "sharpen", item: "pickaxe" },
     { action: "craft", item: "flint" },
     { action: "craft", item: "hideCarrier" },
     { action: "craft", item: "pickaxe" },

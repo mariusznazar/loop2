@@ -84,7 +84,8 @@ export const BRANCHES_OF_MAKING = {
     skill: "toolCrafting",
     tier: 4,
     name: "Ostrzenie",
-    description: "Kamień cofa 10 użyć zużycia toporka.",
+    description:
+      "Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa.",
     costs: [3],
     effect: { kind: "action", action: "sharpen" },
   },

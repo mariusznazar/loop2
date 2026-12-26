@@ -208,6 +208,11 @@ export type ItemDef = {
     wear: number;
   };
   /**
+   * Present for a tool kept in the backpack that stands in for the piece „Naostrz” would use up (D-955):
+   * where the backpack holds no piece of the item named here, a sharpening takes one use of it instead.
+   */
+  standsInFor?: ItemId;
+  /**
    * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
    * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
    * carried out.
@@ -279,8 +284,15 @@ function wordsOf(resource: ResourceId) {
  */
 type ItemRow = Omit<
   ItemDef,
-  "revealedBy" | "recipe" | "repair" | "sharpen" | "patch" | "serves"
+  | "revealedBy"
+  | "recipe"
+  | "repair"
+  | "sharpen"
+  | "patch"
+  | "serves"
+  | "standsInFor"
 > & {
+  standsInFor?: string;
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
     verb: string | readonly string[];
@@ -809,6 +821,7 @@ const ITEM_ROWS = {
     // No shortening: it shortens no action (D-953). The width and the bonus are the hatchet's.
     tool: { uses: 30 },
     drawn: { uses: { width: 6, bonus: 2 } },
+    sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
   },
   whetstone: {
     name: "osełka",
@@ -826,6 +839,7 @@ const ITEM_ROWS = {
     tool: { uses: 4 },
     drawn: { uses: "fixed" },
     genitive: "osełki",
+    standsInFor: "stone",
   },
   hideCarrier: {
     name: "nosidło ze skóry",

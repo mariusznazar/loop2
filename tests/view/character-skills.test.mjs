@@ -712,7 +712,7 @@ test("the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, 
   );
   assert.equal(
     branchWords(skilledIn("toolCrafting", 999, {}), "sharpening"),
-    "Ostrzenie 0/1 — Kamień cofa 10 użyć zużycia toporka. · cena 3",
+    "Ostrzenie 0/1 — Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa. · cena 3",
   );
   assert.equal(
     branchWords(skilledIn("clothingCrafting", 999, {}), "patching"),
