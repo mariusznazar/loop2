@@ -662,44 +662,15 @@ skilla.
 - **Good:** „Zaloguj się” pod formularzem wypełniony `accent` z tekstem w `on-accent`; „Wybierz mapę →” w karcie nagłówka ekranu Postać w tym samym wyglądzie, 52 px wysokie z tekstem 17 px, a na karcie postaci w obozie w Siedzibie w tym samym wyglądzie w wysokości zwykłego przycisku; „Podejrzyj wyprawę” na karcie postaci w przejściu ręcznym zwykłym przyciskiem; „Kup” z tekstem i ramką w `accent`; „Wejdź jako Ala →” w karcie „Wyślij na wyprawę” przyciskiem głównym, a „Oceń na 12 ziarnach” i „Puść w pętlę” pod nim akcjami sekcji; „Restart” zwykłym przyciskiem; „Wróć do logowania” pod formularzem „Nie pamiętam hasła” zrobione wspólną akcją poboczną, a „Wyloguj” w menu „Konto” — zwykłym wspólnym przyciskiem; „Odbierz” przy wierszu raportu w Siedzibie przyciskiem w `positive`; „← Ala” na początku nagłówka ekranu przejścia jako odnośnik do `#/postac/1` w `text-strong`, bez podkreślenia, pod kursorem na `highlight`.
 - **Bad:** „Usuń regułę” narysowane jako podkreślony tekst albo formularz z dwoma przyciskami głównymi; „Kup” wypełniony `accent`; „Oceń na 12 ziarnach” albo „Puść w pętlę” w głównym wyglądzie; „Wejdź” przy każdej postaci karty; „Pauza” wysoka na 52 px; mały przycisk na ekranie Siedziby; „Wybierz mapę →” na karcie postaci w Siedzibie zwykłym przyciskiem albo akcją sekcji, a „Podejrzyj wyprawę” w wyglądzie przycisku głównego; „← Ala” w nagłówku ekranu przejścia jako przycisk albo w ramce wspólnego przycisku.
 
-Przycisk ma trzy poziomy (D-274). Główny jest wypełniony `accent`, z tekstem
-w `on-accent`. Akcja sekcji ma tekst i ramkę w `accent`, bez wypełnienia. Każde
-inne działanie to zwykły przycisk albo inny rodzaj, który daje mu D-44. Wyłączony
-przycisk główny i wyłączona akcja sekcji tracą akcent. Główny wygląd, akcja
-sekcji, akcja poboczna, zakładka, zwijak, przycisk w `positive` i przycisk
-przerywany to wyglądy wspólnego przycisku, każdy na swoim miejscu, które podaje
-ta reguła; ich stany podaje reguła States of shared controls.
+Kto bierze który poziom z D-274:
 
-Kto bierze który poziom:
-
-- Przyciskiem głównym jest przycisk, który wysyła formularz, jeden na formularz
-  (karta logowania, „Nie pamiętam hasła”, „Ustaw nowe hasło”, formularze ekranów
-  gry), „Pauza” albo „Wznów” w nagłówku ekranu przejścia, „Zapisz w programie”
-  niezapisanych zmian kopii, „Gotowe” edycji reguły i grupy (D-288), „Wybierz mapę →” w karcie nagłówka ekranu Postać
-  i na karcie każdej postaci w obozie w Siedzibie, które jest odnośnikiem do
-  katalogu map (D-447, D-330), „Wejdź jako {imię} →” w karcie „Wyślij na wyprawę”
-  strony mapy, jedno na kartę, i, w układzie telefonu, „Wejdź →” w pasku przypiętym do
-  dołu ekranu, które robi to samo (D-274, D-329). Siedziba ma więc tyle przycisków głównych, ile
-  postaci stoi w obozie (D-274). Wygląd przycisku wysyłającego bierze się z samego
-  wysyłania formularza (`<ReactButton submit>`), więc ekran nie daje mu rodzaju
-  ani klasy; pozostałym przyciskom daje go rodzaj `main` wspólnego przycisku
-  (`<ReactButton kind="main">`, klasa `main`). Tak jest z przyciskami, które
-  wysyłają formularz ekranu gry, bo żaden z nich nie stoi w elemencie `form`:
-  „Załóż” otwartego kafelka „+ nowa postać” Siedziby (formularzem są pole imienia,
-  „Załóż” z Enterem i „Anuluj”) i „Zapisz” każdego pola nazwy programu: tego,
-  które otwiera „Zmień nazwę” na liście programów, i tego, które otwierają
-  „Zmień nazwę” i „Zapisz jako nowy program” panelu programu (w panelu jako
-  mały przycisk główny). „Zapisz”
-  pytania „Zapisać, odrzucić, wrócić?” zostaje zwykłym przyciskiem: to pytanie,
-  nie formularz. „Wejdź jako {imię} →” i „Wejdź →” karty i paska są przyciskami
-  głównymi, choć żaden nie wysyła formularza: wysyłają gracza dalej (D-274). Gdy
-  ręczne przejście czeka albo się skończyło i gdy karta nie ma wyboru, stoją
-  nieaktywne i tracą główny wygląd (D-287, D-329).
-- Akcją sekcji są „Kup” gałęzi, „+ reguła”, „+ grupa” (D-304) oraz „Oceń na 12
-  ziarnach” (D-329) i „Puść w pętlę”, także jako „Puść mimo to” po pierwszym
-  kliknięciu (D-243), w karcie „Wyślij na wyprawę”; obie stoją pod „Wejdź jako
-  {imię} →”, nie w głównym wyglądzie.
-- „Restart” i każde inne działanie zostaje przy przycisku, który daje mu D-44.
+- Przycisk wysyłający formularz bierze główny wygląd z samego wysyłania
+  (`<ReactButton submit>`), więc ekran nie daje mu rodzaju ani klasy; pozostałym
+  przyciskom głównym daje go rodzaj `main` wspólnego przycisku
+  (`<ReactButton kind="main">`, klasa `main`). „Zapisz” pytania „Zapisać,
+  odrzucić, wrócić?” zostaje zwykłym przyciskiem: to pytanie, nie formularz.
+- „Puść w pętlę” jest akcją sekcji, także jako „Puść mimo to” po pierwszym
+  kliknięciu (D-243).
 - Jeden przycisk główny jest większy: ten, który stoi sam w karcie służącej temu,
   by wysłać gracza dalej — karta nagłówka ekranu Postać z „Wybierz mapę →” i karta
   „Wyślij na wyprawę” strony mapy — ma 52 px wysokości i tekst 17 px, w obu
@@ -707,21 +678,8 @@ Kto bierze który poziom:
   mapę →” na karcie postaci w Siedzibie, ani „Wejdź →” w pasku przypiętym do dołu
   ekranu, ani „Pauza” albo „Wznów”, ani przycisk edycji reguły, kroku albo okna
   samouczka czy formularza.
-- Przycisk w `positive` (`kind: "positive"`) to zwykły przycisk z tekstem
-  w `positive`; jest nim tylko „Odbierz” przy wierszu raportu z nieobecności
-  w Siedzibie, który wypłaca czekającą wprawę (D-44, D-39, D-246).
-- Przycisk przerywany (`kind: "dashed"`) to zamknięte „+ nowa postać”, które po
-  kartach postaci kończy zakładkę „Drużyna” Siedziby i otwiera w swoim miejscu pole
-  imienia (D-44; reguła The screen Siedziba).
-- Akcją poboczną (`kind: "secondary"`) jest działanie, które otwiera albo
-  opuszcza stan formularza i stoi pod tym formularzem — dziś „Nie pamiętam
-  hasła”, „Wróć do logowania” i „Anuluj” karty logowania oraz „Anuluj” pod polem
-  otwartego kafelka „+ nowa postać”. Drugim rodzajem akcji pobocznej jest odnośnik
-  „Autorzy grafiki”, który stoi sam jako ostatnia rzecz Siedziby, pod treścią
-  zakładki, i otwiera okno nad ekranem z treścią sekcji autorów grafiki, w tekście
-  w rozmiarze drobnym (D-275, D-27; reguła The screen Siedziba).
-  Akcja poboczna zostaje przyciskiem, bo zmienia stan ekranu i nie ma adresu,
-  nigdy odnośnikiem.
+- Przycisk w `positive` (`kind: "positive"`) to tylko „Odbierz” przy wierszu
+  raportu z nieobecności w Siedzibie (D-44, D-39, D-246).
 
 Wysokości w układzie komputera — każda wspólna kontrolka ma wysokość i odstępy,
 które rysuje makieta miejsca, w którym stoi:
@@ -765,52 +723,21 @@ rysują niżej: mały przycisk, kwadrat ze znakiem (48 × 48 px), przełącznik
 ustawienia, przyciski przełącznika złączonych przycisków, każdy 48 × 48 px, zakładki ekranu przejścia, lista wyboru w kolumnie
 programu, filtry kroniki, które z pigułek stają się przyciskami, oraz wiersz warunku i komórka wyboru bez opisu. Mały
 przycisk ma tam wysokość zwykłego i różni się od niego tekstem i odstępami.
-Dwa rozmiary są inne: zwijak ma 40 px, a cel dotyku trzyma wierszem albo
-własnym polem (reguła Everything is done by touch), a przycisk główny w karcie,
-która wysyła gracza dalej, ma swoje 52 px. Rozmiar miejsca dają klasy i warianty
-wspólnych kontrolek w `src/browser/styles.css` (D-265), nie reguły arkusza
-ekranu. Zakładki jednego paska nie zostają przy szerokości swoich nazw, tylko
-dzielą szerokość paska na równe części, bez odstępu między nimi, jak makiety
-rysują dwie zakładki na połówki; żadna nie jest węższa niż jej własny tekst, więc pasek, którego
-zakładki się nie mieszczą, nadal się przewija. Ich boczny odstęp jest wtedy
-odstępem z makiety ekranu: 2 px na Siedzibie i ekranie przejścia, 4 px na ekranie
-Postać, a na karcie logowania taki jak w układzie komputera, 16 px.
+Inne rozmiary mają zwijak, 40 px (jego cel dotyku: reguła Everything is done by
+touch), i większy przycisk główny, swoje 52 px. Boczny odstęp zakładek, które
+dzielą pasek na równe części, jest odstępem z makiety ekranu: 2 px na Siedzibie
+i ekranie przejścia, 4 px na ekranie Postać, a na karcie logowania taki jak
+w układzie komputera, 16 px.
 
-Zakładka, pasek menu i odnośnik w nagłówku:
+Odnośnik w nagłówku:
 
-- Zakładka (`kind: "tab"`) to przycisk wybrany w grupie narysowany bez ramki —
-  dziś przełącznik „Zaloguj się” i „Załóż konto” karty logowania (D-276),
-  „Drużyna” i „Skrzynka” Siedziby, „Wyposażenie” i „Umiejętności” ekranu
-  Postać oraz „Krainy”, „Co daje” i „Postęp” ekranu Mapy (D-276) oraz dwa przyciski
-  „Kronika” i „Teren” nad treścią obszaru pod
-  światem na ekranie przejścia, a w układzie telefonu „Program”, „Kronika” i „Plecak”
-  nad treścią (D-311, D-276); edycja reguły stoi w zakładce „Program” i ich nie zastępuje (D-311, D-288). „Zakładka” znaczy
-  w wytycznych wygląd: element, atrybut `aria-pressed` i klawiatura zostają jak
-  przy przycisku wybranym w grupie — Tab przechodzi przez każdą, Enter albo
-  Spacja przełącza — bez strzałek i bez ról zakładek (`role="tab"`). Grupa
-  zaznacza wybraną zakładkę jak wybrany przycisk (`selected` przycisku
-  `ReactButton`), a zakładki stoją w pasku zakładek, który zostaje u góry okna,
-  gdy treść się przewija, a gdy się nie mieści, przewija się w bok. Zakładka może
-  nieść pod nazwą licznik albo opis, a obok nazwy kropkę w `discovery` ze słowami „Coś nowego”
-  dla czytnika, gdy coś nowego w niej czeka (D-416, D-499). Tempo (D-130) nie jest zakładkami: stoi
-  w przełączniku złączonych przycisków (D-501, D-276).
-- Pasek menu znaczy pozycję, na której jest gracz, tak jak wybraną zakładkę:
-  tekst w `text-strong` i ta sama linia w `accent` u dołu (D-277) — nigdy
-  zielenią, tłem ani ramką. Wygląd pozycji paska, menu „Konto” i pozycji listy
-  programów podaje reguła Menu bar, the menu „Konto” and the list of programs.
 - „← {imię postaci}” na początku nagłówka ekranu przejścia (D-280, D-311) jest
   odnośnikiem do ekranu Postać tej postaci, nie przyciskiem: ma adres (D-281),
-  jak pozycja paska menu, a przyciskami nagłówka zostają „Pauza”, przełącznik tempa,
-  „Restart” i „Zakończ”, te dwa w układzie telefonu w menu „⋯” (D-501). Stoi w miejscu samego imienia i wygląda jak imię:
+  jak pozycja paska menu. Stoi w miejscu samego imienia i wygląda jak imię:
   w nagłówku drugiego stopnia, w `text-strong` (rola nazwy, D-40), w rozmiarze
   `--font-size-heading` i wadze `--font-weight-emphasis`, bez podkreślenia i bez
   ramki, strzałka w tym samym kolorze co imię; pod kursorem tło `highlight`,
   a rola tekstu zostaje; fokus rysuje reguła Visible focus bez dodatku (D-47).
-  Imię wpisał gracz, więc łamie się w nagłówku (reguła A name typed by the player
-  breaks in its row). W układzie telefonu odnośnik stoi sam jako kontrolka, więc
-  trzyma cel dotyku `--touch-target-min` w bloku `@media (width < 1280px)` arkusza
-  ekranu przejścia, z tekstem pośrodku wysokości celu, a na urządzeniu, które nie
-  najeżdża, nie dostaje tła pod kursorem (D-396).
 
 ### A line at a text takes the colour of that text
 
@@ -819,29 +746,12 @@ Zakładka, pasek menu i odnośnik w nagłówku:
 - **Good:** Ramka akcji sekcji w `currentColor` obok jej tekstu w `accent`; belka zdania po prośbie o odnośnik w kolorze tego zdania.
 - **Bad:** Belka zdania po prośbie o odnośnik w `text-secondary` obok zdania w `text` albo ramka akcji sekcji w `control-border` obok tekstu w `accent`; linia wybranej zakładki w `selected`.
 
-Ramka albo belka, którą ekran rysuje przy tekście, żeby go wyróżnić — ramka
-akcji sekcji (D-274), ramka przycisku niszczącego, ramka wciśniętego przycisku
-głównego, belka zdania po prośbie o odnośnik, ramka pola z błędem w kolorze jego
-komunikatu, linia upuszczenia reguły przy napisie „tu wyląduje” w kolorze tego
-napisu — bierze kolor tego tekstu: w stylach `currentColor` albo tę samą rolę co
-tekst. Jest częścią tekstu, więc nie dostaje własnej roli i nie zmienia
-znaczenia roli tego tekstu (D-39, D-40). Linia, która znaczy wybrane, nie jest
-taką linią. Przy wartości wybranej w ustawieniu stoi w `selected`: ramka
-przycisku wybranego w grupie, wybranej komórki wyboru i wybranego kafelka, a
-w edycji reguły i grupy także linia po lewej wyboru otwartego wiersza warunku i czynności (D-288). Tam,
-gdzie jest gracz, i przy tym, co stoi otwarte, stoi w `accent`: linia wybranej
-zakładki i bieżącej pozycji paska menu oraz belka wybranej pozycji listy
-programów (D-40, D-279). Pasek stanu reguły programu i grupy
-reguł nie jest taką ramką ani belką: mówi o stanie reguły
-i nie bierze koloru tekstu obok (D-510). Nie są nią ramki edycji, warunku
-i nawiasu, z przerywaną krawędzią nawiasu w `bracket-border`: nie wyróżniają
-tekstu (D-288, D-40). Nie są nią też belka
-po lewej nagłówka sekcji ani ramka bloku, który leży nad ekranem, jak ramka
-kroku i okna samouczka: obejmuje blok, a nie tekst w nim, i stoi w `accent`
-(D-499, D-40). Nie są nią też, na ekranie Mapy, ramka kółka mapy — w `positive`
-przy rozwiązanej, w `accent` przy tej, która czeka, w `divider` przy kłódce — i ramka
-karty „Wyślij na wyprawę” w `accent`: każda obejmuje kółko albo kartę, nie tekst obok
-(D-499, D-331, D-149). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
+Ramka albo belka przy tekście bierze kolor tego tekstu (D-279), w stylach
+`currentColor` albo tę samą rolę co tekst, także ramka wciśniętego przycisku
+głównego i linia upuszczenia reguły przy napisie „tu wyląduje”. Taką ramką ani
+belką nie są belka po lewej nagłówka sekcji ani ramka bloku, który leży nad
+ekranem, jak ramka kroku i okna samouczka: obejmuje blok, a nie tekst w nim,
+i stoi w `accent` (D-499, D-40). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
 tekstu, przy którym stoi.
 
 ### Bars of the game
@@ -851,7 +761,7 @@ tekstu, przy którym stoi.
 - **Good:** Paski kart wiersza ciała w `calc(var(--bar-width) * 3)` z promieniem połowy tej grubości.
 - **Bad:** Pasek „Na co poszedł czas” wysoki na `--space-s`; pasek najdłuższej passy w klasie innej niż pasek wymagania w nagłówku.
 
-Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości; u paska wprawy drzewa jest to token `--radius-tree-bar`, 3 px, który zmiany `--bar-width` nie rusza. Powód: jeden token trzyma stosunki pasków (D-513).
+Grubość paska gry to `calc(var(--bar-width) * n)`. Końce, poza paskiem czasu, zaokrągla promień połowy grubości; u paska wprawy drzewa jest to token `--radius-tree-bar`, 3 px, który zmiany `--bar-width` nie rusza. Powód: jeden token trzyma stosunki pasków (D-513).
 
 ### A name typed by the player breaks in its row
 
@@ -861,9 +771,9 @@ Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania
 - **Bad:** Długie imię bez spacji wypycha wiersz poza obszar ekranu albo jest ucięte, albo przewijane tylko dlatego, że nie ma w nim spacji.
 
 Tekst, który wpisał gracz, taki jak imię postaci, nazwa albo adres konta, może
-nie mieć spacji, więc wiersz, który go pokazuje, łamie go w swoim obrębie, a nie
-przepuszcza poza siebie, nie ucina i nie przewija. Reguła dotyczy każdego
-wiersza z takim tekstem, także nowego. Powód: wpis bez spacji nie łamie się sam.
+nie mieć spacji, więc każdy wiersz, który go pokazuje, także nowy, łamie go
+w swoim obrębie, a nie przepuszcza poza siebie, nie ucina i nie przewija.
+Powód: wpis bez spacji nie łamie się sam.
 
 Dotyczy to także zdania, które taką nazwę albo taki adres wymienia. Wyjątek:
 lista wyboru (`select`) nie łamie nazwy, tylko ją ucina, bo natywne pole wyboru
@@ -887,11 +797,8 @@ fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
 
 Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
 chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
-czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Wyjątek: po „Spróbuj
-ponownie” w panelu właściciela kontener dostaje go z `focusVisible: false` zawsze (reguła Visible
-focus). Dzięki temu ekran
-otwarty przez adres po przeładowaniu albo po kliknięciu nie ma obwódki wokół całej
-powierzchni, a reguła Visible focus zostaje jedyną regułą obwódki (D-47).
+czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki (wyjątek: reguła
+Visible focus).
 
 ### The menu bar stays in sight when the screen of a map run opens
 
