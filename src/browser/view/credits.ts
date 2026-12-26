@@ -407,6 +407,16 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/sun.html",
     changes: CHANGES,
   },
+  chisel: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
+    changes: CHANGES,
+  },
+  "hammer-break": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/hammer-break.html",
+    changes: CHANGES,
+  },
 };
 
 /**

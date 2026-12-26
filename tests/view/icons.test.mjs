@@ -241,6 +241,8 @@ const TITLES = {
   "flaming-arrow": "Flaming arrow icon",
   "ice-spear": "Ice spear icon",
   sun: "Sun icon",
+  chisel: "Chisel icon",
+  "hammer-break": "Hammer break icon",
 };
 
 /**
@@ -298,7 +300,9 @@ const ACTION_ICONS = [
   { name: "Eksploruj", icon: "binoculars" },
   { name: "Wędruj", icon: "hiking" },
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
-  { name: "Zbierz, Obchód, Odłup, Rozłup", icon: "grab" },
+  { name: "Zbierz, Obchód", icon: "grab" },
+  { name: "Odłup", icon: "chisel" },
+  { name: "Rozłup", icon: "hammer-break" },
   { name: "Wyrzuć", icon: "trash-can" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
@@ -455,6 +459,30 @@ test("the icons of ore, pickaxe and whetstone are credited with their author, th
     sourceUrl: "https://game-icons.net/1x1/lorc/stone-block.html",
     changes: CHANGES,
   });
+});
+
+test("the icons of Odłup and Rozłup are credited with their author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  assert.deepEqual(ICON_CREDITS.chisel, {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS["hammer-break"], {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/hammer-break.html",
+    changes: CHANGES,
+  });
+});
+
+test("the actions Odłup and Rozłup name their own icons with their titles, and the files exist", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  assert.equal(ACTIONS.chip.icon, "chisel");
+  assert.equal(ACTIONS.chip.iconTitle, "Chisel icon");
+  assert.equal(ACTIONS.split.icon, "hammer-break");
+  assert.equal(ACTIONS.split.iconTitle, "Hammer break icon");
+  for (const icon of ["chisel", "hammer-break"])
+    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
 test("the data names the icons of ore, pickaxe and whetstone with their titles, and their files exist", () => {

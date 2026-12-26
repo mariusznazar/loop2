@@ -246,8 +246,7 @@ export const ACTIONS = {
     description:
       "Zbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.",
   },
-  // „Odłup” and „Rozłup” take the materials taken by extraction alone (D-953). They show the icon of
-  // the gatherings until they have icons of their own.
+  // „Odłup” and „Rozłup” take the materials taken by extraction alone (D-953).
   chip: {
     label: "Odłup",
     question: "Co odłupać?",
@@ -257,8 +256,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "tileHolds", item: "ore" },
-    icon: "grab",
-    iconTitle: "Grab icon",
+    icon: "chisel",
+    iconTitle: "Chisel icon",
     description:
       "Odłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
   },
@@ -271,8 +270,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "treeDiscovered", skill: "extraction" },
-    icon: "grab",
-    iconTitle: "Grab icon",
+    icon: "hammer-break",
+    iconTitle: "Hammer break icon",
     description:
       "Rozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.",
   },
