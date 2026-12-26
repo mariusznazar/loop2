@@ -6165,6 +6165,22 @@ The variants `a`, `b` and `c` of the forest are the exception: the map Las keeps
 *Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository. The three forests were not turned down but put by: the human keeps the present forest on Las and wants the others for maps to come. Accepted with it: the page goes on showing them.
 *Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there; for the variants of the forest: unknown.
 
+### D-931 — How long may the styleguide of the browser view be?
+
+The styleguide of the browser view, `guidelines/styleguide-browser-view.md`, holds at most 170 000 characters, the whole file counted in Unicode characters with an end of line as one. Only a change of this decision, with its reason, raises the limit, and only when the styleguide holds no repeated text left to remove. No rule of the styleguide is moved out of the repository to meet the limit.
+
+- **Scope:** browser-view · agent-workflow
+- **Based on:** none
+- **Relations:** none
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a change that adds a requirement to the styleguide and removes text the styleguide repeats, so that the file stays within 170 000 characters
+  - violates: a change that takes the file above 170 000 characters with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
+- **Origin:** none
+
+*Rationale:* An agent that changes a screen reads the styleguide whole, together with the other guidelines of the browser view, and every character of it takes room from the task and the code. A shortening alone does not hold: on 2026-12-26 the general rules stood 27 percent above their length after a shortening of eight days earlier, a measurement the product's own people made and whose record is not open to a reader of the repository. The limit stands on the whole file, since a limit on the general rules alone could be passed by text in the section of a screen. A rule moved out of the repository no longer reaches the agent that changes a screen. Accepted with it: an addition that does not fit, where nothing is repeated, waits for a change of this decision.
+*Rejected:* a sentence in the styleguide alone, with no limit — nothing still guards the sum; a limit of 120 000 characters on the general rules alone — a rule of a screen's section that has to move to the general rules could break it, and text in the section of a screen passes it by.
+
 ## Maps: their content, time and solving
 
 What a map is made of and its numbers, how time and pace pass in a map run, and how a map is solved and opens the next one.
