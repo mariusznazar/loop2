@@ -1,8 +1,8 @@
 """The tables of `guidelines/*.md` carry no spaces that align their columns: agents read these files
-whole, and the padding of a table costs them more tokens than its content. One space stands between
-the content of a cell and `|`, and the line under the header holds `---` in every column, with one
-space around it or none. Tables in fenced code are left alone. Prettier aligns a table by default,
-so `.prettierignore` names `guidelines/`.
+whole, and the padding of a table costs them tokens that say nothing (D-932). One space stands
+between the content of a cell and `|`, and the line under the header holds `---` in every column,
+with one space around it or none. Tables in fenced code are left alone. Prettier aligns a table by
+default, so `.prettierignore` names `guidelines/`.
 
 The first case reads the files of the repository. The control case reads made-up text, so that a
 reader that finds nothing because it is broken cannot pass the first case.
@@ -95,6 +95,7 @@ CONTROL_TEXT = """\
 
 class GuidelineTables(unittest.TestCase):
     def test_no_table_of_the_guidelines_is_padded(self):
+        # decision: D-932 "The tables of the files `guidelines/*.md`, outside fenced code, carry no spaces that align their columns"
         found = []
         for path in sorted((ROOT / "guidelines").glob("*.md")):
             found.extend(

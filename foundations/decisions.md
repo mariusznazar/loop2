@@ -1025,6 +1025,22 @@ The exemplar for kind `python-script` is `scripts/test.py`, and its kind guideli
 *Rationale:* the frame of a command is the same in both languages, but how a file tells an import from a direct run and how it refuses differ, so the Python scripts have an exemplar of their own (D-537). The exemplar works only when run directly and refuses a wrong number of arguments, a missing file and a file that is no test with code 2 and a sentence on the error output. Its refusal writes no line of the usage, so the kind asks for none, and the exemplar keeps the rules of its own kind as it stands. Accepted with it: a second file of guidelines, a second decision and a second invariant for three scripts; the two kinds refuse differently, so a new command in Python may refuse with no hint of how it is called.
 *Rejected:* a kind for the Node.js scripts alone — the Python scripts of the directory stay with no row and no exemplar; three kinds, for building, for deployment and for entry points — three files of guidelines, three decisions and three invariants, and building has no file worth copying; no exemplar, the scripts left under the deferral of D-28 — a new script has no row, no exemplar and no reason for one; a new script written in the frame of the exemplar with no kind — the frame binds that one script, and no test checks it; a refusal with a line of the usage required and added to the exemplar — one rule of refusal for both kinds, at the price of a change in the script every run of the tests goes through, at a place a full run does not reach; that line required and the exemplar left without it — the exemplar breaks a rule of its own kind.
 
+### D-932 — How are the tables of the guidelines laid out?
+
+The tables of the files `guidelines/*.md`, outside fenced code, carry no spaces that align their columns: one space stands between the content of a cell and `|`, and the line under the header holds `---` in every column. Prettier does not format those files.
+
+- **Scope:** agent-workflow · build-tools
+- **Based on:** none
+- **Relations:** none
+- **Verification:** No invariant and no test checks that Prettier does not format those files. An
+  agent compares a change with that part:
+  - complies: a change that adds a file to `guidelines/`, with the folder still left out of Prettier's formatting
+  - violates: the line that leaves `guidelines/` out of Prettier removed or narrowed, so that Prettier formats a file of guidelines
+- **Origin:** none
+
+*Rationale:* An agent reads the guidelines of a part whole, and the spaces that align a table cost it as much as text while they say nothing. On 2026-12-26 the guidelines an agent reads before it changes a screen came to 197 thousand tokens with the padding and 131 thousand without it, past the 150 thousand that one piece of work may read, and the testing guidelines alone to 77 thousand and 29 thousand; the product's own people measured it, counting a token for each 2.5 characters, and the record is not open to a reader of the repository. Prettier aligns the columns of a Markdown table by default, so formatting those files would bring the padding back.
+*Rejected:* the padding taken out of the styleguide alone — the guidelines an agent reads before it changes a screen then stay at about 182 thousand tokens, past what one piece of work may read, by the same measurement.
+
 ## Testing discipline
 
 The testing discipline loop2 adopts: the levels, shape and exemplars of tests, the mechanisms they exercise and the deliberate exclusions.
