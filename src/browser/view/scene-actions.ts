@@ -43,6 +43,8 @@ export function goalOf(run: GameMapRun): MageGoal {
   switch (action.kind) {
     case "gather":
     case "patrol":
+    case "chip":
+    case "split":
       return at(SCENE_PROPS[action.resource].mageAt);
     case "craftCampfire":
     case "lightCampfire":

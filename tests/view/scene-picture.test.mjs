@@ -509,9 +509,11 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
       ? { kind, resource: "stick" }
       : kind === "summon"
         ? { kind, resource: "berry" }
-        : TARGETS[kind]
-          ? { kind, item: TARGETS[kind] }
-          : { kind };
+        : kind === "chip" || kind === "split"
+          ? { kind, resource: "ore" }
+          : TARGETS[kind]
+            ? { kind, item: TARGETS[kind] }
+            : { kind };
     const badge = sceneDrawing(doing(action)).badge;
     assert.equal(badge.href, `/icons/${ACTIONS[kind].icon}.svg`, kind);
   }

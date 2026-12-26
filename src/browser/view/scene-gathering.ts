@@ -85,8 +85,8 @@ export type SceneEffect =
  * The effect the end of a gathering shows, from the game state of the previous reading, the state of
  * this one and the events the simulation returned with it (D-04), the mage standing with its frame's
  * left edge at `mageX`; null where the reading shows none. The scene has no event of a hit or a
- * miss, so the backpack tells: a gathering that put a piece of its resource into it hit, and „Zbierz”
- * that put none missed (D-66). „Obchód” never shows a miss, and „Przywołaj”, which brings its piece as
+ * miss, so the backpack tells: a gathering that put a piece of its resource into it hit, and „Zbierz” or
+ * „Odłup” that put none missed (D-66). „Obchód” never shows a miss, and „Przywołaj”, which brings its piece as
  * a gathering does, shows a flight only (D-365). A reading of a map run started has no
  * previous reading of it, and a reading that carries more than one end of a gathering, as after a tab
  * left in the background, carries effects that are all overdue, so it shows none (D-317); nor does a
@@ -109,7 +109,9 @@ export function sceneEffect(
     const { action } = e.activity;
     return action.kind === "gather" ||
       action.kind === "patrol" ||
-      action.kind === "summon"
+      action.kind === "summon" ||
+      action.kind === "chip" ||
+      action.kind === "split"
       ? [action]
       : [];
   });
@@ -126,8 +128,9 @@ export function sceneEffect(
   const { kind, resource } = ends[0];
   const gained =
     run.character.backpack[resource] > was.character.backpack[resource];
-  // A miss is shown for „Zbierz” alone: „Obchód” never shows one, and „Przywołaj” has no miss (D-365).
-  if (!gained && kind !== "gather") return null;
+  // A miss is shown for „Zbierz” and „Odłup”: „Obchód” never shows one, „Przywołaj” has no miss (D-365),
+  // and „Rozłup” brings its pieces at once, so it shows none (D-366).
+  if (!gained && kind !== "gather" && kind !== "chip") return null;
   const { place, picture } = SCENE_PROPS[resource];
   const middle = place.x + picture.width / 2;
   if (!gained)
