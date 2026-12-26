@@ -55,9 +55,16 @@ export type MadeHereDef =
     };
 
 /**
+ * The pieces a map asks to be extracted on it (D-136): one material, which the items mark as taken by
+ * extraction, and the number of its pieces, a whole number above zero.
+ */
+export type ExtractedHereDef = { item: ItemId; count: number };
+
+/**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
  * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces in the
- * backpack, the pieces made on the map.
+ * backpack, the pieces made on the map, the pieces extracted on it. A condition holds made pieces or
+ * extracted pieces, never both, which the composing of the maps refuses.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
@@ -71,6 +78,7 @@ export type SolvingDef = {
    */
   backpackItem?: { item: ItemId; count: number };
   madeHere?: MadeHereDef;
+  extractedHere?: ExtractedHereDef;
 };
 
 /**

@@ -133,6 +133,14 @@ export function suppressedPair(
   );
 }
 
+/** The predispositions less those `suppressed` names. */
+function unsuppressed(
+  predispositions: readonly SkillId[],
+  suppressed: readonly SkillId[],
+): SkillId[] {
+  return predispositions.filter((skill) => !suppressed.includes(skill));
+}
+
 /**
  * Whether a character of these predispositions could ever make the item on the map `mapId`: the pair
  * of „Wytwórz” and the item is open to them without the skills the map suppresses (D-120, D-327). It
@@ -143,9 +151,28 @@ export function couldEverMake(
   predispositions: readonly SkillId[],
   mapId: MapId,
 ): boolean {
-  const suppressed = suppressedOn(mapId);
-  const open = predispositions.filter((skill) => !suppressed.includes(skill));
+  const open = unsuppressed(predispositions, suppressedOn(mapId));
   return pairOpen("craft", item, open);
+}
+
+/**
+ * Whether a character of these predispositions could ever extract the material `item` on the map
+ * `mapId`: an action that takes a material by extraction is open to them with it, without the skills
+ * the map suppresses (D-120, D-327); false for an item that no extraction takes. As `couldEverMake`, it
+ * looks at no discovery, tool or bought branch.
+ */
+export function couldEverExtract(
+  item: ItemId,
+  predispositions: readonly SkillId[],
+  mapId: MapId,
+): boolean {
+  if (ITEMS[item].extraction === undefined) return false;
+  const open = unsuppressed(predispositions, suppressedOn(mapId));
+  return (Object.keys(ACTIONS) as Action["kind"][]).some(
+    (kind) =>
+      (ACTIONS[kind] as ActionDef).resourceTargets?.extraction === true &&
+      pairOpen(kind, item, open),
+  );
 }
 
 /**
@@ -202,7 +229,7 @@ export function repertoireOf(
   skills: CharacterSkills = {},
   suppressed: readonly SkillId[] = [],
 ): Repertoire {
-  const open = predispositions.filter((skill) => !suppressed.includes(skill));
+  const open = unsuppressed(predispositions, suppressed);
   const usable = skillsWithout(skills, suppressed);
   return {
     actions: understanding.actions.filter(

@@ -1,14 +1,16 @@
-// What is made here: the items a map asks to be made on it (D-136), the pieces and the numbers that
-// count as made in a map run, what making and losing pieces do to them, and what is left when the
-// count ends.
+// What is made here: the items a map asks to be made or extracted on it (D-136), the pieces and the
+// numbers that count as made or extracted in a map run, what making and losing pieces do to them, and
+// what is left when the count ends.
 import type { ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { keptPieceByPiece, withoutMadeMark, type Piece } from "./pieces.js";
 import type { GearPieces, MapRun, RunCharacter } from "./types.js";
 
-/** The items `map` asks to be made on it; none for a map that is no order. */
+/** The items `map` asks to be made or extracted on it; none for a map that asks for neither. */
 export function askedItems(map: MapDef): readonly ItemId[] {
-  return map.solving.madeHere?.items.map(({ item }) => item) ?? [];
+  const { madeHere, extractedHere } = map.solving;
+  if (extractedHere !== undefined) return [extractedHere.item];
+  return madeHere?.items.map(({ item }) => item) ?? [];
 }
 
 /**

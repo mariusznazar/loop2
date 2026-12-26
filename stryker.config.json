@@ -81,6 +81,7 @@
       "tests/sim/encounter-turns.test.mjs",
       "tests/sim/encounters.test.mjs",
       "tests/sim/exploring-reveal.test.mjs",
+      "tests/sim/extracted-here-data.test.mjs",
       "tests/sim/extraction-tools.test.mjs",
       "tests/sim/fault-marks.test.mjs",
       "tests/sim/fault-marks-kept.test.mjs",
