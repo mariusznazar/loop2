@@ -345,6 +345,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i sześć pokonanych wilków.",
     completionText: "Las — wataha rozwiązany",
     opensAfter: "forestDeep",
+    withoutOreThings: true,
   },
   forestDeep2: {
     opensAfter: "forestDeep",
@@ -686,6 +687,7 @@ export const ROWS = {
     completionText: "Las — matecznik rozwiązany",
     opensAfter: "forestPack",
     recordCreature: "bear",
+    withoutOreThings: true,
   },
   forestRavine: {
     name: "Las — jar",
@@ -714,6 +716,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
+    withoutOreThings: true,
   },
   // Dead zone suppresses every spell tree of the mage and „Zaklinanie przedmiotów”, so that no magic in
   // a thing acts there either (D-120): with Płomyk suppressed the mage lights no fire at all, so a mage
@@ -759,6 +762,7 @@ export const ROWS = {
       "frostSpell",
       "enchanting",
     ],
+    withoutOreThings: true,
   },
   // The rungs of Martwa strefa keep its suppressed skills and its heat, as every rung keeps what its opener
   // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number

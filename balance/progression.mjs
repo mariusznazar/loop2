@@ -52,7 +52,9 @@
 // may name further programs that hold the thing too: they are left out of the row without it alone, and
 // stay in the measurement of each map. Where the caller gives tuning seeds, the requested maps and the
 // maps that open them are measured on those seeds, each with the character that the maps before it,
-// measured on the measurement's seeds, give.
+// measured on the measurement's seeds, give. On a map whose data say that things of ore do not count there
+// every such thing leaves the programs and the stock, whoever measures it, and in the comparison of a map
+// with its opener it leaves both where either of them says so (`balance/ore-things.mjs`, D-438, D-982).
 
 import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -106,6 +108,7 @@ import {
   seedRange,
   summarizeEnds,
 } from "./engine.mjs";
+import { isOfOre, leavesOutOre, programWithoutOre } from "./ore-things.mjs";
 import { MAX_STOCK_RUNS, stockFor, stockSteps, stocksFor } from "./stock.mjs";
 
 /** The seeds each program is measured on, which the table's figures stand on. */
@@ -273,7 +276,9 @@ export async function programStocksBy(measurement, countChunk) {
  * caller's `gear`, the enchantments it names put in, and what of the stock stays. The things, and the
  * stone the character is given, are those of `listMapId`, the map the character was built and its stock
  * brought out for, the measured map by default: a list asks for no stone that is given, so a character
- * taken to another map without it would lack what its own map saw it with (D-448).
+ * taken to another map without it would lack what its own map saw it with (D-448). `withoutOre` says
+ * whether the things of ore leave the program and the stock, by default where the data of the measured
+ * map say that they do not count there.
  */
 export function seedRunsOf(
   {
@@ -283,6 +288,7 @@ export function seedRunsOf(
     programId,
     practiceIn,
     gear,
+    withoutOre = leavesOutOre(MAPS[mapId]),
   },
   stock,
 ) {
@@ -306,6 +312,7 @@ export function seedRunsOf(
         enchanted: needs.enchanted,
         mapId: listMapId,
         archetype,
+        withoutOre,
       },
       gear,
     ),
@@ -351,15 +358,18 @@ export function programRow(measurement, stock, results) {
 /**
  * The map of `map`, a map's summary, as the runs of a stock make it: with its best program and the
  * passive branches it names, by a character of the archetype that measured it, with its practice of
- * `practices`, by archetype, and with what it is given for the map (D-438, D-982).
+ * `practices`, by archetype, and with what it is given for the map (D-438, D-982). Where things of ore do
+ * not count on the map its program takes none there either: the chest of a fed attempt may hold some for
+ * the map that is measured.
  */
 function sourceOf({ mapId, archetype, bestProgramId }, practices) {
+  const program = REFERENCE_PROGRAMS[bestProgramId];
   return {
     mapId,
     archetype,
     practice: practices[archetype],
     given: givenTo(mapId, archetype),
-    program: REFERENCE_PROGRAMS[bestProgramId],
+    program: leavesOutOre(MAPS[mapId]) ? programWithoutOre(program) : program,
     branches: needsOf(bestProgramId).branches,
   };
 }
@@ -657,6 +667,13 @@ async function measureMap({
   return { rows: counting.shown(measured, best), measured, stocks, summary };
 }
 
+/** Whether the reference program `programId` names a thing of ore, in its gear or on its list „Zabierz”. */
+function namesOre(programId) {
+  const { take } = REFERENCE_PROGRAMS[programId].tripPlan;
+  const items = [...needsOf(programId).gear, ...take.map(({ item }) => item)];
+  return items.some(isOfOre);
+}
+
 /**
  * The comparison of a map with the map that opens it (D-448): the opener, its best share, the best share
  * of the map measured with the character built for the opener, and whether the map is harder. The
@@ -667,8 +684,11 @@ async function measureMap({
  * where the opener is the meeting map or stands before it. Of these measurements only the best share is
  * read, so a program is counted no further than it can still have it, in steps of some seeds, at most
  * `atOnce` steps at the same time; each is marked `withOpener`, so that it may be counted after the
- * others, and names as `listMapId` the map the stocks were brought out for. A map that no map opens gives
- * no comparison, so its fields are null.
+ * others, and names as `listMapId` the map the stocks were brought out for. Where the data of either map
+ * say that things of ore do not count there, both are played without them from the same stocks; where the
+ * map alone says so, the opener's own measurement may hold them, so the opener is then played again, if a
+ * program that counts there names one (D-982). A map that no map opens gives no comparison, so its fields
+ * are null.
  */
 async function withOpenerOf({
   mapId,
@@ -697,8 +717,15 @@ async function withOpenerOf({
     takenBefore(opener, archetype),
   ]);
   const counting = openCounting();
+  const openerLeavesOutOre = leavesOutOre(MAPS[opener]);
+  const withoutOre = openerLeavesOutOre || leavesOutOre(MAPS[mapId]);
+  const openerPlayedWithOre =
+    withoutOre &&
+    !openerLeavesOutOre &&
+    countingOn(opener, programIds, archetype).some(namesOre);
   const character = {
     archetype,
+    withoutOre,
     practiceIn: openerSummary.practiceIn,
     candidates: candidatesOf(taken),
     labels,
@@ -729,9 +756,9 @@ async function withOpenerOf({
   };
   const [withOpenerShare, openerBestShare] = await Promise.all([
     bestOn(mapId, seeds),
-    openerSeeds === undefined
+    openerSeeds === undefined && !openerPlayedWithOre
       ? openerSummary.bestShare
-      : bestOn(opener, openerSeeds),
+      : bestOn(opener, openerSeeds ?? seeds),
   ]);
   await counting.done();
   return {

@@ -27,6 +27,7 @@ kodowania.
 | `balance/lines.mjs` | copy | — |
 | `balance/loop.mjs` | copy | — |
 | `balance/map-watch.mjs` | copy | — |
+| `balance/ore-things.mjs` | copy | — |
 | `balance/overlay.mjs` | copy | — |
 | `balance/program-needs.mjs` | copy | — |
 | `balance/progression.mjs` | copy | — |

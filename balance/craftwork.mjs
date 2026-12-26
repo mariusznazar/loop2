@@ -19,6 +19,7 @@ import {
   pieceOfKind,
 } from "../dist/browser/sim/pieces.js";
 import { skillsGrowing } from "../dist/browser/sim/skills.js";
+import { isOfOre, leavesOutOre } from "./ore-things.mjs";
 
 /** The archetype other than `archetype` whose skills grow the making of `item`, or undefined. */
 function makerOf(item, archetype) {
@@ -48,12 +49,14 @@ export function isCraftsmanThing(item) {
 }
 
 /**
- * Whether `item` stands on the map `mapId` for a character of `archetype` (D-438). A thing of another
+ * Whether `item` stands on the map `mapId` for a character of `archetype` (D-438). A thing of ore stands
+ * on no map whose data say that such things do not count there, whoever measures it (D-982). A thing of another
  * archetype stands only on a map that follows the meeting map in the order of the rows of `maps`, the
  * map whose own row places the figure of the archetype that makes the thing; any other thing stands on
  * every map.
  */
 export function existsOnMap(item, mapId, archetype, maps = MAPS) {
+  if (leavesOutOre(maps[mapId]) && isOfOre(item)) return false;
   if (!isWorkOfAnother(item, archetype)) return true;
   const maker = makerOf(item, archetype);
   const order = Object.keys(maps);
