@@ -133,7 +133,9 @@ jej kafelku w karcie „Wyślij na wyprawę” tego wyjątku nie ma: pole obrazk
 rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie
 w polu, które pokazuje część klatki w skali ułamkowej, są tokenami
 `src/browser/tokens.css`, a czyta je arkusz części,
-`src/browser/character-portrait.css` (D-446, D-272).
+`src/browser/character-portrait.css` (D-446, D-272). Na kafelku pole ma 40 px,
+pasek 240 × 60 px, a przesunięcie −10 px i −20 px, jak rysuje je makieta
+(D-272).
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy
 pliku: nazwy plików warstw, ich klatkę i klatki stania bierze z danych gry
 i ich nie zmienia (D-446, D-272, D-43).
@@ -175,6 +177,8 @@ wyłączoną w nietypowy sposób łapie dopiero przegląd.
 Pary i ich progi, liczone z pliku tokenów, podają D-42 i niezmiennik
 `design-token-contrast`; poza nimi:
 
+- próg 2:1 toru paska wprawy drzewa, `text-disabled` (D-513), jest po to, żeby
+  tor nie zlał się z tłem, na którym stoi;
 - ramki w `accent` bloku nad ekranem, której D-40 daje 3:1 wobec kolorów,
   których dotyka, żadna para testu nie sprawdza na `rule-winning`
   i `rule-running` pod podniesioną kopią przeciąganej reguły ani na `bracket`
@@ -184,7 +188,9 @@ Pary i ich progi, liczone z pliku tokenów, podają D-42 i niezmiennik
   przyciemnienia ekranu pod arkuszem to świadomy wyjątek od zasady, że od
   makiet odchodzi się tylko tam, gdzie wymusza to próg kontrastu: cień
   i przyciemnienie makiet rozjaśnione do progu D-42 nie oddałyby tego, co
-  makiety rysują, a dołożyłyby wartości do przeliczania;
+  makiety rysują, a dołożyłyby wartości do przeliczania; blok, którego
+  samouczek nie przyciemnia, odcina się od ekranu bursztynową ramką, tak samo
+  jak menu „Konto”;
 - jasny środek kreski temperatury w `text-strong` styka się tylko z jej
   ciemnymi bokami i nie dokłada pary: od przerw między strefami, które
   pokazują `panel`, odróżnia go próg `text-strong` na `panel`, a od boków — ich
@@ -222,7 +228,8 @@ stanów:
   ramki;
 - visible focus — obwódka z reguły Visible focus, odsunięta od kontrolki
   o `--focus-offset`, więc nie dotyka bursztynu;
-- disabled — tekst w `text-disabled`;
+- disabled — tekst w `text-disabled`; wyłączony kafel przedmiotu ma treść
+  w `text-disabled` i ramkę w `control-border`, jak wyłączony zwykły przycisk;
 - error — w polach przyjmujących wpis ramka i komunikat pod polem w `warning`;
 - empty — w listach i polach: lista bez pozycji, puste pole z podpowiedzią
   w `text-label`;
@@ -231,7 +238,8 @@ stanów:
   tego formularza są wyłączone. Nie ma ruchomego wskaźnika. Wyłączony przycisk
   traci fokus klawiatury, więc ekran po odpowiedzi przywraca go na kontrolce,
   od której gracz zaczął. Odpowiedź na prośbę o odnośnik do zmiany hasła
-  (D-222) ma belkę o grubości `--bar-width`.
+  (D-222) niczego nie odmawia, więc nie stoi w `warning`; ma belkę o grubości
+  `--bar-width`.
 
 Pole hasła to pole tekstowe z ukrytym wpisem (przeglądarka maskuje znaki)
 i ma te same stany co ono. Pole z widoczną etykietą stawia jej tekst nad polem
@@ -268,13 +276,16 @@ Kontrolki odstępujące od tej listy stanów:
 - Przełącznik złączonych przycisków (D-501), wspólna kontrolka
   `src/browser/view/controls/react-joined-switch.tsx`: pod obwódką fokusu leży
   pasek w roli `page`, bo bez niego jasna obwódka zlewa się z jasnym wypełnieniem
-  przycisku w mocy, własnego albo sąsiedniego (D-42).
+  przycisku w mocy, własnego albo sąsiedniego (D-42). Pod kursorem przycisk
+  w mocy zostaje przy swoim wypełnieniu i napisie, bo `highlight` zostawiłby
+  ciemny napis nieczytelny.
 - `src/browser/view/controls/react-more-menu.tsx` — przycisk „⋯” z menu (D-501):
   kliknięcie poza otwartym menu zamyka je i działa tam, gdzie padło; menu stoi bez
   cienia, bo cień zepchnąłby tekst pod nim poniżej progu D-42. Powód odstępstwa:
   stan niesie menu, nie sam przycisk.
 - `src/browser/view/controls/react-checkbox.tsx` — pole wyboru (D-44). Default —
-  wypełnienie zaznaczonego pola w `selected` (wartość wybrana, nie działanie,
+  ramka w `control-border` wokół całego wiersza z etykietą, nie samego pola,
+  etykieta w `text`, wypełnienie zaznaczonego pola w `selected` (wartość wybrana, nie działanie,
   więc nie `accent`), bez wypełnienia wiersza; objaśnienie pod wierszem
   w `text-secondary` w rozmiarze szczegółu. Hover — tło `highlight` na wierszu,
   a zablokowane pole go nie dostaje. Visible focus — obwódka na samym polu.
@@ -446,6 +457,7 @@ Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
 - wiersz z jedną komórką może stać obok drugiego;
 - lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
   słowem, że brakuje; bez rysunku;
+- na dole odnośnik do tekstu licencji three.js.
 
 Na stronie nie ma podziękowań, bo żaden obrazek sceny ich nie wymaga (D-271), ani żadnych ikon.
 Nie ma na niej ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
@@ -590,6 +602,8 @@ gry granej na telefonie od początku do końca bez przewijania w bok to wyklucza
 ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o ile niczego, z czym gracz
 działa, nie chowa (D-349, D-389).
 
+Żaden napis nie wychodzi poza ramkę, w której stoi.
+
 Poza wyjątkami z D-396 jest jeden, tylko dla strony rysunków (`src/browser/drawings/`, D-600):
 wiersz komórek, który jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek
 dotyczy tylko tej strony, nie innego ekranu ani części.
@@ -653,7 +667,9 @@ Ekran projektuje się od razu w obu układach: zmiana, która dodaje albo zmieni
 reguły układu komputera i bloki układu telefonu w tej samej zmianie. Jak agent sprawdza zmianę,
 mówi sekcja „Check the phone layout” skilla `.claude/skills/loop2-play/SKILL.md` (D-396):
 
-- układ komputera w Chromium przy obszarze strony 1280 × 720 px, w sesji bez dotyku; strony mapy,
+- układ komputera w Chromium przy obszarze strony 1280 × 720 px, w sesji bez dotyku — nie przy
+  rozdzielczości ekranu 1280 × 720 px, bo obszar strony jest wtedy mniejszy;
+  strony mapy,
   której karta „Wyślij na wyprawę” stoi przytrzymana w oknie, nie sprawdza test układu, tylko agent w tym
   oknie, przy karcie z kilkoma postaciami i rozwiniętym wynikiem oceny, także na mapie o krótkiej
   lewej kolumnie (reguła The screen Mapy);
@@ -741,8 +757,9 @@ ustawienia, przyciski przełącznika złączonych przycisków, każdy 48 × 48 p
 programu, filtry kroniki, które z pigułek stają się przyciskami, oraz wiersz warunku i komórka wyboru bez opisu. Mały
 przycisk ma tam wysokość zwykłego i różni się od niego tekstem i odstępami.
 Inne rozmiary mają zwijak, 40 px (jego cel dotyku: reguła Everything is done by
-touch), i większy przycisk główny, swoje 52 px. Boczny odstęp zakładek, które
-dzielą pasek na równe części, jest odstępem z makiety ekranu: 2 px na Siedzibie
+touch), i większy przycisk główny, swoje 52 px. Zakładki dzielą tam pasek na równe
+części, bo makiety rysują dwie zakładki na połówki; ich boczny odstęp jest
+odstępem z makiety ekranu: 2 px na Siedzibie
 i ekranie przejścia, 4 px na ekranie Postać, a na karcie logowania taki jak
 w układzie komputera, 16 px.
 
@@ -768,7 +785,9 @@ Ramka albo belka przy tekście bierze kolor tego tekstu (D-279), w stylach
 głównego i linia upuszczenia reguły przy napisie „tu wyląduje”. Taką ramką ani
 belką nie są belka po lewej nagłówka sekcji ani ramka bloku, który leży nad
 ekranem, jak ramka kroku i okna samouczka: obejmuje blok, a nie tekst w nim,
-i stoi w `accent` (D-499, D-40). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
+i stoi w `accent` (D-499, D-40). Nie jest nią też ramka kółka mapy (D-331,
+D-149) ani karty „Wyślij na wyprawę” (D-329): obejmuje kółko albo kartę, nie
+tekst obok. Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
 tekstu, przy którym stoi.
 
 ### Bars of the game
@@ -815,7 +834,8 @@ fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
 Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
 chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
 czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki (wyjątek: reguła
-Visible focus).
+Visible focus). Powód: fokus przeniesiony ze skryptu po przeładowaniu albo po
+kliknięciu przeglądarka liczy za widoczny.
 
 ### The menu bar stays in sight when the screen of a map run opens
 
@@ -886,7 +906,7 @@ Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „
 
 „✕” bloku nad ekranem nie leży na tekście, który się pod nim przewija: to, co dzieli z nim wiersz, stoi w miejscu razem z nim, a przewija się tylko to, co niżej. Powód: zasłoniętego końca wiersza, jak adresu licencji w „Autorzy grafiki”, nie da się przeczytać ani dotknąć.
 
-Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Treść przewija się w arkuszu, a uchwyt i „✕” stoją na miejscu.
+Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”.
 
 ### Section headings, group headings and cards
 
@@ -948,7 +968,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-181
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** none
@@ -969,7 +989,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Element, którego gra już nie ma (D-547): na liście wyprawy jego napis stoi w `warning` (`trip-gone`), a w polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
 - Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
-- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396). Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
+- Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku (D-295). Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie.
+- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
 - Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
 - „Pokaż obie reguły” wyróżnia oba wiersze obrysem wewnątrz ich krawędzi (D-811), więc belka stanu wiersza zostaje widoczna. Powód: tło i belka wiersza mówią o stanie reguły (D-308).
 - Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
@@ -984,7 +1005,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nigdy nie sprawiają, że strona przewija się w bok.
-- Kliknięcie w przycisk okna nie przewija strony, także gdy zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk.
+- Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem, a ramka kroku późniejszej chwili także na nagłówku ekranu przejścia (D-286, D-529, D-536). Powód: to miejsca, których gracz nie może stracić z oczu.
+- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
 
 ### The style of the mage and of the wolf
 
