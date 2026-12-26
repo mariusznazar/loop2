@@ -105,10 +105,10 @@ export type GameEvent =
     }
   | { kind: "activityFinished"; minute: number; activity: Activity }
   /**
-   * A piece broke: the toporek a gathering wore out, the flint a striking did or the tool an
-   * extraction wore out or split with, after the activity that ends in that minute (D-145, D-561,
-   * D-953), or a piece of clothing worn through its minutes, after that activity and before a death
-   * (D-340, D-481).
+   * A piece broke: the toporek a gathering wore out, the flint a striking did, the whetstone a
+   * sharpening did or the tool an extraction wore out or split with, after the activity that ends in
+   * that minute (D-145, D-561, D-953, D-955), or a piece of clothing worn through its minutes, after
+   * that activity and before a death (D-340, D-481).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }

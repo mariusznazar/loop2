@@ -36,7 +36,7 @@ function slotHolding(
 }
 
 /** The reason that names what the main hand holds in place of the thing an action works on (D-380). */
-function handRefusal(character: Pick<RunCharacter, "gear">): string {
+export function handRefusal(character: Pick<RunCharacter, "gear">): string {
   const held = character.gear[WIELDING_SLOT];
   return `w ręku: ${held === null ? "nic" : itemName(held)}`;
 }

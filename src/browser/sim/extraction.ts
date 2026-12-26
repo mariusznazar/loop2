@@ -6,6 +6,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { RESOURCES } from "./data/resources.js";
 import { tileAt } from "./hex.js";
 import { madeOnOrder } from "./made-here.js";
+import { handRefusal } from "./mending.js";
 import { wearLimit, type Piece } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
@@ -53,10 +54,7 @@ export function extractionRefusal(
   const { splitPieces, splitUsesLeft } = ITEMS[resource].extraction!;
   const split = kind === "split";
   const tool = toolInHand(character);
-  if (tool === null) {
-    const held = character.gear[WIELDING_SLOT];
-    return `w ręku: ${held === null ? "nic" : itemName(held)}`;
-  }
+  if (tool === null) return handRefusal(character);
   const usesLeft = wearLimit(tool) - tool.wear;
   if (split && usesLeft < splitUsesLeft)
     return `za mało użyć: ${usesLeft} z ${splitUsesLeft}`;
