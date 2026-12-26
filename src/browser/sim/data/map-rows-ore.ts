@@ -35,4 +35,16 @@ export const ORE_ROWS = {
     keepsOut: ["ore", "pickaxe"],
     measuredBy: "craftsman",
   },
+  slopeGully2: {
+    opensAfter: "slopeGully",
+    layout: "slope7",
+    time: "dawn",
+    weather: "overcast",
+    solving: { extractedHere: { item: "ore", count: 9 } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 9 rud wydobytych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i dziewięć rud odłupanych ze skały, na której nie ma czym ostrzyć.",
+    completionText: "Zbocze — żleb II rozwiązane",
+  },
 } as const satisfies Record<string, MapRow>;
