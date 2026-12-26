@@ -20,7 +20,9 @@ import {
   standingThings,
   wornFromStock,
 } from "../../balance/character.mjs";
-import { program } from "../sim/reference-programs.mjs";
+import { runOnce } from "../../balance/engine.mjs";
+import { needsOf } from "../../balance/program-needs.mjs";
+import { program, slopeGullyOre } from "../sim/reference-programs.mjs";
 
 // The craftsman's things of the balance instrument (D-477, D-982): the work of another archetype than
 // the mage, the maps where it exists for the measured character, its raw ingredients, its making from
@@ -43,6 +45,8 @@ const CRAFTSMAN_THINGS = [
   "leatherTunic",
   "furTunic",
   "hideShield",
+  "pickaxe",
+  "whetstone",
 ];
 
 test("the things the craftsman makes are the work of another archetype for the mage alone", () => {
@@ -171,6 +175,39 @@ test("a stone hatchet made from a stock takes out its stone, its stick and the r
     snapshot,
     "the stock given is not changed",
   );
+});
+
+test("a pickaxe is brought out raw as two stones, one stick and three fibres, and made of them with 30 uses", () => {
+  const list = [{ item: "pickaxe", count: 1 }];
+  assert.deepEqual(rawListOf(list), [
+    { item: "stone", count: 2 },
+    { item: "stick", count: 1 },
+    { item: "fiber", count: 3 },
+  ]);
+  const after = makeFromStock(
+    { chest: { stone: 3, stick: 1, fiber: 3 }, chestPieces: [] },
+    list,
+  );
+  assert.deepEqual(after.chest, {
+    stone: 1,
+    stick: 0,
+    fiber: 0,
+    rope: 0,
+    pickaxe: 1,
+  });
+  assert.deepEqual(after.chestPieces, [
+    { kind: "pickaxe", numbers: { uses: 30 }, wear: 0 },
+  ]);
+});
+
+test("a whetstone is brought out raw as two pieces of ore and made of them with 4 uses", () => {
+  const list = [{ item: "whetstone", count: 1 }];
+  assert.deepEqual(rawListOf(list), [{ item: "ore", count: 2 }]);
+  const after = makeFromStock({ chest: { ore: 3 }, chestPieces: [] }, list);
+  assert.deepEqual(after.chest, { ore: 1, whetstone: 1 });
+  assert.deepEqual(after.chestPieces, [
+    { kind: "whetstone", numbers: { uses: 4 }, wear: 0 },
+  ]);
 });
 
 test("a thing one ingredient short is not made, and the stock keeps what it holds", () => {
@@ -353,4 +390,65 @@ test("a craftsman holds no practice of a skill it lacks, and the mage is still r
     [...ARCHETYPES.craftsman.predispositions].sort(),
   );
   assert.throws(() => skillsFor(idle, practice), /weaponCrafting/);
+});
+
+/**
+ * The first solved map run, on the seeds 1 to 100, of the program of „Zbocze — żleb” with the craftsman
+ * and the things the instrument makes for it, wearing `gear`; undefined where none solves the map. The
+ * practice buys „Ostrzenie” and nothing else.
+ */
+function solvedGully(gear) {
+  const { branches } = needsOf("slopeGullyOre");
+  const { take } = slopeGullyOre.tripPlan;
+  // What the list and the gear ask of the maps before, and a rope ready, since one twisted for the
+  // list goes into the pickaxe.
+  const start = startOn("slopeGully", CRAFTSMAN, take, gear, {
+    stone: 9,
+    stick: 10,
+    fiber: 3,
+    rope: 2,
+    berry: 4,
+    wolfHide: 2,
+  });
+  const skills = skillsFor(
+    slopeGullyOre,
+    { toolCrafting: 35 },
+    branches,
+    CRAFTSMAN,
+  );
+  assert.deepEqual(
+    skills.toolCrafting.ranks,
+    { sharpening: 1 },
+    "precondition: the character can sharpen",
+  );
+  for (let seed = 1; seed <= 100; seed += 1) {
+    const run = runOnce({
+      mapId: "slopeGully",
+      program: slopeGullyOre,
+      seed,
+      skills,
+      ...start,
+    });
+    if (run.outcome === "solved") return run;
+  }
+  return undefined;
+}
+
+// Catches a program that cannot chip or sharpen: a pickaxe of 30 uses makes at most three attempts.
+test("the program of Zbocze — żleb solves its map with the things made from the stock and brings out the ore of a whetstone", () => {
+  const { gear } = needsOf("slopeGullyOre");
+  assert.ok(gear.includes("pickaxe"), "precondition: it wears a pickaxe");
+  const run = solvedGully(gear);
+  assert.ok(run, "no seed of 1 to 100 solved");
+  assert.ok(run.loot.ore >= 2, `brought out ${run.loot.ore} pieces of ore`);
+});
+
+// Catches the rule that makes a pickaxe lost: the map keeps ore and pickaxes out of the backpack.
+test("the program of Zbocze — żleb that starts with an empty hand makes a pickaxe on the map and solves it", () => {
+  const run = solvedGully(["hideCarrier"]);
+  assert.ok(run, "no seed of 1 to 100 solved");
+  assert.equal(
+    run.takenPieces.some(({ kind }) => kind === "pickaxe"),
+    false,
+  );
 });
