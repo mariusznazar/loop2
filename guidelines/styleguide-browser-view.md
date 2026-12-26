@@ -21,7 +21,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `divider` | other | Tu kończy się jedna sekcja, a zaczyna następna. | — | D-40 · D-149 |
 | `control-border` | other | To da się kliknąć albo wpisać. | — | D-40 |
 | `bracket-border` | other | W nawiasie warunku to samo co `control-border` poza nim: to da się kliknąć albo wpisać. | — | D-40 · D-42 · D-288 |
-| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 |
+| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 · D-274 · D-329 · D-331 · D-533 |
 | `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`. | — | D-499 · D-40 · D-42 |
 | `selected` | other | To jest wartość wybrana w ustawieniu. | — | D-40 · D-499 · D-288 |
 | `condition-unmet` | other | Warunek tej reguły programu albo grupy reguł nie jest spełniony. | — | D-40 |
@@ -674,7 +674,7 @@ skilla.
 
 ### Main button, secondary action and tab
 
-- **Decision:** D-274 · D-275 · D-276 · D-277 · D-287 · D-311 · D-280 · D-281 · D-44 · D-39 · D-243 · D-329 · D-447 · D-499 · D-500 · D-501 · D-265 · D-396 · D-330 · D-27 · D-130 · D-288 · D-304 · D-416
+- **Decision:** D-274 · D-275 · D-276 · D-277 · D-287 · D-311 · D-280 · D-281 · D-44 · D-39 · D-243 · D-329 · D-447 · D-499 · D-500 · D-501 · D-265 · D-396 · D-330 · D-27 · D-130 · D-288 · D-304 · D-416 · D-515 · D-502
 - **Invariant:** none
 - **Good:** „Zaloguj się” pod formularzem wypełniony `accent` z tekstem w `on-accent`; „Wybierz mapę →” w karcie nagłówka ekranu Postać w tym samym wyglądzie, 52 px wysokie z tekstem 17 px, a na karcie postaci w obozie w Siedzibie w tym samym wyglądzie w wysokości zwykłego przycisku; „Podejrzyj wyprawę” na karcie postaci w przejściu ręcznym zwykłym przyciskiem; „Kup” z tekstem i ramką w `accent`; „Wejdź jako Ala →” w karcie „Wyślij na wyprawę” przyciskiem głównym, a „Oceń na 12 ziarnach” i „Puść w pętlę” pod nim akcjami sekcji; „Restart” zwykłym przyciskiem; „Wróć do logowania” pod formularzem „Nie pamiętam hasła” zrobione wspólną akcją poboczną, a „Wyloguj” w menu „Konto” — zwykłym wspólnym przyciskiem; „Odbierz” przy wierszu raportu w Siedzibie przyciskiem w `positive`; „← Ala” na początku nagłówka ekranu przejścia jako odnośnik do `#/postac/1` w `text-strong`, bez podkreślenia, pod kursorem na `highlight`.
 - **Bad:** „Usuń regułę” narysowane jako podkreślony tekst albo formularz z dwoma przyciskami głównymi; „Kup” wypełniony `accent`; „Oceń na 12 ziarnach” albo „Puść w pętlę” w głównym wyglądzie; „Wejdź” przy każdej postaci karty; „Pauza” wysoka na 52 px; mały przycisk na ekranie Siedziby; „Wybierz mapę →” na karcie postaci w Siedzibie zwykłym przyciskiem albo akcją sekcji, a „Podejrzyj wyprawę” w wyglądzie przycisku głównego; „← Ala” w nagłówku ekranu przejścia jako przycisk albo w ramce wspólnego przycisku.
@@ -935,6 +935,8 @@ ekranu czyta jego nagłówki i bloki wobec tej reguły.
 - **Good:** none
 - **Bad:** none
 
+Obrazek postaci i kropka „●” przed linią tego, co postać robi, są ukryte przed czytnikiem ekranu. Powód: postać nazywa jej imię, a to, co robi, sama linia.
+
 ### A screen is entered by a change of its address
 
 - **Decision:** D-281 · D-502 · D-325 · D-331
@@ -946,7 +948,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-181
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** none
@@ -986,7 +988,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The style of the mage and of the wolf
 
-- **Decision:** none
+- **Decision:** D-539
 - **Invariant:** none
 - **Good:** Rzemieślnik w proporcjach maga, z krawędzią w ciemnym odcieniu obejmowanego materiału i trzema odcieniami nad nim; niedźwiedź i lis z kudłatym futrem w czterech albo więcej odcieniach, bez czarnej linii wokół figury.
 - **Bad:** Rzemieślnik z czarnym konturem wszędzie tym samym kolorem albo o płaskich plamach w dwóch odcieniach; lis narysowany jak mag, z kilkoma gładkimi płaszczyznami; wilk przyciemniony albo obwiedziony po to, żeby odcinał się od śniegu.
