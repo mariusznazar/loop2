@@ -23,7 +23,6 @@ const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const SHEETS = [
   ["idle", 4],
   ["run", 6],
-  ["bend", 6],
   ["death", 8],
 ];
 const POINTS = {
@@ -110,13 +109,12 @@ function runCopy(root, args) {
 
 // The pictures the command makes of a figure with one worn layer, `fiber-tunic`.
 const MADE = [
-  "bend",
   ...[...DRESSED, "fiber-tunic"].flatMap((layer) => [layer, `${layer}-parts`]),
 ]
   .map((name) => `craftsman-${name}.png`)
   .sort();
 
-test("the command writes the two pictures of each layer of the craftsman and the sheet of bending in his starting clothes", (t) => {
+test("the command writes the two pictures of each layer of the craftsman", (t) => {
   // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratchDirectory(t);
   writeMaterials(root);
@@ -166,9 +164,7 @@ test("the committed pictures of the craftsman are what the script makes of the c
   for (const file of MADE) {
     const [width, height] = file.endsWith("-parts.png")
       ? [22 * 48, 48]
-      : file === "craftsman-bend.png"
-        ? [6 * 64, 64]
-        : [18 * 64, 6 * 64];
+      : [18 * 64, 6 * 64];
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(
@@ -208,8 +204,7 @@ test("the committed tunic joins the committed craftsman in every frame", () => {
     }
 });
 
-// The column each sheet starts at in the committed frames pictures of the layers; bending is a
-// finished file of its own.
+// The column each sheet starts at in the committed frames pictures of the layers.
 const FIRST_COLUMN = { idle: 0, run: 4, death: 10 };
 
 const committedPicture = (name, width, height) => {
@@ -220,15 +215,14 @@ const committedPicture = (name, width, height) => {
 };
 
 // The box of the craftsman in his starting clothes in each frame of a sheet, its right and bottom
-// edges exclusive: of bending in its finished file, of the others in the committed layers, whose
+// edges exclusive, read in the committed layers, whose
 // six rows of depths all lie in one frame.
 function figureBoxes(name, frames) {
-  const bending = name === "bend";
-  const pictures = bending
-    ? [committedPicture(name, frames * 64, 64)]
-    : DRESSED.map((layer) => committedPicture(layer, 18 * 64, 6 * 64));
+  const pictures = DRESSED.map((layer) =>
+    committedPicture(layer, 18 * 64, 6 * 64),
+  );
   return Array.from({ length: frames }, (_, frame) => {
-    const left = ((bending ? 0 : FIRST_COLUMN[name]) + frame) * 64;
+    const left = (FIRST_COLUMN[name] + frame) * 64;
     const boxes = pictures
       .flatMap((picture) =>
         Array.from({ length: picture.height / 64 }, (_, depth) =>

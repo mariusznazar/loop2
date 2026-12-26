@@ -694,7 +694,6 @@ test("every file the scene's and the picture band's data name, and the still pic
     SCENE_DUST.file,
     SCENE_SNOW.file,
     ...Object.values(SCENE_TREE_PICTURES).map((tree) => tree.file),
-    ...Object.values(SCENE_MAGES).map((motions) => motions.bend.file),
     ...Object.values(ARCHETYPE_LAYERS).flatMap(({ body, start, worn }) =>
       [body, ...Object.values(start), ...Object.values(worn)].flatMap(
         ({ frames, parts }) => [frames.file, parts.file],
@@ -719,13 +718,7 @@ test("every file the scene's and the picture band's data name, and the still pic
   }
 });
 
-test("the mage's third sheet, the bend, and the cloud of dust come from the data, with the frame size and the frame count of the files", () => {
-  assert.deepEqual(sceneDrawing(sent()).mage.bend, {
-    href: "/sprites/mage-bend.png",
-    width: 64,
-    height: 64,
-    frames: 4,
-  });
+test("the cloud of dust comes from the data, with the frame size and the frame count of the files", () => {
   assert.deepEqual(SCENE_DUST, {
     file: "dust.png",
     width: 16,

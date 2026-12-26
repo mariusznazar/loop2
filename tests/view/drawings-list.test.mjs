@@ -43,7 +43,7 @@ const variant = (kind, identifier, label, parts, width, height, sink) => ({
   ),
 });
 
-const MOTIONS = ["idle", "run", "bend", "death"];
+const MOTIONS = ["idle", "run", "death"];
 
 /** A made-up kind of place with one picture, and a layout of it with that picture at these columns. */
 const REED = sheet("bog-reed.png", 8, 16);
@@ -279,7 +279,6 @@ test("the names of the present data label the groups and their motions", () => {
     [
       "postój",
       "bieg",
-      "schylanie",
       "śmierć",
       "Zbierz · patyk, Obchód · patyk",
       "Zbierz · jagoda, Obchód · jagoda",
@@ -428,7 +427,7 @@ test("two variants of a character stand in one row with the present drawing firs
 
 test("a motion a variant lacks is a gap that names the file, never the present drawing", () => {
   const list = drawingsList(GAME_DRAWINGS, [
-    variant("characters", MAGE, "a", ["idle", "bend", "death"]),
+    variant("characters", MAGE, "a", ["idle", "death"]),
   ]);
   const mage = groupOf(list, "characters", MAGE);
   assert.deepEqual(rowOf(mage, "run").cells[1], {
@@ -768,9 +767,9 @@ const moving = (movements, plays) => ({
   things: { rod: thing("rod.png"), pan: thing("pan.png") },
 });
 
-/** The rows a character has after the four of its sheets. */
+/** The rows a character has after the three of its sheets. */
 const movementRows = (data, variants = [], identifier = MAGE) =>
-  groupOf(drawingsList(data, variants), "characters", identifier).rows.slice(4);
+  groupOf(drawingsList(data, variants), "characters", identifier).rows.slice(3);
 
 const labelsOf = (data) => movementRows(data).map((row) => row.label);
 
@@ -926,7 +925,7 @@ test("every picture the scene loads is on the list, also with a play that names 
   );
 });
 
-test("the ready motions of a character other than bending are figures of layers, and load every layer", () => {
+test("the ready motions of a character are figures of layers, and load every layer", () => {
   const mage = groupOf(drawingsList(GAME_DRAWINGS, []), "characters", MAGE);
   const ready = (key) => rowOf(mage, key).cells[0].drawing;
   assert.deepEqual(
@@ -951,9 +950,6 @@ test("the ready motions of a character other than bending are figures of layers,
   );
   assert.equal(ready("death").grey, true);
   assert.equal(ready("idle").grey, false);
-  const bend = ready("bend");
-  assert.equal(bend.kind, "sprite");
-  assert.equal(bend.picture.href, "/sprites/mage-bend.png");
 });
 
 test("a character the data give no layers is a gap in its ready motions, never a figure", () => {

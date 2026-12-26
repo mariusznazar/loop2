@@ -32,11 +32,7 @@ import { iconHref, momentOf } from "./scene-moments.js";
 import type { SceneMoment } from "./scene-moments.js";
 import type { SceneDoing } from "./scene-movement.js";
 import { placedOf, spriteOf } from "./scene-sprite.js";
-import type {
-  ScenePlacedSprite,
-  SceneSprite,
-  SceneStanding,
-} from "./scene-sprite.js";
+import type { ScenePlacedSprite, SceneStanding } from "./scene-sprite.js";
 import { dressOf, type Dress } from "./worn-layers.js";
 
 /**
@@ -53,7 +49,6 @@ export type SceneMet = { key: string } & Pick<
 export type SceneDrawing = {
   standing: SceneStanding;
   mage: {
-    bend: SceneSprite;
     /** Whose layers dress it. */
     archetype: ArchetypeId;
     /** How the mage draws the parts a described movement names. */
@@ -61,7 +56,7 @@ export type SceneDrawing = {
     /** The layers the mage wears: what it has on its gear in this map run (D-540). */
     dress: Dress;
     /** Where the frames of standing, running and dying stand in the frames pictures of the layers. */
-    columns: Omit<SceneMageMotions, "bend">;
+    columns: SceneMageMotions;
     /** The boxes of the glow of Otulina round this character. */
     glow: SceneGlowBoxes;
     goal: MageGoal;
@@ -105,12 +100,6 @@ export type SceneDrawing = {
 
 const MAGES: Record<ArchetypeId, SceneMageMotions> = SCENE_MAGES;
 
-/** The motions of an archetype that are drawn from the layers. */
-function columnsOf(archetype: ArchetypeId): Omit<SceneMageMotions, "bend"> {
-  const { idle, run, death } = MAGES[archetype];
-  return { idle, run, death };
-}
-
 /**
  * How the scene stands; the reasons ordered as the game states them, the death first. The body row reads
  * the same standing for the motion that stands while game time stands (D-450).
@@ -138,7 +127,7 @@ function metOf(
     key: `met:${run.minute}`,
     figure: ARCHETYPE_FIGURES[archetype],
     dress: dressOf(archetype, null),
-    columns: columnsOf(archetype),
+    columns: MAGES[archetype],
   };
 }
 
@@ -319,11 +308,10 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   return {
     standing,
     mage: {
-      bend: spriteOf(MAGES[character.archetypeId].bend),
       archetype: character.archetypeId,
       figure: ARCHETYPE_FIGURES[character.archetypeId],
       dress: dressOf(character.archetypeId, run.character.gear),
-      columns: columnsOf(character.archetypeId),
+      columns: MAGES[character.archetypeId],
       glow: SCENE_GLOWS[character.archetypeId],
       goal: goalOf(run),
       doing,

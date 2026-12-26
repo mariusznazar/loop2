@@ -307,7 +307,6 @@ function materials() {
   const frames = {
     idle: [frame()],
     run: [frame(), frame()],
-    bend: [frame()],
     death: [frame(), frame()],
   };
   return { layers, split, frames };
@@ -378,8 +377,8 @@ const REFUSED = {
     /idle, frame 1, nearArm: the first standing frame shifts nothing/,
   ],
   "a drawing the part does not have": [
-    ({ frames }) => (frames.bend[0].parts.farLeg.drawing = "two"),
-    /bend, frame 1, farLeg: unknown name two/,
+    ({ frames }) => (frames.death[0].parts.farLeg.drawing = "two"),
+    /death, frame 1, farLeg: unknown name two/,
   ],
   "an unknown part": [
     ({ split }) => (split.order[0] = "tail"),
@@ -416,10 +415,6 @@ const REFUSED = {
   "a worn layer named as the body": [
     ({ split }) => split.gear.worn.push("body"),
     /parts\.json: gear\.worn\[1\]: body names another layer/,
-  ],
-  "a worn layer named as the sheet of bending": [
-    ({ split }) => split.gear.worn.push("bend"),
-    /parts\.json: gear\.worn\[1\]: bend names another layer/,
   ],
   "a worn layer's pixel that would leave the frame": [
     ({ layers, frames }) => {
@@ -480,17 +475,12 @@ function runCopy(root, args) {
 
 // The pictures the command makes of a figure with one worn layer, `fiber-tunic`.
 const madeOf = (character) =>
-  [
-    "bend",
-    ...[...DRESSED, "fiber-tunic"].flatMap((layer) => [
-      layer,
-      `${layer}-parts`,
-    ]),
-  ]
+  [...DRESSED, "fiber-tunic"]
+    .flatMap((layer) => [layer, `${layer}-parts`])
     .map((name) => `${character}-${name}.png`)
     .sort();
 
-test("the command writes the two pictures of each layer of the mage and the sheet of bending in its starting clothes", (t) => {
+test("the command writes the two pictures of each layer of the mage", (t) => {
   // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) => {
@@ -511,9 +501,6 @@ test("the command writes the two pictures of each layer of the mage and the shee
   assert.deepEqual(pixelAt(body, 149, 360), CLEAR);
   assert.deepEqual(pixelAt(made("fiber-tunic"), 149, 360), CLOTHES_PIXEL);
   assert.deepEqual(pixelAt(made("fiber-tunic"), 148, 360), CLEAR);
-  const bend = made("bend");
-  assert.deepEqual(pixelAt(bend, 20, 40), COLOURS.nearArm);
-  assert.deepEqual(pixelAt(bend, 21, 40), CLEAR);
   // A cell for each part in one row, from the far arm to the near one.
   const parts = made("body-parts");
   assert.deepEqual([parts.width, parts.height], [48, CELL]);
@@ -548,11 +535,48 @@ test("the command names a file of its character that it no longer makes, and lea
     );
 });
 
-test("the command with an argument refuses with a usage line and writes nothing", (t) => {
+test("the command with an argument it does not know refuses with a usage line and writes nothing", (t) => {
   const root = scratch(t);
   writeMaterials(root);
   assertUsage(runCopy(root, ["surplus"]));
   assert.equal(existsSync(spritesOf(root)), false);
+});
+
+test("the command with --standing writes the first standing frame in the starting clothes to the file named, and no picture of the game", (t) => {
+  const root = scratch(t);
+  writeMaterials(root, ({ layers, frames }) => {
+    // The starting clothes lie one pixel right of the near arm's body pixel, and the tunic, which
+    // the mage does not start in, one pixel right of them.
+    layers.start.data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4);
+    layers["fiber-tunic"].data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 5) * 4);
+    // A second standing frame ten pixels to the right, which the picture does not hold.
+    frames.idle.push({ ...frames.idle[0], base: [30, 40] });
+  });
+  const file = join(root, ".runs", "look", "mage.png");
+  const result = runCopy(root, ["--standing", file]);
+  assert.equal(result.status, 0, result.stderr);
+  const standing = readPicture(file);
+  assert.deepEqual([standing.width, standing.height], [64, 64]);
+  assert.deepEqual(
+    [20, 21, 22, 30].map((x) => pixelAt(standing, x, 40)),
+    [COLOURS.nearArm, CLOTHES_PIXEL, CLEAR, CLEAR],
+  );
+  assert.equal(existsSync(spritesOf(root)), false);
+});
+
+test("the command refuses --standing with no file, twice or into assets/sprites/, and writes nothing", (t) => {
+  const root = scratch(t);
+  writeMaterials(root);
+  const outside = join(root, "mage.png");
+  for (const args of [
+    ["--standing"],
+    ["--standing", outside, "--standing", outside],
+    ["--standing", join(spritesOf(root), "mage-body.png")],
+  ]) {
+    assertUsage(runCopy(root, args));
+    assert.equal(existsSync(outside), false, args.join(" "));
+    assert.equal(existsSync(spritesOf(root)), false, args.join(" "));
+  }
 });
 
 test("the committed pictures of the mage are what the script makes of the committed materials", (t) => {
@@ -565,9 +589,7 @@ test("the committed pictures of the mage are what the script makes of the commit
   for (const file of madeOf("mage")) {
     const [width, height] = file.endsWith("-parts.png")
       ? [22 * 48, 48]
-      : file === "mage-bend.png"
-        ? [4 * 64, 64]
-        : [16 * 64, 6 * 64];
+      : [16 * 64, 6 * 64];
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(
@@ -734,11 +756,10 @@ test("a layer's frames picture holds each part at the depth of its rank in the f
   const reversed = [...PARTS].reverse();
   const given = figure(dots(), {}, { base: [30, 50], order: reversed });
   const [first, second] = given.sheets.idle;
-  // One column each, in the order standing, running, dying; bending has none.
+  // One column each, in the order standing, running, dying.
   given.sheets = {
     idle: [first],
     run: [second],
-    bend: [first, first],
     death: [first],
   };
   const picture = joinLayerFrames(given, "body");
@@ -826,7 +847,7 @@ for (const [character, columns] of [
 // their materials, in every outfit the game's data allow.
 const FRAME = 64;
 const DEPTHS = [0, 1, 2, 3, 4, 5];
-// The motions drawn from the layers, in the order their columns lie in; bending is a finished sheet.
+// The motions drawn from the layers, in the order their columns lie in.
 const motionsOf = (archetype) => {
   const { idle, run, death } = SCENE_MAGES[archetype];
   return { idle, run, death };

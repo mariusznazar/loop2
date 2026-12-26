@@ -113,7 +113,7 @@ export type DescribedMovement = TimedMovement<MovementImage> & {
  */
 export type SheetMovement = {
   kind: "sheet";
-  sheet: "idle" | "run" | "bend";
+  sheet: "idle" | "run";
   weaponHand: WeaponHand;
   /** At the place where not given. */
   when?: MovementWhen;
@@ -133,7 +133,6 @@ export type Movements = Readonly<Record<string, Movement>> & {
 export const MOVEMENTS = {
   stand: { kind: "sheet", sheet: "idle", weaponHand: "free" },
   run: { kind: "sheet", sheet: "run", when: "way", weaponHand: "free" },
-  bend: { kind: "sheet", sheet: "bend", weaponHand: "busy" },
   ...GATHERING_MOVEMENTS,
   ...DOING_MOVEMENTS,
   ...FIGHT_MOVEMENTS,

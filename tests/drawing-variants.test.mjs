@@ -10,8 +10,8 @@ import { readDrawingVariants } from "../scripts/drawing-variants.mjs";
 // props' keys and the pictures of the kind of place. The names are the game's own, written out here.
 const KNOWN = {
   characters: {
-    elementalMage: ["idle", "run", "bend", "death"],
-    craftsman: ["idle", "run", "bend", "death"],
+    elementalMage: ["idle", "run", "death"],
+    craftsman: ["idle", "run", "death"],
   },
   creatures: {
     wolf: ["idle", "run", "bite", "death"],
@@ -89,10 +89,9 @@ const FULL = {
   "README.md": "A note.\n",
   "characters/craftsman/c-1/idle.png": picture(256, 64),
   "characters/craftsman/c-1/run.png": picture(384, 64),
-  "characters/craftsman/c-1/bend.png": picture(384, 64),
   "characters/craftsman/c-1/death.png": picture(512, 64),
   "characters/craftsman/c-1/variant.json": json({
-    frames: { idle: 4, run: 6, bend: 6, death: 8 },
+    frames: { idle: 4, run: 6, death: 8 },
   }),
   "creatures/bear/b-1/idle.png": picture(64, 64),
   "creatures/bear/b-1/run.png": picture(320, 64),
@@ -134,13 +133,6 @@ test("a full variant of each kind is read with its frame sizes and addresses", (
   assert.deepEqual(
     byPart(entryOf(list, "characters", "craftsman", "c-1").files),
     [
-      {
-        part: "bend",
-        address: "sprite-variants/characters/craftsman/c-1/bend.png",
-        width: 64,
-        height: 64,
-        frames: 6,
-      },
       {
         part: "death",
         address: "sprite-variants/characters/craftsman/c-1/death.png",

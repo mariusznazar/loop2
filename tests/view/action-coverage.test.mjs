@@ -17,8 +17,8 @@ const targetsOf = ({ itemTargets, question }) => {
   return question === undefined ? [null] : Object.keys(RESOURCES);
 };
 
-/** The sheets that show no action: the character standing, and bending at anything whatever. */
-const NOT_SHOWN = [MOVEMENTS.stand, MOVEMENTS.bend];
+/** The sheet that shows no action: the character standing. */
+const NOT_SHOWN = [MOVEMENTS.stand];
 
 // invariant: scene-picture-coverage
 test("every action of the game plays a movement of the data, whatever it is done to", () => {

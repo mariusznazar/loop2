@@ -18,8 +18,8 @@
 //   A point is a pixel of its cell. A part gives the point it is placed by and the points it
 //   carries, as PARTS lists them. `gear.start` says which gear place each part's starting clothes
 //   belong to; `gear.worn` names the worn layers, and no place: the item's row says where it is worn.
-// - `frames.json`: the frames of the four sheets.
-//     { "idle": [<frame>], "run": [...], "bend": [...], "death": [...] }
+// - `frames.json`: the frames of the three sheets.
+//     { "idle": [<frame>], "run": [...], "death": [...] }
 //   where a frame is
 //     { "base": [x, y] of the torso's base in the frame,
 //       "parts": { <part>: { "drawing": <name>, "turns": 0 to 3, "shift": [across, down] } },
@@ -49,9 +49,7 @@ export const PARTS = {
 };
 // The layers every figure has; `gear.worn` names the others.
 const OWN_LAYERS = ["body", "start"];
-// The end of the file of the sheet of bending, which no worn layer may take.
-const BEND = "bend";
-export const SHEETS = ["idle", "run", "bend", "death"];
+export const SHEETS = ["idle", "run", "death"];
 const PART_NAMES = Object.keys(PARTS);
 export const GEAR_PLACES = ["head", "torso", "legs"];
 const SHIFT_LIMIT = 2;
@@ -149,7 +147,7 @@ function wornOf(value, place) {
     const where = `${place}[${index}]`;
     if (typeof name !== "string" || !/^[a-z]+(-[a-z]+)*$/.test(name))
       refuse(where, "it is not lower-case words with hyphens");
-    if ([...OWN_LAYERS, BEND].includes(name) || name.startsWith("start-"))
+    if (OWN_LAYERS.includes(name) || name.startsWith("start-"))
       refuse(where, `${name} names another layer`);
     if (value.indexOf(name) !== index) refuse(where, `${name} is listed twice`);
   }

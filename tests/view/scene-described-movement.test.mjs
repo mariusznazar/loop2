@@ -337,6 +337,7 @@ test("at a stop the scene time holds the movement, which goes on from there afte
 
 test("under reduced motion the character stands at its place at once, on the still image", () => {
   // decision: D-317 "The description of each movement (D-710) names the image the movement stands on under that setting."
+  // decision: D-710 "The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317)."
   const plays = {
     explore: { movements: "once" },
     wander: { movements: "onTheWay" },
@@ -355,10 +356,10 @@ test("under reduced motion the character stands at its place at once, on the sti
 
 test("a play for a target serves that target alone", () => {
   const plays = {
-    gather: { movements: "bend", targets: { moss: { movements: "once" } } },
+    gather: { movements: "hold", targets: { moss: { movements: "once" } } },
   };
   assert.equal(showing(sceneWith(plays, doing(MOSS)), 100), 1);
-  assert.equal(showing(sceneWith(plays, doing(STICKS)), 100), "mage-bend");
+  assert.equal(showing(sceneWith(plays, doing(STICKS)), 100), 0);
 });
 
 test("a play for a state that is no action moves the character", () => {

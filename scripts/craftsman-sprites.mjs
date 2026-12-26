@@ -1,14 +1,13 @@
 // Joins the parts of the craftsman into the pictures the game takes: for the body, the starting clothes
 // of each gear place and each worn item a picture of its frames of standing, running and dying and one
-// of every drawing of the parts, and the finished sheet of bending in the starting clothes (D-539,
-// D-711). It is run by hand before a commit, never by the build.
+// of every drawing of the parts (D-539, D-711). It is run by hand before a commit, never by the build.
 //
 //   node scripts/craftsman-sprites.mjs
 //
 // From the materials in `assets/sprite-sources/craftsman/`, whose files `mage-materials.mjs` reads, it
-// writes `assets/sprites/craftsman-<layer>.png` and `craftsman-<layer>-parts.png` of each layer and
-// `craftsman-bend.png`. Nothing is written unless everything joins. It also names, and leaves in
-// place, each `craftsman-` picture there that it no longer makes. After a change of an input, run it,
+// writes `assets/sprites/craftsman-<layer>.png` and `craftsman-<layer>-parts.png` of each layer.
+// Nothing is written unless everything joins. It also names, and leaves in place, each `craftsman-`
+// picture there that it no longer makes. After a change of an input, run it,
 // remove the files it names as obsolete and commit all it wrote; none of it is edited by hand.
 // Built-in modules and the mage's joining only.
 //
