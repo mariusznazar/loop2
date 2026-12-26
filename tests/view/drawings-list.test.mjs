@@ -440,6 +440,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze — rumowisko",
     "Zbocze — rumowisko II",
     "Zbocze — żleb",
+    "Zbocze — żleb II",
   ]);
   assert.deepEqual(backgrounds("ridge"), [
     "Zbocze — grań",
