@@ -41,7 +41,6 @@ import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { MAPS } from "../sim/data/maps.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { askedItems } from "../sim/made-here.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
@@ -465,9 +464,9 @@ export function RulePanelView({
       : rule === undefined
         ? judged.groups[groupId]
         : judged.rules[rule.id];
-  // The map of the run is an order when it asks for items made there (D-136); its copy's note names the count (D-302).
-  const order =
-    state.run !== null && askedItems(MAPS[state.run.mapId]).length > 0;
+  // What the map of the run asks for, whose count the note of its copy names (D-302).
+  const solving =
+    state.run === null ? undefined : MAPS[state.run.mapId].solving;
 
   /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
   function openRow(path: ConditionPath): void {
@@ -632,7 +631,7 @@ export function RulePanelView({
         groupId={groupId}
         ruleId={open.ruleId}
         copy={copy}
-        order={order}
+        solving={solving}
         onCommit={onCommit}
         onDone={close}
       />

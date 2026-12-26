@@ -95,21 +95,22 @@ export function stateTag(solved: boolean): StateTag {
 
 /**
  * A bar of „Cel”: the name of the requirement as the header of a map run writes it, its numbers at zero,
- * and on a bar of an order the icon file of the item the bar asks for.
+ * and on a bar of made or extracted pieces the icon file of the item the bar asks for.
  */
 export type GoalBar = { name: string; numbers: string; icon?: string };
 
 /**
- * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in
- * the order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the
- * backpack, the pieces made on the map — with the name the header gives it, and „0 / {required}”, the
- * streak in hours or in minutes where it is not a whole number of hours; a condition that lacks a
- * requirement gives no bar for it. An order gives a bar for each of its items, in the data's order, each
- * named by its item and not by the kit (D-327), with the item's icon. The page knows no map run, so every
- * bar stands at zero. Pure.
+ * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in the
+ * order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the backpack,
+ * the pieces made on the map, the pieces extracted there — with the name the header gives it, and „0 /
+ * {required}”, the streak in hours or in minutes where it is not a whole number of hours; a condition that
+ * lacks a requirement gives no bar for it. An order gives a bar for each of its items, in the data's order,
+ * each named by its item and not by the kit (D-327), with the item's icon, which the bar of extracted pieces
+ * has too. The page knows no map run, so every bar stands at zero. Pure.
  */
 export function goalBars(map: MapDef): GoalBar[] {
-  const { streak, defeatedAttacks, backpackItem, madeHere } = map.solving;
+  const { streak, defeatedAttacks, backpackItem, madeHere, extractedHere } =
+    map.solving;
   const bars: GoalBar[] = [];
   const add = (
     requirement: SolvingRequirement,
@@ -162,6 +163,14 @@ export function goalBars(map: MapDef): GoalBar[] {
       `${count}`,
       ITEMS[item].icon,
     );
+  if (extractedHere !== undefined) {
+    const { item, count } = extractedHere;
+    add(
+      { kind: "extractedHere", item, count: 0, required: count, met: false },
+      `${count}`,
+      ITEMS[item].icon,
+    );
+  }
   return bars;
 }
 
@@ -195,15 +204,14 @@ export function holdRow(map: MapDef): HoldRow | null {
 }
 
 /**
- * The sentence of the same minute under the bars of an order (D-327), written once for all its bars; null
- * on a map with no order, and where the map asks pieces in the backpack too, whose row carries the
- * sentence already. Pure.
+ * The sentence of the same minute under the bars of made or extracted pieces (D-327), written once for all of
+ * them; null on a map that asks for neither, and where the map asks pieces in the backpack too, whose row
+ * carries the sentence already. Pure.
  */
 export function orderSentence(map: MapDef): string | null {
-  const { madeHere, backpackItem } = map.solving;
-  return madeHere === undefined || backpackItem !== undefined
-    ? null
-    : HOLD_SENTENCE;
+  const { madeHere, extractedHere, backpackItem } = map.solving;
+  const asksHere = madeHere !== undefined || extractedHere !== undefined;
+  return asksHere && backpackItem === undefined ? HOLD_SENTENCE : null;
 }
 
 /**

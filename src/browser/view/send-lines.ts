@@ -2,9 +2,10 @@ import { ARCHETYPES, type ArchetypeId } from "../sim/data/archetypes.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
+import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type { CharacterId, GameState } from "../sim/types.js";
-import { couldEverMake } from "../sim/understanding.js";
+import { couldEverExtract, couldEverMake } from "../sim/understanding.js";
 import { archetypeWords } from "./archetype-words.js";
 import { inCamp } from "./character-status.js";
 import { runWaitingParts } from "./team-lines.js";
@@ -149,23 +150,31 @@ export function runNote(state: GameState): RunNote | null {
 
 /**
  * The warning of a character of the archetype `archetype` that could never make a thing the order of
- * the map `mapId` asks for, „Mag nie robi toporków, więc tej mapy nie rozwiąże.”; null where it could
- * make each of them and on a map with no order (D-327). A kit is named by its own words, also where
- * one part alone is out of reach. Pure.
+ * the map `mapId` asks for, „Mag nie robi toporków, więc tej mapy nie rozwiąże.”, or never extract
+ * the material the map asks for, „Mag nie wydobywa rudy, więc tej mapy nie rozwiąże.”; null where it
+ * could, and on a map that asks for neither (D-327). A kit is named by its own words, also where one
+ * part alone is out of reach. Pure.
  */
 export function cannotMakeSentence(
   archetype: ArchetypeId,
   mapId: MapId,
 ): string | null {
-  const order = MAPS[mapId].solving.madeHere;
-  if (order === undefined) return null;
+  const { madeHere, extractedHere } = MAPS[mapId].solving;
   const { predispositions } = ARCHETYPES[archetype];
-  const lacked = order.items.find(
+  const sentence = (deed: string) =>
+    `${archetypeWords(archetype).capital} nie ${deed}, więc tej mapy nie rozwiąże.`;
+  if (extractedHere !== undefined) {
+    const { item } = extractedHere;
+    if (couldEverExtract(item, predispositions, mapId)) return null;
+    // A material that is extracted is a resource, whose row holds the genitive.
+    return sentence(`wydobywa ${RESOURCES[item as ResourceId].genitive}`);
+  }
+  const lacked = madeHere?.items.find(
     ({ item }) => !couldEverMake(item, predispositions, mapId),
   );
   if (lacked === undefined) return null;
-  const thing = order.kit?.many ?? ITEMS[lacked.item].plural.many;
-  return `${archetypeWords(archetype).capital} nie robi ${thing}, więc tej mapy nie rozwiąże.`;
+  const thing = madeHere?.kit?.many ?? ITEMS[lacked.item].plural.many;
+  return sentence(`robi ${thing}`);
 }
 
 /** The sentence of a team with no character, or null where the team holds one (D-329). Pure. */

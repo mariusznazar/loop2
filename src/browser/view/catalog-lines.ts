@@ -150,12 +150,12 @@ function countText(count: number, forms: Forms): string {
 }
 
 /**
- * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat, the
- * pieces to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data, and the pieces
- * to make on the map, „{n} × {Przedmiot} do zrobienia” or the kit's name for several items — what the
- * map takes, the terrain, and last the record of D-440 in the role `text` where one stands. The mark
- * „⊘” stands on the first of what the map takes only; the step is named only where it differs from the
- * usual one (D-333).
+ * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat, the pieces
+ * to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data, and the pieces to make on
+ * the map, „{n} × {Przedmiot} do zrobienia” or the kit's name for several items, the pieces to extract there,
+ * „{n} × {Przedmiot} do wydobycia” — what the map takes, the terrain, and last the record of D-440 in the role
+ * `text` where one stands. The mark „⊘” stands on the first of what the map takes only; the step is named only
+ * where it differs from the usual one (D-333).
  */
 function rowFacts(
   map: MapDef,
@@ -163,7 +163,8 @@ function rowFacts(
   record: number | null,
 ): CatalogFact[] {
   const facts: CatalogFact[] = [];
-  const { streak, defeatedAttacks, backpackItem, madeHere } = map.solving;
+  const { streak, defeatedAttacks, backpackItem, madeHere, extractedHere } =
+    map.solving;
   if (streak !== undefined)
     facts.push({ text: streakText(streak), warning: false });
   if (defeatedAttacks !== undefined)
@@ -178,6 +179,11 @@ function rowFacts(
     const [{ item, count }] = items;
     const asked = kit?.name ?? `${count} × ${capitalized(ITEMS[item].name)}`;
     facts.push({ text: `${asked} do zrobienia`, warning: false });
+  }
+  if (extractedHere !== undefined) {
+    const { item, count } = extractedHere;
+    const asked = `${count} × ${capitalized(ITEMS[item].name)}`;
+    facts.push({ text: `${asked} do wydobycia`, warning: false });
   }
   const taken = [
     ...(map.carryIn === undefined ? [] : [`wnosisz ${map.carryIn}`]),
