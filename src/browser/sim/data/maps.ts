@@ -8,6 +8,7 @@ import type {
   MapRow,
 } from "./map-defs.js";
 import { ITEMS, type ItemId } from "./items.js";
+import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
 
 function isRung(row: MapRow): row is RungRow {
@@ -655,6 +656,8 @@ export const ROWS = {
   },
   // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
   ...ORDER_ROWS,
+  // The maps that ask for ore extracted on them.
+  ...ORE_ROWS,
   forestLair: {
     name: "Las — matecznik",
     region: "Las",

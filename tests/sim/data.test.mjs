@@ -144,6 +144,7 @@ test("each map's data name its region, and the region stands in the list of regi
     slopePass2: "Zbocze",
     forestWolfTrail: "Las",
     forestWolfTrail2: "Las",
+    slopeGully: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -193,6 +194,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopePass2",
     "forestWolfTrail",
     "forestWolfTrail2",
+    "slopeGully",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -210,7 +212,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs and the four order maps, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -245,7 +247,9 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "slopeScree",
     "slopePass",
     "forestWolfTrail",
+    "slopeGully",
   ]);
+  assert.deepEqual(openedBy("slopeGully"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",
@@ -2782,7 +2786,11 @@ test("each map's solving condition holds a requirement, each a whole number abov
     for (const [kind, value] of requirements) {
       // The requirements that name items: each part is an item of the data with a count.
       const parts =
-        { madeHere: value.items, backpackItem: [value] }[kind] ?? null;
+        {
+          madeHere: value.items,
+          backpackItem: [value],
+          extractedHere: [value],
+        }[kind] ?? null;
       if (parts !== null) {
         assert.ok(parts.length >= 1, `map ${id} solving ${kind} names no item`);
         for (const { item } of parts)

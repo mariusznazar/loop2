@@ -30,6 +30,7 @@ import {
   groupNumber,
   offeredItems,
   offeredResources,
+  targetableResources,
   readNumberField,
   removeRule,
   ruleNumber,
@@ -719,12 +720,13 @@ test("the resource lists offer the resources of every map before sending and the
   assert.deepEqual(game.solvedMaps, []);
   // The first map of the data that lays stone is Zbocze, so stone stands after the resources of Las, whose maps
   // come first in the data; the mushroom and the herb lie on Las — wataha, which stands before Zbocze in the
-  // data, after the four of Las.
+  // data, after the four of Las; the ore lies first on Zbocze — żleb, after them all.
   assert.deepEqual(offeredResources(game), [
     ...LAS,
     "mushroom",
     "herb",
     "stone",
+    "ore",
   ]);
   const onLas = send(
     createCharacter(withEdgeSolved(game), "Ala").state,
@@ -932,17 +934,18 @@ test("every program the editor builds passes setProgram, before sending and duri
         )
           for (const item of ITEMS_LISTED)
             keep(withActionItem(program, 1, last, item));
-        for (const resource of resources) {
-          if (conditionKind === "hereBelow")
+        if (conditionKind === "hereBelow")
+          for (const resource of resources)
             keep(withConditionResource(program, 1, last, resource));
-          if (
-            actionKind === "walkTo" ||
-            actionKind === "gather" ||
-            actionKind === "patrol" ||
-            actionKind === "sense"
-          )
+        if (
+          actionKind === "walkTo" ||
+          actionKind === "gather" ||
+          actionKind === "patrol" ||
+          actionKind === "sense"
+        )
+          // The pick of an action offers its own targets alone: „Zbierz” does not offer the ore.
+          for (const resource of targetableResources(actionKind, resources))
             keep(withActionResource(program, 1, last, resource));
-        }
         if (conditionKind === "itemBelow" || conditionKind === "itemAtLeast") {
           for (const item of ITEMS_LISTED)
             keep(withConditionItem(program, 1, last, item));

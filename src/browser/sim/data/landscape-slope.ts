@@ -266,4 +266,45 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 84, y: 82 }, right: { x: 262, y: 50 } },
   },
+  /** A gully: the slope climbs to both sides and leaves a narrow gap in the middle, tall rocks close it in and ledges and creeping pine cling to its foot. */
+  slope6: {
+    kind: "slope",
+    strips: [
+      { picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false },
+      { picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 150,
+        near: 115,
+        far: 106,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 94,
+        near: 137,
+        far: 121,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 236,
+        near: 143,
+        far: 130,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.ledges, x: 106, y: 108, mirrored: false },
+      { picture: PICTURES.tor, x: 262, y: 113, mirrored: false },
+      { picture: PICTURES.creeping, x: 150, y: 108, mirrored: false },
+      { picture: PICTURES.tooth, x: 42, y: 116, mirrored: false },
+      { picture: PICTURES.tooth, x: 298, y: 114, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 42, y: 50 }, right: { x: 298, y: 44 } },
+  },
 } as const satisfies Record<string, SceneLayout>;
