@@ -196,6 +196,16 @@ const MAP_RESOURCES = {
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
   ],
+  slopeGully: [
+    { id: "ore", stock: 15 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+  ],
+  slopeGully2: [
+    { id: "ore", stock: 15 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+  ],
   forestLair: [
     { id: "stick", stock: 12 },
     { id: "berry", stock: 8 },
@@ -287,6 +297,7 @@ const SOLVED_MAPS = [
   "slopeScree",
   "slopePass",
   "forestWolfTrail",
+  "slopeGully",
   "forestRavine",
   "deadZone",
   "deadZone2",

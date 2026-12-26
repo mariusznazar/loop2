@@ -209,3 +209,33 @@ test("a take list names a listed item whatever the chest holds, and a gone posit
     false,
   );
 });
+
+// The two maps of Zbocze — żleb: the list of the data keeps out the ore and the pickaxe, and no
+// other of the items named here.
+for (const id of ["slopeGully", "slopeGully2"]) {
+  test(`${MAPS[id].name} keeps out ore and the pickaxe, and lets in stone, cord and whetstone`, () => {
+    // invariant: trip-transfer
+    // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
+    const names = (item) => tripKeepsOut({ take: [entry(item, 1)], bring: [] }, MAPS[id]);
+    assert.deepEqual(MAPS[id].keepsOut, ["ore", "pickaxe"]);
+    assert.equal(names("ore"), true);
+    assert.equal(names("pickaxe"), true);
+    for (const item of ["stone", "rope", "whetstone"])
+      assert.equal(names(item), false, item);
+  });
+
+  test(`a pickaxe in the hand goes into ${MAPS[id].name}, which its list keeps out of the chest`, () => {
+    // invariant: trip-transfer
+    // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
+    const state = game(["forestEdge", "forest", "forestDeep", "slope", "slopeGully"]);
+    const [ala] = state.team.characters;
+    const gear = { ...ala.gear, mainHand: "pickaxe" };
+    const gearPieces = { ...ala.gearPieces, mainHand: pieceOfKind("pickaxe") };
+    const worn = {
+      ...state,
+      team: { ...state.team, characters: [{ ...ala, gear, gearPieces }] },
+    };
+    const { run } = send(worn, { mapId: id, characterId: 1 }, T0).state;
+    assert.equal(run.character.gear.mainHand, "pickaxe");
+  });
+}

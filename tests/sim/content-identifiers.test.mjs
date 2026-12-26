@@ -81,6 +81,8 @@ const ENTRIES = [
   { kind: "map", id: "slopePass2", name: "Zbocze — przełęcz II" },
   { kind: "map", id: "forestWolfTrail", name: "Las — wilczy trop" },
   { kind: "map", id: "forestWolfTrail2", name: "Las — wilczy trop II" },
+  { kind: "map", id: "slopeGully", name: "Zbocze — żleb" },
+  { kind: "map", id: "slopeGully2", name: "Zbocze — żleb II" },
   { kind: "map", id: "forestLair", name: "Las — matecznik" },
   { kind: "map", id: "forestRavine", name: "Las — jar" },
   { kind: "map", id: "deadZone", name: "Martwa strefa" },

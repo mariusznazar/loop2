@@ -145,6 +145,7 @@ test("each map's data name its region, and the region stands in the list of regi
     forestWolfTrail: "Las",
     forestWolfTrail2: "Las",
     slopeGully: "Zbocze",
+    slopeGully2: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -195,6 +196,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestWolfTrail",
     "forestWolfTrail2",
     "slopeGully",
+    "slopeGully2",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -249,7 +251,8 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "forestWolfTrail",
     "slopeGully",
   ]);
-  assert.deepEqual(openedBy("slopeGully"), []);
+  assert.deepEqual(openedBy("slopeGully"), ["slopeGully2"]);
+  assert.deepEqual(openedBy("slopeGully2"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",
@@ -518,6 +521,7 @@ test("the rungs of the game are named after the first map of their line with the
     slopeScree2: "Zbocze — rumowisko II rozwiązane",
     slopePass2: "Zbocze — przełęcz II rozwiązane",
     forestWolfTrail2: "Las — wilczy trop II rozwiązany",
+    slopeGully2: "Zbocze — żleb II rozwiązane",
     deadZone2: "Martwa strefa II rozwiązana",
     deadZone3: "Martwa strefa III rozwiązana",
     forestRavine2: "Las — jar II rozwiązany",
@@ -541,6 +545,7 @@ test("the rungs of the game are named after the first map of their line with the
     slopeScree2: "Zbocze — rumowisko II",
     slopePass2: "Zbocze — przełęcz II",
     forestWolfTrail2: "Las — wilczy trop II",
+    slopeGully2: "Zbocze — żleb II",
     deadZone2: "Martwa strefa II",
     deadZone3: "Martwa strefa III",
     forestRavine2: "Las — jar II",
@@ -575,6 +580,7 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "slopeScree2",
     "slopePass2",
     "forestWolfTrail2",
+    "slopeGully2",
     "deadZone2",
     "deadZone3",
     "forestRavine2",
