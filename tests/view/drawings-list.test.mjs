@@ -304,6 +304,8 @@ test("the names of the present data label the groups and their motions", () => {
       "Wytwórz",
       "Napraw",
       "Naostrz",
+      "Naostrz · kilof",
+      "Odłup, Rozłup",
       "Załataj",
       "Otul, Zaklnij płomykiem, Zaklnij żarem, Zaklnij szronem, Zaklnij ciepłem",
       "Wyczuj",
@@ -817,7 +819,7 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", "held-weapons", ...layers]
+      ["rod", "held-pickaxe", "held-weapons", ...layers]
         .map((name) => `/sprites/${name}.png`)
         .sort(),
     );
@@ -945,9 +947,11 @@ test("the ready motions of a character are figures of layers, and load every lay
     rowOf(mage, "idle")
       .cells[0].loads.map((load) => load.href)
       .sort(),
-    ["held-weapons", ...LAYERS.map((name) => `mage-${name}`)].map(
-      (name) => `/sprites/${name}.png`,
-    ),
+    [
+      "held-pickaxe",
+      "held-weapons",
+      ...LAYERS.map((name) => `mage-${name}`),
+    ].map((name) => `/sprites/${name}.png`),
   );
   assert.equal(ready("death").grey, true);
   assert.equal(ready("idle").grey, false);

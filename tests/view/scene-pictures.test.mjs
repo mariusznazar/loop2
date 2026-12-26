@@ -39,6 +39,7 @@ const COMMON = [
   "fight-spells",
   "fight-signs",
   "held-weapons",
+  "held-pickaxe",
 ].map((name) => `/sprites/${name}.png`);
 
 // The layers the game's data give each character: the body, the starting clothes and each thing worn.
@@ -95,7 +96,10 @@ const GAME_SET = [
   ...GAME_LAYERS.flatMap((layer) => [`${layer}.png`, `${layer}-parts.png`]),
   ...MARSH_OWN,
   ...readdirSync(SPRITES)
-    .filter((name) => name.startsWith("held-") && name !== "held-weapons.png")
+    .filter(
+      (name) =>
+        name.startsWith("held-") && !COMMON.includes(`/sprites/${name}`),
+    )
     .map((name) => `/sprites/${name}`),
 ];
 

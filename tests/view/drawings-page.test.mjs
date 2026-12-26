@@ -576,7 +576,15 @@ test("the choices of the outfit and of the weapon list those of the data and dre
     const weapons = listOf("Broń");
     assert.deepEqual(
       [...weapons.options].map((option) => option.textContent),
-      ["bez broni", "patyk", "tłuk", "kamienny nóż", "włócznia", "nóż z kła"],
+      [
+        "bez broni",
+        "patyk",
+        "tłuk",
+        "kamienny nóż",
+        "włócznia",
+        "nóż z kła",
+        "kilof",
+      ],
     );
     assert.deepEqual(
       [...list.options].map((option) => option.textContent),

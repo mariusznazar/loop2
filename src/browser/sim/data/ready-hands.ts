@@ -69,7 +69,10 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         y: 47,
         depth: 5,
         weapon: { ...HANGS, shift: { forward: -1, up: -3 } },
-        own: { spear: { ...DOWN_BEHIND, shift: { forward: -4, up: -5 } } },
+        own: {
+          spear: { ...DOWN_BEHIND, shift: { forward: -4, up: -5 } },
+          pickaxe: { ...HANGS, shift: { forward: -2, up: -3 } },
+        },
       },
       { x: 26, y: 60, depth: 5, weapon: AHEAD },
       {
@@ -124,6 +127,7 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         y: 61,
         depth: 5,
         weapon: { ...AHEAD, shift: { forward: 1, up: 1 } },
+        own: { pickaxe: { ...AHEAD, shift: { forward: 3, up: 1 } } },
       },
       {
         x: 38,
@@ -136,9 +140,18 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         y: 59,
         depth: 5,
         weapon: { ...BACK, shift: { forward: -1, up: -1 } },
-        own: { spear: { ...BACK, shift: { forward: -8, up: 0 } } },
+        own: {
+          spear: { ...BACK, shift: { forward: -8, up: 0 } },
+          pickaxe: { ...BACK, shift: { forward: -1, up: 0 } },
+        },
       },
-      { x: 26, y: 60, depth: 4, weapon: BACK },
+      {
+        x: 26,
+        y: 60,
+        depth: 4,
+        weapon: BACK,
+        own: { pickaxe: { ...BACK, shift: { forward: 0, up: 1 } } },
+      },
       { x: 25, y: 54, depth: 4, weapon: UP_BEHIND },
     ],
   };

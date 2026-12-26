@@ -22,11 +22,13 @@ const LAYERS = [
   "hide-carrier",
 ];
 const WEAPONS = "/sprites/held-weapons.png";
-/** What a character's standing figures are drawn from: its layers and the weapons for its hand. */
+const PICKAXE = "/sprites/held-pickaxe.png";
+/** What a character's standing figures are drawn from: its layers and what its hand can wield. */
 const filesOf = (character) =>
   [
     ...LAYERS.map((layer) => `/sprites/${character}-${layer}.png`),
     WEAPONS,
+    PICKAXE,
   ].sort();
 
 const answered = () => new Promise((resolve) => setImmediate(resolve));
@@ -310,10 +312,10 @@ test("a figure turned into another archetype shows nothing of the one before whi
     const before = figure.host.querySelector("canvas");
     loader.asked.length = 0;
     await figure.show({ archetypeId: "craftsman", gear: null });
-    // The weapons are the same picture for every archetype.
+    // What the hand wields is the same picture for every archetype.
     assert.deepEqual(
       [...loader.asked].sort(),
-      filesOf("craftsman").filter((href) => href !== WEAPONS),
+      filesOf("craftsman").filter((href) => ![WEAPONS, PICKAXE].includes(href)),
     );
     assert.ok(figure.host.querySelector("canvas") !== before, "a clear canvas");
     await loader.come();

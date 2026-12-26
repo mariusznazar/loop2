@@ -19,6 +19,16 @@ test("every item that can strike has its row among the held things", () => {
   );
 });
 
+// decision: D-540 "The pickaxe is in that hand as a weapon is, though it is none (D-953)."
+test("the pickaxe has its row among the held things, in two drawings of its own", () => {
+  const { picture, straight, slanted } = THINGS.pickaxe ?? {};
+  assert.deepEqual(
+    [picture?.width, picture?.height, picture?.frames],
+    [20, 20, 2],
+  );
+  assert.notEqual(straight.cell, slanted.cell);
+});
+
 test("both drawings of every held thing lie inside its sheet, gripped at a filled pixel", () => {
   const rows = Object.entries(THINGS);
   assert.ok(rows.length > 0);
