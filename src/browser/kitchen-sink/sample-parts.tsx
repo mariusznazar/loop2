@@ -101,7 +101,7 @@ export function IconMask({
   );
 }
 
-/** Why a state does not apply, in the words of the styleguide's rule. */
+/** Why a state does not apply, as the page states it. */
 export const NOT_APPLYING = {
   buttonError: "Nie dotyczy: przycisk nie ma niepoprawnej wartości.",
   buttonEmpty: "Nie dotyczy: przycisk nie ma pozycji ani wpisu.",
