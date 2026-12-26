@@ -91,13 +91,11 @@ export type SceneLayerColumns = { first: number; frames: number };
 /**
  * What each motion of an archetype is drawn from: standing, running and dying by the columns their
  * frames take in the frames picture of each of its layers (worn-things.ts), a column for each frame,
- * the motions side by side in this order, and bending by a sheet of its own, a finished picture
- * (D-710).
+ * the motions side by side in this order.
  */
 export type SceneMageMotions = {
   idle: SceneLayerColumns;
   run: SceneLayerColumns;
-  bend: ScenePicture;
   death: SceneLayerColumns;
 };
 
@@ -105,11 +103,7 @@ export type SceneMageMotions = {
  * The motions of each archetype, by the archetype of the character. Both characters' pictures are the
  * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs` and
  * `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
- * standing, running and dying, and the bend sheet in the starting clothes. The frames of the mage's
- * bend sheet are the full bend, the half bend, the standing frame and the half bend again, so that a
- * loop of them bends and rises; the craftsman's bend sheet is six frames. No action shows a bend sheet
- * now, since each resource is gathered in a described movement (D-710). The mage's frames of dying are
- * six, in which it falls and lies, the last one the mage lying down, which is where the scene stands
+ * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the last one the mage lying down, which is where the scene stands
  * once they have played and wherever it shows the last image of a death at once (D-322). The
  * craftsman's frames of dying have their own count, eight, as the data below gives it.
  */
@@ -117,13 +111,11 @@ export const SCENE_MAGES = {
   elementalMage: {
     idle: { first: 0, frames: 4 },
     run: { first: 4, frames: 6 },
-    bend: { file: "mage-bend.png", width: 64, height: 64, frames: 4 },
     death: { first: 10, frames: 6 },
   },
   craftsman: {
     idle: { first: 0, frames: 4 },
     run: { first: 4, frames: 6 },
-    bend: { file: "craftsman-bend.png", width: 64, height: 64, frames: 6 },
     death: { first: 10, frames: 8 },
   },
 } as const satisfies Record<ArchetypeId, SceneMageMotions>;

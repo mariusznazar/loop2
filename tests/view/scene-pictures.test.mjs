@@ -6,12 +6,10 @@ import {
   picturesOfScene,
 } from "../../dist/browser/view/scene-pictures.js";
 
-// The common set of D-552's pictures, written out: the bend sheets of both archetypes, the creatures, the
+// The common set of D-552's pictures, written out: the creatures, the
 // props, both flames, the dust, the animals' poses and the pictures of the spells, the signs and the
 // weapons.
 const COMMON = [
-  "mage-bend",
-  "craftsman-bend",
   "wolf-idle",
   "wolf-run",
   "wolf-bite",

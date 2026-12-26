@@ -1017,7 +1017,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
 Wzorem są obrazki maga `assets/sprites/mage-*.png` — warstwy ciała, ubrania startowego i rzeczy
-noszonych oraz arkusz schylania `mage-bend.png`, którego trzecia klatka to cała stojąca figura —
+noszonych — oraz cała stojąca figura maga w ubraniu startowym, którą
+`node scripts/mage-sprites.mjs --standing <plik>` zapisuje na żądanie z jego materiałów,
 i arkusze `assets/sprites/wolf-*.png`,
 a obok nich w grze stoją w tym stylu rzemieślnik
 (`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`,

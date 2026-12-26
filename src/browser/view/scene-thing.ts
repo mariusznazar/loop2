@@ -99,45 +99,23 @@ export function loopFrame(
     : Math.floor(sinceStart(start, instant) / FRAME_MS) % sheet.frames;
 }
 
-/**
- * A thing on a sheet that runs over and over, its first frame at `start`, standing where `place` says;
- * the sheets of a character face right.
- */
-export function sheetThing(
-  picture: SceneSprite,
-  start: number,
-  instant: SceneInstant,
-  place: Pick<SceneThing, "x" | "y" | "faces">,
-): SceneThing {
-  return {
-    picture,
-    frame: loopFrame(picture, start, instant),
-    ...place,
-    mirrored: place.faces === "left",
-    grey: false,
-  };
-}
-
-/** The bend sheet of a character, the layers that dress its ready frames and their columns. */
+/** The figure of a character, the layers that dress its ready frames and their columns. */
 export type SheetWearer = {
-  bend: SceneSprite;
   figure: Pick<Figure, "frame" | "sink">;
   dress: Dress;
   columns: Record<"idle" | "run", SceneLayerColumns>;
 };
 
 /**
- * The character on one of its sheets, its frames counted from `start`: a figure of its dress, save on
- * the bend sheet, which stays one finished picture (D-710).
+ * The character on one of its sheets, its frames counted from `start`, as a figure of its dress.
  */
 export function onSheet(
-  { figure, dress, columns, bend }: SheetWearer,
-  sheet: "idle" | "run" | "bend",
+  { figure, dress, columns }: SheetWearer,
+  sheet: "idle" | "run",
   start: number,
   instant: SceneInstant,
   place: Pick<SceneThing, "x" | "y" | "faces">,
-): SceneThing | SceneFigure {
-  if (sheet === "bend") return sheetThing(bend, start, instant, place);
+): SceneFigure {
   const column =
     columns[sheet].first + loopFrame(columns[sheet], start, instant);
   return readyFigure(figure, dress, column, place);

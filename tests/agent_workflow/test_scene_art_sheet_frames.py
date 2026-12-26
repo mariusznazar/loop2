@@ -3,6 +3,7 @@ comparison with the sheet, and the measure of a figure. Standard library only, w
 script."""
 
 import os
+import subprocess
 import tempfile
 import unittest
 
@@ -147,11 +148,20 @@ class SheetFrames(unittest.TestCase):
 
     def test_the_box_of_the_visible_pixels_of_the_standing_wolf_and_the_standing_mage(self):
         # Frame 0 of the wolf's idle file, its frames 64 px wide, is 62 px wide and 32 px high; the
-        # standing mage, the third frame of its bending, is 22 px wide and 34 px high.
+        # standing mage, written by the mage's script, is 22 px wide and 34 px high.
         wolf = os.path.join(support.SPRITES, "wolf-idle.png")
-        bend, _ = support.read_png(os.path.join(support.SPRITES, "mage-bend.png"))
         with tempfile.TemporaryDirectory() as directory:
-            mage = support.write_png(directory, "mage.png", [row[128:192] for row in bend])
+            mage = os.path.join(directory, "mage.png")
+            script = os.path.join(support.ROOT, "scripts", "mage-sprites.mjs")
+            written = subprocess.run(
+                ["node", script, "--standing", mage],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=60,
+                check=False,
+            )
+            self.assertEqual(written.returncode, 0, written.stderr)
             result = support.run_script("sheet-frames.mjs", "measure", wolf, mage, "--frame", "64")
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()

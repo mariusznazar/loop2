@@ -611,7 +611,7 @@ test("the choices of the outfit and of the weapon list those of the data and dre
         : [thing.picture.href.replace("/sprites/", "")];
       return new Set(files);
     };
-    const bend = lastCopies(browser).size;
+    const drawn = lastCopies(browser).size;
     assert.ok(shown("postój").has("mage-start-torso.png"));
     assert.ok(!shown("postój").has("mage-fiber-tunic.png"));
 
@@ -621,7 +621,6 @@ test("the choices of the outfit and of the weapon list those of the data and dre
       assert.ok(!shown(label).has("mage-start-torso.png"), label);
     }
     assert.ok(shown("Wędruj").has("mage-fiber-tunic-parts.png"));
-    assert.deepEqual([...shown("schylanie")], ["mage-bend.png"]);
 
     // A weapon joins the outfit chosen, in every movement that leaves the hand free.
     assert.ok(!shown("postój").has("held-weapons.png"));
@@ -630,5 +629,5 @@ test("the choices of the outfit and of the weapon list those of the data and dre
       assert.ok(shown(label).has("held-weapons.png"), label);
     assert.ok(shown("postój").has("mage-fiber-tunic.png"));
     assert.ok(!shown("Wyrzuć").has("held-weapons.png"));
-    assert.equal(lastCopies(browser).size, bend);
+    assert.equal(lastCopies(browser).size, drawn);
   }));

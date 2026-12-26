@@ -119,14 +119,15 @@ into a decision, a test or a rule of style.
    name is the width of its frames:
 
    ```sh
-   node .claude/skills/loop2-scene-art/sheet-frames.mjs cut assets/sprites/mage-bend.png --at 128,0 --frame 64x64 --count 1 --out .runs/<name>/mage.png
+   node scripts/mage-sprites.mjs --standing .runs/<name>/mage.png
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure .runs/<name>/mage.png <new-frame-file>#<w>
    ```
 
    The numbers are in pixels of the scene, which the screen shows once or twice as large
    (D-349): twice in the computer layout, and once or twice in the phone layout.
    Choose the figure to compare with: the mage for a character, the mage or the wolf for a creature. The
-   first command cuts out the standing mage, the third frame of its sheet of bending.
+   first command writes the standing mage in its starting clothes, the first frame of standing, from
+   the mage's materials into a working file, and changes nothing in `assets/sprites/`.
 
 2. **The colour of an effect against the prop it stands at, and not against the ground alone.**
 
@@ -176,7 +177,7 @@ into a decision, a test or a rule of style.
    icon), which cover what lies under them:
 
    ```sh
-   node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put assets/sprites/mage-bend.png@<x>,<y>#2/64
+   node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put .runs/<name>/mage.png@<x>,<y>
    ```
 
    A picture is laid by the box of its visible pixels, its top left corner at the place named in the
@@ -195,9 +196,8 @@ A frame of the mage or of the craftsman is changed in its materials, `assets/spr
 above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The script writes, for
 each layer (`body`, `start-head`, `start-torso`, `start-legs` and each worn thing), the frames of standing,
 running and dying, `assets/sprites/<character>-<layer>.png`, and the drawings of the parts for a described
-movement (section "Movements"), `<character>-<layer>-parts.png`; and it writes `<character>-bend.png`, the
-bending in the starting clothes. The game lays the layers of what a character wears over its body.
-After a change of a part, a drawing or a point,
+movement (section "Movements"), `<character>-<layer>-parts.png`. The game lays the layers of what a
+character wears over its body. After a change of a part, a drawing or a point,
 bring the character's figure in `src/browser/sim/data/figures.ts` to the same cells, points and boxes;
 `tests/mage-sprites.test.mjs` and `tests/view/scene-figure.test.mjs` fail while they differ.
 

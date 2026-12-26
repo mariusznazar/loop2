@@ -355,10 +355,10 @@ test("under reduced motion the character stands at its place at once, on the sti
 
 test("a play for a target serves that target alone", () => {
   const plays = {
-    gather: { movements: "bend", targets: { moss: { movements: "once" } } },
+    gather: { movements: "hold", targets: { moss: { movements: "once" } } },
   };
   assert.equal(showing(sceneWith(plays, doing(MOSS)), 100), 1);
-  assert.equal(showing(sceneWith(plays, doing(STICKS)), 100), "mage-bend");
+  assert.equal(showing(sceneWith(plays, doing(STICKS)), 100), 0);
 });
 
 test("a play for a state that is no action moves the character", () => {

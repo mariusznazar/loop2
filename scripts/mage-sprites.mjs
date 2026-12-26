@@ -1,16 +1,18 @@
 // Joins the parts of the mage into the pictures the game takes: for the body, the starting clothes of
 // each gear place and each worn item a picture of its frames of standing, running and dying and one of
-// every drawing of the parts, and the finished sheet of bending in the starting clothes (D-539, D-711).
-// It is run by hand before a commit, never by the build.
+// every drawing of the parts (D-539, D-711). It is run by hand before a commit, never by the build.
 //
-//   node scripts/mage-sprites.mjs
+//   node scripts/mage-sprites.mjs [--standing <file outside assets/sprites/>]
 //
 // From the materials in `assets/sprite-sources/mage/`, whose files `mage-materials.mjs` reads, it
-// writes `assets/sprites/mage-<layer>.png` and `mage-<layer>-parts.png` of each layer and
-// `mage-bend.png`. Nothing is written unless everything joins. It also names, and leaves in place,
-// each `mage-` picture there that it no longer makes. After a change of an input, run it, remove the
-// files it names as obsolete and commit all it wrote; none of it is edited by hand. Built-in modules
-// and the skill's picture code only.
+// writes `assets/sprites/mage-<layer>.png` and `mage-<layer>-parts.png` of each layer. Nothing is
+// written unless everything joins. It also names, and leaves in place, each `mage-` picture there
+// that it no longer makes. After a change of an input, run it, remove the files it names as obsolete
+// and commit all it wrote; none of it is edited by hand. Built-in modules and the skill's picture code
+// only.
+//
+// With `--standing` it writes the first standing frame of the mage in its starting clothes, 64 x 64 px,
+// to the file named and nothing else: the whole standing mage to set a new drawing against.
 //
 // A new worn thing, `<name>` being its item's identifier in lower-case words with hyphens:
 // 1. Draw `<name>.png` in the materials of both characters, `assets/sprite-sources/mage/` and
@@ -24,20 +26,20 @@
 //    what is missing, and add it to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and
 //    `drawings-page` there.
 import { mkdirSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import { writePicture } from "../.claude/skills/loop2-scene-art/image.mjs";
-import { GEAR_PLACES, PARTS, readFigure } from "./mage-materials.mjs";
+import { GEAR_PLACES, PARTS, readFigure, SHEETS } from "./mage-materials.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
-const USAGE = "usage: node scripts/mage-sprites.mjs";
+const SPRITES = join(REPOSITORY, "assets", "sprites");
+const USAGE =
+  "usage: node scripts/mage-sprites.mjs [--standing <file outside assets/sprites/>]";
 const FRAME = 64;
 // The starting clothes of one gear place are the layer `start-<place>`.
 const START_LAYERS = GEAR_PLACES.map((place) => `start-${place}`);
 const STARTING = ["body", ...START_LAYERS];
-// The sheets a layer's frames picture holds, in this order; bending stays a finished picture (D-710).
-const LAYER_SHEETS = ["idle", "run", "death"];
 
 export class UsageError extends Error {}
 
@@ -180,7 +182,7 @@ function drawFrames(picture, left, figure, name, layers, topOf) {
 }
 
 /**
- * The four sheets of the figure joined of `layers`, a list from back to front of "body",
+ * The sheets of the figure joined of `layers`, a list from back to front of "body",
  * "start-<gear place>" and the names of worn layers, as pictures, and for each frame of each sheet
  * where the two hand points fall, counted within the frame. It touches no file.
  */
@@ -199,13 +201,13 @@ export function joinFigure(figure, layers) {
  * in the row of its depth, its rank in the frame's own order, 0 at the top. It touches no file.
  */
 export function joinLayerFrames(figure, layer) {
-  const count = LAYER_SHEETS.reduce(
+  const count = SHEETS.reduce(
     (sum, name) => sum + figure.sheets[name].length,
     0,
   );
   const picture = blank(count * FRAME, Object.keys(PARTS).length * FRAME);
   let left = 0;
-  for (const name of LAYER_SHEETS) {
+  for (const name of SHEETS) {
     drawFrames(picture, left, figure, name, [layer], (rank) => rank * FRAME);
     left += figure.sheets[name].length * FRAME;
   }
@@ -231,9 +233,17 @@ export function joinLayerParts(figure, layer) {
   return picture;
 }
 
+// The first frame of standing of the figure in its starting clothes.
+function joinStanding(figure) {
+  const picture = blank(FRAME, FRAME);
+  const first = { ...figure, sheets: { idle: figure.sheets.idle.slice(0, 1) } };
+  drawFrames(picture, 0, first, "idle", STARTING, () => 0);
+  return picture;
+}
+
 // Every picture of the figure, by the end of its file's name.
 function picturesFor(figure) {
-  const pictures = { bend: joinFigure(figure, STARTING).sheets.bend };
+  const pictures = {};
   for (const layer of [...STARTING, ...figure.gear.worn]) {
     pictures[layer] = joinLayerFrames(figure, layer);
     pictures[`${layer}-parts`] = joinLayerParts(figure, layer);
@@ -282,21 +292,48 @@ export function makeSprites(repository = REPOSITORY) {
   return makePictures(repository, "mage");
 }
 
-export function readArguments(argv) {
-  if (argv.length > 0)
-    throw new UsageError(`expected no argument, got ${argv.length}`);
+/** Writes the standing mage in its starting clothes to `file`. */
+export function writeStanding(file, repository = REPOSITORY) {
+  const materials = join(repository, "assets", "sprite-sources", "mage");
+  writePicture(file, joinStanding(readFigure(materials)));
+}
+
+function isAmongSprites(file) {
+  const from = relative(SPRITES, resolve(file));
+  return !isAbsolute(from) && from !== ".." && !from.startsWith(`..${sep}`);
+}
+
+export function parseArguments(argv) {
+  let standing;
+  for (let at = 0; at < argv.length; at += 2) {
+    const [name, value] = [argv[at], argv[at + 1]];
+    if (name !== "--standing") throw new UsageError(`unknown argument ${name}`);
+    if (standing !== undefined) throw new UsageError("--standing given twice");
+    if (value === undefined || value.startsWith("-"))
+      throw new UsageError("--standing needs a file");
+    if (isAmongSprites(value))
+      throw new UsageError("--standing needs a file outside assets/sprites/");
+    standing = value;
+  }
+  return { standing };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  let given;
   try {
-    readArguments(process.argv.slice(2));
+    given = parseArguments(process.argv.slice(2));
   } catch (error) {
     console.error(error.message);
     console.error(USAGE);
     process.exit(2);
   }
   try {
-    for (const line of reportOf(makeSprites())) console.log(line);
+    if (given.standing === undefined)
+      for (const line of reportOf(makeSprites())) console.log(line);
+    else {
+      writeStanding(given.standing);
+      console.log(`wrote ${given.standing}`);
+    }
   } catch (error) {
     console.error(
       `error: ${error instanceof Error ? error.message : String(error)}`,

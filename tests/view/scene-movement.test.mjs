@@ -228,7 +228,7 @@ test("what the figure lacks is asked with the things the play puts in the hands"
 
 test("the list names each described movement once with what its hands hold, leaving out sheets", () => {
   const plays = {
-    gather: { movements: "bend" },
+    gather: { movements: "run" },
     strike: {
       movements: "swing",
       targets: {
@@ -240,7 +240,7 @@ test("the list names each described movement once with what its hands hold, leav
     patrol: { movements: { way: "everywhere", place: "atThePlace" } },
   };
   const listed = playedMovements(
-    { ...movements, bend: { kind: "sheet", sheet: "bend" } },
+    { ...movements, run: { kind: "sheet", sheet: "run" } },
     plays,
   );
   assert.deepEqual(

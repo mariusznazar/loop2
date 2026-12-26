@@ -230,7 +230,6 @@ const DUST_UP = 3;
 const MOTION_LABELS: Readonly<Record<string, string>> = {
   idle: "postój",
   run: "bieg",
-  bend: "schylanie",
   bite: "gryzienie",
   death: "śmierć",
 };

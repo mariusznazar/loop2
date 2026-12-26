@@ -8,7 +8,6 @@ import {
   SCENE_CREATURES,
   SCENE_DUST,
   SCENE_FIRE,
-  SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
@@ -32,7 +31,6 @@ const RETRY_WAIT_MS = 3000;
 
 /** The pictures the scene of every map draws from finished frames or a still drawing. */
 const SHEET_PICTURES: readonly ScenePicture[] = [
-  ...Object.values(SCENE_MAGES).map(({ bend }) => bend),
   ...Object.values(SCENE_CREATURES).flatMap((sheets) =>
     Object.values<ScenePicture>(sheets),
   ),
