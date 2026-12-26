@@ -239,6 +239,38 @@ test("a list is made in its order, each piece as long as the stock holds its ing
   ]);
 });
 
+// Catches the rope of the list twisted first and used up by the pickaxe that stands after it.
+test("a thing of the list that goes into another thing of it is made after it, so both are there", () => {
+  const after = makeFromStock(
+    { chest: { stone: 2, stick: 1, fiber: 6 }, chestPieces: [] },
+    [
+      { item: "rope", count: 1 },
+      { item: "pickaxe", count: 1 },
+    ],
+  );
+  assert.deepEqual(after.chest, {
+    stone: 0,
+    stick: 0,
+    fiber: 0,
+    rope: 1,
+    pickaxe: 1,
+  });
+});
+
+// Catches an order changed for things of which none goes into another: each takes the same stone.
+test("of two things that ask for the same last stone the one named first is made", () => {
+  const stock = { chest: { stone: 1, stick: 1, fiber: 3 }, chestPieces: [] };
+  const both = ["club", "stoneHatchet"];
+  for (const items of [both, both.toReversed()]) {
+    const list = items.map((item) => ({ item, count: 1 }));
+    const { chest } = makeFromStock(stock, list);
+    assert.deepEqual(
+      both.filter((item) => chest[item] > 0),
+      [items[0]],
+    );
+  }
+});
+
 test("a counted thing made from a stock is counted and gives no piece", () => {
   const stock = { chest: { wolfHide: 2, fiber: 3 }, chestPieces: [] };
   const after = makeFromStock(stock, [{ item: "hideCarrier", count: 1 }]);
@@ -400,16 +432,15 @@ test("a craftsman holds no practice of a skill it lacks, and the mage is still r
 function solvedGully(gear) {
   const { branches } = needsOf("slopeGullyOre");
   const { take } = slopeGullyOre.tripPlan;
-  // What the list and the gear ask of the maps before, and a rope ready, since one twisted for the
-  // list goes into the pickaxe.
+  // What the list and the gear ask of the maps before, by the recipes.
   const start = startOn("slopeGully", CRAFTSMAN, take, gear, {
     stone: 9,
     stick: 10,
-    fiber: 3,
-    rope: 2,
+    fiber: 9,
     berry: 4,
     wolfHide: 2,
   });
+  assert.equal(start.chest.rope, 1, "the rope of the list is there");
   const skills = skillsFor(
     slopeGullyOre,
     { toolCrafting: 35 },

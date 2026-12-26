@@ -136,18 +136,40 @@ function makeOne(stock, item) {
   return { chest, chestPieces: [...chestPieces] };
 }
 
+/** Whether the making of `item` takes `part`, directly or through other craftsman's things. */
+function takesPart(item, part) {
+  return (
+    canBeMade(item) &&
+    ITEMS[item].recipe.uses.some(
+      (use) => use.item === part || takesPart(use.item, part),
+    )
+  );
+}
+
 /**
- * The stock after the craftsman's things that the list names are made from it, in the order of the
- * list, up to each entry's count (D-477). A thing is made while the stock holds its ingredients;
- * one short of an ingredient it is not made, and the stock keeps what it holds. An entry that is no
- * craftsman's thing with a recipe is not made here. The stock given is not changed.
+ * The entries of `list` in the order of their making: that of the list, but a thing that goes into
+ * another thing of the list after it, since the making of the other would use it up.
+ */
+function inMakingOrder(list) {
+  const isPart = ({ item: part }) =>
+    list.some(({ item }) => takesPart(item, part));
+  const parts = list.filter(isPart);
+  if (parts.length === 0) return list;
+  return [...list.filter((entry) => !isPart(entry)), ...inMakingOrder(parts)];
+}
+
+/**
+ * The stock after the craftsman's things that the list names are made from it, in the order
+ * `inMakingOrder` gives, up to each entry's count (D-477). A thing is made while the stock holds its
+ * ingredients; one short of an ingredient it is not made, and the stock keeps what it holds. An entry
+ * that is no craftsman's thing with a recipe is not made here. The stock given is not changed.
  */
 export function makeFromStock(stock, list) {
   let state = {
     chest: { ...stock.chest },
     chestPieces: [...stock.chestPieces],
   };
-  for (const { item, count } of list) {
+  for (const { item, count } of inMakingOrder(list)) {
     if (!canBeMade(item)) continue;
     for (let made = 0; made < count; made += 1) {
       const next = makeOne(state, item);
