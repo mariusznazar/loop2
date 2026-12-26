@@ -16,6 +16,13 @@ export type NumberDraw = {
 };
 
 /**
+ * What a row says of a number of its kind: how it is drawn, or that it is fixed (D-472). A fixed
+ * number is the one the row gives: no chance draws it, and neither the maker's level nor a branch
+ * moves it.
+ */
+export type NumberRule = NumberDraw | "fixed";
+
+/**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
  * `clothing`, of `shield` and of `tool`. A piece of a kind carries each number its own row names
  * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` stays the clothing's.
@@ -61,11 +68,11 @@ export type ItemDef = {
    */
   keeping: "counted" | "piece-by-piece";
   /**
-   * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
-   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`,
-   * `shield` or `tool` is the centre of the draw.
+   * Present for a kind kept piece by piece: for each number its row gives the kind, how it is drawn
+   * for a piece or that it is fixed, by the name of the number (D-472, D-18). The number the row gives
+   * in `weapon`, `clothing`, `shield` or `tool` is the centre of the draw, or the fixed number itself.
    */
-  drawn?: Partial<Record<PieceNumberName, NumberDraw>>;
+  drawn?: Partial<Record<PieceNumberName, NumberRule>>;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
@@ -142,10 +149,11 @@ export type ItemDef = {
   /**
    * Present for a tool kept piece by piece (D-469): the minutes by which one piece of it shortens the
    * action it serves, and the uses it withstands before it breaks, which the wear of the piece reaches
-   * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`.
+   * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`. A tool
+   * that shortens no action gives no `shortening` (D-469), so its pieces hold none.
    */
   tool?: {
-    shortening: number;
+    shortening?: number;
     uses: number;
   };
   /**

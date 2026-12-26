@@ -2,7 +2,7 @@ import { ENCHANTMENTS, type EnchantmentKind } from "./data/enchanting.js";
 import {
   ITEMS,
   type ItemId,
-  type NumberDraw,
+  type NumberRule,
   type PieceKind,
   type PieceNumberName,
 } from "./data/items.js";
@@ -25,7 +25,8 @@ import type { GearSlot } from "./data/gear.js";
 /**
  * The numbers of a piece by their names, each one a number its kind's row gives the kind (D-471). A
  * piece holds the names of its kind (`pieceNumberNames`) and no other, so each name is optional in
- * the type, and a reader states by `!` that the kind of its piece names the number it reads.
+ * the type, and a reader states by `!` that the kind of its piece names the number it reads. The
+ * shortening is the one number a kind of its group may lack: a tool whose data give none holds none.
  */
 export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 
@@ -59,9 +60,9 @@ export function withoutMadeMark(piece: Piece): Piece {
 /**
  * The properties of a row that give a kind kept piece by piece its numbers, of which its row holds
  * one: the names of those numbers in the order they are drawn, and the one among them that the wear
- * of a piece of the kind reaches when the piece breaks. One step of the generator draws each number,
- * so the count of steps a piece takes does not depend on its maker. The order is a contract: it
- * fixes which step gives which number, and so the pieces of a seed.
+ * of a piece of the kind reaches when the piece breaks. One step of the generator draws each number
+ * that is not fixed, so the count of steps a piece takes does not depend on its maker. The order is a
+ * contract: it fixes which step gives which number, and so the pieces of a seed.
  */
 const NUMBERED = {
   weapon: { names: ["damage", "blows"], limit: "blows" },
@@ -91,9 +92,9 @@ export function takesEnchantment(
   );
 }
 
-/** Whether the draws of a row name the numbers given: each of them and no other. */
+/** Whether the draws and marks of fixed of a row name the numbers given: each of them and no other. */
 function drawsExactly(
-  drawn: Partial<Record<PieceNumberName, NumberDraw>>,
+  drawn: Partial<Record<PieceNumberName, NumberRule>>,
   names: readonly PieceNumberName[],
 ): boolean {
   return (
@@ -104,27 +105,34 @@ function drawsExactly(
 
 /**
  * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
- * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
- * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
- * draws name other numbers than those of its kind, or a tool that shortens an action with no verb and
- * target (`serves`). A tool that shortens nothing in the data needs none for its piece (D-469).
+ * limit, the centres of its numbers, which its row gives, and how it draws each or that it is fixed.
+ * The shortening is no number of a tool whose row gives none. A fault for an item that is counted, or
+ * whose row gives the numbers of none of `NUMBERED` or of more than one, or whose draws and marks name
+ * other numbers than the row gives, or a tool that shortens an action with no verb and target
+ * (`serves`). A tool that shortens nothing in the data needs none for its piece (D-469).
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
   names: readonly PieceNumberName[];
   limit: PieceNumberName;
   centres: PieceNumbers;
-  drawn: Partial<Record<PieceNumberName, NumberDraw>>;
+  drawn: Partial<Record<PieceNumberName, NumberRule>>;
 } {
   const row = ITEMS[item];
   const given = NUMBERED_PROPERTIES.filter(
     (property) => row[property] !== undefined,
   );
   const drawn = row.drawn ?? {};
+  const names = given
+    .slice(0, 1)
+    .flatMap((property): readonly PieceNumberName[] => NUMBERED[property].names)
+    .filter(
+      (name) => name !== "shortening" || row.tool?.shortening !== undefined,
+    );
   if (
     !keptPieceByPiece(item) ||
     given.length !== 1 ||
-    !drawsExactly(drawn, NUMBERED[given[0]].names) ||
+    !drawsExactly(drawn, names) ||
     (given[0] === "tool" &&
       (row.tool?.shortening ?? 0) > 0 &&
       row.serves === undefined)
@@ -132,7 +140,8 @@ function rowOfKind(item: ItemId): {
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
   return {
     kind: item,
-    ...NUMBERED[given[0]],
+    names,
+    limit: NUMBERED[given[0]].limit,
     centres: row[given[0]] as PieceNumbers,
     drawn,
   };
@@ -191,7 +200,8 @@ const LAST_LEVEL_WITH_BONUS = 4;
 
 /**
  * The new piece of a kind, its numbers drawn from the generator state given, and the state after
- * the draw (D-470, D-472, D-473). Each number is a whole number of the interval around the number of
+ * the draw (D-470, D-472, D-473). A fixed number is the one of the kind, takes no step and gets no
+ * addition of the maker. Each other number is a whole number of the interval around the number of
  * the kind that the row's width gives, moved up by the row's bonus for each level of the maker above
  * the first, up to `LAST_LEVEL_WITH_BONUS`; the blows more of the ranks of the maker that raise them
  * (`bindingBlowsOf`) are added at the making of a weapon, and of no other kind (D-562); each number
@@ -209,18 +219,25 @@ export function drawPiece(
   const steps = Math.min(makerLevel(kind, maker), LAST_LEVEL_WITH_BONUS) - 1;
   let current = state;
   const numbers = numbersOf(names, (name) => {
-    const { width, bonus } = drawn[name]!;
+    const rule = drawn[name]!;
+    if (rule === "fixed") return centres[name]!;
+    const { width, bonus } = rule;
     const step = nextRandom(current);
     current = step.state;
     const low = centres[name]! + steps * bonus - width / 2;
     return low + Math.floor(step.value * (width + 1));
   });
   if (maker !== null) {
-    for (const name of names)
-      numbers[name] = numbers[name]! + pieceNumberBonusOf(maker, kind, name);
+    for (const name of names) {
+      if (drawn[name] === "fixed") continue;
+      const binding =
+        name === "blows" && ITEMS[kind].weapon !== undefined
+          ? bindingBlowsOf(maker, kind)
+          : 0;
+      numbers[name] =
+        numbers[name]! + pieceNumberBonusOf(maker, kind, name) + binding;
+    }
   }
-  if (maker !== null && ITEMS[kind].weapon !== undefined)
-    numbers.blows = numbers.blows! + bindingBlowsOf(maker, kind);
   return {
     piece: { kind, numbers, wear: 0 },
     state: current,

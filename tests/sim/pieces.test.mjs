@@ -14,6 +14,7 @@ import {
 import { combatDamage } from "../../dist/browser/sim/program.js";
 import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
 import { skillProgress } from "../../dist/browser/sim/skills.js";
+import { toolShortening } from "../../dist/browser/sim/tools.js";
 import { wornOnce } from "../../dist/browser/sim/wear.js";
 
 /** The generator states of 600 map runs of seeds 1 to 600, each at the start of its stream of pieces. */
@@ -21,6 +22,7 @@ const STATES = Array.from({ length: 600 }, (_, index) =>
   streamState(index + 1, "piece"),
 );
 const NUMBERS = ["damage", "blows"];
+const NO_POCKETS = { pocket1: null, pocket2: null, pocket3: null };
 
 /** The craftsman's three trees of making, each at the given level, with the ranks given in each. */
 function maker(level, ranks = {}) {
@@ -749,4 +751,145 @@ test("a branch laid in the data raises its number of a piece at the making by it
     delete BRANCHES.laidShield;
     delete BRANCHES.laidElsewhere;
   }
+});
+
+/**
+ * Runs `body` with the row of a tool laid on the data as the item hone, its making grown by the tree of
+ * tools, and with the data as they were after it.
+ */
+function withHone(row, body) {
+  assert.ok(!Object.hasOwn(ITEMS, "hone"), "precondition: no item hone");
+  const pairs = SKILLS.toolCrafting.grownBy;
+  const pairCount = pairs.length;
+  ITEMS.hone = { ...AXE, name: "osełka", serves: undefined, ...row };
+  pairs.push({ action: "craft", item: "hone" });
+  try {
+    return body();
+  } finally {
+    pairs.length = pairCount;
+    delete ITEMS.hone;
+  }
+}
+
+/** A tool with no shortening, as a whetstone: its uses alone, which stand fixed. */
+const FIXED_USES = { tool: { uses: 12 }, drawn: { uses: "fixed" } };
+
+// Catches a fixed number drawn from an interval, moved by the level of the maker or raised by a branch,
+// a step of the generator taken for it, and the balance instrument's piece holding another number.
+test("a tool with fixed uses, made by a maker of level 4 with full „Wytrzymałe narzędzia”, has the uses of its data", () => {
+  // decision: D-472 "A number that the data mark as fixed, as the sharpenings of the whetstone are (D-955), is the one exception: no chance draws it, and neither the level of the maker nor a branch moves it."
+  const full = maker(4, { sturdyTools: 3 });
+  withHone(FIXED_USES, () => {
+    for (const state of STATES.slice(0, 60)) {
+      const made = drawPiece("hone", full, state);
+      assert.deepEqual(made.piece, {
+        kind: "hone",
+        numbers: { uses: 12 },
+        wear: 0,
+      });
+      assert.equal(made.state, state, "no step of the generator");
+      assert.deepEqual(drawPiece("hone", null, state), made);
+    }
+    assert.deepEqual(pieceOfKind("hone").numbers, { uses: 12 });
+  });
+  withHone({ ...FIXED_USES, drawn: { uses: { width: 0, bonus: 0 } } }, () => {
+    assert.equal(
+      drawPiece("hone", full, STATES[0]).piece.numbers.uses,
+      12 + 3 * 5,
+      "precondition: the branch reaches the making of this tool",
+    );
+  });
+});
+
+// Catches a fixed number that still takes a step of the generator, so that the number drawn after it
+// gets another step, and a branch that raises it beside a number that is drawn.
+test("a number fixed beside a drawn one takes no step of the generator and no branch, and the drawn one takes the first step", () => {
+  // decision: D-472 "A number that the data mark as fixed, as the sharpenings of the whetstone are (D-955), is the one exception: no chance draws it, and neither the level of the maker nor a branch moves it."
+  const row = {
+    tool: { shortening: 4, uses: 30 },
+    serves: AXE.serves,
+    drawn: { shortening: "fixed", uses: { width: 6, bonus: 2 } },
+  };
+  const ranks = maker(4, { sharperTools: 2 });
+  withHone(row, () => {
+    for (const state of STATES.slice(0, 60)) {
+      const step = nextRandom(state);
+      const made = drawPiece("hone", ranks, state);
+      assert.deepEqual(made.piece.numbers, {
+        shortening: 4,
+        // The interval of a level 4 maker: 30 + 3 * 2 - 3 to 30 + 3 * 2 + 3.
+        uses: 33 + Math.floor(step.value * 7),
+      });
+      assert.equal(made.state, step.state);
+    }
+  });
+});
+
+// Catches „Mocne wiązanie” adding its blows to a weapon whose blows are fixed.
+test("„Mocne wiązanie” adds no blows to a bound weapon whose blows are fixed", () => {
+  // decision: D-472 "A number that the data mark as fixed, as the sharpenings of the whetstone are (D-955), is the one exception: no chance draws it, and neither the level of the maker nor a branch moves it."
+  withLaidRows(() => {
+    ITEMS.blade = {
+      ...BLADE,
+      drawn: { ...BLADE.drawn, blows: "fixed" },
+      binding: true,
+    };
+    const bound = maker(4, { strongBinding: 3 });
+    for (const state of STATES.slice(0, 20))
+      assert.equal(drawPiece("blade", bound, state).piece.numbers.blows, 500);
+  });
+});
+
+// Catches a tool with no shortening refused, given a shortening of its own or by „Ostrzejsze narzędzia”,
+// or one that takes a step of the generator for the number it has not got.
+test("a tool whose data give no shortening has its uses alone, and „Ostrzejsze narzędzia” does nothing to it", () => {
+  // decision: D-472 "Of a tool to which the data give no shortening, as the pickaxe, none is drawn."
+  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
+  const row = { tool: { uses: 30 }, drawn: { uses: { width: 6, bonus: 2 } } };
+  withHone(row, () => {
+    assert.deepEqual(pieceOfKind("hone").numbers, { uses: 30 });
+    for (const state of STATES.slice(0, 60)) {
+      const made = drawPiece("hone", maker(3), state);
+      assert.deepEqual(Object.keys(made.piece.numbers), ["uses"]);
+      assert.equal(made.state, nextRandom(state).state);
+      assert.deepEqual(
+        drawPiece("hone", maker(3, { sharperTools: 2 }), state),
+        made,
+      );
+    }
+  });
+});
+
+// Catches a use shortened by a number that a piece has not got, which makes its minutes no number.
+test("a piece of a tool with no shortening, taken for a use, shortens it by nothing", () => {
+  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
+  const row = {
+    tool: { uses: 30 },
+    serves: AXE.serves,
+    drawn: { uses: { width: 6, bonus: 2 } },
+  };
+  withHone(row, () => {
+    const gear = {
+      gear: {},
+      gearPieces: { ...NO_POCKETS, pocket1: pieceOfKind("hone") },
+      backpackPieces: [],
+    };
+    assert.equal(toolShortening(gear, "gather", "stick"), 0);
+  });
+});
+
+// Catches a row that draws or fixes a number its tool does not give, or gives a number with neither.
+test("a row of a tool whose draws and marks of fixed name other numbers than it gives is named as a fault", () => {
+  for (const drawn of [
+    { uses: "fixed", shortening: "fixed" },
+    { shortening: "fixed" },
+    {},
+  ])
+    withHone({ tool: { uses: 12 }, drawn }, () => {
+      assert.throws(
+        () => pieceOfKind("hone"),
+        /pieces: hone is not a kind of piece with its draws/,
+        JSON.stringify(drawn),
+      );
+    });
 });

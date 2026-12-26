@@ -794,7 +794,8 @@ function gear(value: unknown): Gear {
  * The least and the most of each number of a piece (D-471). The blows, the minutes and the uses
  * start from 1, since a piece breaks at the blow, the minute or the use that reaches them; the
  * insulation, a whole percent (D-58), goes from 0 to 100; the shortening of a tool starts from 0,
- * since the flint shortens nothing in the data and only a branch raises it (D-469, D-562).
+ * since the flint shortens nothing in the data and only a branch raises it (D-469, D-562). A tool
+ * whose data give no shortening holds none, which its kind's names leave out.
  */
 const PIECE_NUMBER_BOUNDS: Record<
   PieceNumberName,

@@ -752,9 +752,9 @@ const AXE = {
  * body loads are made before the row is laid: a document made while it lies on the data counts the
  * tool in every holder, which the module's own data, read when it loaded, does not hold.
  */
-function withAxe(body) {
+function withAxe(body, row = AXE) {
   assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");
-  ITEMS.axe = AXE;
+  ITEMS.axe = row;
   try {
     return body();
   } finally {
@@ -821,6 +821,38 @@ test("a tool kept piece by piece with no use, a fractional or text number, or a 
     for (const [name, document] of refused)
       assertRefused(name, document, "shape");
   });
+});
+
+// invariant: save-version
+// Catches a load that asks a shortening of a tool whose data give none, so that its pieces are lost, or
+// admits one, a number the kind has not got.
+test("a tool whose data give no shortening loads with its uses alone, and is refused whole as shape with a shortening or no uses", () => {
+  // decision: D-472 "Of a tool to which the data give no shortening, as the pickaxe, none is drawn."
+  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
+  const usesAlone = {
+    ...AXE,
+    tool: { uses: 30 },
+    serves: undefined,
+    drawn: { uses: "fixed" },
+  };
+  const held = (numbers) => ({ kind: "axe", numbers, wear: 0 });
+  const loaded = withAxeInHand(held({ uses: 30 }));
+  const refused = [
+    ["a shortening of 0", held({ shortening: 0, uses: 30 })],
+    ["a shortening", held({ shortening: 4, uses: 30 })],
+    ["no uses", held({})],
+  ].map(([name, piece]) => [name, withAxeInHand(piece)]);
+  withAxe(() => {
+    const result = loadSavedGame(structuredClone(loaded));
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.state.team.characters[0].gearPieces.mainHand, {
+      kind: "axe",
+      numbers: { uses: 30 },
+      wear: 0,
+    });
+    for (const [name, document] of refused)
+      assertRefused(name, document, "shape");
+  }, usesAlone);
 });
 
 /** A piece of the toporek with its shortening, its uses and the wear it has borne (D-469, D-471). */

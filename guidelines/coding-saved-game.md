@@ -173,7 +173,8 @@ jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
 egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,
 D-471), każda w zakresie swojego typu (obrażenia i redukcja od 0, ciosy,
 minuty i użycia od 1, skrócenie narzędzia od 0, izolacja, w pełnych procentach, od 0
-i najwyżej 100, D-58), i ze zużyciem od 0 i mniejszym od jego własnej liczby, na
+i najwyżej 100, D-58; narzędzie, któremu dane nie dają skrócenia, nie nazywa tej
+liczby, a liczbę ustaloną wczytanie czyta jak każdą inną, bez porównania z danymi), i ze zużyciem od 0 i mniejszym od jego własnej liczby, na
 której pęka (ciosów broni i tarczy, minut ubrania, użyć narzędzia), bo zużycie
 równe tej liczbie oznacza egzemplarz już pęknięty. Liczba egzemplarzy każdego
 rodzaju trzymanego egzemplarzami jest równa liczbie jego egzemplarzy w każdym

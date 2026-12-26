@@ -81,7 +81,8 @@ export function backpackTool(
 
 /**
  * The minutes a use of `verb` on `target` takes off from the tool it takes: the shortening of the
- * piece `toolPocket` or `backpackTool` picks, and 0 where there is none or no gear is given (D-387).
+ * piece `toolPocket` or `backpackTool` picks, and 0 where there is none, where the piece holds no
+ * shortening (D-469) or no gear is given (D-387).
  */
 export function toolShortening(
   character: ToolGear | undefined,
@@ -90,7 +91,12 @@ export function toolShortening(
 ): number {
   if (character === undefined) return 0;
   const slot = toolPocket(character, verb, target);
-  if (slot !== null) return character.gearPieces[slot]!.numbers.shortening!;
-  const at = backpackTool(character, verb, target);
-  return at === null ? 0 : character.backpackPieces[at].numbers.shortening!;
+  const at = slot === null ? backpackTool(character, verb, target) : null;
+  const piece =
+    slot !== null
+      ? character.gearPieces[slot]
+      : at !== null
+        ? character.backpackPieces[at]
+        : null;
+  return piece?.numbers.shortening ?? 0;
 }
