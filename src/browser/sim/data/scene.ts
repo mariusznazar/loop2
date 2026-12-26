@@ -414,9 +414,9 @@ export const SCENE_PROPS = {
     mageFaces: "left",
     across: { mageAt: 150, mageFaces: "right" },
   },
-  // In the picture of the stones until the ore has one of its own.
+  // A stand-in until the human chooses one of the variants of this drawing (D-601).
   ore: {
-    picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
+    picture: { file: "ore.png", width: 17, height: 13, frames: 1 },
     place: { x: 59, y: 132 },
     mageAt: 21,
     mageFaces: "right",

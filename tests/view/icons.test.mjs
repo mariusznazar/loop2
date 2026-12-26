@@ -816,6 +816,7 @@ const PACK_OF_SPRITE = {
   "mage-start-torso.png": OWN_DRAWING,
   "moss.png": OWN_DRAWING,
   "mushrooms.png": OWN_DRAWING,
+  "ore.png": OWN_DRAWING,
   "region-las.png": "Pixel Crawler",
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",
