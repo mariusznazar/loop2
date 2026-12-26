@@ -38,7 +38,7 @@ export const ORE_ROWS = {
   slopeGully2: {
     opensAfter: "slopeGully",
     layout: "slope7",
-    time: "dawn",
+    time: "sunset",
     weather: "overcast",
     solving: { extractedHere: { item: "ore", count: 9 } },
     solvingText:
