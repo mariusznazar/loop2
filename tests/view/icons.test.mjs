@@ -443,7 +443,7 @@ test("the bandage's data names the icon file first-aid-kit.svg and its title on 
 });
 
 test("the icons of ore, pickaxe and whetstone are credited with their author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   assert.deepEqual(ICON_CREDITS.ore, {
     author: "Faithtoken",
     sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
@@ -462,7 +462,7 @@ test("the icons of ore, pickaxe and whetstone are credited with their author, th
 });
 
 test("the icons of Odłup and Rozłup are credited with their author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   assert.deepEqual(ICON_CREDITS.chisel, {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
