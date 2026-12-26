@@ -700,7 +700,7 @@ test("every resource of the map is defined in the resource data, with name and i
       ["kamień", "rock"],
       ["grzyb", "mushrooms"],
       ["zioło", "herbs-bundle"],
-      ["ruda", "rock"],
+      ["ruda", "ore"],
     ],
   );
   assert.deepEqual(RESOURCES.stone.plural, {
@@ -734,7 +734,7 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
       ["rock", "Rock icon"],
       ["mushrooms", "Mushrooms icon"],
       ["herbs-bundle", "Herbs bundle icon"],
-      ["rock", "Rock icon"],
+      ["ore", "Ore icon"],
     ],
   );
 });
@@ -1324,8 +1324,8 @@ test("the ore is a counted material that carries the mark of extraction with its
   assert.deepEqual(withoutPinnedWords(ITEMS.ore), {
     name: "ruda",
     plural: { few: "rudy", many: "rud" },
-    icon: "rock",
-    iconTitle: "Rock icon",
+    icon: "ore",
+    iconTitle: "Ore icon",
     revealedBy: { kind: "tileHolds", item: "ore" },
     keeping: "counted",
     extraction: {

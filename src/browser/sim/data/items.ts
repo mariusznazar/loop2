@@ -803,9 +803,8 @@ const ITEM_ROWS = {
     instrumental: "kilofem",
     genitive: "kilofa",
     plural: { few: "kilofy", many: "kilofów" },
-    // The hatchet's icon until the pickaxe has one of its own.
-    icon: "hatchet",
-    iconTitle: "Hatchet icon",
+    icon: "mining",
+    iconTitle: "Mining icon",
     description: "Narzędzie, którym odłupuje się rudę ze skały.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
@@ -830,9 +829,8 @@ const ITEM_ROWS = {
     accusative: "osełkę",
     instrumental: "osełką",
     plural: { few: "osełki", many: "osełek" },
-    // The stone wheel's icon until the whetstone has one of its own.
-    icon: "stone-wheel",
-    iconTitle: "Stone wheel icon",
+    icon: "stone-block",
+    iconTitle: "Stone block icon",
     description: "Osełka, która zastępuje kamień przy ostrzeniu.",
     revealedBy: { kind: "gathered", item: "ore" },
     keeping: "piece-by-piece",

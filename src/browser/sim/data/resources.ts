@@ -122,8 +122,8 @@ export const RESOURCES = {
     instrumental: "rudą",
     genitive: "rudy",
     plural: { few: "rudy", many: "rud" },
-    icon: "rock",
-    iconTitle: "Rock icon",
+    icon: "ore",
+    iconTitle: "Ore icon",
     description: "Twarda ruda, którą ze skały odłupuje tylko kilof.",
   },
 } as const satisfies Record<string, ResourceDef>;

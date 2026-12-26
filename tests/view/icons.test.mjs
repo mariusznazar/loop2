@@ -228,6 +228,9 @@ const TITLES = {
   "flint-spark": "Flint spark icon",
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
+  ore: "Ore icon",
+  mining: "Mining icon",
+  "stone-block": "Stone block icon",
   "sewing-needle": "Sewing needle icon",
   crowbar: "Crowbar icon",
   "foot-trip": "Foot trip icon",
@@ -276,6 +279,9 @@ const ITEM_ICONS = [
   { name: "tarcza ze skóry", icon: "tribal-shield" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
+  { name: "ruda", icon: "ore" },
+  { name: "kilof", icon: "mining" },
+  { name: "osełka", icon: "stone-block" },
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
@@ -292,7 +298,7 @@ const ACTION_ICONS = [
   { name: "Eksploruj", icon: "binoculars" },
   { name: "Wędruj", icon: "hiking" },
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
-  { name: "Zbierz, Obchód", icon: "grab" },
+  { name: "Zbierz, Obchód, Odłup, Rozłup", icon: "grab" },
   { name: "Wyrzuć", icon: "trash-can" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
@@ -430,6 +436,37 @@ test("the bandage's data names the icon file first-aid-kit.svg and its title on 
   assert.equal(ITEMS.bandage.icon, "first-aid-kit");
   assert.equal(ITEMS.bandage.iconTitle, "First aid kit icon");
   assert.ok(existsSync(`${ICONS}first-aid-kit.svg`));
+});
+
+test("the icons of ore, pickaxe and whetstone are credited with their author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  assert.deepEqual(ICON_CREDITS.ore, {
+    author: "Faithtoken",
+    sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS.mining, {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS["stone-block"], {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/stone-block.html",
+    changes: CHANGES,
+  });
+});
+
+test("the data names the icons of ore, pickaxe and whetstone with their titles, and their files exist", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  assert.equal(ITEMS.ore.icon, "ore");
+  assert.equal(ITEMS.ore.iconTitle, "Ore icon");
+  assert.equal(ITEMS.pickaxe.icon, "mining");
+  assert.equal(ITEMS.pickaxe.iconTitle, "Mining icon");
+  assert.equal(ITEMS.whetstone.icon, "stone-block");
+  assert.equal(ITEMS.whetstone.iconTitle, "Stone block icon");
+  for (const icon of ["ore", "mining", "stone-block"])
+    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
 test("the section credits the actions' icons after the two campfires', one line each, in the order of the data", () => {
