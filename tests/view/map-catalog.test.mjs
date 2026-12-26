@@ -198,8 +198,8 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     const { draw } = await mount(page, { solvedMaps: FOUR });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy 6 czeka", "Co daje lista po zasobach", "Postęp 4 z 37"],
-      "six open maps wait, and the four solved of the thirty-seven of the data",
+      ["Krainy 6 czeka", "Co daje lista po zasobach", "Postęp 4 z 39"],
+      "six open maps wait, and the four solved of the thirty-nine of the data",
     );
     const counters = all(page.root, ".tab-counter");
     assert.deepEqual(
@@ -212,7 +212,7 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     await draw({ solvedMaps: Object.keys(MAPS) });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy", "Co daje lista po zasobach", "Postęp 37 z 37"],
+      ["Krainy", "Co daje lista po zasobach", "Postęp 39 z 39"],
       "no map waits: nothing under „Krainy”",
     );
     assert.equal(all(page.root, ".tab-counter.invites").length, 0);
@@ -234,7 +234,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     ]);
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 19 rozwiązanych", "0 z 10 rozwiązanych", "0 z 8 rozwiązanych"],
+      ["4 z 19 rozwiązanych", "0 z 12 rozwiązanych", "0 z 8 rozwiązanych"],
       "the words of the computer layout; the counts are those of the data, the maps not opened included",
     );
     assert.equal(
@@ -247,7 +247,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     );
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 19", "0 z 10", "0 z 8"],
+      ["4 z 19", "0 z 12", "0 z 8"],
       "the window got narrower: the phone layout",
     );
     assert.equal(
@@ -359,11 +359,11 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
-    // Las holds nineteen maps in the data (maps.ts and the rungs of Las, D-466), Zbocze ten and Pustkowie
-    // eight; no map of the last two is open before Las — głębiej is solved.
+    // Las holds nineteen maps in the data (maps.ts and the rungs of Las, D-466), Zbocze twelve (with its two
+    // maps of ore, which slope opens) and Pustkowie eight; no map of the last two is open before Las — głębiej is solved.
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 19", "Zbocze · 0 z 10", "Pustkowie · 0 z 8"],
+      ["Las · 1 z 19", "Zbocze · 0 z 12", "Pustkowie · 0 z 8"],
       "the counter counts the maps not yet opened too, and a region with no open map stands",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
@@ -375,18 +375,18 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     );
     assert.deepEqual(
       regions.map((region) => all(region, ".maps-catalog-empty-place").length),
-      [17, 10, 8],
+      [17, 12, 8],
       "an empty place for each map of the region not yet opened, Las two of its nineteen known",
     );
     const places = all(page.root, ".maps-catalog-empty-place");
     assert.deepEqual(
       places.map((place) => place.textContent),
-      Array(35).fill(""),
+      Array(37).fill(""),
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      Array(35).fill("true"),
+      Array(37).fill("true"),
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
@@ -762,8 +762,8 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
 // a region out of the order of the regions, and a map out of the data's order inside its region.
 test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
-  // The fifteen maps this case solves, of the thirty-seven of the data; the other twenty-two stand unsolved, so
-  // the counters of the regions read 10 of 19, 2 of 10 and 3 of 8.
+  // The fifteen maps this case solves, of the thirty-nine of the data; the other twenty-four stand unsolved, so
+  // the counters of the regions read 10 of 19, 2 of 12 and 3 of 8.
   const solvedMaps = [
     "forestEdge",
     "forest",
@@ -786,7 +786,7 @@ test("the three walls stand in their regions, and each region lists its maps in 
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
       "Las · 10 z 19",
-      "Zbocze · 2 z 10",
+      "Zbocze · 2 z 12",
       "Pustkowie · 3 z 8",
     ]);
     assert.deepEqual(
@@ -818,6 +818,7 @@ test("the three walls stand in their regions, and each region lists its maps in 
           "Zbocze II",
           "Zbocze — rumowisko",
           "Zbocze — przełęcz",
+          "Zbocze — żleb",
         ],
         [
           "Pustkowie",
@@ -829,6 +830,32 @@ test("the three walls stand in their regions, and each region lists its maps in 
         ],
       ],
       "the walls: Las — wyręb after the rungs of Las, Zbocze — grań after Zbocze, Pustkowie — legowisko after Pustkowie",
+    );
+  });
+});
+
+// D-325: Zbocze — żleb, opened by Zbocze, asks eight ore extracted on the map, after its four hours of streak,
+// and its row in „Postęp” reads that count among its facts, as „8 × Ruda do wydobycia”, before the terrain.
+// Catches the ore fact left out of the line, the count of the other map, and the ore fact put after the terrain.
+test("the row of Zbocze — żleb reads „8 × Ruda do wydobycia” among its facts in „Postęp”, after the streak and before the terrain", async () => {
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
+  await withPage(async (page) => {
+    await mount(page, { solvedMaps: [...FOUR, "slope"] });
+    await press(tab(page.root, "Postęp"));
+    const [gully] = all(page.root, ".maps-list-item").filter(
+      (row) => row.getAttribute("href") === "#/mapy/slopeGully",
+    );
+    assert.ok(gully, "Zbocze — żleb is open once its opener is solved");
+    assert.equal(
+      gully.querySelector(".maps-catalog-facts").textContent,
+      "4 h · 8 × Ruda do wydobycia · bez ognia 33 min · krok 8 min",
+    );
+    assert.equal(
+      all(page.root, ".maps-list-item").some(
+        (row) => row.getAttribute("href") === "#/mapy/slopeGully2",
+      ),
+      false,
+      "the rung waits for its opener",
     );
   });
 });

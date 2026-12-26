@@ -67,8 +67,8 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   );
   assert.deepEqual(result.regions[1], {
     region: "Zbocze",
-    header: "Zbocze · 0 z 10",
-    count: "· 0 z 10",
+    header: "Zbocze · 0 z 12",
+    count: "· 0 z 12",
     rows: [
       {
         id: "slope",
@@ -83,7 +83,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         ],
       },
     ],
-    empty: 9,
+    empty: 11,
   });
   const ropeData = {
     ...MAPS,
@@ -123,7 +123,7 @@ test("importing the catalog touches no DOM", () => {
 
 // D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
 // in the data, a region with no open map included, which holds empty places alone, one for each of its maps
-// not yet opened (nineteen maps of Las, ten of Zbocze and eight of Pustkowie in the data; none of the last two
+// not yet opened (nineteen maps of Las, twelve of Zbocze and eight of Pustkowie in the data; none of the last two
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
@@ -142,10 +142,10 @@ test("„Postęp” gives every region of the data with its heading, a region wi
     },
     {
       region: "Zbocze",
-      header: "Zbocze · 0 z 10",
-      count: "· 0 z 10",
+      header: "Zbocze · 0 z 12",
+      count: "· 0 z 12",
       rows: [],
-      empty: 10,
+      empty: 12,
     },
     {
       region: "Pustkowie",
@@ -448,15 +448,15 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ["forestPack2", false],
     ],
   );
-  assert.equal(postep.regions[1].header, "Zbocze · 0 z 10");
+  assert.equal(postep.regions[1].header, "Zbocze · 0 z 12");
   assert.deepEqual(
     postep.regions[1].rows.map((row) => [row.id, row.solved]),
     [["slope", false]],
   );
   assert.equal(
     postep.regions[1].empty,
-    9,
-    "the nine maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
+    11,
+    "the eleven maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
   );
   assert.equal(postep.regions[2].header, "Pustkowie · 0 z 8");
   assert.deepEqual(
@@ -474,7 +474,7 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
 // Las — wyręb after Las — głębiej IV, Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze.
 // With each opener solved, the walls, Martwa strefa, which Las — jar opens, and the four order maps, which
 // Zbocze opens, stand on „Postęp” as open maps; the empty places left are the maps not yet opened of each
-// region: five in Las, five in Zbocze and four in Pustkowie. Catches a wall or an order put at the end of
+// region: five in Las, six in Zbocze (Zbocze — żleb, which slope opens, among its open maps) and four in Pustkowie. Catches a wall or an order put at the end of
 // its region where D-466 puts it elsewhere, or in another region.
 // The opening after the wrong map is caught by the rung test above, which counts the empty places.
 test("„Postęp” shows the three walls in their regions, each right after its opener, in the data's order", () => {
@@ -497,16 +497,16 @@ test("„Postęp” shows the three walls in their regions, each right after its
       ],
     }),
   );
-  assert.equal(postep.counter, "11 rozwiązanych z 23 poznanych");
+  assert.equal(postep.counter, "11 rozwiązanych z 24 poznanych");
   assert.deepEqual(
     postep.regions.map((region) => region.header),
-    ["Las · 9 z 19", "Zbocze · 1 z 10", "Pustkowie · 1 z 8"],
+    ["Las · 9 z 19", "Zbocze · 1 z 12", "Pustkowie · 1 z 8"],
   );
   assert.deepEqual(
     postep.regions.map((region) => [region.region, region.count]),
     [
       ["Las", "· 9 z 19"],
-      ["Zbocze", "· 1 z 10"],
+      ["Zbocze", "· 1 z 12"],
       ["Pustkowie", "· 1 z 8"],
     ],
   );
@@ -529,13 +529,20 @@ test("„Postęp” shows the three walls in their regions, each right after its
         "forestRavine2",
         "forestPack2",
       ],
-      ["slope", "slopeRidge", "slope2", "slopeScree", "slopePass"],
+      [
+        "slope",
+        "slopeRidge",
+        "slope2",
+        "slopeScree",
+        "slopePass",
+        "slopeGully",
+      ],
       ["wasteland", "wastelandDen", "wasteland2", "deadZone"],
     ],
   );
   assert.deepEqual(
     postep.regions.map((region) => region.empty),
-    [5, 5, 4],
+    [5, 6, 4],
   );
 });
 
@@ -694,4 +701,36 @@ test("the counter of „Postęp” declines the open maps and the solved ones by
   ];
   for (const [solvedMaps, postep] of cases)
     assert.equal(catalogLines(input({ solvedMaps })).counter, postep);
+});
+
+// D-325: Zbocze — żleb, opened by Zbocze, asks four hours without a change of the program and eight ore
+// extracted on the map, and its rung Zbocze — żleb II, opened by it, asks nine of them with the same streak.
+// Both stand in Zbocze's region, the rung after its opener. Their rows read the ore as „{n} × Ruda do
+// wydobycia”, after the streak and before the terrain, as the other pieces do; the terrain is the opener's
+// (7 °C gives 33 minutes without fire, the step of 8 minutes is the opener's). Catches the count of the
+// other map, the ore fact put before the streak or after the terrain, and a rung row that keeps the count of
+// its opener.
+test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do wydobycia” among their facts, after the streak and before the terrain", () => {
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
+  const opened = input({
+    solvedMaps: ["forestEdge", "forest", "forestDeep", "slope"],
+  });
+  const gully = rowOf(catalogLines(opened).regions[1].rows, "slopeGully");
+  assert.deepEqual(gully.facts, [
+    plain("4 h"),
+    plain("8 × Ruda do wydobycia"),
+    plain("bez ognia 33 min"),
+    plain("krok 8 min"),
+  ]);
+  const rung = input({
+    solvedMaps: ["forestEdge", "forest", "forestDeep", "slope", "slopeGully"],
+  });
+  const rungRow = rowOf(catalogLines(rung).regions[1].rows, "slopeGully2");
+  assert.deepEqual(rungRow.facts, [
+    plain("4 h"),
+    plain("9 × Ruda do wydobycia"),
+    plain("bez ognia 33 min"),
+    plain("krok 8 min"),
+  ]);
+  assert.equal(rungRow.name, "Zbocze — żleb II");
 });
