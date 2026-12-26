@@ -105,7 +105,7 @@ test("the backpack of a map run gives the number of whetstones alone", () => {
 // Catches a pickaxe or a whetstone left out of what „Wytwarzanie narzędzi” grows: „Sprawne ręce”
 // shortens the making of the things of its tree alone.
 test("„Sprawne ręce” of „Wytwarzanie narzędzi” shortens the making of the pickaxe and of the whetstone in the pick", () => {
-  // decision: D-955 "The whetstone holds 4 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making."
+  // decision: D-955 "The whetstone holds 6 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making."
   const team = createCharacter(
     withEdgeSolved(newKnowingGame()),
     "Ola",

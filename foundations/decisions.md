@@ -15807,17 +15807,17 @@ The whetstone is the first thing made of ore: the craftsman makes it of two ores
 
 „Naostrz” uses up a stone from the backpack where the backpack holds one, and only where it holds none does it take one use from the whetstone, of several from the one that came first to the backpack. A whetstone at its last use breaks and leaves the backpack.
 
-The whetstone holds 4 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making. The number is a starting value in the data (D-18).
+The whetstone holds 6 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making. The number is a starting value in the data (D-18).
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-469 · derives from D-472 · derives from D-561 · derives from D-562 · derives from D-953
 - **Verification:** No invariant and no test checks the making of the whetstone, its fixed number of sharpenings, or that „Naostrz” uses a stone before it. An agent compares a change with that part:
-  - complies: „Naostrz — Kilof” with a stone and a whetstone in the backpack using up the stone; the same with no stone taking one use from the whetstone that came first; a whetstone of a maker with „Wytrzymałe narzędzia” in full holding 4 sharpenings
-  - violates: a whetstone used while a stone lies in the backpack; a whetstone of 19 sharpenings from the branches of its maker; a whetstone giving back fewer uses than a stone
+  - complies: „Naostrz — Kilof” with a stone and a whetstone in the backpack using up the stone; the same with no stone taking one use from the whetstone that came first; a whetstone of a maker with „Wytrzymałe narzędzia” in full holding 6 sharpenings
+  - violates: a whetstone used while a stone lies in the backpack; a whetstone of 21 sharpenings from the branches of its maker; a whetstone giving back fewer uses than a stone
 - **Origin:** none
 
-*Rationale:* The first thing of ore is of use at once and weaker than what a furnace gives later. With the stone taken first the stones leave the backpack and make room for the ore; with the whetstone first they would stay and take that room. Each rank of „Wytrzymałe narzędzia” adds uses to every tool of its tree, and added to 4 sharpenings they would make a whetstone last almost five times as long, so its number is fixed. Accepted with it: only a craftsman with „Ostrzenie” has a use for it and the mage gets nothing from it; it solves for the player a part of the question of a map with ore, how many stones to take; the player does not choose whether the stone or the whetstone goes first, a choice that a separate action for the whetstone would give at the price of one more action in the list.
+*Rationale:* The first thing of ore is of use at once and weaker than what a furnace gives later. With the stone taken first the stones leave the backpack and make room for the ore; with the whetstone first they would stay and take that room. Each rank of „Wytrzymałe narzędzia” adds uses to every tool of its tree, and added to 6 sharpenings they would make a whetstone last 3.5 times as long, so its number is fixed. The number is 6 because, by a simulation of the product's own people on „Zbocze — żleb”, whose record is not open to a reader of the repository, with the ore that map asks for and a whetstone of 4 or 5 sharpenings the best stock of stones wins over one whetstone brought. Accepted with it: only a craftsman with „Ostrzenie” has a use for it and the mage gets nothing from it; it solves for the player a part of the question of a map with ore, how many stones to take; the player does not choose whether the stone or the whetstone goes first, a choice that a separate action for the whetstone would give at the price of one more action in the list.
 *Rejected:* a club with ore, a weapon for the craftsman and the mage — the programs of a fight hardly change, and whoever takes it to later maps of the mage has it a little easier; both things — two things to balance and to draw.
 
 ### D-957 — Where does the player read the wear of a pickaxe and of a whetstone?

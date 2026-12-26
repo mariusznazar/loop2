@@ -58,7 +58,7 @@ test("a pickaxe has uses alone: 27 to 33 from a maker of level 1, 33 to 39 from 
 
 // Catches a whetstone whose sharpenings chance draws, or which the maker's level or a branch moves.
 test("a whetstone holds 6 uses from a maker of level 1, of level 4 and with the branches in full", () => {
-  // decision: D-955 "The whetstone holds 4 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making."
+  // decision: D-955 "The whetstone holds 6 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making."
   for (const maker of [toolMaker(1), toolMaker(4), toolMaker(4, FULL)])
     assert.deepEqual(usesRange("whetstone", maker), [6, 6]);
   assert.deepEqual(pieceOfKind("whetstone").numbers, { uses: 6 });

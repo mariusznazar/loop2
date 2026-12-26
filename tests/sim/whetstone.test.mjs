@@ -1,7 +1,7 @@
 // The whetstone in place of a stone at „Naostrz” (D-955, D-561): the stone goes first, then one use of
 // the whetstone that came first to the backpack, which breaks at its last use. Every number below is
-// written out by hand: a whetstone holds 4 uses, and a sharpening gives 10 uses back to a hatchet and
-// 20 to a pickaxe, in 10 game minutes.
+// written out by hand: the whetstones are made here with 4 uses, and a sharpening gives 10 uses back
+// to a hatchet and 20 to a pickaxe, in 10 game minutes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
