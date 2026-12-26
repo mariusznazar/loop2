@@ -1502,9 +1502,9 @@ function archetypeFigure(
 }
 
 /**
- * The numbers of made pieces of counted items of a map run (D-469): each from 1 up to what the
- * backpack of the run holds of that item, since the two are fields of one document that agree
- * (D-213). Whether the map asks for the item is not compared.
+ * The numbers of pieces of counted items made or extracted in a map run (D-136, D-469): each from 1
+ * up to what the backpack of the run holds of that item, since the two are fields of one document
+ * that agree (D-213). Whether the map asks for the item is not compared.
  */
 function madeHereCounts(
   value: unknown,

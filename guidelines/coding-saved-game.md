@@ -193,8 +193,10 @@ zaklęcie z egzemplarzem, a złe zaklęcie zabiera ten jeden egzemplarz.
 Egzemplarz przebiegu mapy — w plecaku i wyposażeniu przebiegu oraz wyniku walki —
 może nieść znak zrobienia na tej mapie (D-136): klucz `madeHere` nieobecny albo
 `true`. W skrzynce i u postaci drużyny jest kluczem obcym. Liczby
-`madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami, a każda
-jest od 1 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu.
+`madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami,
+zrobionych albo wydobytych na tej mapie (sznur, ruda), a każda jest od 1
+i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu. Czy mapa
+o przedmiot prosi, wczytanie nie sprawdza (D-213).
 
 Tura walki w zapisie wyniku walki (`exchange`) może nieść `creatureEffects`, czyli
 to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy
