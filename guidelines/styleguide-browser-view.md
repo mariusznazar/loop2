@@ -468,6 +468,24 @@ Każdy ekran ma w tym przewodniku własną sekcję pod `## Rules`, po regułach 
 
 Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w tej samej zmianie do reguł ogólnych przewodnika, żeby każda reguła stała w jednym miejscu. Kod ukończonego ekranu jest wzorem do porównania, nie jego specyfikacją, tak jak makieta: agent zmieniający ekran albo budujący podobny czyta kod, i recenzent też, a wiążą decyzje, reguły ogólne i lista ekranu. Opis trzymany obok kodu, który pokazuje to samo, rozrasta plik z każdym ekranem i się starzeje, a każdy agent czyta plik w całości. Przegląd zmiany ekranu porównuje ekran z regułą i z jego sekcją.
 
+### What a general rule holds
+
+- **Decision:** D-931
+- **Invariant:** none
+- **Good:** Z reguły ogólnej znika zdanie o tym, w którym pliku stoi czas animacji, a zdanie, dla którego nie znaleziono innego miejsca, zostaje.
+- **Bad:** Z reguły ogólnej znika zdanie o wszystkich ekranach, bo to samo mówi reguła w sekcji jednego ekranu, albo zdanie o odstępstwie kontrolki, które widać tylko w arkuszu stylów.
+
+Zdanie reguły ogólnej wolno usunąć tylko w dwóch przypadkach:
+
+- stoi gdzie indziej: w zdaniu wiążącym decyzji, w niezmienniku, w innej regule przewodnika albo w teście z `npm test`, który nie przechodzi, gdy ktoś je złamie. Tamto miejsce obejmuje co najmniej te same przypadki: reguła w sekcji jednego ekranu nie zastępuje zdania o wszystkich ekranach. Dla samego powodu, że stan nie dotyczy kontrolki, wystarcza strona wszystkich stanów (D-45);
+- tylko spisuje stan kodu, na przykład w którym pliku stoi czas której animacji. Zdanie, wbrew któremu zmiana kodu byłaby błędem, jest wymaganiem i zostaje.
+
+Sam kod, arkusz stylów ani komentarz nie są takim innym miejscem, więc odstępstwo kontrolki od listy stanów, które widać tylko w kodzie, zostaje ze ścieżką i powodem. Zdanie, dla którego miejsca nie znaleziono, zostaje.
+
+Do reguł ogólnych wolno dopisać tylko wymaganie, które nie stoi jeszcze w żadnym z tych miejsc i nie spisuje stanu kodu. Reguła z listy ekranu, którą dostaje drugi ekran, dalej przechodzi do reguł ogólnych (reguła Sections of screens).
+
+Długość całego przewodnika ogranicza D-931.
+
 ### A stylesheet of its own for each screen and each shared part
 
 - **Decision:** D-421 · D-408 · D-28 · D-282 · D-396 · D-600

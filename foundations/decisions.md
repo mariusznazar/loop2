@@ -6172,10 +6172,11 @@ The styleguide of the browser view, `guidelines/styleguide-browser-view.md`, hol
 - **Scope:** browser-view · agent-workflow
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a change that adds a requirement to the styleguide and removes text the styleguide repeats, so that the file stays within 170 000 characters
-  - violates: a change that takes the file above 170 000 characters with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
+- **Verification:** No invariant and no test checks that only a change of this decision raises the
+  limit, only when no repeated text is left to remove, and that no rule is moved out of the
+  repository to meet it. An agent compares a change with that part:
+  - complies: a change that makes room for a new requirement by removing text the styleguide repeats
+  - violates: the limit its test holds raised with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
 - **Origin:** none
 
 *Rationale:* An agent that changes a screen reads the styleguide whole, together with the other guidelines of the browser view, and every character of it takes room from the task and the code. A shortening alone does not hold: on 2026-12-26 the general rules stood 27 percent above their length after a shortening of eight days earlier, a measurement the product's own people made and whose record is not open to a reader of the repository. The limit stands on the whole file, since a limit on the general rules alone could be passed by text in the section of a screen. A rule moved out of the repository no longer reaches the agent that changes a screen. Accepted with it: an addition that does not fit, where nothing is repeated, waits for a change of this decision.
