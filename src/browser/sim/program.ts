@@ -53,8 +53,8 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
-import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
-import { patchRefusal, sharpenRefusal } from "./mending.js";
+import { blowsLostIn } from "./wear.js";
+import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
   campfireHere,
   dismantleRefusal,
@@ -513,64 +513,6 @@ export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
     slots.find((slot) => gear[slot] === null) ??
     (slots.length === 1 ? slots[0] : null)
   );
-}
-
-/**
- * Why „Napraw — {rzecz}” cannot repair `item` now (D-380, D-145): null where it can. The hand comes
- * first: another item in the main hand, „w ręku: {rzecz}”, or none, „w ręku: nic”, since the repair
- * takes nothing into an empty hand; then the wear, „za małe zużycie: {n} z {m} ciosów”, {n} being the
- * blows the item in the hand has lost — those of the piece the hand holds, for a kind kept piece by
- * piece (D-471) — and {m} the blows the mark of repair of its row gives back, which it must have lost at
- * least; then the lack of the piece the repair uses up. A reason about the state of things stands
- * before the lack in the backpack. `item` is a target of the action, so its row carries the mark.
- */
-function repairRefusal(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
-  item: ItemId,
-): string | null {
-  const repair = ITEMS[item].repair!;
-  const held = character.gear[WIELDING_SLOT];
-  if (held === null) return "w ręku: nic";
-  if (held !== item) return `w ręku: ${itemName(held)}`;
-  const lost = blowsLostIn(character, WIELDING_SLOT, item);
-  if (lost < repair.blows)
-    return `za małe zużycie: ${lost} z ${repair.blows} ciosów`;
-  return holds(character.backpack, repair.uses)
-    ? null
-    : lacking(character.backpack, repair.uses);
-}
-
-/**
- * The backpack, the pieces of the gear and the counts of blows after „Napraw — {rzecz}” repaired the
- * `item` in the main hand (D-145): the piece the repair uses up taken out of the backpack and the blows
- * its mark gives back taken off the wear of the item in the hand — of its piece, where the item is kept
- * piece by piece (D-471), and of the count of its kind otherwise; null where it cannot be carried out,
- * in the cases `repairRefusal` names. Inputs are not changed.
- */
-export function repaired(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
-  item: ItemId,
-): Pick<RunCharacter, "backpack" | "gearPieces" | "wear"> | null {
-  if (repairRefusal(character, item) !== null) return null;
-  const { uses } = ITEMS[item].repair!;
-  const backpack = {
-    ...character.backpack,
-    [uses.item]: character.backpack[uses.item] - uses.count,
-  };
-  if (!keptPieceByPiece(item))
-    return {
-      backpack,
-      gearPieces: character.gearPieces,
-      wear: repairedWear(character.wear, item),
-    };
-  return {
-    backpack,
-    gearPieces: {
-      ...character.gearPieces,
-      [WIELDING_SLOT]: repairedPiece(character.gearPieces[WIELDING_SLOT]!),
-    },
-    wear: character.wear,
-  };
 }
 
 /**

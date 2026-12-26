@@ -12,13 +12,12 @@ import {
   equipped,
   flintLightCount,
   natureEnergyCost,
-  repaired,
 } from "./program.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
-import { patched, sharpened } from "./mending.js";
+import { patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { wornOnce } from "./wear.js";
