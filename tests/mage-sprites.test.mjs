@@ -535,7 +535,7 @@ test("the command names a file of its character that it no longer makes, and lea
     );
 });
 
-test("the command with an argument refuses with a usage line and writes nothing", (t) => {
+test("the command with an argument it does not know refuses with a usage line and writes nothing", (t) => {
   const root = scratch(t);
   writeMaterials(root);
   assertUsage(runCopy(root, ["surplus"]));
