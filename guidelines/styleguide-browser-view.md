@@ -6,8 +6,7 @@
 ## When to read
 
 Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
-`foundations/part_map.md`. Styleguide przyjmuje szablon przypiętego the-way
-bez odstępstw zgodnie z D-38.
+`foundations/part_map.md`.
 
 ## Roles
 
@@ -932,9 +931,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 - **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
-- **Bad:** Tło `highlight` pod kursorem na wierszu reguły, która wygrywa; „Usuń warunek” w wierszu warunku obok jego zdania.
-
-Pliki: lista `src/browser/view/rule-list.tsx` z wierszem i nagłówkiem `src/browser/view/rule-row.tsx` i przeciąganiem `src/browser/view/rule-drag.ts`; edycja `src/browser/view/rule-editing.tsx` z `src/browser/view/rule-panel.tsx`, warunkiem `src/browser/view/condition-field.tsx` i wyborami `src/browser/view/rule-pick.tsx`; arkusz `src/browser/program-panel.css` — wiersze, ramki warunku i nawiasu, układ telefonu. Znak wyjaśnienia i jego wyjaśnienie: `src/browser/view/rule-fault.tsx`.
+- **Bad:** none
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -944,20 +941,17 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, a w zwiniętej grupie ze znakiem wyjaśnienia (D-305) znak przed sumą „Wykonano”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
 - Reguły grupy, jej „+ reguła” i „Pusta grupa — przepuszcza dalej.” (D-301) stoją wcięte o `--space-m`, w telefonie o `--space-s`; wiersze rozdziela linia `divider` o grubości `--frame-width`, a grupy taka linia z odstępem `--space-l` po ostatniej części grupy i `--space-m` nad nagłówkiem, oba należące do grupy. Powód: widać, gdzie kończy się reguła, a reguła przeciągnięta nad odstępem ląduje w grupie.
 - Napis „tu wyląduje” stoi na prawym końcu swojej linii w `text-strong` na `panel`. Powód: wiersz pod napisem nie prześwituje.
-- Zdanie „Zmiana zeruje passę tego przejścia.” (D-302) stoi na dole edycji kopii nad przyciskami; na mapie, która jest zamówieniem, stoi w tym miejscu zdanie „Zmiana zeruje passę i licznik zamówienia.” (D-302), a „Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.” pod warunkiem grupy, oba w `text-secondary`. Powód: oba są wyjaśnieniem (D-40).
+- Zdanie „Zmiana zeruje passę tego przejścia.” albo „Zmiana zeruje passę i licznik zamówienia.” (D-302) i zdanie „Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.” stoją w `text-secondary`. Powód: są wyjaśnieniem (D-40).
 - Słowo łącznika, „i” albo „lub”, stoi przed częścią listy w kolumnie jednej szerokości, w `text-label`, na linii pierwszego wiersza części, a przed listą głębszą niż czwarta nad nią; pierwsza część stoi bez słowa. Powód: części jednej listy zaczynają się w jednym miejscu.
 - „W nawias” listy to mały zwykły przycisk, dla czytnika „Lista w nawias”, w górnej linii ramki za przełącznikiem i jego linią (D-516); „Usuń nawias” stoi na prawym końcu tej linii, a linia za wąska łamie się w dwie. Powód: kontrolki listy stoją tam, gdzie lista się zaczyna, a działania wiersza pod jego „⋯”.
 - Otwarty wiersz warunku jest wybrany w swojej grupie, a to, co rozwija — wybór warunku, liczba, cel — stoi pod nim w ramce warunku, wcięte, z linią w `selected` po lewej (D-279), na tle `panel`, w obu układach, i nie cofa się ani o kolumnę słów, ani o nawias. Powód: wybór stoi pod wierszem, który zmienia, w ramce jego własnej listy.
-- „+ warunek” i „+ nawias” pod każdą listą to małe zwykłe przyciski, nigdy wyłączone: pierwszy dokłada na końcu listy wiersz „Zawsze”, drugi nawias z jednym takim wierszem i łącznikiem innym niż listy, a nowy wiersz otwiera się na wyborze warunku z fokusem; zmiana za głęboka dla sprawdzenia programu niczego nie zmienia. Powód: granicy głębokości pilnuje sprawdzenie programu (D-491), nie wygląd przycisku.
-- „W nawias” wiersza bierze go w nowy nawias z łącznikiem innym niż jego listy, a warunek z jednego wiersza liczy się przy tym jako lista „wszystkie”; „W nawias” listy bierze ją w nową listę z łącznikiem innym niż jej. Przesunięcie zamienia wiersz z całym sąsiednim nawiasem, do nawiasu nie wchodzi i na końcu listy jest wyłączone; nawias nie ma przesunięć. Nawias, z którego znika ostatnia część, znika z nią, lista na górze z jednym wierszem ustępuje temu wierszowi, a „Usuń warunek” jedynego wiersza jest wyłączone. Żadna zmiana nie pyta (D-303), a każda, po której zapisany warunek jest inny, zmienia regułę, także przestawienie wierszy. Powód: warunek ma jedną postać, którą sprawdzenie programu oddaje bez zmiany.
-- Po „W nawias” wiersza i przesunięciu wiersz zostaje otwarty na tym samym polu w nowym miejscu, a fokus idzie na jego „⋯”, po „W nawias” listy — na ten przycisk w nowym miejscu. Po usunięciu fokus dostaje wiersz na miejscu usuniętej części, inaczej wiersz przed nią, inaczej „+ warunek” jej listy, a usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu; po zdjęciu samych nawiasów fokus idzie na pierwszy wiersz, który nawias trzymał. Fokus czeka, aż edycja narysuje nowy program. Powód: reguła Focus does not fall to the page.
-- Element, którego gra już nie ma (D-547), stoi na swoim miejscu z napisem „nie działa w tej wersji: {nazwa}”, a jego reguła jest pomijana. W wierszu reguły i w nagłówku grupy napis stoi w `warning` (`rule-gone`), bez ikony i czasu, a powodu nie powtarza się obok, bo sam już mówi, co nie działa. W polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Na liście wyprawy pozycja pokazuje napis w `warning` (`trip-gone`) z liczbą, strzałkami i przyciskiem usunięcia. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
+- Usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu. Powód: reguła Focus does not fall to the page.
+- Element, którego gra już nie ma (D-547): na liście wyprawy jego napis stoi w `warning` (`trip-gone`), a w polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
-- Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Stoi w kolumnie po prawej wiersza, obok czasu i „Wykonano {n}×”, a w nagłówku zwiniętej grupy przed jej sumą „Wykonano”, gdy któraś z jej reguł ma znak. Nie bierze `accent` (D-499) ani tła stanu reguły, `rule-winning` ani `rule-running` (D-308); pod kursorem ma tło `highlight` jak każdy wspólny przycisk. Czytnik ekranu czyta jego słowa tak, że mówi, co się rozwinie, i czy wyjaśnienie stoi otwarte (`aria-expanded`). Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
-- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
-- Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku. Kliknięcie w niego rozwija grupę i wyjaśnienie pierwszej od góry reguły ze znakiem; przy rozwiniętej grupie nagłówek znaku nie pokazuje, bo stoi przy każdej regule osobno. Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie (D-295, D-305).
+- Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
+- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396). Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
 - Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
-- „Pokaż obie reguły” wyróżnia oba wiersze, reguły ze znakiem i regułę, która jest jej przyczyną, obrysem w `warning` wewnątrz ich krawędzi, nigdy tłem, więc tło wiersza, który wygrywa, i jego belka zostają widoczne. Obrys trwa, aż wyjaśnienie zostanie zwinięte. Obrys nie jest ramką przy tekście w sensie D-279, bo mówi o regułach, nie o tekście w wierszu. `warning` ma już co najmniej 4,5:1 na pięciu tłach, więc obrys nie dokłada pary do sprawdzenia. Powód: tło wiersza mówi o stanie reguły (D-308), a obrys w `accent` byłby zaproszeniem do działania, którego tu nie ma (D-811, D-499).
+- „Pokaż obie reguły” wyróżnia oba wiersze obrysem wewnątrz ich krawędzi (D-811), więc belka stanu wiersza zostaje widoczna. Powód: tło i belka wiersza mówią o stanie reguły (D-308).
 - Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
 
 ### Hints of the tutorial
@@ -967,16 +961,10 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
 
-Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `src/browser/sim/first-rule.ts` i `src/browser/sim/pick-reading.ts`.
-
-Miejsce ramki kroku przy jego elemencie i przewinięcie strony, które krok robi, by objąć oba, określa D-536, a resztę D-501, D-482, D-525 i D-529.
-
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem (D-286) i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Zdanie o stracie stoi jasne, a zdanie bez przycisku, takie jak „Adres e-mail potwierdzony.”, zostaje przyciemnione. Powód: to miejsca, których gracz nie może stracić z oczu.
-- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
-- Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
-- Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
+- Ramka kroku i okno nigdy nie sprawiają, że strona przewija się w bok.
+- Kliknięcie w przycisk okna nie przewija strony, także gdy zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk.
 
 ### The style of the mage and of the wolf
 
@@ -994,12 +982,6 @@ a obok nich w grze stoją w tym stylu rzemieślnik
 z krawędzią ciemniejszą niż u wilka, w większości prawie czarną)
 i lis (`assets/sprites/fox-*.png`). Postacie różnią się od siebie sylwetką,
 a nie samym kolorem, i tak samo zwierzęta, także na późniejszych rysunkach.
-Materiały maga stoją w `assets/sprite-sources/mage/`, a materiały rzemieślnika w
-`assets/sprite-sources/craftsman/`. Skrypty `node scripts/mage-sprites.mjs` i
-`node scripts/craftsman-sprites.mjs` składają z nich dla każdej warstwy — ciała bez ubrania,
-ubrania startowego trzech miejsc i każdej rzeczy noszonej — obrazek klatek stania, biegu i śmierci
-i obrazek rysunków części, a osobno arkusz schylania w ubraniu startowym; gotowych plików nie
-poprawia się ręcznie. Gra kładzie warstwy tego, co postać nosi, na jej ciele, jedną na drugiej.
 Jak dodać rzecz noszoną, mówi sekcja „A new worn thing” skilla
 `.claude/skills/loop2-scene-art/SKILL.md`. Liczby i kolory niżej odczytano
 z rysunków maga i wilka, liczby w pikselach obrazka z pierwszej klatki stania.
@@ -1308,8 +1290,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 Makieta — także zrzut ekranu gry loop pod https://kantarion.bieda.it/, od
 której loop2 zaczyna wygląd — jest wzorcem, z którym porównuje się ekran, nie
 jego specyfikacją. Znaczenia na ekranie biorą się ze styleguide'u, a wartości
-z pliku tokenów. Kolor odczytany z makiety nie staje się przez to wartością
-roli: wartość i jej źródło ustala się z człowiekiem.
+z pliku tokenów.
 
 ### Plan of a user-interface change
 
