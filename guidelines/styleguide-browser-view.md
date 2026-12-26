@@ -814,84 +814,41 @@ fokusu klawiatury na ten ekran nie przewija strony. Powód: pasek menu jest drog
 
 - **Decision:** D-280 · D-330 · D-329 · D-281 · D-277 · D-276 · D-275 · D-285 · D-157 · D-97 · D-208 · D-262 · D-44 · D-40 · D-39 · D-43 · D-47 · D-410 · D-411 · D-396 · D-482 · D-42 · D-279 · D-499
 - **Invariant:** none
-- **Good:** Pozycja „Programy” na ekranie Programy w `text-strong` z linią w `accent` u dołu, a „Wyloguj” w menu „Konto”, które po odpowiedzi serwera stoi otwarte ze zdaniem wyniku; po kliknięciu „Pokaż podpowiedzi od nowa” menu stoi otwarte, a pod tą pozycją, nad „Wyloguj”, stoi „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” w `text-secondary`.
-- **Bad:** Pozycja paska z ikoną, zaznaczona zielenią albo tłem; rozwinięte menu „Konto” z cieniem albo w ramce `divider`; „Wróć do przejścia” zaznaczone na ekranie przejścia; menu „Konto” zamykające się samo po odpowiedzi serwera albo po kliknięciu „Pokaż podpowiedzi od nowa”; „Pokaż podpowiedzi od nowa” pod „Wyloguj” albo wyłączone po kliknięciu.
+- **Good:** none
+- **Bad:** Pozycja paska zaznaczona zielenią albo tłem; rozwinięte menu „Konto” z cieniem.
 
-Pasek menu stoi u góry każdego ekranu zalogowanego gracza. Treść pod nim ma
-najwyżej 1344 px szerokości, a tam, gdzie okno pomniejszone o boczny odstęp strony jest węższe,
-tyle, w układzie komputera i w układzie telefonu (D-280, D-396);
-szerokość z maksimum jest wymiarem układu, nie wartością wpisaną zamiast tokenu
-(D-43).
+Treść pod paskiem menu ma najwyżej 1344 px szerokości, a tam, gdzie okno
+pomniejszone o boczny odstęp strony jest węższe, tyle, w układzie komputera
+i w układzie telefonu (D-280, D-396).
 
 Pasek:
 
-- po lewej stoi nazwa gry w `text-strong` (rola nazwy, D-40); na ekranach
-  oczekiwania (D-262) stoi sama, bez pozycji i bez menu „Konto” (D-280);
+- po lewej stoi nazwa gry w `text-strong` (rola nazwy, D-40);
 - w układzie telefonu nazwa, pozycje i „Konto” stoją w jednej linii, gdy się w niej mieszczą;
   gdy się nie mieszczą, nazwa i „Konto” stoją w pierwszej linii, „Konto” przy prawej krawędzi,
   a pozycje pod nimi, tak że „Konto” przy 360 px nie stoi w osobnej linii (D-396);
-- pozycje to „Siedziba”, „Mapy”, „Programy”, „Wiedza” i, poza ekranem przejścia, „Wróć do
-  przejścia · {mapa} · minuta {m}”, bez ikon (D-280); każda jest odnośnikiem do
-  ekranu (D-281), nie przyciskiem — przeciwnie niż akcja poboczna, która adresu
-  nie ma (D-275); „Mapy” i przycisk główny „Wybierz mapę →” na karcie postaci
-  w obozie w Siedzibie, który nie wybiera mapy ani postaci, to dwie drogi pierwszego
-  z trzech kliknięć do pierwszego przejścia; po nim idą kółko mapy na ekranie Mapy
-  i „Wejdź jako {imię} →” w karcie „Wyślij na wyprawę” strony tej mapy, która wybiera
-  pierwszą postać, którą da się wybrać (D-330, D-280, D-329);
 - pozycja jest narysowana jak zakładka (D-276, D-277), bez ramki: pozycja
   miejsca, w którym jest gracz, ma tekst w `text-strong` i linię u dołu
   w `accent` o grubości `--bar-width`, każda inna — tekst w `text-secondary`;
-  pod kursorem tło `highlight`, a rola tekstu zostaje; fokus rysuje reguła
-  Visible focus bez dodatku (D-47);
-- na ekranie Postać pasek znaczy Siedzibę, na ekranie Mapy pod każdym jego
-  adresem znaczy Mapy, na ekranie Wiedza znaczy Wiedzę jak każdą inną pozycję (D-277), a na
-  ekranie przejścia nie znaczy żadnej pozycji (D-280);
-- pozycje paska są te same dla gracza i dla konta z rolą właściciela (D-280,
-  D-410); ekran listy kont (D-411) nie jest pozycją paska i na nim żadna
-  pozycja nie jest zaznaczona (D-281);
+  pod kursorem tło `highlight`, a rola tekstu zostaje;
 - pasek nie ma pozycji nieaktywnych (D-280), więc stan disabled nie dotyczy
   pozycji; error, empty i loading też nie, bo pozycja nie ma wpisu, listy
-  i nie czeka na serwer;
-- ostrzeżenie o nieudanym zapisie stanu gry, także przed wylogowaniem, stoi
-  w wierszu pod paskiem, nie w menu „Konto” (D-97, D-208).
+  i nie czeka na serwer.
 
 Menu „Konto”:
 
 - „Konto” jest wspólnym zwykłym przyciskiem (D-44): ani głównym wyglądem, ani
-  akcją poboczną, ani zakładką; jego stany podaje reguła States of shared
-  controls;
+  akcją poboczną, ani zakładką;
 - otwarte menu stoi pod „Konto” jako blok na tle `panel` z tekstem w `text`,
   w ramce w `accent` (D-40) o promieniu 8 px i bez cienia: kliknięcie poza menu
   zamyka je i działa tam, gdzie padło, więc tekst pod menu zostaje pod ręką,
   a cień przyciemniłby go poniżej progu D-42; od ekranu odróżnia je bursztynowa
-  ramka. Menu trzyma adres konta, „Pokaż podpowiedzi od nowa” oraz „Wyloguj”; dla
-  niepotwierdzonego adresu także „Adres e-mail niepotwierdzony.” w `text-secondary`
-  ze wspólnym przyciskiem „Wyślij ponownie”, obie rzeczy znikają po potwierdzeniu
-  adresu (D-157);
+  ramka;
 - „Pokaż podpowiedzi od nowa” jest u każdego konta wspólnym zwykłym przyciskiem,
-  jak „Wyloguj” (D-44); stoi po „Wyślij ponownie”, gdy ten stoi, i tuż nad
-  „Wyloguj”, które zostaje ostatnie, i przywraca wszystkie podpowiedzi samouczka
-  (D-280, D-482). Po kliknięciu menu zostaje otwarte, a pod tą pozycją staje
-  „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” w `text-secondary`, aż gracz menu
-  zamknie; pozycja nigdy nie jest wyłączona (D-285);
-- u konta z rolą właściciela (D-410) stoi w menu, po adresie i przed
-  przyciskami, odnośnik „Panel właściciela” prowadzący do `#/konta` (D-281):
-  zwykły odnośnik menu, nie pozycja paska; tekst w `text`, pod kursorem tło
-  `highlight`, jak odnośnik na liście programów, a fokus rysuje reguła Visible
-  focus. Gracz tego odnośnika nie ma;
-- zdanie o wyniku wysyłania stoi w tym miejscu, w kolorach z D-157 (w
-  `text-secondary` po wysłaniu, w `warning` przy odmowie i przy błędzie),
-  w zamkniętym menu bez znaku na pasku (D-157);
-- „Wyloguj” i „Wyślij ponownie” czekają na serwer jak każdy wspólny przycisk
-  (reguła States of shared controls);
-- menu otwiera się kliknięciem „Konto” i klawiaturą — Enter na „Konto” — a
-  zamyka klawiszem Escape, kliknięciem obok i drugim kliknięciem „Konto”;
-  po Escape i po drugim kliknięciu „Konto” fokus wraca na „Konto”, po kliknięciu
-  obok zostaje tam, gdzie gracz kliknął, a gdy to miejsce fokusu nie przyjmuje,
-  wraca na „Konto”, nie zostaje na zamkniętym, ukrytym elemencie menu; menu
-  zostaje otwarte, gdy „Wyloguj” albo „Wyślij ponownie” czeka na serwer,
-  i po odpowiedzi stoi otwarte, aż gracz je zamknie, a po kliknięciu „Pokaż
-  podpowiedzi od nowa” też się nie zamyka (D-285).
+  jak „Wyloguj” (D-44);
+- odnośnik „Panel właściciela” w menu konta z rolą właściciela ma tekst
+  w `text`, a pod kursorem tło `highlight`, jak odnośnik na liście programów;
+- zdanie o wyniku wysyłania w zamkniętym menu nie ma znaku na pasku (D-157).
 
 Lista programów na ekranie Programy: pozycja jest odnośnikiem do programu
 (D-281); wybrana ma tekst w `text-strong` i belkę w `accent` o grubości
@@ -903,70 +860,53 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 - **Decision:** D-503 · D-217 · D-27 · D-285 · D-499 · D-40 · D-396 · D-416
 - **Invariant:** none
-- **Good:** Objaśnienie plakietki wskrzeszeń stoi otwarte, a gracz klika kafel skrzynki: objaśnienie się zamyka, a kafel od razu pokazuje swoje szczegóły; po „✕” albo Escape fokus stoi na plakietce, która je otworzyła.
-- **Bad:** Kliknięcie poza otwartym blokiem, które tylko go zamyka, tak że gracz klika drugi raz; fokus po zamknięciu bloku na stronie.
+- **Good:** none
+- **Bad:** Kliknięcie poza otwartym blokiem, które tylko go zamyka, tak że gracz klika drugi raz.
 
 Blok, który leży nad ekranem bez warstwy pod sobą — menu „Konto” (reguła Menu bar, the menu „Konto” and the list of programs), objaśnienie plakietki wskrzeszeń w obu układach, okienko szczegółów przedmiotu i okno „Autorzy grafiki” w układzie komputera — zamyka kliknięcie albo dotknięcie poza nim, a to kliknięcie albo dotknięcie działa tam, gdzie trafiło: kliknięcie innego kafla od razu pokazuje jego szczegóły, kliknięcie zakładki ją przełącza, kliknięcie karty postaci otwiera ekran Postać. Powód: gracz nie powtarza kliknięcia, żeby zrobić to, w co trafił.
 
-Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło; zamknięty kliknięciem poza nim zostawia fokus tam, gdzie padło kliknięcie, a temu, co go otworzyło, gdy to miejsce fokusu nie przyjmuje (reguła Focus does not fall to the page).
+Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło (reguła Focus does not fall to the page).
 
 „✕” bloku nad ekranem nie leży na tekście, który się pod nim przewija: to, co dzieli z nim wiersz, stoi w miejscu razem z nim, a przewija się tylko to, co niżej. Powód: zasłoniętego końca wiersza, jak adresu licencji w „Autorzy grafiki”, nie da się przeczytać ani dotknąć.
 
-Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”. Zamyka się też przy przewinięciu strony i przy zmianie układu na szerokości 1280 px. Po „✕”, Escape albo dotknięciu warstwy fokus wraca na kafel, który go otworzył (reguła Focus does not fall to the page).
+Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Treść przewija się w arkuszu, a uchwyt i „✕” stoją na miejscu.
 
 ### Section headings, group headings and cards
 
 - **Decision:** D-499 · D-40 · D-43 · D-180 · D-27 · D-500 · D-276 · D-287 · D-325 · D-327 · D-329 · D-331 · D-311 · D-288 · D-93
 - **Invariant:** none
-- **Good:** Nagłówek krainy „Las” z belką w `accent`, obok niego „2 z 5 rozwiązanych” w `text-secondary`, nad jej pasem w własnej ramce; „Cel”, „Teren” i „Co tu jest” strony mapy każdy w swojej karcie, obok siebie albo jeden pod drugim, a karta „Wyślij na wyprawę” z nagłówkiem sekcji w ramce `accent`.
-- **Bad:** Nagłówek sekcji w `text-label` albo bez belki; nagłówek grupy z belką albo we własnej karcie; karta w karcie, jak „Teren” obramowany wewnątrz karty „Cel”; pas krainy w karcie, która obejmuje jeszcze jego własną ramkę; „Program” w karcie „Wyślij na wyprawę” z belką jak nagłówek sekcji; belka w `accent` przy tytule ekranu albo przy „Autorzy grafiki”; „Plecak {pieces}/{cap}” z belką jak nagłówek sekcji.
+- **Good:** Nagłówek krainy „Las” z belką w `accent`, obok niego „2 z 5 rozwiązanych” w `text-secondary`, nad jej pasem w własnej ramce.
+- **Bad:** Nagłówek grupy z belką albo we własnej karcie; karta w karcie, jak „Teren” obramowany wewnątrz karty „Cel”; pas krainy w karcie, która obejmuje jeszcze jego własną ramkę; „Program” w karcie „Wyślij na wyprawę” z belką jak nagłówek sekcji.
 
 Ekran dzieli się na sekcje, a sekcja bywa podzielona na grupy. Nagłówek
-sekcji, nagłówek grupy, nazwa części i tytuł wyglądają inaczej:
+sekcji, nagłówek grupy i tytuł wyglądają inaczej:
 
 - Nagłówek sekcji stoi w rozmiarze nagłówka sekcji, 18 px, w `text-strong`,
-  z belką w `accent` po lewej o szerokości 4 px (D-499). Nagłówkami sekcji są
-  nagłówki krain w zakładkach „Krainy” i „Postęp” ekranu Mapy (D-325),
-  „Cel”, „Teren”, „Co tu jest” i „Odbiera” strony mapy, każdy w swojej karcie,
-  i „Wyślij na wyprawę” karty tej strony (D-327, D-329),
-  nazwy sekcji okna końca
-  przejścia i „Plan wyprawy” (D-180). Wiersz sekcji „Plan wyprawy” ma na początku zwijak
-  (D-500), a za nim belkę i nagłówek. Licznik obok nagłówka sekcji, jak
-  „2 z 5 rozwiązanych” przy krainie, stoi w `text-secondary`. Sekcja, która stoi w zakładce
-  — „Drużyna” i „Skrzynka” Siedziby, „Wyposażenie” i „Umiejętności” ekranu Postać
-  — nagłówka sekcji nie ma: jej nagłówkiem jest nazwa zakładki (D-276, D-287).
+  z belką w `accent` po lewej o szerokości 4 px (D-499). Licznik obok nagłówka
+  sekcji, jak „2 z 5 rozwiązanych” przy krainie, stoi w `text-secondary`.
+  Sekcja, która stoi w zakładce — „Drużyna” i „Skrzynka” Siedziby,
+  „Wyposażenie” i „Umiejętności” ekranu Postać — nagłówka sekcji nie ma: jej
+  nagłówkiem jest nazwa zakładki (D-276, D-287).
 - Nagłówek grupy wewnątrz sekcji stoi w `text-strong` w rozmiarze treści
   (`--font-size-body`), bez belki i bez karty, a jego licznik, jak „· 18”,
   w `text-secondary`. Nagłówkami grup są „od poziomu {n}” przy gałęzi ekranu Wiedza, grupy zasobów w „Co daje”
   na ekranie Mapy (D-325), „od poziomu {n}” nad
   rzędem gałęzi na ekranie Postać oraz „Zabierz” i „Wynieś” planu wyprawy; tak samo wygląda napis
   „Koniec przejścia” nad tytułem okna końca przejścia. „sprawdzany od góry — …” nad
-  listą reguł jest dopiskiem, a „Kiedy” i „Co robi” edycji reguły — małymi nagłówkami
-  w `accent` (D-288), nie nagłówkami sekcji ani grup.
-- Nazwa części świata na ekranie przejścia — „Plecak {pieces}/{cap}”, „Wyposażenie”
-  i „Rysunek mapy” — to trzeci rodzaj napisu nad częścią ekranu: nad swoją częścią,
-  13 px w `text-label`, bez belki; nie jest nagłówkiem sekcji ani grupy (D-40, D-311).
+  listą reguł jest dopiskiem, nie nagłówkiem sekcji ani grupy.
 - Tytuł ekranu („Siedziba”, „Wiedza”, „Mapy”, „Panel właściciela”, imię na ekranie
   Postać), nazwa mapy na górze strony mapy, nazwa programu w edytorze, nagłówek
   formularza karty logowania i tytuł okna końca przejścia to tytuły, nie
   nagłówki sekcji: stoją w rozmiarze tytułu ekranu, 24 px, bez belki.
-- „Autorzy grafiki” na karcie logowania to nie nagłówek, tylko podpis wiersza
-  zwijaka w `text-secondary`, 13 px, bez belki i bez karty, a na Siedzibie
-  odnośnik pod zakładkami, nie nagłówek sekcji (reguła States of shared controls,
-  zwijak).
 
 Każda sekcja stoi jako karta: blok na tle `panel` z cienką ramką w `divider`
 i rogiem zaokrąglonym o promieniu 4 px, z nagłówkiem sekcji u góry, rysowany wspólną klasą `card`
-ze `src/browser/styles.css`, nigdy kopią jej wyglądu w arkuszu ekranu. Odstęp
-w karcie i odstęp między kartami zależą od miejsca i stoją w pliku tokenów.
+ze `src/browser/styles.css`, nigdy kopią jej wyglądu w arkuszu ekranu.
 Kartami są też sekcje ekranów, których makiety nie rysują: karty logowania,
-listy kont i Programów. Części strony mapy — „Cel”, „Teren”, „Co tu jest”
-i „Odbiera” — i karta „Wyślij na wyprawę” są kartami, każda sama, żadna w drugiej;
-karta „Wyślij na wyprawę” ma ramkę w `accent` zamiast `divider` (D-499). Region w zakładce „Krainy” ma
+listy kont i Programów. Region w zakładce „Krainy” ma
 nagłówek, licznik i pasek nad pasem, który ma własną cienką ramkę w `divider`,
 więc nie dostaje karty. Sekcja, która leży już w bloku na `panel` —
-sekcje okna końca przejścia — dostaje tylko nagłówek, bez karty w karcie. Na Siedzibie kartą jest
-treść wybranej zakładki; na ekranie Postać kartą jest tylko karta nagłówka
+sekcje okna końca przejścia — dostaje tylko nagłówek, bez karty w karcie. Na ekranie Postać kartą jest tylko karta nagłówka
 postaci, a treść wybranej zakładki stoi wprost pod paskiem zakładek, na tle
 strony, bez karty; żaden blok nie obejmuje jej razem z paskiem zakładek. Karty obramowują części ekranu i ich nie przestawiają. Przegląd zmiany
 ekranu czyta jego nagłówki i bloki wobec tej reguły.
@@ -975,17 +915,15 @@ ekranu czyta jego nagłówki i bloki wobec tej reguły.
 
 - **Decision:** D-446 · D-447 · D-445 · D-280
 - **Invariant:** none
-- **Good:** Obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać oraz kropka „●” przed linią tego, co postać robi są ukryte przed czytnikiem ekranu, a kartę nazywa imię.
-- **Bad:** Obrazek postaci z tekstem alternatywnym, który czytnik ekranu czyta przed imieniem; kropka „●” czytana przed wierszem tego, co postać robi.
-
-Obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać, ten sam wspólny `src/browser/view/character-portrait.tsx`, i kropka „●” przed linią tego, co postać robi są ukryte przed czytnikiem ekranu. Powód: kartę nazywa imię (D-280), a stan nazywa sam wiersz (D-447).
+- **Good:** none
+- **Bad:** none
 
 ### A screen is entered by a change of its address
 
 - **Decision:** D-281 · D-502 · D-325 · D-331
 - **Invariant:** none
-- **Good:** Siedziba otwarta z ekranu Mapy, wstecz w przeglądarce albo po przeładowaniu strony otwiera „Drużynę”; zmiana adresu z `#/postac/1` na `#/postac/2` buduje ekran Postać od nowa; „← Mapy” ze strony mapy wraca do katalogu tam, gdzie gracz go zostawił, i nie jest wejściem na ekran Mapy.
-- **Bad:** Kliknięcie pozycji „Siedziba” paska menu na samej Siedzibie, które zamyka szczegóły albo wraca do „Drużyny”; zmiana zakładki albo przerysowanie ekranu, które przywracają jego stan początkowy; wejście na ekran Mapy z innego ekranu, które zostawia pole szukania z poprzedniej wizyty.
+- **Good:** none
+- **Bad:** Kliknięcie pozycji „Siedziba” paska menu na samej Siedzibie, które zamyka szczegóły; zmiana zakładki albo przerysowanie ekranu, które przywracają jego stan początkowy.
 
 Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z innego ekranu, wstecz albo naprzód w przeglądarce, przez odnośnik, przez przeładowanie strony — a na ekranie Postać także z adresu jednej postaci na adres innej. Wejściem nie jest przerysowanie ekranu, kliknięcie jego pozycji paska menu na nim samym, które adresu nie zmienia, zmiana zakładki ani przejście między dwoma adresami jednego ekranu, jak z `#/mapy` na `#/mapy/{map}` i z powrotem. Wejście przywraca stan początkowy, który podają decyzje ekranu; reszta stanu trwa, dopóki ekran stoi. Powód: ekran żyje przez całe życie strony, więc stan początkowy przywraca mu wejście, nie jego zbudowanie.
 
