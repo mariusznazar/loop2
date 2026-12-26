@@ -342,7 +342,7 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/delapouite/stone-wheel.html",
     changes: CHANGES,
   },
-  "ore-lump": {
+  ore: {
     author: "Faithtoken",
     sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
     changes: CHANGES,

@@ -122,7 +122,7 @@ export const RESOURCES = {
     instrumental: "rudą",
     genitive: "rudy",
     plural: { few: "rudy", many: "rud" },
-    icon: "ore-lump",
+    icon: "ore",
     iconTitle: "Ore icon",
     description: "Twarda ruda, którą ze skały odłupuje tylko kilof.",
   },
