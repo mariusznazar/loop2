@@ -834,7 +834,7 @@ test("the condition „Napaść możliwa za mniej niż” takes its minutes from
 });
 
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
   // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
@@ -951,7 +951,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 // D-290: the group of each action and the group of each condition in the pick of the rule panel,
 // written out in the order the pick shows them.
 test("each action names its group and each condition its group in the pick", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
@@ -1380,7 +1380,7 @@ test("the clothing and the shield are rows of the data with their words, their r
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-456 "The data of each item name the place it fits."
-  // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
+  // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
   const fromFibre = { kind: "gathered", item: "fiber" };
   const fromWolf = { kind: "beaten", creature: "wolf" };
   const rows = {
@@ -1937,7 +1937,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(
     [
       SKILLS.weaponCrafting.thresholds,
@@ -2297,7 +2297,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
-  // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
+  // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);

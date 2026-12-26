@@ -316,7 +316,7 @@ test("a layout that keeps every rule has no fault, a flat mark in the room for p
 });
 
 test("a rock in the room for props, a tree at line 122 and a wall across the room are refused", () => {
-  // decision: D-622 "Beside the campfire each layout leaves room for seven props, one for each resource, none over another and none farther away than the berry bush, of which at most six are taken on a map at once, and only marks lying flat on the ground enter that room."
+  // decision: D-622 "Beside the campfire each layout leaves room for eight props, one for each resource, none over another and none farther away than the berry bush, of which at most six are taken on a map at once, and only marks lying flat on the ground enter that room."
   assert.deepEqual(broken(withThing(thing(CRAG.rock, 65, 130))), [1, 2]);
   assert.deepEqual(broken(withThing(thing(CRAG.rock, 40, 122))), [2]);
   // It stands over the specks and in front of the moss and the bush too.
@@ -346,7 +346,7 @@ test("nothing stands on the horizon or beyond it, and no strip reaches into the 
 });
 
 test("a listed wall passes in its own columns alone, and is refused past them, in front of a prop, with a wrong count and once it is not needed", () => {
-  // decision: D-622 "A landscape that cannot hold seven without losing what its kind of place shows is not drawn anew for them: its layout is named beside the check of the layouts with the part of the room it takes and the number of props it still holds, and it keeps every other rule"
+  // decision: D-622 "A landscape that cannot hold eight without losing what its kind of place shows is not drawn anew for them: its layout is named beside the check of the layouts with the part of the room it takes and the number of props it still holds, and it keeps every other rule"
   const right = (picture) => ({ walls: [wall(picture, "right", 130)] });
   const listed = { columns: [[296, 319]], placesLeft: 7 };
   assert.deepEqual(broken(right(CRAG.wide)), [1]);
@@ -405,7 +405,7 @@ test("only the opaque pixels of a wall take the room, on the side its mirroring 
 });
 
 test("the room holds the places of the seven props, and a taken stretch takes those it touches", () => {
-  // decision: D-622 "Beside the campfire each layout leaves room for seven props, one for each resource"
+  // decision: D-622 "Beside the campfire each layout leaves room for eight props, one for each resource"
   assert.equal(placesLeft([]), 7);
   // The fibre takes columns 17 to 34, the moss 39 to 52, the berry bush 252 to 280.
   assert.equal(placesLeft([[16, 16]]), 7);

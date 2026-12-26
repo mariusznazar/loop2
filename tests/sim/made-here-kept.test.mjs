@@ -109,7 +109,7 @@ const mark = (piece) => piece.madeHere === true;
 
 test("„Wyrzuć” takes the piece that was brought in before the made one, whichever came first", () => {
   // decision: D-23 "On a map that asks for pieces made there (D-136), „Wyrzuć — {rzecz}” picks among pieces of one kind otherwise, as D-474 gives."
-  // decision: D-474 "On a map that asks for pieces made there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
+  // decision: D-474 "On a map that asks for pieces made or extracted there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
   for (const backpackPieces of [
     [club(1), made(club(2))],
     [made(club(2)), club(1)],
@@ -125,7 +125,7 @@ test("„Wyrzuć” takes the piece that was brought in before the made one, whi
 });
 
 test("of made pieces alone „Wyrzuć” takes the one that came first, and only of its own kind", () => {
-  // decision: D-474 "On a map that asks for pieces made there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
+  // decision: D-474 "On a map that asks for pieces made or extracted there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
   const after = done(
     runWith({
       backpackPieces: [knife(), made(club(1)), made(club(2))],
@@ -136,7 +136,7 @@ test("of made pieces alone „Wyrzuć” takes the one that came first, and only
 });
 
 test("of cords partly brought and partly made, „Wyrzuć” takes a brought one first", () => {
-  // decision: D-484 "Of a counted item, such as the cord, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
+  // decision: D-484 "Of a counted item, such as the cord or the ore, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
   let run = runWith({ items: { rope: 3 }, counts: { rope: 2 } });
   run = done(run, drop("rope"));
   assert.equal(run.character.backpack.rope, 2);

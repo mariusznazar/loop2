@@ -208,7 +208,7 @@ test("a finished „Skrzesaj” lights the fire and takes its pieces and one use
 });
 
 test("a finished „Skrzesaj — ognisko” reveals „Zasil” with its tree and „Rozbierz — ognisko”, and a finished „Zapal” of the same campfire also the condition on nature energy", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
   const flintCamp = endingNext(at({ campfires: unlit() }), CAMP);
   const flintLit = step(flintCamp);
   const flintFound = discover(
@@ -241,7 +241,7 @@ test("a finished „Skrzesaj — ognisko” reveals „Zasil” with its tree an
 });
 
 test("a finished „Skrzesaj” with no flint in the backpack reveals nothing", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
   const camp = endingNext(at({ flints: [], campfires: unlit() }), CAMP);
   const { run, events } = step(camp);
   assert.equal(run.campfires[0].minutesLeft, 0, "precondition: no lighting");
@@ -286,7 +286,7 @@ test("an attack that interrupts „Skrzesaj” takes neither the pieces nor the 
 });
 
 test("the use comes from the flint that came first to the backpack", () => {
-  // decision: D-451 "„Skrzesaj” alone takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560)."
+  // decision: D-451 "„Skrzesaj” takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560). „Naostrz” sharpens the tool the gear holds, a hatchet in a pocket or a pickaxe in the main hand, and where it uses up no stone it takes the use of a whetstone from the backpack (D-955). No other action uses such a piece of the backpack."
   // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes, the first of them to come there (D-23)"
   const run = step(
     endingNext(at({ flints: [flint(0, 20, 3), flint(0, 20, 7)] }), THING),

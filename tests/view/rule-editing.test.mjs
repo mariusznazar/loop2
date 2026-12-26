@@ -446,7 +446,7 @@ test("the bottom of the editing of the copy reads „Zmiana zeruje passę tego p
 // Breaks: the bottom of the copy on an order saying the streak alone, as on the other maps, or the count
 // named in the place of the sentence of the copy where the map is no order.
 test("the bottom of the editing of a rule in the copy on an order reads „Zmiana zeruje passę i licznik zamówienia.” in the place of the sentence of the copy, then „Usuń regułę” and „Gotowe”", async () => {
-  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts."
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, or, on a map whose condition asks for pieces extracted there, „Zmiana zeruje passę i licznik wydobycia.”, and it says nothing of the firing counts."
   await withLaidMap("forest", ORDER, () =>
     withPage(async (page) => {
       const game = await wiredPanel(page, runningWith(), "run");
@@ -473,7 +473,7 @@ test("the bottom of the editing of a rule in the copy on an order reads „Zmian
 
 // Breaks: the bottom of the editing of a group in the copy on an order keeping the sentence of the other maps.
 test("the bottom of the editing of a group in the copy on an order reads „Zmiana zeruje passę i licznik zamówienia.” above „Usuń z regułami” and „Gotowe”", async () => {
-  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts."
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, or, on a map whose condition asks for pieces extracted there, „Zmiana zeruje passę i licznik wydobycia.”, and it says nothing of the firing counts."
   await withLaidMap("forest", ORDER, () =>
     withPage(async (page) => {
       const game = await wiredPanel(page, runningWith(), "run");

@@ -183,7 +183,7 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
 
 test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
     [
@@ -206,7 +206,7 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
 });
 
 test("the seven spell trees stand after „Płomyk” and before „Zaklinanie przedmiotów”, which is last, with their thresholds and pairs", () => {
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   const spellTrees = [
     "wrapSpell",
@@ -249,7 +249,7 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
 test("the seven trees are among the elemental mage's predispositions, after the others, and „Zaklinanie przedmiotów” is the last of them", () => {
   // decision: D-150 "„Żar” grows „Rzucanie czaru Żar” and „Szron” grows „Rzucanie czaru Szron”, both trees standing among the elemental mage’s predispositions."
   // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”, and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well, both trees standing among the elemental mage’s predispositions"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(ARCHETYPES.elementalMage.predispositions.slice(-8), [
     "wrapSpell",
     "sparkSpell",

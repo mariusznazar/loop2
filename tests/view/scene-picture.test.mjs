@@ -874,7 +874,7 @@ test("„Obchód” flies one icon whatever it brought, and shows nothing when i
 });
 
 test("a „Zbierz” that put no piece into the backpack puts the cloud of dust at the prop, centred on it with its bottom 2 under its line", () => {
-  // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
+  // decision: D-366 "When „Zbierz” or „Odłup” ends with no piece more in the backpack"
   // Sticks: middle 91, so the 16-wide frame starts at 83; the line is 132, so its bottom is at 134.
   assert.deepEqual(effectOf("stick", 3, 3, [finished(STICK)]), {
     kind: "dust",
@@ -1005,7 +1005,7 @@ test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering,
 // is shown beside another gathering in the same reading. The berry bush and the mushroom are the props of the data.
 test("the end of „Przywołaj” flies the thing from its prop to the mage, as a gathering of it does, and shows no miss", () => {
   // decision: D-365 "At the end of „Przywołaj” the icon of the thing it brings flies to the mage in the same way, from where it flies at a gathering of that thing."
-  // decision: D-367 "„Przywołaj” counts here as a gathering, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
+  // decision: D-367 "„Przywołaj”, „Odłup” and „Rozłup” count here as gatherings, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
   const summon = (resource) => ({ kind: "summon", resource });
   // The bush at 252 × 122, 29 × 27, the mage at 224: as in the gathering of the berry.
   assert.deepEqual(effectOf("berry", 1, 2, [finished(summon("berry"))], 224), {

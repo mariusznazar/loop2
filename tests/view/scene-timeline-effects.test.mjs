@@ -135,7 +135,7 @@ test("the fibre's icon flies from its prop, to the right, where the mage stands 
 });
 
 test("„Zbierz” that ends with no new piece puts a cloud of dust at the prop, its frames run once", () => {
-  // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
+  // decision: D-366 "When „Zbierz” or „Odłup” ends with no piece more in the backpack"
   // Its 16 × 16 frame is centred on the sticks, at 91, its bottom 2 under the line 132.
   const scene = gathered(STICKS, { before: 2, after: 2 });
   const [dust] = dustOf(scene.at(1000));
@@ -148,7 +148,7 @@ test("„Zbierz” that ends with no new piece puts a cloud of dust at the prop,
 });
 
 test("a missed „Zbierz” of the fibre puts the cloud at the fibre", () => {
-  // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
+  // decision: D-366 "When „Zbierz” or „Odłup” ends with no piece more in the backpack"
   const scene = gathered(FIBER, { before: 0, after: 0 });
   const [dust] = dustOf(scene.at(1000));
   assert.deepEqual([dust.x, dust.y], [18, 128]);
@@ -215,7 +215,7 @@ test("a map run started drops an effect still standing", () => {
 test("an effect stands at the mage that gathered, though the next action walks elsewhere", () => {
   // decision: D-367 "The scene shows an effect of the end of a gathering"
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
+  // decision: D-366 "When „Zbierz” or „Odłup” ends with no piece more in the backpack"
   const next = (action, before, after, goal = EXPLORE) =>
     gathered(action, { before, after, next: goal });
   // The mage's frame at 42, 224 and 14: the icon starts 0.999 of the way from the mage it lands at.

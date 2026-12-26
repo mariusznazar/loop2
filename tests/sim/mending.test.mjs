@@ -113,7 +113,7 @@ test("„Naostrz” enters the Understanding with the tree „Wytwarzanie narzę
 });
 
 test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4, costs 3 and opens „Naostrz”, and the sharpening grows the tree", () => {
-  // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet."
+  // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet and the pickaxe."
   // decision: D-561 "„Naostrz” grows „Wytwarzanie narzędzi” and „Załataj” grows „Wytwarzanie ubrań”."
   const branch = BRANCHES.sharpening;
   assert.equal(branch.name, "Ostrzenie");
@@ -129,8 +129,8 @@ test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4
 });
 
 test("only the hatchet carries the mark of sharpening: 10 uses given back for 1 stone", () => {
-  // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet."
-  // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and not the flint, and for patching only clothing, each piece of it and not the shield (D-561)."
+  // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet and the pickaxe."
+  // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561)."
   assert.deepEqual(ITEMS[HATCHET].sharpen, {
     uses: { item: STONE, count: 1 },
     wear: 10,
@@ -161,7 +161,7 @@ test("the program takes the hatchet as the target of „Naostrz” and refuses t
 
 test("„Naostrz” refuses for the hatchet in the pockets first, then the wear, then the stone", () => {
   // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
-  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), uses up one stone from the backpack, lasts 10 game minutes and gives back 10 uses of wear, and it is not carried out until that hatchet has lost at least 10 uses, nor with no hatchet in a pocket."
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), or the pickaxe of the main hand, uses up one stone from the backpack, lasts 10 game minutes and gives back the uses of wear the data of that tool name, 10 to a hatchet and 20 to a pickaxe, and it is not carried out until that tool has lost at least as many uses, nor where no such tool stands in its place. Where the backpack holds no stone, one use of a whetstone takes the place of the stone (D-955)."
   assert.equal(
     sharpenRefusal(at({ stones: 0, backpackHatchet: true }).character, HATCHET),
     "w kieszeni: nic",
@@ -185,7 +185,7 @@ test("„Naostrz” refuses for the hatchet in the pockets first, then the wear,
 });
 
 test("„Naostrz” sharpens the hatchet of the first pocket that holds one, not one in the backpack", () => {
-  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), uses up one stone from the backpack, lasts 10 game minutes and gives back 10 uses of wear, and it is not carried out until that hatchet has lost at least 10 uses, nor with no hatchet in a pocket."
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), or the pickaxe of the main hand, uses up one stone from the backpack, lasts 10 game minutes and gives back the uses of wear the data of that tool name, 10 to a hatchet and 20 to a pickaxe, and it is not carried out until that tool has lost at least as many uses, nor where no such tool stands in its place. Where the backpack holds no stone, one use of a whetstone takes the place of the stone (D-955)."
   const run = at({ stones: 2, pockets: [25, 3] });
   const after = sharpened(run.character, HATCHET);
   assert.deepEqual(after.gearPieces.pocket1, hatchet(15));
@@ -215,7 +215,7 @@ test("its price is the stone, and it lasts 10 game minutes", () => {
 });
 
 test("a sharpening that ends on a hatchet that has borne 12 uses gives 10 back and takes the stone", () => {
-  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), uses up one stone from the backpack, lasts 10 game minutes and gives back 10 uses of wear"
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), or the pickaxe of the main hand, uses up one stone from the backpack, lasts 10 game minutes and gives back the uses of wear the data of that tool name, 10 to a hatchet and 20 to a pickaxe"
   const run = at({ stones: 1, pockets: [12] });
   const { run: next } = step(endingNext(run, SHARPEN));
   assert.equal(next.character.backpack[STONE], 0);
@@ -336,7 +336,7 @@ test("the bought branch „Łatanie” of „Wytwarzanie ubrań” is tier 5, co
 });
 
 test("the five pieces of clothing carry the mark of patching: 2 fibre for 120 minutes, and the shield carries none", () => {
-  // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and not the flint, and for patching only clothing, each piece of it and not the shield (D-561)."
+  // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561)."
   assert.deepEqual(ITEMS[TUNIC_KIND].patch, {
     uses: { item: FIBRE, count: 2 },
     minutes: 120,

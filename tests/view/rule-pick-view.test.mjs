@@ -838,7 +838,7 @@ async function targetsOf(page, action, pieces, options = {}) {
 // backpack at a seeking action, the note of the map at an action taking from the backpack, a count
 // that is not the backpack's, or a note at „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”.
 test("in a map run the targets of „Idź”, „Zbierz”, „Obchód” and „Wyczuj” that may be picked carry „leży na tej mapie”, a greyed one none", async () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map"
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map"
   for (const action of [
     { kind: "walkTo", resource: "stick" },
     GATHER_STICK,
@@ -875,7 +875,7 @@ test("in a map run the targets of „Idź”, „Zbierz”, „Obchód” and �
 // Breaks: a count of pieces that is not the backpack's, „brak w plecaku” at a target the backpack
 // holds, no note at „Załóż”, or a note at „Uderz”, „Napraw”, „Odnów”, „Zaklnij”, „Ucisk” or „Wytwórz”.
 test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” none", async () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
   const pieces = {
     stick: 3,
     berry: 0,

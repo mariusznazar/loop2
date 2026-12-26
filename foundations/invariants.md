@@ -1026,7 +1026,7 @@ Death, the player's ending or restarting of an unfinished map run, or the player
 
 ## trip-plan-progress
 
-Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks, count of pieces made on the map (D-136) and program-rule firing counts as they stood.
+Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks, count of pieces made or extracted on the map (D-136) and program-rule firing counts as they stood.
 
 - **Method:** test
 - **Rests on:** none
