@@ -1,7 +1,7 @@
 /**
  * The rows the drawings page gives for what a fight draws from its own tables (D-600): the movements
  * of the animals (D-834), the pictures of the spells, the signs of the effects that last (D-833) and
- * the weapons a hand can hold. A row plays images of sprites placed in the scene, timed as a movement
+ * the things the hand that strikes holds. A row plays images of sprites placed in the scene, timed as a movement
  * is (D-710). It knows no creature, spell, effect or thing by name, so whatever the data give appears
  * by itself. Nothing runs when the module is imported.
  */
@@ -13,6 +13,7 @@ import type {
 } from "../sim/data/fight-effects.js";
 import type { Things } from "../sim/data/figures.js";
 import type { TimedMovement } from "../sim/data/movements.js";
+import { WIELDING_SLOT } from "../sim/data/gear.js";
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import { spriteOf } from "../view/scene-sprite.js";
@@ -42,8 +43,8 @@ export type ClipCell = { label: string } & (
 
 export type ClipRow = { key: string; label: string; cells: ClipCell[] };
 
-/** A variant of a creature as far as a movement reads it. */
-type CreatureVariant = {
+/** A variant of a creature or of a held thing as far as a row reads it. */
+type ClipVariant = {
   label: string;
   sink?: number;
   files: readonly {
@@ -67,7 +68,9 @@ export type ClipData = {
   actions: Readonly<Record<string, Pick<ActionDef, "label" | "combat">>>;
   things: Things;
   names: {
-    items: Readonly<Record<string, { name: string; weapon?: unknown }>>;
+    items: Readonly<
+      Record<string, { name: string; weapon?: unknown; fits?: string }>
+    >;
   };
 };
 
@@ -145,7 +148,7 @@ function creatureClip(
 export function creatureRows(
   data: ClipData,
   creature: string,
-  variants: readonly CreatureVariant[],
+  variants: readonly ClipVariant[],
 ): ClipRow[] {
   if (!Object.hasOwn(data.creatureMovements, creature)) return [];
   const own: Readonly<Record<string, ScenePicture>> = {
@@ -161,7 +164,7 @@ export function creatureRows(
   return Object.entries(data.creatureMovements[creature]).map(
     ([doing, movement]) => {
       const used = [...new Set(movement.images.map(({ sheet }) => sheet))];
-      const variantCell = (variant: CreatureVariant): ClipCell => {
+      const variantCell = (variant: ClipVariant): ClipCell => {
         const sheets: Record<string, SceneSprite> = {};
         const missing: string[] = [];
         for (const sheet of used) {
@@ -236,22 +239,75 @@ export function signRows({ signs, actions }: ClipData): ClipRow[] {
   });
 }
 
-/** A row for each thing a hand can hold that is a weapon: its straight and its slanted drawing. */
-export function weaponRows({ things, names }: ClipData): ClipRow[] {
+/** The name of a held thing's picture, as its variants are filed: its file name without the ending. */
+const pictureName = ({ file }: ScenePicture): string =>
+  file.replace(/\.png$/, "");
+
+/** The frames of each picture of a thing a hand holds, by its name. */
+export function heldPictures({
+  things,
+}: Pick<ClipData, "things">): Record<string, number> {
+  return Object.fromEntries(
+    Object.values(things).flatMap((thing) =>
+      thing === undefined
+        ? []
+        : [[pictureName(thing.picture), thing.picture.frames]],
+    ),
+  );
+}
+
+/** The straight and the slanted drawing of a thing on one picture, side by side. */
+function heldClip(
+  picture: SceneSprite,
+  cells: readonly number[],
+): TimedMovement<ClipImage> {
+  // About the middle column, a pixel apart on each side of it.
+  const left = MIDDLE - (cells.length * (picture.width + 2)) / 2;
+  const sprites = cells.map((cell, index) => ({
+    ...centred(picture, cell),
+    x: Math.floor(left + index * (picture.width + 2) + 1),
+  }));
+  return {
+    images: nonEmpty([{ sprites }]),
+    beatMs: 1,
+    repeats: false,
+    still: 0,
+  };
+}
+
+/**
+ * A row for each thing the hand that strikes holds, a weapon or not, and for each other thing whose
+ * picture has a variant, so that none is read and left unshown: its straight and its slanted drawing,
+ * of the game and of each variant of the picture.
+ */
+export function heldRows(
+  { things, names }: ClipData,
+  variantsOfPicture: (name: string) => readonly ClipVariant[],
+): ClipRow[] {
   return Object.entries(things).flatMap(([id, thing]) => {
+    if (thing === undefined) return [];
     const item = Object.hasOwn(names.items, id) ? names.items[id] : undefined;
-    if (thing === undefined || item?.weapon === undefined) return [];
-    const picture = spriteOf(thing.picture);
+    const struckWith =
+      item?.weapon !== undefined || item?.fits === WIELDING_SLOT;
+    const variants = variantsOfPicture(pictureName(thing.picture));
+    if (!struckWith && variants.length === 0) return [];
     const cells = [...new Set([thing.straight.cell, thing.slanted.cell])];
-    // Side by side about the middle column, a pixel apart on each side of it.
-    const left = MIDDLE - (cells.length * (picture.width + 2)) / 2;
-    const sprites = cells.map((cell, index) => ({
-      ...centred(picture, cell),
-      x: Math.floor(left + index * (picture.width + 2) + 1),
-    }));
-    const images = nonEmpty([{ sprites }]);
-    const clip = { images, beatMs: 1, repeats: false, still: 0 };
-    const cell = clipCell(PRESENT_LABEL, clip);
-    return [{ key: id, label: item.name, cells: [cell] }];
+    const variantCell = ({ label, files }: ClipVariant): ClipCell => {
+      const file = files.find(({ part }) => part === "picture");
+      if (file === undefined) return { label, missing: ["picture.png"] };
+      const { address: href, width, height, frames } = file;
+      return clipCell(label, heldClip({ href, width, height, frames }, cells));
+    };
+    const present = clipCell(
+      PRESENT_LABEL,
+      heldClip(spriteOf(thing.picture), cells),
+    );
+    return [
+      {
+        key: id,
+        label: item?.name ?? id,
+        cells: [present, ...variants.map(variantCell)],
+      },
+    ];
   });
 }

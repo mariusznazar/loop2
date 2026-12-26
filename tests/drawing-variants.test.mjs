@@ -7,7 +7,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { readDrawingVariants } from "../scripts/drawing-variants.mjs";
 
 // The data the variants are read against: the motions of each figure, the parts of the things, the
-// props' keys and the pictures of the kind of place. The names are the game's own, written out here.
+// props' keys, the frames of each picture of a held thing and the pictures of the kind of place. The names are the game's own, written out here.
 const KNOWN = {
   characters: {
     elementalMage: ["idle", "run", "death"],
@@ -19,6 +19,7 @@ const KNOWN = {
   },
   things: { campfire: ["full", "low"], dust: ["picture"] },
   props: ["chest"],
+  held: { "held-pickaxe": 2 },
   landscapes: { forest: ["pineTall2", "oakRound"] },
 };
 
@@ -216,6 +217,40 @@ test("a full variant of each kind is read with its frame sizes and addresses", (
       ["oakRound", 30, 60],
       ["pineTall2", 40, 80],
     ],
+  );
+});
+
+test("a variant of a held thing is read with the frames of its picture", () => {
+  const list = readTree({
+    "things/held-pickaxe/B/picture.png": picture(40, 20),
+  });
+
+  assert.deepEqual(entryOf(list, "things", "held-pickaxe", "B").files, [
+    {
+      part: "picture",
+      address: "sprite-variants/things/held-pickaxe/B/picture.png",
+      width: 20,
+      height: 20,
+      frames: 2,
+    },
+  ]);
+});
+
+test("a variant of a held thing the data do not know is refused with its name", () => {
+  assert.match(
+    refusalOf({ "things/held-shovel/B/picture.png": picture(40, 20) }),
+    /held-shovel/,
+  );
+});
+
+// Catches a variant the page would draw with a frame the picture of the game does not have.
+test("a held thing's variant of other frames than its picture is refused by the description's name", () => {
+  assert.match(
+    refusalOf({
+      "things/held-pickaxe/B/picture.png": picture(40, 20),
+      "things/held-pickaxe/B/variant.json": json({ frames: { picture: 1 } }),
+    }),
+    /variant\.json/,
   );
 });
 

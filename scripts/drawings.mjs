@@ -54,7 +54,7 @@ function compile(root) {
 }
 
 // What the data know of each thing a variant can stand for: its parts, by kind and key.
-function knownParts({ characters, creatures, props, kinds }) {
+function knownParts({ characters, creatures, props, kinds }, held) {
   const keysOf = (record, parts) =>
     Object.fromEntries(
       Object.entries(record).map(([key, value]) => [
@@ -67,6 +67,7 @@ function knownParts({ characters, creatures, props, kinds }) {
     creatures: keysOf(creatures, (sheets) => sheets),
     things: { campfire: ["full", "low"], dust: ["picture"] },
     props: Object.keys(props),
+    held,
     landscapes: keysOf(kinds, (kind) => kind.pictures),
   };
 }
@@ -160,9 +161,10 @@ async function writeDrawings(root, out) {
   compile(root);
   const load = (name) => import(new URL(`drawings/${name}.js`, staging).href);
   const { drawingsList, GAME_DRAWINGS } = await load("drawings-list");
+  const { heldPictures } = await load("clip-rows");
   const variants = readDrawingVariants(
     fileURLToPath(new URL("assets/sprite-variants/", root)),
-    knownParts(GAME_DRAWINGS),
+    knownParts(GAME_DRAWINGS, heldPictures(GAME_DRAWINGS)),
   );
   await checkPicturesOfData(root, drawingsList(GAME_DRAWINGS, []));
   await bundle(root, staging, out);

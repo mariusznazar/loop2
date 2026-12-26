@@ -57,8 +57,8 @@ const BODY = {
 /**
  * The dress of a character of an archetype with the gear given, or in its starting clothes with none.
  * An item takes the place of the starting clothes of its own place; the pockets are not read. An item
- * with no layers for the archetype counts as not worn, so that nothing is half drawn, and only a weapon
- * shows in the hand.
+ * with no layers for the archetype counts as not worn, so that nothing is half drawn. Of the hand that
+ * strikes, the things of `WEAPON_THINGS` show: the weapons and the pickaxe, which is none (D-540).
  */
 export function dressOf(
   archetype: ArchetypeId,
