@@ -117,7 +117,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 32;
+export const SAVED_GAME_VERSION = 33;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1464,6 +1464,7 @@ const MAP_RUN_KEYS = [
   "gatherRandom",
   "pieceRandom",
   "flintRandom",
+  "extractionRandom",
   "streak",
   "defeatedAttacks",
   "death",
@@ -1640,6 +1641,7 @@ function plainMapRun(
     gatherRandom: uint32(read.gatherRandom),
     pieceRandom: uint32(read.pieceRandom),
     flintRandom: uint32(read.flintRandom),
+    extractionRandom: uint32(read.extractionRandom),
     streak,
     defeatedAttacks: count(read.defeatedAttacks),
     ...ended,

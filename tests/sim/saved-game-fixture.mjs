@@ -60,14 +60,14 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 32 is raised once, for the actions and the condition of the
- * branches that are no number and for the warm meal of a map run, and until the change that raises it
- * reaches a server no saved game outside that change holds it, so until then this document may be
- * rewritten under it without a further raise; from then on every change of the shape raises the version
- * (D-206).
+ * optional branch the game state has. Version 33 is raised once, for the generator of extraction of a
+ * map run and for the items, the actions, the skill and the branches of extraction, and until the
+ * change that raises it reaches a server no saved game outside that change holds it, so until then
+ * this document may be rewritten under it without a further raise; from then on every change of the
+ * shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 32,
+  version: 33,
   game: {
     programs: [
       {
@@ -1275,6 +1275,7 @@ export const DOCUMENT = {
       completionSettlement: null,
       pieceRandom: 2718281828,
       flintRandom: 1618033988,
+      extractionRandom: 3141592653,
       wrap: { kind: "timed", minutesLeft: 40 },
       warmMeal: { minutesLeft: 37 },
       characterCompletedMap: false,
@@ -1738,6 +1739,7 @@ export const DOCUMENT = {
           completion: null,
           pieceRandom: 44,
           flintRandom: 55,
+          extractionRandom: 66,
           wrap: { kind: "lasting", blowsLeft: 2 },
           warmMeal: { minutesLeft: 12 },
         },
@@ -1791,7 +1793,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 32,
+  version: 33,
   game: {
     programs: [
       {
@@ -2187,6 +2189,7 @@ export const HEADQUARTERS = {
           completion: null,
           pieceRandom: 3000000000,
           flintRandom: 4000000000,
+          extractionRandom: 3500000000,
           wrap: null,
           warmMeal: null,
         },

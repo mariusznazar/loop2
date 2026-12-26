@@ -280,9 +280,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 32);
+  assert.equal(SAVED_GAME_VERSION, 33);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    32,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -403,6 +404,14 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (game.run.flintRandom = -1),
     "a fractional generator state of the flint": (game) =>
       (game.run.flintRandom = 1.5),
+    "the map run without its generator state of extraction": (game) =>
+      delete game.run.extractionRandom,
+    "a generator state of extraction beyond 32 bits": (game) =>
+      (game.run.extractionRandom = 2 ** 32),
+    "a generator state of extraction below 0": (game) =>
+      (game.run.extractionRandom = -1),
+    "a fractional generator state of extraction": (game) =>
+      (game.run.extractionRandom = 1.5),
     "the team's chest holding its pieces inside the chest": (game) => {
       game.team.chest.kept = game.team.chestPieces;
     },
@@ -1485,4 +1494,16 @@ test("the states of an earning loop's start and of the merge of its map run, and
       assertLoadsAlike(settled, `a death settled, ${spent} uses spent`);
     }
   });
+});
+
+// Catches a map run whose generator of extraction starts from another stream or from no seed.
+test("a map run starts the generator of extraction from its seed", () => {
+  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  for (const seed of [1, 77, 204219582]) {
+    const { run } = newMapRun(MAPS.forest, seed, KICKING, {
+      mapId: "forest",
+      characterId: 1,
+    });
+    assert.equal(run.extractionRandom, streamState(seed, "extraction"));
+  }
 });

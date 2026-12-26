@@ -304,6 +304,7 @@ export function newMapRun(
     gatherRandom: streamState(seed, "gather"),
     pieceRandom: streamState(seed, "piece"),
     flintRandom: streamState(seed, "sparing"),
+    extractionRandom: streamState(seed, "extraction"),
     attackRandom: streamState(seed, "attack"),
     attackCooldownStart: 0,
     activeCombat: null,

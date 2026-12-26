@@ -552,6 +552,11 @@ export type MapRun = {
    */
   flintRandom: number;
   /**
+   * Generator state of the stream of extraction, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  extractionRandom: number;
+  /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
    */
