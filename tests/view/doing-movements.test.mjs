@@ -88,7 +88,7 @@ test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop
 });
 
 test("„Opatrz” holds a poultice where the item is one, and a bandage otherwise", () => {
-  // decision: D-720 "Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” does it differ with the item"
+  // decision: D-720 "Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” and „Naostrz” does it differ with the item"
   const holds = (item) =>
     Object.values(chosen("tend", item).held).filter(Boolean);
   assert.deepEqual(holds("bandage"), ["bandage"]);
