@@ -801,6 +801,7 @@ const ITEM_ROWS = {
     gender: "masculine",
     accusative: "kilof",
     instrumental: "kilofem",
+    genitive: "kilofa",
     plural: { few: "kilofy", many: "kilofów" },
     // The hatchet's icon until the pickaxe has one of its own.
     icon: "hatchet",

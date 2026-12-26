@@ -386,7 +386,7 @@ export function ConditionPickView({
 function actionRowText(state: GameState, action: Action | GonePart): string {
   if (isGonePart(action)) return goneWords(action.gone);
   if (!namesResource(action)) return actionFieldValue(state, action);
-  const price = actionPriceText(state, action.kind);
+  const price = actionPriceText(state, action.kind, action.resource);
   const sentence = actionSentence(action);
   return price === null ? sentence : `${sentence} (${price})`;
 }

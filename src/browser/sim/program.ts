@@ -160,9 +160,24 @@ export type ActionPrice = {
   pieces: { item: ItemId; count: number }[];
   /** The nature energy it takes; 0 for an action that costs none. */
   natureEnergy: number;
-  /** The tool of the backpack it takes one use of; absent for an action that takes none. */
-  toolUse?: ItemId;
+  /**
+   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj”,
+   * the uses of the pickaxe for „Odłup” in the main hand (D-955); absent for an action that takes none.
+   */
+  toolUse?: { item: ItemId; uses: number };
+  /** The tool of extraction that „Rozłup” breaks, shown as one piece of it; it leaves no piece (D-955). */
+  breaks?: ItemId;
 };
+
+/**
+ * The tool of extraction, the item of the data whose row names the main hand and holds a tool's uses:
+ * the pickaxe, read from its mark, not from its name (D-953).
+ */
+function extractionTool(): ItemId | undefined {
+  return (Object.keys(ITEMS) as ItemId[]).find(
+    (id) => ITEMS[id].tool !== undefined && ITEMS[id].fits === WIELDING_SLOT,
+  );
+}
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
@@ -176,7 +191,9 @@ export type ActionPrice = {
  * „Skrzesaj” as „Zapal” with the same target, and one
  * use of the flint; the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
- * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
+ * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a
+ * material as its target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”,
+ * and „Rozłup” by the pickaxe it breaks (D-955). A strike has no
  * price, whatever its target, and nor does any action of walking, gathering or any other of combat
  * but „Ucisk” and „Rzuć”.
  * Pure.
@@ -186,14 +203,36 @@ export function actionPrice(
   skills: CharacterSkills,
   item?: ItemId,
 ): ActionPrice {
+  // „Odłup” and „Rozłup” take a material by its mark of extraction, whether a map of the data holds it
+  // or not, so the price of a material reads from its row alone (D-953).
+  const extracts = kind === "chip" || kind === "split";
   const target =
-    item !== undefined && itemTargets(kind).includes(item) ? item : undefined;
+    item !== undefined &&
+    (itemTargets(kind).includes(item) ||
+      (extracts && ITEMS[item].extraction !== undefined))
+      ? item
+      : undefined;
   const natureEnergy =
     kind === "lightItem" && target === undefined
       ? 0
       : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
+  let breaks: ItemId | undefined;
+  let extractionUse: ActionPrice["toolUse"];
   switch (kind) {
+    case "chip": {
+      const tool = extractionTool();
+      const uses = target === undefined ? undefined : ITEMS[target].extraction;
+      if (tool !== undefined && uses !== undefined)
+        extractionUse = {
+          item: tool,
+          uses: Math.max(0, uses.uses - skillBonus(skills, "extractionUses")),
+        };
+      break;
+    }
+    case "split":
+      if (target !== undefined) breaks = extractionTool();
+      break;
     case "craftCampfire":
       pieces.push(CAMPFIRE.craft);
       break;
@@ -249,14 +288,18 @@ export function actionPrice(
     default:
       break;
   }
-  const toolUse =
+  const backpackUse =
     takesItem(kind) && target === undefined
       ? null
       : backpackToolKind(kind, target);
+  const toolUse =
+    extractionUse ??
+    (backpackUse === null ? undefined : { item: backpackUse, uses: 1 });
   return {
     pieces: pieces.filter((piece) => piece.count > 0),
     natureEnergy,
-    ...(toolUse === null ? {} : { toolUse }),
+    ...(toolUse === undefined ? {} : { toolUse }),
+    ...(breaks === undefined ? {} : { breaks }),
   };
 }
 
