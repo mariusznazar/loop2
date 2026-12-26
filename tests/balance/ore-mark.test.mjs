@@ -7,6 +7,7 @@ import {
   measureProgram,
   measureProgression,
   programStocks,
+  programStocksBy,
   seedRunsOf,
 } from "../../balance/progression.mjs";
 import { countChunk } from "../../balance/threads.mjs";
@@ -325,8 +326,10 @@ async function comparedWith({ opener, opened, programIds = ["oreBearer"] }) {
       const played = [];
       const full = await measureProgression({
         ...options,
-        runStocks: async (measurement) =>
-          measurement.programIds.map(() => STOCK),
+        runStocks: (measurement) =>
+          programStocksBy(measurement, async (name, { takes }) =>
+            takes.map(() => STOCK),
+          ),
         runProgram: async (measurement) => {
           played.push(measurement.mapId);
           return measureProgram(measurement);

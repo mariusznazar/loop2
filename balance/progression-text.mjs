@@ -53,8 +53,20 @@ function withoutLoopColumns(markdown) {
     .join("\n");
 }
 
+/** The maps of both parts of a stock whose materials taken by extraction were brought out apart (D-956), else nothing. */
+function partsText(parts) {
+  if (parts === undefined) return "";
+  const from = ({ mapName, feederName }) => {
+    if (mapName === null) return "from no map";
+    const fed =
+      feederName === null ? "" : ` fed by manual runs of ${feederName}`;
+    return `from ${mapName}${fed}`;
+  };
+  return `, the materials taken by extraction ${from(parts.extracted)} and the rest ${from(parts.rest)}`;
+}
+
 /** What a map's stock took, in words that name no item; `where` says, where given, on which maps the runs were made. */
-export function stockText(map, where = "") {
+export function stockText(map, where = partsText(map.stockParts)) {
   const count =
     map.manualRuns === 0
       ? "no manual run"
@@ -65,18 +77,22 @@ export function stockText(map, where = "") {
 
 /**
  * What the stock of a row of a wall's comparison took; where it came from a fed attempt, with the
- * names of the attempt's map and of its supplier, both among the candidates of the comparison.
+ * names of the attempt's map and of its supplier, both among the candidates of the comparison, and where
+ * its ore was brought out apart, with the maps of both parts (D-956).
  */
 function rowStockText({ stock }, { candidates, candidateNames }) {
   const nameOf = (mapId) => candidateNames[candidates.indexOf(mapId)];
-  const where =
-    stock.feederMapId === undefined
-      ? ""
-      : ` on ${nameOf(stock.mapId)} fed by manual runs of ${nameOf(stock.feederMapId)}`;
-  return stockText(
-    { manualRuns: stock.runs, stockComplete: stock.complete },
-    where,
-  );
+  const map = {
+    manualRuns: stock.runs,
+    stockComplete: stock.complete,
+    stockParts: stock.parts,
+  };
+  return stock.parts !== undefined || stock.feederMapId === undefined
+    ? stockText(map)
+    : stockText(
+        map,
+        ` on ${nameOf(stock.mapId)} fed by manual runs of ${nameOf(stock.feederMapId)}`,
+      );
 }
 
 /** A yes or no as the table shows it, or a dash where the answer does not apply. */
