@@ -119,7 +119,13 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "walkTo",
     "walkToCampfire",
   ]);
-  assert.deepEqual(valuesOf(groups, "gather"), ["gather", "patrol", "drop"]);
+  assert.deepEqual(valuesOf(groups, "gather"), [
+    "gather",
+    "patrol",
+    "chip",
+    "split",
+    "drop",
+  ]);
   assert.deepEqual(valuesOf(groups, "fire"), [
     "craftCampfire",
     "lightCampfire",

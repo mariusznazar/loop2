@@ -864,6 +864,8 @@ test("every program the editor builds passes setProgram, before sending and duri
     "walkToCampfire",
     "gather",
     "patrol",
+    "chip",
+    "split",
     "drop",
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
@@ -1155,7 +1157,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
     ]),
     [
       ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
-      ["Zbieranie", ["Zbierz", "Obchód", "Wyrzuć"]],
+      ["Zbieranie", ["Zbierz", "Obchód", "Odłup", "Rozłup", "Wyrzuć"]],
       [
         "Ogień",
         [
@@ -1405,7 +1407,6 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kamień", true, NOT_ON_MAP],
         ["Grzyb", true, NOT_ON_MAP],
         ["Zioło", true, NOT_ON_MAP],
-        ["Ruda", true, NOT_ON_MAP],
       ],
     );
     const here = conditionTargetPick(during, {
@@ -1483,7 +1484,6 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kamień", false],
         ["Grzyb", false],
         ["Zioło", false],
-        ["Ruda", false],
       ],
     );
   } finally {
@@ -1712,7 +1712,7 @@ test("the action field shows the verb, its target and its price; an action with 
   assert.equal(actionFieldValue(state, { kind: "kick" }), "Kopnij");
   assert.equal(
     actionFieldValue(state, { kind: "gather", resource: "stick" }),
-    "Zbierz",
+    "Zbierz — Patyk",
   );
   assert.equal(
     actionFieldValue(state, { kind: "craftCampfire" }),
