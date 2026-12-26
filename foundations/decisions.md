@@ -6135,9 +6135,9 @@ Both scripts join with the picture code of the skill `loop2-scene-art`.
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** No invariant and no test checks where the materials lie, that no build reads their directory, or which picture code the scripts join with. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the materials lie, that no build reads their directory, that the build never runs the scripts, or which picture code the scripts join with. An agent compares a change with that part:
   - complies: the materials of the mage and of the craftsman, those of the worn things among them, in their directories of `assets/sprite-sources/`, the finished files of their layers in `assets/sprites/`; `README.md` saying how each script is run
-  - violates: a material that no script has joined in `assets/sprites/`, from which the build copies every picture; a second reader of PNG files written for such a script, or a library installed for it
+  - violates: a material that no script has joined in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
 
 *Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The materials are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game lays ready pictures over one another and does not put a figure together from its materials; that holds for the drawings of the parts too. With the clothes in files of their own, a new item costs its drawings alone, with no new file for each combination of worn things. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
@@ -14826,7 +14826,11 @@ Given less time than its length, the whole movement goes faster, and given more 
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-271 · derives from D-316 · narrows D-316 · narrows D-319
 - **Verification:** No invariant and no test checks that the gathering of each resource uses no sheet
-  while standing, running and dying stay on the sheets, or what each hand holds in a description.
+  while standing, running and dying stay on the sheets, what each hand holds in a description, or
+  that no movement of the game is written separately for one archetype. An agent compares a change
+  with the decision:
+  - complies: a blow of a new action written once in the data of movements, for every archetype
+  - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
 
 *Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running and dying for each archetype, so nothing is gained by describing these anew. One bend for every resource told nothing of what is gathered, so the gatherings are described.
