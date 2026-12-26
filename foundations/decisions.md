@@ -1030,7 +1030,7 @@ The exemplar for kind `python-script` is `scripts/test.py`, and its kind guideli
 The tables of the files `guidelines/*.md`, outside fenced code, carry no spaces that align their columns: one space stands between the content of a cell and `|`, and the line under the header holds `---` in every column. Prettier does not format those files.
 
 - **Scope:** agent-workflow · build-tools
-- **Based on:** none
+- **Based on:** prettier-markdown-table-columns
 - **Relations:** none
 - **Verification:** No invariant and no test checks that Prettier does not format those files. An
   agent compares a change with that part:
