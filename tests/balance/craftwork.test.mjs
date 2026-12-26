@@ -200,13 +200,13 @@ test("a pickaxe is brought out raw as two stones, one stick and three fibres, an
   ]);
 });
 
-test("a whetstone is brought out raw as two pieces of ore and made of them with 4 uses", () => {
+test("a whetstone is brought out raw as two pieces of ore and made of them with 6 uses", () => {
   const list = [{ item: "whetstone", count: 1 }];
   assert.deepEqual(rawListOf(list), [{ item: "ore", count: 2 }]);
   const after = makeFromStock({ chest: { ore: 3 }, chestPieces: [] }, list);
   assert.deepEqual(after.chest, { ore: 1, whetstone: 1 });
   assert.deepEqual(after.chestPieces, [
-    { kind: "whetstone", numbers: { uses: 4 }, wear: 0 },
+    { kind: "whetstone", numbers: { uses: 6 }, wear: 0 },
   ]);
 });
 
