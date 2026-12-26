@@ -97,11 +97,7 @@ którego nazwa i liczby stoją nad paskiem — potrzebuje roli tekstu.
 - **Bad:** Moduł TypeScript wpisuje do stylu elementu kolor zapisany szesnastkowo.
 
 Pliki części `browser-view` czytają kolory, długości i czcionki z tokenów
-projektowych pliku `src/browser/tokens.css`, w stylach przez `var(--…)`. Każda
-rola z tabeli Roles jest tam własnością `--<rola>`; każda inna wartość wyglądu —
-stos czcionek, rozmiar tekstu, stopień skali odstępów, grubość ramki, belki
-albo linii, wzór przerywania, krycie, waga czcionki — własnością nazwaną po
-tym, do czego służy, nigdy po kolorze ani po samej liczbie (D-48).
+projektowych pliku `src/browser/tokens.css`, w stylach przez `var(--…)`.
 
 W plikach części poza plikiem tokenów wartością wpisaną zamiast tokenu jest:
 
@@ -113,72 +109,35 @@ W plikach części poza plikiem tokenów wartością wpisaną zamiast tokenu jes
 
 Nie jest nią: `0`, procent, rozmiar w `fr`, `vw` albo `vh`, słowo kluczowe
 (`transparent`, `currentColor`, `inherit`, `none`), próg szerokości ekranu
-w regule `@media` (które progi wolno napisać, mówi reguła Two layouts and one
-threshold between them), geometria rysunku siatki, sceny i obozu liczona w TypeScripcie,
-geometria obrazu krainy na pasie i na górze strony mapy w dwukrotnym powiększeniu pikseli
-i położenia kółek zygzaka na pasie krainy, liczone w TypeScripcie,
-klatki i położenia obrazków postaci — ludzika — i zasobów sceny oraz obozu, atrybuty
-`width` i `height` obrazka, wymiar układu — szerokość albo wysokość z jej
-minimum i maksimum, rozmiary kolumn siatki układu — ani treść pliku ikony
-w `assets/icons/`. Ikona z `assets/icons/` jest rysowana jednym sposobem,
-maską: obok tekstu bierze kolor tego tekstu, więc szarzeje razem z wyszarzoną
-komórką i zmiana `text-strong` dochodzi do niej sama, a tam, gdzie obok niej nie
-ma tekstu — na plakietce ikony lecącej do maga i na rysunku mapy — stoi w `text-strong` (D-43);
-tak samo na plakietce odkrycia w scenie (D-322). Ikona nad głową postaci ma słowa obok i bierze ich kolor.
+w regule `@media`, geometria rysunku siatki, sceny i obozu liczona
+w TypeScripcie, geometria obrazu krainy na pasie i na górze strony mapy
+w dwukrotnym powiększeniu pikseli i położenia kółek zygzaka na pasie krainy,
+liczone w TypeScripcie, klatki i położenia obrazków postaci — ludzika —
+i zasobów sceny oraz obozu, atrybuty `width` i `height` obrazka, wymiar układu
+— szerokość albo wysokość z jej minimum i maksimum, rozmiary kolumn siatki
+układu — ani treść pliku ikony w `assets/icons/`.
 
-Czcionki interfejsu to Geist i Geist Mono z plików produktu (D-46): tekst gry
-idzie stosem Geist, kronika i zegar przejścia stosem Geist Mono.
+Wartości, której tekst pliku nie pokazuje — koloru składanego w TypeScripcie
+z liczb i wpisywanego do stylu — pilnuje przegląd zmiany (D-43).
 
-Test niezmiennika przeszukuje tekst plików części. Wartości, której tekst pliku
-nie pokazuje — koloru składanego w TypeScripcie z liczb i wpisywanego do stylu —
-pilnuje przegląd zmiany (D-43).
+Na scenie elementy strony nad płótnem dostają położenia jako procenty kadru.
+Geometrię obozu w Siedzibie, ludzika na ekranie Postać i obrazu krainy na
+ekranie Mapy liczy TypeScript jako liczby pikseli obrazka razy rozmiar piksela
+obrazka, a położenia kółek zygzaka jako liczby pikseli i procenty wysokości
+pasa; liczby obozu i pole ludzika stoją w danych gry. Arkusze obozu, ekranu
+Postać i wspólnego ludzika, który układa pasek klatek w procentach pola, nie
+wpisują żadnej długości obrazka, a arkusz ekranu Mapy — żadnej długości obrazu
+krainy (D-349, D-389, D-445, D-272).
 
-Wyjątki ze sceny przepuszcza test `browser-view-token-values`, bo żaden z nich
-nie jest kolorem, nazwą czcionki ani wartością w `px`, `rem` lub `em` spoza
-wymiarów układu, a to test czyta: geometria sceny stoi w TypeScripcie, w plikach
-`src/browser/view/scene-*.ts` i `src/browser/view/stage*.ts`, jako liczby pikseli
-sceny, a elementy strony nad płótnem dostają z niej położenia jako procenty
-kadru (`src/browser/view/scene-view.tsx`); rozmiar ikony na plakietce lotu do maga i na plakietce odkrycia jest wymiarem układu w `src/browser/run-screen.css`,
-w rozmiarze własnym, niezależnym od rozmiaru sceny, więc ten sam przy obu rozmiarach sceny (D-349); ikona plakietki przedmiotu czyta token `--item-badge-icon-size`. Geometria obozu w Siedzibie — rozmiary jego obrazków, odstępy i położenia —
-stoi w TypeScripcie (`src/browser/view/camp.tsx`, `src/browser/view/camp-picture.ts`) jako liczby pikseli
-obrazka razy rozmiar piksela obrazka, wpisane w style elementów, a jej liczby w danych gry, w
-`src/browser/sim/data/scene.ts`; arkusz stylów obozu nie wpisuje żadnej długości obrazka (D-349, D-389).
-Tak samo ludzik na ekranie Postać: rozmiar jego pola oraz rozmiar i położenie klatki w polu stoją w TypeScripcie
-(`src/browser/view/character-figure.tsx`) jako liczby pikseli obrazka razy rozmiar piksela obrazka, a pole
-w danych gry, w `src/browser/sim/data/scene.ts`; arkusz stylów ekranu nie wpisuje długości obrazka (D-445).
-Ludzika w polu rysuje wspólna część, `src/browser/view/standing-figure.tsx`, z warstw na jednym płótnie, a jej arkusz,
-`src/browser/standing-figure.css`, układa pasek klatek w procentach pola i nie wpisuje żadnej długości obrazka.
-Geometria pasa krainy na ekranie Mapy — obraz krainy w dwukrotnym powiększeniu pikseli, 1344 × 200 px, nigdy
-w skali ułamkowej (D-389), i położenia kółek zygzaka na ścieżce, ich odstępy i wysokości, 36 % i 62 %
-wysokości pasa — stoi w TypeScripcie widoku pasa, nie w arkuszu: rozmiar obrazu jako liczby pikseli obrazka
-razy rozmiar piksela obrazka, położenia kółek jako liczby pikseli i procenty wysokości pasa, wpisane w style
-elementów; arkusz ekranu nie wpisuje żadnej długości obrazu krainy (reguła The screen Mapy, D-43, D-272).
-Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać i na jej kafelku w karcie
-„Wyślij na wyprawę” tego wyjątku nie ma: pole
-obrazka, rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie w polu, które pokazuje część
-klatki w skali ułamkowej (D-446; na kafelku pole 40 px, pasek 240 × 60 px i przesunięcie −10 px i −20 px, jak rysuje je makieta,
-D-272), są tokenami `src/browser/tokens.css` (`--portrait-card-*`, `--portrait-head-*` i tokeny kafelka), każdy z nazwanym źródłem, a czyta je arkusz części, `src/browser/character-portrait.css`;
-`src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy pliku: obrazek rysuje wspólny
-ludzik, który nazwy plików warstw i ich klatkę 64 px bierze z danych gry, z
-`src/browser/sim/data/worn-things.ts`, a klatki stania z `src/browser/sim/data/scene.ts`; część czyta te dane
+Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać i na
+jej kafelku w karcie „Wyślij na wyprawę” tego wyjątku nie ma: pole obrazka,
+rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie
+w polu, które pokazuje część klatki w skali ułamkowej, są tokenami
+`src/browser/tokens.css`, a czyta je arkusz części,
+`src/browser/character-portrait.css` (D-446, D-272).
+`src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy
+pliku: nazwy plików warstw, ich klatkę i klatki stania bierze z danych gry
 i ich nie zmienia (D-446, D-272, D-43).
-Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu ciepła passy, efektów odkrycia, śmierci i rozwiązania, ruchu kamery i tur walki), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
-(płynnej zmiany długości, pulsu, drgania i gaśnięcia napisu ciosu) i arkusza od dołu Siedziby ani dwóch
-szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czas klatki arkusza i czas krótkiego
-efektu zwykłego zdarzenia stoją w `src/browser/view/scene-thing.ts`, czasy plakietek odkrycia, drobinek
-rozwiązania i powrotu ciepła w `src/browser/view/scene-timeline.ts`, czas dojścia maga
-w `src/browser/view/scene-movement.ts`, czas ruchu kamery w `src/browser/view/scene-closer-view.ts`,
-czasy walki (wbiegania, najkrótszej tury i okna błysków) w `src/browser/view/scene-fight-plan.ts`,
-rytm ruchu z opisu postaci w jego danych w plikach `src/browser/sim/data/movements*.ts` (D-710),
-rytm ruchów zwierząt w `src/browser/sim/data/creature-movements.ts` (D-834), obrazów zaklęć i znaków
-skutków w `src/browser/sim/data/fight-effects.ts`, a ruch pogody w
-`src/browser/view/stage-weather.ts`; czasy pasków i wiersza ciała oraz szarość pauzy w regułach
-`src/browser/run-screen.css`, arkusz od dołu w `src/browser/over-screen.css`; szarość martwego maga i
-wygasłego ogniska w `src/browser/view/stage-things.ts`; grubość szronu w pikselach sceny liczy
-`src/browser/view/scene-picture.ts`, a okresy jego zębów i kryształków stoją w
-`src/browser/view/stage-overlay.ts`. Źródła są w komentarzach przy tych regułach i stałych. Światło
-i pogoda sceny mają kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
-nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 
 ### Visible focus
 
@@ -188,29 +147,24 @@ nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 - **Bad:** `outline: none` na wspólnym przycisku albo obwódka ustawiana z TypeScriptu; jasna obwódka wokół całego ekranu po otwarciu go przez adres.
 
 Kontrolką jest każdy element, na który przeglądarka pozwala wejść klawiaturą,
-linki też; kod niczego nie oznacza — ani klasą, ani atrybutem, ani
-komponentem. Fokus każdej kontrolki rysuje jedna reguła `:focus-visible`
-arkusza stylów gry, `src/browser/styles.css`: obwódka w roli `focus`, z grubością
+linki też; kod niczego nie oznacza. Fokus każdej kontrolki rysuje jedna reguła
+`:focus-visible` w `src/browser/styles.css`: obwódka w roli `focus`, z grubością
 i odsunięciem z pliku tokenów. Żaden inny styl ani kod części nie ustawia
-`outline` ani własności `outline-*`, także z TypeScriptu i także po to, żeby
-obwódkę wyłączyć. Jedyny wyjątek: arkusz strony wszystkich stanów powtarza tę
-regułę z drugim selektorem, dla próbki stanu z fokusem.
+`outline` ani `outline-*`, także z TypeScriptu i także po to, żeby obwódkę
+wyłączyć; jedyny wyjątek to arkusz strony wszystkich stanów, który powtarza tę
+regułę z drugim selektorem dla próbki stanu z fokusem.
 
-Kontener ekranu, na który strona przenosi fokus ze skryptu (element z
-`tabindex="-1"`, do którego klawiatura nie dochodzi sama), zachowuje fokus, żeby czytnik
-ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki, gdy fokus nie przyszedł
-z klawiatury; obwódka kontrolki, do której doszła klawiatura, zostaje bez zmiany. Przeglądarka
-liczy fokus przeniesiony ze skryptu po przeładowaniu albo po kliknięciu za widoczny, więc strona
-przenosi go z `focusVisible: false` (reguła Focus does not fall to the page), a reguła
-`:focus-visible` i jej selektor zostają bez zmiany. Po „Spróbuj ponownie” w panelu właściciela
-kontener nie rysuje obwódki także wtedy, gdy gracz nacisnął przycisk klawiaturą. Powód: przycisk
-znika, a obwódka wokół całego ekranu nie wskazuje niczego, co da się nacisnąć; następny Tab
-prowadzi do pierwszego przycisku.
+Kontener ekranu, na który strona przenosi fokus ze skryptu (element
+z `tabindex="-1"`, do którego klawiatura nie dochodzi sama), zachowuje fokus,
+żeby czytnik ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki,
+gdy fokus nie przyszedł z klawiatury; obwódka kontrolki, do której doszła
+klawiatura, zostaje bez zmiany. Po „Spróbuj ponownie” w panelu właściciela
+kontener nie rysuje obwódki także wtedy, gdy gracz nacisnął przycisk
+klawiaturą. Powód: przycisk znika, a obwódka wokół całego ekranu nie wskazuje
+niczego, co da się nacisnąć; następny Tab prowadzi do pierwszego przycisku.
 
-Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Kontrolka,
-która potrzebowałaby innej obwódki, wymaga zmiany D-47. Obwódkę wyłączoną
-w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
-2.4.7 Focus Visible, jedno z czterech, które interfejs przyjmuje (D-42).
+Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Obwódkę
+wyłączoną w nietypowy sposób łapie dopiero przegląd.
 
 ### Contrast of every pair
 
@@ -362,8 +316,7 @@ kontrolki z listą stanów, z jej odstępstwami i ze stroną wszystkich stanów.
 - **Good:** Za ciasny nagłówek ekranu przejścia poprawiony w regułach tego nagłówka innym stopniem skali odstępów.
 - **Bad:** Wartość stopnia skali odstępów zmieniona w pliku tokenów, żeby zmieścił się nagłówek ekranu przejścia.
 
-Token projektowy niesie znaczenie dla całego produktu. Zmiana znaczenia roli to
-nowa albo zmieniona decyzja (D-39, D-40, D-41); zmiana wartości, która
+Token projektowy niesie znaczenie dla całego produktu. Zmiana wartości, która
 zachowuje znaczenie, decyzją nie jest. Błąd jednego ekranu poprawiaj
 w komponencie tego ekranu — w jego module albo w jego regułach arkusza stylów —
 nigdy przez zmianę wartości globalnego tokenu ze względu na ten jeden ekran.
@@ -377,21 +330,10 @@ zmienia wartość globalną dla jednego ekranu.
 - **Good:** Nowa wartość w pliku tokenów z komentarzem `Source:` po `;` w tej samej linii, wskazującym element strony gry loop, z którego ją odczytano.
 - **Bad:** Wartość dopisana do pliku tokenów bez wpisu źródła albo ze źródłem podanym z pamięci.
 
-Plik tokenów `src/browser/tokens.css` ma tylko jedną regułę `:root`
-z własnościami i reguły `@font-face`. Każda deklaracja — własność albo
-deskryptor `@font-face` — biegnie od swojej nazwy do `;`, który ją kończy,
-przez tyle linii, ile da jej Prettier. Zaraz po tym `;`, w tej samej linii,
-stoi komentarz zaczynający się od `Source:` z niepustą treścią. Reguła
-`@font-face` ma tylko deskryptory `font-family`, `src` i `font-weight`.
+Reguła `@font-face` w pliku tokenów `src/browser/tokens.css` ma tylko
+deskryptory `font-family`, `src` i `font-weight`.
 
-Źródło wartości ustalone z Mariuszem dla loop2, z ośmioma rodzajami dołożonymi
-później: grubością belki i linii zakładki (2026-11-02), wyglądem sceny
-(2026-11-11), kolorami trzech chwil sceny (2026-11-12), wartościami, których
-wybór przyjęty tekst zadania zostawił agentowi (2026-11-26), wartościami
-wybranymi przez obejrzenie zbudowanej gry (2026-11-30) oraz trzema z przeglądu
-makiet (2026-12-11): wartościami z makiet, wartościami, których żadna makieta
-nie rysuje, a przyjętymi z dokumentem zadania, i wartościami zmienionymi wobec
-makiety:
+Źródło wartości ustalone z Mariuszem dla loop2:
 
 - dla wartości wziętej z gry loop — działająca gra loop pod
   https://kantarion.bieda.it/, odczytana 2026-10-20 z wyrenderowanej strony,
@@ -424,9 +366,7 @@ makiety:
   wiersza ciała, którą zadanie podaje samo — bursztyn ramki komórki
   temperatury i krycie przygaszonej fazy pulsowania alarmu;
 - dla wartości wyglądu efektu sceny, której żadne miejsce do odczytania nie ustala,
-  a którą agent wybrał, oglądając zbudowaną grę w prawdziwej przeglądarce — dziś krycie rdzenia i krycie obrzeża
-  poświaty Otulina, `--scene-otulina-glow-core-opacity` i `--scene-otulina-glow-rim-opacity`
-  — komentarz `Source:` niesie wybór agenta („the agent's choice”) z zadaniem, które go
+  a którą agent wybrał, oglądając zbudowaną grę w prawdziwej przeglądarce — komentarz `Source:` niesie wybór agenta („the agent's choice”) z zadaniem, które go
   zostawia, z datą wyboru i z zapisem, że wartość nie jest odczytana z żadnego miejsca
   (ani z gry loop, ani z jej kodu, ani z palety, ani z podglądu Mariusza), oraz nazwane
   zrzuty, na których wartość oglądano: repozytorium `github.com/mariusznazar/screenshots`,
@@ -450,10 +390,9 @@ Wartość i jej źródło bierz z tego, co ustalono z człowiekiem — także z 
 który przyjęty tekst zadania zostawia agentowi, w granicach progu — nigdy
 z pamięci ani z makiety; nowa albo zmieniona wartość dostaje wpis swojego źródła w tej
 samej zmianie. Agent bez człowieka wybiera wartość tylko tam, gdzie przyjęty tekst zadania
-zostawia mu tę wartość albo decyzja daje wybór wykonawcy zmiany, jak D-415 kolory światła,
-efektów i szronu sceny, ale nie chłodną warstwę, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
-brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
-prawdziwość ocenia przegląd zmiany pliku tokenów.
+zostawia mu tę wartość albo decyzja daje wybór wykonawcy zmiany, jak D-415, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
+brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Prawdziwość wpisu
+źródła ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
 
@@ -571,52 +510,27 @@ Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w te
 - **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/` poza arkuszami stron pomocniczych `src/browser/kitchen-sink/` i `src/browser/drawings/` (D-600); strona wszystkich stanów z `<link>` do arkusza ekranu.
 
 Każdy ekran i każda część, której używa kilka ekranów, ma własny arkusz: plik
-`.css` leżący wprost w `src/browser/`, nie w podkatalogu, i własny znacznik
-`<link>` w `src/browser/index.html`, po `/styles.css`. Nowy ekran dodaje oba
-w tej samej zmianie, w której dodaje sam ekran (D-408); budowanie kopiuje plik
-tak jak inne pliki tego rodzaju, więc nie dokładasz żadnego kroku budowania.
-Plik zaczyna się komentarzem, który mówi, co zawiera, a wartości wyglądu czyta
-z tokenów przez `var(--…)` (reguła No value in place of a design token).
-Reguły ekranu piszesz w arkuszu tego ekranu, nigdy w `src/browser/styles.css`
-ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, część
-wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Tak ludzik stojący,
-którego rysują Siedziba, Postać i karta „Wyślij na wyprawę”, ma arkusz
-`src/browser/standing-figure.css`. Arkusz
-ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
-Visible focus).
+`.css` leżący wprost w `src/browser/` i własny znacznik `<link>`
+w `src/browser/index.html`, po `/styles.css` (D-421). Plik zaczyna się
+komentarzem, który mówi, co zawiera. Reguły ekranu piszesz w arkuszu tego
+ekranu, nigdy w `src/browser/styles.css` ani w arkuszu innego ekranu; gdy tej
+samej reguły potrzebują dwa ekrany, część wspólna dostaje własny plik, żaden
+ekran nie czyta arkusza drugiego.
 
-Strona rysunków (D-600) ma własny arkusz `src/browser/drawings/drawings.css`, leżący
-obok swojej strony, tak jak arkusz strony wszystkich stanów
-(`src/browser/kitchen-sink/kitchen-sink.css`), a nie w `src/browser/`. Strona czyta go
-po `src/browser/tokens.css` i `src/browser/styles.css`; jej `src/browser/drawings/index.html`
-linkuje te trzy i nic więcej, a arkusz nie ustawia `outline` ani nie powtarza
-`:focus-visible`.
+Strona rysunków (D-600) ma własny arkusz `src/browser/drawings/drawings.css`,
+leżący obok swojej strony, a nie w `src/browser/`. Strona czyta go po
+`src/browser/tokens.css` i `src/browser/styles.css`; jej
+`src/browser/drawings/index.html` linkuje te trzy i nic więcej.
 
-`src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
-regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
-sekcji z jej stosem i nagłówki sekcji i grup (reguła Section headings, group
-headings and cards), wspólny układ ekranów (miejsce ekranów, czyli `.app-main`, `.screen` i `.screen-area`,
-oraz kolumny ekranu Programy z ich `@media`) i reguły tego, co
-strona wszystkich stanów rysuje poza kontrolkami. Trzyma też regułę, której
-potrzebują elementy kilku ekranów, której nie da się podzielić bez zmiany jej
-tekstu i która nie należy do żadnej części z własnym arkuszem — tak jak reguły
-treści autorów grafiki, które nazywają złożoną sekcję na karcie logowania i okno
-„Autorzy grafiki” na Siedzibie, należą do `src/browser/credits.css`: regułę, której lista selektorów nazywa klasy więcej
-niż jednego ekranu, i regułę zdania, które rysuje kilka ekranów. Dziś to, poza
-wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek ognia pasa obozu
-Siedziby z `@keyframes`, których używa też wspólny ludzik, `src/browser/standing-figure.css`. Taka reguła stoi
-w całości w `src/browser/styles.css`, nie w pliku własnym, a komentarz przy niej
-mówi, że stoi tam z tego powodu. Reguły jednego ekranu tam nie stoją; wygląd
-wspólnej kontrolki stoi tylko tam (D-265). Strona
-wszystkich stanów linkuje poza plikiem tokenów `src/browser/styles.css` i własny
-arkusz, `src/browser/kitchen-sink/kitchen-sink.css`, i nic więcej: żadnego
-arkusza ekranu.
+`src/browser/styles.css` trzyma to, co wspólne, jak wylicza D-421; wygląd
+wspólnej kontrolki stoi tylko tam (D-265). Przy regule, która stoi tam dlatego,
+że potrzebują jej elementy kilku ekranów, komentarz mówi, że stoi tam z tego
+powodu.
 
-Ekran Mapy zostawia we wspólnym arkuszu tylko to, co dzieli z innymi ekranami: miejsce
-ekranu (`.screen` i `.screen-area`). Kolumn ekranu Mapy `src/browser/styles.css` nie ma:
-dwie kolumny strony mapy, lewa z „Cel”, „Teren”, „Co tu jest” i „Odbiera” i prawa z kartą
-„Wyślij na wyprawę”, wraz z ich układem telefonu stoją w arkuszu ekranu,
-`src/browser/maps-screen.css` (reguła The screen Mapy, D-282, D-396).
+Dwie kolumny strony mapy, lewa z „Cel”, „Teren”, „Co tu jest” i „Odbiera”
+i prawa z kartą „Wyślij na wyprawę”, wraz z ich układem telefonu stoją
+w arkuszu ekranu, `src/browser/maps-screen.css`, nie w `src/browser/styles.css`
+(reguła The screen Mapy, D-282, D-396).
 
 ### Two layouts and one threshold between them
 
