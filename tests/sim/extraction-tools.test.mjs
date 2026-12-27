@@ -71,7 +71,7 @@ test("a whetstone holds 6 uses from a maker of level 1, of level 4 and with the 
 // Catches a pickaxe that a strike or a throw takes, or that no slot takes, and a whetstone given a place.
 test("the pickaxe fits the main hand and is no target of a strike or a throw, and the whetstone fits no place", () => {
   // decision: D-953 "It is held in the main hand and is no weapon (D-456), and neither extraction takes one from the backpack (D-457)."
-  // decision: D-456 "The pickaxe fits the main hand, though it is no weapon: it is no target of „Uderz — {rzecz}” or of „Rzuć — {broń}”, and a character that holds it has „Kopnij” and „Odskocz” in a fight."
+  // decision: D-456 "The pickaxe fits the main hand, though it is no weapon: it is no target of „Uderz — {rzecz}” or of „Rzuć — {broń}”"
   assert.equal(ITEMS.pickaxe.fits, "mainHand");
   assert.ok(itemTargets("equip").includes("pickaxe"));
   for (const verb of ["strike", "throwWeapon"]) {

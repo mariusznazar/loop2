@@ -15182,9 +15182,9 @@ The data of the item that raises the backpack's height (D-64), the hide carrier,
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-953
-- **Verification:** No invariant and no test checks the place of the pickaxe, or that no strike and no throw takes it. An agent compares a change with that part:
-  - complies: „Załóż — Kilof” putting the club of the main hand into the backpack; „Uderz — Tłuk” passed over with a pickaxe in the hand
-  - violates: a pickaxe in a pocket of the belt; „Uderz — Kilof” among the targets of the strike
+- **Verification:** No invariant and no test checks that a character that holds the pickaxe has „Kopnij” and „Odskocz” in a fight, or that a weapon comes into the hand in its place. An agent compares a change with that part:
+  - complies: a character with a pickaxe in the hand taking „Kopnij” in a turn of a fight; „Załóż — Tłuk” putting the club into the hand and the pickaxe of the hand into the backpack
+  - violates: „Odskocz” refused to a character that holds the pickaxe; „Załóż — Tłuk” refused while the pickaxe is in the hand
 - **Origin:** none
 
 *Rationale:* the gear has from the start the places of a character in a game of roles, so items of later kinds find their place with no change of its shape. The head, the torso and the legs are what the character has on, the hands what it wields and the pockets what it has at hand. A slot holds one piece, so that a piece with numbers of its own needs no stack to split. Food, fuel, the torch, herbs and the loot are what the character carries and uses from the backpack, neither worn nor wielded, so they fit no slot. Accepted with it: three pockets is a number set before the numbers of the maps that need them are; and the split into the main hand and the second settles the weapon held in two hands before there are items. The club is wielded as the stick is, so it fits the main hand, and the rope stays out of the pockets, which keep the bandages at hand, since the repair is not carried out in combat. The hatchet is a thing the character has at hand and no weapon, so it stays in a pocket, the choice of what the hands hold stands as before and no swap in a fight is needed for it. Accepted with it: a hatchet in a pocket takes the place of a bandage there. „Plecy” is a place for what gives the backpack more room, a thing made and worn as clothing is, so that a later thing of that kind is a row of data. Accepted with it: one slot more on the screen Postać, on a phone too. Which item fits which place stands in the data alone, so an item more is a row of data and no change of this decision. The pickaxe differs from the hatchet, which only helps a gathering that goes without it: extraction is the pickaxe's own work, a map with ore is built round it, and in the hand it makes the player choose between it and a weapon. Accepted with it: taking the club from the backpack costs a turn of the fight, and a character with no weapon loses more often.
@@ -15666,9 +15666,9 @@ Of a whetstone, which lies in the backpack, the player reads „Osełka — {n}/
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-467 · derives from D-471 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks the words of a pickaxe on the screen of a map run and on the screen Postać. An agent compares a change with that part:
-  - complies: a pickaxe of 30 uses worn by 6 reading „Kilof — 24/30 użyć” in the badge of the main hand
-  - violates: that badge reading „Kilof — 24/30 użyć, 0 min szybciej”
+- **Verification:** No invariant and no test checks the words of a pickaxe on the screen of a map run and on the screen Postać, or the details of the tile of a pickaxe and of a whetstone in the chest of Siedziba. An agent compares a change with that part:
+  - complies: a pickaxe of 30 uses worn by 6 reading „Kilof — 24/30 użyć” in the badge of the main hand; the details of the tile of a whetstone in the chest giving the uses it has left
+  - violates: that badge reading „Kilof — 24/30 użyć, 0 min szybciej”; the details of the tile of a pickaxe in the chest giving minutes by which it shortens
 - **Origin:** none
 
 *Rationale:* A program sharpens the pickaxe by its wear, so the player reads that wear in sight during the map run, where the pickaxe stands in the hand. The whetstone lies in the backpack as the flint does, so it is read as the flint is.
