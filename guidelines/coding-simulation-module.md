@@ -13,11 +13,12 @@ czytnika zapisów poprzednich wersji (`carried-*.ts`, `closed-outings.ts` i
 wytyczne kodowania.
 
 Zmiana symulacji, która nie ma zmieniać rozgrywki — przeniesienie kodu między
-plikami, przebudowa funkcji — dowodzi tego identycznym wynikiem pełnego pomiaru
-`progression --full` przed nią i po niej; szybki pomiar, domyślny, tu nie
-wystarcza. Za „przed” może służyć zapisany pełny pomiar, gdy zgadzają się oba
-jego odciski, gry i przyrządu. Jak to zrobić, mówi sekcja „Changes that need a
-measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
+plikami, przebudowa funkcji — dowodzi tego identycznym wynikiem `sweep` przed
+nią i po niej: każdy program wzorcowy gra mapę, dla której jest napisany, na
+ziarnach 1–500, z tymi samymi flagami. Gdy przebudowa dotyka kodu zaklętych
+rzeczy, których `sweep` nie gra, dowodem jest identyczny wynik dwóch pełnych
+pomiarów `progression --full`. Flagi, zakres tego dowodu i oba sposoby opisuje
+sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.md`.
 
 ## Files of this kind
 
