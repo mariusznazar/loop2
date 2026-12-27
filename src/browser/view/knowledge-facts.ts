@@ -2,7 +2,7 @@
  * The facts the screen Wiedza writes under the description of an item and of the campfire (D-416,
  * D-487): where each comes from and its base values, both computed from the game's data and never
  * from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is a
- * resource, from „Wytwórz” with the pieces of its recipe where it has one, and from a beaten attack of
+ * resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the pieces of its recipe where it has one, and from a beaten attack of
  * each creature whose loot holds it; the campfire from „Wytwórz — ognisko” with its price. The names
  * of actions, items and creatures in these lines come from the data whether or not the player has
  * discovered them (D-487). The base values are the numbers the data hold for the thing that the player
@@ -58,14 +58,20 @@ const USES = { one: "użycie", few: "użycia", many: "użyć" };
 const PLACES = { one: "miejsce", few: "miejsca", many: "miejsc" };
 
 /**
- * Where an item comes from, one line for each way the data give, in this order: gathered as a
- * resource, made by its recipe, left by the creatures whose loot holds it. Empty for an item the data
- * give no way to. Pure.
+ * Where an item comes from, one line for each way the data give, in this order: gathered or
+ * extracted as a resource, made by its recipe, left by the creatures whose loot holds it. Empty for an
+ * item the data give no way to. Pure.
  */
 export function itemOrigins(id: ItemId): string[] {
   const lines: string[] = [];
-  if (Object.hasOwn(RESOURCES, id))
-    lines.push(`${ORIGIN_LEAD}${ACTIONS.gather.label} z kafelków mapy`);
+  if (Object.hasOwn(RESOURCES, id)) {
+    // A material taken by extraction alone is no target of „Zbierz” (D-953).
+    const verbs =
+      ITEMS[id].extraction === undefined
+        ? ACTIONS.gather.label
+        : `${ACTIONS.chip.label} i ${ACTIONS.split.label}`;
+    lines.push(`${ORIGIN_LEAD}${verbs} z kafelków mapy`);
+  }
   const price = priceText(actionPrice("craft", {}, id));
   if (ITEMS[id].recipe !== undefined && price !== null)
     lines.push(`${ORIGIN_LEAD}${ACTIONS.craft.label} (${price})`);
