@@ -300,6 +300,21 @@ export function samePiece(left: Piece | null, right: Piece | null): boolean {
 }
 
 /**
+ * The index in `pieces` of the piece equal to the one the player chose where a screen showed it at
+ * `place` (D-461): `place` where an equal piece stands there, since the list may have changed since the
+ * screen was drawn, otherwise the first equal piece; -1 where none is equal.
+ */
+export function placeOfEqualPiece(
+  pieces: readonly Piece[],
+  piece: Piece,
+  place: number,
+): number {
+  const equals = (listed: Piece | undefined): boolean =>
+    listed !== undefined && samePiece(listed, piece);
+  return equals(pieces[place]) ? place : pieces.findIndex(equals);
+}
+
+/**
  * The first `count` pieces of `kind` in `pieces`, in their order, and all the others in theirs: the
  * one rule that picks pieces for a list of the trip plan (D-474). Fewer come where `pieces` holds
  * fewer. The pieces given are not changed.

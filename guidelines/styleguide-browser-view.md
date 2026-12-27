@@ -1088,7 +1088,7 @@ Wilk:
 
 ### The screen Siedziba
 
-- **Decision:** D-502 · D-389 · D-503 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
+- **Decision:** D-502 · D-389 · D-503 · D-983 · D-984 · D-985 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
 - **Invariant:** none
 - **Good:** Karty postaci bez własnego tła, w ramce `control-border`.
 - **Bad:** Puste kafle po ostatnim przedmiocie; błysk pasa obozu.
@@ -1116,6 +1116,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W komputerze drugie kliknięcie otwartego kafla zostawia szczegóły. Powód: kafel jest kotwicą okienka, nie miejscem poza nim.
 - Gdy kafla, który otworzył szczegóły, już nie ma, fokus bierze zakładka „Skrzynka”. Powód: reguła Focus does not fall to the page.
 - Gdy skrzynka zmienia się pod otwartymi szczegółami, przedmiot liczony mówi nową liczbę, a egzemplarz idzie za sobą albo za pierwszym równym sobie (D-461); bez takiego szczegóły się zamykają, a ramka `accent` idzie za nimi. Powód: szczegóły mówią o rzeczy, nie o miejscu.
+- Po wyrzuceniu pojedynczej sztuki szczegóły się zamykają, choćby w skrzynce leżała druga taka sama, a fokus wraca na kafel, który je otworzył, a bez niego na zakładkę „Skrzynka”. Powód: szczegóły drugiej sztuki wyglądałyby, jakby nic się nie stało.
 - Linia Wiedzy o przedmiocie dzieli się w szczegółach przy pierwszym dwukropku na parę nazwa–wartość („Skąd”, „Bazowo, bez wprawy i umiejętności” z częściami złączonymi „ · ”). Powód: żadne słowo Wiedzy nie ginie.
 - Liczby egzemplarza stoją jedną linią w `text` między opisem a parami, bez „{Przedmiot} — ” (`pieceWords`): „16/22 ciosów, 14 obrażeń”. Powód: nazwa stoi tuż wyżej.
 - Okno „Autorzy grafiki” ma nagłówek „Autorzy grafiki” i listę rozwiniętą bez drugiego zwijania; przy otwarciu fokus bierze okno, po zamknięciu odnośnik „Autorzy grafiki”. Powód: okno pokazuje całą sekcję (D-27).

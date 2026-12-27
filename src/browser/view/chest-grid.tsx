@@ -14,14 +14,26 @@
  * them: the details of a counted item follow its kind, those of a piece follow that piece, at its place
  * where it stands there and otherwise as the first equal piece, as the act of a pick of the gear finds it
  * (D-461), and they close where nothing equal is left. Where the tile that holds the focus goes with such a
- * change, the focus goes to the tab, not to the page. Nothing runs when the module is imported.
+ * change, the focus goes to the tab, not to the page.
+ *
+ * Under the content stand the controls that throw the thing out (`chest-discard.tsx`, D-983, D-984). After a
+ * part of a counted item is thrown out the details stay and the field holds 1 again; after its last piece,
+ * or a piece of a kind kept piece by piece, they close, even where an equal piece lies in the chest, and the
+ * focus goes back to the tile that opened them, or to the tab where that tile is gone. Nothing runs when the
+ * module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { keptPieceByPiece, samePiece, type Piece } from "../sim/pieces.js";
+import {
+  keptPieceByPiece,
+  placeOfEqualPiece,
+  type Piece,
+} from "../sim/pieces.js";
+import type { PieceChoice } from "../sim/gear.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
+import { CountedDiscard, PieceDiscard } from "./chest-discard.js";
 import { chestShare, chestTiles, type ChestTile } from "./chest-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ItemDetails } from "./item-details.js";
@@ -46,13 +58,7 @@ function followed(
 ): Shown | null {
   if (open.piece === null)
     return (chest.pieces[open.item] ?? 0) > 0 ? open : null;
-  const piece = open.piece;
-  const equals = (listed: Piece | undefined): boolean =>
-    listed !== undefined && samePiece(listed, piece);
-  const at =
-    open.place !== null && equals(pieces[open.place])
-      ? open.place
-      : pieces.findIndex(equals);
+  const at = placeOfEqualPiece(pieces, open.piece, open.place ?? -1);
   return at < 0 ? null : { item: open.item, piece: pieces[at], place: at };
 }
 
@@ -87,6 +93,17 @@ function tilePlaces(
   );
 }
 
+/**
+ * What the controls under the details hold: the text of the number field, whether the question of a piece
+ * stands, and the count of the times the field was set from outside it.
+ */
+type Controls = { text: string; asking: boolean; round: number };
+
+/** The controls of details that have just opened, or whose thing was in part thrown out. */
+function freshControls(round: number): Controls {
+  return { text: "1", asking: false, round };
+}
+
 /** The bar of how full the chest is: the track, and over it the fill over the share of the cap, none for an empty chest. */
 function ChestBar({ share }: { share: number }) {
   return (
@@ -103,18 +120,26 @@ function ChestBar({ share }: { share: number }) {
 
 /**
  * The tab's content: the bar, then the grid of tiles or the note of an empty chest. `focusTab` gives the
- * focus to the chosen tab of the screen, where the tile that holds the focus goes.
+ * focus to the chosen tab of the screen, where the tile that holds the focus goes. `onDiscardCounted` and
+ * `onDiscardPiece` ask the page to throw things out of the chest.
  */
 export function ChestGrid({
   chest,
   pieces,
   focusTab,
+  onDiscardCounted,
+  onDiscardPiece,
 }: {
   chest: Chest;
   pieces: readonly Piece[];
   focusTab: () => void;
+  onDiscardCounted: (item: ItemId, count: number) => void;
+  onDiscardPiece: (chosen: PieceChoice) => void;
 }) {
   const [open, setOpen] = useState<Shown | null>(null);
+  const [controls, setControls] = useState(() => freshControls(0));
+  /** The tile that opened the details, from a throwing out until the details close. */
+  const discardedFrom = useRef<HTMLButtonElement | null>(null);
   const openTile = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const focused = useRef<Element | null>(null);
@@ -125,6 +150,21 @@ export function ChestGrid({
   // The chest changed under the details: they follow, and the place that follows is what is kept.
   const shown = open === null ? null : followed(open, chest, pieces);
   if (!sameSpot(shown, open)) setOpen(shown);
+
+  // A throwing out that closes the details takes the focused button with them.
+  useLayoutEffect(() => {
+    const tile = discardedFrom.current;
+    if (tile === null || shown !== null) return;
+    discardedFrom.current = null;
+    if (document.activeElement !== document.body) return;
+    if (tile.isConnected) tile.focus();
+    else focusTab();
+  });
+
+  /** Writes `text` into the field from outside it, so the field drops what it held itself. */
+  const setText = (text: string): void => {
+    setControls((now) => ({ text, asking: false, round: now.round + 1 }));
+  };
 
   // After each drawing: a tile that held the focus and is gone from the page leaves it on the body, so
   // the focus goes to the tab, where the keyboard goes on from.
@@ -144,6 +184,11 @@ export function ChestGrid({
   const places = tilePlaces(tiles, pieces);
   const empty = tiles.length === 0;
   const fillShare = chestShare(chest);
+  // The piece the details show with its place, `null` for a counted item and while they are closed.
+  const chosen: PieceChoice | null =
+    shown === null || shown.piece === null || shown.place === null
+      ? null
+      : { piece: shown.piece, place: shown.place };
   return (
     <>
       <ChestBar share={fillShare} />
@@ -168,6 +213,10 @@ export function ChestGrid({
                   expanded={isOpen}
                   buttonRef={isOpen ? openTile : undefined}
                   onClick={() => {
+                    // A click on the open tile leaves the details and what their controls hold.
+                    if (isOpen) return;
+                    discardedFrom.current = null;
+                    setText("1");
                     setOpen({ item: tile.item, piece: tile.piece, place });
                   }}
                 />
@@ -191,6 +240,40 @@ export function ChestGrid({
             piece={shown.piece}
             inChest={inChest(shown.item, chest, pieces)}
           />
+          {chosen === null ? (
+            <CountedDiscard
+              stock={inChest(shown.item, chest, pieces)}
+              text={controls.text}
+              round={controls.round}
+              onType={(text) => {
+                setControls((now) => ({ ...now, text }));
+              }}
+              onAll={() => {
+                setText(String(inChest(shown.item, chest, pieces)));
+              }}
+              onDiscard={(count) => {
+                discardedFrom.current = openTile.current;
+                onDiscardCounted(shown.item, count);
+                setText("1");
+              }}
+            />
+          ) : (
+            <PieceDiscard
+              asking={controls.asking}
+              onAsk={() => {
+                setControls((now) => ({ ...now, asking: true }));
+              }}
+              onWithdraw={() => {
+                setControls((now) => ({ ...now, asking: false }));
+              }}
+              onDiscard={() => {
+                discardedFrom.current = openTile.current;
+                onDiscardPiece(chosen);
+                // The details close even where an equal piece lies in the chest.
+                setOpen(null);
+              }}
+            />
+          )}
         </OverScreen>
       )}
     </>

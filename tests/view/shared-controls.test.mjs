@@ -3283,6 +3283,26 @@ test("a number field commits the clamped number when left after typing, and noth
 
 // Breaks: a field that clamps to its own range, whatever rule it is given, commits 10 here, not
 // 1000; one that commits where the rule says `commit: false` fills `commits` on Enter.
+// Breaks: a screen that has to follow the typing hears of the number only at Enter or at the leaving of
+// the field, or hears the number the rule reads in place of the text typed.
+test("a number field gives each change of its text to the screen that asks for it, before any commit", async () => {
+  await withPage(async ({ document }) => {
+    const typed = [];
+    const commits = [];
+    const drawing = await drawn(
+      document,
+      rangeField(1, commits, { onType: (text) => typed.push(text) }),
+    );
+    const input = drawing.container.querySelector("input");
+    await inAct(() => input.focus());
+    await typeInto(input, "4");
+    await typeInto(input, "45");
+    await typeInto(input, "");
+    assert.deepEqual(typed, ["4", "45", ""]);
+    assert.deepEqual(commits, [], "typing commits nothing");
+  });
+});
+
 test("a number field commits what the rule the screen gives it reads, and not by a range rule of its own", async () => {
   // decision: D-395 "A shared control in `src/browser/view/controls/` imports no module of a screen that uses it, and a rule that belongs to one screen, such as the rule of the numbers a field takes, the control receives from that screen"
   await withPage(async ({ document }) => {

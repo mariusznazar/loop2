@@ -18,6 +18,22 @@ export function pieceCount(pieces: Partial<Record<ItemId, number>>): number {
 }
 
 /**
+ * The counts less `count` pieces of `item`, the entry left out where none stays. `count` is at most what
+ * the counts hold. The counts given are not changed.
+ */
+export function withoutCounted(
+  counts: Partial<Record<ItemId, number>>,
+  item: ItemId,
+  count: number,
+): Partial<Record<ItemId, number>> {
+  const left = { ...counts };
+  const rest = (left[item] ?? 0) - count;
+  if (rest > 0) left[item] = rest;
+  else delete left[item];
+  return left;
+}
+
+/**
  * The pieces the chest has room for: its capacity less the pieces it holds, and 0 for a chest at or above
  * its capacity, which a lowered capacity or a loaded document leaves and which reads as full (D-386).
  */

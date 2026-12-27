@@ -1,0 +1,20 @@
+/*
+ * The row of a confirmation that stands in place of what it confirms or under it, as „Zablokuj” of the list
+ * of accounts (D-411) and „Wyrzuć” of a piece of the chest (D-984) do: its sentence in `warning` with a bar
+ * at its left in the colour of that text (D-39, D-279), then the destructive confirm and the plain
+ * withdraw, in a row that wraps.
+ */
+
+.confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.confirm-row-text {
+  margin: 0;
+  padding-left: var(--space-s);
+  border-left: var(--bar-width) solid currentColor;
+  color: var(--warning);
+}

@@ -41,6 +41,8 @@ import { createRoot } from "react-dom/client";
 import { BALANCE } from "../sim/data/balance.js";
 import { pieceCount } from "../sim/trip.js";
 import type { CharacterId, GameState, Team } from "../sim/types.js";
+import type { ItemId } from "../sim/data/items.js";
+import type { PieceChoice } from "../sim/gear.js";
 import {
   CHEST_FULL_TEXT,
   reportChestFull,
@@ -88,6 +90,10 @@ export type HeadquartersControls = {
   closeReport: () => void;
   /** Takes the practice waiting at a character's earning loop with „Odbierz” (D-189). */
   takePractice: (characterId: CharacterId) => void;
+  /** Throws a number of pieces of a counted item out of the chest (D-983). */
+  discardCounted: (item: ItemId, count: number) => void;
+  /** Throws the piece the player saw out of the chest (D-984). */
+  discardPiece: (chosen: PieceChoice) => void;
 };
 
 export type HeadquartersOptions = {
@@ -388,6 +394,8 @@ function HeadquartersView({
                 chest={chest}
                 pieces={state.team.chestPieces}
                 focusTab={focusChosenTab}
+                onDiscardCounted={controls.discardCounted}
+                onDiscardPiece={controls.discardPiece}
               />
             </section>
           </div>

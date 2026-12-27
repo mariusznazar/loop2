@@ -226,8 +226,10 @@ function AccountRow({ account, props, controls, focus }: RowProps) {
         {button("revoke", controls.revoke)}
       </div>
       {props.confirming !== email ? null : (
-        <div className="accounts-confirm">
-          <p className="accounts-confirm-text">{BLOCK_CONFIRMATION}</p>
+        <div className="accounts-confirm confirm-row">
+          <p className="accounts-confirm-text confirm-row-text">
+            {BLOCK_CONFIRMATION}
+          </p>
           <ReactButton
             text={BLOCK_CONFIRM_TEXT}
             kind="destructive"

@@ -6,7 +6,8 @@
  * focus, so a screen that redraws often leaves the typed text and the cursor in place. A number is
  * committed on Enter and on leaving the field, through the rule the screen that uses the field
  * gives it (`rule`): the field knows no rule of any screen, so a screen with a rule of its own adds
- * none here (D-395). Nothing here runs when the module is imported.
+ * none here (D-395). A screen that has to follow the text as it is typed takes each change of it
+ * (`onType`). Nothing here runs when the module is imported.
  */
 import { useId, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent, Ref } from "react";
@@ -40,6 +41,8 @@ export type ReactNumberFieldProps = {
    * rule reads as null commits nothing, keeps the draft in the field and calls `onReject`.
    */
   rule: NumberRule;
+  /** Called with the text of the input at each change the player makes, before any commit. */
+  onType?: (text: string) => void;
   /** Called when the text left in the field is a text the rule reads as null, see `rule`. */
   onReject?: () => void;
   /** Called with the committed number, see `rule`. */
@@ -56,6 +59,7 @@ export function ReactNumberField({
   error,
   disabled,
   rule,
+  onType,
   onReject,
   onCommit,
   inputRef,
@@ -92,6 +96,7 @@ export function ReactNumberField({
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     typed.current = true;
     setDraft(event.target.value);
+    onType?.(event.target.value);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
