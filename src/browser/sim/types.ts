@@ -76,6 +76,10 @@ export type Action =
   | { kind: "walkToCampfire" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
+  /** „Odłup — {materiał}”: takes a material from the tile by extraction (D-953). */
+  | { kind: "chip"; resource: ResourceId }
+  /** „Rozłup — {materiał}”: takes several pieces at once, and the pickaxe breaks (D-953). */
+  | { kind: "split"; resource: ResourceId }
   /** „Wyrzuć — {rzecz}”: takes a piece of the item out of the backpack, and the piece is lost (D-484). */
   | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
@@ -108,7 +112,7 @@ export type Action =
   | { kind: "craft"; item: ItemId }
   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
   | { kind: "repair"; item: ItemId }
-  /** „Naostrz — {narzędzie}”: sharpens the tool of the first pocket that holds it, giving back wear (D-561). */
+  /** „Naostrz — {narzędzie}”: sharpens the tool the gear holds in the place its item fits, giving back wear (D-561). */
   | { kind: "sharpen"; item: ItemId }
   /** „Załataj — {ubranie}”: patches the clothing the character wears in its place, giving back minutes of wear (D-561). */
   | { kind: "patch"; item: ItemId }
@@ -493,8 +497,8 @@ export type MapRun = {
   tiles: Tile[];
   character: RunCharacter;
   /**
-   * For each counted item made in this map run that still counts as made here, its number, at
-   * least 1 (D-136, D-469); empty at the start of every map run.
+   * For each counted item made or extracted in this map run that still counts as made or extracted
+   * here, its number, at least 1 (D-136, D-469); empty at the start of every map run.
    */
   madeHereCounts: Partial<Record<ItemId, number>>;
   body: Body;
@@ -551,6 +555,11 @@ export type MapRun = {
    * started from the seed at the start.
    */
   flintRandom: number;
+  /**
+   * Generator state of the stream of extraction, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  extractionRandom: number;
   /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.

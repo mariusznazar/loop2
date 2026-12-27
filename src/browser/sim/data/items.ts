@@ -16,6 +16,13 @@ export type NumberDraw = {
 };
 
 /**
+ * What a row says of a number of its kind: how it is drawn, or that it is fixed (D-472). A fixed
+ * number is the one the row gives: no chance draws it, and neither the maker's level nor a branch
+ * moves it.
+ */
+export type NumberRule = NumberDraw | "fixed";
+
+/**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
  * `clothing`, of `shield` and of `tool`. A piece of a kind carries each number its own row names
  * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` stays the clothing's.
@@ -61,11 +68,11 @@ export type ItemDef = {
    */
   keeping: "counted" | "piece-by-piece";
   /**
-   * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
-   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`,
-   * `shield` or `tool` is the centre of the draw.
+   * Present for a kind kept piece by piece: for each number its row gives the kind, how it is drawn
+   * for a piece or that it is fixed, by the name of the number (D-472, D-18). The number the row gives
+   * in `weapon`, `clothing`, `shield` or `tool` is the centre of the draw, or the fixed number itself.
    */
-  drawn?: Partial<Record<PieceNumberName, NumberDraw>>;
+  drawn?: Partial<Record<PieceNumberName, NumberRule>>;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
@@ -77,6 +84,19 @@ export type ItemDef = {
     satiety: number;
     /** Game minutes eating one piece takes, before bought branches (D-387). */
     minutes: number;
+  };
+  /**
+   * Present for a material taken by extraction alone, its mark (D-953): the game minutes one attempt
+   * takes, the chance that it hits, the uses it takes from the pickaxe, the pieces „Rozłup” brings and
+   * the fewest uses the pickaxe has left for it. It stands on the item and not on the resource, since
+   * the trial data of the balance instrument replace items alone.
+   */
+  extraction?: {
+    minutes: number;
+    chance: number;
+    uses: number;
+    splitPieces: number;
+    splitUsesLeft: number;
   };
   /** Present for an item that „Zapal” and „Skrzesaj” light, to burn on its own (D-443, D-560). */
   lightable?: {
@@ -142,10 +162,11 @@ export type ItemDef = {
   /**
    * Present for a tool kept piece by piece (D-469): the minutes by which one piece of it shortens the
    * action it serves, and the uses it withstands before it breaks, which the wear of the piece reaches
-   * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`.
+   * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`. A tool
+   * that shortens no action gives no `shortening` (D-469), so its pieces hold none.
    */
   tool?: {
-    shortening: number;
+    shortening?: number;
     uses: number;
   };
   /**
@@ -160,8 +181,7 @@ export type ItemDef = {
     from?: "backpack";
   };
   /**
-   * The name after „użycie”, which every tool of the backpack holds, since its use stands in a price
-   * (D-363).
+   * The name after „użycie”, which a tool whose use stands in a price holds (D-363).
    */
   genitive?: string;
   /**
@@ -186,6 +206,11 @@ export type ItemDef = {
     uses: { item: ItemId; count: number };
     wear: number;
   };
+  /**
+   * Present for a tool kept in the backpack that stands in for the piece „Naostrz” would use up (D-955):
+   * where the backpack holds no piece of the item named here, a sharpening takes one use of it instead.
+   */
+  standsInFor?: ItemId;
   /**
    * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
    * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
@@ -258,8 +283,15 @@ function wordsOf(resource: ResourceId) {
  */
 type ItemRow = Omit<
   ItemDef,
-  "revealedBy" | "recipe" | "repair" | "sharpen" | "patch" | "serves"
+  | "revealedBy"
+  | "recipe"
+  | "repair"
+  | "sharpen"
+  | "patch"
+  | "serves"
+  | "standsInFor"
 > & {
+  standsInFor?: string;
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
     verb: string | readonly string[];
@@ -749,6 +781,63 @@ const ITEM_ROWS = {
       shortening: { width: 0, bonus: 0 },
       uses: { width: 6, bonus: 2 },
     },
+  },
+  ore: {
+    ...wordsOf("ore"),
+    revealedBy: { kind: "tileHolds", item: "ore" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-953, D-18).
+    extraction: {
+      minutes: 15,
+      chance: 0.7,
+      uses: 10,
+      splitPieces: 2,
+      splitUsesLeft: 20,
+    },
+  },
+  pickaxe: {
+    name: "kilof",
+    gender: "masculine",
+    accusative: "kilof",
+    instrumental: "kilofem",
+    genitive: "kilofa",
+    plural: { few: "kilofy", many: "kilofów" },
+    icon: "mining",
+    iconTitle: "Mining icon",
+    description: "Narzędzie, którym odłupuje się rudę ze skały.",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 2 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 40,
+    },
+    // Held where a weapon is and no weapon, so no strike or throw takes it (D-456).
+    fits: "mainHand",
+    // No shortening: it shortens no action (D-953). The width and the bonus are the hatchet's.
+    tool: { uses: 30 },
+    drawn: { uses: { width: 6, bonus: 2 } },
+    sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
+  },
+  whetstone: {
+    name: "osełka",
+    gender: "feminine",
+    accusative: "osełkę",
+    instrumental: "osełką",
+    plural: { few: "osełki", many: "osełek" },
+    icon: "stone-block",
+    iconTitle: "Stone block icon",
+    description: "Osełka, która zastępuje kamień przy ostrzeniu.",
+    revealedBy: { kind: "gathered", item: "ore" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "ore", count: 2 }], minutes: 20 },
+    tool: { uses: 6 },
+    drawn: { uses: "fixed" },
+    genitive: "osełki",
+    standsInFor: "stone",
   },
   hideCarrier: {
     name: "nosidło ze skóry",

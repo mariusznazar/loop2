@@ -12,16 +12,14 @@ import {
   equipped,
   flintLightCount,
   natureEnergyCost,
-  repaired,
 } from "./program.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
-import { patched, sharpened } from "./mending.js";
+import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
-import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
   Action,
@@ -75,19 +73,7 @@ function toolUsed(
   if (backpackToolKind(action.kind, target) === null) return character;
   const at = backpackTool(character, action.kind, target);
   if (at === null) return null;
-  const piece = character.backpackPieces[at];
-  const worn = wornOnce(piece);
-  return {
-    ...character,
-    backpack:
-      worn === null
-        ? without(character.backpack, piece.kind, 1)
-        : character.backpack,
-    backpackPieces: character.backpackPieces.flatMap((each, index) => {
-      if (index !== at) return [each];
-      return worn === null ? [] : [worn];
-    }),
-  };
+  return { ...character, ...backpackPieceUsed(character, at) };
 }
 
 /**
@@ -116,6 +102,21 @@ function flintUsed(
 }
 
 /**
+ * The kinds of tool of the backpack that the end of `action` can take a use from: the tools that
+ * stand in for the piece a sharpening uses up (D-955), and otherwise the tool that serves the action.
+ */
+function toolKindsTaken(action: Action): readonly ItemId[] {
+  if (action.kind === "sharpen") {
+    const { item } = ITEMS[action.item].sharpen!.uses;
+    return (Object.keys(ITEMS) as ItemId[]).filter(
+      (kind) => ITEMS[kind].standsInFor === item,
+    );
+  }
+  const kind = backpackToolKind(action.kind, targetItem(action));
+  return kind === null ? [] : [kind];
+}
+
+/**
  * The kind of the tool of the backpack that the end of `action` broke, told from the character before
  * and after it; null where none broke.
  */
@@ -124,10 +125,11 @@ export function brokenTool(
   after: RunCharacter,
   action: Action,
 ): ItemId | null {
-  const kind = backpackToolKind(action.kind, targetItem(action));
-  return kind !== null && after.backpack[kind] < before.backpack[kind]
-    ? kind
-    : null;
+  return (
+    toolKindsTaken(action).find(
+      (kind) => after.backpack[kind] < before.backpack[kind],
+    ) ?? null
+  );
 }
 
 /** What the end of an action of the character on the campfire or the backpack changes. */

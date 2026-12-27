@@ -160,8 +160,8 @@ export function bindingBlowsOf(skills: CharacterSkills, item: ItemId): number {
 /**
  * The number more that the bought ranks of a maker give a piece of `kind` at its making, for the
  * number `name` (D-473): `amount` for each rank of a branch whose effect names that number and whose
- * skill grows the making of the kind. The caller asks only for the numbers the kind's row draws, so
- * a branch naming a number the row does not draw never meets a piece that carries it.
+ * skill grows the making of the kind. A piece also carries the numbers its row marks as fixed, which
+ * no branch moves (D-472): the caller asks only for the numbers the row draws.
  */
 export function pieceNumberBonusOf(
   skills: CharacterSkills,

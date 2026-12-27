@@ -117,7 +117,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 32;
+export const SAVED_GAME_VERSION = 33;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -794,7 +794,8 @@ function gear(value: unknown): Gear {
  * The least and the most of each number of a piece (D-471). The blows, the minutes and the uses
  * start from 1, since a piece breaks at the blow, the minute or the use that reaches them; the
  * insulation, a whole percent (D-58), goes from 0 to 100; the shortening of a tool starts from 0,
- * since the flint shortens nothing in the data and only a branch raises it (D-469, D-562).
+ * since the flint shortens nothing in the data and only a branch raises it (D-469, D-562). A tool
+ * whose data give no shortening holds none, which its kind's names leave out.
  */
 const PIECE_NUMBER_BOUNDS: Record<
   PieceNumberName,
@@ -1464,6 +1465,7 @@ const MAP_RUN_KEYS = [
   "gatherRandom",
   "pieceRandom",
   "flintRandom",
+  "extractionRandom",
   "streak",
   "defeatedAttacks",
   "death",
@@ -1500,9 +1502,9 @@ function archetypeFigure(
 }
 
 /**
- * The numbers of made pieces of counted items of a map run (D-469): each from 1 up to what the
- * backpack of the run holds of that item, since the two are fields of one document that agree
- * (D-213). Whether the map asks for the item is not compared.
+ * The numbers of pieces of counted items made or extracted in a map run (D-136, D-469): each from 1
+ * up to what the backpack of the run holds of that item, since the two are fields of one document
+ * that agree (D-213). Whether the map asks for the item is not compared.
  */
 function madeHereCounts(
   value: unknown,
@@ -1640,6 +1642,7 @@ function plainMapRun(
     gatherRandom: uint32(read.gatherRandom),
     pieceRandom: uint32(read.pieceRandom),
     flintRandom: uint32(read.flintRandom),
+    extractionRandom: uint32(read.extractionRandom),
     streak,
     defeatedAttacks: count(read.defeatedAttacks),
     ...ended,

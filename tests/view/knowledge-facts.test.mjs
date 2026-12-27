@@ -20,7 +20,7 @@ const joined = (text) => text.replaceAll("_", "\u00a0");
 // Catches a way of coming that the line leaves out — the tiles of a map, the recipe, the loot of a
 // creature — and a count of the recipe in the wrong form.
 test("an item says where it comes from by each way the data give, and the campfire by „Wytwórz — ognisko” with its price", () => {
-  // decision: D-487 "Where an item comes from — gathered from the tiles of maps by „Zbierz”, made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description."
+  // decision: D-487 "Where an item comes from — gathered from the tiles of maps by „Zbierz”, or taken from them by „Odłup” and „Rozłup” where it is a material of extraction alone (D-953), made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description."
   const cases = [
     ["berry", ["Skąd: Zbierz z kafelków mapy"]],
     ["driedBerry", ["Skąd: Wytwórz (3 jagody)"]],
@@ -35,7 +35,7 @@ test("an item says where it comes from by each way the data give, and the campfi
 // Catches a line of where an item comes from that is written once and not read from the data: a
 // recipe changed in the data changes the line with it.
 test("a recipe changed in the data changes the line of where its item comes from", () => {
-  // decision: D-487 "Where an item comes from — gathered from the tiles of maps by „Zbierz”, made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description."
+  // decision: D-487 "Where an item comes from — gathered from the tiles of maps by „Zbierz”, or taken from them by „Odłup” and „Rozłup” where it is a material of extraction alone (D-953), made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description."
   const recipe = ITEMS.driedBerry.recipe;
   ITEMS.driedBerry.recipe = {
     uses: [
@@ -68,6 +68,26 @@ test("a tool that shortens nothing gives its uses and its making in its base val
     );
   } finally {
     ITEMS.stoneHatchet.tool = tool;
+  }
+});
+
+// Catches a made-up tool whose data leave the shortening out, read as a missing number: its line must give
+// its uses and its making, and the served action's name must not come before a minute that is not there.
+test("a made-up tool whose data leave the shortening out gives its uses and its making, with no minutes", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"
+  ITEMS.madeUpTool = {
+    ...ITEMS.stoneHatchet,
+    tool: { uses: 27 },
+  };
+  try {
+    assert.equal(
+      itemBaseValues("madeUpTool"),
+      joined(
+        `${BASE}wytrzymuje 27_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
+      ),
+    );
+  } finally {
+    delete ITEMS.madeUpTool;
   }
 });
 

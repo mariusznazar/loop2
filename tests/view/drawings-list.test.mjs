@@ -246,6 +246,89 @@ test("an invented spell, sign and weapon are rows, the weapon in both its drawin
   );
 });
 
+// Catches a variant of a held picture that is read and shown nowhere, or in a row of another picture.
+test("a variant of a held picture stands beside the game's drawing in each row that draws it", () => {
+  const held = (identifier, label, width, height, frames) => ({
+    kind: "things",
+    identifier,
+    label,
+    files: [
+      {
+        ...file("things", identifier, label, "picture", width, height),
+        frames,
+      },
+    ],
+  });
+  const list = drawingsList(GAME_DRAWINGS, [
+    held("held-pickaxe", "B", 20, 20, 2),
+    held("held-weapons", "w", 20, 20, 10),
+    held("held-hammer", "h", 15, 15, 2),
+    { kind: "things", identifier: "held-pickaxe", label: "C", files: [] },
+  ]);
+  const group = groupOf(list, "things", "weapons");
+  const drawn = (key) =>
+    rowOf(group, key).cells.map((cell) => [
+      cell.label,
+      cell.drawing?.clip.images[0].sprites.map((s) => [
+        s.picture.href,
+        s.frame,
+      ]) ?? cell.missing,
+    ]);
+  const at = (identifier, label) =>
+    `sprite-variants/things/${identifier}/${label}/picture.png`;
+  assert.deepEqual(drawn("pickaxe"), [
+    [
+      "obecny",
+      [
+        ["/sprites/held-pickaxe.png", 0],
+        ["/sprites/held-pickaxe.png", 1],
+      ],
+    ],
+    [
+      "B",
+      [
+        [at("held-pickaxe", "B"), 0],
+        [at("held-pickaxe", "B"), 1],
+      ],
+    ],
+    ["C", ["picture.png"]],
+  ]);
+  // The club takes the third and the fourth cell of the sheet the weapons share.
+  assert.deepEqual(drawn("club")[1], [
+    "w",
+    [
+      [at("held-weapons", "w"), 2],
+      [at("held-weapons", "w"), 3],
+    ],
+  ]);
+  // A thing of no hand that strikes has a row only where its picture has a variant.
+  assert.deepEqual(
+    drawn("hammer").map(([label]) => label),
+    ["obecny", "h"],
+  );
+  assert.equal(rowOf(group, "hammer").label, "młotek");
+});
+
+// Catches a held thing that is no item and has no name of the page, so that its row shows the key.
+test("every held thing with a variant has a row named by other than its key", () => {
+  const variants = Object.values(GAME_DRAWINGS.things).map(({ picture }) => ({
+    kind: "things",
+    identifier: picture.file.replace(/\.png$/, ""),
+    label: "v",
+    files: [],
+  }));
+  const { rows } = groupOf(
+    drawingsList(GAME_DRAWINGS, variants),
+    "things",
+    "weapons",
+  );
+  assert.equal(rows.length, Object.keys(GAME_DRAWINGS.things).length);
+  assert.deepEqual(
+    rows.filter((row) => row.label === row.key).map((row) => row.key),
+    [],
+  );
+});
+
 test("the page shows a row for each weapon and each picture of a spell and a sign of the game", () => {
   const list = drawingsList(GAME_DRAWINGS, []);
   const labels = (id) =>
@@ -256,6 +339,7 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "kamienny nóż",
     "włócznia",
     "nóż z kła",
+    "kilof",
   ]);
   assert.equal(labels("spells").length, 10);
   assert.deepEqual(labels("spells").slice(0, 2), [
@@ -284,7 +368,8 @@ test("the names of the present data label the groups and their motions", () => {
       "Zbierz · jagoda, Obchód · jagoda",
       "Zbierz · mech, Obchód · mech",
       "Zbierz · włókno, Obchód · włókno",
-      "Zbierz · kamień, Obchód · kamień",
+      // The ore shares the stone's movement, so one row carries both.
+      "Zbierz · kamień, Zbierz · ruda, Obchód · kamień, Obchód · ruda",
       "Zbierz · grzyb, Obchód · grzyb",
       "Zbierz · zioło, Obchód · zioło",
       "Eksploruj",
@@ -303,6 +388,8 @@ test("the names of the present data label the groups and their motions", () => {
       "Wytwórz",
       "Napraw",
       "Naostrz",
+      "Naostrz · kilof",
+      "Odłup, Rozłup",
       "Załataj",
       "Otul, Zaklnij płomykiem, Zaklnij żarem, Zaklnij szronem, Zaklnij ciepłem",
       "Wyczuj",
@@ -373,6 +460,8 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze III",
     "Zbocze — rumowisko",
     "Zbocze — rumowisko II",
+    "Zbocze — żleb",
+    "Zbocze — żleb II",
   ]);
   assert.deepEqual(backgrounds("ridge"), [
     "Zbocze — grań",
@@ -816,7 +905,7 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", "held-weapons", ...layers]
+      ["rod", "held-pickaxe", "held-weapons", ...layers]
         .map((name) => `/sprites/${name}.png`)
         .sort(),
     );
@@ -944,9 +1033,11 @@ test("the ready motions of a character are figures of layers, and load every lay
     rowOf(mage, "idle")
       .cells[0].loads.map((load) => load.href)
       .sort(),
-    ["held-weapons", ...LAYERS.map((name) => `mage-${name}`)].map(
-      (name) => `/sprites/${name}.png`,
-    ),
+    [
+      "held-pickaxe",
+      "held-weapons",
+      ...LAYERS.map((name) => `mage-${name}`),
+    ].map((name) => `/sprites/${name}.png`),
   );
   assert.equal(ready("death").grey, true);
   assert.equal(ready("idle").grey, false);

@@ -18,7 +18,7 @@ import { decodePng } from "./png-pixels.mjs";
 /**
  * The layouts that cannot keep the room for props without losing what their place shows, by key:
  * `columns`, the stretches of the room a wall takes, each by its first and last column, and
- * `placesLeft`, how many of the seven places are left. A place it takes is one of a resource its map does
+ * `placesLeft`, how many of the eight places are left. A place it takes is one of a resource its map does
  * not hold, whose prop does not stand there. A layout stands here only where moving its elements would
  * break its description.
  */
@@ -45,7 +45,7 @@ const placed = ({ picture, place }) => ({
   line: place.y,
 });
 
-/** The seven places of the room, each with its resource, the columns its prop takes and its line. */
+/** The eight places of the room, each with its resource, the columns its prop takes and its line. */
 const PLACES = Object.entries(SCENE_PROPS).map(([resource, spot]) => ({
   resource,
   ...placed(spot),
@@ -161,7 +161,7 @@ function covers(standing, x, y) {
   );
 }
 
-/** How many of the seven places for props are left where the stretches of columns given are taken. */
+/** How many of the eight places for props are left where the stretches of columns given are taken. */
 export function placesLeft(taken) {
   return PLACES.filter(
     ({ left, right }) =>

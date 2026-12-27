@@ -88,13 +88,38 @@ test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop
 });
 
 test("„Opatrz” holds a poultice where the item is one, and a bandage otherwise", () => {
-  // decision: D-720 "Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” does it differ with the item"
+  // decision: D-720 "Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” and „Naostrz” does it differ with the item"
   const holds = (item) =>
     Object.values(chosen("tend", item).held).filter(Boolean);
   assert.deepEqual(holds("bandage"), ["bandage"]);
   assert.deepEqual(holds("poultice"), ["poultice"]);
   assert.deepEqual(
     actions.filter((kind) => PLAYS[kind]?.targets !== undefined),
-    ["tend"],
+    ["tend", "sharpen"],
   );
+});
+
+// Catches the pickaxe sharpened as a hatchet, or a whetstone taken from the other hand.
+test("„Naostrz” sharpens the pickaxe in the movement of the hatchet, with the whetstone in the other hand", () => {
+  const hatchet = chosen("sharpen", "stoneHatchet");
+  const pickaxe = chosen("sharpen", "pickaxe");
+  assert.equal(pickaxe.movement, hatchet.movement);
+  assert.deepEqual(hatchet.held, { near: "hatchet", far: "whetstone" });
+  assert.deepEqual(pickaxe.held, { near: "pickaxe", far: "whetstone" });
+});
+
+// Catches extraction done with a hammer or over a block of wood, or with its back to the rock.
+// decision: D-720 "„Odłup” and „Rozłup” are such actions, done at the prop of their material, which the character faces and works at with the pickaxe of its main hand."
+test("„Odłup” and „Rozłup” swing the pickaxe as „Wytwórz” swings its hammer, facing the ore", () => {
+  const craft = chosen("craft").movement;
+  for (const kind of ["chip", "split"]) {
+    const { movement, held, turnsToProp } = chosen(kind, "ore");
+    assert.deepEqual(held, { near: "pickaxe" }, kind);
+    assert.equal(turnsToProp, true, kind);
+    assert.deepEqual(
+      [movement.images, movement.beatMs, movement.repeats],
+      [craft.images, craft.beatMs, craft.repeats],
+      kind,
+    );
+  }
 });

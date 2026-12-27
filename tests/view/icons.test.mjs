@@ -228,6 +228,9 @@ const TITLES = {
   "flint-spark": "Flint spark icon",
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
+  ore: "Ore icon",
+  mining: "Mining icon",
+  "stone-block": "Stone block icon",
   "sewing-needle": "Sewing needle icon",
   crowbar: "Crowbar icon",
   "foot-trip": "Foot trip icon",
@@ -238,6 +241,8 @@ const TITLES = {
   "flaming-arrow": "Flaming arrow icon",
   "ice-spear": "Ice spear icon",
   sun: "Sun icon",
+  chisel: "Chisel icon",
+  "hammer-break": "Hammer break icon",
 };
 
 /**
@@ -276,6 +281,9 @@ const ITEM_ICONS = [
   { name: "tarcza ze skóry", icon: "tribal-shield" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
+  { name: "ruda", icon: "ore" },
+  { name: "kilof", icon: "mining" },
+  { name: "osełka", icon: "stone-block" },
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
@@ -293,6 +301,8 @@ const ACTION_ICONS = [
   { name: "Wędruj", icon: "hiking" },
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
+  { name: "Odłup", icon: "chisel" },
+  { name: "Rozłup", icon: "hammer-break" },
   { name: "Wyrzuć", icon: "trash-can" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
@@ -430,6 +440,61 @@ test("the bandage's data names the icon file first-aid-kit.svg and its title on 
   assert.equal(ITEMS.bandage.icon, "first-aid-kit");
   assert.equal(ITEMS.bandage.iconTitle, "First aid kit icon");
   assert.ok(existsSync(`${ICONS}first-aid-kit.svg`));
+});
+
+test("the icons of ore, pickaxe and whetstone are credited with their author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  assert.deepEqual(ICON_CREDITS.ore, {
+    author: "Faithtoken",
+    sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS.mining, {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS["stone-block"], {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/stone-block.html",
+    changes: CHANGES,
+  });
+});
+
+test("the icons of Odłup and Rozłup are credited with their author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  assert.deepEqual(ICON_CREDITS.chisel, {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
+    changes: CHANGES,
+  });
+  assert.deepEqual(ICON_CREDITS["hammer-break"], {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/hammer-break.html",
+    changes: CHANGES,
+  });
+});
+
+test("the actions Odłup and Rozłup name their own icons with their titles, and the files exist", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  assert.equal(ACTIONS.chip.icon, "chisel");
+  assert.equal(ACTIONS.chip.iconTitle, "Chisel icon");
+  assert.equal(ACTIONS.split.icon, "hammer-break");
+  assert.equal(ACTIONS.split.iconTitle, "Hammer break icon");
+  for (const icon of ["chisel", "hammer-break"])
+    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
+});
+
+test("the data names the icons of ore, pickaxe and whetstone with their titles, and their files exist", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  assert.equal(ITEMS.ore.icon, "ore");
+  assert.equal(ITEMS.ore.iconTitle, "Ore icon");
+  assert.equal(ITEMS.pickaxe.icon, "mining");
+  assert.equal(ITEMS.pickaxe.iconTitle, "Mining icon");
+  assert.equal(ITEMS.whetstone.icon, "stone-block");
+  assert.equal(ITEMS.whetstone.iconTitle, "Stone block icon");
+  for (const icon of ["ore", "mining", "stone-block"])
+    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
 test("the section credits the actions' icons after the two campfires', one line each, in the order of the data", () => {
@@ -780,6 +845,7 @@ const PACK_OF_SPRITE = {
   "held-light-ribbon.png": OWN_DRAWING,
   "held-needle.png": OWN_DRAWING,
   "held-palm-flame.png": OWN_DRAWING,
+  "held-pickaxe.png": OWN_DRAWING,
   "held-plain-handle.png": OWN_DRAWING,
   "held-poultice.png": OWN_DRAWING,
   "held-sack.png": OWN_DRAWING,
@@ -816,6 +882,7 @@ const PACK_OF_SPRITE = {
   "mage-start-torso.png": OWN_DRAWING,
   "moss.png": OWN_DRAWING,
   "mushrooms.png": OWN_DRAWING,
+  "ore.png": OWN_DRAWING,
   "region-las.png": "Pixel Crawler",
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",

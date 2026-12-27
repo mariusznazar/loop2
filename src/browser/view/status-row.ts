@@ -32,7 +32,8 @@ const REQUIREMENT_NAMES = {
 
 /**
  * The name of a requirement in the header: the words of its kind, for the pieces in the backpack the
- * item's name and „ w plecaku”, for those made here „Zrobione tutaj: ” and the kit's or item's name.
+ * item's name and „ w plecaku”, for those made here „Zrobione tutaj: ” and the kit's or item's name,
+ * for those extracted here „Wydobyte tutaj: ” and the item's name.
  */
 function requirementName(requirement: SolvingRequirement): string {
   if (requirement.kind === "backpackItem")
@@ -41,16 +42,19 @@ function requirementName(requirement: SolvingRequirement): string {
     const name = requirement.kit?.name ?? ITEMS[requirement.parts[0].item].name;
     return `Zrobione tutaj: ${name}`;
   }
+  if (requirement.kind === "extractedHere")
+    return `Wydobyte tutaj: ${ITEMS[requirement.item].name}`;
   return REQUIREMENT_NAMES[requirement.kind];
 }
 
 /**
- * The words of a requirement of the solving condition in the header: its name and its numbers,
- * „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten
- * attacks, „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such
- * as „Kamień w plecaku 7/10”, and „Zrobione tutaj: {przedmiot} {count}/{required}” for an order,
- * such as „Zrobione tutaj: toporek 2/3” (D-133). The count is the map run's current one, so after a death of
- * cold the streak reads 0 and never the longest one (D-135). Pure.
+ * The words of a requirement of the solving condition in the header: its name and its numbers, „Passa
+ * {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks, „{Przedmiot} w
+ * plecaku {count}/{required}” for pieces of an item in the backpack, such as „Kamień w plecaku 7/10”, and
+ * „Zrobione tutaj: {przedmiot} {count}/{required}” for an order, such as „Zrobione tutaj: toporek 2/3”, and
+ * „Wydobyte tutaj: {materiał} {count}/{required}” for extracted pieces, such as „Wydobyte tutaj: ruda 3/8”
+ * (D-133). The count is the map run's current one, so after a death of cold the streak reads 0 and never the
+ * longest one (D-135). Pure.
  */
 export function requirementText(requirement: SolvingRequirement): string {
   return `${requirementName(requirement)} ${requirement.count}/${requirement.required}`;

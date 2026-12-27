@@ -89,7 +89,8 @@ function kindNumbers(piece: Piece): string {
   const row = ITEMS[piece.kind];
   const left = `${leftOf(piece)}/${wearLimit(piece)}`;
   if (row.tool !== undefined) {
-    const shortening = piece.numbers.shortening!;
+    // A piece whose numbers leave the shortening out reads as one that shortens nothing (D-467).
+    const shortening = piece.numbers.shortening ?? 0;
     return shortening > 0
       ? `${left} użyć, ${shortening} min szybciej`
       : `${left} użyć`;

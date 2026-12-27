@@ -1,6 +1,6 @@
 /**
  * The things a hand can hold (D-711), by their identifiers, apart from the figures that hold them.
- * The weapons share one sheet, two cells for each; the things of the actions outside a fight, of which
+ * The weapons share one sheet, two cells for each, and the pickaxe has its own; the things of the actions outside a fight, of which
  * „Ucisk” takes two, stand in `things-doings.ts`.
  */
 import type { CellPixel, HeldThing, Things } from "./figures.js";
@@ -27,13 +27,61 @@ function weapon(
   };
 }
 
-/** The weapons, which the hand that strikes holds between the blows too (D-540). */
+/** The pickaxe in two drawings of a picture of its own, gripped by its handle. */
+const HELD_PICKAXE: HeldThing = {
+  picture: {
+    file: "held-pickaxe.png",
+    width: 20,
+    height: 20,
+    frames: 2,
+  },
+  straight: { cell: 0, grip: { x: 9, y: 3 } },
+  slanted: { cell: 1, grip: { x: 5, y: 5 } },
+};
+
+/**
+ * The weapons, which the hand that strikes holds between the blows too, and the pickaxe, which is in
+ * that hand as a weapon is, though it is none (D-540).
+ */
 export const WEAPON_THINGS: Things = {
   stick: weapon(0, { x: 8, y: 7 }, { x: 7, y: 7 }),
   club: weapon(2, { x: 9, y: 7 }, { x: 6, y: 6 }),
   stoneKnife: weapon(4, { x: 9, y: 7 }, { x: 7, y: 7 }),
   spear: weapon(6, { x: 9, y: 10 }, { x: 7, y: 7 }),
   fangKnife: weapon(8, { x: 8, y: 7 }, { x: 7, y: 7 }),
+  pickaxe: HELD_PICKAXE,
 };
 
 export const THINGS: Things = { ...WEAPON_THINGS, ...DOING_THINGS };
+
+/** What the drawings page calls a held thing that is no item, since no item gives it a name. */
+export const HELD_LABELS: Readonly<Record<string, string>> = {
+  spyglass: "luneta",
+  staff: "kostur",
+  sack: "worek",
+  hearthStone: "kamień paleniska",
+  hearthRing: "krąg paleniska",
+  palmFlame: "płomień na dłoni",
+  fireSteel: "krzesiwo w dłoni",
+  dryGrass: "sucha trawa",
+  splitLog: "szczapa",
+  burningBranch: "płonąca gałąź",
+  tinderBranch: "gałąź z hubką",
+  bowl: "miseczka",
+  berryBite: "kęs jagód",
+  belt: "pas",
+  hammer: "młotek",
+  woodBlock: "klocek",
+  cordedHandle: "trzonek ze sznurem",
+  cordBall: "kłębek sznura",
+  hatchet: "toporek",
+  needle: "igła",
+  clothPiece: "kawałek tkaniny",
+  lightRibbon: "wstęga światła",
+  dowsingRod: "różdżka",
+  lightOrb: "kula światła",
+  plainHandle: "goły trzonek",
+  crowbar: "łom",
+  bell: "dzwonek",
+  lightHoop: "obręcz światła",
+};

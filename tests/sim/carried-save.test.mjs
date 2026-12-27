@@ -591,7 +591,7 @@ test("a chest beside characters nobody can read is kept, and the team is named",
 
 test("a flint of the chest of a save of the current version is kept with its uses, its shortening of 0 and its wear", () => {
   // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is"
-  // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
+  // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
   const { state, report } = carried(structuredClone(DOCUMENT));
   assert.equal(state.team.chest.pieces.flint, 1);
   assert.deepEqual(
@@ -676,7 +676,7 @@ test("a damaged flint in the chest is carried as a damaged club is: a wear out o
 });
 
 test("a save before the flint gives no flint, and none enters the Understanding of a player with stones in the chest", () => {
-  // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
+  // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
   // decision: D-548 "Carrying adds to the Understanding of the document what a new game holds from its start and what follows from the held itself, again until nothing new comes"
   const { state } = fromHome((game) => {
     game.team.chest.pieces = { stone: 3 };

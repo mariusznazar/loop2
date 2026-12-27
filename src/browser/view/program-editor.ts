@@ -392,13 +392,20 @@ export function actionCellLabel(state: GameState, kind: ActionKind): string {
 
 /**
  * The value the action field shows while its pick is closed: an action that names an item — the verb,
- * its target and its price, „Wytwórz — Opatrunek (2 mchy)”; any other the name of its cell in the pick.
+ * its target and its price, „Wytwórz — Opatrunek (2 mchy)”; one that names a resource and has a price
+ * the same, „Odłup — Ruda (10 użyć kilofa)”; any other the name of its cell in the pick.
  */
 export function actionFieldValue(state: GameState, action: Action): string {
-  if (!namesItem(action)) return actionCellLabel(state, action.kind);
-  const price = actionPriceText(state, action.kind, action.item);
-  const sentence = actionSentence(action);
-  return price === null ? sentence : `${sentence} (${price})`;
+  if (namesItem(action)) {
+    const price = actionPriceText(state, action.kind, action.item);
+    const sentence = actionSentence(action);
+    return price === null ? sentence : `${sentence} (${price})`;
+  }
+  if (namesResource(action)) {
+    const price = actionPriceText(state, action.kind, action.resource);
+    if (price !== null) return `${actionSentence(action)} (${price})`;
+  }
+  return actionCellLabel(state, action.kind);
 }
 
 /** The number of the rule group at `groupIndex` of the program, counted from zero: „2” for the second. */

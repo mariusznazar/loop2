@@ -172,6 +172,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       "Kaftan z futra",
       "Tarcza ze skóry",
       "Toporek",
+      "Kilof",
       "Nosidło ze skóry",
     ],
   );
@@ -181,6 +182,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       false,
       false,
       true,
+      false,
       false,
       false,
       false,

@@ -192,7 +192,7 @@ test(
 test(
   "a change of the program and a switch set the count to 0, „Mam co najmniej” still counting the hatchets in the backpack",
   onOrder(hatchets(3), () => {
-    // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+    // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
     const holds = {
       condition: { kind: "itemAtLeast", item: "stoneHatchet", value: 2 },
       action: { kind: "wander" },

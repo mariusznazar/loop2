@@ -1,6 +1,13 @@
 /** Kinds of draw; each has its own generator, derived from the map run's seed. */
 export type Stream =
-  "layout" | "wander" | "gather" | "attack" | "next" | "piece" | "sparing";
+  | "layout"
+  | "wander"
+  | "gather"
+  | "attack"
+  | "next"
+  | "piece"
+  | "sparing"
+  | "extraction";
 
 /** A fixed distinct constant per stream: adding a stream changes no existing one. */
 const STREAM_CONSTANT: Record<Stream, number> = {
@@ -11,6 +18,7 @@ const STREAM_CONSTANT: Record<Stream, number> = {
   next: 0x4e455854,
   piece: 0x50494543,
   sparing: 0x464c4e54,
+  extraction: 0x45585452,
 };
 
 /** MurmurHash3's 32-bit finaliser. */

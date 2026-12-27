@@ -10,7 +10,9 @@ import { checkPng } from "./png-check.mjs";
 //
 // `known` gives what the data know: `characters` and `creatures` map a key to its motions, `things`
 // maps `campfire` and `dust` to their parts, `props` lists the keys of the props, each with the part
-// `picture`, and `landscapes` maps a kind of place to the keys of its pictures.
+// `picture`, `held` maps each picture of a thing a hand holds, by its file name without the ending, to
+// its frames and the width of one, which a variant of it has too, with the part `picture`, and `landscapes` maps a kind of
+// place to the keys of its pictures.
 
 const KINDS = ["characters", "creatures", "things", "landscapes"];
 const RESERVED = ["campfire", "dust"];
@@ -52,7 +54,10 @@ function foldersOf(path) {
 
 // The parts a key of a kind has, or the refusal of a key the data do not know.
 function partsOf(kind, identifier, path, known) {
-  if (kind === "things" && known.props.includes(identifier)) return ["picture"];
+  if (kind === "things") {
+    if (known.props.includes(identifier)) return ["picture"];
+    if (Object.hasOwn(known.held, identifier)) return ["picture"];
+  }
   if (!Object.hasOwn(known[kind], identifier))
     refuse(path, `the data know no ${kind} named ${identifier}`);
   return known[kind][identifier];
@@ -86,7 +91,23 @@ function readDescription(folder, kind, entries) {
   };
 }
 
-function readFiles(kind, identifier, label, entries, parts, description) {
+// The frames a variant has, and the width of one, because the game's picture has them: a held thing's
+// alone, which the hand grips at a pixel the data give.
+function fixedFrames(kind, identifier, known) {
+  return kind === "things" && Object.hasOwn(known.held, identifier)
+    ? known.held[identifier]
+    : undefined;
+}
+
+function readFiles(
+  kind,
+  identifier,
+  label,
+  entries,
+  parts,
+  description,
+  fixed,
+) {
   const pictures = [];
   for (const entry of entries) {
     if (entry.name === DESCRIPTION) continue;
@@ -117,7 +138,9 @@ function readFiles(kind, identifier, label, entries, parts, description) {
     checkPng(bytes, path);
     const width = bytes.readUInt32BE(16);
     const height = bytes.readUInt32BE(20);
-    const count = Object.hasOwn(frames, part) ? frames[part] : 1;
+    const count = Object.hasOwn(frames, part)
+      ? frames[part]
+      : (fixed?.frames ?? 1);
     if (kind === "landscapes" && count !== 1)
       refuse(description.path, "a landscape's pictures have one frame each");
     if (!Number.isInteger(count) || count < 1 || count > width)
@@ -125,8 +148,18 @@ function readFiles(kind, identifier, label, entries, parts, description) {
         description.path,
         `the frames of ${part} are not a whole number that fits its picture`,
       );
+    if (fixed !== undefined && count !== fixed.frames)
+      refuse(
+        description.path,
+        `the picture of ${identifier} has ${fixed.frames} frames`,
+      );
     if (width % count !== 0)
       refuse(path, `its width ${width} is not divided by its ${count} frames`);
+    if (fixed !== undefined && width / count !== fixed.width)
+      refuse(
+        path,
+        `its width ${width} does not hold ${count} frames of ${fixed.width}`,
+      );
     return {
       part,
       address: `sprite-variants/${kind}/${identifier}/${label}/${part}.png`,
@@ -137,7 +170,7 @@ function readFiles(kind, identifier, label, entries, parts, description) {
   });
 }
 
-function readVariant(kind, identifier, labelEntry, parts) {
+function readVariant(kind, identifier, labelEntry, parts, fixed) {
   const label = labelEntry.name;
   if (!LABEL.test(label))
     refuse(
@@ -148,7 +181,15 @@ function readVariant(kind, identifier, labelEntry, parts) {
     refuse(labelEntry.path, "the label obecny is the present drawing's own");
   const entries = entriesOf(labelEntry.path);
   const description = readDescription(labelEntry.path, kind, entries);
-  const files = readFiles(kind, identifier, label, entries, parts, description);
+  const files = readFiles(
+    kind,
+    identifier,
+    label,
+    entries,
+    parts,
+    description,
+    fixed,
+  );
   const variant = { kind, identifier, label, files };
   if (kind === "creatures") {
     const sink = description.sink === undefined ? 0 : description.sink;
@@ -190,9 +231,16 @@ export function readDrawingVariants(directory, known) {
         identifierEntry.path,
         known,
       );
+      const fixed = fixedFrames(kindEntry.name, identifierEntry.name, known);
       for (const labelEntry of foldersOf(identifierEntry.path))
         variants.push(
-          readVariant(kindEntry.name, identifierEntry.name, labelEntry, parts),
+          readVariant(
+            kindEntry.name,
+            identifierEntry.name,
+            labelEntry,
+            parts,
+            fixed,
+          ),
         );
     }
   }

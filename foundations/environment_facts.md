@@ -70,10 +70,10 @@ The test server's host reports zero total swap.
 
 ## game-icons-licence
 
-The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg
-and Skoll under Creative Commons 3.0 BY.
+The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg,
+Skoll and Faithtoken under Creative Commons 3.0 BY.
 
-- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll"; read 2026-11-05
+- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll" · § list of contributors — "Faithtoken, http://fungustoken.deviantart.com"; read 2026-12-27
 
 ## cc-by-3-adaptation-credit
 
@@ -530,6 +530,36 @@ The page of Lorc's icon `ice-spear` on game-icons.net names the icon "Ice spear 
 The page of Lorc's icon `sun` on game-icons.net names the icon "Sun icon".
 
 - **Source:** https://game-icons.net/1x1/lorc/sun.html (archived: https://web.archive.org/web/20261011103800/https://game-icons.net/1x1/lorc/sun.html, 2026-10-11) § heading — "Sun icon"; read 2026-12-24
+
+## game-icons-ore-title
+
+The page of Faithtoken's icon `ore` on game-icons.net names the icon "Ore icon".
+
+- **Source:** https://game-icons.net/1x1/faithtoken/ore.html (archived: https://web.archive.org/web/20260217175004/https://game-icons.net/1x1/faithtoken/ore.html, 2026-02-17) § heading — "Ore icon"; read 2026-12-27
+
+## game-icons-mining-title
+
+The page of Lorc's icon `mining` on game-icons.net names the icon "Mining icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/mining.html (archived: https://web.archive.org/web/20260905082259/https://game-icons.net/1x1/lorc/mining.html, 2026-09-05) § heading — "Mining icon"; read 2026-12-27
+
+## game-icons-stone-block-title
+
+The page of Lorc's icon `stone-block` on game-icons.net names the icon "Stone block icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/stone-block.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/stone-block.html, 2026-10-25) § heading — "Stone block icon"; read 2026-12-27
+
+## game-icons-chisel-title
+
+The page of Delapouite's icon `chisel` on game-icons.net names the icon "Chisel icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/chisel.html (archived: https://web.archive.org/web/20260530062241/https://game-icons.net/1x1/delapouite/chisel.html, 2026-05-30) § heading — "Chisel icon"; read 2026-12-27
+
+## game-icons-hammer-break-title
+
+The page of Delapouite's icon `hammer-break` on game-icons.net names the icon "Hammer break icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/hammer-break.html (archived: https://web.archive.org/web/20261009034057/https://game-icons.net/1x1/delapouite/hammer-break.html, 2026-10-09) § heading — "Hammer break icon"; read 2026-12-27
 
 ## eslint-recommended-rules
 

@@ -476,7 +476,8 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
 
 - `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
 - `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
-  key of a prop or a character or creature, the key of a kind of place. A prop whose key is `campfire` or
+  key of a prop or a character or creature, the key of a kind of place, or, for a thing a hand holds,
+  the file name of its picture without the ending, such as `held-pickaxe`. A prop whose key is `campfire` or
   `dust` stops `npm run drawings`.
 - `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
   digits and hyphens. It never changes, even when more variants come. A removed label is not given
@@ -484,11 +485,13 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   example `git log --all --oneline -- assets/sprite-variants/` or
   `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
 - Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
-  campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
+  campfire's `full.png` and `low.png`, `picture.png` for a prop, the dust or a held thing, the last with
+  the frames of the game's picture side by side, and for a landscape one
   file per key of the pictures of its kind of place, the tile of the ground left out: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
   and `saplingSnow`.
 - The description file variant.json has at most two keys, `frames` and `sink`. A character and a
-  creature need it; for a thing it is optional, and a landscape's pictures have one frame each, so its
+  creature need it; for a thing it is optional, a held thing's variant has the frames of the game's
+  picture, each as wide as the game's, and a landscape's pictures have one frame each, so its
   description gives no frames:
 
   ```json
@@ -547,7 +550,8 @@ of the pack's pictures; those of the other kinds of place are the game's own dra
   `src/browser/sim/data/scene-landscape.ts` joins them all, holds the forest, and takes the other
   kinds from the files `landscape-*.ts`.
 - A map names its kind, its layout, its `time` and its `weather` (`src/browser/sim/data/maps.ts`, and
-  for the order maps `src/browser/sim/data/map-rows-orders.ts`); a rung takes the kind of the map that
+  for the order maps `src/browser/sim/data/map-rows-orders.ts`, for the maps with ore
+  `src/browser/sim/data/map-rows-ore.ts`); a rung takes the kind of the map that
   opens it and names the other three (D-620). No two maps of one kind have the same time together with
   the same weather (D-621).
 - The colours and strengths are tokens of `src/browser/tokens.css`, which
@@ -561,7 +565,7 @@ of the pack's pictures; those of the other kinds of place are the game's own dra
 D-622 gives the rules, and `tests/view/layout-rules.mjs` holds them on every layout at both scales,
 on the opaque pixels:
 
-- the room for seven props, columns 16 to 319 and lines 122 to 151, takes no standing thing and no far
+- the room for eight props, columns 16 to 319 and lines 122 to 151, takes no standing thing and no far
   strip; marks lying flat may lie in it;
 - a standing thing's line lies between the horizon and line 121; a wall may come nearer, but in the
   columns of the campfire, of a prop of its map or of a figure its line lies behind theirs, so a wall
@@ -578,6 +582,11 @@ A layout that cannot keep the room without losing what its kind shows is named i
 of that file. That nothing looks like a prop to gather no test holds: look for it on the screenshot.
 
 ### A new layout or a new kind
+
+In the kind `slope` no layout is free: `slope1` to `slope7` each belong to a map. Its maps take these
+pairs of time and weather (D-621): `morning` with `lightSnow`, `afternoon` with `overcast`, `noon` with
+`heavySnow`, `sunset` with `clear`, `dusk` with `fog`, `noon` with `overcast` and `sunset` with
+`overcast`; every other pair is free.
 
 A layout: its key in `LANDSCAPE_LAYOUTS`, its entry in the table of layouts of its kind's file
 (`forest1` stands in

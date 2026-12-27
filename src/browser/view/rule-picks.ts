@@ -385,8 +385,9 @@ export function conditionTargetPick(
 }
 
 /**
- * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód” and „Wyczuj”, the food
- * among them for „Przywołaj”, the items its kind takes for „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
+ * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and
+ * „Wyczuj”, of them only those the kind may take, the food for „Przywołaj”, the items its kind takes for
+ * „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
  */
 function actionTargetPick(
   state: GameState,

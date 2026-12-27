@@ -77,6 +77,8 @@ const REGISTER = {
     "enchantEmber",
     "enchantFrost",
     "enchantWarmth",
+    "chip",
+    "split",
   ],
   conditions: [
     "always",
@@ -133,6 +135,9 @@ const REGISTER = {
     "stoneHatchet",
     "flint",
     "hideCarrier",
+    "ore",
+    "pickaxe",
+    "whetstone",
   ],
   skills: [
     "exploration",
@@ -157,6 +162,7 @@ const REGISTER = {
     "emberSpell",
     "frostSpell",
     "enchanting",
+    "extraction",
   ],
   branches: [
     "keenEye",
@@ -235,6 +241,11 @@ const REGISTER = {
     "weaponEmber",
     "weaponFrost",
     "cheaperEnchanting",
+    "sureBlow",
+    "quickBlow",
+    "lightHand",
+    "splitting",
+    "richVein",
   ],
   maps: [
     "forestEdge",
@@ -265,6 +276,8 @@ const REGISTER = {
     "slopePass2",
     "forestWolfTrail",
     "forestWolfTrail2",
+    "slopeGully",
+    "slopeGully2",
     "forestLair",
     "forestRavine",
     "deadZone",

@@ -121,7 +121,7 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
   // decision: D-495 "Seven of these skills give a level and a point at two amounts more, in the same data"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450, 680, 980],
     campfireCrafting: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
@@ -859,20 +859,21 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
 });
 
-// Catches the three trees of making and the tree of fire-striking standing anywhere but after the trees
-// both archetypes hold and before the spell trees (D-379, D-479, D-560), a tree that grows „Wytwórz”
-// with another item than the one the data of the recipes give it, and a craftsman's tree that the mage
-// holds.
-test("the four trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
+// Catches the three trees of making, the tree of fire-striking and the tree of extraction standing
+// anywhere but after the trees both archetypes hold and before the spell trees (D-379, D-479, D-560,
+// D-953), a tree that grows „Wytwórz” with another item than the one the data of the recipes give it,
+// and a craftsman's tree that the mage holds.
+test("the five trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
   const keys = Object.keys(SKILLS);
   const at = keys.indexOf("weaponCrafting");
-  assert.deepEqual(keys.slice(at, at + 4), [
+  assert.deepEqual(keys.slice(at, at + 5), [
     "weaponCrafting",
     "toolCrafting",
     "clothingCrafting",
     "fireStriking",
+    "extraction",
   ]);
-  assert.equal(keys[at + 4], "flameSpell");
+  assert.equal(keys[at + 5], "flameSpell");
   assert.equal(SKILLS.weaponCrafting.name, "Wytwarzanie broni");
   assert.equal(SKILLS.toolCrafting.name, "Wytwarzanie narzędzi");
   assert.equal(SKILLS.clothingCrafting.name, "Wytwarzanie ubrań");

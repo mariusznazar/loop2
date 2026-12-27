@@ -119,7 +119,13 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "walkTo",
     "walkToCampfire",
   ]);
-  assert.deepEqual(valuesOf(groups, "gather"), ["gather", "patrol", "drop"]);
+  assert.deepEqual(valuesOf(groups, "gather"), [
+    "gather",
+    "patrol",
+    "chip",
+    "split",
+    "drop",
+  ]);
   assert.deepEqual(valuesOf(groups, "fire"), [
     "craftCampfire",
     "lightCampfire",
@@ -201,7 +207,7 @@ test("outside a map run no target of an action carries a note", () => {
 });
 
 test("in a map run a target a seeking action may pick is noted as lying on the map", () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map"
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map"
   const step = actionTargetStep(inForest(), {
     kind: "walkTo",
     resource: "stick",
@@ -231,7 +237,7 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
 });
 
 test("in a map run a target of „Skrzesaj — {rzecz}” taken from the backpack is noted with the pieces held", () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
   // „Skrzesaj” is the craftsman's skill, so the run's character is a craftsman (D-289, D-560).
   const team = createCharacter(
     withEdgeSolved(newKnowingGame()),
@@ -248,13 +254,14 @@ test("in a map run a target of „Skrzesaj — {rzecz}” taken from the backpac
 
 /**
  * A map run of Las for a craftsman, whose skills, backpack and flint pieces are the given ones, and
- * whose Understanding lacks the hatchet when `hatchetKnown` is false. `state` stays unchanged.
+ * whose Understanding lacks the tools „Naostrz” sharpens, the hatchet and the pickaxe, when
+ * `sharpenedKnown` is false. `state` stays unchanged.
  */
 function craftsmanRun({
   skills = {},
   backpack = {},
   pieces = [],
-  hatchetKnown = true,
+  sharpenedKnown = true,
 } = {}) {
   const team = createCharacter(
     withEdgeSolved(newKnowingGame()),
@@ -264,7 +271,7 @@ function craftsmanRun({
   const state = send(team, { mapId: "forest", characterId: 1 }, 0).state;
   const { character } = state.run;
   const items = state.understanding.items.filter(
-    (id) => hatchetKnown || id !== "stoneHatchet",
+    (id) => sharpenedKnown || !["stoneHatchet", "pickaxe"].includes(id),
   );
   return {
     ...state,
@@ -378,12 +385,12 @@ test("in a map run the time of „Skrzesaj” counts the bought ranks and the mi
   );
 });
 
-test("„Naostrz” and „Załataj” stand greyed with the branch's reason until the branch is bought, then with „nie znasz jeszcze celu” while the hatchet is unknown; „Napraw” stands greyed with its branch's reason", () => {
+test("„Naostrz” and „Załataj” stand greyed with the branch's reason until the branch is bought, then with „nie znasz jeszcze celu” while no tool to sharpen is known; „Napraw” stands greyed with its branch's reason", () => {
   const cell = (state, kind) => {
     const { greyed, reason } = actionCellOf(state, kind);
     return [greyed, reason];
   };
-  const unbought = craftsmanRun({ hatchetKnown: false });
+  const unbought = craftsmanRun({ sharpenedKnown: false });
   assert.deepEqual(cell(unbought, "sharpen"), [
     true,
     PICK_REASONS.branchNotBought,
@@ -401,7 +408,7 @@ test("„Naostrz” and „Załataj” stand greyed with the branch's reason unt
     clothingCrafting: { practice: 0, ranks: { patching: 1 } },
   };
   assert.deepEqual(
-    cell(craftsmanRun({ skills: bought, hatchetKnown: false }), "sharpen"),
+    cell(craftsmanRun({ skills: bought, sharpenedKnown: false }), "sharpen"),
     [true, PICK_REASONS.noTarget],
   );
   assert.deepEqual(cell(craftsmanRun({ skills: bought }), "sharpen"), [
@@ -411,7 +418,7 @@ test("„Naostrz” and „Załataj” stand greyed with the branch's reason unt
 });
 
 test("the note under a target of „Skrzesaj — {rzecz}” reads the backpack, and „Naostrz” and „Załataj” targets carry no note", () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
   const empty = actionTargetStep(craftsmanRun(), {
     kind: "flintItem",
     item: "stick",

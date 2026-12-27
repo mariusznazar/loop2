@@ -173,7 +173,8 @@ jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
 egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,
 D-471), każda w zakresie swojego typu (obrażenia i redukcja od 0, ciosy,
 minuty i użycia od 1, skrócenie narzędzia od 0, izolacja, w pełnych procentach, od 0
-i najwyżej 100, D-58), i ze zużyciem od 0 i mniejszym od jego własnej liczby, na
+i najwyżej 100, D-58; narzędzie, któremu dane nie dają skrócenia, nie nazywa tej
+liczby, a liczbę ustaloną wczytanie czyta jak każdą inną, bez porównania z danymi), i ze zużyciem od 0 i mniejszym od jego własnej liczby, na
 której pęka (ciosów broni i tarczy, minut ubrania, użyć narzędzia), bo zużycie
 równe tej liczbie oznacza egzemplarz już pęknięty. Liczba egzemplarzy każdego
 rodzaju trzymanego egzemplarzami jest równa liczbie jego egzemplarzy w każdym
@@ -192,8 +193,10 @@ zaklęcie z egzemplarzem, a złe zaklęcie zabiera ten jeden egzemplarz.
 Egzemplarz przebiegu mapy — w plecaku i wyposażeniu przebiegu oraz wyniku walki —
 może nieść znak zrobienia na tej mapie (D-136): klucz `madeHere` nieobecny albo
 `true`. W skrzynce i u postaci drużyny jest kluczem obcym. Liczby
-`madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami, a każda
-jest od 1 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu.
+`madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami,
+zrobionych albo wydobytych na tej mapie (sznur, ruda), a każda jest od 1
+i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu. Czy mapa
+o przedmiot prosi, wczytanie nie sprawdza (D-213).
 
 Tura walki w zapisie wyniku walki (`exchange`) może nieść `creatureEffects`, czyli
 to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy

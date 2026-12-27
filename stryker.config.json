@@ -81,6 +81,11 @@
       "tests/sim/encounter-turns.test.mjs",
       "tests/sim/encounters.test.mjs",
       "tests/sim/exploring-reveal.test.mjs",
+      "tests/sim/extracted-here-data.test.mjs",
+      "tests/sim/extracted-here.test.mjs",
+      "tests/sim/extraction-discovery.test.mjs",
+      "tests/sim/extraction-tools.test.mjs",
+      "tests/sim/extraction.test.mjs",
       "tests/sim/fault-marks.test.mjs",
       "tests/sim/fault-marks-kept.test.mjs",
       "tests/sim/first-map-balance.test.mjs",
@@ -123,6 +128,8 @@
       "tests/sim/made-here-reset.test.mjs",
       "tests/sim/map-card.test.mjs",
       "tests/sim/map-landscapes.test.mjs",
+      "tests/sim/ore-mark.test.mjs",
+      "tests/sim/ore-maps.test.mjs",
       "tests/sim/map-run-layout.test.mjs",
       "tests/sim/map-run-repeatability.test.mjs",
       "tests/sim/map-run-tiles.test.mjs",
@@ -164,6 +171,7 @@
       "tests/sim/saved-game.test.mjs",
       "tests/sim/saved-game-admitted.test.mjs",
       "tests/sim/saved-game-archetypes.test.mjs",
+      "tests/sim/saved-game-extracted-here.test.mjs",
       "tests/sim/saved-game-made-here.test.mjs",
       "tests/sim/saved-game-meal.test.mjs",
       "tests/sim/saved-game-pieces.test.mjs",
@@ -206,6 +214,7 @@
       "tests/sim/weapon-powers.test.mjs",
       "tests/sim/weapon-wear-runs.test.mjs",
       "tests/sim/weapon-wear.test.mjs",
+      "tests/sim/whetstone.test.mjs",
       "tests/sim/world.test.mjs"
     ]
   }

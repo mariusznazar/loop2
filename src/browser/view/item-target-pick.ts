@@ -32,11 +32,15 @@ export function namesItem(action: Action): action is ItemAction {
 /**
  * A price as the player reads it, after an action's name (D-363): the pieces it uses up, then the
  * nature energy, each with its name in the form its count takes — „6 patyków”, „2 patyki, 10 energii
- * natury” —, or the one use of a tool of the backpack — „2 patyki, 1 użycie krzesiwa”. Null for a price
- * that takes nothing.
+ * natury” —, or the uses of a tool — „2 patyki, 1 użycie krzesiwa”, „Odłup — ruda (6 użyć kilofa)” —,
+ * and the one tool „Rozłup” breaks, as one piece of it — „1 kilof”. Null for a price that takes nothing.
  */
 export function priceText(price: ActionPrice): string | null {
-  const parts = price.pieces.map(({ item, count }) => {
+  const pieces =
+    price.breaks === undefined
+      ? price.pieces
+      : [...price.pieces, { item: price.breaks, count: 1 }];
+  const parts = pieces.map(({ item, count }) => {
     const { name, plural } = ITEMS[item];
     return `${count} ${countedName(count, { one: name, ...plural })}`;
   });
@@ -44,8 +48,15 @@ export function priceText(price: ActionPrice): string | null {
     parts.push(
       `${price.natureEnergy} ${countedName(price.natureEnergy, NATURE_ENERGY_NAME)}`,
     );
-  if (price.toolUse !== undefined)
-    parts.push(`1 użycie ${ITEMS[price.toolUse].genitive}`);
+  if (price.toolUse !== undefined) {
+    const { item, uses } = price.toolUse;
+    const noun = countedName(uses, {
+      one: "użycie",
+      few: "użycia",
+      many: "użyć",
+    });
+    parts.push(`${uses} ${noun} ${ITEMS[item].genitive}`);
+  }
   return parts.length === 0 ? null : parts.join(", ");
 }
 

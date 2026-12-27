@@ -49,8 +49,9 @@ export function itemTargets(kind: Action["kind"]): ItemId[] {
 
 /**
  * The resources a kind of action takes as its target: the resources of the data that lie on a map of
- * the data, in the data's order, and, where the row asks it, that are food; none for a kind that takes
- * no resource. Read from the tables at each call, as `itemTargets` reads them.
+ * the data, in the data's order, narrowed as the row asks: to the food, to the materials taken by
+ * extraction or to all but those; none for a kind whose row names no targets among the resources.
+ * Read from the tables at each call, as `itemTargets` reads them.
  */
 export function resourceTargets(kind: Action["kind"]): ResourceId[] {
   const targets = (ACTIONS[kind] as ActionDef).resourceTargets;
@@ -60,6 +61,9 @@ export function resourceTargets(kind: Action["kind"]): ResourceId[] {
   );
   return (Object.keys(RESOURCES) as ResourceId[]).filter(
     (id) =>
-      onMaps.has(id) && (targets.food !== true || ITEMS[id].food !== undefined),
+      onMaps.has(id) &&
+      (targets.food !== true || ITEMS[id].food !== undefined) &&
+      (targets.extraction === undefined ||
+        targets.extraction === (ITEMS[id].extraction !== undefined)),
   );
 }

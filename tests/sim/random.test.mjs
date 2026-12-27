@@ -160,3 +160,30 @@ test("the piece stream is deterministic and changes with the seed", () => {
   assert.equal(streamState(9, "piece"), streamState(9, "piece"));
   assert.notEqual(streamState(9, "piece"), streamState(10, "piece"));
 });
+
+// The expected states are an independent computation of the same two published hash steps.
+test("the stream of extraction starts from the seed at a state of its own, none of the other streams'", () => {
+  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  const expected = [
+    [1, 2907158556],
+    [12345, 3117194337],
+    [4294967295, 1279747361],
+  ];
+  for (const [seed, state] of expected) {
+    assert.equal(
+      streamState(seed, "extraction"),
+      state,
+      `extraction of ${seed}`,
+    );
+    const others = [
+      "layout",
+      "wander",
+      "gather",
+      "attack",
+      "next",
+      "piece",
+      "sparing",
+    ].map((stream) => streamState(seed, stream));
+    assert.ok(!others.includes(streamState(seed, "extraction")));
+  }
+});

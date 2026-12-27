@@ -53,8 +53,8 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
-import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
-import { patchRefusal, sharpenRefusal } from "./mending.js";
+import { blowsLostIn } from "./wear.js";
+import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
   campfireHere,
   dismantleRefusal,
@@ -62,6 +62,7 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import type {
   Action,
@@ -159,9 +160,24 @@ export type ActionPrice = {
   pieces: { item: ItemId; count: number }[];
   /** The nature energy it takes; 0 for an action that costs none. */
   natureEnergy: number;
-  /** The tool of the backpack it takes one use of; absent for an action that takes none. */
-  toolUse?: ItemId;
+  /**
+   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj”,
+   * the uses of the pickaxe for „Odłup” in the main hand (D-953); absent for an action that takes none.
+   */
+  toolUse?: { item: ItemId; uses: number };
+  /** The tool of extraction that „Rozłup” breaks, shown as one piece of it; it leaves no piece (D-953, D-954). */
+  breaks?: ItemId;
 };
+
+/**
+ * The tool of extraction, the item of the data whose row names the main hand and holds a tool's uses:
+ * the pickaxe, read from its mark, not from its name (D-953).
+ */
+function extractionTool(): ItemId | undefined {
+  return (Object.keys(ITEMS) as ItemId[]).find(
+    (id) => ITEMS[id].tool !== undefined && ITEMS[id].fits === WIELDING_SLOT,
+  );
+}
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
@@ -175,7 +191,9 @@ export type ActionPrice = {
  * „Skrzesaj” as „Zapal” with the same target, and one
  * use of the flint; the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
- * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
+ * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a
+ * material as its target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”,
+ * and „Rozłup” by the pickaxe it breaks (D-953, D-954). A strike has no
  * price, whatever its target, and nor does any action of walking, gathering or any other of combat
  * but „Ucisk” and „Rzuć”.
  * Pure.
@@ -185,14 +203,36 @@ export function actionPrice(
   skills: CharacterSkills,
   item?: ItemId,
 ): ActionPrice {
+  // „Odłup” and „Rozłup” take a material by its mark of extraction, whether a map of the data holds it
+  // or not, so the price of a material reads from its row alone (D-953).
+  const extracts = kind === "chip" || kind === "split";
   const target =
-    item !== undefined && itemTargets(kind).includes(item) ? item : undefined;
+    item !== undefined &&
+    (itemTargets(kind).includes(item) ||
+      (extracts && ITEMS[item].extraction !== undefined))
+      ? item
+      : undefined;
   const natureEnergy =
     kind === "lightItem" && target === undefined
       ? 0
       : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
+  let breaks: ItemId | undefined;
+  let extractionUse: ActionPrice["toolUse"];
   switch (kind) {
+    case "chip": {
+      const tool = extractionTool();
+      const uses = target === undefined ? undefined : ITEMS[target].extraction;
+      if (tool !== undefined && uses !== undefined)
+        extractionUse = {
+          item: tool,
+          uses: Math.max(0, uses.uses - skillBonus(skills, "extractionUses")),
+        };
+      break;
+    }
+    case "split":
+      if (target !== undefined) breaks = extractionTool();
+      break;
     case "craftCampfire":
       pieces.push(CAMPFIRE.craft);
       break;
@@ -248,14 +288,18 @@ export function actionPrice(
     default:
       break;
   }
-  const toolUse =
+  const backpackUse =
     takesItem(kind) && target === undefined
       ? null
       : backpackToolKind(kind, target);
+  const toolUse =
+    extractionUse ??
+    (backpackUse === null ? undefined : { item: backpackUse, uses: 1 });
   return {
     pieces: pieces.filter((piece) => piece.count > 0),
     natureEnergy,
-    ...(toolUse === null ? {} : { toolUse }),
+    ...(toolUse === undefined ? {} : { toolUse }),
+    ...(breaks === undefined ? {} : { breaks }),
   };
 }
 
@@ -516,64 +560,6 @@ export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
 }
 
 /**
- * Why „Napraw — {rzecz}” cannot repair `item` now (D-380, D-145): null where it can. The hand comes
- * first: another item in the main hand, „w ręku: {rzecz}”, or none, „w ręku: nic”, since the repair
- * takes nothing into an empty hand; then the wear, „za małe zużycie: {n} z {m} ciosów”, {n} being the
- * blows the item in the hand has lost — those of the piece the hand holds, for a kind kept piece by
- * piece (D-471) — and {m} the blows the mark of repair of its row gives back, which it must have lost at
- * least; then the lack of the piece the repair uses up. A reason about the state of things stands
- * before the lack in the backpack. `item` is a target of the action, so its row carries the mark.
- */
-function repairRefusal(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
-  item: ItemId,
-): string | null {
-  const repair = ITEMS[item].repair!;
-  const held = character.gear[WIELDING_SLOT];
-  if (held === null) return "w ręku: nic";
-  if (held !== item) return `w ręku: ${itemName(held)}`;
-  const lost = blowsLostIn(character, WIELDING_SLOT, item);
-  if (lost < repair.blows)
-    return `za małe zużycie: ${lost} z ${repair.blows} ciosów`;
-  return holds(character.backpack, repair.uses)
-    ? null
-    : lacking(character.backpack, repair.uses);
-}
-
-/**
- * The backpack, the pieces of the gear and the counts of blows after „Napraw — {rzecz}” repaired the
- * `item` in the main hand (D-145): the piece the repair uses up taken out of the backpack and the blows
- * its mark gives back taken off the wear of the item in the hand — of its piece, where the item is kept
- * piece by piece (D-471), and of the count of its kind otherwise; null where it cannot be carried out,
- * in the cases `repairRefusal` names. Inputs are not changed.
- */
-export function repaired(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
-  item: ItemId,
-): Pick<RunCharacter, "backpack" | "gearPieces" | "wear"> | null {
-  if (repairRefusal(character, item) !== null) return null;
-  const { uses } = ITEMS[item].repair!;
-  const backpack = {
-    ...character.backpack,
-    [uses.item]: character.backpack[uses.item] - uses.count,
-  };
-  if (!keptPieceByPiece(item))
-    return {
-      backpack,
-      gearPieces: character.gearPieces,
-      wear: repairedWear(character.wear, item),
-    };
-  return {
-    backpack,
-    gearPieces: {
-      ...character.gearPieces,
-      [WIELDING_SLOT]: repairedPiece(character.gearPieces[WIELDING_SLOT]!),
-    },
-    wear: character.wear,
-  };
-}
-
-/**
  * Whether an unrevealed tile lies within `radius` steps of the character's tile, which counts as one
  * of them (D-25): where none does, „Wyczuj” has nothing to reveal.
  */
@@ -698,6 +684,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return backpackCount(backpack) < backpackCap(run.character)
         ? null
         : "plecak pełny";
+    case "chip":
+    case "split":
+      return extractionRefusal(
+        run.character,
+        stockHere(run, action.resource),
+        action,
+      );
     case "craftCampfire":
       if (!revealedHere(run)) return "kafelek nieodkryty";
       if (campfireHere(run) !== undefined) return "tu już stoi ognisko";

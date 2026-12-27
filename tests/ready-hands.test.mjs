@@ -13,7 +13,11 @@ import { joinFigure } from "../scripts/mage-sprites.mjs";
 import { faceInFrame, faults, OUTFITS } from "./view/figure-pixels.mjs";
 
 const CHARACTERS = Object.keys(ARCHETYPES);
-const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon);
+/** What the main hand can hold and shows: the weapons, and the pickaxe, which is none (D-953). */
+const WIELDED = [
+  ...Object.keys(ITEMS).filter((id) => ITEMS[id].weapon),
+  "pickaxe",
+];
 const SOURCES = { elementalMage: "mage", craftsman: "craftsman" };
 
 /** The materials of a character: the frames of its ready sheets in the order of the columns. */
@@ -64,7 +68,7 @@ for (const character of CHARACTERS)
       const { drawing, turns = 0 } = frame.parts.head;
       const depth = frame.order.indexOf("head");
       const hand = READY_HANDS[character][column];
-      for (const mainHand of WEAPONS)
+      for (const mainHand of WIELDED)
         for (const outfit of OUTFITS) {
           const layers = readyFrame(
             dressOf(character, { ...outfit, mainHand }),

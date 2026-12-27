@@ -56,7 +56,9 @@ names a map of another archetype, with a sentence that names the map.
   and III), `slope2` and `slope3` (Zbocze II and III), the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
-  (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II);
+  (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
+  two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
+  `slopeGully2` (Zbocze — żleb II);
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
@@ -145,7 +147,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (55 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (57 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -237,7 +239,8 @@ starts with the take list packed from what stays, up to the height of the charac
 the item worn on „Plecy” raises, as the program's gear or `--gear` may give it (D-64). Each of those
 manual runs is made on a map by the character of the measured archetype where that one measures the
 map, and else by that of the map's data, each with its own practice and best program of the map. A map
-that the mage does not measure gives the mage nothing (D-438, D-982). The instrument gives one thing
+that the mage does not measure gives the mage nothing but the materials taken by extraction alone
+(D-438, D-982; below, "The ore of the mage's stock"). The instrument gives one thing
 of itself, one stone to the craftsman for his flint where no map before the measured one lays stone;
 no run brings it out. The stock is what that best program brings out of the map, not what a player
 with another program could bring; where it brings out none of an item the measured program takes, the
@@ -311,6 +314,12 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   map of the mage with its opener takes the opener's stock, so it goes without the things where the
   opener is the meeting map or stands before it. `balance/craftwork.mjs` reads from the data which items
   these are and which map is the meeting map.
+- **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
+  `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
+  measures it: every material taken by extraction alone and every thing made from one, directly or
+  through other things, leaves the gear and the list „Zabierz” of a program, with its enchantment, and
+  the chest that the stock brought out. A comparison of a map with its opener (D-448) where either of
+  the two carries the mark takes them out on both.
 - **Enchantments.** A thing the instrument made from the stock and put on takes the power
   `enchanted` names for it, as a mage at the first level puts it: with the base numbers of the game's
   data, no branch and no chance, through the game's own function (D-794). Each enchantment uses up one
@@ -360,6 +369,16 @@ out, and its supplier fills the chest with the berries and sticks that program t
 Zbocze that cannot live through its runs from an empty chest brings the stone out the same way, in runs
 the sticks and berries of its supplier keep alive.
 
+**The ore of the mage's stock.** In a measurement with the mage a list that names a material taken by
+extraction alone, or a thing made of one, is brought out in two parts (D-956): the materials, from the
+maps before the measured one that are measured with another archetype, lay them and can be solved,
+with a character of that archetype, and the rest from the mage's sources. Such a map is fed only by a
+supplier that the same archetype alone measures. The stock keeps of the first part those materials
+alone, up to the count the list asks; it is complete where both parts are, its runs are the sum of
+both, and the sentence under the first table names the maps of both. A known limit: where a map of
+the mage is a candidate in a later map's stock and its best program takes a thing of ore, its stock
+runs go without that thing. No reference program of the mage names ore today.
+
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
 runs, the deaths by cause and the runs at the cap. The quick measurement gives it one row a map, the
@@ -392,7 +411,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 37 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 39 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -548,8 +567,9 @@ which no rung carries (D-464). To add a rung:
    carried in and out (`carryIn`, `carryOut`), the resources and attackers, each matched to the
    opener's by identifier and given only the numbers that change, and the solving condition's numbers
    of the kind the opener has. A resource the rung does not give stays in the row with density 0, so
-   no map run places it. A row that adds a resource, an attacker, a kind of solving condition or an
-   item made there that the opener does not ask for is refused. A row changes no creature.
+   no map run places it. A row that adds a resource, an attacker, a kind of solving condition, an
+   item made there or a material extracted there that the opener does not ask for is refused. A row
+   changes no creature.
 3. The row writes no name. The game composes it from the name of the first map of the line that is no
    rung, and the Roman numeral of the rung's place in the line: II for the first rung, then III, IV
    and so on (D-465).
@@ -724,7 +744,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 37 maps and 55 programs, so expect more. `progression` over every map of that set, on
+game now has 39 maps and 57 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

@@ -118,6 +118,13 @@ const TIERS = {
     ["slowFlint", 3],
     ["dryTinder", 5],
   ],
+  extraction: [
+    ["sureBlow", 1],
+    ["quickBlow", 1],
+    ["lightHand", 3],
+    ["splitting", 4],
+    ["richVein", 6],
+  ],
   wrapSpell: [
     ["longerWrap", 1],
     ["cheaperWrap", 2],
@@ -193,7 +200,7 @@ test("every branch of the data holds a whole tier from level 1", () => {
 
 test("the first tier is reached at practice 0, and a tier opens at the threshold that gives its level", () => {
   // decision: D-494 "The level comes from practice and never from the points spent, a skill whose first threshold the practice has not reached standing at level 1"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const cases = [
     // [skill, branch, practice, reached]
     ["smallItemGathering", "keenEye", 0, true],
@@ -221,7 +228,7 @@ test("the first tier is reached at practice 0, and a tier opens at the threshold
 
 test("a rank of a tier of level 4 is refused at level 3 with the points to pay it, and bought at level 4", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const atLevelThree = characterAt("tending", 59);
   assert.equal(
     skillProgress(atLevelThree.team.characters[0].skills, "tending").level,
@@ -249,7 +256,7 @@ test("a rank of a tier of level 4 is refused at level 3 with the points to pay i
 test("the purchase refuses a branch whose tier is not reached although its points pay it, and buys it at the tier", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives, and below that level the game refuses the rank as it refuses one that the points do not pay"
   // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const below = characterAt("exploration", 199);
   assert.equal(
     skillProgress(below.team.characters[0].skills, "exploration").points,
@@ -264,6 +271,23 @@ test("the purchase refuses a branch whose tier is not reached although its point
     skillProgress(bought.team.characters[0].skills, "exploration").points,
     1,
   );
+});
+
+test("at level 3 of „Wydobycie” „Lekka ręka” is bought and „Rozłupanie” refused, and „Bogata żyła” waits for level 6", () => {
+  // decision: D-496 "„Wydobycie” holds „Pewny cios” 1, „Szybki cios” 1, „Lekka ręka” 3, „Rozłupanie” 4 and „Bogata żyła” 6, in the same data."
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
+  const atLevelThree = characterAt("extraction", 10);
+  assert.equal(
+    skillProgress(atLevelThree.team.characters[0].skills, "extraction").level,
+    3,
+  );
+  const bought = buyBranch(atLevelThree, 1, "lightHand").state;
+  assert.equal(branchRank(bought.team.characters[0].skills, "lightHand"), 1);
+  assert.equal(buyBranch(atLevelThree, 1, "splitting").state, atLevelThree);
+  // Level 5 gives four points, which pay „Bogata żyła”, and its tier of level 6 refuses it.
+  const atLevelFive = characterAt("extraction", 32);
+  assert.equal(buyBranch(atLevelFive, 1, "richVein").state, atLevelFive);
+  assert.equal(tierReached(practiced("extraction", 50), "richVein"), true);
 });
 
 test("the points bought in the tree open no tier: the level stays as practice made it", () => {

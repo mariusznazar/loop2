@@ -193,7 +193,7 @@ test("the recipes make the stone knife from stone, the spear from a stick, a sto
   ]);
 });
 
-test("the weapons and their repairs grow the tree of weapons, the toporek, its sharpening, the flint and the rope the tree of tools, and the garments and the shield the tree of clothing, the patching of each garment with it", () => {
+test("the weapons and their repairs grow the tree of weapons, the toporek, its sharpening, the flint, the rope and the things of extraction the tree of tools, and the garments and the shield the tree of clothing, the patching of each garment with it", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind"
   // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
   // decision: D-561 "„Naostrz” grows „Wytwarzanie narzędzi” and „Załataj” grows „Wytwarzanie ubrań”"
@@ -211,8 +211,11 @@ test("the weapons and their repairs grow the tree of weapons, the toporek, its s
     { action: "craft", item: "rope" },
     { action: "craft", item: "stoneHatchet" },
     { action: "sharpen", item: "stoneHatchet" },
+    { action: "sharpen", item: "pickaxe" },
     { action: "craft", item: "flint" },
     { action: "craft", item: "hideCarrier" },
+    { action: "craft", item: "pickaxe" },
+    { action: "craft", item: "whetstone" },
   ]);
   assert.deepEqual(SKILLS.clothingCrafting.grownBy, [
     { action: "craft", item: "fiberCap" },

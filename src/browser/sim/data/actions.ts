@@ -6,10 +6,12 @@ import type { ItemId, TargetProperty } from "./items.js";
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
  * the tile the character moves onto, for the movements alone; `{ fromTarget }` is the property of
- * the action's item target that holds them, as the recipe of the item does for „Wytwórz” and the food
- * row of the item does for „Zjedz” (D-387).
+ * the item the action's target names that holds them, as the recipe of the item does for „Wytwórz”,
+ * the food row of the item does for „Zjedz” (D-387) and the mark of extraction of a material does for
+ * „Odłup” and „Rozłup” (D-953).
  */
-export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
+export type ActionMinutes =
+  number | null | { fromTarget: "recipe" | "food" | "extraction" };
 
 /**
  * How an action adds an item to the backpack (see `ActionDef.addsToBackpack`): a gathering, a making,
@@ -84,9 +86,11 @@ export type ActionDef = {
   };
   /**
    * Present for an action that takes a resource as its target: the resources that lie on a map of the
-   * data. `food`, where present, narrows them to the resources that are food (D-443).
+   * data. `food`, where present, narrows them to the resources that are food (D-443); `extraction`,
+   * where present, to the materials taken by extraction where true and to every other resource where
+   * false (D-953). An action that takes a resource and has no row here takes every one.
    */
-  resourceTargets?: { food?: true };
+  resourceTargets?: { food?: true; extraction?: boolean };
   /**
    * Present for an action that takes a target, an item or a resource: the question step 2 of the pick
    * puts above its cells, such as „Co zebrać?”. Absent for an action that takes no target.
@@ -221,6 +225,7 @@ export const ACTIONS = {
     status: "Zbiera",
     minutes: 10,
     addsToBackpack: "gathers",
+    resourceTargets: { extraction: false },
     revealedBy: { kind: "explored" },
     icon: "grab",
     iconTitle: "Grab icon",
@@ -234,11 +239,41 @@ export const ACTIONS = {
     status: "Robi obchód po",
     minutes: 40,
     addsToBackpack: "gathers",
+    resourceTargets: { extraction: false },
     revealedBy: { kind: "treeDiscovered", skill: "smallItemGathering" },
     icon: "grab",
     iconTitle: "Grab icon",
     description:
       "Zbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.",
+  },
+  // „Odłup” and „Rozłup” take the materials taken by extraction alone (D-953).
+  chip: {
+    label: "Odłup",
+    question: "Co odłupać?",
+    group: "gather",
+    status: "Odłupuje",
+    minutes: { fromTarget: "extraction" },
+    addsToBackpack: "gathers",
+    resourceTargets: { extraction: true },
+    revealedBy: { kind: "tileHolds", item: "ore" },
+    icon: "chisel",
+    iconTitle: "Chisel icon",
+    description:
+      "Odłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
+  },
+  split: {
+    label: "Rozłup",
+    question: "Co rozłupać?",
+    group: "gather",
+    status: "Rozłupuje",
+    minutes: { fromTarget: "extraction" },
+    addsToBackpack: "gathers",
+    resourceTargets: { extraction: true },
+    revealedBy: { kind: "treeDiscovered", skill: "extraction" },
+    icon: "hammer-break",
+    iconTitle: "Hammer break icon",
+    description:
+      "Rozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.",
   },
   // „Wyrzuć” takes every item as its target, by the mark of keeping that each row carries, and takes one
   // piece of its target out of the backpack, which is lost (D-484).
@@ -595,8 +630,8 @@ export const ACTIONS = {
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
   },
   // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
-  // sharpens the piece of one in the first pocket that holds it, giving back the uses the mark names
-  // (D-561). Its icon is a stone wheel.
+  // sharpens the piece of one that the gear holds in the place its item fits, giving back the uses the
+  // mark names (D-561). Its icon is a stone wheel.
   sharpen: {
     label: "Naostrz",
     question: "Co naostrzyć?",
@@ -608,7 +643,8 @@ export const ACTIONS = {
     revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
     icon: "stone-wheel",
     iconTitle: "Stone wheel icon",
-    description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
+    description:
+      "Ostrzy toporek w kieszeni pasa albo kilof w ręce, kamieniem lub osełką, oddając część zużycia.",
   },
   // „Załataj” takes the targets of the clothing that carries the mark of patching, and outside combat
   // patches the piece of one that the character wears in its place, giving back the minutes the mark
@@ -627,7 +663,7 @@ export const ACTIONS = {
     description: "Łata noszone ubranie, oddając mu część zużycia.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
-  // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.
+  // any resource of the maps, and „Odnów” the targets of the mark of repair, as „Napraw” does.
   wrap: {
     label: "Otul",
     group: "spells",

@@ -266,4 +266,86 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 84, y: 82 }, right: { x: 262, y: 50 } },
   },
+  /** A gully: the slope climbs to both sides and leaves a narrow gap in the middle, tall rocks close it in and ledges and creeping pine cling to its foot. */
+  slope6: {
+    kind: "slope",
+    strips: [
+      { picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false },
+      { picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 150,
+        near: 115,
+        far: 106,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 94,
+        near: 137,
+        far: 121,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 236,
+        near: 143,
+        far: 130,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.ledges, x: 106, y: 108, mirrored: false },
+      { picture: PICTURES.tor, x: 262, y: 113, mirrored: false },
+      { picture: PICTURES.creeping, x: 150, y: 108, mirrored: false },
+      { picture: PICTURES.tooth, x: 42, y: 116, mirrored: false },
+      { picture: PICTURES.tooth, x: 298, y: 114, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 42, y: 50 }, right: { x: 298, y: 44 } },
+  },
+  /** Higher in the gully: the summit closes it behind, the great rock stands on the left, tall rocks crowd the right with one pine clinging among them. */
+  slope7: {
+    kind: "slope",
+    strips: [
+      { picture: PICTURES.riseHead, x: 168, y: 104, mirrored: false },
+      { picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 206,
+        near: 116,
+        far: 107,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 232,
+        near: 139,
+        far: 123,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 88,
+        near: 146,
+        far: 134,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.tooth, x: 116, y: 106, mirrored: false },
+      { picture: PICTURES.ledges, x: 206, y: 108, mirrored: false },
+      { picture: PICTURES.pine, x: 252, y: 110, mirrored: false },
+      { picture: PICTURES.tor, x: 72, y: 112, mirrored: false },
+      { picture: PICTURES.tooth, x: 296, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 68, y: 50 }, right: { x: 296, y: 44 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

@@ -98,8 +98,8 @@ test("precondition: the hatchet, the cap and the two cords count before any step
 });
 
 test("a change of rules or groups, a discard of it and every switch end the count, the pieces staying", () => {
-  // decision: D-131 "Each such edit, discard and switch, the switch to a program that holds the same rules included, sets to zero also the count of the pieces made on the map (D-136)"
-  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  // decision: D-131 "Each such edit, discard and switch, the switch to a program that holds the same rules included, sets to zero also the count of the pieces made or extracted on the map (D-136)"
+  // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
   const steps = {
     "a rule added": [
       withMade,
@@ -129,7 +129,7 @@ test("a change of rules or groups, a discard of it and every switch end the coun
 });
 
 test("a change of the trip plan alone, a save of the copy and an edit of a saved program leave the count", () => {
-  // decision: D-131 "Each such edit, discard and switch, the switch to a program that holds the same rules included, sets to zero also the count of the pieces made on the map (D-136)"
+  // decision: D-131 "Each such edit, discard and switch, the switch to a program that holds the same rules included, sets to zero also the count of the pieces made or extracted on the map (D-136)"
   const changed = changedWithMade(sent());
   const steps = {
     "the trip plan": game.setProgram(withMade(sent()), {
@@ -173,7 +173,7 @@ test("a map run that has ended keeps its count through a discard", () => {
 });
 
 test("a making under way at a change of the program counts when it finishes", () => {
-  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
   const solving = {
     streak: 100000,
     madeHere: { items: [{ item: "stoneHatchet", count: 3 }] },

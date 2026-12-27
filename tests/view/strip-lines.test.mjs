@@ -359,6 +359,24 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       x: 1340,
       y: 124,
     },
+    {
+      id: "slopeGully",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "? · po: Zbocze",
+      x: 1480,
+      y: 72,
+    },
+    {
+      id: "slopeGully2",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      x: 1620,
+      y: 124,
+    },
   ]);
 });
 

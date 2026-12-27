@@ -41,6 +41,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/document-checks.ts` | copy | — |
 | `src/browser/sim/element-words.ts` | copy | — |
 | `src/browser/sim/enchanting.ts` | copy | — |
+| `src/browser/sim/extraction.ts` | copy | — |
 | `src/browser/sim/fault-marks.ts` | copy | — |
 | `src/browser/sim/first-rule.ts` | copy | — |
 | `src/browser/sim/former-names-lookup.ts` | copy | — |
@@ -70,6 +71,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/random.ts` | copy | — |
 | `src/browser/sim/reset-scope.ts` | copy | — |
 | `src/browser/sim/resurrection.ts` | copy | — |
+| `src/browser/sim/revealing-events.ts` | copy | — |
 | `src/browser/sim/rule-conditions.ts` | copy | — |
 | `src/browser/sim/rule-faults.ts` | copy | — |
 | `src/browser/sim/run-end.ts` | copy | — |

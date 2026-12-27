@@ -131,6 +131,9 @@ const AUTHORS = {
   "flint-spark.svg": "Delapouite",
   "sparkles.svg": "Delapouite",
   "stone-wheel.svg": "Delapouite",
+  "ore.svg": "Faithtoken",
+  "mining.svg": "Lorc",
+  "stone-block.svg": "Lorc",
   "sewing-needle.svg": "Lorc",
   "crowbar.svg": "Delapouite",
   "foot-trip.svg": "Lorc",
@@ -141,6 +144,8 @@ const AUTHORS = {
   "flaming-arrow.svg": "Lorc",
   "ice-spear.svg": "Lorc",
   "sun.svg": "Lorc",
+  "chisel.svg": "Delapouite",
+  "hammer-break.svg": "Delapouite",
 };
 // Titles of the current icon files, as the headings of their pages on game-icons.net give them
 // (the environment facts game-icons-<file name less .svg>-title).
@@ -208,6 +213,9 @@ const TITLES = {
   "flint-spark.svg": "Flint spark icon",
   "sparkles.svg": "Sparkles icon",
   "stone-wheel.svg": "Stone wheel icon",
+  "ore.svg": "Ore icon",
+  "mining.svg": "Mining icon",
+  "stone-block.svg": "Stone block icon",
   "sewing-needle.svg": "Sewing needle icon",
   "crowbar.svg": "Crowbar icon",
   "foot-trip.svg": "Foot trip icon",
@@ -218,6 +226,8 @@ const TITLES = {
   "flaming-arrow.svg": "Flaming arrow icon",
   "ice-spear.svg": "Ice spear icon",
   "sun.svg": "Sun icon",
+  "chisel.svg": "Chisel icon",
+  "hammer-break.svg": "Hammer break icon",
 };
 
 /** `html` read by the page's document: a container of the nodes it holds. */

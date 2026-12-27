@@ -144,6 +144,8 @@ test("each map's data name its region, and the region stands in the list of regi
     slopePass2: "Zbocze",
     forestWolfTrail: "Las",
     forestWolfTrail2: "Las",
+    slopeGully: "Zbocze",
+    slopeGully2: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -193,6 +195,8 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopePass2",
     "forestWolfTrail",
     "forestWolfTrail2",
+    "slopeGully",
+    "slopeGully2",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -210,7 +214,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs and the four order maps, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -245,7 +249,10 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "slopeScree",
     "slopePass",
     "forestWolfTrail",
+    "slopeGully",
   ]);
+  assert.deepEqual(openedBy("slopeGully"), ["slopeGully2"]);
+  assert.deepEqual(openedBy("slopeGully2"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",
@@ -514,6 +521,7 @@ test("the rungs of the game are named after the first map of their line with the
     slopeScree2: "Zbocze — rumowisko II rozwiązane",
     slopePass2: "Zbocze — przełęcz II rozwiązane",
     forestWolfTrail2: "Las — wilczy trop II rozwiązany",
+    slopeGully2: "Zbocze — żleb II rozwiązane",
     deadZone2: "Martwa strefa II rozwiązana",
     deadZone3: "Martwa strefa III rozwiązana",
     forestRavine2: "Las — jar II rozwiązany",
@@ -537,6 +545,7 @@ test("the rungs of the game are named after the first map of their line with the
     slopeScree2: "Zbocze — rumowisko II",
     slopePass2: "Zbocze — przełęcz II",
     forestWolfTrail2: "Las — wilczy trop II",
+    slopeGully2: "Zbocze — żleb II",
     deadZone2: "Martwa strefa II",
     deadZone3: "Martwa strefa III",
     forestRavine2: "Las — jar II",
@@ -571,6 +580,7 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "slopeScree2",
     "slopePass2",
     "forestWolfTrail2",
+    "slopeGully2",
     "deadZone2",
     "deadZone3",
     "forestRavine2",
@@ -684,6 +694,7 @@ test("every resource of the map is defined in the resource data, with name and i
     "stone",
     "mushroom",
     "herb",
+    "ore",
   ]);
   assert.deepEqual(
     Object.values(RESOURCES).map((r) => [r.name, r.icon]),
@@ -695,6 +706,7 @@ test("every resource of the map is defined in the resource data, with name and i
       ["kamień", "rock"],
       ["grzyb", "mushrooms"],
       ["zioło", "herbs-bundle"],
+      ["ruda", "ore"],
     ],
   );
   assert.deepEqual(RESOURCES.stone.plural, {
@@ -708,6 +720,10 @@ test("every resource of the map is defined in the resource data, with name and i
   assert.deepEqual(RESOURCES.herb.plural, {
     few: "zioła",
     many: "ziół",
+  });
+  assert.deepEqual(RESOURCES.ore.plural, {
+    few: "rudy",
+    many: "rud",
   });
   for (const entry of MAPS.forest.resources) assert.ok(entry.id in RESOURCES);
 });
@@ -724,6 +740,7 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
       ["rock", "Rock icon"],
       ["mushrooms", "Mushrooms icon"],
       ["herbs-bundle", "Herbs bundle icon"],
+      ["ore", "Ore icon"],
     ],
   );
 });
@@ -834,7 +851,7 @@ test("the condition „Napaść możliwa za mniej niż” takes its minutes from
 });
 
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
   // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
@@ -951,7 +968,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 // D-290: the group of each action and the group of each condition in the pick of the rule panel,
 // written out in the order the pick shows them.
 test("each action names its group and each condition its group in the pick", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
@@ -964,6 +981,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["walkToCampfire", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
+      ["chip", "gather"],
+      ["split", "gather"],
       ["drop", "gather"],
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
@@ -1157,7 +1176,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint and the hide carrier, with their words and their uses", () => {
+test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe and the whetstone, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1190,6 +1209,9 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     "hideShield",
     "stoneHatchet",
     "flint",
+    "ore",
+    "pickaxe",
+    "whetstone",
     "hideCarrier",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
@@ -1301,6 +1323,55 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   );
 });
 
+// Catches ore taken as a gathered material is, without the mark of extraction, and a mark with other
+// numbers than the ones the material starts with.
+test("the ore is a counted material that carries the mark of extraction with its numbers", () => {
+  // decision: D-953 "It lasts 15 game minutes, hits with a chance of 70 in 100, drawn from a random generator of its own (D-22), and a hit brings one ore into the backpack."
+  assert.deepEqual(withoutPinnedWords(ITEMS.ore), {
+    name: "ruda",
+    plural: { few: "rudy", many: "rud" },
+    icon: "ore",
+    iconTitle: "Ore icon",
+    revealedBy: { kind: "tileHolds", item: "ore" },
+    keeping: "counted",
+    extraction: {
+      minutes: 15,
+      chance: 0.7,
+      uses: 10,
+      splitPieces: 2,
+      splitUsesLeft: 20,
+    },
+  });
+});
+
+// Catches a pickaxe or a whetstone made of other pieces or in other minutes, revealed by another event,
+// and a whetstone with no name to stand after „użycie”.
+test("the pickaxe and the whetstone are made from their pieces in their minutes and revealed by the first stone and the first ore", () => {
+  // decision: D-953 "The pickaxe is a tool kept piece by piece (D-469), made of two stones, one stick and one rope in 40 game minutes, with 30 uses in the data, which chance, the level of its maker and „Wytrzymałe narzędzia” change as they change those of a hatchet."
+  // decision: D-955 "The whetstone is the first thing made of ore: the craftsman makes it of two ores in 20 game minutes, which grows „Wytwarzanie narzędzi”, and it is kept piece by piece, lies in the backpack and fits no slot."
+  assert.deepEqual(ITEMS.pickaxe.recipe, {
+    uses: [
+      { item: "stone", count: 2 },
+      { item: "stick", count: 1 },
+      { item: "rope", count: 1 },
+    ],
+    minutes: 40,
+  });
+  assert.deepEqual(ITEMS.whetstone.recipe, {
+    uses: [{ item: "ore", count: 2 }],
+    minutes: 20,
+  });
+  assert.deepEqual(ITEMS.pickaxe.revealedBy, {
+    kind: "gathered",
+    item: "stone",
+  });
+  assert.deepEqual(ITEMS.whetstone.revealedBy, {
+    kind: "gathered",
+    item: "ore",
+  });
+  assert.equal(ITEMS.whetstone.genitive, "osełki");
+});
+
 test("the fang's description says what the fang makes and what it binds, with no number and no origin", () => {
   // decision: D-487 "Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds."
   assert.equal(
@@ -1330,10 +1401,19 @@ test("every kind kept piece by piece draws each number of its row from an interv
       (property) => item[property] !== undefined,
     );
     assert.equal(given.length, 1, `${id} gives the numbers of one kind`);
-    const names = numbersOfKind[given[0]];
+    // A tool that shortens no action gives no shortening (D-469), so its row names the uses alone.
+    const names = numbersOfKind[given[0]].filter(
+      (name) => name !== "shortening" || item.tool.shortening !== undefined,
+    );
     assert.deepEqual(Object.keys(item[given[0]]), names, id);
     assert.deepEqual(Object.keys(item.drawn), names, id);
     for (const name of names) {
+      // A fixed number is drawn by no chance, so it has no interval (D-472).
+      if (item.drawn[name] === "fixed") {
+        const fixed = item[given[0]][name];
+        assert.ok(Number.isInteger(fixed) && fixed >= 1, `${id} ${name}`);
+        continue;
+      }
       const { width, bonus } = item.drawn[name];
       assert.ok(
         Number.isInteger(width) && width >= 0 && width % 2 === 0,
@@ -1380,7 +1460,7 @@ test("the clothing and the shield are rows of the data with their words, their r
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-456 "The data of each item name the place it fits."
-  // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
+  // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
   const fromFibre = { kind: "gathered", item: "fiber" };
   const fromWolf = { kind: "beaten", creature: "wolf" };
   const rows = {
@@ -1522,9 +1602,16 @@ test("the slots of the gear are nine, the ninth „Plecy” last after the pocke
   assert.equal(GEAR_SLOTS.back, "back");
   assert.equal(GEAR_PLACES.back.name, "Plecy");
   assert.equal(Object.keys(ITEMS).at(-1), "hideCarrier");
-  // The action drop („Wyrzuć”, D-484) stands right after patrol in the actions' data.
+  // The action drop („Wyrzuć”, D-484) stands after the gatherings in the actions' data: „Obchód”,
+  // „Odłup” and „Rozłup”, then drop.
   const actions = Object.keys(ACTIONS);
-  assert.equal(actions.indexOf("drop"), actions.indexOf("patrol") + 1);
+  const patrol = actions.indexOf("patrol");
+  assert.deepEqual(actions.slice(patrol, patrol + 4), [
+    "patrol",
+    "chip",
+    "split",
+    "drop",
+  ]);
 });
 
 test("the bandage is no resource and lies on no map", () => {
@@ -1611,6 +1698,8 @@ test("every item of a resource takes its words from the resource, and every item
         "stoneHatchet",
         "flint",
         "hideCarrier",
+        "pickaxe",
+        "whetstone",
       ].includes(id)
     )
       continue;
@@ -1672,6 +1761,9 @@ test("every item carries the gender, the accusative and the instrumental of its 
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
       flint: ["neuter", "krzesiwo", "krzesiwem"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
+      ore: ["feminine", "rudę", "rudą"],
+      pickaxe: ["masculine", "kilof", "kilofem"],
+      whetstone: ["feminine", "osełkę", "osełką"],
     },
   );
 });
@@ -1713,6 +1805,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       hideShield: "secondHand",
       stoneHatchet: "pocket",
       hideCarrier: "back",
+      pickaxe: "mainHand",
     },
   );
 });
@@ -1812,8 +1905,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
           { action: "sharpen", item: "stoneHatchet" },
+          { action: "sharpen", item: "pickaxe" },
           { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
+          { action: "craft", item: "pickaxe" },
+          { action: "craft", item: "whetstone" },
         ],
       ],
       [
@@ -1836,6 +1932,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Krzesanie ognia",
         [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
+      ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
       [
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
@@ -1886,6 +1983,21 @@ test("the sentence of the branch „Naprawa” states the blows of wear the repa
   assert.deepEqual(stated, [ITEMS.club.repair.blows]);
 });
 
+// Catches a change of the uses a sharpening gives back that leaves the sentence of the branch
+// „Ostrzenie”, written by hand, stating the old numbers, and a sentence that leaves out a tool or the
+// whetstone.
+test("the sentence of the branch „Ostrzenie” states the uses a sharpening gives back to each tool and names the whetstone", () => {
+  const { description } = BRANCHES.sharpening;
+  assert.deepEqual(description.match(/\d+/g)?.map(Number), [
+    ITEMS.stoneHatchet.sharpen.wear,
+    ITEMS.pickaxe.sharpen.wear,
+  ]);
+  for (const word of ["toporka", "kilofa", "osełki"])
+    assert.ok(description.includes(word), word);
+  for (const word of ["toporek", "kilof", "osełką"])
+    assert.ok(ACTIONS.sharpen.description.includes(word), word);
+});
+
 // Catches a tree added to the data between the trees of another group, or one no archetype holds.
 test("the trees stand in three groups read from the archetypes: the shared, the craftsman's alone and the mage's alone", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
@@ -1907,7 +2019,13 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
   );
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
-    ["weaponCrafting", "toolCrafting", "clothingCrafting", "fireStriking"],
+    [
+      "weaponCrafting",
+      "toolCrafting",
+      "clothingCrafting",
+      "fireStriking",
+      "extraction",
+    ],
   );
 });
 
@@ -1933,11 +2051,11 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 21);
+  assert.equal(Object.keys(SKILLS).length, 22);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(
     [
       SKILLS.weaponCrafting.thresholds,
@@ -1948,6 +2066,68 @@ test("the three trees of making give a level at the practice D-495 sets", () => 
       [3, 8, 15, 25, 40, 60, 85, 115],
       [5, 12, 22, 35, 55, 80, 110, 145, 185],
       [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
+    ],
+  );
+});
+
+// Catches a threshold, a price, a level or an effect of the tree „Wydobycie” that differs from the one
+// set for it, and a tree whose ranks cost other than 14 points.
+test("„Wydobycie” gives a level at each of nine amounts of practice, and its five branches cost 14 points", () => {
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
+  // decision: D-496 "„Wydobycie” holds „Pewny cios” 1, „Szybki cios” 1, „Lekka ręka” 3, „Rozłupanie” 4 and „Bogata żyła” 6, in the same data."
+  // decision: D-954 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  assert.equal(SKILLS.extraction.name, "Wydobycie");
+  assert.deepEqual(
+    SKILLS.extraction.thresholds,
+    [4, 10, 20, 32, 50, 72, 100, 132, 170],
+  );
+  const tree = Object.values(BRANCHES).filter(
+    (branch) => branch.skill === "extraction",
+  );
+  assert.deepEqual(
+    tree.map((branch) => [
+      branch.name,
+      branch.tier,
+      branch.costs,
+      branch.effect,
+    ]),
+    [
+      ["Pewny cios", 1, [1, 1, 2], { kind: "extractionChance", amount: 0.05 }],
+      [
+        "Szybki cios",
+        1,
+        [1, 1],
+        { kind: "duration", actions: ["chip", "split"], amount: 2 },
+      ],
+      ["Lekka ręka", 3, [1, 2], { kind: "extractionUses", amount: 2 }],
+      ["Rozłupanie", 4, [2], { kind: "action", action: "split" }],
+      ["Bogata żyła", 6, [3], { kind: "extractionAmount", amount: 1 }],
+    ],
+  );
+  assert.equal(
+    tree.flatMap((branch) => branch.costs).reduce((a, b) => a + b),
+    14,
+  );
+});
+
+// Catches a preview of the next rank that does not count from the values of extraction, in the units
+// the screen Postać writes, and one given to „Rozłupanie”, which shows its price alone.
+test("the branches of „Wydobycie” preview their end values, and „Rozłupanie” none", () => {
+  // decision: D-954 "Each rank of a branch gives the effect below"
+  assert.deepEqual(
+    Object.values(BRANCHES)
+      .filter((branch) => branch.skill === "extraction")
+      .map((branch) => branch.preview),
+    [
+      { base: 70, step: 5, unit: "%" },
+      { base: 15, step: -2, unit: "min", minimum: 1 },
+      {
+        base: 10,
+        step: -2,
+        unit: { one: "użycie", few: "użycia", many: "użyć" },
+      },
+      undefined,
+      { base: 1, step: 1, unit: "szt." },
     ],
   );
 });
@@ -2105,7 +2285,14 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint", "pickaxe"],
+  },
+  {
+    // D-955: the first gathered ore brings the whetstone.
+    event: { kind: "gathered", item: "ore" },
+    actions: [],
+    conditions: [],
+    items: ["whetstone"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -2274,10 +2461,17 @@ const ROWS = [
     conditions: [],
     items: [],
   },
-  ...["stick", "berry", "moss", "fiber", "stone"].map((item) => ({
-    // Each item with the revealed tile that holds it.
+  {
+    // D-954: „Rozłup”, which a branch of the tree of extraction opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "extraction" },
+    actions: ["split"],
+    conditions: [],
+    items: [],
+  },
+  ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
+    // Each item with the revealed tile that holds it; the tile of ore brings „Odłup” too.
     event: { kind: "tileHolds", item },
-    actions: [],
+    actions: item === "ore" ? ["chip"] : [],
     conditions: [],
     items: [item],
   })),
@@ -2297,7 +2491,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
-  // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
+  // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
@@ -2391,6 +2585,9 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "hideShield",
     "stoneHatchet",
     "flint",
+    "ore",
+    "pickaxe",
+    "whetstone",
     "hideCarrier",
   ]);
 });
@@ -2595,7 +2792,11 @@ test("each map's solving condition holds a requirement, each a whole number abov
     for (const [kind, value] of requirements) {
       // The requirements that name items: each part is an item of the data with a count.
       const parts =
-        { madeHere: value.items, backpackItem: [value] }[kind] ?? null;
+        {
+          madeHere: value.items,
+          backpackItem: [value],
+          extractedHere: [value],
+        }[kind] ?? null;
       if (parts !== null) {
         assert.ok(parts.length >= 1, `map ${id} solving ${kind} names no item`);
         for (const { item } of parts)

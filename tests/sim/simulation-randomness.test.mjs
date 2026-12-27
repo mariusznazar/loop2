@@ -34,7 +34,8 @@
 //   draws depend on the seed's generator; likewise, with the program mixing every action, the
 //   gathering generator's state moves on as the character gathers, a send repeated with the same
 //   real time gives the same gatherings, piece by piece, and a send with another real time other
-//   ones.
+//   ones; the generator of extraction of a map run starts alike at two sends with the same real
+//   time, and at a state none of the map run's other generators starts from.
 //
 // Does NOT cover: a home-made generator seeded from something other than the map run's state that
 // uses none of the names above and not the mulberry32 constant; randomness reached through names
@@ -445,6 +446,10 @@ async function drive(steps) {
             seed: run ? run.seed : null,
             gatherRandom: run ? run.gatherRandom : null,
             flintRandom: run ? run.flintRandom : null,
+            extractionRandom: run ? run.extractionRandom : null,
+            wanderRandom: run ? run.wanderRandom : null,
+            pieceRandom: run ? run.pieceRandom : null,
+            attackRandom: run ? run.attackRandom : null,
             lastCombat: run ? run.lastCombat : null,
           }),
         ),
@@ -622,4 +627,30 @@ test("control: the flint's generator starts from the seed of its map run, at eac
   const seedOf = (result) =>
     result.records.find((record) => record.seed !== null).seed;
   assert.notEqual(seedOf(first), seedOf(other), "two real times give one seed");
+});
+
+// Catches a generator of extraction that starts differently in two map runs of one seed, or from the
+// stream of another kind of draw.
+test("control: two map runs of one seed start the generator of extraction alike, apart from the others", async () => {
+  // invariant: simulation-randomness
+  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  const startOf = async () => {
+    const result = await drive(pathSteps(T));
+    assertCleanRun(result);
+    return result.records.find((record) => record.step === "send");
+  };
+  const first = await startOf();
+  const again = await startOf();
+  assert.equal(again.seed, first.seed, "precondition: one seed");
+  assert.ok(Number.isInteger(first.extractionRandom));
+  assert.equal(again.extractionRandom, first.extractionRandom);
+  const others = [
+    first.wanderRandom,
+    first.gatherRandom,
+    first.pieceRandom,
+    first.flintRandom,
+    first.attackRandom,
+  ];
+  assert.ok(others.every(Number.isInteger), "precondition: the other states");
+  assert.ok(!others.includes(first.extractionRandom));
 });

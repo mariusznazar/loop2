@@ -203,6 +203,7 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       "Kaftan z futra",
       "Tarcza ze skóry",
       "Toporek",
+      "Kilof",
       "Nosidło ze skóry",
     ]);
     assert.equal(cells[0].getAttribute("aria-pressed"), "true");

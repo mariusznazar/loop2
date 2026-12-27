@@ -31,6 +31,7 @@ import {
   rawListOf,
 } from "./craftwork.mjs";
 import { buildSkills, makeState } from "./engine.mjs";
+import { isOfOre, listWithoutOre, stockWithoutOre } from "./ore-things.mjs";
 
 /** The slots of the gear `item` fits, in the order of the data. */
 export function slotsOf(item) {
@@ -276,14 +277,29 @@ function withGiven(stock, given) {
  * An item the chest lacks leaves its slot as it was, and so does an item of a pocket where no pocket is
  * empty. Each item of `enchanted`, by item its power, that the stock put on takes it for a fang of
  * what stays (`enchantAll`). With no gear to put on, the caller's gear and the whole stock with the
- * things made.
+ * things made. With `withoutOre`, the things of ore leave the list, the gear named and the stock first: a
+ * map before may have brought one out, so the list alone would not keep them away (D-982).
  */
 export function wornFromStock(
   stock,
-  { list, gear: worn, enchanted = {}, mapId, archetype = CREATED_ARCHETYPE },
+  {
+    list: named,
+    gear: namedGear,
+    enchanted = {},
+    mapId,
+    archetype = CREATED_ARCHETYPE,
+    withoutOre = false,
+  },
   gear,
 ) {
-  const supplied = withGiven(stock, givenTo(mapId, archetype));
+  const list = withoutOre ? listWithoutOre(named) : named;
+  const worn = withoutOre
+    ? namedGear.filter((item) => !isOfOre(item))
+    : namedGear;
+  const supplied = withGiven(
+    withoutOre ? stockWithoutOre(stock) : stock,
+    givenTo(mapId, archetype),
+  );
   const made = withMade(supplied, list, (item) => supplied.chest[item] ?? 0);
   if (worn.length === 0)
     return { gear, chest: made.chest, chestPieces: made.chestPieces };

@@ -36,9 +36,9 @@ export type SentencePiece = { text: string; gone: boolean };
 const plain = (text: string): SentencePiece => ({ text, gone: false });
 
 /**
- * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, „Wyczuj”, which takes a
- * resource as „Zbierz” does (D-289), and „Przywołaj”, which takes a food (D-775). No other action
- * names a resource: a verb that takes an item names the item, as the data of its kind say (D-443),
+ * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, „Odłup” and „Rozłup”, which
+ * take the materials taken by extraction alone (D-953), „Wyczuj”, which takes any resource (D-289),
+ * those materials included, which „Zbierz” and „Obchód” do not take, and „Przywołaj”, which takes a food (D-775). No other action names a resource: a verb that takes an item names the item, as the data of its kind say (D-443),
  * and every remaining action names nothing — „Idź — ognisko” and „Zapal — ognisko” among them, whose
  * campfire the simulation picks — so the editor offers it without a target.
  */
@@ -48,6 +48,8 @@ const RESOURCE_ACTION_KINDS: readonly ActionKind[] = [
   "walkTo",
   "gather",
   "patrol",
+  "chip",
+  "split",
   "sense",
   "summon",
 ];

@@ -18,6 +18,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
+| `src/browser/sim/data/branches-of-extraction.ts` | copy | — |
 | `src/browser/sim/data/branches-of-making.ts` | copy | — |
 | `src/browser/sim/data/branches-without-number.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
@@ -28,6 +29,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/figures.ts` | copy | — |
 | `src/browser/sim/data/former-names.ts` | copy | D-549 |
 | `src/browser/sim/data/held-things.ts` | copy | — |
+| `src/browser/sim/data/icon-credits.ts` | copy | — |
 | `src/browser/sim/data/creatures.ts` | copy | — |
 | `src/browser/sim/data/enchanting.ts` | copy | — |
 | `src/browser/sim/data/gear.ts` | copy | — |
@@ -46,6 +48,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
+| `src/browser/sim/data/map-rows-ore.ts` | copy | — |
 | `src/browser/sim/data/map-rows-orders.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
 | `src/browser/sim/data/movement-legs.ts` | copy | — |

@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { HintId } from "../sim/data/hints.js";
+import type { SolvingDef } from "../sim/data/map-defs.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import type {
   GroupId,
@@ -49,6 +50,15 @@ const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
 
 /** „Zmiana zeruje passę i licznik zamówienia.”: the same on a map that is an order, whose count a change ends too (D-302). */
 const ORDER_COPY_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
+
+/** „Zmiana zeruje passę i licznik wydobycia.”: the same on a map that asks for extracted pieces (D-302). */
+const EXTRACTION_COPY_NOTE = "Zmiana zeruje passę i licznik wydobycia.";
+
+/** The sentence of the copy on a map whose solving condition is `solving`. */
+function copyNote(solving: SolvingDef | undefined): string {
+  if (solving?.extractedHere !== undefined) return EXTRACTION_COPY_NOTE;
+  return solving?.madeHere === undefined ? COPY_NOTE : ORDER_COPY_NOTE;
+}
 
 /**
  * The breadcrumb of the editing: „Grupa {n} „{nazwa}”” for a group and „Grupa {n} „{nazwa}” › Reguła
@@ -211,8 +221,11 @@ type BottomProps = {
   ruleId: number | null;
   /** The program shown is the copy a map run carries out, whose change sets the streak to zero. */
   copy: boolean;
-  /** The map of the run is an order, whose count a change of the copy sets to zero too (D-302). */
-  order: boolean;
+  /**
+   * What the map of the run asks for; a change of the copy sets its count of made or extracted pieces to zero
+   * too (D-302).
+   */
+  solving: SolvingDef | undefined;
   onCommit: (program: Program, move?: MoveHint) => void;
   /** „Gotowe”: asks the editing to close. */
   onDone: () => void;
@@ -256,17 +269,17 @@ export function focusAfterDeletion(
 }
 
 /**
- * The bottom of the editing, which scrolls with its content: the sentence of the copy where the
- * program shown is the copy, which names the count of an order too where the map is one (D-302), the
- * destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule or the group at once (D-303,
- * D-507), the editing closing with it, and the main button „Gotowe” (D-274).
+ * The bottom of the editing, which scrolls with its content: the sentence of the copy where the program shown
+ * is the copy, which names the count of an order or of extraction too where the map asks for one (D-302), the
+ * destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule or the group at once (D-303, D-507),
+ * the editing closing with it, and the main button „Gotowe” (D-274).
  */
 export function RuleEditingBottom({
   program,
   groupId,
   ruleId,
   copy,
-  order,
+  solving,
   onCommit,
   onDone,
 }: BottomProps) {
@@ -288,9 +301,7 @@ export function RuleEditingBottom({
 
   return (
     <div className="rule-panel-bottom">
-      {copy ? (
-        <p className="rule-panel-note">{order ? ORDER_COPY_NOTE : COPY_NOTE}</p>
-      ) : null}
+      {copy ? <p className="rule-panel-note">{copyNote(solving)}</p> : null}
       <ReactButton
         text={isRule ? "Usuń regułę" : "Usuń z regułami"}
         kind="destructive"

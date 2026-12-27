@@ -19,6 +19,8 @@ import { faceOf, faults, filled, OUTFITS, turned } from "./figure-pixels.mjs";
 
 const CHARACTERS = Object.keys(ARCHETYPES);
 const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon);
+/** What the main hand can hold and shows: the weapons, and the pickaxe, which is none (D-953). */
+const WIELDED = [...WEAPONS, "pickaxe"];
 const DESCRIBED = Object.entries(MOVEMENTS).filter(
   ([, { kind }]) => kind === "described",
 );
@@ -79,12 +81,24 @@ test("every image of a movement with the weapon hand free says how the weapon li
   }
 });
 
+// Catches a pickaxe that the main hand holds and the scene does not draw.
+test("a craftsman with a pickaxe in the main hand holds its thing while he stands", () => {
+  // decision: D-540 "The pickaxe is in that hand as a weapon is, though it is none (D-953)."
+  const { idle } = SCENE_MAGES.craftsman;
+  const files = readyFrame(
+    dressOf("craftsman", { mainHand: "pickaxe" }),
+    idle.first,
+    false,
+  ).map(({ picture }) => picture.file);
+  assert.ok(files.includes("held-pickaxe.png"), files.join(", "));
+});
+
 for (const character of CHARACTERS)
   test(`no weapon in the hand of the ${character} covers its face, leaves the hand or goes under the ground in an image of a movement, and half of it shows in the still one`, () => {
     // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
     // decision: D-832 "Neither the hand nor the thing in it covers the face of the character."
     const wrong = [];
-    for (const mainHand of WEAPONS)
+    for (const mainHand of WIELDED)
       for (const outfit of OUTFITS) {
         const gear = { ...outfit, mainHand };
         for (const [id, movement] of FREE)
@@ -123,7 +137,7 @@ test("a standing character with any weapon and in any dress fits its picture on 
   // decision: D-445 "The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
   for (const character of CHARACTERS) {
     const { idle } = SCENE_MAGES[character];
-    for (const mainHand of WEAPONS)
+    for (const mainHand of WIELDED)
       for (const outfit of OUTFITS)
         for (let frame = 0; frame < idle.frames; frame++)
           for (const layer of readyFrame(

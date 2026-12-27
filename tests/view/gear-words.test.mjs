@@ -407,6 +407,19 @@ test("the words of a tool that shortens nothing give its uses left and no minute
   assert.equal(pieceWords(noShortening), "Toporek — 24/30 użyć");
 });
 
+// Catches a tool whose piece holds no shortening at all, which the words read as a missing number: the
+// numbers must give its uses alone, with no minutes and no „NaN”, as a shortening of 0 does.
+test("the words of a piece whose numbers leave the shortening out give its uses left and no minutes", () => {
+  // decision: D-467 "A flint, which lies in the backpack, gives „Krzesiwo — {n}/{limit} użyć” in the name and the details of its tile in the chest, and „, {m} min szybciej” after it only where its piece shortens something"
+  const noShorteningNumber = {
+    kind: "stoneHatchet",
+    numbers: { uses: 27 },
+    wear: 3,
+  };
+  assert.equal(pieceNumbers(noShorteningNumber), "24/27 użyć");
+  assert.equal(pieceWords(noShorteningNumber), "Toporek — 24/27 użyć");
+});
+
 // Catches the enchantment written by the words of a piece alone, so that the details of the chest, which
 // write the numbers under the name, or the badge of the main hand on a map run lose it.
 test("the numbers of an enchanted piece and the badge of the main hand carry its enchantment", () => {

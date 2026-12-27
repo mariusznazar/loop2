@@ -563,9 +563,9 @@ const ROWS = [
     actions: ["craft", "repair", "sharpen"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
-    // it brings the hatchet and the flint as well, in the order of the data. The making of the weapons
+    // it brings the hatchet, the flint and the pickaxe as well, in the order of the data. The making of the weapons
     // grows the tree of weapons, the hatchet's making the tree of tools (D-479).
-    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint", "pickaxe"],
     trees: ["weaponCrafting", "toolCrafting"],
     creatures: [],
     archetypes: [],
@@ -690,7 +690,7 @@ for (const row of ROWS) {
     // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
     // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
     // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
-    // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
+    // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
     const result = advanceMinutes(prepared(START, row.prepare), 1);
     assert.deepEqual(discoveries(result.events), [
       {
@@ -1036,7 +1036,7 @@ test("a lighting that takes no hold, for want of sticks, reveals nothing", () =>
 });
 
 test("a finished Skrzesaj with no flint in the backpack, or with no stick for a thing, reveals neither „Zasil” nor the condition", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
   const noFlint = prepared(START, (run) => ({
     campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
     character: {
@@ -1062,7 +1062,7 @@ test("a finished Skrzesaj with no flint in the backpack, or with no stick for a 
 });
 
 test("after the first finished Skrzesaj, a finished Zapal brings the condition on nature energy alone, with „Zasil” already known", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
   const known = completeUnderstanding({
     actions: ["explore", "feedCampfire"],
     conditions: ["always"],
@@ -1664,7 +1664,7 @@ function gatheringWith(held, understanding, body = HEALTHY_BODY) {
 test("the first game minute after which the backpack holds as many pieces as its height brings „Wyrzuć”, and a minute below that brings nothing", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat"
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
   const cap = backpackCap(sentNew().run.character);
   const full = advanceMinutes(gatheringWith(cap - 1, KNOWN_BUT_DROP), 1);
   assert.equal(

@@ -79,7 +79,7 @@ test("a made hatchet carries the mark and a made cord is counted, and neither a 
   run = done(run, HATCHETS_AND_CORDS, craft("club"));
   assert.deepEqual(marked(run), [false, true, false]);
   run = done(run, HATCHETS_AND_CORDS, craft("rope"));
-  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords; a counted item, such as a stick or a berry, is a count of pieces alike, beside which a map run on a map that asks for pieces of that item made there keeps how many of them were made there (D-136)."
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords; a counted item, such as a stick or a berry, is a count of pieces alike, beside which a map run on a map that asks for pieces of that item made there, or of that material extracted there, keeps how many of them were made or extracted there (D-136)."
   assert.deepEqual(run.madeHereCounts, { rope: 1 });
   assert.equal(countOf(run, "rope"), 1);
 });
@@ -113,7 +113,7 @@ test("cords made and used count no more when others come", () => {
 });
 
 test("brought cords go first under the recipe of the club", () => {
-  // decision: D-484 "Of a counted item, such as the cord, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
+  // decision: D-484 "Of a counted item, such as the cord or the ore, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
   let run = runWith(HATCHETS_AND_CORDS, {
     rope: 2,
     fiber: 3,
@@ -237,7 +237,7 @@ function throwingAtWolf(map, { item = "club", hand = null, pack = [] } = {}) {
 
 test("a club made on the map and thrown from the main hand is gone from the count of the clubs made there", () => {
   // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
-  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
   const map = order("club");
   const before = throwingAtWolf(map, { hand: made("club") });
   assert.equal(
@@ -252,7 +252,7 @@ test("a club made on the map and thrown from the main hand is gone from the coun
 
 test("a throw from the backpack takes the club that came first, a made one before an unmade one", () => {
   // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
-  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
   const map = order("club");
   const before = throwingAtWolf(map, {
     pack: [made("club"), pieceOfKind("club")],
@@ -270,7 +270,7 @@ test("a throw from the backpack takes the club that came first, a made one befor
 
 test("a fang knife made on the map and thrown is gone from the count of the fang knives made there", () => {
   // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
-  // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
+  // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing."
   const map = order("fangKnife");
   const made = done(runWith(map, { wolfFang: 1 }), map, craft("fangKnife"));
   const before = throwingAtWolf(map, {

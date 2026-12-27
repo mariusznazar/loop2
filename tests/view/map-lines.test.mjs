@@ -79,7 +79,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
-  // The data's order of D-466 for all 37 maps of the data, the rungs of D-464 and D-465 included.
+  // The data's order of D-466 for all 39 maps of the data, the rungs of D-464 and D-465 included; the two maps
+  // of ore, which Zbocze opens, stand after forestWolfTrail2 and before forestLair.
   assert.deepEqual(sendMaps(), [
     "forestEdge",
     "forest",
@@ -109,6 +110,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "slopePass2",
     "forestWolfTrail",
     "forestWolfTrail2",
+    "slopeGully",
+    "slopeGully2",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -225,6 +228,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "slopeScree",
       "slopePass",
       "forestWolfTrail",
+      "slopeGully",
       "forestLair",
       "forestRavine",
       "forestPack2",
@@ -598,4 +602,79 @@ test("a map that suppresses enchanting reads after all its lines „gasi:” tha
   assert.deepEqual(capLines({ ...forest, suppresses: ["eating"] }), [
     { text: "gasi: Jedzenie", warning: true },
   ]);
+});
+
+// D-327, D-325: Zbocze — żleb, which Zbocze opens, asks four hours without a change of the program and eight
+// ore extracted on the map; its rung Zbocze — żleb II asks nine. Their texts are written in their data, the
+// bars of „Cel” name the extracted ore as „Wydobyte tutaj: ruda” with its count in the same way as the streak
+// and the attacks, and the wolf of the map gives its chance, its quiet time and its mean gap (240 + 1 / 0.004
+// = 490 minutes). Catches a short sentence or a solving text taken from the other rung, a bar for the ore left
+// out or named as the pieces in the backpack, and a chance or a mean gap written wrongly.
+test("Zbocze — żleb and its rung hold their texts, their ore bar and their wolf from their data", () => {
+  // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
+  assert.equal(
+    goalSentence("slopeGully"),
+    "Cztery godziny bez jednej zmiany programu i osiem rud odłupanych ze skały, na której nie ma czym ostrzyć.",
+  );
+  assert.equal(
+    goalSentence("slopeGully2"),
+    "Cztery godziny bez jednej zmiany programu i dziewięć rud odłupanych ze skały, na której nie ma czym ostrzyć.",
+  );
+  assert.equal(
+    solvingSentence("slopeGully"),
+    "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 8 rud wydobytych na tej mapie, które postać ma w chwili rozwiązania",
+  );
+  assert.deepEqual(
+    goalBars(MAPS.slopeGully).map(({ name, numbers }) => [name, numbers]),
+    [
+      ["Passa", "0 / 4 h"],
+      ["Wydobyte tutaj: ruda", "0 / 8"],
+    ],
+  );
+  assert.deepEqual(
+    attackerLines(MAPS.slopeGully).map(({ name, strength, odds }) => [
+      name,
+      strength,
+      odds,
+    ]),
+    [
+      [
+        "wilk",
+        "24 zdrowia · cios 7",
+        "0,4 % szansy na minutę, 240 min spokoju od wejścia i po każdej walce — średnio co ≈ 490 min",
+      ],
+    ],
+  );
+});
+
+// D-327: the resources of Zbocze — żleb on its 5 × 5 tiles: ore on half of them, which does not renew, and
+// the sticks and berries of 0.4 of them, each renewing on its own minutes. 0.5 × 25 = 12.5 rounds to 13, and
+// 0.4 × 25 = 10. Catches a count floored or taken on the wrong grid, a renewal of ore given a number, and the
+// minutes of the berries given to the sticks.
+test("Zbocze — żleb holds its ore, which does not renew, beside sticks and berries on its 5 × 5 tiles", () => {
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
+  assert.deepEqual(
+    resourceLines(MAPS.slopeGully).map(({ id, spread, renewal }) => [
+      id,
+      spread,
+      renewal,
+    ]),
+    [
+      [
+        "ore",
+        "≈ 13 z 25 kafelków · po 15",
+        { text: "nie odnawia się", warning: true },
+      ],
+      [
+        "stick",
+        "≈ 10 z 25 kafelków · po 8",
+        { text: "+1 co 40 min", warning: false },
+      ],
+      [
+        "berry",
+        "≈ 10 z 25 kafelków · po 6",
+        { text: "+1 co 50 min", warning: false },
+      ],
+    ],
+  );
 });

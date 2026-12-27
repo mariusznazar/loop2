@@ -12,7 +12,8 @@
 // of its own, only from the maps before that were measured with that archetype, and a stock of its own: a
 // candidate or a supplier measured with the archetype too runs with it, any other with the archetype it is
 // measured with, each with the practice and the best program of its own archetype, and a map the mage does
-// not measure gives nothing to the mage (D-438, D-448, D-982). The full measurement counts every program
+// not measure gives the mage the materials taken by extraction alone, brought out apart from the rest of
+// a list (`balance/extraction-stock.mjs`, D-438, D-448, D-956, D-982). The full measurement counts every program
 // of the archetype on every map to the last seed; a program written for a later map is measured and
 // printed there too, and counts for nothing on it. The quick one plays on a map only the programs that
 // count there, stops one once it can no longer match the best share (`balance/best-share.mjs`), prints the
@@ -52,7 +53,9 @@
 // may name further programs that hold the thing too: they are left out of the row without it alone, and
 // stay in the measurement of each map. Where the caller gives tuning seeds, the requested maps and the
 // maps that open them are measured on those seeds, each with the character that the maps before it,
-// measured on the measurement's seeds, give.
+// measured on the measurement's seeds, give. On a map whose data say that things of ore do not count there
+// every such thing leaves the programs and the stock, whoever measures it, and in the comparison of a map
+// with its opener it leaves both where either of them says so (`balance/ore-things.mjs`, D-438, D-982).
 
 import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -81,6 +84,12 @@ import {
   wornFromStock,
 } from "./character.mjs";
 import { programLabels } from "./describe.mjs";
+import {
+  extractionSourcesOf,
+  listWithoutExtracted,
+  partedStocks,
+  partedStocksBy,
+} from "./extraction-stock.mjs";
 import { LINES } from "./fingerprint.mjs";
 import { openLines } from "./lines.mjs";
 import { checkNeeds, needsOf } from "./program-needs.mjs";
@@ -106,7 +115,8 @@ import {
   seedRange,
   summarizeEnds,
 } from "./engine.mjs";
-import { MAX_STOCK_RUNS, stockFor, stockSteps, stocksFor } from "./stock.mjs";
+import { isOfOre, leavesOutOre, programWithoutOre } from "./ore-things.mjs";
+import { MAX_STOCK_RUNS, stockFor, stocksFor } from "./stock.mjs";
 
 /** The seeds each program is measured on, which the table's figures stand on. */
 export const PROGRESSION_SEEDS = seedRange(1, 500);
@@ -193,7 +203,8 @@ export function measureProgram(measurement) {
 
 /**
  * The stock of the take list of the program `programId`, with one piece of each item of the gear it
- * names, for the map `listMapId`, from `candidates`, for the character of `archetype` with `practiceIn`.
+ * names, for the map `listMapId`, from `candidates` and `extractionSources`, for the character of
+ * `archetype` with `practiceIn`.
  */
 function programStock({
   mapId,
@@ -202,6 +213,7 @@ function programStock({
   programId,
   practiceIn,
   candidates,
+  extractionSources,
   gear,
 }) {
   return programStocks({
@@ -210,15 +222,17 @@ function programStock({
     archetype,
     practiceIn,
     candidates,
+    extractionSources,
     gear,
   })[0];
 }
 
 /**
- * What `stocksFor` is given for the stocks of the programs `programIds`, one stock list of each program's
+ * What `partedStocks` is given for the stocks of the programs `programIds`, one stock list of each program's
  * take list with one piece of each item of the gear it names, for the map `mapId`, its craftsman's
  * things as their raw ingredients or left out (`rawNamedList`), from `candidates`, for the character of
- * `archetype` with `practiceIn`, which a candidate that names no practice of its own runs with.
+ * `archetype` with `practiceIn`, which a candidate that names no practice of its own runs with; for the
+ * mage the ore of a list comes apart, from `extractionSources`, none by default (D-956).
  */
 export function programStocksInput({
   programIds,
@@ -226,6 +240,7 @@ export function programStocksInput({
   archetype = archetypeOf(mapId),
   practiceIn,
   candidates,
+  extractionSources = [],
   gear,
 }) {
   return {
@@ -235,6 +250,7 @@ export function programStocksInput({
       return rawNamedList(take, named, mapId, enchanted, archetype);
     }),
     candidates,
+    ...(archetype === CREATED_ARCHETYPE && { extractionSources }),
     practice: practiceIn,
     gear,
   };
@@ -246,24 +262,15 @@ export function programStocksInput({
  * every program.
  */
 export function programStocks(measurement) {
-  return stocksFor(programStocksInput(measurement));
+  return partedStocks(programStocksInput(measurement));
 }
 
 /**
  * What `programStocks` gives, each chunk counted by `countChunk`, which gives for the name of a chunk
- * and its arguments a promise of its result: each batch of chunks that `stockSteps` asks for, side by
- * side, its results handed back in their order.
+ * and its arguments a promise of its result.
  */
-export async function programStocksBy(measurement, countChunk) {
-  const steps = stockSteps(programStocksInput(measurement));
-  let step = steps.next();
-  while (!step.done)
-    step = steps.next(
-      await Promise.all(
-        step.value.map(({ name, args }) => countChunk(name, args)),
-      ),
-    );
-  return step.value;
+export function programStocksBy(measurement, countChunk) {
+  return partedStocksBy(programStocksInput(measurement), countChunk);
 }
 
 /**
@@ -273,7 +280,9 @@ export async function programStocksBy(measurement, countChunk) {
  * caller's `gear`, the enchantments it names put in, and what of the stock stays. The things, and the
  * stone the character is given, are those of `listMapId`, the map the character was built and its stock
  * brought out for, the measured map by default: a list asks for no stone that is given, so a character
- * taken to another map without it would lack what its own map saw it with (D-448).
+ * taken to another map without it would lack what its own map saw it with (D-448). `withoutOre` says
+ * whether the things of ore leave the program and the stock, by default where the data of the measured
+ * map say that they do not count there.
  */
 export function seedRunsOf(
   {
@@ -283,6 +292,7 @@ export function seedRunsOf(
     programId,
     practiceIn,
     gear,
+    withoutOre = leavesOutOre(MAPS[mapId]),
   },
   stock,
 ) {
@@ -306,6 +316,7 @@ export function seedRunsOf(
         enchanted: needs.enchanted,
         mapId: listMapId,
         archetype,
+        withoutOre,
       },
       gear,
     ),
@@ -351,15 +362,18 @@ export function programRow(measurement, stock, results) {
 /**
  * The map of `map`, a map's summary, as the runs of a stock make it: with its best program and the
  * passive branches it names, by a character of the archetype that measured it, with its practice of
- * `practices`, by archetype, and with what it is given for the map (D-438, D-982).
+ * `practices`, by archetype, and with what it is given for the map (D-438, D-982). Where things of ore do
+ * not count on the map its program takes none there either: the chest of a fed attempt may hold some for
+ * the map that is measured.
  */
 function sourceOf({ mapId, archetype, bestProgramId }, practices) {
+  const program = REFERENCE_PROGRAMS[bestProgramId];
   return {
     mapId,
     archetype,
     practice: practices[archetype],
     given: givenTo(mapId, archetype),
-    program: REFERENCE_PROGRAMS[bestProgramId],
+    program: leavesOutOre(MAPS[mapId]) ? programWithoutOre(program) : program,
     branches: needsOf(bestProgramId).branches,
   };
 }
@@ -368,25 +382,29 @@ function sourceOf({ mapId, archetype, bestProgramId }, practices) {
  * The feed of the candidate of `map`, a map's summary (D-477): the map its own measurement took the stock
  * of its best program from, with that map's best program, and as the fill target the take list of its best
  * program, with the craftsman's things of its gear, each thing as its raw ingredients, each count cut to
- * what that stock held. Null where the stock came from no map, as that of a program that takes nothing,
- * and where the character of the measured map's archetype, who would run the supplier in place of the one
- * that did, cannot solve it (D-982). `solved` holds the summaries of the maps that can be solved among
- * those the measured map takes from.
+ * what that stock held; on a map of the mage without the materials taken by extraction, which came from
+ * other maps than its supplier, so that no fill could reach them (D-956). Null where the stock came from
+ * no map, as that of a program that takes nothing, and where the character of the measured map's
+ * archetype, who would run the supplier in place of the one that did, cannot solve it (D-982). `solved`
+ * holds the summaries of the maps that can be solved among those the measured map takes from.
  */
 function feedOf(map, solved, practices) {
   const supplier = solved.find(({ mapId }) => mapId === map.stockMapId);
   if (supplier === undefined) return null;
   const { take } = REFERENCE_PROGRAMS[map.bestProgramId].tripPlan;
   const { gear, enchanted } = needsOf(map.bestProgramId);
+  const list = rawNamedList(
+    take,
+    thingsAmong(gear),
+    map.mapId,
+    enchanted,
+    map.archetype,
+  );
+  const filled =
+    map.archetype === CREATED_ARCHETYPE ? listWithoutExtracted(list) : list;
   return {
     ...sourceOf(supplier, practices),
-    target: rawNamedList(
-      take,
-      thingsAmong(gear),
-      map.mapId,
-      enchanted,
-      map.archetype,
-    ).map(({ item, count }) => ({
+    target: filled.map(({ item, count }) => ({
       item,
       count: Math.min(count, map.stockChest[item] ?? 0),
     })),
@@ -591,7 +609,7 @@ function countingBy({ lines, atOnce, ...options }) {
  * first table shows, `measured`, those of the programs counted on every seed, the best ones among them,
  * the `stocks` by program, and its `summary`. `before` holds the summaries of the maps it takes from, in
  * their order, and `practices` the practice they paid by archetype; `wall` says whether the map is also
- * compared with and without a thing.
+ * compared with and without a thing; `characters` and `takenBefore` are what `extractionSourcesOf` takes.
  */
 async function measureMap({
   mapId,
@@ -604,12 +622,23 @@ async function measureMap({
   labels,
   gear,
   openCounting,
+  characters,
+  takenBefore,
 }) {
   const counting = openCounting();
   const practiceIn = practices[archetype];
   const candidates = candidatesOf({ before, practices });
-  const character = { mapId, archetype, practiceIn, candidates, gear };
   const stocked = counting.stocked({ mapId, archetype, wall });
+  const character = { mapId, archetype, practiceIn, candidates, gear };
+  if (archetype === CREATED_ARCHETYPE)
+    character.extractionSources = await extractionSourcesOf({
+      mapId,
+      takes: programStocksInput({ ...character, programIds: stocked }).takes,
+      programIds,
+      characters,
+      takenBefore,
+      candidatesOf,
+    });
   const broughtOut = await counting.stocks({
     ...character,
     programIds: stocked,
@@ -649,12 +678,20 @@ async function measureMap({
     stockComplete: best.stock.complete,
     stockMapId: best.stock.mapId,
     stockChest: best.stock.chest,
+    ...(best.stock.parts && { stockParts: best.stock.parts }),
     practiceIn,
     practicePaid: medianPractice(
       bestResults.filter((result) => result.outcome === "solved"),
     ),
   };
   return { rows: counting.shown(measured, best), measured, stocks, summary };
+}
+
+/** Whether the reference program `programId` names a thing of ore, in its gear or on its list „Zabierz”. */
+function namesOre(programId) {
+  const { take } = REFERENCE_PROGRAMS[programId].tripPlan;
+  const items = [...needsOf(programId).gear, ...take.map(({ item }) => item)];
+  return items.some(isOfOre);
 }
 
 /**
@@ -667,8 +704,11 @@ async function measureMap({
  * where the opener is the meeting map or stands before it. Of these measurements only the best share is
  * read, so a program is counted no further than it can still have it, in steps of some seeds, at most
  * `atOnce` steps at the same time; each is marked `withOpener`, so that it may be counted after the
- * others, and names as `listMapId` the map the stocks were brought out for. A map that no map opens gives
- * no comparison, so its fields are null.
+ * others, and names as `listMapId` the map the stocks were brought out for. Where the data of either map
+ * say that things of ore do not count there, both are played without them from the same stocks; where the
+ * map alone says so, the opener's own measurement may hold them, so the opener is then played again, if a
+ * program that counts there names one (D-982). A map that no map opens gives no comparison, so its fields
+ * are null.
  */
 async function withOpenerOf({
   mapId,
@@ -697,8 +737,15 @@ async function withOpenerOf({
     takenBefore(opener, archetype),
   ]);
   const counting = openCounting();
+  const openerLeavesOutOre = leavesOutOre(MAPS[opener]);
+  const withoutOre = openerLeavesOutOre || leavesOutOre(MAPS[mapId]);
+  const openerPlayedWithOre =
+    withoutOre &&
+    !openerLeavesOutOre &&
+    countingOn(opener, programIds, archetype).some(namesOre);
   const character = {
     archetype,
+    withoutOre,
     practiceIn: openerSummary.practiceIn,
     candidates: candidatesOf(taken),
     labels,
@@ -729,9 +776,9 @@ async function withOpenerOf({
   };
   const [withOpenerShare, openerBestShare] = await Promise.all([
     bestOn(mapId, seeds),
-    openerSeeds === undefined
+    openerSeeds === undefined && !openerPlayedWithOre
       ? openerSummary.bestShare
-      : bestOn(opener, openerSeeds),
+      : bestOn(opener, openerSeeds ?? seeds),
   ]);
   await counting.done();
   return {
@@ -822,9 +869,10 @@ function measuredByOthers(wanted) {
  * quick one, and the `maps` with their best program, whether it solves one seed or more, whether the
  * character built for the map can use every rule of that program as `usesEveryRule` (D-488), the manual
  * runs its stock took, the map that stock came from as `stockMapId` and what its chest held as
- * `stockChest`, the practice the map was measured with and its first solving pays, and its comparison with
- * the map that opens it (D-448): that map's identifier as `opener` and its name as `openerName`, its best
- * share as `openerBestShare`, the best share of the map measured with the opener's character as
+ * `stockChest`, where its ore was brought out apart the maps of both parts as `stockParts` (D-956), the
+ * practice the map was measured with and its first solving pays, and its comparison with the map that
+ * opens it (D-448): that map's identifier as `opener` and its name as `openerName`, its best share as
+ * `openerBestShare`, the best share of the map measured with the opener's character as
  * `withOpenerShare`, and `harder`, whether that share is the smaller, each null where no map opens the
  * map. Where `thingProgramId` names the program that holds the thing the maps of `mapIds` ask for, as
  * walls, it gives too the `comparisons`, one per map of `mapIds`, of `comparisonOf` (D-468): the map's
@@ -916,6 +964,8 @@ export async function measureProgression({
     measureMap({
       ...shared,
       ...(await takenBefore(mapId, archetype)),
+      characters,
+      takenBefore,
       seeds: onSeeds,
       mapId,
       archetype,

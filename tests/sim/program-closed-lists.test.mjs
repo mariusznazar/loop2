@@ -32,8 +32,9 @@
 //   `craft`, with the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the
 //   four enchantings, with the club and with the tunic, the
 //   verbs with a target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the
-//   berry, and `sense`, with a resource of the maps (moss) -- including all eleven condition kinds
-//   on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
+//   berry, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
+//   the check lays on Las -- including all eleven condition kinds on groups, is taken in as offered
+//   (the control that shows refusal is no blanket refusal);
 // - a list of conditions with one connective (D-491) holds the conditions of the closed list in
 //   its places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of
 //   a group, and is refused as a bare one is; a program of such lists with listed kinds is taken in
@@ -70,6 +71,7 @@ import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import * as game from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
@@ -91,6 +93,16 @@ const SENT = { mapId: "forest", characterId: 1 };
 // solved.
 const LOOPED = { mapId: "forestEdge", characterId: 1 };
 const T = 1760000000000;
+// „Odłup” and „Rozłup” take a resource of the map that the data mark for extraction, and Las, the
+// map sent to, holds none, so Las gets ore for the whole of this file, which runs in a process of
+// its own.
+MAPS[SENT.mapId] = {
+  ...MAPS[SENT.mapId],
+  resources: [
+    ...MAPS[SENT.mapId].resources,
+    { id: "ore", density: 0.4, stock: 6, renewMinutes: 60 },
+  ],
+};
 // Where an offer of `setProgram` is made, and where a program is written into a saved document.
 const WHERES = {
   outside: "outside a map run",
@@ -163,6 +175,8 @@ const ACTION_KINDS = [
   "enchantEmber",
   "enchantFrost",
   "enchantWarmth",
+  "chip",
+  "split",
 ];
 
 const ALWAYS = { kind: "always" };
@@ -188,6 +202,8 @@ const VALID = programWithRules([
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
   rule(ALWAYS, { kind: "gather", resource: "moss" }),
   rule(ALWAYS, { kind: "patrol", resource: "berry" }),
+  rule(ALWAYS, { kind: "chip", resource: "ore" }),
+  rule(ALWAYS, { kind: "split", resource: "ore" }),
   rule(ALWAYS, { kind: "drop", item: "stick" }),
   rule(ALWAYS, { kind: "walkToCampfire" }),
   rule(ALWAYS, { kind: "craftCampfire" }),

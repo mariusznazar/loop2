@@ -280,9 +280,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 32);
+  assert.equal(SAVED_GAME_VERSION, 33);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    32,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -403,6 +404,14 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (game.run.flintRandom = -1),
     "a fractional generator state of the flint": (game) =>
       (game.run.flintRandom = 1.5),
+    "the map run without its generator state of extraction": (game) =>
+      delete game.run.extractionRandom,
+    "a generator state of extraction beyond 32 bits": (game) =>
+      (game.run.extractionRandom = 2 ** 32),
+    "a generator state of extraction below 0": (game) =>
+      (game.run.extractionRandom = -1),
+    "a fractional generator state of extraction": (game) =>
+      (game.run.extractionRandom = 1.5),
     "the team's chest holding its pieces inside the chest": (game) => {
       game.team.chest.kept = game.team.chestPieces;
     },
@@ -743,9 +752,9 @@ const AXE = {
  * body loads are made before the row is laid: a document made while it lies on the data counts the
  * tool in every holder, which the module's own data, read when it loaded, does not hold.
  */
-function withAxe(body) {
+function withAxe(body, row = AXE) {
   assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");
-  ITEMS.axe = AXE;
+  ITEMS.axe = row;
   try {
     return body();
   } finally {
@@ -812,6 +821,37 @@ test("a tool kept piece by piece with no use, a fractional or text number, or a 
     for (const [name, document] of refused)
       assertRefused(name, document, "shape");
   });
+});
+
+// invariant: save-version
+// Catches a load that asks a shortening of a tool whose data give none, so that its pieces are lost, or
+// admits one, a number the kind has not got.
+test("a tool whose data give no shortening loads with its uses alone, and is refused whole as shape with a shortening or no uses", () => {
+  // decision: D-472 "Of a tool to which the data give no shortening, as the pickaxe, none is drawn."
+  const usesAlone = {
+    ...AXE,
+    tool: { uses: 30 },
+    serves: undefined,
+    drawn: { uses: "fixed" },
+  };
+  const held = (numbers) => ({ kind: "axe", numbers, wear: 0 });
+  const loaded = withAxeInHand(held({ uses: 30 }));
+  const refused = [
+    ["a shortening of 0", held({ shortening: 0, uses: 30 })],
+    ["a shortening", held({ shortening: 4, uses: 30 })],
+    ["no uses", held({})],
+  ].map(([name, piece]) => [name, withAxeInHand(piece)]);
+  withAxe(() => {
+    const result = loadSavedGame(structuredClone(loaded));
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.state.team.characters[0].gearPieces.mainHand, {
+      kind: "axe",
+      numbers: { uses: 30 },
+      wear: 0,
+    });
+    for (const [name, document] of refused)
+      assertRefused(name, document, "shape");
+  }, usesAlone);
 });
 
 /** A piece of the toporek with its shortening, its uses and the wear it has borne (D-469, D-471). */
@@ -1485,4 +1525,16 @@ test("the states of an earning loop's start and of the merge of its map run, and
       assertLoadsAlike(settled, `a death settled, ${spent} uses spent`);
     }
   });
+});
+
+// Catches a map run whose generator of extraction starts from another stream or from no seed.
+test("a map run starts the generator of extraction from its seed", () => {
+  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  for (const seed of [1, 77, 204219582]) {
+    const { run } = newMapRun(MAPS.forest, seed, KICKING, {
+      mapId: "forest",
+      characterId: 1,
+    });
+    assert.equal(run.extractionRandom, streamState(seed, "extraction"));
+  }
 });

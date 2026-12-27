@@ -85,7 +85,7 @@ export type MovementImage = {
 
 /**
  * Whether a movement leaves the near hand, the one that strikes, free for the weapon the character
- * wields (D-540). A hand that only rests is free, and one that casts a spell in a fight is too, since it
+ * wields, or the pickaxe of its main hand (D-540). A hand that only rests is free, and one that casts a spell in a fight is too, since it
  * holds nothing. A hand is busy that gathers, works or holds a thing, the weapon of a blow or a throw
  * among them, and so is one that steadies or works at the thing of the other hand, which `holds` does
  * not say.

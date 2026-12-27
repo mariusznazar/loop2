@@ -25,7 +25,7 @@ const character = (practice = 0, ranks = {}) => ({
 // numbers name, a bar that is not full after the last threshold, and points shown at zero.
 test("a tree's row gives its level, its practice against the next threshold with the bar's share, and its points only where they wait; after the last threshold a full bar and „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend"
-  // decision: D-495 "The twenty-one character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(character(), "exploration", {}), {
     name: "Eksploracja",
     level: "poziom 1",
@@ -441,7 +441,7 @@ const skilledBy = (skill, practice, ranks) => ({
 test("the numerical branches of „Wytwarzanie narzędzi” read their words, values and prices at each rank", () => {
   // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
-  // decision: D-562 "Each rank of a branch of „Wytwarzanie narzędzi” gives: „Wytrzymałe narzędzia” +5 uses that a hatchet or a flint withstands, prices 1, 1, 2; „Ostrzenie”, which opens „Naostrz — {narzędzie}” (D-561), price 3; „Ostrzejsze narzędzia” +1 minute by which a hatchet or a flint shortens its action, prices 2, 2."
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie narzędzi” gives: „Wytrzymałe narzędzia” +5 uses that a hatchet, a flint or a pickaxe withstands, prices 1, 1, 2; „Ostrzenie”, which opens „Naostrz — {narzędzie}” (D-561), price 3; „Ostrzejsze narzędzia” +1 minute by which a hatchet or a flint shortens its action, prices 2, 2. „Ostrzejsze narzędzia” does nothing to a pickaxe, which shortens no action, and none of these branches changes the sharpenings of a whetstone (D-955)."
   const made = (ranks) => skilledBy("toolCrafting", 0, ranks);
   assert.deepEqual(
     [0, 1, 2].map((rank) =>
@@ -712,7 +712,7 @@ test("the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, 
   );
   assert.equal(
     branchWords(skilledIn("toolCrafting", 999, {}), "sharpening"),
-    "Ostrzenie 0/1 — Kamień cofa 10 użyć zużycia toporka. · cena 3",
+    "Ostrzenie 0/1 — Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa. · cena 3",
   );
   assert.equal(
     branchWords(skilledIn("clothingCrafting", 999, {}), "patching"),

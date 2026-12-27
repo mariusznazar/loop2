@@ -7,6 +7,8 @@ import type {
   RungRow,
   MapRow,
 } from "./map-defs.js";
+import { ITEMS, type ItemId } from "./items.js";
+import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
 
 function isRung(row: MapRow): row is RungRow {
@@ -60,10 +62,23 @@ function madeHereOf(
   return { ...opener, items } as unknown as MadeHereDef;
 }
 
+/** Refuses a rung's row whose pieces of one item, `asked`, are of another item than its opener's. */
+function sameItem(
+  asked: ItemId | undefined,
+  openers: ItemId | undefined,
+  where: string,
+  rung: string,
+): void {
+  if (asked !== undefined && asked !== openers)
+    throw new Error(
+      `${rung} asks for pieces of ${asked} ${where}, not of its opener's item`,
+    );
+}
+
 /**
  * The solving condition of the opener with the numbers its row gives, of kinds the opener has; the
- * pieces in the backpack of the opener's item alone and the pieces made on the map of the opener's
- * items alone, since a rung changes their counts and not the items.
+ * pieces in the backpack and those extracted on the map of the opener's item alone, and the pieces made
+ * on the map of the opener's items alone, since a rung changes their counts and not the items.
  */
 function solvingOf(
   opener: SolvingDef,
@@ -75,11 +90,18 @@ function solvingOf(
       throw new Error(
         `${rung} gives the kind of solving condition ${kind}, which its opener lacks`,
       );
-  const asked = row.backpackItem?.item;
-  if (asked !== undefined && asked !== opener.backpackItem?.item)
-    throw new Error(
-      `${rung} asks for pieces of ${asked} in the backpack, not of its opener's item`,
-    );
+  sameItem(
+    row.backpackItem?.item,
+    opener.backpackItem?.item,
+    "in the backpack",
+    rung,
+  );
+  sameItem(
+    row.extractedHere?.item,
+    opener.extractedHere?.item,
+    "extracted on the map",
+    rung,
+  );
   const { madeHere, ...numbers } = row;
   const solving: SolvingDef = { ...opener, ...defined(numbers) };
   if (opener.madeHere !== undefined && madeHere !== undefined)
@@ -92,7 +114,8 @@ function solvingOf(
  * and numbers the row gives, the resources, the attackers and the solving condition matched to the
  * opener's by identifier and by kind, the sentences the row writes, the given name, and everything
  * else the opener's but its figure. A row that would add a resource, an attacker, a kind of solving
- * condition or an item made there that the opener does not ask for is refused.
+ * condition, an item made there or a material extracted there that the opener does not ask for is
+ * refused.
  */
 export function composeRung(
   opener: MapDef,
@@ -168,6 +191,21 @@ function romanNumeral(place: number): string {
 }
 
 /**
+ * Refuses a map whose solving condition holds both made and extracted pieces, or asks for extracted
+ * pieces of an item that no extraction takes (D-136).
+ */
+function checkAsked(id: string, { solving }: MapDef): void {
+  const { madeHere, extractedHere } = solving;
+  if (extractedHere === undefined) return;
+  if (madeHere !== undefined)
+    throw new Error(`the map ${id} asks for both made and extracted pieces`);
+  if (ITEMS[extractedHere.item].extraction === undefined)
+    throw new Error(
+      `the map ${id} asks to extract ${extractedHere.item}, which no extraction takes`,
+    );
+}
+
+/**
  * The maps of the data from their rows, in the rows' order (D-466). A row that is a whole map stands
  * as it is; a rung's row is composed with the map that opens it, which must stand before it in the
  * rows, and is named after the first map of its line of rungs that is no rung with the Roman numeral
@@ -199,7 +237,10 @@ export function composeMaps<T extends Record<string, MapRow>>(
     });
   }
   return Object.fromEntries(
-    [...composed].map(([id, { map }]) => [id, map]),
+    [...composed].map(([id, { map }]) => {
+      checkAsked(id, map);
+      return [id, map];
+    }),
   ) as { [Id in keyof T]: MapDef };
 }
 
@@ -304,6 +345,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i sześć pokonanych wilków.",
     completionText: "Las — wataha rozwiązany",
     opensAfter: "forestDeep",
+    withoutOreThings: true,
   },
   forestDeep2: {
     opensAfter: "forestDeep",
@@ -615,6 +657,8 @@ export const ROWS = {
   },
   // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
   ...ORDER_ROWS,
+  // The maps that ask for ore extracted on them.
+  ...ORE_ROWS,
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
@@ -643,6 +687,7 @@ export const ROWS = {
     completionText: "Las — matecznik rozwiązany",
     opensAfter: "forestPack",
     recordCreature: "bear",
+    withoutOreThings: true,
   },
   forestRavine: {
     name: "Las — jar",
@@ -671,6 +716,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
+    withoutOreThings: true,
   },
   // Dead zone suppresses every spell tree of the mage and „Zaklinanie przedmiotów”, so that no magic in
   // a thing acts there either (D-120): with Płomyk suppressed the mage lights no fire at all, so a mage
@@ -716,6 +762,7 @@ export const ROWS = {
       "frostSpell",
       "enchanting",
     ],
+    withoutOreThings: true,
   },
   // The rungs of Martwa strefa keep its suppressed skills and its heat, as every rung keeps what its opener
   // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number

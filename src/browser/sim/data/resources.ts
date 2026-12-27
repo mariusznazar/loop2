@@ -13,6 +13,8 @@ export type ResourceDef = {
    * it.
    */
   instrumental: string;
+  /** The genitive of the name, as it follows „za mało”. */
+  genitive: string;
   /**
    * The plural forms of the name, for a count: `few` follows 2 to 4 (and 22 to 24, and so on, but
    * not 12 to 14), `many` follows 0, 5 and more, 12 to 14 and every count not covered by `few`.
@@ -41,6 +43,7 @@ export const RESOURCES = {
     gender: "masculine",
     accusative: "patyk",
     instrumental: "patykiem",
+    genitive: "patyka",
     plural: { few: "patyki", many: "patyków" },
     icon: "wood-stick",
     iconTitle: "Wood stick icon",
@@ -51,6 +54,7 @@ export const RESOURCES = {
     gender: "feminine",
     accusative: "jagodę",
     instrumental: "jagodą",
+    genitive: "jagody",
     plural: { few: "jagody", many: "jagód" },
     icon: "berry-bush",
     iconTitle: "Berry bush icon",
@@ -61,6 +65,7 @@ export const RESOURCES = {
     gender: "masculine",
     accusative: "mech",
     instrumental: "mchem",
+    genitive: "mchu",
     plural: { few: "mchy", many: "mchów" },
     icon: "fern",
     iconTitle: "Fern icon",
@@ -71,6 +76,7 @@ export const RESOURCES = {
     gender: "neuter",
     accusative: "włókno",
     instrumental: "włóknem",
+    genitive: "włókna",
     plural: { few: "włókna", many: "włókien" },
     icon: "flax",
     iconTitle: "Flax icon",
@@ -81,6 +87,7 @@ export const RESOURCES = {
     gender: "masculine",
     accusative: "kamień",
     instrumental: "kamieniem",
+    genitive: "kamienia",
     plural: { few: "kamienie", many: "kamieni" },
     icon: "rock",
     iconTitle: "Rock icon",
@@ -91,6 +98,7 @@ export const RESOURCES = {
     gender: "masculine",
     accusative: "grzyba",
     instrumental: "grzybem",
+    genitive: "grzyba",
     plural: { few: "grzyby", many: "grzybów" },
     icon: "mushrooms",
     iconTitle: "Mushrooms icon",
@@ -101,10 +109,22 @@ export const RESOURCES = {
     gender: "neuter",
     accusative: "zioło",
     instrumental: "ziołem",
+    genitive: "zioła",
     plural: { few: "zioła", many: "ziół" },
     icon: "herbs-bundle",
     iconTitle: "Herbs bundle icon",
     description: "Lecznicze zioło, materiał do okładów na rany.",
+  },
+  ore: {
+    name: "ruda",
+    gender: "feminine",
+    accusative: "rudę",
+    instrumental: "rudą",
+    genitive: "rudy",
+    plural: { few: "rudy", many: "rud" },
+    icon: "ore",
+    iconTitle: "Ore icon",
+    description: "Twarda ruda, którą ze skały odłupuje tylko kilof.",
   },
 } as const satisfies Record<string, ResourceDef>;
 

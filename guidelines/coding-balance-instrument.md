@@ -23,10 +23,12 @@ kodowania.
 | `balance/counted-programs.mjs` | copy | — |
 | `balance/craftwork.mjs` | copy | — |
 | `balance/describe.mjs` | copy | — |
+| `balance/extraction-stock.mjs` | copy | — |
 | `balance/fingerprint.mjs` | copy | — |
 | `balance/lines.mjs` | copy | — |
 | `balance/loop.mjs` | copy | — |
 | `balance/map-watch.mjs` | copy | — |
+| `balance/ore-things.mjs` | copy | — |
 | `balance/overlay.mjs` | copy | — |
 | `balance/program-needs.mjs` | copy | — |
 | `balance/progression.mjs` | copy | — |

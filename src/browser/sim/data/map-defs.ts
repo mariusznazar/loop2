@@ -55,9 +55,16 @@ export type MadeHereDef =
     };
 
 /**
+ * The pieces a map asks to be extracted on it (D-136): one material, which the items mark as taken by
+ * extraction, and the number of its pieces, a whole number above zero.
+ */
+export type ExtractedHereDef = { item: ItemId; count: number };
+
+/**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
  * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces in the
- * backpack, the pieces made on the map.
+ * backpack, the pieces made on the map, the pieces extracted on it. A condition holds made pieces or
+ * extracted pieces, never both, which the composing of the maps refuses.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
@@ -71,6 +78,7 @@ export type SolvingDef = {
    */
   backpackItem?: { item: ItemId; count: number };
   madeHere?: MadeHereDef;
+  extractedHere?: ExtractedHereDef;
 };
 
 /**
@@ -152,6 +160,12 @@ export type MapDef = {
    * out. It stands apart from the solving condition, and the game reads it nowhere (D-136).
    */
   measuredBy?: ArchetypeId;
+  /**
+   * Things made of a material taken by extraction, and the material itself, do not count where the
+   * balance instrument measures the map (D-438). The game reads it nowhere, so a player may use them
+   * there. A map either has the mark or leaves it out, and has no way to deny it.
+   */
+  withoutOreThings?: true;
 };
 
 /** What a rung's row gives of a resource of its opener: the identifier and only the numbers that differ. */
@@ -202,6 +216,7 @@ export type RungRow = {
   keepsOut?: never;
   figure?: never;
   measuredBy?: never;
+  withoutOreThings?: never;
 };
 
 /** A row of the maps' data: a whole map, or the row of a rung. */

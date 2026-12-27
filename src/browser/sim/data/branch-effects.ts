@@ -38,6 +38,14 @@ export type BranchEffect =
       amount: number;
     }
   /**
+   * What the ranks add to the branches' own extraction, by `amount` for each rank (D-954): the chance
+   * that „Odłup” hits, the pickaxe uses an attempt takes less, and the pieces a hit brings more.
+   */
+  | {
+      kind: "extractionChance" | "extractionUses" | "extractionAmount";
+      amount: number;
+    }
+  /**
    * Gives a finished „Skrzesaj” a chance, `amount` for each rank, that it takes no use of the flint
    * (D-562); the draw of that chance has its own generator (D-22).
    */

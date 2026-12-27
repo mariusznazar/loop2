@@ -570,6 +570,12 @@ const HAMMERS: DescribedMovement = {
   holds: { near: "hammer", far: "woodBlock" },
 };
 
+/**
+ * „Odłup” and „Rozłup”: the swing of „Wytwórz” with the pickaxe of the main hand. The far hand holds
+ * nothing, since what is struck is the rock, the prop the character turns to (D-720).
+ */
+const PICKS: DescribedMovement = { ...HAMMERS, holds: { near: "pickaxe" } };
+
 /** „Napraw”: seated, winds a cord round and round a handle. */
 const BINDS_HANDLE: DescribedMovement = {
   kind: "described",
@@ -598,7 +604,7 @@ const BINDS_HANDLE: DescribedMovement = {
   holds: { near: "cordBall", far: "cordedHandle" },
 };
 
-/** „Naostrz”: kneels and draws the blade of a hatchet to and fro over a whetstone. */
+/** „Naostrz”: kneels and draws the blade of a hatchet or a pickaxe to and fro over a whetstone. */
 const SHARPENS: DescribedMovement = {
   kind: "described",
   images: [
@@ -766,6 +772,7 @@ export const DOING_MOVEMENTS = {
   tend: TENDS,
   putOn: PUTS_ON,
   hammer: HAMMERS,
+  pick: PICKS,
   bindHandle: BINDS_HANDLE,
   sharpen: SHARPENS,
   sew: SEWS,
@@ -798,7 +805,12 @@ export const DOING_PLAYS = {
   equip: { movements: "putOn" },
   craft: { movements: "hammer" },
   repair: { movements: "bindHandle" },
-  sharpen: { movements: "sharpen" },
+  sharpen: {
+    movements: "sharpen",
+    targets: { pickaxe: { things: { near: "pickaxe" } } },
+  },
+  chip: { movements: "pick", turnsToProp: true },
+  split: { movements: "pick", turnsToProp: true },
   patch: { movements: "sew" },
   wrap: { movements: "wrap" },
   sense: { movements: "sense" },

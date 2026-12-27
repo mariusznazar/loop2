@@ -1,8 +1,9 @@
-// The carried versions: one full document each of versions 24 to 31 carried into a new game,
+// The carried versions: one full document each of versions 24 to 32 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 and 31 in `carried-document-30.mjs` and `carried-document-31.mjs`.
+// versions 30 to 32 in `carried-document-30.mjs`, `carried-document-31.mjs` and
+// `carried-document-32.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -32,6 +33,7 @@ import {
 } from "./carried-documents.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
+import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -116,6 +118,16 @@ function assertKeptWhole(answer) {
   assert.equal(answer.report.keptProgram, "Program 2 (z wyprawy)");
 }
 
+test("the document of version 32 is carried, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_32)), {
+    ok: false,
+    reason: "version",
+  });
+  assert.equal(carried(DOCUMENT_OF_32).report.rescued, false);
+});
+
 test("the document of version 24 keeps its characters and its programs, and names the lost skill of Ala alone", () => {
   assertKeptWhole(carried(DOCUMENT_OF_24));
 });
@@ -182,14 +194,14 @@ test("a second mage with practice in the gone skill is named once beside the fir
  * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and from version 28
  * on the 1 of the loop's run too.
  */
-const ROPES = { 27: 3, 28: 4, 29: 4, 30: 4, 31: 4 };
+const ROPES = { 27: 3, 28: 4, 29: 4, 30: 4, 31: 4, 32: 4 };
 
 /** The powers of the two enchanted clubs of a document from version 30 on (D-791); no older one has any. */
 const POWERS = [
   { enchantment: { kind: "flame", value: 4 } },
   { enchantment: { kind: "ember", value: 5 } },
 ];
-const ENCHANTED = { 30: POWERS, 31: POWERS };
+const ENCHANTED = { 30: POWERS, 31: POWERS, 32: POWERS };
 
 /**
  * Practice and bought ranks in the craftsman's four trees. The practice earns the points the ranks cost
@@ -217,6 +229,7 @@ for (const older of [
   DOCUMENT_OF_29,
   DOCUMENT_OF_30,
   DOCUMENT_OF_31,
+  DOCUMENT_OF_32,
 ]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
@@ -580,6 +593,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_29,
       DOCUMENT_OF_30,
       DOCUMENT_OF_31,
+      DOCUMENT_OF_32,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),

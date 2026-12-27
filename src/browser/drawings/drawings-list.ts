@@ -52,7 +52,7 @@ import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-thing.js";
 import type { StageLandscape } from "../view/stage.js";
 import type { dressOf } from "../view/worn-layers.js";
-import { creatureRows, signRows, spellRows, weaponRows } from "./clip-rows.js";
+import { creatureRows, heldRows, signRows, spellRows } from "./clip-rows.js";
 import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";
 import {
   movementRows,
@@ -569,12 +569,19 @@ function dustGroup(
   ]);
 }
 
-/** The pictures of a fight's own tables and the weapons, a group of rows each; none where empty. */
-function fightGroups(data: DrawingsData): DrawingGroup[] {
+/** The pictures of a fight's own tables and the held things, a group of rows each; none where empty. */
+function fightGroups(
+  data: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup[] {
   const groups: [string, string, ClipRow[]][] = [
     ["spells", "czary", spellRows(data)],
     ["signs", "znaki", signRows(data)],
-    ["weapons", "broń", weaponRows(data)],
+    [
+      "weapons",
+      "broń",
+      heldRows(data, (name) => variantsOf(variants, "things", name)),
+    ],
   ];
   return groups.flatMap(([identifier, label, rows]) => {
     if (rows.length === 0) return [];
@@ -726,7 +733,7 @@ export function drawingsList(
     ),
     fireGroup(data, variants),
     dustGroup(data, variants),
-    ...fightGroups(data),
+    ...fightGroups(data, variants),
     ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>
       kind === undefined
         ? []

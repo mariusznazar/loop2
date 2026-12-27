@@ -45,6 +45,7 @@ export const wander = { kind: "wander" };
 export const walkTo = (resource) => ({ kind: "walkTo", resource });
 export const walkToFire = { kind: "walkToCampfire" };
 export const gather = (resource) => ({ kind: "gather", resource });
+export const chip = (resource) => ({ kind: "chip", resource });
 export const patrol = (resource) => ({ kind: "patrol", resource });
 export const craftFire = { kind: "craftCampfire" };
 export const lightFire = { kind: "lightCampfire" };
@@ -59,6 +60,7 @@ export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
 export const craft = (item) => ({ kind: "craft", item });
+export const sharpen = (item) => ({ kind: "sharpen", item });
 export const drop = (item) => ({ kind: "drop", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
@@ -1582,8 +1584,10 @@ export const slopeFlintCamp = program({
  * Dried berries wait for a time with no fresh ones, since one fills him as three do and takes one place.
  *
  * `left` holds while the order is not made, `make` are the rules of making, and `material` lists
- * `[condition, resource]`: what he gathers and walks to while the condition holds. `weapon` is a weapon
- * he strikes with before a stick, and `leaves` lists the things of a beaten wolf he throws away.
+ * `[condition, resource]`: what he takes and walks to while the condition holds, `takes` being the
+ * action that takes it. `makeWhen` is given where the rules of making act beyond the order. `weapon` is a
+ * weapon he strikes with before the rules of `fight`, and `leaves` lists the things of a beaten wolf he
+ * throws away.
  */
 function orderCamp({
   take,
@@ -1591,12 +1595,17 @@ function orderCamp({
   left,
   make,
   material = [],
+  takes = gather,
+  makeWhen = left,
+  bring,
   weapon,
+  fight = FIGHT.rules,
   leaves = ["wolfHide", "wolfFang"],
 }) {
   const noFood = all(itemBelow("berry", 1), itemBelow("driedBerry", 1));
   return program({
     take,
+    bring,
     groups: [
       {
         name: "Jedzenie",
@@ -1607,10 +1616,7 @@ function orderCamp({
       },
       {
         name: "Walka",
-        rules: [
-          ...(weapon ? [[always, strikeWith(weapon)]] : []),
-          ...FIGHT.rules,
-        ],
+        rules: [...(weapon ? [[always, strikeWith(weapon)]] : []), ...fight],
       },
       {
         name: "Miejsce w plecaku",
@@ -1657,7 +1663,7 @@ function orderCamp({
           [always, wander],
         ],
       },
-      { name: "Zamówienie", when: left, rules: make },
+      { name: "Zamówienie", when: makeWhen, rules: make },
       {
         name: "Suszenie",
         when: all(itemAtLeast("berry", 4), itemBelow("driedBerry", 2)),
@@ -1673,7 +1679,7 @@ function orderCamp({
       {
         name: "Materiał",
         when: left,
-        rules: material.map(([lacks, resource]) => [lacks, gather(resource)]),
+        rules: material.map(([lacks, resource]) => [lacks, takes(resource)]),
       },
       {
         name: "Zapasy",
@@ -1810,6 +1816,45 @@ export const forestWolfTrailKnives = knivesCamp(5);
 /** For „Las — wilczy trop II”, which asks for six knives. */
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
+/**
+ * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
+ * of it: he goes in with the pickaxe in his hand and `whet`, what he sharpens it with. While that lasts he
+ * sharpens the pickaxe as soon as it has borne what one sharpening gives back, before it can break; with
+ * an empty hand, as an earning loop may start him after one broke (D-460), he makes a new one of two
+ * stones and his rope. A stick strikes only from an empty hand, so in a fight he takes one in place of
+ * the pickaxe and puts the pickaxe on again after it. He brings the ore out for a whetstone.
+ */
+const oreCamp = (count, whet) =>
+  orderCamp({
+    take: [["flint", 1], ...whet, ["rope", 1], ["stick", 8], ["berry", 4]],
+    bring: [["ore", 15]],
+    site: ["stick", "berry", "ore"],
+    left: itemBelow("ore", count),
+    makeWhen: always,
+    make: [
+      [itemAtLeast("pickaxe", 1), equip("pickaxe")],
+      [emptyPlace("mainHand"), craft("pickaxe")],
+      [always, sharpen("pickaxe")],
+    ],
+    material: [[itemBelow("ore", count), "ore"]],
+    takes: chip,
+    fight: [
+      [always, strike],
+      // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
+      [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
+      [always, kick],
+    ],
+  });
+
+/**
+ * For „Zbocze — żleb”, which asks for eight: he sharpens with six stones, whose places a hide carrier on
+ * his back gives, since no map before this one gives the ore of a whetstone.
+ */
+export const slopeGullyOre = oreCamp(8, [["stone", 6]]);
+
+/** For „Zbocze — żleb II”, which asks for nine, with the list of „Zbocze — żleb”. */
+export const slopeGullyNineOre = oreCamp(9, [["stone", 6]]);
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1867,6 +1912,8 @@ export const REFERENCE_PROGRAMS = {
   forestGladeNineRopes,
   slopeScreeFiveHatchets,
   forestWolfTrailSixKnives,
+  slopeGullyOre,
+  slopeGullyNineOre,
 };
 
 /**
@@ -1932,6 +1979,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestGladeNineRopes: "forestGlade2",
   slopeScreeFiveHatchets: "slopeScree2",
   forestWolfTrailSixKnives: "forestWolfTrail2",
+  slopeGullyOre: "slopeGully",
+  slopeGullyNineOre: "slopeGully2",
 };
 
 /**
@@ -1994,6 +2043,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestGladeNineRopes: "craftsman",
   slopeScreeFiveHatchets: "craftsman",
   forestWolfTrailSixKnives: "craftsman",
+  slopeGullyOre: "craftsman",
+  slopeGullyNineOre: "craftsman",
 };
 
 /**
@@ -2052,5 +2103,13 @@ export const REFERENCE_PROGRAM_NEEDS = {
   slopeScreeFiveHatchets: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   forestWolfTrailSixKnives: {
     branches: ["keenEye", "quickMeal", "quickFlint"],
+  },
+  slopeGullyOre: {
+    branches: ["keenEye", "quickMeal", "quickFlint"],
+    gear: ["pickaxe", "hideCarrier"],
+  },
+  slopeGullyNineOre: {
+    branches: ["keenEye", "quickMeal", "quickFlint"],
+    gear: ["pickaxe", "hideCarrier"],
   },
 };
