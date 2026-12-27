@@ -1177,7 +1177,7 @@ Every failed step of the backup script — the command in the container, a conta
 
 ## catch-up-state
 
-For the same starting game state and real-time inputs, every character, the chest and the resurrection have the same state after catch-up as after the game runs without a break over the same game minutes.
+For the same starting game state and real-time inputs, every character, the chest and the resurrection have the same state after catch-up as after the game runs without a break over the same game minutes with no manual map run going on.
 
 - **Method:** test
 - **Rests on:** none
