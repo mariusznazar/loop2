@@ -477,6 +477,15 @@ export type Campfire = {
   minutesLeft: number;
 };
 
+/** The furnace of a map on its tile (D-991); it stands there lit or cold. */
+export type Furnace = {
+  at: Hex;
+  /** Minutes of burning left; 0 means cold. */
+  minutesLeft: number;
+  /** Minutes its embers last yet; 0 while it burns. */
+  emberMinutesLeft: number;
+};
+
 /** A lit piece of an item burning on its tile; gone once its minutes run out. */
 export type BurningItem = {
   item: ItemId;
@@ -535,6 +544,8 @@ export type MapRun = {
   campfires: Campfire[];
   /** None at start. */
   burningItems: BurningItem[];
+  /** Null on a map without a furnace; cold at start. */
+  furnace: Furnace | null;
   /** Absent in combat, and after combat death or completion before another ordinary pick. */
   current: CurrentActivity | null;
   activeCombat: ActiveCombat | null;

@@ -32,7 +32,7 @@ import {
 } from "./skills.js";
 import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import { finishGathering } from "./gathering.js";
-import { neighbours, tileAt } from "./hex.js";
+import { neighbours, offsetToAxial, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
 import { brokenTool, finishUse, type Landing } from "./landing.js";
 import { drawLayout } from "./layout.js";
@@ -309,6 +309,13 @@ export function newMapRun(
     warmMeal: null,
     campfires: [],
     burningItems: [],
+    furnace: map.furnace
+      ? {
+          at: offsetToAxial(map.furnace.col, map.furnace.row),
+          minutesLeft: 0,
+          emberMinutesLeft: 0,
+        }
+      : null,
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
     pieceRandom: streamState(seed, "piece"),
@@ -386,7 +393,10 @@ function extinguishedEvents(
  * action gives it whole and new, so that no field stands in two copies of which one would go stale.
  */
 type ActivityLeft = Landing &
-  Pick<MapRun, "tiles" | "gatherRandom" | "extractionRandom" | "practice">;
+  Pick<
+    MapRun,
+    "furnace" | "tiles" | "gatherRandom" | "extractionRandom" | "practice"
+  >;
 
 /** What the landing of an action leaves, and the events of the landing in their order. */
 type Landed = { left: ActivityLeft; events: GameEvent[] };
@@ -693,6 +703,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmMeal,
     campfires: world.campfires,
     burningItems: world.burningItems,
+    furnace: world.furnace,
     pieceRandom: run.pieceRandom,
     flintRandom: run.flintRandom,
     tiles: world.tiles,

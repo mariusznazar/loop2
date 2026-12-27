@@ -1439,7 +1439,7 @@ function completionSettlement(
   };
 }
 
-/** The keys of a `MapRun`, exactly those of the map run of an earning loop. */
+/** The keys of a `MapRun` but its furnace (`mapRunFields`), as of the map run of an earning loop. */
 const MAP_RUN_KEYS = [
   "practice",
   "mapId",
@@ -1471,6 +1471,20 @@ const MAP_RUN_KEYS = [
   "death",
   "completion",
 ] as const;
+
+/**
+ * The fields of a map run with exactly `keys`, and its furnace, absent or null alone: no run of
+ * the game's maps holds one (D-991).
+ */
+function mapRunFields<K extends string>(
+  value: unknown,
+  keys: readonly K[],
+): Record<K, unknown> {
+  if (!Object.hasOwn(plainObject(value), "furnace")) return fields(value, keys);
+  const read = fields(value, [...keys, "furnace"]);
+  if (read.furnace !== null) refuse();
+  return read;
+}
 
 /** The keys of a `GameMapRun`: those of a `MapRun`, its record and the record of its copy. */
 const GAME_MAP_RUN_KEYS = [
@@ -1632,6 +1646,7 @@ function plainMapRun(
     warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
+    furnace: null,
     current,
     activeCombat,
     lastCombat:
@@ -1689,7 +1704,7 @@ function record(
  * not yet, and the next reading of the clock settles one that is not (D-386).
  */
 function mapRun(value: unknown, records: Records): GameMapRun {
-  const read = fields(value, GAME_MAP_RUN_KEYS);
+  const read = mapRunFields(value, GAME_MAP_RUN_KEYS);
   const run = plainMapRun(read, records);
   const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
@@ -1759,7 +1774,7 @@ function earningLoop(
     "loopRecord",
     "practice",
   ]);
-  const run = plainMapRun(fields(read.run, MAP_RUN_KEYS), records);
+  const run = plainMapRun(mapRunFields(read.run, MAP_RUN_KEYS), records);
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||

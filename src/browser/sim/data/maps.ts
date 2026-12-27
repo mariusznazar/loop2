@@ -205,6 +205,15 @@ function checkAsked(id: string, { solving }: MapDef): void {
     );
 }
 
+/** Refuses a map whose furnace stands on no tile of it (D-991). */
+function checkFurnace(id: string, { furnace, width, height }: MapDef): void {
+  if (furnace === undefined) return;
+  const within = (place: number, size: number) =>
+    Number.isInteger(place) && place >= 0 && place < size;
+  if (!within(furnace.col, width) || !within(furnace.row, height))
+    throw new Error(`the furnace of the map ${id} does not lie on it`);
+}
+
 /**
  * The maps of the data from their rows, in the rows' order (D-466). A row that is a whole map stands
  * as it is; a rung's row is composed with the map that opens it, which must stand before it in the
@@ -239,6 +248,7 @@ export function composeMaps<T extends Record<string, MapRow>>(
   return Object.fromEntries(
     [...composed].map(([id, { map }]) => {
       checkAsked(id, map);
+      checkFurnace(id, map);
       return [id, map];
     }),
   ) as { [Id in keyof T]: MapDef };

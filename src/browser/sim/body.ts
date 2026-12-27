@@ -249,6 +249,7 @@ export function needNotes(
     | "character"
     | "campfires"
     | "burningItems"
+    | "furnace"
     | "wrap"
     | "warmMeal"
   >,
