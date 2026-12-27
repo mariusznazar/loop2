@@ -117,7 +117,7 @@ test("two clubs of the backpack are one badge „2 × tłuk”", () => {
 // Catches the gear counted into the backpack: a stick in the main hand taking room of the cap or
 // standing in a badge of the backpack.
 test("the gear is no part of the backpack: a stick and a bandage held in the gear give no badge and no piece", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas” and by no badge of the backpack on the screen of a map run (D-311)"
   const gear = { ...newGear(), mainHand: "stick", pocket1: "bandage" };
   assert.deepEqual(backpackBadges(carrying({}, 15, gear)), {
     heading: "Plecak 0/15",
