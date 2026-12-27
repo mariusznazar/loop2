@@ -342,8 +342,8 @@ function resourcePick(
 }
 
 /**
- * The places of the gear „Puste” offers: those some item of the data fits, in the order of the places,
- * and the held one greyed where no item fits it any more (D-459). Pure.
+ * The places of the gear „Miejsce wyposażenia” offers: those some item of the data fits, in the
+ * order of the places, and the held one greyed where no item fits it any more (D-459). Pure.
  */
 function placePick(held: GearPlace): PickCell<GearPlace>[] {
   const fitted = fittedPlaces();
@@ -359,9 +359,9 @@ function placePick(held: GearPlace): PickCell<GearPlace>[] {
 }
 
 /**
- * The pick of the condition's target: the resources for „Tu leży mniej niż”, the items of the
- * backpack for „Zapas poniżej” and „Mam co najmniej”, the places of the gear for „Puste”; null for a
- * condition that names none. Pure.
+ * The pick of the condition's target: the resources for „Tu leży”, the items of the
+ * backpack for „Zapas”, the places of the gear for „Miejsce wyposażenia”; null for a condition that
+ * names none. Pure.
  */
 export function conditionTargetPick(
   state: GameState,

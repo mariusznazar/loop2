@@ -13,7 +13,7 @@ import type { Gear } from "./types.js";
 
 /**
  * The places of the gear that some item of the data fits, in the order of the places (D-459): the
- * targets of the condition „Puste — {miejsce}”, read from the items' rows at each call, so a place
+ * targets of the condition „Miejsce wyposażenia”, read from the items' rows at each call, so a place
  * gains its target when an item starts to fit it.
  */
 export function fittedPlaces(): GearPlace[] {

@@ -53,8 +53,8 @@ export function directionPiece(
 
 /**
  * A condition's name from its pieces: „Zapas co najmniej 3 szt. · Patyk”, „Ognisko tutaj: nie ma”,
- * „Miejsce wyposażenia puste — Głowa”. A piece left out leaves out its own separator and space too, so no dangling „:”,
- * „·” or „—” stays behind.
+ * „Miejsce wyposażenia puste — Głowa”. A piece left out leaves out its own separator and space too,
+ * so no dangling „:”, „·” or „—” stays behind.
  */
 export function conditionName({
   label,
