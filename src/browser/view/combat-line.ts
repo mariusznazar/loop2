@@ -1,6 +1,5 @@
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
-import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import {
   GEAR_PLACES,
@@ -9,17 +8,17 @@ import {
   WIELDING_SLOT,
 } from "../sim/data/gear.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
-import { RESOURCES, type Gender } from "../sim/data/resources.js";
+import type { Gender } from "../sim/data/resources.js";
 import { combatItem } from "../sim/program.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
+import { conditionSentence } from "./rule-sentence.js";
 import type {
   CombatCharacterAction,
   CombatCreatureAction,
   CombatExchange,
   CombatOutcome,
-  Condition,
   LastCombat,
   WeaponPower,
 } from "../sim/types.js";
@@ -85,19 +84,6 @@ export function breakWords(action: CombatCharacterAction["action"]): string {
   return brokenItemWords(namedItem(action));
 }
 
-function conditionText(condition: Condition): string {
-  const def: ConditionDef = CONDITIONS[condition.kind];
-  if (!("value" in condition)) return def.label;
-  const number = `${condition.value}${def.unit === undefined ? "" : ` ${def.unit}`}`;
-  if (condition.kind === "hereBelow")
-    return `${def.label} ${number} ${RESOURCES[condition.resource].name}`;
-  if (condition.kind === "itemBelow")
-    return `${def.label} ${number} ${ITEMS[condition.item].name}`;
-  if (condition.kind === "itemAtLeast")
-    return `${def.label} ${number} ${capitalized(ITEMS[condition.item].name)}`;
-  return `${def.label} ${number}`;
-}
-
 function creatureActionName(action: "strike" | "dodge"): string {
   return action === "strike" ? "Uderz" : ACTIONS.dodge.label;
 }
@@ -107,7 +93,7 @@ function programText(creatureId: LastCombat["creatureId"]): string {
   return creature.rules
     .map(
       (rule) =>
-        `${conditionText(rule.condition)} → ${creatureActionName(rule.action.kind)}`,
+        `${conditionSentence(rule.condition)} → ${creatureActionName(rule.action.kind)}`,
     )
     .join("; ");
 }

@@ -190,14 +190,14 @@ test("with no target to point at, „Mam co najmniej” stands greyed: „nie zn
   assert.equal(one.itemAtLeast.reason, null);
 });
 
-test("„Mam co najmniej” stands in the pick right after „Zapas poniżej”", () => {
+test("„Mam co najmniej” stands in the pick right after „Zapas”", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej"
   const backpack = conditionPickGroups(knowing(["stick"]), ALWAYS).find(
     (group) => group.label === "Plecak",
   );
   assert.deepEqual(
     backpack.cells.map((cell) => cell.label),
-    ["Zapas poniżej", "Mam co najmniej"],
+    ["Zapas", "Mam co najmniej"],
   );
 });
 

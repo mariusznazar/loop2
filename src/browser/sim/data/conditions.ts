@@ -94,8 +94,8 @@ export const CONNECTIVES = {
 export type ConnectiveId = keyof typeof CONNECTIVES;
 
 /**
- * The closed list of conditions. „Tu leży mniej niż” names a resource of the map, „Zapas poniżej” and
- * „Mam co najmniej” an item of the backpack, „Puste” a place of the gear; the conditions on the
+ * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” and „Mam co
+ * najmniej” an item of the backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the
  * campfire name none — the simulation reads the nearest campfire, or the one on the character's tile.
  */
 export const CONDITIONS = {
@@ -107,12 +107,11 @@ export const CONDITIONS = {
     place: 1,
   },
   hereBelow: {
-    label: "Tu leży mniej niż",
+    label: "Tu leży",
     directions: { ...BELOW, plain: "mniej niż" },
     group: "terrain",
     target: "resource",
-    description:
-      "Spełniony, gdy na kafelku postaci leży mniej sztuk zasobu, niż podano.",
+    description: "Porównuje liczbę sztuk zasobu na kafelku postaci z liczbą.",
     place: 3,
     revealedBy: { kind: "explored" },
     unit: "szt.",
@@ -122,11 +121,11 @@ export const CONDITIONS = {
     step: 1,
   },
   temperatureBelow: {
-    label: "Temperatura poniżej",
+    label: "Temperatura",
     directions: BELOW,
     group: "body",
     target: "none",
-    description: "Spełniony, gdy ciało postaci jest chłodniejsze, niż podano.",
+    description: "Porównuje temperaturę ciała postaci z liczbą.",
     place: 1,
     revealedBy: { kind: "chilled" },
     unit: "°C",
@@ -136,11 +135,11 @@ export const CONDITIONS = {
     step: 0.1,
   },
   satietyBelow: {
-    label: "Sytość poniżej",
+    label: "Sytość",
     directions: BELOW,
     group: "body",
     target: "none",
-    description: "Spełniony, gdy sytość postaci spadła poniżej podanej.",
+    description: "Porównuje sytość postaci z liczbą.",
     place: 2,
     revealedBy: { kind: "gathered", item: "berry" },
     unit: "%",
@@ -150,11 +149,11 @@ export const CONDITIONS = {
     step: 1,
   },
   natureEnergyBelow: {
-    label: "Energia natury poniżej",
+    label: "Energia natury",
     directions: BELOW,
     group: "body",
     target: "none",
-    description: "Spełniony, gdy postać ma mniej energii natury, niż podano.",
+    description: "Porównuje energię natury postaci z liczbą.",
     place: 4,
     revealedBy: { kind: "lit" },
     unit: "pkt",
@@ -164,12 +163,11 @@ export const CONDITIONS = {
     step: 1,
   },
   itemBelow: {
-    label: "Zapas poniżej",
+    label: "Zapas",
     directions: BELOW,
     group: "backpack",
     target: "item",
-    description:
-      "Spełniony, gdy w plecaku jest mniej sztuk przedmiotu, niż podano.",
+    description: "Porównuje liczbę sztuk przedmiotu w plecaku z liczbą.",
     place: 1,
     revealedBy: { kind: "explored" },
     unit: "szt.",
@@ -195,12 +193,12 @@ export const CONDITIONS = {
     step: 1,
   },
   campfireLeftBelow: {
-    label: "Zostało mniej niż — ognisko",
+    label: "Czas palenia ogniska",
     directions: BELOW,
     group: "terrain",
     target: "none",
     description:
-      "Spełniony, gdy najbliższemu ognisku zostało mniej minut palenia, niż podano.",
+      "Porównuje z liczbą, ile minut popali się jeszcze najbliższe ognisko.",
     place: 4,
     revealedBy: { kind: "campfireCrafted" },
     unit: "min",
@@ -210,11 +208,11 @@ export const CONDITIONS = {
     step: 1,
   },
   healthBelow: {
-    label: "Zdrowie poniżej",
+    label: "Zdrowie",
     directions: BELOW,
     group: "body",
     target: "none",
-    description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
+    description: "Porównuje zdrowie postaci z liczbą.",
     place: 3,
     revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
@@ -224,12 +222,11 @@ export const CONDITIONS = {
     step: 1,
   },
   opponentHealthBelow: {
-    label: "Przeciwnik ma poniżej",
+    label: "Zdrowie przeciwnika",
     directions: BELOW,
     group: "other",
     target: "none",
-    description:
-      "Spełniony w walce, gdy stworzenie ma mniej zdrowia, niż podano.",
+    description: "Porównuje w walce zdrowie stworzenia z liczbą.",
     place: 1,
     revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
@@ -239,7 +236,7 @@ export const CONDITIONS = {
     step: 1,
   },
   awayFromCampfire: {
-    label: "Z dala od — ognisko",
+    label: "Ognisko tutaj",
     directions: {
       plain: "nie ma",
       opposite: "jest",
@@ -248,26 +245,27 @@ export const CONDITIONS = {
     },
     group: "terrain",
     target: "none",
-    description: "Spełniony, gdy na kafelku postaci nie stoi ognisko.",
+    description: "Sprawdza, czy ognisko stoi na kafelku postaci.",
     place: 5,
     revealedBy: { kind: "campfireCrafted" },
   },
   emptyPlace: {
-    label: "Puste",
+    label: "Miejsce wyposażenia",
     directions: { plain: "puste", opposite: "zajęte", first: "plain" },
     group: "body",
     target: "gear",
-    description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
+    description:
+      "Sprawdza, czy wybrane miejsce wyposażenia jest puste, czy zajęte.",
     place: 5,
     revealedBy: { kind: "attackedByAny" },
   },
   attackPossibleWithin: {
-    label: "Napaść możliwa za mniej niż",
+    label: "Czas do możliwej napaści",
     directions: BELOW,
     group: "other",
     target: "none",
     description:
-      "Spełniony, gdy do chwili, od której stworzenie może napaść, zostało mniej minut, niż podano.",
+      "Porównuje z liczbą, za ile minut stworzenie będzie mogło napaść.",
     place: 2,
     revealedBy: { kind: "treeDiscovered", skill: "dodging" },
     unit: "min",
