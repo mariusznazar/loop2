@@ -205,12 +205,16 @@ export function ChestGrid({
         <ul className="chest-grid" ref={grid}>
           {tiles.map((tile, index) => {
             const place = places[index];
+            // The tiles of a kind stand together, so a tile is told apart by its number among them: the
+            // tile in that place of the grid stays one element, whatever order the chest holds the pieces in.
+            const ofKind =
+              index - tiles.findIndex((one) => one.item === tile.item);
             const isOpen =
               shown !== null &&
               shown.item === tile.item &&
               shown.place === place;
             return (
-              <li key={place === null ? tile.item : `${tile.item}-${place}`}>
+              <li key={`${tile.item}-${ofKind}`}>
                 <ReactButton
                   kind="item-tile"
                   icon={ITEMS[tile.item].icon}

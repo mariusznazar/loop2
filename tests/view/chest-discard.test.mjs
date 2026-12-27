@@ -273,3 +273,24 @@ test("where the piece leaves the chest while its question stands and holds the f
     assert.equal(page.document.activeElement, screen.tab());
   });
 });
+
+// Breaks: a tile told apart by the place of its piece among all the pieces, which the grid does not show:
+// a piece of another kind that came between two clubs would drop the tile the focus belongs to.
+test("a piece of another kind that came between two clubs does not keep the focus from the club left in the place of the thrown one", async () => {
+  await withPage(async (page) => {
+    const cap = {
+      kind: "fiberCap",
+      numbers: { insulation: 9, minutes: 500 },
+      wear: 0,
+    };
+    const screen = await mount(
+      page,
+      game({ club: 2, fiberCap: 1 }, [CLUB, cap, OTHER_CLUB]),
+    );
+    await press(screen.tiles()[0]);
+    await press(screen.button("Wyrzuć"));
+    await press(screen.button("Tak, wyrzuć"));
+    assert.deepEqual(screen.state().team.chestPieces, [cap, OTHER_CLUB]);
+    assert.equal(page.document.activeElement, screen.tiles()[0]);
+  });
+});
