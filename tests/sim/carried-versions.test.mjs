@@ -453,7 +453,7 @@ test("a game that knows no tree of „Wyczucie” gets no „Przywołaj”", () 
   assert.equal(understanding.actions.includes("greatRenewal"), true);
 });
 
-test("a game that knows no creature and no tree of „Unik przed ciosem” gets no „Napaść możliwa za mniej niż”", () => {
+test("a game that knows no creature and no tree of „Unik przed ciosem” gets no „Czas do możliwej napaści”", () => {
   // Any held creature adds that tree (D-143), so the game holds none, and no action or practice that
   // grows it.
   const document = edited(DOCUMENT_OF_31, (game) => {

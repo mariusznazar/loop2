@@ -57,16 +57,7 @@ function targetOf(step, value) {
 
 test("the conditions stand in four named groups, in the order of the data", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups:"
-  // „Zapas” in its direction „co najmniej” stands for the former condition on the
-  // stock from a number up, so the Understanding here holds that one no more.
-  const knowing = newKnowingGame();
-  const conditions = knowing.understanding.conditions.filter(
-    (kind) => kind !== "itemAtLeast",
-  );
-  const groups = conditionPickGroups(
-    { ...knowing, understanding: { ...knowing.understanding, conditions } },
-    { kind: "always" },
-  );
+  const groups = conditionPickGroups(newKnowingGame(), { kind: "always" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
     [

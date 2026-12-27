@@ -843,11 +843,7 @@ test("„Zapas poniżej” starts with Patyk wherever Patyk stands among the off
 });
 
 test("every program the editor builds passes setProgram, before sending and during a run", () => {
-  // The data still hold the old condition of the stock from a number up, which this walk
-  // passes over: „Zapas” in „co najmniej” stands for it.
-  const conditionKinds = Object.keys(CONDITIONS).filter(
-    (kind) => kind !== "itemAtLeast",
-  );
+  const conditionKinds = Object.keys(CONDITIONS);
   const actionKinds = Object.keys(ACTIONS);
   assert.deepEqual(conditionKinds, [
     "always",

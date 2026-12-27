@@ -40,13 +40,14 @@ test("a condition with a number, its unit and a dotted target reads „Zapas pon
   );
 });
 
-test("a condition on a gear place reads „Puste — Głowa” with the dash joint", () => {
+test("a condition on a gear place reads „Miejsce wyposażenia puste — Głowa” with the dash joint", () => {
   assert.equal(
     conditionName({
-      label: "Puste",
+      label: "Miejsce wyposażenia",
+      direction: { word: "puste" },
       target: { name: "Głowa", joint: "—" },
     }),
-    "Puste — Głowa",
+    "Miejsce wyposażenia puste — Głowa",
   );
 });
 

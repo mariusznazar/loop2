@@ -168,7 +168,7 @@ const SET_OF_COMBAT = {
     "ember",
     "frost",
   ],
-  // „Napaść możliwa za mniej niż” is the condition that „Czujność” of the dodging tree opens (D-772).
+  // „Czas do możliwej napaści” is the condition that „Czujność” of the dodging tree opens (D-772).
   conditions: [
     "healthBelow",
     "opponentHealthBelow",

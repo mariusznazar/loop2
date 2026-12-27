@@ -299,11 +299,26 @@ for (const [wayName, way] of Object.entries(WAYS))
       assert.equal(inFight(50), null);
     });
 
+/** The conditions of version 33 but the two on the stock. */
+const OTHERS = [
+  "always",
+  "hereBelow",
+  "temperatureBelow",
+  "satietyBelow",
+  "natureEnergyBelow",
+  "campfireLeftBelow",
+  "healthBelow",
+  "opponentHealthBelow",
+  "awayFromCampfire",
+  "emptyPlace",
+  "attackPossibleWithin",
+];
+
 /** The conditions a player of version 33 knew, the two on the stock among them or not. */
 const KNOWN_BEFORE = {
-  "„Zapas poniżej” alone": ["always", "itemBelow", "healthBelow"],
-  "„Mam co najmniej” alone": ["always", "itemAtLeast", "healthBelow"],
-  both: ["always", "itemAtLeast", "healthBelow", "itemBelow"],
+  "„Zapas poniżej” alone": [...OTHERS, "itemBelow"],
+  "„Mam co najmniej” alone": [...OTHERS, "itemAtLeast"],
+  both: [...OTHERS, "itemAtLeast", "itemBelow"],
 };
 
 for (const [label, conditions] of Object.entries(KNOWN_BEFORE))
@@ -313,9 +328,8 @@ for (const [label, conditions] of Object.entries(KNOWN_BEFORE))
     saved.game.understanding.conditions = [...conditions];
     const { state, report } = carried(saved);
     assert.deepEqual(report.lost, []);
-    const known = state.understanding.conditions;
-    assert.equal(known.filter((id) => id === "itemBelow").length, 1);
-    assert.equal(known.includes("itemAtLeast"), false);
-    for (const id of ["always", "healthBelow"])
-      assert.ok(known.includes(id), id);
+    assert.deepEqual(
+      [...state.understanding.conditions].sort(),
+      [...OTHERS, "itemBelow"].sort(),
+    );
   });

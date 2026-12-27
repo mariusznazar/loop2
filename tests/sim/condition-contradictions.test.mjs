@@ -229,6 +229,11 @@ test("„Zapas” from a number up asks for pieces and bounds no gathering", () 
   });
   const unbounded = oneGroup(rule(stickFrom(1)), campfire(ALWAYS));
   assert.deepEqual(faultsOf(unbounded), {});
+  const belowOnly = oneGroup(
+    gathering,
+    rule(stickBelow(8), { kind: "explore" }),
+  );
+  assert.deepEqual(faultsOf(belowOnly), {});
 });
 
 test("the threshold of „Zapas” from a number up is in sight once the gathering has stopped", () => {
