@@ -29,6 +29,8 @@
  * is imported.
  */
 import {
+  type ComponentProps,
+  type ReactNode,
   type RefObject,
   useEffect,
   useId,
@@ -423,6 +425,58 @@ function usePickedAction(
   return (value: ActionId): void => setPicked({ key: openKey, action: value });
 }
 
+/**
+ * What `open` names in `program`: the group with its place, the rule, the rule's place in its group for
+ * the edits, null for the group's own condition, and the condition and the action the editing changes.
+ */
+function openedPart(program: Program, open: RulePanelOpen | null) {
+  const groupIndex =
+    open === null
+      ? -1
+      : program.groups.findIndex((each) => each.id === open.groupId);
+  const group = groupIndex < 0 ? undefined : program.groups[groupIndex];
+  const ruleIndex =
+    open === null || open.ruleId === null || group === undefined
+      ? -1
+      : group.rules.findIndex((each) => each.id === open.ruleId);
+  const rule = ruleIndex < 0 ? undefined : group?.rules[ruleIndex];
+  return {
+    groupIndex,
+    group,
+    rule,
+    index: open?.ruleId === null ? null : ruleIndex,
+    condition: rule?.condition ?? group?.condition,
+    action: rule?.action ?? null,
+  };
+}
+
+/** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
+function ActionSection({
+  state,
+  action,
+  open,
+  described,
+  onToggle,
+  children,
+}: ComponentProps<typeof ActionRow> & { children: ReactNode }) {
+  return (
+    <RuleEditingSection heading="Co robi">
+      <div className="rule-panel-field">
+        <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
+          <ActionRow
+            state={state}
+            action={action}
+            open={open}
+            described={described}
+            onToggle={onToggle}
+          />
+        </div>
+        {children}
+      </div>
+    </RuleEditingSection>
+  );
+}
+
 /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
 export function RulePanelView({
   state,
@@ -434,20 +488,10 @@ export function RulePanelView({
   descriptions,
   hints,
 }: RulePanelViewProps) {
-  const groupIndex =
-    open === null
-      ? -1
-      : program.groups.findIndex((each) => each.id === open.groupId);
-  const group = groupIndex < 0 ? undefined : program.groups[groupIndex];
-  const ruleIndex =
-    open === null || open.ruleId === null || group === undefined
-      ? -1
-      : group.rules.findIndex((each) => each.id === open.ruleId);
-  const rule = ruleIndex < 0 ? undefined : group?.rules[ruleIndex];
-  // The rule's place in its group for the edits; null addresses the group's own condition.
-  const index = open?.ruleId === null ? null : ruleIndex;
-  const condition = rule?.condition ?? group?.condition;
-  const action = rule?.action ?? null;
+  const { groupIndex, group, rule, index, condition, action } = openedPart(
+    program,
+    open,
+  );
   const opened = useOpenField(open, condition, rule);
   const { row, single, active, show } = opened;
   // The name typed into the group's name field while it has the focus; null while it has none.
@@ -613,27 +657,22 @@ export function RulePanelView({
         </RuleEditingSection>
       )}
       {action === null ? null : (
-        <RuleEditingSection heading="Co robi">
-          <div className="rule-panel-field">
-            <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
-              <ActionRow
-                state={state}
-                action={action}
-                open={active === "action"}
-                described={described}
-                onToggle={openAction}
-              />
-            </div>
-            {active === "action" ? (
-              <ActionPickView
-                {...edits}
-                state={state}
-                action={action}
-                onDone={() => fold("action")}
-              />
-            ) : null}
-          </div>
-        </RuleEditingSection>
+        <ActionSection
+          state={state}
+          action={action}
+          open={active === "action"}
+          described={described}
+          onToggle={openAction}
+        >
+          {active === "action" ? (
+            <ActionPickView
+              {...edits}
+              state={state}
+              action={action}
+              onDone={() => fold("action")}
+            />
+          ) : null}
+        </ActionSection>
       )}
       <RuleEditingBottom
         program={program}
