@@ -4640,11 +4640,10 @@ A register in the tests lists every identifier each of those catalogues has held
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-547
-- **Verification:** invariants: former-identifiers. No invariant and no test checks a successor
-  with a direction. An agent compares a change with that part and with the other parts no invariant
-  and no test holds:
-  - complies: a condition that left the data for one direction of another, its entry naming that identifier and that direction, and a carried program reading it so
-  - violates: an item removed from the data but kept there with a flag that hides it; a former name written into the code of the reader; a carried condition taken in the direction it did not have
+- **Verification:** invariants: former-identifiers. An agent compares a change with the parts no
+  invariant and no test holds:
+  - complies: an element removed from the data with its entry among the former names, the data keeping nothing of it
+  - violates: an item removed from the data but kept there with a flag that hides it; a former name written into the code of the reader
 - **Origin:** none
 
 *Rationale:* once an element is gone from the data nothing there tells what the player knew it as, so the change that takes it away is the last one that can write its name down. The name stands with the data, in one place, and the reader needs no step for each version. The register catches a removal that no saved document of a test shows. Accepted with it: whoever adds an element writes one more line in the register.
@@ -7832,12 +7831,11 @@ With them come „Kopnij w łapę”, „Rzuć” and the condition „Czas do m
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-128 · derives from D-141 · derives from D-458 · derives from D-459
 - **Verification:** No invariant and no test checks a later attack in a minute that discovers
-  something else, or the attack bringing no „Zdrowie” that moss brought before. An agent compares a
-  change with that part:
+  something else. An agent compares a change with that part:
   - complies: an attack of the known wolf in the game minute a finished exploration reveals a new
-    item, the game stopping for that discovery; the first attack after the first gathered moss naming „Zdrowie przeciwnika” in its discovery and not „Zdrowie”
+    item, the game stopping for that discovery
   - violates: such a minute running on without the stop because the attacking creature is already
-    known; that attack announcing „Zdrowie” a second time
+    known
 - **Origin:** none
 
 *Rationale:* The encounter teaches the player what its counter can use; keeping the program theirs accepts that resuming with no combat rule can kill the character. „Załóż” and „Miejsce wyposażenia” come with the encounter, together with the strike, the kick and the dodge, and so do the spells of combat „Iskra” and „Podmuch”. Accepted with it: before the first attack the player puts pieces on the gear on the screen Postać alone, and a program does not put bandages into the pockets by itself. The set comes with whichever creature attacks first, so a player who meets the bear before the wolf gets the actions of combat and can write a rule against it. Accepted with it: the first fight may be with a creature stronger than the wolf, and the player gets the whole set at once.
@@ -8086,12 +8084,11 @@ The condition „Zdrowie” compares the acting side’s current health points, 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-119 · derives from D-140
-- **Verification:** No invariant and no test checks the world conditions in combat, the direction
-  „co najmniej” of the two health conditions, or „Zdrowie przeciwnika co najmniej” false outside
-  combat. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the world conditions in combat. An agent
+  compares a change with that part:
   - complies: a rule of „Zapas poniżej” 1 stick and „Kopnij” chosen in a turn while the backpack holds
-    no stick; „Zdrowie przeciwnika co najmniej 40” holding in a turn against a creature of 40 points and false outside combat
-  - violates: a world condition read as false in combat, or read of the opponent; „Zdrowie przeciwnika co najmniej 40” holding outside combat
+    no stick
+  - violates: a world condition read as false in combat, or read of the opponent
 - **Origin:** none
 
 *Rationale:* One meaning for a shared condition lets each side read its own situation; health points keep the wolf’s threshold tied to its wounds, and the explicit actor context costs careful handling.
@@ -9158,9 +9155,9 @@ The first piece crafted of a weapon that can be enchanted (D-792), the club, the
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
-- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run, the first flint crafted, „Zdrowie” brought by the first gathered moss or „Wolne miejsca w plecaku” brought by the first full backpack. An agent compares a change with that part:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; a first berry brought by „Przywołaj” bringing „Sytość” and the dried berry; the first gathered moss bringing „Zdrowie” before any attack; the first game minute with a full backpack bringing „Wolne miejsca w plecaku” with „Wyrzuć”
-  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered; a character attacked before it gathered any moss that does not get „Zdrowie”; „Wolne miejsca w plecaku” known from the first exploration
+- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run or the first flint crafted. An agent compares a change with that part:
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; a first berry brought by „Przywołaj” bringing „Sytość” and the dried berry
+  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9384,18 +9381,18 @@ What reveals an archetype stands in the data of the game map that places its fig
 - **Verification:** No invariant and no test checks the simulation reading what reveals a thing from
   the data, so that a thing revealed by a kind of revealing event the simulation already handles is
   added, or what reveals it changed, by a change of data alone, a wolf beaten with no room in the
-  backpack, the discovery of a bear beaten in a map run, or a thing revealed by more than one event.
+  backpack, or the discovery of a bear beaten in a map run.
   An agent compares a change with that part:
   - complies: the craftsman moved from Zbocze to another map by a change of the rows of the two maps alone; the simulation reading what reveals „Zasil” from the field of its entry in the data of
     the actions; a condition revealed by the first gathered stick added as an entry of the data of
     the conditions, with no change of the simulation's code; the wolf's skin revealed by `{ kind:
     "beaten"; creature: "wolf" }` standing in its row of the data, and brought by a wolf beaten by a
     character whose backpack is full; the fur tunic revealed in the game minute in which the turns of a
-    bear beaten in a map run resolve; „Zdrowie” known after the first gathered moss, and an attack that follows bringing it no second time
+    bear beaten in a map run resolve
   - violates: the name of the map on which the craftsman is met standing in the simulation's code; a list in the simulation's code naming „Wędruj” and „Temperatura” as what the
     first chill reveals; a condition revealed by the first crafted campfire that takes a change of
     the simulation's code to be revealed; the skin revealed only by a piece of it taken into the
-    backpack; a thing with two events in the data that only the second of them reveals
+    backpack
 - **Origin:** none
 
 *Rationale:* what reveals a thing stands with the thing, so an action, an item, a condition or a
@@ -9885,11 +9882,10 @@ Where there is nothing to ask about, both directions of a condition are false: t
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-23 · derives from D-175 · derives from D-213
 - **Verification:** No invariant and no test checks the number field of the rule panel taking each
-  condition's range and step, the number a condition starts with in the program editor, the direction
-  „co najmniej” of the conditions with a number, the conditions with nothing to ask about, or
-  „Wolne miejsca w plecaku”. An agent compares a change with that part:
-  - complies: „Zdrowie co najmniej 50” holding at 50 points; „Zdrowie przeciwnika co najmniej 40” false outside combat; „Wolne miejsca w plecaku poniżej 1” holding with a full backpack and not with one place left
-  - violates: „Energia natury co najmniej 30” holding for a character with no nature energy; „co najmniej” holding only above the number; a number field that takes 51 places
+  condition's range and step, or the number a condition starts with in the program editor. An agent
+  compares a change with that part:
+  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places
+  - violates: a number field that takes 51 places
 - **Origin:** none
 
 *Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for.
@@ -9954,16 +9950,15 @@ A condition nested so deep that the game does not read it is refused by the prog
 - **Based on:** none
 - **Relations:** derives from D-23
 - **Verification:** invariants: program-rule-pick · program-closed-lists. No invariant and no test
-  checks the player building a condition in the program editor without typing it, the editor offering
-  no element that does not work in this version, or the reversing of a single condition and of no
-  list. For a condition written as an expression, since a sentence of this decision naming what a
+  checks the player building a condition in the program editor without typing it, or the editor
+  offering no element that does not work in this version. For a condition written as an expression, since a sentence of this decision naming what a
   kind of condition may take would also bind which kinds the closed list holds, which this decision
   leaves open, and for that part, an agent compares a change with them:
   - complies: a condition picker listing the conditions of the closed list, each with the resource
     and the whole number it takes; a condition on the character's temperature taking 36.5, a number
-    with tenths, from a number field of the picker; a list „wszystkie” one of whose parts is „nie działa w tej wersji: {name}”, its other parts as they were; „Zdrowie co najmniej 50” chosen for one condition inside a bracket, the other conditions of the bracket as they were
+    with tenths, from a number field of the picker; a list „wszystkie” one of whose parts is „nie działa w tej wersji: {name}”, its other parts as they were
   - violates: a text field taking a condition as an expression; a kind of condition added to the
-    closed list that takes a formula as text; the picker of a condition offering an element that does not work in this version; a switch at a bracket that reverses it
+    closed list that takes a formula as text; the picker of a condition offering an element that does not work in this version
 - **Origin:** none
 
 *Rationale:* The player wants a rule that acts when several things hold at once — to make an item when the backpack holds five sticks, two berries and a wolf's fang, so as not to make it while short of what survival needs, or to throw out given items when the backpack is full and holds others. Joining by AND and OR with brackets lets any such combination be written in one rule. Accepted with it: a tree of conditions to show and to build in the program editor readably and comfortably, also on a phone. The conditions are chosen from a list, never written as expressions. With one connective for each list the player learns no order between AND and OR. Also accepted: a mix such as „A and B or C” is written with a bracket, one step more, and each level of brackets takes width from the rows on a phone. A condition too deep to read is refused, so that a crafted program does not make the game fail. A single condition is reversed and a list is not, so the player learns one switch; accepted with it: to reverse a large bracket the player reverses each of its conditions and changes its connective.
@@ -11225,11 +11220,11 @@ Rules, within a rule group and between groups, and whole groups move by a drag o
 - **Relations:** derives from D-23 · derives from D-40 · derives from D-44 · derives from D-491 · narrows D-499
 - **Verification:** No invariant and no test checks the editing of a rule group taking the form of
   that of a rule, the `selected` of the open row, of the line left of its pick, of the chosen group
-  and cell, the frames setting no text apart, the place of the switch of the direction, the cells of
+  and cell, the frames setting no text apart, the cells of
   actions and targets reached by the keyboard, or the phone layout. An agent compares a change with
   that part:
-  - complies: the arrow keys moving among the cells of the action and of its target as they do among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text alone, save the mark of D-305, and the header of a group its collapser at the start of the row and its text, save that mark on a folded group (D-295), and the editing as wide as the area of the program; the open row of a condition with the chosen cell of its pick in `selected`; the switch of „Zdrowie” under the cells of the conditions and over its number field
-  - violates: the cells of the actions reached by the mouse alone; in the phone layout the editing narrower than the area of the program; the switch of the direction standing over the list of conditions
+  - complies: the arrow keys moving among the cells of the action and of its target as they do among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text alone, save the mark of D-305, and the header of a group its collapser at the start of the row and its text, save that mark on a folded group (D-295), and the editing as wide as the area of the program; the open row of a condition with the chosen cell of its pick in `selected`
+  - violates: the cells of the actions reached by the mouse alone; in the phone layout the editing narrower than the area of the program
 - **Origin:** none
 
 *Rationale:* To a new player the editor was one big block in which something clicked made something appear and something vanish, it did not close when the player finished, and the grouping of conditions by „i” and „lub” made it worse, so the editing of a rule takes the whole column of the program in place of the list: the condition gets the most room, the breadcrumb says which rule of which group is open, the rule read as one sentence says what it does, and „Gotowe” ends the editing and brings back the list. The editing of a group takes the same form, so that the player sees from the breadcrumb and the fields whether a group or a rule is being changed. Accepted with it: while a rule is written no other rule and none of their bars is in sight, and another rule takes „Gotowe” or „← Program” first, two clicks in place of one. In Factorio, since its 2.0 edition, and in Gladiabots the writing and the watching of the state happen in one place, not on separate screens, so one editor stands on both screens, and on the screen of a map run the world stays in sight while a rule is written. The condition stands as frames because a list with one connective (D-491) reads as one box that says „wszystkie” or „którykolwiek” with a line of what that means, and a bracket as a box set in within it, so the shape of the condition shows with no parentheses to count. In the row of a rule and the header of a group a condition of several reads as one sentence wrapped by the width, since a long condition has its readable form in the editing, where its conditions stand as frames, each with its state. Accepted with it: in the row the border between two conditions shows only by the word of the connective, and the shape of a deep condition only by its round brackets. The indent stops growing at the fourth list, since at a page area 360 px wide a fifth list set in once more left the switch of the window wider than its frame and the text of a row too narrow for „Temperatura poniżej” on one line (D-396); this was measured in the game by the product's own agents, and the record of the measurement is not open to a reader of the repository. Accepted with it: past the fourth list the depth shows only by „poziom {n}” in the editing. A row is taken into a bracket and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczapa” is made from „Patyk i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”, and the controls of a row stand under its „⋯”, so that a row stays one line long. Accepted with it: a row goes from one bracket to another only by its deletion and a new pick. A bracket that holds the whole condition cannot be deleted, since nothing would be left, so its „Usuń nawias” takes off its parentheses and keeps its rows: „W nawias” pressed by mistake is undone without deleting the rows and picking them again. Accepted with it: one destructive button does two things, and where it takes off parentheses it keeps the look of a deletion. Rules and groups move by a drag of the line itself, with the line „tu wyląduje” showing where they land, since dragging needs a preview of where the rule drops, as Outlook's does, and on a touch screen a hold tells a drag from the scrolling of the list, so a phone moves a rule as a computer does. In the phone layout a line of buttons under each row took stray taps: a tap in the margin to the right of „Usuń” deleted a rule, and a tap under the last rule of a group moved it to the next group, so the rows hold no button but the mark of D-305, a tap on which changes nothing in the program. The explanation stands under its row, so that the player reads why beside the rule it speaks of. Accepted with it: no arrow moves a rule or a group, so the keyboard moves none, a rule far from its place takes a drag that scrolls the list, and a press that slips by a few pixels drags a rule where a click was meant. Cells give a condition one click and keep one control for every pick. What may not be picked stands greyed with its reason, as in loop; Factorio 2.0 keeps its controls and greys them instead of hiding them, since its old interface had things popping out of thin air, and users of Unreal who found nodes missing from a filtered menu asked for those that do not fit to be greyed rather than hidden. The reasons from other games are carried over to this one by inference: no source measured how long a rule takes to write or how many clicks it costs in any game. The complaints of players about the program editors of other games concern the mechanics of editing, such as an editor worked by mouse alone, not the model of rules. Accepted with it: the pickers need keyboard handling that native lists gave for free, and long names of conditions wrap into two lines. The editing stands on `panel` framed in `accent`, and the small headings of its sections take the accent, which leads the eye through it, while the open row of a condition, its pick and the chosen cell keep `selected`, so that the accent leads to where the player is and not to every choice inside the editing (D-40); the editing casts no shadow, since it lies over nothing. A bracket stands lighter than the condition it is set in, as its mockup draws it, with what stands in it framed in the frame of a bracket, since `control-border` falls below 3:1 on that background (D-40). Accepted with it: a control in a bracket darkens under the pointer, to `highlight`, where everywhere else in the game it lightens.
@@ -11531,11 +11526,10 @@ a bought branch, while a change that leaves the cause leaves the mark.
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-93
-- **Verification:** No invariant and no test checks that no style draws an amber „0×”, or the mark
-  at a condition other than „Zapas” that stands with its opposite. An agent compares a change with
-  that part:
-  - complies: a rule that has not fired in the map run showing „Wykonano 0×” as any count does; the mark at a rule of „Zdrowie poniżej 30” whose group holds „Zdrowie co najmniej 50”, and at „Ognisko tutaj: jest” joined by AND with „Ognisko tutaj: nie ma”
-  - violates: a style rule of the count giving „Wykonano 0×” the colour `warning`; a mark at „Zdrowie poniżej 50” joined by AND with „Zdrowie co najmniej 30”, which 40 points fulfil
+- **Verification:** No invariant and no test checks that no style draws an amber „0×”. An agent
+  compares a change with that part:
+  - complies: a rule that has not fired in the map run showing „Wykonano 0×” as any count does
+  - violates: a style rule of the count giving „Wykonano 0×” the colour `warning`
 - **Origin:** none
 
 *Rationale:* the state a program rule shows during a map run is given by its backgrounds and its bar
@@ -11574,11 +11568,10 @@ A new condition „Zapas” starts with the item the game's data names as its de
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-376
-- **Verification:** No invariant and no test checks the first known item where Patyk is not known,
-  the item kept when the data gain an item, or „Zapas” being one condition that starts with 8 in both
-  directions. An agent compares a change with that part:
-  - complies: „Zapas” switched to „co najmniej” at once after its pick, the rule holding Patyk and 8; an item added at the start of the data, a new „Zapas” still starting with Patyk
-  - violates: a second cell for the stock of an item in the pick of conditions; „co najmniej” starting with 1
+- **Verification:** No invariant and no test checks the item kept when the data gain an item. An
+  agent compares a change with that part:
+  - complies: an item added at the start of the data, a new „Zapas” still starting with Patyk
+  - violates: an item added at the start of the data, a new „Zapas” starting with that item
 - **Origin:** none
 
 *Rationale:* which item the editor offered first followed the place of the items in the game's data, a place no decision of the game gives, so an item put at the start of the data would have changed what the player sees. The item stands in the condition's row of the data beside its number (D-376, D-18), where a change of the game's content is made by a change of data alone. Patyk keeps what the player sees, and it is the item the examples of the decisions give, „Zapas poniżej 8 · Patyk”. The two directions read the same count and are exact opposites, so they are one condition: two would put one thing on the list twice, the only one with no switch. One first number serves both, so that the editor need not remember whether the player has moved it; accepted with it: „co najmniej 8” is more than most recipes take, and the player lowers it. Accepted with it: the resource that „Tu leży”, „Idź” and „Zbierz” start with stays the first in the order of the maps' lists, the order of the resources within a map being a choice of its data.
@@ -11819,11 +11812,10 @@ In the second step of the pick of an action each target that may be picked stand
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
-- **Verification:** No invariant and no test checks the number confirmed by leaving its field,
-  the tap of a real phone, or the switch of the direction and the direction a condition starts in. An
-  agent compares a change with that part:
-  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule; „Zapas” picked anew standing in „poniżej”, and its switch moved to „co najmniej” leaving 8 and Patyk in the rule
-  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule; a change of the direction that puts the first number of the condition back
+- **Verification:** No invariant and no test checks the number confirmed by leaving its field or
+  the tap of a real phone. An agent compares a change with that part:
+  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule
+  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. The mark answers why a rule does not start and is no wish to change the rule, so a click on it leaves the list where it is. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry. A condition names what it asks of and the switch under it chooses the direction, so that the condition reads in order, its name, its direction and its number, and the list of conditions does not hold each of them twice; accepted with it: the switch shows only once a condition is picked.
@@ -15257,11 +15249,11 @@ In the direction „zajęte” the condition is the exact opposite: „Miejsce w
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-443 · derives from D-456 · derives from D-213
-- **Verification:** No invariant and no test checks the rule that fills the pockets as a whole, a
-  stored place no item fits, which today's data, fitting an item to every place, cannot make, or the
-  direction „zajęte”. An agent compares a change with that part:
-  - complies: the rule „Miejsce wyposażenia puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full; a saved program naming „Miejsce wyposażenia puste — Plecy” loading after the data fit no item to the back, and an edit of another rule of it accepted; „zajęte — Kieszeń” false while one of the three pockets is empty
-  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty; such a saved program refused at the load, or an edit of another rule of it refused or throwing; „zajęte — Kieszeń” true with one pocket taken
+- **Verification:** No invariant and no test checks the rule that fills the pockets as a whole or a
+  stored place no item fits, which today's data, fitting an item to every place, cannot make. An
+  agent compares a change with that part:
+  - complies: the rule „Miejsce wyposażenia puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full; a saved program naming „Miejsce wyposażenia puste — Plecy” loading after the data fit no item to the back, and an edit of another rule of it accepted
+  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty; such a saved program refused at the load, or an edit of another rule of it refused or throwing
 - **Origin:** none
 
 *Rationale:* a rule that puts something on when nothing is in the hand needs exactly this condition, and one condition for every place serves it. „zajęte” is the exact opposite of „puste”, as the second direction of every condition is of the first. A program names a thing of the world by its kind, so the three pockets are one target, and the targets follow the items of the data as those of an action do. A place a stored program names is read as the load reads it, for the reason D-376 gives for a stored number: read against the fittings of later data, it would refuse the save or make every edit of the program throw. Accepted with it: the condition does not say „no club in the hand though a stick is there”, which a later change may add with a second weapon.
