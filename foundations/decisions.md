@@ -15087,6 +15087,21 @@ Of what the runs of the extracted part bring out, the stock holds the materials 
 *Rationale:* D-438 lets ore alone of a map of the craftsman count for the mage, so what else its runs bring stays out, or the maps of the mage would measure easier. A map with ore that lays no stone gives a craftsman with an empty chest no pickaxe and so no ore, which is why such a map needs a supplier. The ore comes from runs that are played, so the measurement shows that it can be had. Accepted with it: a map of the mage whose best program takes a thing of ore gives its stock without that thing to the maps after it.
 *Rejected:* unknown
 
+### D-959 — What must sharpening give on a map with ore?
+
+On a map with ore, a program that sharpens the pickaxe solves a larger share of the map runs than the same program without sharpening, and than a program that makes new pickaxes instead and takes as many places of the backpack, for a craftsman with no branch of „Wydobycie” and for one with „Rozłupanie” on both sides too. It also solves a larger share than without sharpening with each branch of „Wydobycie” bought alone and in full, and with „Bogata żyła” and „Wytrzymałe narzędzia” in full together.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-562 · derives from D-953 · derives from D-954 · derives from D-955
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+  - complies: a new map with ore on which the program that sharpens solves more map runs than the program without sharpening and than the program that makes new pickaxes in its place; a set of several branches of „Wydobycie” together, other than „Bogata żyła” with „Wytrzymałe narzędzia”, that does without sharpening
+  - violates: a map with ore on which a program making new pickaxes in as many places of the backpack solves as many map runs as the one that sharpens; a change of the pickaxe's price or uses after which the program making new pickaxes solves as many map runs as the one that sharpens
+- **Origin:** none
+
+*Rationale:* A map with ore on which sharpening gives nothing would leave the tree of tools and the whetstone without a use there. In the product's own simulation on „Zbocze — żleb” and „Zbocze — żleb II”, whose record is not open to a reader of the repository, with the same seeds, a character built as for their measurement and a pickaxe of a maker of the fourth level, the program that sharpens solved 41 to 48 map runs of 100, the one without sharpening none, save with „Bogata żyła”, where it solved 32 at most, and the one making new pickaxes 36 at most. The time of making a pickaxe is what keeps sharpening ahead of new pickaxes: on a trial map with stone lying on it, at half that time new pickaxes came within 2 map runs of 100. Accepted with it: a character that puts several other strong branches together may do without sharpening.
+*Rejected:* „Zbocze — żleb” and its rung as the only maps with ore — extraction would ask for one thing, and the main decision would fall at home, not on the map; „Oko do narzędzi”, a condition that a tool has fewer than N uses left — it changes little, since the game does not let a tool be sharpened before it is worn enough; „Czucie ostrza”, a sharp pickaxe hitting more often and a dull one less — it also needs a change of the rule that refuses an early sharpening, and the player has one more number to follow.
+
 ## Judging a program
 
 How the game judges a program on fixed seeds of a map before an earning loop, and what it remembers of a judging and where.
