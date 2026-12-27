@@ -1,0 +1,1 @@
+- **Differences from your section's text:** do not run any `progression` measurement, neither before nor after, and make no `.runs/move-proof/` copy: the "before" file already stands in the record (`measurements/progression-base.txt`) and the orchestrator runs the "after" full measurement on your commit itself. Your checks are the focused tests and the size test.

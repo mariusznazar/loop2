@@ -1,0 +1,48 @@
+{
+ "mapId": "slopeGully",
+ "archetype": "craftsman",
+ "mapName": "Zbocze — żleb",
+ "bestProgramId": "slopeGullyOre",
+ "bestLabel": "P56",
+ "bestShare": 40,
+ "solvable": true,
+ "usesEveryRule": true,
+ "manualRuns": 29,
+ "stockComplete": true,
+ "stockMapId": "slope2",
+ "stockChest": {
+  "wolfHide": 4,
+  "stick": 10,
+  "berry": 7,
+  "fiber": 12,
+  "bandage": 3,
+  "rope": 0,
+  "stone": 9
+ },
+ "practiceIn": {
+  "exploration": 28,
+  "smallItemGathering": 610,
+  "campfireCrafting": 9,
+  "eating": 241,
+  "oneHandedCombat": 90,
+  "toolCrafting": 36,
+  "fireStriking": 112,
+  "clothingCrafting": 8,
+  "weaponCrafting": 11
+ },
+ "practicePaid": {
+  "exploration": 5,
+  "smallItemGathering": 33,
+  "campfireCrafting": 1,
+  "eating": 19,
+  "oneHandedCombat": 6,
+  "toolCrafting": 6,
+  "fireStriking": 9,
+  "extraction": 8
+ },
+ "opener": "slope",
+ "openerName": "Zbocze",
+ "openerBestShare": 60,
+ "withOpenerShare": 0,
+ "harder": true
+}

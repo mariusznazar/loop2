@@ -1,0 +1,36 @@
+{
+ "mapId": "workingPit",
+ "archetype": "craftsman",
+ "mapName": "Zbocze — odkrywka",
+ "bestProgramId": "slopeFlintCamp",
+ "bestLabel": "P48",
+ "bestShare": 0,
+ "solvable": false,
+ "usesEveryRule": true,
+ "manualRuns": 15,
+ "stockComplete": true,
+ "stockMapId": "slope",
+ "stockChest": {
+  "stick": 18,
+  "berry": 6,
+  "stone": 1
+ },
+ "practiceIn": {
+  "exploration": 32,
+  "smallItemGathering": 637,
+  "campfireCrafting": 10,
+  "eating": 256,
+  "oneHandedCombat": 94,
+  "toolCrafting": 41,
+  "fireStriking": 119,
+  "clothingCrafting": 8,
+  "weaponCrafting": 11,
+  "extraction": 8
+ },
+ "practicePaid": {},
+ "opener": "slope",
+ "openerName": "Zbocze",
+ "openerBestShare": 60,
+ "withOpenerShare": 0,
+ "harder": true
+}
