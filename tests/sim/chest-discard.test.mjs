@@ -57,8 +57,19 @@ test("things leave the chest while a manual map run goes on", () => {
   assert.notEqual(state.run, null);
   const counted = discardCounted(state, "stick", 1).state;
   const both = discardPiece(counted, { piece: club(14), place: 0 }).state;
+  assert.equal(both.team.chest.pieces.stick, 2);
   assert.equal(both.team.chest.pieces.club, undefined);
   assert.equal(both.run, state.run);
+});
+
+// Breaks: the 1 the field starts at refused, or the last piece of an item kept.
+test("one piece, the field's first number, takes the only piece of an item", () => {
+  // decision: D-983 "What is thrown out is lost, gives nothing in exchange and frees its room at once."
+  const state = gameWith({ stick: 1 });
+  assert.deepEqual(
+    discardCounted(state, "stick", 1).state.team.chest.pieces,
+    {},
+  );
 });
 
 test("a number above what the chest still holds takes what it holds", () => {

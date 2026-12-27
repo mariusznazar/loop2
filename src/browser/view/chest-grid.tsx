@@ -138,12 +138,14 @@ export function ChestGrid({
 }) {
   const [open, setOpen] = useState<Shown | null>(null);
   const [controls, setControls] = useState(() => freshControls(0));
-  /** The tile that opened the details, from a throwing out until the details close. */
-  const discardedFrom = useRef<HTMLButtonElement | null>(null);
+  /** The tile framed for the open details, kept for the drawing in which they close. */
+  const framedTile = useRef<HTMLButtonElement | null>(null);
   const openTile = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const focused = useRef<Element | null>(null);
   useClosesWithTab(() => {
+    // The player leaves the tab, so the focus is not the grid's to move.
+    framedTile.current = null;
     setOpen(null);
   });
 
@@ -151,12 +153,16 @@ export function ChestGrid({
   const shown = open === null ? null : followed(open, chest, pieces);
   if (!sameSpot(shown, open)) setOpen(shown);
 
-  // A throwing out that closes the details takes the focused button with them.
+  // Details that close by a throwing out or by a change of the chest take a focused control of theirs with
+  // them; the other closings have given the focus to the tile before.
   useLayoutEffect(() => {
-    const tile = discardedFrom.current;
-    if (tile === null || shown !== null) return;
-    discardedFrom.current = null;
-    if (document.activeElement !== document.body) return;
+    if (shown !== null) {
+      framedTile.current = openTile.current;
+      return;
+    }
+    const tile = framedTile.current;
+    framedTile.current = null;
+    if (tile === null || document.activeElement !== document.body) return;
     if (tile.isConnected) tile.focus();
     else focusTab();
   });
@@ -215,7 +221,6 @@ export function ChestGrid({
                   onClick={() => {
                     // A click on the open tile leaves the details and what their controls hold.
                     if (isOpen) return;
-                    discardedFrom.current = null;
                     setText("1");
                     setOpen({ item: tile.item, piece: tile.piece, place });
                   }}
@@ -252,7 +257,6 @@ export function ChestGrid({
                 setText(String(inChest(shown.item, chest, pieces)));
               }}
               onDiscard={(count) => {
-                discardedFrom.current = openTile.current;
                 onDiscardCounted(shown.item, count);
                 setText("1");
               }}
@@ -267,7 +271,6 @@ export function ChestGrid({
                 setControls((now) => ({ ...now, asking: false }));
               }}
               onDiscard={() => {
-                discardedFrom.current = openTile.current;
                 onDiscardPiece(chosen);
                 // The details close even where an equal piece lies in the chest.
                 setOpen(null);

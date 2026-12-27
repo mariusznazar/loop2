@@ -48,6 +48,10 @@ async function mount({ root, document }, start, passTime = (state) => state) {
   });
   const screen = {
     state: () => state,
+    tab: () =>
+      [...root.querySelectorAll(".tabs button")].find((tab) =>
+        tab.textContent.startsWith("Skrzynka "),
+      ),
     tiles: () => [...root.querySelectorAll(".chest-grid > li > button")],
     details: () => document.querySelector(".over-screen"),
     button: (name) =>
@@ -68,11 +72,7 @@ async function mount({ root, document }, start, passTime = (state) => state) {
       await inAct(() => view.drawResult());
     },
   };
-  await press(
-    [...root.querySelectorAll(".tabs button")].find((tab) =>
-      tab.textContent.startsWith("Skrzynka "),
-    ),
-  );
+  await press(screen.tab());
   return screen;
 }
 
@@ -244,5 +244,29 @@ test("where the time passed before the act leaves no equal piece, nothing is thr
     await press(screen.button("Tak, wyrzuć"));
     assert.deepEqual(screen.state().team.chestPieces, [OTHER_CLUB]);
     assert.equal(screen.details(), null);
+  });
+});
+
+// Breaks: details that close by themselves under the focus in their controls and leave it on the page.
+test("where the chest changes under the focused number field and the details close, the tab takes the focus", async () => {
+  await withPage(async (page) => {
+    const screen = await mount(page, game({ stick: 4, stone: 2 }));
+    await press(screen.tiles()[0]);
+    await type(screen, "3");
+    await screen.change((state) => withChest(state, { stone: 2 }));
+    assert.equal(screen.details(), null);
+    assert.equal(page.document.activeElement, screen.tab());
+  });
+});
+
+test("where the piece leaves the chest while its question stands and holds the focus, the tab takes the focus", async () => {
+  await withPage(async (page) => {
+    const screen = await mount(page, game({ club: 1, stone: 2 }, [CLUB]));
+    await press(screen.tiles()[1]);
+    await press(screen.button("Wyrzuć"));
+    assert.equal(page.document.activeElement.textContent, "Wróć");
+    await screen.change((state) => withChest(state, { stone: 2 }));
+    assert.equal(screen.details(), null);
+    assert.equal(page.document.activeElement, screen.tab());
   });
 });
