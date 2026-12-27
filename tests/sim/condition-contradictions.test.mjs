@@ -5,8 +5,17 @@ import { test } from "node:test";
 import { newGear } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { ruleConditionFault } from "../../dist/browser/sim/rule-conditions.js";
-import { ruleFaults } from "../../dist/browser/sim/rule-faults.js";
+import {
+  faultInSight,
+  ruleFaults,
+} from "../../dist/browser/sim/rule-faults.js";
 import { reachOf } from "../../dist/browser/sim/understanding.js";
+import {
+  programOf as sentProgramOf,
+  rule as sentRule,
+  sent,
+  withSticks,
+} from "./fault-marks-fixture.mjs";
 import { all, any } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -232,4 +241,21 @@ test("„Zapas” from a number up asks for pieces and bounds no gathering", () 
   });
   const unbounded = oneGroup(rule(stickFrom(1)), campfire(ALWAYS));
   assert.deepEqual(faultsOf(unbounded), {});
+});
+
+test("the threshold of „Zapas” from a number up is in sight once the gathering has stopped", () => {
+  const program = sentProgramOf(
+    sentRule(1, GATHER, stickBelow(4)),
+    sentRule(2, { kind: "explore" }, stickFrom(6)),
+  );
+  const state = sent(program);
+  for (const [sticks, shows] of [
+    [3, false],
+    [4, true],
+  ])
+    assert.equal(
+      faultInSight(withSticks(state, sticks).run, program, reachOf(state), 2),
+      shows,
+      `${sticks} sticks`,
+    );
 });
