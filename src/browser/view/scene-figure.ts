@@ -102,10 +102,10 @@ const quarterTurns = (turns: number) => (((turns % 4) + 4) % 4) as QuarterTurns;
  */
 function askedOf(
   figure: Figure,
-  { parts, things: poses, weapon: weaponPose }: MovementImage,
+  { parts, things: poses, weapon: shared, own }: MovementImage,
   held: HeldThings,
   things: Things,
-  weapon: HeldThing | undefined,
+  weapon: { id: ThingId; thing: HeldThing } | undefined,
 ): Asked {
   const asked: Asked = { parts: new Map(), things: new Map(), lacked: [] };
   const body = figure.torso[parts.torso.drawing];
@@ -133,8 +133,9 @@ function askedOf(
     }
     asked.things.set(arm, inHand(thing, pose));
   }
-  if (weapon !== undefined && weaponPose && figure.parts.nearArm !== null)
-    asked.things.set("nearArm", inHand(weapon, weaponPose));
+  const pose = (weapon && own?.[weapon.id]) ?? shared;
+  if (weapon !== undefined && pose && figure.parts.nearArm !== null)
+    asked.things.set("nearArm", inHand(weapon.thing, pose));
   return asked;
 }
 
@@ -270,7 +271,13 @@ export function figureLayers(
   faces: Facing,
   dress?: Dress,
 ): FigureLayer[] | null {
-  const asked = askedOf(figure, image, held, things, dress?.weapon?.thing);
+  const asked = askedOf(
+    figure,
+    image,
+    held,
+    things,
+    dress?.weapon ?? undefined,
+  );
   const torso = asked.parts.get("torso");
   if (asked.lacked.length > 0 || torso === undefined) return null;
   const drawnLeft = figure.drawnFacing === "left";

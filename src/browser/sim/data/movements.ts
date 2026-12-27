@@ -81,6 +81,8 @@ export type MovementImage = {
    * it, and no other.
    */
   weapon?: WeaponPose;
+  /** The poses of the weapons that need one of their own in this image, as a wide head does near the ground. */
+  own?: Readonly<Partial<Record<ThingId, WeaponPose>>>;
 };
 
 /**
