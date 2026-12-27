@@ -1,0 +1,175 @@
+✔ the span gives whole minutes and the clock's new value, the rest waiting, and a clock turned back gives none and the reading (1.798ms)
+✔ a moment that is no safe integer is a RangeError in the span, the open game and the catch-up (5.8431ms)
+✔ the catch-up passes an earning loop one game minute for each whole real minute from the save time, and the rest waits (5.291ms)
+✔ a clock turned back before the save time passes nothing, takes nothing and starts the clock from the reading (1.6006ms)
+✔ a negative save time catches up as arithmetic gives it (2.3348ms)
+✔ with no earning loop, a save time of null or no whole minute the catch-up returns the very state and a clock set to the reading (1.0844ms)
+✔ the open game passes no minute before a whole one: the very state, the clock where it stood (0.905ms)
+✔ the catch-up and the open game read neither the manual map run nor the pause, and leave them as they stand (6.311ms)
+✔ a death in game minute 243 of the catch-up is settled at the save time plus 243 minutes, whatever the reading (8.4955ms)
+✔ a use returning exactly at the moment of the death covers it, and a millisecond later does not (6.0662ms)
+✔ the moment of a death is the same in one call and in calls split at any minute (88.4795ms)
+✔ a character alone in an earning loop ends the catch-up as the open game does, through a covered death and an uncovered one (151.8947ms)
+✔ a character whose map run meets a wolf's attack ends the catch-up as the open game does, with the combat under way at the end of the span, resolved in it and ending in a covered death (15.8607ms)
+✔ a catch-up across the first chill leaves the Understanding and the programs as they were (7.7162ms)
+✔ the open game over a span gives the same state and events in calls of any size (1017.9278ms)
+✔ the open game passes minute by minute, the characters in the team's order, and gives one event for each end (2.0924ms)
+✖ with room in the chest for one, the character that completes first in time gets it, and of two in one game minute the character earlier on the list, in the open game and the catch-up alike (3.1199ms)
+✖ in the catch-up a character takes from the chest what another brought in an earlier game minute, and nothing brought only later (1.5133ms)
+✖ characters that meet at the chest and at the resurrection end the catch-up, and one reading of many minutes, as the open game does minute by minute (1425.3749ms)
+✔ each character's line holds its own change of the chest with no zero kept, and the practice stays at the earning loop (7.6411ms)
+✔ a covered death in the catch-up gives the earning loop its next map run with nothing back from the dead one, and marks the line (9.6357ms)
+✔ an earning loop that stops in the catch-up writes its line with the minutes it worked and the generation, and the others go on (8.166ms)
+✔ an earning loop that stops in the first minute of the catch-up opens the report at one minute (1.9227ms)
+✔ a catch-up with no whole minute writes no line (0.4827ms)
+✔ a further return adds to the line of an earning loop still going, and its chest changes add up with no zero kept (3.2336ms)
+✔ a later earning loop of a character whose line stopped opens a line of its own (3.4608ms)
+✔ an earning loop that stops in the open game writes a line of 0 minutes, and a covered death or a completion writes nothing (3.705ms)
+✔ an earning loop that stops in the open game closes the line of an earlier return, which then reads without minutes (1.6818ms)
+✔ a stop in the catch-up closes the line of an earlier return with the minutes added (4.4872ms)
+✔ closing the report empties it and nothing else, and an empty report is the very state (0.5934ms)
+✔ passLoops, catchUp and closeAwayReport write to nothing they are given, through a completion, a covered death and a stop (340.255ms)
+✖ the death earlier in real time starts the clock of the returns, and a death of a character earlier on the list later in time finds that use returned (4.3606ms)
+✖ with one use left for two deaths the catch-up gives it to the death earlier in real time, and of two in one game minute to the character earlier on the list (2.6737ms)
+✔ in the open game the death earlier in time takes the last use of the shared resurrection, and of two in one game minute the character earlier in the team's order (95.4422ms)
+✔ an earning loop of a character with no practice dies on and on with no loss: the resurrection, the generation and the earning loop stay, and no line marks it (60.3968ms)
+✔ a character with no practice in its skills but practice gathered at its earning loop is guarded by the resurrection, and loses it without one (4.2337ms)
+✔ the practice of the map run that dies is no practice gathered at the earning loop (0.7703ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 32
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3470.4936
+
+✖ failing tests:
+
+test at tests\sim\catch-up.test.mjs:642:1
+✖ with room in the chest for one, the character that completes first in time gets it, and of two in one game minute the character earlier on the list, in the open game and the catch-up alike (3.1199ms)
+  AssertionError [ERR_ASSERTION]: Ola first: catch-up
+  + actual - expected
+  
+    {
+  -   berry: 3,
+      moss: 57,
+  +   stick: 3
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/catch-up.test.mjs:663:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { moss: 57, stick: 3 },
+    expected: { moss: 57, berry: 3 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\catch-up.test.mjs:676:1
+✖ in the catch-up a character takes from the chest what another brought in an earlier game minute, and nothing brought only later (1.5133ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   stick: 4
+  -   stick: 2
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/catch-up.test.mjs:686:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { stick: 4 },
+    expected: { stick: 2 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\catch-up.test.mjs:734:1
+✖ characters that meet at the chest and at the resurrection end the catch-up, and one reading of many minutes, as the open game does minute by minute (1425.3749ms)
+  AssertionError [ERR_ASSERTION]: map runs that complete: team
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      characters: [
+        {
+          archetypeId: 'elementalMage',
+          changedSlots: [],
+  ...
+      chestPieces: [],
+  +   resurrectionNextReturnAtMs: 1760062000000,
+  +   resurrectionUsesSpent: 2
+  -   resurrectionNextReturnAtMs: 1760051740000,
+  -   resurrectionUsesSpent: 3
+    }
+  
+      at assertRelation (file:///tests/sim/catch-up.test.mjs:479:10)
+      at TestContext.<anonymous> (file:///tests/sim/catch-up.test.mjs:775:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { characters: [ [Object], [Object], [Object] ], chest: { pieces: [Object] }, chestPieces: [], resurrectionUsesSpent: 2, resurrectionNextReturnAtMs: 1760062000000 },
+    expected: { characters: [ [Object], [Object], [Object] ], chest: { pieces: [Object] }, chestPieces: [], resurrectionUsesSpent: 3, resurrectionNextReturnAtMs: 1760051740000 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\catch-up.test.mjs:1071:1
+✖ the death earlier in real time starts the clock of the returns, and a death of a character earlier on the list later in time finds that use returned (4.3606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///tests/sim/catch-up.test.mjs:1082:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\catch-up.test.mjs:1096:1
+✖ with one use left for two deaths the catch-up gives it to the death earlier in real time, and of two in one game minute to the character earlier on the list (2.6737ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///tests/sim/catch-up.test.mjs:1107:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

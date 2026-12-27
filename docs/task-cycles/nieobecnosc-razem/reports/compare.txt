@@ -1,0 +1,10 @@
+forest characters 1 days 30 spent 0: same as the base's open game; ends 67, loops left 1, one character: the base's catch-up whole, report included
+forest characters 1 days 30 spent 3: same as the base's open game; ends 3, loops left 0, one character: the base's catch-up whole, report included
+forest characters 3 days 7 spent 0: same as the base's open game; ends 44, loops left 3
+forest characters 12 days 4 spent 0: same as the base's open game; ends 88, loops left 8
+forest characters 12 days 4 spent 3: same as the base's open game; ends 48, loops left 0
+forestDeep characters 1 days 30 spent 0: same as the base's open game; ends 130, loops left 1, one character: the base's catch-up whole, report included
+forestDeep characters 1 days 30 spent 3: same as the base's open game; ends 4, loops left 0, one character: the base's catch-up whole, report included
+forestDeep characters 3 days 7 spent 0: same as the base's open game; ends 83, loops left 2
+forestDeep characters 12 days 4 spent 0: same as the base's open game; ends 197, loops left 11
+forestDeep characters 12 days 4 spent 3: same as the base's open game; ends 184, loops left 10

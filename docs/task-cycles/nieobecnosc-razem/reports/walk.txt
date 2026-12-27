@@ -1,0 +1,67 @@
+HANDOVER ["Trwające wyprawy i pętle zostały zakończone."]
+✖ handover, the last use, the waking computer (16564.8362ms)
+browser HeadlessChrome/160.0.8195.19
+| 1x | forest | 1 | 8 h | 6 ms | 1 | 480 |
+| 1x | forest | 1 | 30 d | 244 ms | 1 | 43200 |
+| 1x | forest | 3 | 8 h | 8 ms | 3 | 1440 |
+| 1x | forest | 3 | 30 d | 490 ms | 2 | 105571 |
+| 1x | forest | 12 | 8 h | 31 ms | 12 | 5760 |
+| 1x | forest | 12 | 30 d | 1011 ms | 2 | 188579 |
+| 1x | forestDeep | 1 | 8 h | 4 ms | 1 | 480 |
+| 1x | forestDeep | 1 | 30 d | 300 ms | 1 | 43200 |
+| 1x | forestDeep | 3 | 8 h | 10 ms | 3 | 1440 |
+| 1x | forestDeep | 3 | 30 d | 580 ms | 1 | 82392 |
+| 1x | forestDeep | 12 | 8 h | 34 ms | 12 | 5760 |
+| 1x | forestDeep | 12 | 30 d | 1360 ms | 1 | 224284 |
+| 4x | forest | 1 | 8 h | 15 ms | 1 | 480 |
+| 4x | forest | 1 | 30 d | 1156 ms | 1 | 43200 |
+| 4x | forest | 3 | 8 h | 40 ms | 3 | 1440 |
+| 4x | forest | 3 | 30 d | 3649 ms | 2 | 105571 |
+| 4x | forest | 12 | 8 h | 393 ms | 12 | 5760 |
+| 4x | forest | 12 | 30 d | 6430 ms | 2 | 188579 |
+| 4x | forestDeep | 1 | 8 h | 12 ms | 1 | 480 |
+| 4x | forestDeep | 1 | 30 d | 1381 ms | 1 | 43200 |
+| 4x | forestDeep | 3 | 8 h | 111 ms | 3 | 1440 |
+| 4x | forestDeep | 3 | 30 d | 4094 ms | 1 | 82392 |
+| 4x | forestDeep | 12 | 8 h | 239 ms | 12 | 5760 |
+| 4x | forestDeep | 12 | 30 d | 6428 ms | 1 | 224284 |
+✔ the catch-up on a slowed CPU (151420.3161ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168577.6215
+
+✖ failing tests:
+
+test at .runs\task-cycles\nieobecnosc-razem\reports\walk.mjs:41:1
+✖ handover, the last use, the waking computer (16564.8362ms)
+  locator.click: Timeout 15000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('Skrzynka', { exact: true }).first()[22m
+  
+      at .runs\task-cycles\nieobecnosc-razem\reports\walk.mjs:51:63
+      at async Object.onPage (tests\browser\local-game.mjs:226:17)
+      at async TestContext.<anonymous> (.runs\task-cycles\nieobecnosc-razem\reports\walk.mjs:48:3) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByText('Skrzynka', { exact: true }).first()" ]
+  }
+HANDOVER ["Bez ciebie 2 pętle chodziły bez przeszkód.","2 min · skrzynka: patyk −2 · wprawa do odebrania: Eksploracja +1 · najdłużej bez śmierci: 1 przejście z rzędu","2 min · skrzynka: patyk +4 · wprawa do odebrania: Eksploracja +1 · najdłużej bez śmierci: 1 przejście z rzędu"]
+CHEST ["2 / 60"]
+SAVED chest {"stick":2} report [{"characterId":1,"minutes":2,"chest":{"stick":-2},"resurrectionUsed":false,"stop":null},{"characterId":2,"minutes":2,"chest":{"stick":4},"resurrectionUsed":false,"stop":null}]
+LAST USE ["Bez ciebie 1 pętla stanęła, 1 chodziła bez przeszkód.","pętla stanęła po 2 min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie 2.","3 min · wskrzeszenie zużyte"]
+AFTER RELOAD ["Bez ciebie 1 pętla stanęła, 1 chodziła bez przeszkód.","pętla stanęła po 2 min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie 2.","3 min · wskrzeszenie zużyte"]
+BEFORE SLEEP []
+AFTER SLEEP ["1 pętla stanęła.","pętla stanęła — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie 2."]
+✔ handover, the last use, the waking computer (3721.4492ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4549.749

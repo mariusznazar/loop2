@@ -1,0 +1,3 @@
+probe 1: 24 cases equal; ends 1602, changes of the chest 537, stopped loops 3
+probe 2, open game without a break: {"generations":[2,1],"usesSpent":3,"loops":[],"manualRun":{"minute":243,"death":{"minute":243,"cause":"cold"}}}
+probe 2, catch-up                 : {"generations":[1,1],"usesSpent":3,"loops":["1"],"manualRun":{"minute":0,"death":null}}
