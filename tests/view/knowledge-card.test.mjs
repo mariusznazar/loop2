@@ -52,6 +52,7 @@ function readCard(host) {
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says."
 test("the card of an action shows its icon, name, description and Czas with the closing sentence, and no plaque while it is not new", async () => {
+  // decision: D-291 "Each action has one icon, which stands for it"
   await withPage(async ({ document }) => {
     const { host, root } = await drawCard(document, {
       thing: { kind: "action", id: "explore" },

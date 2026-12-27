@@ -90,7 +90,8 @@ export function dressOf(
 /**
  * One frame of the ready sheets, by its column in the layers' frames pictures, as cells from the back
  * to the front: for each depth every layer that can fill it, whole in the figure's frame, and at the
- * depth of the near arm the weapon in its hand.
+ * depth of the near arm the weapon in its hand; a weapon whose pose lies behind the head stands under
+ * every layer of the depth before that one.
  */
 export function readyFrame(
   { layers, weapon }: Dress,

@@ -113,7 +113,7 @@ test("the data of Zbocze, whose row stands before that of Zbocze — grań, plac
 });
 
 test("a map has an unmet figure while the archetype of its figure is not among those the player knows", () => {
-  // decision: D-541 "The mage stands in the Understanding from the start of a new game"
+  // decision: D-331 "The circle of an open map whose figure the player has not met (D-541), which the game tells from the figure in the map's data and the archetypes the player knows"
   assert.deepEqual(unmetFigure(MAPS.slope, ["elementalMage"]), {
     archetype: "craftsman",
     at: "entrance",

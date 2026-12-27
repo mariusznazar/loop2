@@ -406,6 +406,7 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
 // Catches the order of the groups of „Co daje” (the resource the fewest maps give first) and a group
 // that lists a map the text does not name (D-325).
 test("„Co daje” groups the open maps by resource, the rarest first, with the icon, the name and the count of each", async () => {
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved"
   // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened"
   await withPage(async (page) => {
     await mount(page, { solvedMaps: EDGE });

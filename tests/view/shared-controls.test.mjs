@@ -1509,6 +1509,7 @@ for (const [name, props] of MAIN_BUTTONS) {
 // Breaks: an action of a section filled like the main button, framed in the plain button's frame, or
 // with no answer to the pointer.
 test("an action of a section has its text in accent and its frame in the colour of that text, with no fill, and takes highlight under the pointer", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
   await withStyledPage(async ({ document, button }) => {
     const action = await button({ text: "Kup", kind: "action" });
@@ -1568,6 +1569,7 @@ for (const [name, props] of DISABLED_CASES) {
 
 // Breaks: a destructive button framed in `control-border`, so only its words are red.
 test("a destructive button has its frame in the colour of its text, danger, at rest and under the pointer", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-222), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
   await withStyledPage(async ({ document, button }) => {
     const destructive = await button({ text: "Usuń", kind: "destructive" });
@@ -5621,6 +5623,7 @@ test("a closed menu takes no focus: Escape and a click outside leave focus where
 
 // Breaks: a sign at an edge that loses its side, its arrow, its bust or its name.
 test("a sign at an edge holds the arrow of its side and its icon, hidden from a reader of the screen, is named by its label and says nothing of selection", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the sign at an edge of a strip (D-331)"
   // decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
   await withPage(async ({ document }) => {
     for (const [side, arrow] of [
