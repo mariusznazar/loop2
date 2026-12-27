@@ -94,9 +94,9 @@ export const CONNECTIVES = {
 export type ConnectiveId = keyof typeof CONNECTIVES;
 
 /**
- * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” and „Mam co
- * najmniej” an item of the backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the
- * campfire name none — the simulation reads the nearest campfire, or the one on the character's tile.
+ * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” an item of the
+ * backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the campfire name none —
+ * the simulation reads the nearest campfire, or the one on the character's tile.
  */
 export const CONDITIONS = {
   always: {
@@ -188,21 +188,6 @@ export const CONDITIONS = {
     revealedBy: { kind: "backpackFull" },
     defaultValue: 1,
     min: 0,
-    max: 50,
-    step: 1,
-  },
-  itemAtLeast: {
-    label: "Mam co najmniej",
-    group: "backpack",
-    target: "item",
-    description:
-      "Spełniony, gdy w plecaku jest co najmniej tyle sztuk przedmiotu, ile podano.",
-    place: 2,
-    revealedBy: { kind: "ingredientCollected" },
-    unit: "szt.",
-    defaultValue: 1,
-    defaultItem: "stick",
-    min: 1,
     max: 50,
     step: 1,
   },

@@ -56,7 +56,7 @@ const CONTRADICTION = {
     place: "rule",
   },
   opposite: {
-    condition: { kind: "itemAtLeast", item: "stick", value: 6 },
+    condition: { kind: "itemBelow", item: "stick", value: 6, opposite: true },
     place: "rule",
   },
 };

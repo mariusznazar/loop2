@@ -14,7 +14,8 @@
 // - each of the four cases fails on made-up catalogues, the removal without a row first;
 // - the lookup in src/browser/sim/former-names-lookup.ts: today's identifier, a removal, a chain of
 //   `became` rows, an identifier with no row, a chain that ends in an unknown identifier, a circle,
-//   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain.
+//   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain;
+// - the former stock from a number up answers as „Zapas” in the second direction.
 //
 // Does NOT cover: the full document of version 24, which is compared with the data in Slice 20.
 import assert from "node:assert/strict";
@@ -423,6 +424,15 @@ test("the removed tree of simple tools and its branch answer with the names the 
   assert.deepEqual(formerIdentifier("branches", "nimbleHands"), {
     kind: "gone",
     name: "Sprawne ręce",
+  });
+});
+
+test("the stock from a number up answers as „Zapas” in the direction „co najmniej”", () => {
+  // decision: D-376 "It is „Zapas” in the direction „co najmniej”, with the range, the step and the first number of „Zapas”."
+  assert.deepEqual(formerIdentifier("conditions", "itemAtLeast"), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
   });
 });
 

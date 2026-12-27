@@ -11,7 +11,7 @@ import {
 const NAME = "Ala";
 const ALWAYS = { kind: "always" };
 const stickBelow = (value) => ({ kind: "itemBelow", item: "stick", value });
-const stickAtLeast = (value) => ({ kind: "itemAtLeast", item: "stick", value });
+const stickAtLeast = (value) => ({ ...stickBelow(value), opposite: true });
 
 /** A contradiction of the two sides, each a condition with the place it is written in. */
 function contradiction(
@@ -206,7 +206,7 @@ test("where the rule and its group both have a condition, the quote joins them w
       action: { kind: "explore" },
       covering,
     }),
-    "Do tej reguły postać nie dojdzie. Wyżej stoi „Zapas poniżej 8 szt. · Patyk i Mam co najmniej 2 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.",
+    "Do tej reguły postać nie dojdzie. Wyżej stoi „Zapas poniżej 8 szt. · Patyk i Zapas co najmniej 2 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.",
   );
 });
 
@@ -226,7 +226,7 @@ test("a group condition that is a list joined with „lub” is quoted in round 
       action: { kind: "explore" },
       covering,
     }),
-    "Do tej reguły postać nie dojdzie. Wyżej stoi „(Zapas poniżej 8 szt. · Patyk lub Mam co najmniej 2 szt. · Patyk) i Mam co najmniej 3 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.",
+    "Do tej reguły postać nie dojdzie. Wyżej stoi „(Zapas poniżej 8 szt. · Patyk lub Zapas co najmniej 2 szt. · Patyk) i Zapas co najmniej 3 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.",
   );
 });
 
@@ -237,7 +237,7 @@ test("a single condition joined with „lub” is quoted with no brackets, as th
     parts: [stickBelow(8), stickAtLeast(2)],
   };
   const quote =
-    "Do tej reguły postać nie dojdzie. Wyżej stoi „Zapas poniżej 8 szt. · Patyk lub Mam co najmniej 2 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.";
+    "Do tej reguły postać nie dojdzie. Wyżej stoi „Zapas poniżej 8 szt. · Patyk lub Zapas co najmniej 2 szt. · Patyk → Wędruj”. Zawsze, gdy ta reguła mogłaby ruszyć, wygrywa tamta.";
   for (const [condition, groupCondition] of [
     [any, ALWAYS],
     [ALWAYS, any],

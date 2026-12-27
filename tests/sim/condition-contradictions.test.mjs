@@ -32,7 +32,6 @@ const taken = (place) => ({ ...empty(place), opposite: true });
 const STICK = { item: "stick" };
 const stickBelow = (value) => below("itemBelow", value, STICK);
 const stickFrom = (value) => from("itemBelow", value, STICK);
-const stickAtLeast = (value) => below("itemAtLeast", value, STICK);
 
 const WANDER = { kind: "wander" };
 const GATHER = { kind: "gather", resource: "stick" };
@@ -164,10 +163,10 @@ test("each side names where it is written, the group or the rule", () => {
   );
 });
 
-test("„Mam co najmniej” is the opposite of „Zapas” below a number", () => {
+test("„Zapas” from a number up is the opposite of „Zapas” below a number", () => {
   assert.deepEqual(
-    faultOf(oneGroup(rule(all(stickBelow(3), stickAtLeast(5)))), 1),
-    contradiction(stickBelow(3), stickAtLeast(5)),
+    faultOf(oneGroup(rule(all(stickBelow(3), stickFrom(5)))), 1),
+    contradiction(stickBelow(3), stickFrom(5)),
   );
 });
 
@@ -191,18 +190,7 @@ test("a „Wędruj” above covers by the direction of a condition", async (t) =
     ["from over below", health(10), below("healthBelow", 50), false],
     ["a campfire here over none", HERE, AWAY, false],
     ["the same direction", HERE, HERE, true],
-    [
-      "„Mam co najmniej” over „Zapas” from",
-      stickAtLeast(2),
-      stickFrom(3),
-      true,
-    ],
-    [
-      "„Zapas” from over „Mam co najmniej”",
-      stickFrom(2),
-      stickAtLeast(3),
-      true,
-    ],
+    ["a lower stock from up", stickFrom(2), stickFrom(3), true],
   ];
   for (const [name, above, under, covers] of cases)
     await t.test(name, () =>

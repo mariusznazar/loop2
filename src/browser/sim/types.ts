@@ -42,11 +42,10 @@ export type Condition =
   | ({ kind: "temperatureBelow"; value: number } & Reversible)
   | ({ kind: "satietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
+  /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
   /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */
   | ({ kind: "backpackRoomBelow"; value: number } & Reversible)
-  /** „Mam co najmniej”: holds from the number of pieces of the item up (D-376). */
-  | { kind: "itemAtLeast"; item: ItemId; value: number }
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)
   | ({ kind: "opponentHealthBelow"; value: number } & Reversible)

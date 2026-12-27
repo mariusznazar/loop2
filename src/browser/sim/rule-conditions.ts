@@ -32,7 +32,7 @@ export type RuleConditionFault =
       kind: "contradictory";
       /** The side in the direction its kind names: „poniżej”, „nie ma” or „puste”. */
       plain: PlacedCondition;
-      /** The side in the opposite direction, „Mam co najmniej” among them. */
+      /** The side in the opposite direction. */
       opposite: PlacedCondition;
     }
   | { kind: "covered"; by: RuleId };
@@ -41,10 +41,7 @@ export type RuleConditionFault =
 const MOST_ALTERNATIVES = 256;
 
 /** The kinds of condition that hold while what they read is below their number. */
-type BelowKind = Exclude<
-  Extract<Condition, { value: number }>["kind"],
-  "itemAtLeast"
->;
+type BelowKind = Extract<Condition, { value: number }>["kind"];
 
 type BelowCondition = Extract<Condition, { kind: BelowKind }>;
 
@@ -69,12 +66,8 @@ function isBelow(condition: Condition): condition is BelowCondition {
   return Object.hasOwn(LOWEST_READ, condition.kind);
 }
 
-/**
- * Whether the condition holds in the direction opposite to the one of its kind (D-376); „Mam co
- * najmniej” is the opposite of „Zapas” below a number.
- */
+/** Whether the condition holds in the direction opposite to the one of its kind (D-376). */
 export function isOpposite(condition: Condition): boolean {
-  if (condition.kind === "itemAtLeast") return true;
   return "opposite" in condition && condition.opposite === true;
 }
 
@@ -145,11 +138,9 @@ function pointedAt(condition: Condition): string | undefined {
   return "place" in condition ? condition.place : undefined;
 }
 
-/** Whether both read one thing: one kind, „Mam co najmniej” being of „Zapas”, and one target. */
+/** Whether both read one thing: one kind and one target. */
 function readsSame(one: Condition, other: Condition): boolean {
-  const reading = ({ kind }: Condition) =>
-    kind === "itemAtLeast" ? "itemBelow" : kind;
-  return reading(one) === reading(other) && pointedAt(one) === pointedAt(other);
+  return one.kind === other.kind && pointedAt(one) === pointedAt(other);
 }
 
 /** Whether no value fulfils both a condition and its opposite. */

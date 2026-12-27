@@ -27,7 +27,7 @@ export const FORMER_NAMES: Readonly<
   Record<FormerCatalogue, Readonly<Record<string, FormerEntry>>>
 > = {
   actions: {},
-  conditions: {},
+  conditions: { itemAtLeast: { became: "itemBelow", opposite: true } },
   connectives: {},
   gearPlaces: {},
   items: {},

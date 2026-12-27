@@ -49,6 +49,7 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
+import { isOpposite } from "./rule-conditions.js";
 import { blowsLostIn } from "./wear.js";
 import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
@@ -400,8 +401,6 @@ function kindHolds(
       return run.character.backpack[condition.item] < condition.value;
     case "backpackRoomBelow":
       return backpackRoom(run.character) < condition.value;
-    case "itemAtLeast":
-      return run.character.backpack[condition.item] >= condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
@@ -421,8 +420,7 @@ export function conditionHolds(
   context?: ConditionContext,
 ): boolean {
   const holds = kindHolds(run, condition, context);
-  const reversed = "opposite" in condition && condition.opposite === true;
-  return holds !== null && holds !== reversed;
+  return holds !== null && holds !== isOpposite(condition);
 }
 
 /**

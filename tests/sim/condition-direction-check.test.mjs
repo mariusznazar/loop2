@@ -1,5 +1,5 @@
 // The optional key `opposite` of a condition (D-376): the program check takes it, with the value
-// `true` alone, on every kind of today but „Zawsze” and „Mam co najmniej”, on an edit and on a
+// `true` alone, on every kind of today but „Zawsze”, on an edit and on a
 // stored program, the saved game holds it and the reader of saved games carries it. Every value below
 // is written out by hand.
 import assert from "node:assert/strict";
@@ -31,10 +31,7 @@ const REVERSIBLE = [
 ];
 
 /** The kinds of today with one direction. */
-const ONE_WAY = [
-  { kind: "always" },
-  { kind: "itemAtLeast", item: "stick", value: 1 },
-];
+const ONE_WAY = [{ kind: "always" }];
 
 /** What a document or an edit could put under the key in place of `true`. */
 const NOT_TRUE = [false, null, undefined, 1, "true", {}, []];
@@ -79,7 +76,7 @@ test("a condition of every kind with two directions keeps `opposite: true`", () 
     }
 });
 
-test("„Zawsze” and „Mam co najmniej” are refused with `opposite`, whatever its value", () => {
+test("„Zawsze” is refused with `opposite`, whatever its value", () => {
   for (const [name, check] of Object.entries(CHECKS))
     for (const condition of ONE_WAY) {
       assert.deepEqual(check(condition), condition, "precondition");
@@ -169,7 +166,7 @@ test("a saved document holding a wrong direction is refused", () => {
   );
   for (const condition of [
     { kind: "always", opposite: true },
-    { kind: "itemAtLeast", item: "stick", value: 1, opposite: true },
+    { kind: "itemAtLeast", item: "stick", value: 1 },
     { kind: "healthBelow", value: 40, opposite: false },
   ]) {
     const document = documentWith(ruled({ kind: "always" }));

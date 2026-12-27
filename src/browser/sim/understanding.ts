@@ -259,7 +259,6 @@ export function conditionInRepertoire(
     case "hereBelow":
       return repertoire.items.includes(condition.resource);
     case "itemBelow":
-    case "itemAtLeast":
       return repertoire.items.includes(condition.item);
     default:
       return true;
@@ -295,8 +294,7 @@ function lackedByCondition(
   if (repertoire.conditions.includes(condition.kind)) {
     if (condition.kind === "hereBelow")
       return RESOURCES[condition.resource].name;
-    if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
-      return ITEMS[condition.item].name;
+    if (condition.kind === "itemBelow") return ITEMS[condition.item].name;
   }
   return CONDITIONS[condition.kind].label;
 }

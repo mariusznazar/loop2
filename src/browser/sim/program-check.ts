@@ -258,14 +258,6 @@ function checkKind(
       const number = reading.number("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
-    case "itemAtLeast": {
-      const number = reading.number("itemAtLeast", value.value);
-      return {
-        kind: "itemAtLeast",
-        item: checkItem(value.item),
-        value: number,
-      };
-    }
     // The body's conditions, nature energy's, that on the free places, those on the campfire and
     // on the next attack name nothing: the simulation reads the character's body, energy and
     // backpack, the campfire on its tile or the nearest one, and the quiet of the map run.

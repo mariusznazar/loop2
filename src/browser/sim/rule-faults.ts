@@ -248,8 +248,7 @@ function lacksOf(inputs: FaultInputs, inPlay: Candidate[], own: Candidate) {
   };
   const ofAlternatives = (own.alternatives ?? []).map((alternative) =>
     alternative.flatMap(({ condition, place }) =>
-      (condition.kind === "itemBelow" || condition.kind === "itemAtLeast") &&
-      isOpposite(condition)
+      condition.kind === "itemBelow" && isOpposite(condition)
         ? lack(condition.item, condition.value, place)
         : [],
     ),
