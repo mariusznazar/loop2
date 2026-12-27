@@ -29,7 +29,8 @@ import type {
   Judging,
   ProgramId,
 } from "../sim/types.js";
-import type { MapId } from "../sim/data/maps.js";
+import { unmetFigure } from "../sim/understanding.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";
@@ -355,6 +356,7 @@ function MapsView({
         <StripPlacesContext value={stripPlaces}>
           <MapCatalog
             solvedMaps={state.solvedMaps}
+            archetypes={state.understanding.archetypes}
             tab={tab}
             query={query}
             onTab={setTab}
@@ -373,6 +375,9 @@ function MapsView({
         <MapPage
           mapId={open}
           solved={state.solvedMaps.includes(open)}
+          somebody={
+            unmetFigure(MAPS[open], state.understanding.archetypes) !== null
+          }
           record={props.readMapRecord(open)}
           side={
             <SendCard

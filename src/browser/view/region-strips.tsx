@@ -11,11 +11,13 @@
  * layer on its picture alone. A strip longer than its area scrolls sideways in its own frame (D-331,
  * D-396): in the computer layout by the two arrows at the heading of its region, in the phone layout by
  * a drag, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the
- * circles whose centre stands beyond the right edge. A strip opens at the map the lines name, and,
+ * circles whose centre stands beyond the right edge. The circle of an open map with a figure the player
+ * has not met carries a badge with a bust, and at each edge beyond which such a map stands a sign scrolls
+ * to the nearest one and gives its circle the focus. A strip opens at the map the lines name, and,
  * while the screen stands, stays where the player left it in the places the screen gives it through
  * `StripPlacesContext`. The first region of the data, with its heading and its strip, carries the mark the
- * first step of the tutorial lights up (D-521). The solved maps, the layout and the text of the search come
- * from the screen; the part holds only what a browser says of each scroll box. The part names no map,
+ * first step of the tutorial lights up (D-521). The solved maps, the archetypes the player knows, the
+ * layout and the text of the search come from the screen; the part holds only what a browser says of each scroll box. The part names no map,
  * region, resource or creature: every name comes from the data. Nothing here runs when the module is
  * imported.
  */
@@ -27,21 +29,28 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, RefObject } from "react";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { REGION_PICTURES } from "../sim/data/map-defs.js";
 import type { RegionName } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
 import { ReactButton } from "./controls/react-button.js";
-import { PADLOCK_ICON } from "./credits.js";
+import { PADLOCK_ICON, SOMEBODY_ICON } from "./credits.js";
 import { screenAddress } from "./screen-address.js";
-import { countBeyondRightEdge, stripLines } from "./strip-lines.js";
+import {
+  countBeyondRightEdge,
+  somebodyBeyond,
+  stripLines,
+} from "./strip-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
 
 export type RegionStripsProps = {
   /** The maps the player has solved, from the game state. */
   solvedMaps: readonly MapId[];
+  /** The archetypes the player knows, from the game state, so those the player has met. */
+  archetypes: readonly ArchetypeId[];
   /** The layout of the screen, which sets the geometry of each strip. */
   layout: StripLayout;
   /** The text typed in the search; a circle of an open map it does not find stands dimmed. */
@@ -119,9 +128,9 @@ function jump(box: HTMLElement, left: number): void {
   box.style.scrollBehavior = "";
 }
 
-/** The scroll at which a strip opens at its map: that circle one and a half steps from the left edge, at most as far as the start. */
-function openingScroll(strip: RegionStrip): number {
-  const at = strip.circles.findIndex((circle) => circle.id === strip.openAt);
+/** The scroll at which a strip opens at a map: that circle one and a half steps from the left edge, at most as far as the start. */
+function scrollTo(strip: RegionStrip, mapId: MapId | null): number {
+  const at = strip.circles.findIndex((circle) => circle.id === mapId);
   const circle = strip.circles[at];
   const first = strip.circles[0];
   const second = strip.circles[1];
@@ -158,7 +167,7 @@ function useStripScroll(
 ): StripScroll {
   const boxRef = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState<Reading>(UNLAID);
-  const [opening] = useState(() => openingScroll(strip));
+  const [opening] = useState(() => scrollTo(strip, strip.openAt));
   const placed = useRef(false);
 
   useLayoutEffect(() => {
@@ -230,15 +239,26 @@ function foundBySearch(id: MapId, query: string): boolean {
 
 /** What stands in the circle of a solved or waiting map: „✓”, the icon of the attacker, or „●” (D-331). */
 function Disc({ circle }: { circle: StripCircle }) {
-  if (circle.state === "solved")
-    return (
-      <span className="region-disc" role="img" aria-label="Rozwiązana">
-        ✓
-      </span>
-    );
+  const solved = circle.state === "solved";
+  const state = solved ? "Rozwiązana" : "Czeka";
   return (
-    <span className="region-disc" role="img" aria-label="Czeka">
-      {circle.icon === null ? "●" : <IconMask name={circle.icon} />}
+    <span
+      className="region-disc"
+      role="img"
+      aria-label={circle.somebody ? `${state}, ktoś tu jest` : state}
+    >
+      {solved ? (
+        "✓"
+      ) : circle.icon === null ? (
+        "●"
+      ) : (
+        <IconMask name={circle.icon} />
+      )}
+      {circle.somebody ? (
+        <span className="region-somebody" aria-hidden="true">
+          <IconMask name={SOMEBODY_ICON.icon} />
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -264,12 +284,29 @@ function Circle({ circle, query }: { circle: StripCircle; query: string }) {
     <a
       className={`region-circle ${circle.state}${dimmed}`}
       href={screenAddress({ kind: "map", mapId: circle.id })}
+      data-map={circle.id}
       style={place}
     >
       <Disc circle={circle} />
       <span className="region-label">{circle.name}</span>
     </a>
   );
+}
+
+/**
+ * Gives the circle `target` of the strip in `box` the focus, without the browser's own scroll to it,
+ * and scrolls the strip to it as the strip opens at a map (D-331).
+ */
+function scrollToSomebody(
+  box: HTMLElement | null,
+  strip: RegionStrip,
+  target: StripCircle,
+): void {
+  if (box === null) return;
+  box
+    .querySelector<HTMLElement>(`[data-map="${target.id}"]`)
+    ?.focus({ preventScroll: true });
+  box.scrollLeft = scrollTo(strip, target.id);
 }
 
 /** The strip: the picture at twice its pixels repeated sideways, the dashed path and the circles. */
@@ -292,8 +329,27 @@ function Strip({
     reading.width > 0
       ? countBeyondRightEdge(strip.circles, reading.left, reading.width)
       : 0;
+  const somebody =
+    reading.width > 0
+      ? somebodyBeyond(strip.circles, reading.left, reading.width)
+      : { left: null, right: null };
   return (
     <div className="region-frame">
+      {(["left", "right"] as const).map((side) => {
+        const target = somebody[side];
+        return target === null ? null : (
+          <ReactButton
+            key={side}
+            kind="edge-sign"
+            side={side}
+            icon={SOMEBODY_ICON.icon}
+            label="Przewiń: ktoś tu jest"
+            onClick={() =>
+              scrollToSomebody(scroll.boxRef.current, strip, target)
+            }
+          />
+        );
+      })}
       <div
         className="region-scroll"
         ref={scroll.boxRef}
@@ -407,8 +463,13 @@ function Region({
 }
 
 /** The strips of every region of the data, in the order of the data, for the solved maps and the layout. */
-export function RegionStrips({ solvedMaps, layout, query }: RegionStripsProps) {
-  const { regions } = stripLines(solvedMaps, layout);
+export function RegionStrips({
+  solvedMaps,
+  archetypes,
+  layout,
+  query,
+}: RegionStripsProps) {
+  const { regions } = stripLines(solvedMaps, layout, archetypes);
   const own = useStripPlaces();
   const places = useContext(StripPlacesContext) ?? own;
   return (

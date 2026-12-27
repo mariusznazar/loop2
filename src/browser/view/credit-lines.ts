@@ -24,10 +24,11 @@ export type CreditLine = {
 };
 
 /**
- * Something the data gives an icon: its name, its icon file and the icon's title. For an icon of
+ * Something the data gives an icon: its name, its icon file and the icon's title, null for a drawing of
+ * the product's own, which takes no credit (D-27). For an icon of
  * actions the name lists the actions that show it, so each icon file is credited once.
  */
-type WithIcon = { name: string; icon: string; iconTitle: string };
+type WithIcon = { name: string; icon: string; iconTitle: string | null };
 
 /** The icons of the actions, one entry per icon file, in the order of the data. */
 function actionIcons(): WithIcon[] {
@@ -64,21 +65,25 @@ const WITH_ICONS: readonly WithIcon[] = [
   ...INTERFACE_ICONS,
 ];
 
-/** The credits, one per icon the data names in the order of WITH_ICONS. Pure. */
+/** The credits, one per icon from game-icons.net the data names, in the order of WITH_ICONS. Pure. */
 export function creditLines(): CreditLine[] {
-  return WITH_ICONS.map((named): CreditLine => {
+  return WITH_ICONS.flatMap((named): CreditLine[] => {
+    const { iconTitle } = named;
+    if (iconTitle === null) return [];
     const credit = ICON_CREDITS[named.icon];
     if (!credit)
       throw new Error(`credit-lines: no credit for the icon ${named.icon}`);
-    return {
-      name: named.name,
-      title: named.iconTitle,
-      author: credit.author,
-      sourceSite: SOURCE_SITE,
-      sourceUrl: credit.sourceUrl,
-      licenceName: ICON_LICENCE.name,
-      licenceUrl: ICON_LICENCE.url,
-      changes: credit.changes,
-    };
+    return [
+      {
+        name: named.name,
+        title: iconTitle,
+        author: credit.author,
+        sourceSite: SOURCE_SITE,
+        sourceUrl: credit.sourceUrl,
+        licenceName: ICON_LICENCE.name,
+        licenceUrl: ICON_LICENCE.url,
+        changes: credit.changes,
+      },
+    ];
   });
 }

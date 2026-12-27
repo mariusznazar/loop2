@@ -198,17 +198,20 @@ function Takes({ mapId }: { mapId: MapId }) {
 }
 
 /**
- * The page of the map `mapId`, `solved` once any character has completed it, with `record` the most health
+ * The page of the map `mapId`, `solved` once any character has completed it, saying that somebody is
+ * there where `somebody`, the figure of the map that the player has not met, with `record` the most health
  * the creature of its record lost in one fight (D-440) or null, and `side` the section the right column holds.
  */
 export function MapPage({
   mapId,
   solved,
+  somebody,
   record,
   side,
 }: {
   mapId: MapId;
   solved: boolean;
+  somebody: boolean;
   record: number | null;
   side: ReactNode;
 }) {
@@ -225,6 +228,9 @@ export function MapPage({
           <div className="map-page-title">
             <h2 className="map-page-name">{map.name}</h2>
             <span className={`map-page-tag ${tag.role}`}>{tag.text}</span>
+            {somebody ? (
+              <span className="map-page-somebody">Ktoś tu jest</span>
+            ) : null}
           </div>
           <p className="map-page-region">{map.region}</p>
         </div>

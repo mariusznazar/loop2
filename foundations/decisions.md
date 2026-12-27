@@ -5301,13 +5301,14 @@ The styleguide, design tokens, shared controls, accessibility, browsers and wind
 
 ### D-27 — Where do the game's icons come from?
 
-The game's icons are SVG files from game-icons.net, kept in `assets/icons/` outside the directory
-the account and save server serves and copied into that directory when the application is built.
-An icon file holds nothing that runs and refers to nothing outside itself. A section of credits,
-folded and opened with one click, stands on the login card as its last part, and the same section
-opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing
-of that screen; it credits each icon with its title as game-icons.net gives it, its author, its
-page on game-icons.net and its licence, and says how the icon file differs from its source.
+The game's icons are SVG files, from game-icons.net or the product's own drawings that a human
+chose, kept in `assets/icons/` outside the directory the account and save server serves and copied
+into that directory when the application is built. An icon file holds nothing that runs and refers
+to nothing outside itself. A section of credits, folded and opened with one click, stands on the
+login card as its last part, and the same section opens on Siedziba in a window over the screen
+(D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from
+game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and
+its licence, and says how the icon file differs from its source, and an own drawing has no credit.
 
 On the login card the section of credits stands folded under the row of its collapser (D-500),
 whose caption reads „Autorzy grafiki”. The window of the credits stands in the middle of the screen
@@ -5318,18 +5319,21 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** game-icons-licence · cc-by-3-adaptation-credit · cc-by-3-licence-copy
 - **Relations:** none
-- **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. No invariant and no test checks where the icons’ source files stand and where the game draws its icons from, or the list the window of Siedziba shows. An agent compares a change with that part:
+- **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. No invariant and no test checks where the icons’ source files stand and where the game draws its icons from, or the list the window of Siedziba shows, or that a human chose an own drawing. An agent compares a change with that part:
   - complies: a campfire icon taken from game-icons.net into `assets/icons/`, reaching the
     directory the server serves only through the build's copy; the window of Siedziba showing the
-    section of credits of the login card
+    section of credits of the login card; an own drawing that a human chose standing in
+    `assets/icons/` with no credit
   - violates: an icon file placed straight in the directory the server serves; an icon drawn from
     an emoji, or loaded from another site while the game runs; a second list of credits for
-    Siedziba apart from the section of the login card
+    Siedziba apart from the section of the login card; a credit that names game-icons.net for an own
+    drawing; an own drawing that no human chose
 - **Origin:** none
 
 *Rationale:* game-icons.net holds a large set of game icons drawn in one style, under a licence that
 allows their use in the game on condition of credit, so one source keeps the game's icons alike as
-the game grows. The game takes graphics from outside packs under licences that allow commercial use,
+the game grows. Where no icon there shows a thing as a human wants it, a drawing of
+the product's own that the human chose stands in its place; it has no other author to credit. The game takes graphics from outside packs under licences that allow commercial use,
 keeps their sources outside the directory the server serves and shows in the game the credits that
 the licences require. An icon file comes from outside the product and is untrusted: holding nothing that
 runs and reaching nothing outside itself, a changed file cannot act in the player's page. Sources
@@ -5347,7 +5351,8 @@ line of a screen on which the team, the resurrections, the chest and the credits
 left a new player no order to find; its window lies over the screen as every block that does
 (D-40). Accepted with it: a long list once it is opened on the login card or in the window, which
 the licence allows as long as the credits can be reached.
-*Rejected:* emoji — their look differs from one system to another; shapes drawn by hand — every new
+*Rejected:* an own drawing in the section of credits, with a note that it is own — the list, which
+is there to credit other authors, grows by the game's own things; emoji — their look differs from one system to another; shapes drawn by hand — every new
 thing costs drawing work; an icon package from npm — a dependency more for files the product can
 keep itself, entering through what the product already treats as untrusted; the credits open in a
 footer of every screen — dozens of rows standing below the game; the section on Siedziba under its
@@ -5480,14 +5485,20 @@ A control awaiting a server response is disabled with text in `text-disabled`, a
 
 Besides the kinds above, the button has the kind of the button of a cell of the body row: it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450). Its frame stands in `control-border`, as that of the plain button does.
 
-The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation. For a field the player ticks or leaves unticked they build from the shared checkbox, a native checkbox with its label, which can be locked in either state and can carry a line of explanation under the label.
+The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation. The screens build from the shared controls as well the sign at an edge of a strip (D-331), a light pill with an icon and an arrow toward that edge. For a field the player ticks or leaves unticked they build from the shared checkbox, a native checkbox with its label, which can be locked in either state and can carry a line of explanation under the label.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-38 · derives from D-461
-- **Verification:** tests: the two buttons of a discovery's band drawn as the shared plain button; „Pauza” and „Wznów” drawn as the main button, in the header of a map run and in the window of its end; the main button and the action of a section drawn as kinds of the shared button; the button of the kind `positive` drawn as that kind and as the plain button in all else; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the fields of a form and the card locked while the button that sends the form waits, „Zacznij od nowa” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, framed in `control-border` as the plain button is, through the real stylesheet, and saying by `aria-expanded` whether its explanation stands open; the dashed button drawn with its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet; the dashed button of the variant tall at least 150 px high and 56 px in the phone layout, and the tile of a slot of the variant slot 64 px square; the item tile drawn as the shared item tile, its icon a mask of its file, its count in an element of its own, its title and its name, 56 px square on `highlight`, framed 2 px in `accent` while its details stand open, saying so by `aria-expanded`; the explanation button drawn as the shared explanation button, a pill of text with its sign after the text hidden from a reader of the screen, named by its text alone, saying by `aria-expanded` whether its explanation stands open, through the real stylesheet. An agent compares a change with the part no test holds:
-  - complies: the button „Wyślij” of a new screen made with the shared button; „Wróć do logowania” made with the shared secondary action; a condition of the rule panel made with the shared pick cell; the cell of satiety made with the shared button of a cell of the body row; „Zakończ” and „Zacznij od nowa” on the background `highlight` under the pointer with their text and their frame staying in `danger`, in the computer layout and in the phone layout alike; a waiting control's text in `text-disabled`; the refusal of a form standing under the form in `warning`; the tile of a slot of the gear made from the shared controls, with the icon of its piece or the pale name of its slot, and selected while its pick stands open beside it in the computer layout and under it in the phone layout; the item tile and the explanation button shown on the kitchen-sink page in each of their states; the fields of the window „Zacznij od nowa” made with the shared checkbox; „Przywróć poprzedni zapis” disabled while it waits
-  - violates: a module that creates and styles a `<button>` of its own; the cells of the body row made as a `<button>` of the screen with a class of its own; a destructive button framed in `control-border`; a destructive button with a look of its own in the phone layout; a cell of a pick drawn as a button of its own; the text of the button in `positive` changing its colour under the pointer; the tile of a slot of the gear made as a `<button>` of the screen with a class of its own; a dashed button made as a `<button>` of the screen with a dashed frame of its own; the kind of the plaque named a plaque in the code or on the kitchen-sink page; a field of a window made as an `<input>` of the screen; a field to tick made with the switch of a setting
+- **Verification:** No invariant and no test checks that no screen builds a control of its own, or
+  the background of a destructive button under the pointer. An agent compares a change with that
+  part:
+  - complies: the button „Wyślij” of a new screen made with the shared button; „Zakończ” and „Zacznij
+    od nowa” on the background `highlight` under the pointer, in the computer layout and in the phone
+    layout alike; the fields of the window „Zacznij od nowa” made with the shared checkbox
+  - violates: a module that creates and styles a `<button>` of its own; a cell of a pick drawn as a
+    button of its own; the sign at an edge made as a `<button>` of the screen; a field of a window
+    made as an `<input>` of the screen
 - **Origin:** none
 
 *Rationale:* Buttons, select lists and fields that each module makes for itself differ in size between screens, and their focus, disabled and error states look as the browser draws them. A destructive button shows what it is at rest, since a player of a phone has no pointer that reaches a button before it is tapped, so a colour that came only under the pointer would show that player nothing; its look is one in every layout, the narrow window of a computer included, and the colour is that of its text and of the frame at its text (D-279), the background `highlight` under the pointer being what every button takes. The main button and the action of a section are kinds of the shared button, so that the level D-274 gives an action looks the same on every screen; only the secondary actions D-275 names are shown as text. A pick needs a cell the keyboard reaches. Disabled fields and a disabled control make a pending account operation visible and prevent repeated submission. Accepted with it: red stands at rest on every button that may drop something, which the earlier wording kept off so that red would not drown out the state of the character and would mean a threat to a character alone, and in the editor a red sign stands in every row, a risk to be seen in the game; one look more of the shared button to keep and two decisions changed, this one and the one that gives `positive` its meaning. A cell of the body row that opens an explanation is a button the keyboard reaches and a touch opens, so it is built from the shared button, and its focus, its frame and its touch target are those of every button; it is a kind of its own since it carries the parts of a cell, not a text alone, and its look stands with the shared controls, where the kitchen-sink page shows it. Accepted with it: a kind of the shared button that one screen uses. The tile of a slot of the gear is a button the keyboard reaches and a touch opens, so it is built from the shared controls as the cell of the body row is, and its look stands with the shared controls, where the kitchen-sink page shows it in each of its states. The closed „+ nowa postać” is the dashed tile that ends the tiles of loop's team, with its text in the middle, so it is a kind of the shared button whose dashed frame takes the role of a frame that can be clicked; under the pointer it behaves as every shared control does, with the background `highlight`, not with the lighter frame and text of loop's. Accepted with it: a kind of the shared button that one place of the game uses, as the button in `positive` is; the frame of the closed tile stands in the shared stylesheet and that of the open one, with its field and „Załóż”, in the stylesheet of Siedziba, so the two may drift apart. A tile of the chest and the plaque of the resurrection are buttons the keyboard reaches and a touch opens, and neither is a kind above: the tile is a square with an icon, a count in its corner and a frame while its details stand open, as the mockup of Siedziba draws it, and the plaque a pill of text, as the mockups of Siedziba and Postać draw it; so each is a kind of the shared button of its own, whose look stands with the shared controls, where the kitchen-sink page shows it in each of its states, the kinds of the button standing open to such a kind as they stood to the tile of a slot and the dashed button. The kind of the plaque is named for what it does, the explanation button, since the game already calls plaques the badge of an item, the plaques „teraz” and „potem” and the plaque of a discovery. Accepted with it: two more kinds of the shared button, the explanation button used at one place of two screens, and the item tile used by the chest alone until another grid of items, such as that of the screen Wiedza, takes it. A field the player ticks is a control of its own, since the switch of a setting says that a setting is on, while a tick picks what an act covers. Accepted with it: one more shared control, which one window uses.
@@ -5700,29 +5711,22 @@ The picture at the top of a window of the tutorial that opens a new part of the 
 of the band of Siedziba — the clearing, the campfire in the middle, the chest at the right and a
 character at the left — at twice the size of its pixels, 96 px high, under an amber layer of 12 %.
 
-Text stands on a solid background, never on a picture, save short labels: the label under the
-circle of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the
-lower edge of the picture at the top of the page of a map, the map's name, its state tag in
-`positive` or `accent` (D-327) and the name of its region. The counter stands in light text on a
-dark pill of its own. Each of the others stands with a dark shadow on a part of the picture that a
-dark layer darkens, the state tag in its own colour, the opening condition under a padlock in
-`text-label` (D-149) and every other label in light text.
+Text stands on a solid background, never on a picture, save short labels: the label under the circle
+of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the lower
+edge of the picture at the top of the page of a map, the map's name, its state tag in `positive` or
+`accent` (D-327), „Ktoś tu jest” where the page holds it (D-986) and the name of its region. The
+counter stands in light text on a dark pill of its own. Each of the others stands with a dark shadow
+on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening
+condition under a padlock in `text-label` (D-149) and every other label in light text.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-96
-- **Verification:** invariants: loop2-container-sprites. tests: the scene of a map run and the picture
-  band at the top of Siedziba, the band over the heading of Siedziba, and the figure of a character
-  on the screen Postać, each a picture with no text in it; the labels on the pictures of Mapy, the
-  name under a circle and the name of a map and of its region in light text, the state tag in its own
-  colour and the condition under a padlock in `text-label`, each with a dark shadow, and the counter
-  „jeszcze {n} →” on its pill; the picture of a window of the tutorial standing at its top. For the
-  login card, text
-  laid over a picture from outside it, the pictures of a character in the header card of Postać, on
-  its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, the pictures of Mapy with
-  the labels on them, the picture of a window of the tutorial and the screens with no picture, an
-  agent compares a change
-  with the part no invariant and no test holds:
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the login card,
+  text laid over a picture from outside it, the pictures of a character in the header card of Postać,
+  on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, the pictures of Mapy with
+  the labels on them, the picture of a window of the tutorial or the screens with no picture, beyond
+  what the tests of these sentences hold. An agent compares a change with that part:
   - complies: the screen of the login card with the picture over the whole window and every sentence
     of the page inside the card, on its solid `panel`; „Teraz” and „Potem” on the solid background
     under the scene; the waiting screens with no picture; the picture of a character in the header
@@ -6537,9 +6541,8 @@ From the first completion of a map by any of the player's characters, the screen
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: the circle of each solved map with „✓” and that of an open map with none, and the tag „✓ rozwiązana” on the page of each solved map and none on the page of an unsolved one; in the lists the state circle of the row of each solved map filled and of an open map empty, with no „rozwiązana” after the name of a map; a map staying solved, once, through a restart, „Zakończ”, a send, a later completion and a later death. For the roles of the marks, an agent compares a change with the part no test holds:
-  - complies: „✓ rozwiązana” on the page of Las, and the „✓” and the frame of its circle, in `positive`
-  - violates: „rozwiązana” in `text` or in `text-secondary`; the circle of a solved map framed in `accent`, as a map that waits
+- **Verification:** No invariant and no test checks the state circle of the row of a solved map in the
+  list of „Postęp”.
 - **Origin:** none
 
 *Rationale:* a solved map stays solved, so the player sees where maps stand which of them a program has solved; the green, which says that something is in order (D-39), tells a solved map from the amber of a map that waits, on the strip and on the page alike.
@@ -6605,7 +6608,7 @@ Such a strip is dimmed by a darker layer on the picture of its region alone: the
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-53
-- **Verification:** tests: a map whose opener is unsolved standing on its strip as a padlock with no name, with „? · po: {mapa}” where its opener is open and „?” alone where it is not, opening no page on a click and drawing none where its address names it, a region with no open map showing its strip dimmed by a darker layer on its picture alone, its padlocks and conditions in full colour and no opacity, and the map standing with its circle and its page once its opener is solved; in „Postęp” an empty place with no name for each map not yet opened and the counter of its region counting every map of the region in the data; the availability of the simulation read from the game's solved maps alone, refusing a send to a map whose opener is unsolved and reaching it once that map is solved.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. A padlock on the strip shows from the start how much of a region lies ahead and which map opens the next one, so the way through the game reads as a goal longer than the current map, while the name of a map stays hidden until it opens, so that no map is announced before the player can go there; the condition names its opening map only once that map is open, so the name of a map not yet opened stands nowhere, padlocks included. The counter of a region counts all its maps in the data for the same reason. A strip of padlocks is dimmed on its picture alone, so that the padlocks keep on their circles the threshold of D-42, which an opacity of the whole strip would take them below, and their conditions keep their full colour. Accepted with it: the names of the regions not yet reached stand from the start; a padlock whose opening map is not opened either says only that something lies ahead; the maps one map opens stand one after another on the strip (D-331), so a padlock may name a map several circles back or in another region; the strip of padlocks looks less dimmed than the mockup of the screen draws it, its padlocks standing bright on a darker picture.
@@ -11738,12 +11741,9 @@ above its name on a tile and beside its name in its card; an action with a targe
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-288
-- **Verification:** tests: every action of the data naming one icon; the icon of the action in a
-  rule's row for „Eksploruj”, over the mage's head and in the rows „Teraz” and „Potem”, there the
-  icon of „Zbierz” and never one of its target for „Zbierz — Patyk”; an icon in the cell of an
-  action in the pick; the icon of an action on its tile and in its card on the screen Wiedza. For the icon of a rule's row whose action has a target and the icon in a cell
-  of the pick being its action's own, an agent compares a change with the part no invariant and no
-  test holds:
+- **Verification:** No invariant and no test checks the icon of a rule's row whose action has a
+  target, the icon in a cell of the pick being its action's own, or the icon of an action on its tile.
+  An agent compares a change with that part:
   - complies: the icon of „Zbierz” in the row „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk” and in
     the cell „Zbierz”, a greyed cell keeping its icon
   - violates: the icon of a stick in the row of „Zbierz — Patyk”; a cell drawing an icon other than
@@ -12164,22 +12164,23 @@ For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione 
 
 ### D-328 — Does the page of a map show what the player has not discovered?
 
-The page of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it: the program editor still offers no action or condition that the player has not discovered.
+The page of a map shows all that the map's data holds, whatever the player has discovered, save a
+figure the player has not met (D-541), of which the page says only that somebody is there (D-986),
+and the Understanding does not change by it: the program editor still offers no action or condition
+that the player has not discovered.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-325
-- **Verification:** tests: the page showing every resource of the map's data and the wolf with its
-  health and blow to a player whose Understanding holds none of them, and the Understanding standing
-  as it was after the page is drawn. For what the program editor offers after the page, an agent
-  compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks what the program editor offers after the page. An
+  agent compares a change with that part:
   - complies: after the page of Las — głębiej shows the wolf to a player who has not met it, the
     program editor offering no condition about the wolf
   - violates: the page handing the program editor, by a way other than the Understanding, an
     action or a condition the player has not discovered
 - **Origin:** none
 
-*Rationale:* the player learns what a map asks before sending a character rather than through a death, so the page says in text what the discovery of D-118 leaves to play; the page writes nothing into the Understanding, so D-118 stays as it is. Accepted with it: the player knows the names and the strength of the wolf before meeting it, so the first wolf surprises less.
+*Rationale:* the player learns what a map asks before sending a character rather than through a death, so the page says in text what the discovery of D-118 leaves to play; the page writes nothing into the Understanding, so D-118 stays as it is. Accepted with it: the player knows the names and the strength of the wolf before meeting it, so the first wolf surprises less. Whom the player meets on a map stays untold, so that the meeting keeps its surprise while the player learns that the map is worth a visit.
 *Rejected:* what the player has not discovered standing with its numbers but with no name, as „coś nieznanego” — a new kind of line, and the player knows that something lurks and how strong it is but not what; the page showing only what is discovered — on the first map „Co tu jest” would be empty, and the player would still learn a map through a death.
 
 ### D-329 — What does the card „Wyślij na wyprawę” of the page of a map hold, and in what order?
@@ -12234,16 +12235,28 @@ A strip longer than its area scrolls sideways, by the arrows at the heading of i
 
 `positive` also stands as the frame of the circle of a solved map and as the fill of the bar of the solved maps of a region, on a track in `highlight`, with a contrast ratio of at least 3:1 against what it stands on.
 
+The circle of an open map whose figure the player has not met (D-541), which the game tells from the
+figure in the map's data and the archetypes the player knows, carries on its upper right edge a
+light badge in `text-strong` with a dark bust, 22 px across in the computer layout and 20 px in the
+phone layout, and a reader of the screen reads „ktoś tu jest” at that circle. At each edge of a
+strip beyond which the centre of such a circle stands, a sign in the top corner, a light pill with
+an arrow and the same bust, built from the shared controls (D-44) and named „Przewiń: ktoś tu jest”,
+scrolls the strip at a click or tap to the nearest such map beyond that edge, which comes where the
+map a strip opens at comes, and gives its circle the focus. In the phone layout the field of the
+touch of that sign is 48 px high and takes the tap also where it lies over a circle.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-134 · derives from D-281 · derives from D-325 · derives from D-466 · narrows D-39 · narrows D-499
-- **Verification:** invariants: design-token-contrast. tests: the circles of each region in the order of the data, by turns higher and lower, the solved with „✓”, the waiting with the icon of their attacker or „●”, each with the name of its map under it and opening its page on a click, the counter „jeszcze {n} →” and the fades following the scroll, the arrows in the computer layout alone, and each strip opening at its first map that waits, else at its last solved map, else at its start, when the screen is entered from another screen, and standing where the player left it across the page of a map and the tabs. For the roles of the circles, an agent compares a change with the part no test holds:
+- **Relations:** derives from D-134 · derives from D-281 · derives from D-325 · derives from D-466 · derives from D-541 · narrows D-39 · narrows D-499
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles of the
+  circles, the measures and the colours of the badge and of the sign at an edge, or the field of the
+  touch of that sign. An agent compares a change with that part:
   - complies: the circle of Skraj lasu, once solved, with „✓” and its frame in `positive`; the circle of Las — głębiej, while it waits, with the wolf's head and its frame in `accent`
-  - violates: a waiting circle framed in `positive` or in `discovery`; a solved circle framed in `accent`; the circles placed by a position written in the data of each map
+  - violates: a waiting circle framed in `positive` or in `discovery`; a solved circle framed in `accent`; a badge on a padlock, or given to a map by its name or by the archetype of its figure; the circles placed by a position written in the data of each map
 - **Origin:** none
 
-*Rationale:* a new player did not see at a glance where the maps were, so a region stands as a strip with its way through it, as the choice of a level in games: the amber of a map that waits leads the eye to where the player acts, the green of a solved map says that it is in order (D-39), and the icon of the attacker tells before a click what waits on the map. The circle of a solved map and the bar of the solved maps of a region take the green that says a thing is in order, as the bar of a met requirement does (D-133). The game places the circles from the order of the data, so a new map needs no place of its own in the data and stands where D-466 puts it; a region with many maps scrolls sideways rather than wrapping, so that its way reads as one line, and the strip opens at the first map that waits, so the player does not look for it. A strip keeps its place while the screen Mapy stands, as the tab and the text typed do (D-325), so a player who looked at the maps further along it does not look for the place again after each return, and a strip where no map waits opens at its last solved map, so the player sees at once how far the region is solved and what stands locked after it, as the padlocks are there to show (D-149). Accepted with it: the path draws no branch, so the maps one map opens stand one after another as if each opened the next, and several circles behind one may open at once; most of a long strip stands out of sight on a phone; the name of a map stands on a picture (D-272); the screen remembers the scroll of each strip while it stands, and a strip opens in one of two ways.
-*Rejected:* a path that draws which map opens which, with its branches — a place for each map on the strip of its region in the game's data; a list of the maps with a state circle, the name and the short demand of each, the picked row filled with `highlight` with a bar in `positive` at its left, as the picked row of the predecessor game — a new player did not see at a glance where the maps were in such a list (D-325); the strip scrolled back to the first map that waits at each drawing, after „← Mapy” too — a player who looked at the maps further along the strip looks for the place again after each return; the strip of a region where no map waits opening at its start — in a long region whose open maps are all solved, the border of what the player has solved stands out of the window.
+*Rationale:* a new player did not see at a glance where the maps were, so a region stands as a strip with its way through it, as the choice of a level in games: the amber of a map that waits leads the eye to where the player acts, the green of a solved map says that it is in order (D-39), and the icon of the attacker tells before a click what waits on the map. The circle of a solved map and the bar of the solved maps of a region take the green that says a thing is in order, as the bar of a met requirement does (D-133). The game places the circles from the order of the data, so a new map needs no place of its own in the data and stands where D-466 puts it; a region with many maps scrolls sideways rather than wrapping, so that its way reads as one line, and the strip opens at the first map that waits, so the player does not look for it. A strip keeps its place while the screen Mapy stands, as the tab and the text typed do (D-325), so a player who looked at the maps further along it does not look for the place again after each return, and a strip where no map waits opens at its last solved map, so the player sees at once how far the region is solved and what stands locked after it, as the padlocks are there to show (D-149). Accepted with it: the path draws no branch, so the maps one map opens stand one after another as if each opened the next, and several circles behind one may open at once; most of a long strip stands out of sight on a phone; the name of a map stands on a picture (D-272); the screen remembers the scroll of each strip while it stands, and a strip opens in one of two ways. A player who has not been to the map of a figure does not learn that somebody waits there and plays without that archetype, so its circle says so until they meet, told from the data, so that a later figure needs no change of the screen; the badge stands beside the mark of the state and takes none of its place. A strip opens as before, since a player who puts the meeting off would else scroll back at each entry to the map they play, and the sign at the edge shows a player far along a strip what lies out of sight. Accepted with these: the badge looks somewhat like a notification of an application, and the sign stands out at each entry to the screen until the meeting.
+*Rejected:* the badge fitted to the style of the game, a dark ground with an amber rim and a bust of pixels — the bust looks like a pawn and on a phone the badge covers more of the head of the wolf; a little figure standing on the circle — lost against the sky and the trees; the bust in the middle of the circle beside the mark — both marks very small on a phone; the strip opening at the map with the figure — a player who puts the meeting off scrolls back to the map they play at each entry; the strip as before with no sign at its edge — a player far along it never sees the badge; a dark pill at the bottom, as the counter „jeszcze {n} →” — at the right it covers a circle or its name; the badge in the lists of „Co daje” and „Postęp” too — the row is full on a phone, and adding it later is cheap; a path that draws which map opens which, with its branches — a place for each map on the strip of its region in the game's data; a list of the maps with a state circle, the name and the short demand of each, the picked row filled with `highlight` with a bar in `positive` at its left, as the picked row of the predecessor game — a new player did not see at a glance where the maps were in such a list (D-325); the strip scrolled back to the first map that waits at each drawing, after „← Mapy” too — a player who looked at the maps further along the strip looks for the place again after each return; the strip of a region where no map waits opening at its start — in a long region whose open maps are all solved, the border of what the player has solved stands out of the window.
 
 ### D-332 — What does {map} name in `#/mapy/{map}`?
 
@@ -12455,6 +12468,30 @@ On the page of a map (D-329), in the phone layout, `accent` stands as the line a
 
 *Rationale:* On a phone the page of a map runs to several screens and the bar pinned to its bottom keeps the button that sends the picked character in reach (D-329); the line in `accent` at its top leads the eye to that bar and sets it apart from the page that scrolls under it, as the game leads the player's eye to where the player acts.
 *Rejected:* unknown.
+
+### D-986 — What does the page of a map say of a figure the player has not met?
+
+While the player has not met the figure a map carries (D-541), the picture at the top of the page of
+that map (D-327) holds after the tag of its state „Ktoś tu jest” in light text with no icon,
+wrapping to the next line where it does not fit. It gives neither the name of the figure nor its
+archetype.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-327 · derives from D-541
+- **Verification:** No invariant and no test checks that the sentence wraps, or its colour. An agent
+  compares a change with that part:
+  - complies: „Ktoś tu jest” in light text after „● czeka” on the picture of the page of Zbocze, on a
+    line of its own at a page area 360 px wide where the name and the tag fill the first
+  - violates: the sentence in the card „Co tu jest”; the sentence in the role of a signal colour or with
+    a bust beside it
+- **Origin:** none
+
+*Rationale:* a player who has not met a figure plays without its archetype, so the page says that
+the map is worth a visit, and whom the player meets there stays untold. It stands by the name and
+the tag of the state, where the page is read first. Accepted with it: on a phone, with a long name,
+the top of the picture gets crowded.
+*Rejected:* the sentence as the first row of the card „Co tu jest” — on a phone it is not seen without scrolling.
 
 ## Screen of a map run and the end-of-run window
 

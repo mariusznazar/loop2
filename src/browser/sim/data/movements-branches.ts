@@ -131,6 +131,7 @@ const RINGS_BELL: DescribedMovement = {
       things: { far: HANGS },
       beats: 2,
       weapon: DOWN_BEHIND,
+      own: { pickaxe: { ...DOWN_BEHIND, shift: { forward: 0, up: 1 } } },
     },
     {
       parts: {
@@ -294,6 +295,7 @@ const KICKS_PAW: DescribedMovement = {
       shift: { forward: 13, up: 0 },
       order: LEG_FREE,
       weapon: DOWN_BEHIND,
+      own: { pickaxe: { ...DOWN_BEHIND, shift: { forward: 0, up: 2 } } },
     },
     {
       parts: {
@@ -306,6 +308,7 @@ const KICKS_PAW: DescribedMovement = {
       shift: { forward: 5, up: 0 },
       order: FACE_FREE,
       weapon: AHEAD,
+      own: { pickaxe: UP_AHEAD },
     },
     {
       parts: {

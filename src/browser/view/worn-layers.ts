@@ -90,7 +90,8 @@ export function dressOf(
 /**
  * One frame of the ready sheets, by its column in the layers' frames pictures, as cells from the back
  * to the front: for each depth every layer that can fill it, whole in the figure's frame, and at the
- * depth of the near arm the weapon in its hand.
+ * depth of the near arm the weapon in its hand; a weapon whose pose lies behind the head stands under
+ * every layer of the depth before that one.
  */
 export function readyFrame(
   { layers, weapon }: Dress,
@@ -112,13 +113,16 @@ export function readyFrame(
           mirrored,
         } satisfies FigureLayer,
       }));
-    if (!weapon || hand?.depth !== depth) return aroundHeld(worn, null);
+    const pose = weapon && (hand?.own?.[weapon.id] ?? hand?.weapon);
+    const behind = pose !== undefined && pose !== null && "behindHead" in pose;
+    if (!weapon || !hand || !pose || depth !== hand.depth - (behind ? 1 : 0))
+      return aroundHeld(worn, null);
     const faces = mirrored ? "left" : "right";
-    const pose = hand.own?.[weapon.id] ?? hand.weapon;
     const { width } = worn[0].layer.picture;
-    return aroundHeld<FigureLayer>(
-      worn,
-      thingLayer(weapon.thing, pose, hand, faces, width),
-    );
+    const thing = thingLayer(weapon.thing, pose, hand, faces, width);
+    // Behind the head the thing lies under every layer of that depth, over all below it.
+    return behind
+      ? [thing, ...aroundHeld(worn, null)]
+      : aroundHeld<FigureLayer>(worn, thing);
   });
 }

@@ -34,6 +34,7 @@ import {
   programInRepertoire,
   repertoireOf,
   suppressedOn,
+  unmetFigure,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -164,10 +165,10 @@ function figureToMeet(
   map: MapDef,
   seed: number,
 ): ArchetypeFigure | null {
-  if (!map.figure || understanding.archetypes.includes(map.figure.archetype))
-    return null;
+  const figure = unmetFigure(map, understanding.archetypes);
+  if (figure === null) return null;
   return {
-    archetype: map.figure.archetype,
+    archetype: figure.archetype,
     at: drawLayout(map, seed).entrance,
   };
 }

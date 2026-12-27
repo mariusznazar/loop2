@@ -19,6 +19,7 @@ import { neighbours, sameHex, tileAt } from "../../dist/browser/sim/hex.js";
 import { judgeOnSeeds } from "../../dist/browser/sim/judging.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { unmetFigure } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { completedByAll, fullUnderstanding } from "./understanding-fixture.mjs";
 
@@ -109,6 +110,16 @@ test("the data of Zbocze, whose row stands before that of Zbocze — grań, plac
   assert.ok(order.indexOf("slope") < order.indexOf("slopeRidge"));
   for (const rung of ["slope2", "slope3"])
     assert.equal(Object.hasOwn(MAPS[rung], "figure"), false, rung);
+});
+
+test("a map has an unmet figure while the archetype of its figure is not among those the player knows", () => {
+  // decision: D-331 "The circle of an open map whose figure the player has not met (D-541), which the game tells from the figure in the map's data and the archetypes the player knows"
+  assert.deepEqual(unmetFigure(MAPS.slope, ["elementalMage"]), {
+    archetype: "craftsman",
+    at: "entrance",
+  });
+  assert.equal(unmetFigure(MAPS.slope, ["elementalMage", "craftsman"]), null);
+  assert.equal(unmetFigure(MAPS.forest, ["elementalMage"]), null);
 });
 
 test("a map run of Zbocze begun without the craftsman carries the figure on the tile it enters on, whichever tile the seed draws", () => {

@@ -70,7 +70,7 @@ function declaredBy({ document }) {
 // or a region left out or drawn off the picture.
 test("the page of a map opens with the picture of its region at twice its pixels, and on it the name of the map, the tag of its state and the name of its region", async () => {
   // decision: D-327 "The page of a map opens with the picture of the map's region (D-272), on which stand the name of the map at the size of the title of a screen, beside it the tag of its state, „✓ rozwiązana” in `positive` once solved and „● czeka” in `accent` before, and under it the name of the region."
-  // decision: D-272 "Text stands on a solid background, never on a picture, save short labels: the label under the circle of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the lower edge of the picture at the top of the page of a map, the map's name, its state tag in `positive` or `accent` (D-327) and the name of its region."
+  // decision: D-272 "Text stands on a solid background, never on a picture, save short labels: the label under the circle of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the lower edge of the picture at the top of the page of a map, the map's name, its state tag in `positive` or `accent` (D-327), „Ktoś tu jest” where the page holds it (D-986) and the name of its region."
   const pictures = [
     ["forestEdge", "Skraj lasu", "Las", "region-las.png"],
     ["slope", "Zbocze", "Zbocze", "region-zbocze.png"],
@@ -319,7 +319,7 @@ test("„Teren” holds the grid, the entry, the step with its note and the minu
 // the Understanding stays as it was (D-328).
 test("„Co tu jest” holds the resources with their icons and then the wolf with its name in danger and its numbers, a stone that does not renew in warning, and the Understanding stays as it was", async () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
-  // decision: D-328 "The page of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it: the program editor still offers no action or condition that the player has not discovered."
+  // decision: D-328 "The page of a map shows all that the map's data holds, whatever the player has discovered, save a figure the player has not met (D-541), of which the page says only that somebody is there (D-986), and the Understanding does not change by it: the program editor still offers no action or condition that the player has not discovered."
   await withPage(async (page) => {
     const props = propsOf("forestDeep");
     const understanding = JSON.stringify(props.state.understanding);
@@ -570,5 +570,34 @@ test("each part of the page is a card with the heading of a section, no card sta
     assert.equal(name.classList.contains("section-heading"), false);
     assert.equal(declared(name, "font-size"), "var(--font-size-title)");
     assert.equal(declared(name, "border-left", "border"), null, "no belt");
+  });
+});
+
+// Breaks: a page that keeps the figure from the player altogether, that names whom it holds, or that says
+// somebody is there after the meeting or on a map with no figure.
+test("the page of a map with a figure the player has not met says on the picture „Ktoś tu jest” and not who", async () => {
+  // decision: D-986 "While the player has not met the figure a map carries (D-541), the picture at the top of the page of that map (D-327) holds after the tag of its state „Ktoś tu jest”"
+  // decision: D-986 "It gives neither the name of the figure nor its archetype."
+  await withPage(async (page) => {
+    const props = propsOf("slope");
+    const screen = await mountPage(page, props);
+    const title = must(page.root, ".map-page-hero .map-page-title");
+    assert.deepEqual(
+      [...title.children].map((child) => child.className.split(" ")[0]),
+      ["map-page-name", "map-page-tag", "map-page-somebody"],
+    );
+    assert.equal(text(title, ".map-page-somebody"), "Ktoś tu jest");
+    assert.doesNotMatch(page.root.textContent, /rzemieślnik/i);
+    const met = {
+      ...props.state,
+      understanding: {
+        ...props.state.understanding,
+        archetypes: ["elementalMage", "craftsman"],
+      },
+    };
+    await inAct(() => screen.update({ ...props, state: met }));
+    assert.equal(page.root.querySelector(".map-page-somebody"), null);
+    await inAct(() => screen.update(propsOf("forest")));
+    assert.equal(page.root.querySelector(".map-page-somebody"), null);
   });
 });

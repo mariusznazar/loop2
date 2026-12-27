@@ -394,7 +394,7 @@ kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wie
 przy którym stoi, D-500), `item-tile` (kafel przedmiotu: kwadrat z ikoną przedmiotu
 i liczbą w rogu, D-44, D-503), `thing-tile` (kafel rzeczy w siatce Wiedzy: ikona nad nazwą, szerokość
 z siatki, plakietka „nowe” w rogu, D-44, D-535) i `explain` (przycisk objaśnienia: pigułka tekstu, która
-otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
+otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217) i `edge-sign` (znak przy krawędzi pasa: jasna pigułka ze strzałką w stronę `side` i ikoną `icon`, nazwana tekstem `label`, D-331).
 Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
 miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
 `filter-pill`, `large`, `slot` albo `tall`. Wspólne

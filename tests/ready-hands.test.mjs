@@ -39,6 +39,23 @@ function framesOf(character) {
   );
 }
 
+// Catches a weapon to lie behind the head in a frame where the head is not the part under the near arm,
+// which would lay it behind another part.
+test("a weapon lies behind the head only where the head is right under the near arm", () => {
+  // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
+  for (const character of CHARACTERS)
+    framesOf(character).forEach(({ frame }, column) => {
+      const { own, depth } = READY_HANDS[character][column];
+      for (const [weapon, pose] of Object.entries(own ?? {}))
+        if (pose.behindHead)
+          assert.equal(
+            frame.order.indexOf("head"),
+            depth - 1,
+            `${character}, ready frame ${column}, ${weapon}`,
+          );
+    });
+});
+
 // Catches a hand written down for another frame, for a frame of changed materials, or not at all.
 for (const character of CHARACTERS)
   test(`the hands of the ready frames of the ${character} are those of its materials`, () => {

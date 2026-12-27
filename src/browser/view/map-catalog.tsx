@@ -18,6 +18,7 @@
  */
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import type { MapId } from "../sim/data/maps.js";
 import { catalogLines } from "./catalog-lines.js";
 import type {
@@ -43,6 +44,8 @@ export type CatalogTab = "krainy" | "coDaje" | "postep";
 export type MapCatalogProps = {
   /** The maps the player has solved, from the game state. */
   solvedMaps: readonly MapId[];
+  /** The archetypes the player knows, so those met, from the game state. */
+  archetypes: readonly ArchetypeId[];
   /** The tab that is picked; it opens on „Krainy”. */
   tab: CatalogTab;
   /** The text typed in the search, as the player typed it. */
@@ -221,8 +224,11 @@ function useStripLayout(): StripLayout {
  * waits, which invites the player to act, and nothing at none; „lista po zasobach” under „Co daje”;
  * „{m} z {n}” under „Postęp” (D-325, D-499).
  */
-function tabsOf(solvedMaps: readonly MapId[]): Tab<CatalogTab>[] {
-  const { counters } = stripLines(solvedMaps, "computer");
+function tabsOf(
+  solvedMaps: readonly MapId[],
+  archetypes: readonly ArchetypeId[],
+): Tab<CatalogTab>[] {
+  const { counters } = stripLines(solvedMaps, "computer", archetypes);
   return [
     {
       key: "krainy",
@@ -275,6 +281,7 @@ function ListTab({
 /** The catalog: the title and the search, the bar of tabs and the picked tab (D-325). */
 export function MapCatalog({
   solvedMaps,
+  archetypes,
   tab,
   query,
   onTab,
@@ -302,13 +309,18 @@ export function MapCatalog({
       </div>
       <ReactTabBar
         className="maps-catalog-tabs"
-        tabs={tabsOf(solvedMaps)}
+        tabs={tabsOf(solvedMaps, archetypes)}
         chosen={tab}
         onPick={onTab}
       />
       <div className="maps-catalog-body">
         {tab === "krainy" ? (
-          <RegionStrips solvedMaps={solvedMaps} layout={layout} query={query} />
+          <RegionStrips
+            solvedMaps={solvedMaps}
+            archetypes={archetypes}
+            layout={layout}
+            query={query}
+          />
         ) : (
           <ListTab
             solvedMaps={solvedMaps}

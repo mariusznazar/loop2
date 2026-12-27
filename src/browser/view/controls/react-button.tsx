@@ -19,7 +19,8 @@ import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
  * of a text (D-500); „item-tile” — the square button of an item of the chest, with its icon and its
  * count in a corner (D-44, D-503); „explain” — the pill of text that opens an explanation, such as the
  * plaque of the resurrection (D-44, D-217); „thing-tile” — the tile of a thing in a grid of Wiedza, its icon
- * over its name and the plaque „nowe” after the name where the thing is new (D-535).
+ * over its name and the plaque „nowe” after the name where the thing is new (D-535); „edge-sign” — the
+ * light pill with an icon and an arrow that points at what stands beyond an edge (D-44, D-331).
  */
 export type ReactButtonKind =
   | "destructive"
@@ -34,7 +35,8 @@ export type ReactButtonKind =
   | "collapser"
   | "item-tile"
   | "explain"
-  | "thing-tile";
+  | "thing-tile"
+  | "edge-sign";
 
 /**
  * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
@@ -287,13 +289,44 @@ export function Chevron({
   );
 }
 
+/**
+ * The sign at an edge (D-44): a light pill with an icon and an arrow that points at what stands beyond
+ * the edge of the side `side`. It shows no text, so the screen names it for a reader of the screen
+ * (`label`). Where it stands the stylesheet of the screen says.
+ */
+type ReactEdgeSignButtonProps = Pick<ReactButtonCommon, "onClick"> & {
+  kind: "edge-sign";
+  side: "left" | "right";
+  icon: string;
+  label: string;
+  text?: undefined;
+  cell?: undefined;
+  tile?: undefined;
+  submit?: undefined;
+  selected?: undefined;
+  waitingText?: undefined;
+  disabled?: undefined;
+  expanded?: undefined;
+  controls?: undefined;
+  buttonRef?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
+};
+
 /** A button that carries a text, in any of the kinds but the cell of the body row, the tile and the collapser. */
 type ReactTextButtonProps = ReactButtonCommon & {
   text: string;
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
   kind?: Exclude<
     ReactButtonKind,
-    "value-cell" | "tile" | "collapser" | "item-tile" | "explain" | "thing-tile"
+    | "value-cell"
+    | "tile"
+    | "collapser"
+    | "item-tile"
+    | "explain"
+    | "thing-tile"
+    | "edge-sign"
   >;
   /** Left out, the button has the size of the plain one. */
   variant?: ReactButtonVariant;
@@ -439,7 +472,25 @@ export type ReactButtonProps =
   | ReactCollapserButtonProps
   | ReactItemTileButtonProps
   | ReactExplainButtonProps
-  | ReactThingTileButtonProps;
+  | ReactThingTileButtonProps
+  | ReactEdgeSignButtonProps;
+
+/** The face of the sign at an edge: the icon, with the arrow on the side of the edge, which a reader of the screen skips. */
+function EdgeSignParts({
+  side,
+  icon,
+}: {
+  side: "left" | "right";
+  icon: string;
+}) {
+  return (
+    <>
+      {side === "left" ? <span aria-hidden="true">←</span> : null}
+      <IconMask icon={icon} />
+      {side === "right" ? <span aria-hidden="true">→</span> : null}
+    </>
+  );
+}
 
 /**
  * The text of a button and, after it, the dot, the counter and the description of a tab, each read apart
@@ -479,7 +530,7 @@ function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
   );
 }
 
-/** A button of the shared look: plain, secondary, main, an action of a section, selected in its group, a tab of it, dashed, a collapser, a cell of the body row or the tile of a slot of the gear. */
+/** A button of the shared look: plain, secondary, main, an action of a section, selected in its group, a tab of it, dashed, a collapser, a cell of the body row, the tile of a slot of the gear or the sign at an edge. */
 export function ReactButton(props: ReactButtonProps) {
   const {
     kind,
@@ -505,6 +556,7 @@ export function ReactButton(props: ReactButtonProps) {
         kind,
         props.variant,
         props.ownTouchField ? "own-touch-field" : undefined,
+        props.kind === "edge-sign" ? props.side : undefined,
         ...marks,
         selected ? "selected" : undefined,
         props.kind === "explain" && props.danger ? "danger" : undefined,
@@ -532,6 +584,8 @@ export function ReactButton(props: ReactButtonProps) {
         <ItemTileParts icon={props.icon} count={props.count} />
       ) : props.kind === "explain" ? (
         <ExplainParts text={props.text} />
+      ) : props.kind === "edge-sign" ? (
+        <EdgeSignParts side={props.side} icon={props.icon} />
       ) : props.kind === "thing-tile" ? (
         <ThingTileParts
           icon={props.icon}

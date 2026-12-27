@@ -357,6 +357,12 @@
   text-shadow: var(--map-node-label-shadow);
 }
 
+/* „Ktoś tu jest” by the name and the tag, in light text on the darkened part of the picture (D-272, D-986). */
+.map-page-somebody {
+  color: var(--text);
+  text-shadow: var(--map-node-label-shadow);
+}
+
 .map-page-tag {
   color: var(--text);
   text-shadow: var(--map-node-label-shadow);
@@ -1042,6 +1048,21 @@
   pointer-events: none;
 }
 
+/* The sign of a map with somebody stands in the top corner of the frame, over the circles (D-331). */
+.region-frame .button.edge-sign {
+  position: absolute;
+  top: var(--space-s);
+  z-index: 3;
+}
+
+.region-frame .button.edge-sign.left {
+  left: var(--space-s);
+}
+
+.region-frame .button.edge-sign.right {
+  right: var(--space-s);
+}
+
 .region-track {
   position: relative;
   width: 100%;
@@ -1160,6 +1181,46 @@
 .region-disc .icon-mask {
   width: var(--space-xl);
   height: var(--space-xl);
+}
+
+/*
+ * The mark of a map with somebody the player has not met: a light badge with a dark bust over the
+ * upper right edge of its circle, which the circle places it by (D-331).
+ */
+.region-disc {
+  position: relative;
+}
+
+.region-somebody {
+  position: absolute;
+  top: calc(-1 * var(--somebody-badge-overhang));
+  right: calc(-1 * var(--somebody-badge-overhang));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--somebody-badge-size);
+  height: var(--somebody-badge-size);
+  border-radius: 50%;
+  background-color: var(--text-strong);
+  box-shadow: var(--somebody-badge-ring);
+  color: var(--panel);
+}
+
+.region-disc .region-somebody .icon-mask {
+  width: var(--somebody-badge-icon-size);
+  height: var(--somebody-badge-icon-size);
+}
+
+.region-strips.phone .region-somebody {
+  top: calc(-1 * var(--somebody-badge-overhang-phone));
+  right: calc(-1 * var(--somebody-badge-overhang-phone));
+  width: var(--somebody-badge-size-phone);
+  height: var(--somebody-badge-size-phone);
+}
+
+.region-strips.phone .region-disc .region-somebody .icon-mask {
+  width: var(--somebody-badge-icon-size-phone);
+  height: var(--somebody-badge-icon-size-phone);
 }
 
 .region-circle.solved .region-disc {

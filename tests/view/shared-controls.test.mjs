@@ -1381,6 +1381,12 @@ test("in the phone layout a tile is at least --touch-target-min wide and high", 
 /** The blocks of the phone layout (D-396). */
 const PHONE = "(width < 1280px)";
 
+/** The computer layout, then every block a narrow window adds to it, a touch device among them. */
+const LAYOUTS = [
+  [],
+  [PHONE, "(width < 1280px) and (hover: none)", "(width < 707px)"],
+];
+
 /** How specific a selector is, as a number the cascade compares: ids, then classes, then elements. */
 function specificity(selector) {
   const count = (pattern) => (selector.match(pattern) ?? []).length;
@@ -1509,6 +1515,7 @@ for (const [name, props] of MAIN_BUTTONS) {
 // Breaks: an action of a section filled like the main button, framed in the plain button's frame, or
 // with no answer to the pointer.
 test("an action of a section has its text in accent and its frame in the colour of that text, with no fill, and takes highlight under the pointer", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
   await withStyledPage(async ({ document, button }) => {
     const action = await button({ text: "Kup", kind: "action" });
@@ -1566,16 +1573,77 @@ for (const [name, props] of DISABLED_CASES) {
   });
 }
 
-// Breaks: a destructive button framed in `control-border`, so only its words are red.
+// Breaks: a destructive button framed in `control-border`, so only its words are red, or one with a look of its
+// own in the phone layout.
 test("a destructive button has its frame in the colour of its text, danger, at rest and under the pointer", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-222), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
   await withStyledPage(async ({ document, button }) => {
     const destructive = await button({ text: "Usuń", kind: "destructive" });
     for (const pointer of [false, true]) {
       destructive.classList.toggle("is-hovered", pointer);
-      const look = lookOf(document, destructive);
-      assert.equal(look.colour, "var(--danger)");
-      assert.equal(look.frame, "currentcolor");
+      for (const medias of LAYOUTS) {
+        const look = lookOf(document, destructive, medias);
+        assert.equal(look.colour, "var(--danger)");
+        assert.equal(look.frame, "currentcolor");
+      }
+    }
+  });
+});
+
+// Breaks: a button in `positive` whose text turns neutral under the pointer or in one layout.
+test("a button in positive has its text in positive at rest and under the pointer, in every layout", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
+  await withStyledPage(async ({ document, button }) => {
+    const positive = await button({ text: "Odbierz", kind: "positive" });
+    for (const pointer of [false, true]) {
+      positive.classList.toggle("is-hovered", pointer);
+      for (const medias of LAYOUTS)
+        assert.equal(
+          lookOf(document, positive, medias).colour,
+          "var(--positive)",
+        );
+    }
+  });
+});
+
+// Breaks: the sentence of a refusal drawn like the text around it.
+test("the sentence under a form stands in warning, in every layout", async () => {
+  // decision: D-44 "A form's server refusal and loss of connection appear as one sentence below the form in `warning`"
+  await withStyledPage(async ({ document }) => {
+    const warning = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactFormWarning, { sentence: "Brak połączenia." }),
+      ),
+    );
+    for (const medias of LAYOUTS)
+      assert.equal(
+        resolved(document, warning, ["color"], medias),
+        "var(--warning)",
+      );
+  });
+});
+
+// Breaks: a sign at an edge that is dark, square, or loses its light ground under the pointer.
+test("a sign at an edge is a light pill, at rest and under the pointer, in every layout", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the sign at an edge of a strip (D-331), a light pill with an icon and an arrow toward that edge."
+  await withStyledPage(async ({ document, button }) => {
+    const sign = await button({
+      kind: "edge-sign",
+      side: "left",
+      icon: "character",
+      label: "Przewiń: ktoś tu jest",
+    });
+    for (const pointer of [false, true]) {
+      sign.classList.toggle("is-hovered", pointer);
+      for (const medias of LAYOUTS) {
+        assert.equal(lookOf(document, sign, medias).fill, "var(--text-strong)");
+        assert.equal(
+          resolved(document, sign, ["border-radius"], medias),
+          "var(--radius-pill)",
+        );
+      }
     }
   });
 });
@@ -5616,5 +5684,39 @@ test("a closed menu takes no focus: Escape and a click outside leave focus where
     await press(field);
     assert.equal(document.activeElement, field, "a click outside");
     assert.equal(moreBlockOf(container), null);
+  });
+});
+
+// Breaks: a sign at an edge that loses its side, its arrow, its bust or its name.
+test("a sign at an edge holds the arrow of its side and its icon, hidden from a reader of the screen, is named by its label and says nothing of selection", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the sign at an edge of a strip (D-331)"
+  // decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
+  await withPage(async ({ document }) => {
+    for (const [side, arrow] of [
+      ["left", "←"],
+      ["right", "→"],
+    ]) {
+      const button = drawnElement(
+        await drawn(
+          document,
+          createElement(ReactButton, {
+            kind: "edge-sign",
+            side,
+            icon: "character",
+            label: "Przewiń: ktoś tu jest",
+            onClick: () => {},
+          }),
+        ),
+      );
+      assert.equal(button.className, `button edge-sign ${side}`);
+      assert.equal(button.getAttribute("type"), "button");
+      assert.equal(button.getAttribute("aria-label"), "Przewiń: ktoś tu jest");
+      assert.equal(button.getAttribute("aria-pressed"), null);
+      assert.equal(button.textContent, arrow);
+      assert.match(
+        button.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        /character\.svg/,
+      );
+    }
   });
 });

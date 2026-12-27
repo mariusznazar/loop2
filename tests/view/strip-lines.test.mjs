@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   countBeyondRightEdge,
+  somebodyBeyond,
   stripLines,
 } from "../../dist/browser/view/strip-lines.js";
 
@@ -13,6 +14,9 @@ const TOTAL_MAPS = Object.keys(MAPS).length;
 
 // The first three maps of Las, which the cases solve; the rest of the data stands unsolved.
 const LAS_START = ["forestEdge", "forest", "forestDeep"];
+
+// The archetypes a player knows before meeting anyone: the one the game creates.
+const KNOWN = ["elementalMage"];
 
 // The map of the strip of Pustkowie that a case solves, with its opener solved before it.
 const PUSTKOWIE_SOLVED = [
@@ -33,7 +37,7 @@ function regionOf(lines, region) {
 }
 
 test("the regions stand in the order of the game's regions, each with its maps in the data's order", () => {
-  const lines = stripLines([], "computer");
+  const lines = stripLines([], "computer", KNOWN);
   assert.deepEqual(
     lines.regions.map((strip) => strip.region),
     ["Las", "Zbocze", "Pustkowie"],
@@ -68,7 +72,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
 // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle"
 // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved"
 test("each circle is solved, waiting or a padlock, with the name, the icon, the condition and the centre the data and the layout give", () => {
-  const las = regionOf(stripLines(LAS_START, "computer"), "Las");
+  const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.deepEqual(las.circles, [
     {
       id: "forestEdge",
@@ -76,6 +80,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: "Skraj lasu",
       icon: null,
       condition: null,
+      somebody: false,
       x: 80,
       y: 72,
     },
@@ -85,6 +90,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: "Las",
       icon: null,
       condition: null,
+      somebody: false,
       x: 220,
       y: 124,
     },
@@ -94,6 +100,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: "Las — głębiej",
       icon: null,
       condition: null,
+      somebody: false,
       x: 360,
       y: 72,
     },
@@ -103,6 +110,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: "Las — wataha",
       icon: "wolf-head",
       condition: null,
+      somebody: false,
       x: 500,
       y: 124,
     },
@@ -112,6 +120,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: "Las — głębiej II",
       icon: "wolf-head",
       condition: null,
+      somebody: false,
       x: 640,
       y: 72,
     },
@@ -121,6 +130,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — głębiej II",
+      somebody: false,
       x: 780,
       y: 124,
     },
@@ -130,6 +140,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 920,
       y: 72,
     },
@@ -139,6 +150,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1060,
       y: 124,
     },
@@ -148,6 +160,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1200,
       y: 72,
     },
@@ -157,6 +170,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 1340,
       y: 124,
     },
@@ -166,6 +180,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1480,
       y: 72,
     },
@@ -175,6 +190,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 1620,
       y: 124,
     },
@@ -184,6 +200,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1760,
       y: 72,
     },
@@ -193,6 +210,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
+      somebody: false,
       x: 1900,
       y: 124,
     },
@@ -202,6 +220,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
+      somebody: false,
       x: 2040,
       y: 72,
     },
@@ -211,6 +230,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 2180,
       y: 124,
     },
@@ -220,6 +240,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 2320,
       y: 72,
     },
@@ -229,6 +250,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
+      somebody: false,
       x: 2460,
       y: 124,
     },
@@ -238,6 +260,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 2600,
       y: 72,
     },
@@ -245,7 +268,7 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 });
 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
-  const las = regionOf(stripLines(LAS_START, "computer"), "Las");
+  const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.equal(las.solved, 3);
   assert.equal(las.total, 19);
   assert.equal(las.share, 300 / 19);
@@ -255,11 +278,11 @@ test("a region's counter counts every map of the data, the share is its solved p
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"
 test("a strip opens at its first waiting map, and a strip where none waits at its last solved map", () => {
-  const lines = stripLines(LAS_START, "computer");
+  const lines = stripLines(LAS_START, "computer", KNOWN);
   assert.equal(regionOf(lines, "Las").openAt, "forestPack");
   assert.equal(regionOf(lines, "Zbocze").openAt, "slope");
   const pustkowie = regionOf(
-    stripLines(PUSTKOWIE_SOLVED, "phone"),
+    stripLines(PUSTKOWIE_SOLVED, "phone", KNOWN),
     "Pustkowie",
   );
   assert.equal(pustkowie.openAt, "wasteland3");
@@ -267,7 +290,7 @@ test("a strip opens at its first waiting map, and a strip where none waits at it
 
 // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle"
 test("a region's circles of a solved opening map wait, and those after an unsolved one stand as padlocks with the condition that names it", () => {
-  const zbocze = regionOf(stripLines(LAS_START, "computer"), "Zbocze");
+  const zbocze = regionOf(stripLines(LAS_START, "computer", KNOWN), "Zbocze");
   assert.deepEqual(zbocze.circles, [
     {
       id: "slope",
@@ -275,6 +298,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: "Zbocze",
       icon: "wolf-head",
       condition: null,
+      somebody: true,
       x: 80,
       y: 72,
     },
@@ -284,6 +308,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 220,
       y: 124,
     },
@@ -293,6 +318,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 360,
       y: 72,
     },
@@ -302,6 +328,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 500,
       y: 124,
     },
@@ -311,6 +338,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 640,
       y: 72,
     },
@@ -320,6 +348,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 780,
       y: 124,
     },
@@ -329,6 +358,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 920,
       y: 72,
     },
@@ -338,6 +368,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1060,
       y: 124,
     },
@@ -347,6 +378,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 1200,
       y: 72,
     },
@@ -356,6 +388,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1340,
       y: 124,
     },
@@ -365,6 +398,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
+      somebody: false,
       x: 1480,
       y: 72,
     },
@@ -374,6 +408,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       name: null,
       icon: null,
       condition: "?",
+      somebody: false,
       x: 1620,
       y: 124,
     },
@@ -382,7 +417,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
 
 // decision: D-149 "Such a strip is dimmed by a darker layer on the picture of its region alone"
 test("a strip of padlocks alone is dimmed, and the circles of Pustkowie in the phone layout stand 96 px apart from 56 px", () => {
-  const pustkowie = regionOf(stripLines([], "phone"), "Pustkowie");
+  const pustkowie = regionOf(stripLines([], "phone", KNOWN), "Pustkowie");
   assert.equal(pustkowie.dimmed, true);
   assert.equal(pustkowie.openAt, "wasteland");
   assert.equal(pustkowie.solved, 0);
@@ -406,7 +441,7 @@ test("a strip of padlocks alone is dimmed, and the circles of Pustkowie in the p
 
 test("the solved circles of Pustkowie in the phone layout share its counter and its share", () => {
   const pustkowie = regionOf(
-    stripLines(PUSTKOWIE_SOLVED, "phone"),
+    stripLines(PUSTKOWIE_SOLVED, "phone", KNOWN),
     "Pustkowie",
   );
   assert.equal(pustkowie.solved, 5);
@@ -426,7 +461,7 @@ test("the solved circles of Pustkowie in the phone layout share its counter and 
 });
 
 test("the circles whose centre stands beyond the right edge of a scrolled strip are counted, padlocks included", () => {
-  const circles = regionOf(stripLines([], "phone"), "Pustkowie").circles;
+  const circles = regionOf(stripLines([], "phone", KNOWN), "Pustkowie").circles;
   assert.equal(countBeyondRightEdge(circles, 0, 360), 4);
   assert.equal(countBeyondRightEdge(circles, 200, 360), 2);
   // A circle whose centre stands on the edge itself is not beyond it.
@@ -435,16 +470,51 @@ test("the circles whose centre stands beyond the right edge of a scrolled strip 
 });
 
 test("the tabs' counters read the waiting maps and the solved maps of all the data", () => {
-  assert.deepEqual(stripLines(LAS_START, "computer").counters, {
+  assert.deepEqual(stripLines(LAS_START, "computer", KNOWN).counters, {
     krainy: "4 czeka",
     postep: `3 z ${TOTAL_MAPS}`,
   });
-  assert.deepEqual(stripLines([], "computer").counters, {
+  assert.deepEqual(stripLines([], "computer", KNOWN).counters, {
     krainy: "1 czeka",
     postep: `0 z ${TOTAL_MAPS}`,
   });
-  assert.deepEqual(stripLines(Object.keys(MAPS), "phone").counters, {
+  assert.deepEqual(stripLines(Object.keys(MAPS), "phone", KNOWN).counters, {
     krainy: null,
     postep: `${TOTAL_MAPS} z ${TOTAL_MAPS}`,
   });
+});
+
+// decision: D-331 "The circle of an open map whose figure the player has not met (D-541)"
+test("a solved or waiting circle of a map with an unmet figure says somebody is there, and a padlock and a met figure say nothing", () => {
+  const somebodyOn = (solved, known) =>
+    stripLines(solved, "computer", known)
+      .regions.flatMap((strip) => strip.circles)
+      .filter((circle) => circle.somebody)
+      .map((circle) => circle.id);
+  assert.deepEqual(somebodyOn(LAS_START, KNOWN), ["slope"]);
+  assert.deepEqual(somebodyOn([...LAS_START, "slope"], KNOWN), ["slope"]);
+  assert.deepEqual(somebodyOn(LAS_START, ["elementalMage", "craftsman"]), []);
+  // Before the opening map is solved, the map stands as a padlock.
+  assert.deepEqual(somebodyOn([], KNOWN), []);
+});
+
+// decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
+test("at each edge the nearest circle with somebody whose centre stands beyond it is picked", () => {
+  const circle = (id, x, somebody = true) => ({ id, x, somebody });
+  const circles = [
+    circle("a", 80),
+    circle("b", 220),
+    circle("c", 360, false),
+    circle("d", 500),
+    circle("e", 900),
+    circle("f", 1000),
+  ];
+  const at = (left, width) => {
+    const found = somebodyBeyond(circles, left, width);
+    return [found.left?.id ?? null, found.right?.id ?? null];
+  };
+  assert.deepEqual(at(300, 400), ["b", "e"]);
+  assert.deepEqual(at(0, 1200), [null, null]);
+  // A centre on an edge itself is not beyond it.
+  assert.deepEqual(at(220, 280), ["a", "e"]);
 });

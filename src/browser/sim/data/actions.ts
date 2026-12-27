@@ -133,8 +133,11 @@ export type ActionDef = {
   alsoInCombat?: true;
   /** File name in assets/icons, without the extension: the icon the action shows wherever it stands. */
   icon: string;
-  /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
-  iconTitle: string;
+  /**
+   * Title of the icon, as its page on game-icons.net gives it, which the section of credits names; null
+   * for a drawing of the product's own, which takes no credit (D-27).
+   */
+  iconTitle: string | null;
 };
 
 /**
@@ -256,8 +259,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "tileHolds", item: "ore" },
-    icon: "chisel",
-    iconTitle: "Chisel icon",
+    icon: "edge-crack",
+    iconTitle: "Edge crack icon",
     description:
       "Odłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
   },
@@ -270,8 +273,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "treeDiscovered", skill: "extraction" },
-    icon: "hammer-break",
-    iconTitle: "Hammer break icon",
+    icon: "split-rock",
+    iconTitle: null,
     description:
       "Rozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.",
   },

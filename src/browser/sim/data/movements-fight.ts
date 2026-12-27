@@ -324,6 +324,7 @@ const FREEZES: DescribedMovement = {
     fighting("stooped", "bowed", { near: DOWN, far: BEHIND_LEVEL }, KNEELING, {
       beats: 6,
       weapon: { ...AHEAD, shift: shift(1, 1) },
+      own: { pickaxe: { ...UP_BEHIND, shift: shift(1, 1) } },
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
@@ -379,6 +380,7 @@ const TAKES_HIT: DescribedMovement = {
       beats: 4,
       shift: shift(-7),
       weapon: DOWN_BEHIND,
+      own: { pickaxe: { ...DOWN_BEHIND, shift: shift(0, 2) } },
     }),
     fighting("leaning", "bowed", { near: DOWN, far: DOWN }, STANDING, {
       shift: shift(-3),

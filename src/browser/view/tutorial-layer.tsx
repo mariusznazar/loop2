@@ -491,9 +491,12 @@ const OPENS_MAP_AT: HintElement = "mapsRegionStrip";
  * solved, and where none waits the first map of the catalogue (D-521); null where the data hold no map.
  */
 function firstMapPage(state: GameState): Screen | null {
-  const circles = stripLines(state.solvedMaps, "computer").regions.flatMap(
-    (region) => region.circles,
-  );
+  const { solvedMaps, understanding } = state;
+  const circles = stripLines(
+    solvedMaps,
+    "computer",
+    understanding.archetypes,
+  ).regions.flatMap((region) => region.circles);
   const chosen =
     circles.find((circle) => circle.state === "waiting") ?? circles[0];
   return chosen === undefined ? null : { kind: "map", mapId: chosen.id };

@@ -25,7 +25,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`. | — | D-499 · D-40 · D-42 |
 | `selected` | other | To jest wartość wybrana w ustawieniu. | — | D-40 · D-499 · D-288 |
 | `condition-unmet` | other | Warunek tej reguły programu albo grupy reguł nie jest spełniony. | — | D-40 |
-| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 · D-322 |
+| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 · D-322 · D-331 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
 | `text-secondary` | text | Opis, wyjaśnienie albo dopisek; stoi też jako nazwa niezaznaczonej pozycji paska menu. | — | D-40 · D-42 · D-276 · D-277 · D-447 |
 | `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-276 · D-149 |
@@ -307,6 +307,10 @@ Kontrolki odstępujące od tej listy stanów:
   — przycisk objaśnienia, `kind: "explain"` (D-44, D-217), nie jest „plakietką”
   w znaczeniu plakietki przedmiotu, plakietek „teraz” i „potem” ani plakietki
   odkrycia, bo te nic nie otwierają.
+- `src/browser/view/controls/react-button.tsx`
+  — znak przy krawędzi pasa, `kind: "edge-sign"` (D-331): własne tło w `text-strong`,
+  którego pod kursorem nie zmienia. Powód odstępstwa: jego strzałka i popiersie są
+  ciemne i na tle `highlight` by znikły.
 - `src/browser/view/controls/react-tutorial-step.tsx` i `src/browser/view/controls/react-tutorial-window.tsx`
   — krok i okno samouczka (D-501, D-482) rzucają cień, bo ekran pod nimi jest
   przyciemniony (D-42). Powód odstępstwa: krok i okno nie są przyciskiem ani
@@ -1162,7 +1166,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Mapy
 
-- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
+- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
 - **Invariant:** none
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.

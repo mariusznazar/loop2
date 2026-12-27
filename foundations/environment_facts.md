@@ -543,23 +543,17 @@ The page of Lorc's icon `mining` on game-icons.net names the icon "Mining icon".
 
 - **Source:** https://game-icons.net/1x1/lorc/mining.html (archived: https://web.archive.org/web/20260905082259/https://game-icons.net/1x1/lorc/mining.html, 2026-09-05) § heading — "Mining icon"; read 2026-12-27
 
-## game-icons-stone-block-title
+## game-icons-edge-crack-title
 
-The page of Lorc's icon `stone-block` on game-icons.net names the icon "Stone block icon".
+The page of Lorc's icon `edge-crack` on game-icons.net names the icon "Edge crack icon".
 
-- **Source:** https://game-icons.net/1x1/lorc/stone-block.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/stone-block.html, 2026-10-25) § heading — "Stone block icon"; read 2026-12-27
+- **Source:** https://game-icons.net/1x1/lorc/edge-crack.html (archived: https://web.archive.org/web/20250720002440/https://game-icons.net/1x1/lorc/edge-crack.html, 2025-07-20) § heading — "Edge crack icon"; read 2026-12-27
 
-## game-icons-chisel-title
+## game-icons-character-title
 
-The page of Delapouite's icon `chisel` on game-icons.net names the icon "Chisel icon".
+The page of Delapouite's icon `character` on game-icons.net names the icon "Character icon".
 
-- **Source:** https://game-icons.net/1x1/delapouite/chisel.html (archived: https://web.archive.org/web/20260530062241/https://game-icons.net/1x1/delapouite/chisel.html, 2026-05-30) § heading — "Chisel icon"; read 2026-12-27
-
-## game-icons-hammer-break-title
-
-The page of Delapouite's icon `hammer-break` on game-icons.net names the icon "Hammer break icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/hammer-break.html (archived: https://web.archive.org/web/20261009034057/https://game-icons.net/1x1/delapouite/hammer-break.html, 2026-10-09) § heading — "Hammer break icon"; read 2026-12-27
+- **Source:** https://game-icons.net/1x1/delapouite/character.html (archived: https://web.archive.org/web/20260618112608/https://game-icons.net/1x1/delapouite/character.html, 2026-06-18) § heading — "Character icon"; read 2026-12-27
 
 ## eslint-recommended-rules
 
@@ -1507,3 +1501,6 @@ Unless its option `proseWrap`, whose default is `preserve`, is `never`, Prettier
 | cc-by-4-credit | withdrawn: no decision is based on it and no invariant rests on it | none |
 | smoke-fire-particle-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
 | lpc-bears-deer-lions-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
+| game-icons-stone-block-title | withdrawn: no invariant rests on it since the game holds no icon file `stone-block.svg`, and no decision is based on it | none |
+| game-icons-chisel-title | withdrawn: no invariant rests on it since the game holds no icon file `chisel.svg`, and no decision is based on it | none |
+| game-icons-hammer-break-title | withdrawn: no invariant rests on it since the game holds no icon file `hammer-break.svg`, and no decision is based on it | none |

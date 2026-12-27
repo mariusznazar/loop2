@@ -16,10 +16,16 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { RegionStrips } from "../../dist/browser/view/region-strips.js";
 
 // The first three maps of Las, which the cases solve; the rest of the data stands unsolved.
 const LAS_START = ["forestEdge", "forest", "forestDeep"];
+
+// A player who has met every figure, so no circle says somebody is there, unless a case says otherwise,
+// and a player at the start of a new game, who has met none.
+const EVERYONE = ["elementalMage", "craftsman"];
+const NOBODY_MET = ["elementalMage"];
 
 // The role of a circle's frame and icon, as the stylesheet gives it, and the dimming of the circle the
 // search does not find, as the mix of that role with `panel` at the share of the token file.
@@ -42,7 +48,11 @@ async function mount({ root }, props) {
   const reactRoot = createRoot(host);
   const draw = (next) =>
     inAct(() =>
-      flushSync(() => reactRoot.render(createElement(RegionStrips, next))),
+      flushSync(() =>
+        reactRoot.render(
+          createElement(RegionStrips, { archetypes: EVERYONE, ...next }),
+        ),
+      ),
     );
   await draw(props);
   return { host, draw };
@@ -1386,4 +1396,125 @@ test("an arrow that turns inactive while it holds the focus gives the focus to t
       "a focus that stood elsewhere is not taken",
     );
   });
+});
+
+// --- the circle of a map with somebody not met, and the sign at an edge (D-331) ----------------
+
+/** The disc of the circle of the map Zbocze, the one map whose data place a figure. */
+const slopeOf = (host) => host.querySelector('[data-map="slope"]');
+const signsOf = (region) => all(region, ".button.edge-sign");
+
+// Breaks: a badge on another circle or on a padlock, a reader of the screen told nothing of it, a badge
+// that stays after the meeting or does not come back after a fresh start.
+test("the circle of an open map with an unmet figure carries a bust and is read with „ktoś tu jest”, until the player meets the figure", async () => {
+  // decision: D-331 "The circle of an open map whose figure the player has not met (D-541)"
+  await withPage(async (page) => {
+    const open = { solvedMaps: LAS_START, layout: "computer", query: "" };
+    const { host, draw } = await mount(page, {
+      ...open,
+      archetypes: NOBODY_MET,
+    });
+    assert.equal(all(host, ".region-somebody").length, 1);
+    const disc = slopeOf(host).querySelector(".region-disc");
+    assert.equal(disc.getAttribute("aria-label"), "Czeka, ktoś tu jest");
+    assert.match(
+      disc
+        .querySelector(".region-somebody .icon-mask")
+        .style.getPropertyValue("--icon"),
+      /character\.svg/,
+    );
+    await draw({ ...open, archetypes: EVERYONE });
+    assert.equal(all(host, ".region-somebody").length, 0);
+    assert.equal(
+      slopeOf(host).querySelector(".region-disc").getAttribute("aria-label"),
+      "Czeka",
+    );
+    // „Zacznij od nowa” with the discoveries cleared leaves the player knowing nobody met.
+    await draw({ ...open, archetypes: NOBODY_MET });
+    assert.equal(all(host, ".region-somebody").length, 1);
+    // A padlock says nothing of anybody.
+    await draw({ ...open, solvedMaps: [], archetypes: NOBODY_MET });
+    assert.equal(all(host, ".region-somebody").length, 0);
+  });
+});
+
+// Breaks: a sign while the circle is in sight or with nobody to meet, one at the wrong edge, a sign the
+// reader cannot name, or a click that leaves the strip or the focus where it was.
+test("past the circle of a map with somebody a sign stands at that edge, which scrolls to it and gives it the focus", async () => {
+  // decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const open = { solvedMaps: LAS_START, layout: "computer", query: "" };
+    const { host, draw } = await mount(page, {
+      ...open,
+      archetypes: NOBODY_MET,
+    });
+    const zbocze = regionOf(host, "Zbocze");
+    assert.equal(signsOf(zbocze).length, 0, "the circle is in sight");
+    await scrolledTo(zbocze, 200);
+    const [sign, ...others] = signsOf(zbocze);
+    assert.equal(others.length, 0, "one sign at one edge");
+    assert.ok(sign.classList.contains("left"));
+    assert.equal(sign.getAttribute("aria-label"), "Przewiń: ktoś tu jest");
+    assert.equal(sign.textContent, "←");
+    assert.equal(sign.localName, "button");
+    await click(page.window, sign);
+    assert.equal(scrollOf(zbocze).scrollLeft, 0);
+    assert.equal(page.document.activeElement, slopeOf(host));
+    await scrolledTo(zbocze, 200);
+    await draw({ ...open, archetypes: EVERYONE });
+    assert.equal(signsOf(regionOf(host, "Zbocze")).length, 0);
+  });
+});
+
+// Breaks: a scroll that lands at the start of the strip whatever circle it goes to, a sign on the right
+// that points left or does not show, a sign without the bust, and a badge or a sign moved from its corner.
+test("a sign scrolls to a circle further along the strip from either side, holds the bust, and stands in the top corner as the badge stands upper right", async () => {
+  // decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
+  // Las — głębiej II, the fifth circle of Las, 640 px from the start, is given a figure for the case.
+  const held = MAPS.forestDeep2.figure;
+  MAPS.forestDeep2.figure = { archetype: "craftsman", at: "entrance" };
+  try {
+    await withPage(async (page) => {
+      withStylesheets(page.window);
+      layOutStrips(page.window, VIEW);
+      const { host } = await mount(page, {
+        solvedMaps: LAS_START,
+        layout: "computer",
+        query: "",
+        archetypes: NOBODY_MET,
+      });
+      const las = regionOf(host, "Las");
+      const target = las.querySelector('[data-map="forestDeep2"]');
+      for (const [start, side, arrow] of [
+        [0, "right", "→"],
+        [1000, "left", "←"],
+      ]) {
+        await scrolledTo(las, start);
+        const [sign, ...others] = signsOf(las);
+        assert.equal(others.length, 0, `one sign from ${start}`);
+        assert.ok(sign.classList.contains(side), side);
+        assert.equal(sign.textContent, arrow);
+        assert.match(
+          sign.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+          /character\.svg/,
+        );
+        assert.equal(resolved(page.document, sign, "top"), "var(--space-s)");
+        assert.equal(resolved(page.document, sign, "bottom"), null);
+        assert.equal(resolved(page.document, sign, side), "var(--space-s)");
+        await click(page.window, sign);
+        // 640 px less one and a half of the 140 px between two circles.
+        assert.equal(scrollOf(las).scrollLeft, 430);
+        assert.equal(page.document.activeElement, target);
+      }
+      const badge = target.querySelector(".region-somebody");
+      const overhang = "calc(-1 * var(--somebody-badge-overhang))";
+      assert.equal(resolved(page.document, badge, "top"), overhang);
+      assert.equal(resolved(page.document, badge, "right"), overhang);
+      assert.equal(resolved(page.document, badge, "bottom"), null);
+      assert.equal(resolved(page.document, badge, "left"), null);
+    });
+  } finally {
+    MAPS.forestDeep2.figure = held;
+  }
 });

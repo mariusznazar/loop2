@@ -1,7 +1,8 @@
-// Invariant icon-credits: for each SVG icon file directly in `assets/icons/`, the game's section of
-// credits holds a credit that names the icon's title as its page on game-icons.net gives it, the
-// icon's author, that page and the licence CC BY 3.0, and says how the icon file differs from its
-// source.
+// Invariant icon-credits: for each SVG icon file directly in `assets/icons/` that is not a drawing of
+// the product's own, the game's section of credits holds a credit that names the icon's title as its
+// page on game-icons.net gives it, the icon's author, that page and the licence CC BY 3.0, and says how
+// the icon file differs from its source. The own drawings are written out in OWN_DRAWINGS below, so
+// that a file from game-icons.net cannot pass as one by what the product's data say.
 //
 // The section of credits is the React component `CreditsSection` of the built view, drawn with
 // `renderToStaticMarkup` and read back through the page of tests/view/page-document.mjs (D-264), not
@@ -20,7 +21,7 @@
 //   check;
 // - shows: stands in the section's text, or, for a page, as the target of a link (`href`) or in text;
 // - the icon's page on game-icons.net: `https://game-icons.net/1x1/<author folder>/<file name less
-//   .svg>.html`;
+//   .svg>.html`, or the page written out in PAGE_STEMS for a file cut from an icon under another name;
 // - a credit for a file: the largest element around that page's link or text that holds no page of
 //   another icon file; everything the sentence asks of the credit stands inside it;
 // - names the icon's title as its page on game-icons.net gives it: the credit's text, its white
@@ -132,8 +133,7 @@ const AUTHORS = {
   "sparkles.svg": "Delapouite",
   "stone-wheel.svg": "Delapouite",
   "ore.svg": "Faithtoken",
-  "mining.svg": "Lorc",
-  "stone-block.svg": "Lorc",
+  "pickaxe.svg": "Lorc",
   "sewing-needle.svg": "Lorc",
   "crowbar.svg": "Delapouite",
   "foot-trip.svg": "Lorc",
@@ -144,9 +144,13 @@ const AUTHORS = {
   "flaming-arrow.svg": "Lorc",
   "ice-spear.svg": "Lorc",
   "sun.svg": "Lorc",
-  "chisel.svg": "Delapouite",
-  "hammer-break.svg": "Delapouite",
+  "edge-crack.svg": "Lorc",
+  "character.svg": "Delapouite",
 };
+// The drawings of the product's own, which take no credit (D-27).
+const OWN_DRAWINGS = ["split-rock.svg", "whetstone.svg"];
+// The name of the page on game-icons.net of a file that is not named as its page is.
+const PAGE_STEMS = { "pickaxe.svg": "mining" };
 // Titles of the current icon files, as the headings of their pages on game-icons.net give them
 // (the environment facts game-icons-<file name less .svg>-title).
 const TITLES = {
@@ -214,8 +218,7 @@ const TITLES = {
   "sparkles.svg": "Sparkles icon",
   "stone-wheel.svg": "Stone wheel icon",
   "ore.svg": "Ore icon",
-  "mining.svg": "Mining icon",
-  "stone-block.svg": "Stone block icon",
+  "pickaxe.svg": "Mining icon",
   "sewing-needle.svg": "Sewing needle icon",
   "crowbar.svg": "Crowbar icon",
   "foot-trip.svg": "Foot trip icon",
@@ -226,8 +229,8 @@ const TITLES = {
   "flaming-arrow.svg": "Flaming arrow icon",
   "ice-spear.svg": "Ice spear icon",
   "sun.svg": "Sun icon",
-  "chisel.svg": "Chisel icon",
-  "hammer-break.svg": "Hammer break icon",
+  "edge-crack.svg": "Edge crack icon",
+  "character.svg": "Character icon",
 };
 
 /** `html` read by the page's document: a container of the nodes it holds. */
@@ -276,7 +279,7 @@ function creditFor(node, stem) {
 function violations(section, files, titles = TITLES) {
   const found = [];
   for (const name of files) {
-    const stem = name.slice(0, -".svg".length);
+    const stem = PAGE_STEMS[name] ?? name.slice(0, -".svg".length);
     const credit = creditFor(section, stem);
     if (credit === null) {
       found.push(
@@ -342,7 +345,7 @@ function violations(section, files, titles = TITLES) {
 
 function iconFiles() {
   return readdirSync(ICONS)
-    .filter((name) => name.endsWith(".svg"))
+    .filter((name) => name.endsWith(".svg") && !OWN_DRAWINGS.includes(name))
     .sort();
 }
 
