@@ -1,5 +1,0 @@
-heavy: start after 0 s
-
-> loop2@0.0.0 build
-> node scripts/build.mjs
-
