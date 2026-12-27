@@ -14,8 +14,11 @@ export type ReadyHand = CellPixel & {
   depth: number;
   weapon: WeaponPose;
   /** The poses of the weapons that need one of their own here, as a long one does near the face. */
-  own?: Readonly<Partial<Record<ThingId, WeaponPose>>>;
+  own?: Readonly<Partial<Record<ThingId, ReadyPose>>>;
 };
+
+/** A pose in a ready frame, which may lay the weapon under the head, the part right below the near arm. */
+type ReadyPose = WeaponPose & { behindHead?: true };
 
 /** Where a held thing points on a figure facing right; the movements share these names. */
 export const HANGS: ThingPose = { drawing: "straight" };
@@ -208,7 +211,13 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         y: 60,
         depth: 5,
         weapon: { ...AHEAD, shift: { forward: 1, up: 0 } },
-        own: { pickaxe: { ...HANGS, shift: { forward: 6, up: 8 } } },
+        own: {
+          pickaxe: {
+            ...UP_BEHIND,
+            shift: { forward: -4, up: 1 },
+            behindHead: true,
+          },
+        },
       },
       {
         x: 40,
@@ -217,7 +226,11 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         weapon: { ...BACK, shift: { forward: -1, up: -1 } },
         own: {
           spear: { ...BACK, shift: { forward: -8, up: 0 } },
-          pickaxe: { ...HANGS, shift: { forward: 6, up: 7 } },
+          pickaxe: {
+            ...UP_BEHIND,
+            shift: { forward: -1, up: -2 },
+            behindHead: true,
+          },
         },
       },
       {

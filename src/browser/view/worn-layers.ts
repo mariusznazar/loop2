@@ -112,13 +112,16 @@ export function readyFrame(
           mirrored,
         } satisfies FigureLayer,
       }));
-    if (!weapon || hand?.depth !== depth) return aroundHeld(worn, null);
+    const pose = weapon && (hand?.own?.[weapon.id] ?? hand?.weapon);
+    const behind = pose !== undefined && pose !== null && "behindHead" in pose;
+    if (!weapon || !hand || !pose || depth !== hand.depth - (behind ? 1 : 0))
+      return aroundHeld(worn, null);
     const faces = mirrored ? "left" : "right";
-    const pose = hand.own?.[weapon.id] ?? hand.weapon;
     const { width } = worn[0].layer.picture;
-    return aroundHeld<FigureLayer>(
-      worn,
-      thingLayer(weapon.thing, pose, hand, faces, width),
-    );
+    const thing = thingLayer(weapon.thing, pose, hand, faces, width);
+    // Behind the head the thing lies under every layer of that depth, over all below it.
+    return behind
+      ? [thing, ...aroundHeld(worn, null)]
+      : aroundHeld<FigureLayer>(worn, thing);
   });
 }
