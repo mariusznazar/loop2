@@ -14,7 +14,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { understandingCounts } from "../../dist/browser/sim/knowledge-seen.js";
 import { drawPiece, keptPieceByPiece } from "../../dist/browser/sim/pieces.js";
-import { withProgramContent } from "../../dist/browser/sim/programs.js";
+import {
+  createProgram,
+  pickCampProgram,
+  withProgramContent,
+} from "../../dist/browser/sim/programs.js";
 import { withConditionKind } from "../../dist/browser/view/condition-edits.js";
 import {
   addGroup,
@@ -94,7 +98,20 @@ function everyAction(state) {
   };
 }
 
-/** The team at home: the character with every branch, the chest with every item, every map solved. */
+/** `state` with a camp program at the end of the list, assigned to the character. */
+function withCampProgram(state) {
+  const { nextProgramId } = state;
+  return pickCampProgram(
+    createProgram(state, "camp").state,
+    CHARACTER_ID,
+    nextProgramId,
+  ).state;
+}
+
+/**
+ * The team at home: the character with every branch and a camp program, the chest with every item,
+ * every map solved.
+ */
 export function knownTeam() {
   let state = createCharacter(newKnowingGame(), "Agent").state;
   const { counts, pieces } = oneOfEach();
@@ -115,7 +132,7 @@ export function knownTeam() {
       chestPieces: pieces,
     },
   };
-  return everyAction(state);
+  return withCampProgram(everyAction(state));
 }
 
 /** `knownTeam` with a map run of the first map going on, stopped, and every item in its backpack. */

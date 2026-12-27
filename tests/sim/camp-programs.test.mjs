@@ -436,3 +436,31 @@ test("a save with no map program to keep gets one empty map program", () => {
     { id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] },
   ]);
 });
+
+test("the strict load refuses a document whose kinds and assignments do not agree", () => {
+  // invariant: saved-game-reader
+  const changes = {
+    "no map program": (game) => {
+      game.programs = game.programs.filter(({ kind }) => kind === "camp");
+      game.mapPrograms = {};
+      game.lastEnteredProgram = null;
+    },
+    "an unknown kind": (game) => {
+      game.programs[1].kind = "house";
+    },
+    "a camp program as a map program": (game) => {
+      game.mapPrograms = { 1: 2 };
+    },
+    "a map program as a camp program": (game) => {
+      game.campPrograms = { 1: 1 };
+    },
+  };
+  const document = () =>
+    JSON.parse(JSON.stringify(savedGame({ ...team(), saveTimeMs: T0 })));
+  assert.equal(loadSavedGame(document()).ok, true);
+  for (const [name, change] of Object.entries(changes)) {
+    const changed = document();
+    change(changed.game);
+    assert.equal(loadSavedGame(changed).ok, false, name);
+  }
+});
