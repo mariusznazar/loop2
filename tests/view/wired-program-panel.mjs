@@ -54,11 +54,12 @@ export async function wiredPanel({ root }, mode, groups) {
     game.state = result.state;
     game.panel.update(game.state, []);
   };
+  const editCopy = (next) => taken(setProgram(game.state, next));
+  const editSaved = (id, next) => taken(editProgram(game.state, id, next));
+  /** Hands the game an edit of the program shown, as a control of the panel does. */
+  game.edit = (next) => (mode === "run" ? editCopy(next) : editSaved(1, next));
   game.panel = createProgramPanel(
-    {
-      editCopy: (next) => taken(setProgram(game.state, next)),
-      editProgram: (id, next) => taken(editProgram(game.state, id, next)),
-    },
+    { editCopy, editProgram: editSaved },
     mode,
     game.folding,
   );

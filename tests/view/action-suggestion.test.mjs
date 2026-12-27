@@ -1,7 +1,7 @@
 // The actions a condition suggests in a rule just added (D-988, D-989, D-306): what each condition writes
 // or opens, read thing by thing, then the editing of the program panel on both screens, where each edit
 // is a call of the game. The rows of the data are pinned in tests/sim/data.test.mjs.
-import { assert, withPage } from "./page-document.mjs";
+import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
@@ -132,7 +132,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
 
 // Breaks: an action written on a thing the map of the run does not hold, and no group in its place.
 test("an action the player could not pick now is not written and its group opens", () => {
-  // decision: D-988 "An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand; and the pick of an action unfolds only at the player's click."
+  // decision: D-988 "An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand, the deletion also the thing an action clicked then starts from (D-306); and the pick of an action unfolds only at the player's click."
   const below = (item) => ({ kind: "itemBelow", item, value: 8 });
   const here = (resource, rest = {}) => ({
     kind: "hereBelow",
@@ -199,6 +199,14 @@ async function editorIn(page, mode) {
       await pressed(buttonNamed(root, group), `the group „${group}”`);
       await pick("Warunek", name);
     },
+    /** The move a drag of the last rule to the top of its group hands the game. */
+    moveLastRuleFirst: () =>
+      inAct(() => {
+        const program = game.program();
+        const [first] = program.groups;
+        const rules = [first.rules.at(-1), ...first.rules.slice(0, -1)];
+        game.edit({ ...program, groups: [{ ...first, rules }] });
+      }),
     toggleAction: () => pressed(actionRow(), "the row of the action"),
     actionOpen: () => root.querySelector(".rule-panel-action-open") !== null,
     /** The group of the pick of an action that stands selected. */
@@ -207,6 +215,15 @@ async function editorIn(page, mode) {
         ...root.querySelectorAll('[aria-label="Grupy czynności"] .button'),
       ].filter((pill) => pill.getAttribute("aria-pressed") === "true")[0]
         ?.textContent,
+    async deleteRow(path) {
+      await pressed(
+        root.querySelector(
+          `[data-path="${path}"] button[aria-label^="Działania warunku"]`,
+        ),
+        `„⋯” of the row ${path}`,
+      );
+      await pressed(buttonNamed(root, "Usuń warunek"), "„Usuń warunek”");
+    },
     openRow: (path) =>
       pressed(
         root.querySelector(
@@ -221,6 +238,7 @@ for (const mode of SCREENS) {
   // Breaks: two edits for one pick, a suggestion that stays with the first pick, one that writes nothing
   // into the copy of a map run, and an action row that unfolds by itself.
   test(`in a rule just added each pick in the condition writes its action in the same edit, and the pick of the action stays folded (${mode})`, async () => {
+    // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open, „Zawsze → Eksploruj” standing there until the player picks otherwise or a condition the player picks suggests another action (D-988), and it is never disabled"
     // decision: D-988 "A condition suggests an action only in a rule just added by „+ reguła” (D-124), while its editing stays open: each change of a condition's kind, direction or thing writes an action into the rule in the same edit, or opens a group of the pick of an action (D-290), as the game's data give for that condition and direction, and of several conditions the one changed last decides."
     await withPage(async (page) => {
       const at = await editorIn(page, mode);
@@ -256,6 +274,8 @@ for (const mode of SCREENS) {
 // Breaks: the group of the action the rule holds in place of the one the condition opens, a condition
 // with no suggestion that throws the group away, and one that opens a group and changes the action.
 test("the pick of the action opens on the group the condition suggests, and a condition that suggests nothing leaves it", async () => {
+  // decision: D-290 "Each pick shows the names of its groups in a row over the cells of one group at a time, the group of the value the rule holds shown when the pick opens, save where a condition of a rule just added opens another (D-988)"
+  // decision: D-988 "A condition suggests an action only in a rule just added by „+ reguła” (D-124), while its editing stays open: each change of a condition's kind, direction or thing writes an action into the rule in the same edit, or opens a group of the pick of an action (D-290), as the game's data give for that condition and direction, and of several conditions the one changed last decides."
   await withPage(async (page) => {
     const at = await editorIn(page, "programs");
     await at.press("+ reguła");
@@ -380,13 +400,7 @@ test("of several conditions the one changed last decides, and the deletion of on
     await at.openRow("1");
     await at.condition("Ciało", "Sytość");
     assert.deepEqual(at.rules()[1].action, gather("fiber"));
-    await pressed(
-      at.root.querySelector(
-        '[data-path="1"] button[aria-label^="Działania warunku"]',
-      ),
-      "„⋯” of the row",
-    );
-    await at.press("Usuń warunek");
+    await at.deleteRow("1");
     assert.equal(at.rules()[1].condition.kind, "itemBelow", "one is left");
     assert.deepEqual(at.rules()[1].action, gather("fiber"));
     await at.toggleAction();
@@ -394,9 +408,32 @@ test("of several conditions the one changed last decides, and the deletion of on
   });
 });
 
+// Breaks: a deletion that takes the thing of the deleted condition from the action clicked next, or gives it
+// that of the condition left.
+test("an action clicked after the condition changed last is deleted still starts from the thing of that condition", async () => {
+  // decision: D-988 "An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand, the deletion also the thing an action clicked then starts from (D-306)"
+  await withPage(async (page) => {
+    const at = await editorIn(page, "programs");
+    await at.press("+ reguła");
+    await at.condition("Plecak", "Zapas");
+    await at.press("+ warunek");
+    await at.condition("Plecak", "Zapas");
+    await at.pick("Cel warunku", "Jagoda");
+    await at.deleteRow("1");
+    assert.equal(at.rules()[1].condition.item, "stick", "the condition left");
+    await at.toggleAction();
+    await at.press("Ruch");
+    await at.pick("Czynność", "Idź");
+    assert.deepEqual(at.rules()[1].action, {
+      kind: "walkTo",
+      resource: "berry",
+    });
+  });
+});
+
 // Breaks: a suggestion that lives on after „Gotowe”, reaches an old or a copied rule, or is taken from
 // the condition of a group.
-test("a rule opened again, an old one, a copied one and the condition of a group take no suggestion", async () => {
+test("a rule opened again, an old one, a moved one, a copied one and the condition of a group take no suggestion", async () => {
   // decision: D-988 "The writing and the opening end once the player picks an action or its target, the one the rule holds included, and a rule opened again, an old, moved or copied one and the condition of a rule group take no suggestion."
   await withPage(async (page) => {
     const at = await editorIn(page, "programs");
@@ -408,6 +445,9 @@ test("a rule opened again, an old one, a copied one and the condition of a group
       assert.deepEqual(at.rules()[index].action, EXPLORE, what);
       await at.toggleAction();
       assert.equal(at.group(), "Ruch", what);
+      await at.press("Zbieranie");
+      await at.pick("Czynność", "Zbierz");
+      assert.deepEqual(at.rules()[index].action, gather("stick"), what);
     };
     await pressed(row(1), "the old rule");
     await at.openRow("");
@@ -422,9 +462,17 @@ test("a rule opened again, an old one, a copied one and the condition of a group
     await at.press("Gotowe");
 
     await at.press("+ reguła");
+    await at.press("Gotowe");
+    await at.moveLastRuleFirst();
+    await pressed(row(3), "the rule added and moved");
+    await at.openRow("");
+    await untouched(0, "a moved rule");
+    await at.press("Gotowe");
+
+    await at.press("+ reguła");
     await at.press("Kopiuj regułę");
     await at.openRow("");
-    await untouched(3, "the copy of a rule just added");
+    await untouched(4, "the copy of a rule just added");
     await at.press("Gotowe");
 
     await pressed(
@@ -432,11 +480,12 @@ test("a rule opened again, an old one, a copied one and the condition of a group
       "the header of the group",
     );
     await at.openRow("");
+    const actions = at.rules().map((rule) => rule.action);
     await at.condition("Plecak", "Zapas");
     assert.equal(at.game.program().groups[0].condition.kind, "itemBelow");
     assert.deepEqual(
       at.rules().map((rule) => rule.action),
-      [EXPLORE, EXPLORE, EXPLORE, EXPLORE],
+      actions,
       "the condition of the group",
     );
     assert.ok(editingOf(at.root));

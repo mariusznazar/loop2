@@ -67,7 +67,7 @@ function recordScrolls(window) {
 // Breaks: a copy put elsewhere than right under its original, in another group, with the original's
 // identity or with another condition or action, and an original changed by the copying.
 test("the copy of a rule stands right under it in its group with a fresh identity, and the original stays", () => {
-  // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group"
+  // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group"
   const program = programOf(groups());
   const next = copyRule(program, 1, 0);
   assert.deepEqual(next.groups[0].rules, [
@@ -85,7 +85,7 @@ test("the copy of a rule stands right under it in its group with a fresh identit
 // Breaks: a copied group put at the end of the list, its rules in another order or with the identities
 // of the originals, its condition lost, and its name not numbered.
 test("the copy of a group stands right under it with its condition and its rules in their order, all with fresh identities", () => {
-  // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a copy of the group with its rules, in their order, right under it"
+  // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group and opens the editing of the duplicate, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a duplicate of the group with its rules, in their order, right under it"
   const program = programOf(groups());
   const next = copyGroup(program, 1);
   assert.deepEqual(idsOf(next), [
@@ -109,7 +109,7 @@ test("the copy of a group stands right under it with its condition and its rules
 
 // Breaks: a number given twice, a name compared with regard to letter case, and „ (2)” for no name.
 test("the name of a copied group takes the smallest free number from 2, letter case ignored, and a blank name stays", () => {
-  // decision: D-987 "The copy of a rule group takes the name of the group, a space and „(n)” for the smallest n from 2 that no rule group of the program bears, letter case ignored, as the copy of a program takes its name (D-169), and a group with no name to read gives a copy with none."
+  // decision: D-987 "The duplicate of a rule group takes the name of the group, a space and „(n)” for the smallest n from 2 that no rule group of the program bears, letter case ignored, as the copy of a program takes its name (D-169), and a group with no name to read gives a duplicate with none."
   const named = (id, ...names) =>
     copyGroup(
       programOf(names.map((name, at) => group(at + 1, name, []))),
@@ -128,7 +128,7 @@ for (const mode of SCREENS) {
   // the original.
   test(`„Kopiuj regułę” stands beside „Usuń regułę”, and the editing of the copy opens (${mode})`, async () => {
     // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306)"
-    // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy"
+    // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group and opens the editing of the duplicate"
     await withPage(async (page) => {
       const game = await wiredPanel(page, mode, groups());
       await pressed(rowOf(game.root, 1), "the row of rule 1");
@@ -161,7 +161,7 @@ for (const mode of SCREENS) {
   // given to the header of the original.
   test(`„Kopiuj z regułami” stands beside „Usuń z regułami”, and the list comes back with the copy unfolded, in sight and focused (${mode})`, async () => {
     // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout, „Kopiuj z regułami”, which copies it with them (D-987), beside it."
-    // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a copy of the group with its rules, in their order, right under it and brings back the list with the copy unfolded and in sight."
+    // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group and opens the editing of the duplicate, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a duplicate of the group with its rules, in their order, right under it and brings back the list with the duplicate unfolded and in sight."
     await withPage(async (page) => {
       const game = await wiredPanel(page, mode, groups());
       // The original folded, and the number the copy takes folded from a program put back since.
@@ -218,7 +218,7 @@ async function conditionChanged(game, ruleId) {
 
 // Breaks: a copy that shares its rules with the original, so that a change of either side changes both.
 test("a change of a copied group or rule leaves the original as it is, and a change of the original leaves the copy", async () => {
-  // decision: D-987 "The copy holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the copy start at zero while those of the original stay."
+  // decision: D-987 "The duplicate holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the duplicate start at zero while those of the original stay."
   await withPage(async (page) => {
     const game = await wiredPanel(page, "programs", groups());
     const contents = (at) =>
@@ -243,7 +243,7 @@ test("a change of a copied group or rule leaves the original as it is, and a cha
 
 // Breaks: the counts of the original lost or carried over to the copy.
 test("the copy counts „Wykonano” from zero and the original keeps its count", async () => {
-  // decision: D-987 "The copy holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the copy start at zero while those of the original stay."
+  // decision: D-987 "The duplicate holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the duplicate start at zero while those of the original stay."
   await withPage(async (page) => {
     const game = await wiredPanel(page, "run", groups());
     game.state = { ...game.state, ruleCounts: { 1: 7, 2: 5, 3: 0 } };
@@ -253,6 +253,18 @@ test("the copy counts „Wykonano” from zero and the original keeps its count"
       1: 7,
       4: 0,
       2: 5,
+      3: 0,
+    });
+    await pressed(buttonNamed(game.root, "Gotowe"), "„Gotowe”");
+    await pressed(headerOf(game.root, 1), "the header of the group");
+    await pressed(buttonNamed(game.root, "Kopiuj z regułami"), "the button");
+    assert.deepEqual(game.state.ruleCounts, {
+      1: 7,
+      4: 0,
+      2: 5,
+      5: 0,
+      6: 0,
+      7: 0,
       3: 0,
     });
   });

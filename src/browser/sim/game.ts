@@ -302,7 +302,7 @@ export function newGame(madeAtMs = 0): GameState {
 }
 
 /**
- * Within a map run, replaces the copy the map run carries out, checked against the run's map. The
+ * Within a map run, replaces the copy the map run carries out, checked against the run's map (D-990). The
  * running activity is left as it is, and the copy takes effect when the character next picks a
  * rule. A copy that differs from the one before it resets the streak and the count of beaten
  * attacks of a map run not ended, a streak above zero being returned as one event of its loss.

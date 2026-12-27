@@ -38,7 +38,8 @@ const copyAfter = (state, content) =>
 // Breaks: an edit of the copy refused whole for a rule the player did not touch, so that nothing the
 // player does in the editor is kept, and one that loses or changes that rule.
 test("an edit of a copy that holds a resource the map lacks is kept, and the rule with it stays as it was", () => {
-  // decision: D-987 "The copy holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the copy start at zero while those of the original stay."
+  // decision: D-990 "So an edit of another place, of the order or of the rest of the rule leaves the resource in the copy as it stands, and a rule or a rule group that names it can be copied (D-987)."
+  // decision: D-987 "The duplicate holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the duplicate start at zero while those of the original stay."
   const sent = sentWith(program(ORE, STONE, PLAIN));
   const inBracket = {
     connective: "any",
@@ -76,6 +77,24 @@ test("an edit of a copy that holds a resource the map lacks is kept, and the rul
       program(ORE, { ...STONE, condition: inBracket }, PLAIN),
     ],
     [
+      "the group copied",
+      {
+        ...held,
+        groups: [
+          ...held.groups,
+          {
+            id: 2,
+            name: "Grupa 1 (2)",
+            condition: ALWAYS,
+            rules: [
+              { ...ORE, id: 4 },
+              { ...STONE, id: 5 },
+            ],
+          },
+        ],
+      },
+    ],
+    [
       "both rules copied",
       program(ORE, { ...ORE, id: 4 }, STONE, { ...STONE, id: 5 }, PLAIN),
     ],
@@ -85,7 +104,8 @@ test("an edit of a copy that holds a resource the map lacks is kept, and the rul
 
 // Breaks: a check that takes any resource of any map in a map run, or takes a resource in a part of
 // another kind than the one that held it.
-test("an edit of a copy that brings in a resource the map lacks is refused as before", () => {
+test("an edit of a copy that brings in a resource the map lacks is refused", () => {
+  // decision: D-990 "While the game holds a map run, the check of an edit of the copy takes a resource that the map of the map run lacks only in a condition or an action of the kind in which the copy before the edit already names it, and refuses it anywhere else."
   const refused = (state, content, name) =>
     assert.throws(
       () => setProgram(state, content),

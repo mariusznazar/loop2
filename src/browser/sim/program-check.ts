@@ -44,7 +44,10 @@ function shown(value: unknown): string {
   return isObject(value) ? "an object" : String(value);
 }
 
-/** The resources a program may name: the run's map's, or without a run those of any map. */
+/**
+ * The resources any part of a program may name: the run's map's, or without a run those of any map. An edit
+ * of the copy keeps besides what the copy named before it (D-990).
+ */
 export function allowedResources(run: MapRun | null): ReadonlySet<string> {
   const maps: MapDef[] = run ? [MAPS[run.mapId]] : Object.values(MAPS);
   return new Set(
@@ -237,8 +240,8 @@ function heldResources(program: Program | null): Map<unknown, Set<string>> {
 /**
  * The editor's reading of a program, over the resources `allowed`. A resource outside them that
  * `previous`, the program before the edit, names in a condition or an action of the same kind is taken
- * too: a program written for another map names what the map of the run lacks, and the edit keeps it,
- * also where it copies the rule (D-987). A number or a place that `previous` already holds in a
+ * too (D-990): a program written for another map names what the map of the run lacks, and the edit keeps
+ * it, also where it copies the rule (D-987). A number or a place that `previous` already holds in a
  * condition of the same kind is one the edit left as it was, read as stored; any other is one the
  * player wrote, read against today's data (D-376).
  */
