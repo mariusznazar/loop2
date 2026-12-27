@@ -132,7 +132,7 @@ const MOSS = sense("moss");
 const CLUB = renew("club");
 
 test("each of the eight spells is taken by the check of a program, „Wyczuj” with a resource of the maps and „Odnów” with a target of the mark of repair", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
   const checked = (action, run = null) =>
     checkProgram(programFromRules(rule(ALWAYS, action)), run).groups[0].rules[0]
       .action;
@@ -152,7 +152,7 @@ test("each of the eight spells is taken by the check of a program, „Wyczuj” 
 });
 
 test("the check of a program refuses „Wyczuj” with a thing that lies on no map and „Odnów” with an item no mark of repair names", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
   const refused = (action, run = null) =>
     assert.throws(
       () => checkProgram(programFromRules(rule(ALWAYS, action)), run),

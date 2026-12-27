@@ -14,7 +14,7 @@ import {
 // `send` and the earning loop of `startLoop`. The balance instrument's start of the same case is in
 // `tests/balance/craftsman-start.test.mjs`, since this part does not import the balance tools. The
 // expected values are written out by hand from the decisions: the rule
-// of „Energia natury poniżej” never starts on the craftsman, whatever number it asks for (D-175), a
+// of „Energia natury” never starts on the craftsman, whatever number it asks for (D-175), a
 // rule with a spell of the mage is passed over (D-120, D-126), and a rule of the survival actions
 // the craftsman has starts (D-119, D-120). The mage has nature energy and starts at the cap of 100
 // (D-176), so the same condition holds for it and is its control.
@@ -56,8 +56,8 @@ function firstActivity(run) {
   return run.current.activity;
 }
 
-test("a craftsman's map run never holds „Energia natury poniżej”, whatever number it asks for", () => {
-  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury poniżej” never holds, whatever number it asks for, while the condition stays in its repertoire."
+test("a craftsman's map run never holds „Energia natury”, whatever number it asks for", () => {
+  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury” never holds, whatever number it asks for, while the condition stays in its repertoire."
   for (const value of [30, 100, 101, 1000]) {
     const sentWith = (condition) =>
       send(
@@ -116,7 +116,7 @@ test("a craftsman's map run passes over a rule of the mage's spell and starts it
   assert.equal(firstActivity(sent("elementalMage")).ruleId, 1);
 });
 
-test("an earning loop of a craftsman never starts a rule of „Energia natury poniżej”", () => {
+test("an earning loop of a craftsman never starts a rule of „Energia natury”", () => {
   let state = createCharacter(newKnowingGame(), "Postać", "craftsman").state;
   state = storing(
     state,
