@@ -258,6 +258,29 @@ test("the copy counts „Wykonano” from zero and the original keeps its count"
   });
 });
 
+// Breaks: an editor in which nothing is kept, the copying included, once the copy of a map run holds a rule
+// with a resource the map lacks: the check of the edit throws and the list stays as it was.
+test("a rule with a resource the map lacks is copied in a map run, and a group is added beside it", async () => {
+  await withPage(async (page) => {
+    const ore = { kind: "chip", resource: "ore" };
+    const game = await wiredPanel(page, "run", [
+      group(1, "Ruda", [{ id: 1, condition: ALWAYS, action: ore }]),
+    ]);
+    await pressed(rowOf(game.root, 1), "the row of rule 1");
+    await pressed(buttonNamed(game.root, "Kopiuj regułę"), "the button");
+    await pressed(buttonNamed(game.root, "Gotowe"), "„Gotowe”");
+    await pressed(buttonNamed(game.root, "+ grupa"), "„+ grupa”");
+    assert.deepEqual(idsOf(game.program()), [
+      [1, [1, 2]],
+      [2, []],
+    ]);
+    assert.deepEqual(
+      game.program().groups[0].rules.map(({ action }) => action),
+      [ore, ore],
+    );
+  });
+});
+
 // Breaks: a copying that hands the game a program its check refuses, a button that looks alive and does
 // nothing, no sentence of why, and the disabled state left once the element is gone.
 test("a rule and a group with an element the game no longer has cannot be copied, and a sentence says what to do first", async () => {

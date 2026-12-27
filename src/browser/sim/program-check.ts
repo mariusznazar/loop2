@@ -162,12 +162,13 @@ function checkNumber(kind: Condition["kind"], value: unknown): number {
 }
 
 /**
- * How a condition's resource, number and place are read: by the editor against the resources
- * allowed and today's range, step and fitted places of the data (D-376); a stored condition by its
- * identifier and type alone (D-213).
+ * How a condition's resource, number and place, and an action's resource, are read: by the editor
+ * against the resources allowed and today's range, step and fitted places of the data (D-376); a
+ * stored condition by its identifier and type alone (D-213).
  */
 type ConditionReading = {
-  resources: ReadonlySet<string>;
+  /** The resources a condition or an action of `kind` may name. */
+  resources: (kind: unknown) => ReadonlySet<string>;
   number: (kind: Condition["kind"], value: unknown) => number;
   place: (value: unknown) => GearPlace;
 };
@@ -180,7 +181,7 @@ type ConditionReading = {
  */
 function storedReading(allowed: ReadonlySet<string>): ConditionReading {
   return {
-    resources: allowed,
+    resources: () => allowed,
     number: (_kind, value) => {
       if (typeof value === "number" && Number.isFinite(value)) return value;
       throw new ProgramCheckError(`program: ${shown(value)} is not a number`);
@@ -212,11 +213,34 @@ function heldConditions(program: Program | null): Set<string> {
   return held;
 }
 
+/** The resources that the conditions and the actions of `program` name, by the kind that names them. */
+function heldResources(program: Program | null): Map<unknown, Set<string>> {
+  const held = new Map<unknown, Set<string>>();
+  const visit = (part: JoinedCondition | Action | GonePart): void => {
+    if ("parts" in part) part.parts.forEach(visit);
+    else if ("resource" in part)
+      held.set(
+        part.kind,
+        (held.get(part.kind) ?? new Set()).add(part.resource),
+      );
+  };
+  for (const group of program?.groups ?? []) {
+    visit(group.condition);
+    for (const rule of group.rules) {
+      visit(rule.condition);
+      visit(rule.action);
+    }
+  }
+  return held;
+}
+
 /**
- * The editor's reading of a condition, over the resources `allowed`. A number or a place that
- * `previous`, the program before the edit, already holds in a condition of the same kind is one the
- * edit left as it was, read as stored; any other is one the player wrote, read against today's data
- * (D-376).
+ * The editor's reading of a program, over the resources `allowed`. A resource outside them that
+ * `previous`, the program before the edit, names in a condition or an action of the same kind is taken
+ * too: a program written for another map names what the map of the run lacks, and the edit keeps it,
+ * also where it copies the rule (D-987). A number or a place that `previous` already holds in a
+ * condition of the same kind is one the edit left as it was, read as stored; any other is one the
+ * player wrote, read against today's data (D-376).
  */
 function editorReading(
   allowed: ReadonlySet<string>,
@@ -224,13 +248,17 @@ function editorReading(
 ): ConditionReading {
   const stored = storedReading(allowed);
   const held = heldConditions(previous);
+  const resources = heldResources(previous);
   // Only a number or a text can stand in a condition the edit left as it was; an object from a
   // document may refuse to become text, so it is never looked up.
   const kept = (kind: string, value: unknown) =>
     (typeof value === "number" || typeof value === "string") &&
     held.has(`${kind} ${value}`);
   return {
-    resources: allowed,
+    resources: (kind) => {
+      const named = resources.get(kind);
+      return named === undefined ? allowed : new Set([...allowed, ...named]);
+    },
     number: (kind, value) =>
       kept(kind, value) ? stored.number(kind, value) : checkNumber(kind, value),
     place: (value) =>
@@ -250,7 +278,7 @@ function checkKind(
       const number = reading.number("hereBelow", value.value);
       return {
         kind: "hereBelow",
-        resource: checkResource(value.resource, reading.resources),
+        resource: checkResource(value.resource, reading.resources(value.kind)),
         value: number,
       };
     }
@@ -580,7 +608,7 @@ function refuseAddedGoneParts(
 /**
  * A copy of the program built from the closed list; throws on anything outside it. `previous`, the
  * program an edit replaces, lets the conditions the edit left as they were stand as stored, and
- * gives the gone parts the edit may keep.
+ * gives the resources the map of the run lacks and the gone parts the edit may keep.
  */
 export function checkProgram(
   value: unknown,
@@ -603,7 +631,7 @@ export function checkStoredProgram(value: unknown): Program {
   return checkProgramBy(value, storedReading(allowedResources(null)));
 }
 
-/** A copy of the program built from the closed list, its conditions read by `reading`. */
+/** A copy of the program built from the closed list, read by `reading`. */
 function checkProgramBy(value: unknown, reading: ConditionReading): Program {
   if (!isObject(value) || !Array.isArray(value.groups))
     throw new ProgramCheckError("program: no list of groups");
@@ -633,7 +661,12 @@ function checkProgramBy(value: unknown, reading: ConditionReading): Program {
         condition: checkTopCondition(rule.condition, reading),
         action: meantAsGone(rule.action)
           ? checkGonePart(rule.action)
-          : checkAction(rule.action, reading.resources),
+          : checkAction(
+              rule.action,
+              reading.resources(
+                isObject(rule.action) ? rule.action.kind : undefined,
+              ),
+            ),
       };
     });
     return { id, name: group.name, condition, rules };

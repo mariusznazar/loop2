@@ -334,33 +334,12 @@ for (const layout of Object.keys(LAYOUTS))
     });
   });
 
-/**
- * `knownGame` whose copy holds its groups with every rule „Zawsze → Eksploruj”: the game takes no edit of a
- * copy that names a resource the map of the run does not hold, as rules of every action do.
- */
-function runExploring() {
-  const state = knownGame();
-  const { copy } = state.run;
-  const groups = copy.program.groups.map((group) => ({
-    ...group,
-    rules: group.rules.map(({ id }) => ({
-      id,
-      condition: { kind: "always" },
-      action: { kind: "explore" },
-    })),
-  }));
-  const program = { ...copy.program, groups };
-  return { ...state, run: { ...state.run, copy: { ...copy, program } } };
-}
-
 // Catches the header of a copied group left under the bar of tabs, which is held at the top of the window, so
 // that the player sees rules and not whose they are.
 test("a group copied in a map run stands with its header under the bar of tabs in the phone layout", async () => {
   // decision: D-75 "A new scenario comes with the fix of a defect that only a browser shows."
   // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a copy of the group with its rules, in their order, right under it and brings back the list with the copy unfolded and in sight"
-  const owner = await game.newPlayer();
-  await owner.putState(runExploring());
-  await game.onPage({ layout: "phone", player: owner }, async ({ page }) => {
+  await game.onPage({ layout: "phone", player }, async ({ page }) => {
     await openGame(page, game.origin(), SCREENS.run);
     const headers = page.locator(`${OPEN_SCREEN} .rule-list-header`);
     const count = await headers.count();
