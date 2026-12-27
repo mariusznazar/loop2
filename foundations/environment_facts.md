@@ -723,6 +723,12 @@ StrykerJS 10.0.0 limits its initial test run to 5 minutes unless its configurati
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § dryRunTimeoutMinutes — "Default: 5" · § dryRunTimeoutMinutes — "Use this option to configure an absolute timeout for the initial test run."; read 2026-12-24 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.run — "for (const testFile of testFiles) {" · § TapTestRunner.run — "const { testResult, coverage } = await this.runFile( testFile, testOptions, );"; read 2026-12-24
 
+## stryker-test-file-patterns
+
+The TAP runner of StrykerJS 10.0.0 takes the entries of `tap.testFiles` as glob patterns and runs the files that match them.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/tap-runner.md § Configuring — "The tap runner will look for files that match the testFiles glob expressions and execute them using the nodeArgs as additional node arguments."; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.init — "this.testFiles = await findTestyLookingFiles(this.options.tap.testFiles);"; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-helper.ts § findTestyLookingFiles — "return glob(globPatterns, { ignore: ['**/node_modules/**'], posix: true });"; read 2026-12-27
+
 ## typescript-nocheck-support
 
 TypeScript 7.0.2 accepts TypeScript files marked `// @ts-nocheck` and emits JavaScript despite type errors in their source.
