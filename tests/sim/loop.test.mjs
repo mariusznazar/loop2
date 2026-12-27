@@ -275,8 +275,8 @@ test("the first map run of an earning loop goes on the program of its row, from 
   assert.deepEqual(result.events, []);
 });
 
-test("starting an earning loop makes its program the one used last and last entered, clears the character's pick of a program, drops the stopped line and leaves the counts, the manual map run and other characters as they were", () => {
-  // decision: D-243 "For that list the start counts as a send: the program becomes the one the character used last and the one with which a character last entered a map, and the pick of the program for that character clears"
+test("starting an earning loop makes its program the map program of the character and the one last entered with, leaves the other characters' programs, drops the stopped line and leaves the counts, the manual map run and other characters as they were", () => {
+  // decision: D-243 "For that list the start counts as a send: the program becomes the map program assigned to the character (D-170) and the one with which a character last entered a map"
   // decision: D-244 "The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were"
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
   const program = programFromRules(rule(ALWAYS, EXPLORE));
@@ -285,15 +285,14 @@ test("starting an earning loop makes its program the one used last and last ente
   state = end(send(state, { mapId: "forest", characterId: 2 }, T0).state).state;
   state = {
     ...state,
-    pickedPrograms: { 1: 1, 2: 1 },
+    mapPrograms: { 1: 9, 2: 1 },
     stoppedLoops: { 1: { exploration: 2 }, 2: { eating: 1 } },
   };
   assert.notEqual(state.ruleCounts, null, "precondition: counts stand");
   const result = startLoop(state, { ...FOREST, programId: 1 }, T0);
   const after = result.state;
-  assert.equal(after.lastUsedPrograms[1], 1);
   assert.equal(after.lastEnteredProgram, 1);
-  assert.deepEqual(after.pickedPrograms, { 2: 1 });
+  assert.deepEqual(after.mapPrograms, { 1: 1, 2: 1 });
   assert.deepEqual(after.stoppedLoops, { 2: { eating: 1 } });
   assert.deepEqual(after.ruleCounts, state.ruleCounts);
   assert.equal(after.countsProgram, state.countsProgram);
@@ -312,8 +311,8 @@ test("an earning loop starts beside a manual map run of another character, which
   assert.deepEqual(Object.keys(result.state.loops), ["1"]);
 });
 
-test("without a program number an earning loop takes the program of the character's row: the pick, else the one used last", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+test("without a program number an earning loop takes the map program assigned to the character, else the suggested one", () => {
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
   let state = game();
   state = editProgram(
@@ -329,17 +328,18 @@ test("without a program number an earning loop takes the program of the characte
       {
         id: 2,
         name: "Drugi",
+        kind: "map",
         program: programFromRules(rule(ALWAYS, EXPLORE)),
       },
     ],
     nextProgramId: 3,
   };
-  const picked = { ...state, pickedPrograms: { 1: 2 } };
+  const picked = { ...state, mapPrograms: { 1: 2 } };
   const byPick = startLoop(picked, FOREST, T0).state;
   assert.deepEqual(byPick.loops[1].program, state.programs[1].program);
-  assert.equal(byPick.lastUsedPrograms[1], 2);
+  assert.equal(byPick.mapPrograms[1], 2);
   const byLast = startLoop(
-    { ...state, lastUsedPrograms: { 1: 2 } },
+    { ...state, lastEnteredProgram: 2 },
     FOREST,
     T0,
   ).state;
@@ -534,14 +534,14 @@ test("an action a manual map run discovers meanwhile enters the earning loop's n
 // D-241: the copy is taken at the start and
 // nothing the player does to the program reaches it, the next map runs of the earning loop included.
 test("editing or deleting the program after the start leaves the earning loop on the content it took, in every later map run", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   let state = game(programFromRules(rule(ALWAYS, EXPLORE)));
   state = {
     ...state,
     programs: [
       ...state.programs,
-      { id: 2, name: "Drugi", program: programFromRules() },
+      { id: 2, name: "Drugi", kind: "map", program: programFromRules() },
     ],
     nextProgramId: 3,
   };

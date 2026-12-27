@@ -1,0 +1,438 @@
+// The camp programs and the two assignments of a character. Expectations come from D-166, D-167, D-169,
+// D-170, D-182, D-206, D-402, D-991 and D-992 in foundations/decisions.md, written out here.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { carriedSave } from "../../dist/browser/sim/carried-save.js";
+import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { judgeOnSeeds } from "../../dist/browser/sim/judging.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
+import { conditionNumber } from "../../dist/browser/sim/program.js";
+import {
+  campProgramOf,
+  copyProgram,
+  createProgram,
+  deleteProgram,
+  editProgram,
+  pickCampProgram,
+  pickProgram,
+  renameProgram,
+  rowProgram,
+  suggestedProgramName,
+  switchProgram,
+  teamProgram,
+} from "../../dist/browser/sim/programs.js";
+import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import {
+  completedByAll,
+  completeUnderstanding,
+  newKnowingGame,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
+
+const T0 = 1_760_000_000_000;
+const ALWAYS = { kind: "always" };
+const READY_RULE = {
+  id: 1,
+  condition: { kind: "satietyBelow", value: 30 },
+  action: { kind: "eat", item: "berry" },
+};
+const NO_PLAN = { take: [], bring: [] };
+
+/** The knowing game of Ala (1) and Bartek (2) with program 1 of a map, camp programs 2 and 3 and program 4 of a map. */
+function team() {
+  let state = createCharacter(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+    "Bartek",
+  ).state;
+  state = createProgram(state, "camp").state;
+  state = createProgram(state, "camp").state;
+  return createProgram(state).state;
+}
+
+const rowsOf = (state) =>
+  state.programs.map(({ id, name, kind }) => [id, name, kind]);
+
+/** The state with the one rule of camp program 2 made of `condition` and `action`. */
+const written = (state, condition, action) => {
+  const { program } = state.programs.find(({ id }) => id === 2);
+  const [group] = program.groups;
+  return editProgram(state, 2, {
+    ...program,
+    groups: [{ ...group, rules: [{ id: 1, condition, action }] }],
+  }).state;
+};
+
+test("both kinds stand on one list in the order they were made, camp programs named „Obóz”, „Obóz 2” by the first free number", () => {
+  // decision: D-991 "Both kinds stand on one list in the order in which they were made"
+  // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number, and a new camp program „Obóz”, „Obóz 2” and on in the same way"
+  const state = team();
+  assert.deepEqual(rowsOf(state), [
+    [1, "Program", "map"],
+    [2, "Obóz", "camp"],
+    [3, "Obóz 2", "camp"],
+    [4, "Program 2", "map"],
+  ]);
+  const freed = deleteProgram(state, 2).state;
+  assert.equal(suggestedProgramName(freed.programs, "camp"), "Obóz");
+  const renamed = renameProgram(state, 2, "OBÓZ 3").state;
+  assert.equal(suggestedProgramName(renamed.programs, "camp"), "Obóz");
+  const both = renameProgram(state, 2, "obóz").state;
+  assert.equal(suggestedProgramName(both.programs, "camp"), "Obóz 3");
+});
+
+test("a new camp program holds „Grupa 1” under „Zawsze” with the ready rule and no trip plan", () => {
+  // decision: D-167 "A new camp program holds that rule group with the rule „Sytość poniżej 30 → Zjedz — Jagoda”, which the player can change or delete"
+  // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty, and a camp program has no trip plan"
+  assert.deepEqual(team().programs[1], {
+    id: 2,
+    name: "Obóz",
+    kind: "camp",
+    program: {
+      groups: [
+        { id: 1, name: "Grupa 1", condition: ALWAYS, rules: [READY_RULE] },
+      ],
+      tripPlan: NO_PLAN,
+      nextGroupId: 2,
+      nextRuleId: 2,
+    },
+    contentRevision: 0,
+  });
+});
+
+test("a camp program made before its ready rule is discovered is empty, and stays so after the discovery", () => {
+  // decision: D-167 "Where the player has not yet discovered that condition, that action or that item, the group is empty, and the rule does not come into it later by itself"
+  const known = {
+    conditions: ["always", "satietyBelow"],
+    actions: ["explore", "eat"],
+    items: ["berry"],
+  };
+  const without = (list, gone) => ({
+    ...known,
+    [list]: known[list].filter((id) => id !== gone),
+  });
+  const rulesWith = (understanding) =>
+    createProgram(
+      { ...newGame(), understanding: completeUnderstanding(understanding) },
+      "camp",
+    ).state.programs[1].program;
+  assert.equal(rulesWith(known).groups[0].rules.length, 1);
+  for (const [list, gone] of [
+    ["conditions", "satietyBelow"],
+    ["actions", "eat"],
+    ["items", "berry"],
+  ]) {
+    const program = rulesWith(without(list, gone));
+    assert.deepEqual(program.groups[0].rules, [], gone);
+    assert.equal(program.nextRuleId, 1, gone);
+  }
+  const early = createProgram(newGame(), "camp").state;
+  const later = {
+    ...early,
+    understanding: completeUnderstanding(known),
+  };
+  const grown = createProgram(later, "camp").state;
+  assert.deepEqual(grown.programs[1].program.groups[0].rules, []);
+  assert.deepEqual(grown.programs[2].program.groups[0].rules, [READY_RULE]);
+});
+
+test("a copy has the kind of its original", () => {
+  // decision: D-991 "The player picks the kind when making the program, with „Nowy program” or „Nowy program obozowy” (D-167), it never changes afterwards, and a program „Kopiuj” makes is of the kind of the program it copies"
+  const state = team();
+  assert.deepEqual(rowsOf(copyProgram(state, 2).state).at(-1), [
+    5,
+    "Obóz (2)",
+    "camp",
+  ]);
+  assert.deepEqual(rowsOf(copyProgram(state, 1).state).at(-1), [
+    5,
+    "Program (2)",
+    "map",
+  ]);
+  assert.equal(
+    written(state, ALWAYS, READY_RULE.action).programs[1].kind,
+    "camp",
+  );
+});
+
+test("a camp program takes each action and condition of the camp and refuses every other", () => {
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  const state = team();
+  for (const action of [
+    { kind: "eat", item: "mushroom" },
+    { kind: "lightCampfire" },
+    { kind: "flintCampfire" },
+    { kind: "feedCampfire", item: "stick" },
+    { kind: "craft", item: "rope" },
+  ])
+    assert.deepEqual(
+      written(state, ALWAYS, action).programs[1].program.groups[0].rules[0]
+        .action,
+      action,
+    );
+  for (const action of [
+    { kind: "craftCampfire" },
+    { kind: "explore" },
+    { kind: "gather", resource: "berry" },
+    { kind: "lightItem", item: "torch" },
+    { kind: "repair", item: "club" },
+    { kind: "drop", item: "stick" },
+  ])
+    assert.throws(
+      () => written(state, ALWAYS, action),
+      /camp program/,
+      action.kind,
+    );
+  const joined = {
+    connective: "any",
+    parts: [
+      { kind: "satietyBelow", value: 40, opposite: true },
+      {
+        connective: "all",
+        parts: [
+          { kind: "natureEnergyBelow", value: 20 },
+          { kind: "itemBelow", item: "stick", value: 60, opposite: true },
+          { kind: "campfireLeftBelow", value: 1440 },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(
+    written(state, joined, READY_RULE.action).programs[1].program.groups[0]
+      .rules[0].condition,
+    joined,
+  );
+  for (const condition of [
+    { kind: "healthBelow", value: 40 },
+    { kind: "backpackRoomBelow", value: 1 },
+    { kind: "hereBelow", resource: "berry", value: 1 },
+    { kind: "awayFromCampfire" },
+    {
+      connective: "all",
+      parts: [ALWAYS, { kind: "temperatureBelow", value: 36 }],
+    },
+  ])
+    assert.throws(
+      () => written(state, condition, READY_RULE.action),
+      /camp program/,
+      JSON.stringify(condition),
+    );
+});
+
+test("a camp program refuses a trip plan", () => {
+  // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty, and a camp program has no trip plan"
+  const state = team();
+  const { program } = state.programs[1];
+  for (const list of ["take", "bring"])
+    assert.throws(
+      () =>
+        editProgram(state, 2, {
+          ...program,
+          tripPlan: { ...NO_PLAN, [list]: [{ item: "stick", count: 1 }] },
+        }),
+      /camp program/,
+    );
+});
+
+test("at the camp the stock takes up to 60 and the campfire up to 1440, on a map 50 and 120", () => {
+  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds"
+  // decision: D-992 "„Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes"
+  assert.equal(conditionNumber("itemBelow", "camp").max, 60);
+  assert.equal(conditionNumber("itemBelow").max, 50);
+  assert.equal(conditionNumber("campfireLeftBelow", "camp").max, 1440);
+  assert.equal(conditionNumber("campfireLeftBelow").max, 120);
+  const state = team();
+  const stock = (value) => ({ kind: "itemBelow", item: "stick", value });
+  const fire = (value) => ({ kind: "campfireLeftBelow", value });
+  for (const [condition, over] of [
+    [stock(60), stock(61)],
+    [fire(1440), fire(1441)],
+  ]) {
+    written(state, condition, READY_RULE.action);
+    assert.throws(
+      () => written(state, over, READY_RULE.action),
+      /not a number/,
+    );
+  }
+  const onMap = (condition) => {
+    const { program } = state.programs[0];
+    return editProgram(state, 1, {
+      ...program,
+      nextRuleId: 2,
+      groups: [
+        {
+          ...program.groups[0],
+          rules: [{ id: 1, condition, action: { kind: "explore" } }],
+        },
+      ],
+    });
+  };
+  assert.throws(() => onMap(stock(60)), /not a number/);
+  assert.throws(() => onMap(fire(121)), /not a number/);
+});
+
+test("a character's two programs are assigned apart, and „bez programu” takes the camp program away", () => {
+  // decision: D-170 "„Program w obozie” holds „bez programu” first, which stands there until the player picks a camp program and again once that program is deleted"
+  const state = team();
+  assert.equal(campProgramOf(state, 1), undefined);
+  const both = pickCampProgram(pickProgram(state, 1, 4).state, 1, 3).state;
+  assert.deepEqual([both.mapPrograms, both.campPrograms], [{ 1: 4 }, { 1: 3 }]);
+  assert.equal(rowProgram(both, 1).id, 4);
+  assert.equal(campProgramOf(both, 1).id, 3);
+  assert.equal(campProgramOf(both, 2), undefined);
+  assert.equal(campProgramOf(deleteProgram(both, 3).state, 1), undefined);
+  assert.equal(rowProgram(deleteProgram(both, 4).state, 1).id, 1);
+  assert.deepEqual(pickCampProgram(both, 1, null).state.campPrograms, {});
+  assert.throws(() => pickCampProgram(state, 9, 2), /no character 9/);
+  assert.throws(() => pickCampProgram(state, 1, 9), /no program 9/);
+});
+
+test("an assignment made during a map run leaves the run and its copy as they were", () => {
+  // decision: D-170 "A character has two programs assigned to it, a map program and a camp program (D-991), and the player assigns both on the screen Postać, on the select lists „Program na mapę” and „Program w obozie” of its header card (D-446), also while the character is in a map run or an earning loop, which goes on with its own copy"
+  const sent = send(team(), { mapId: "forest", characterId: 1 }, T0).state;
+  const picked = pickCampProgram(pickProgram(sent, 1, 4).state, 1, 2).state;
+  assert.equal(picked.run, sent.run);
+  assert.equal(picked.run.copy.programId, 1);
+  assert.equal(rowProgram(picked, 1).id, 4);
+});
+
+test("no act of a map takes a camp program, and the camp takes no map program", () => {
+  // decision: D-991 "A camp program enters no manual map run and no earning loop, is judged on no seeds (D-439) and is no program to switch the character to during a map run, and a map program is not assigned to a character for the camp"
+  const state = team();
+  const ids = { mapId: "forest", characterId: 1, programId: 2 };
+  assert.throws(() => send(state, ids, T0), /no map program 2/);
+  assert.throws(() => judgeOnSeeds(state, ids), /no map program 2/);
+  assert.throws(() => pickProgram(state, 1, 2), /no map program/);
+  assert.throws(() => pickCampProgram(state, 1, 1), /no camp program/);
+  const ran = completedByAll({
+    ...state,
+    solvedMaps: ["forestEdge", "forest"],
+  });
+  assert.equal(startLoop(ran, ids, T0).state, ran);
+  assert.notEqual(startLoop(ran, { ...ids, programId: 4 }, T0).state, ran);
+  const sent = send(state, { ...ids, programId: 1 }, T0).state;
+  assert.throws(() => switchProgram(sent, 2), /no map program/);
+  assert.equal(switchProgram(sent, 4).state.run.copy.programId, 4);
+});
+
+test("the suggested program is the first map program, never a camp one before it", () => {
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
+  const state = deleteProgram(team(), 1).state;
+  assert.deepEqual(
+    state.programs.map(({ id }) => id),
+    [2, 3, 4],
+  );
+  assert.equal(teamProgram(state).id, 4);
+  assert.equal(rowProgram(state, 1).id, 4);
+});
+
+test("the last map program stays, and every camp program can go", () => {
+  // decision: D-167 "The last map program stays on the list, „Usuń” leaving it in place, while the list may hold no camp program at all"
+  const oneMap = deleteProgram(team(), 4).state;
+  assert.throws(() => deleteProgram(oneMap, 1), /the last map program/);
+  const noCamp = deleteProgram(deleteProgram(oneMap, 2).state, 3).state;
+  assert.deepEqual(rowsOf(noCamp), [[1, "Program", "map"]]);
+});
+
+test("„Programy” of „Zacznij od nowa” takes the camp programs too and leaves one empty map program", () => {
+  // decision: D-402 "„Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty map program, the map run and the loops going on with their copies."
+  const before = pickCampProgram(pickProgram(team(), 1, 4).state, 1, 2).state;
+  const onlyPrograms = {
+    characters: false,
+    chest: false,
+    maps: false,
+    discoveries: false,
+    programs: true,
+  };
+  const { state } = resetByScope(before, onlyPrograms, T0);
+  assert.deepEqual(rowsOf(state), [[5, "Program", "map"]]);
+  assert.deepEqual([state.mapPrograms, state.campPrograms], [{}, {}]);
+});
+
+test("the kind of a program and both assignments stand in the save and come back from it", () => {
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters"
+  const state = {
+    ...pickCampProgram(pickProgram(team(), 1, 4).state, 1, 2).state,
+    saveTimeMs: T0,
+  };
+  const document = JSON.parse(JSON.stringify(savedGame(state)));
+  assert.equal(document.version, 35);
+  const loaded = loadSavedGame(document);
+  assert.equal(loaded.ok, true);
+  assert.deepEqual(rowsOf(loaded.state), rowsOf(state));
+  assert.deepEqual(loaded.state.mapPrograms, { 1: 4 });
+  assert.deepEqual(loaded.state.campPrograms, { 1: 2 });
+});
+
+/** The document of `team()` changed by `change` and carried, as one the strict load refused. */
+function rescued(change) {
+  const document = JSON.parse(
+    JSON.stringify(savedGame({ ...team(), saveTimeMs: T0 })),
+  );
+  change(document.game);
+  const answer = carriedSave(document, T0);
+  assert.equal(answer.kind, "carried");
+  return answer;
+}
+
+test("a rescued camp program loses its trip plan, and what does not belong to the camp becomes a gone part", () => {
+  // invariant: saved-game-reader
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  const { state } = rescued((game) => {
+    const { program } = game.programs[1];
+    program.tripPlan.take = [{ item: "stick", count: 3 }];
+    program.nextRuleId = 4;
+    program.groups[0].rules = [
+      { id: 1, condition: ALWAYS, action: { kind: "explore" } },
+      {
+        id: 2,
+        condition: { kind: "healthBelow", value: 40 },
+        action: READY_RULE.action,
+      },
+      {
+        id: 3,
+        condition: { kind: "itemBelow", item: "fish", value: 5 },
+        action: READY_RULE.action,
+      },
+    ];
+    game.campPrograms = { 1: 2, 2: 1 };
+    game.mapPrograms = { 1: 2, 2: 4 };
+    game.lastEnteredProgram = 2;
+  });
+  assert.equal(state.programs[1].kind, "camp");
+  assert.deepEqual(state.programs[1].program.tripPlan, NO_PLAN);
+  assert.deepEqual(
+    state.programs[1].program.groups[0].rules.map(({ condition, action }) => [
+      condition,
+      action,
+    ]),
+    [
+      [ALWAYS, { gone: "Eksploruj" }],
+      [{ gone: "Zdrowie poniżej 40 pkt" }, READY_RULE.action],
+      [{ gone: "Zapas w skrzynce poniżej 5 szt. · fish" }, READY_RULE.action],
+    ],
+  );
+  assert.deepEqual(state.campPrograms, { 1: 2 });
+  assert.deepEqual(state.mapPrograms, { 2: 4 });
+  assert.equal(state.lastEnteredProgram, null);
+});
+
+test("a save with no map program to keep gets one empty map program", () => {
+  // decision: D-206 "In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one"
+  const { state } = rescued((game) => {
+    game.programs = [
+      game.programs[1],
+      { ...game.programs[0], program: "nothing" },
+    ];
+  });
+  assert.deepEqual(
+    state.programs.map(({ name, kind }) => [name, kind]),
+    [
+      ["Obóz", "camp"],
+      ["Program", "map"],
+    ],
+  );
+  assert.deepEqual(state.programs[1].program.groups, [
+    { id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] },
+  ]);
+});

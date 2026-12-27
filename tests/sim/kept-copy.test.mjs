@@ -13,6 +13,7 @@ const WANDERING = programFromRules(rule(ALWAYS, { kind: "wander" }));
 const saved = (id, name, program) => ({
   id,
   name,
+  kind: "map",
   program,
   contentRevision: 0,
 });

@@ -138,7 +138,7 @@ test("a change of the rules or of the program in an attack gives the whole encou
     ...state,
     programs: [
       ...state.programs,
-      { id: 2, name: "Unik", program: DODGE, contentRevision: 0 },
+      { id: 2, name: "Unik", kind: "map", program: DODGE, contentRevision: 0 },
     ],
     nextProgramId: 3,
   };

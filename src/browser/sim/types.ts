@@ -197,6 +197,12 @@ export type Program = {
 export type ProgramId = number;
 
 /**
+ * Where a character works by a program: `map` on a map, `camp` at the camp. It is chosen when the
+ * program is made and never changes.
+ */
+export type ProgramKind = "map" | "camp";
+
+/**
  * A program of the player's list (D-442). Its content revision is 0 when the program is made and
  * one higher at each save after which its rules, rule groups with their order or trip plan differ;
  * it is no part of the content.
@@ -204,6 +210,8 @@ export type ProgramId = number;
 export type SavedProgram = {
   id: ProgramId;
   name: string;
+  kind: ProgramKind;
+  /** The trip plan of a camp program is empty, since a camp program has none. */
   program: Program;
   contentRevision: number;
 };
@@ -804,14 +812,14 @@ export type Team = {
 };
 
 export type GameState = {
-  /** The player's programs in the order they were created; never empty. */
+  /** The player's programs in the order they were created; at least one is a map program. */
   programs: SavedProgram[];
   /** The number the next created program takes. */
   nextProgramId: ProgramId;
-  /** Per character, the program picked for it in the card „Wyślij na wyprawę”, not yet sent with (D-170). */
-  pickedPrograms: Partial<Record<CharacterId, ProgramId>>;
-  /** Per character, the program it used last. */
-  lastUsedPrograms: Partial<Record<CharacterId, ProgramId>>;
+  /** Per character, the map program assigned to it (D-170); none before the first pick or send. */
+  mapPrograms: Partial<Record<CharacterId, ProgramId>>;
+  /** Per character, the camp program assigned to it; none before the first pick. */
+  campPrograms: Partial<Record<CharacterId, ProgramId>>;
   /** The program with which a character last entered a map; null before the first send. */
   lastEnteredProgram: ProgramId | null;
   /** What the player has discovered; never changed by creating, sending, restarting, ending or death. */

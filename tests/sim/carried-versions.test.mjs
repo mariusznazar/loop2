@@ -1,9 +1,9 @@
-// The carried versions: one full document each of versions 24 to 33 carried into a new game,
+// The carried versions: one full document each of versions 24 to 34 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 33 in `carried-document-30.mjs`, `carried-document-31.mjs`,
-// `carried-document-32.mjs` and `carried-document-33.mjs`.
+// versions 30 to 34 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// `carried-document-32.mjs`, `carried-document-33.mjs` and `carried-document-34.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -35,6 +35,7 @@ import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
+import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -137,6 +138,39 @@ test("the document of version 33 is carried, and the strict load refuses it as o
     reason: "version",
   });
   assert.equal(carried(DOCUMENT_OF_33).report.rescued, false);
+});
+
+test("the document of version 34 is carried with every program a map program, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-206 "In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_34)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_34);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(
+    state.programs.map(({ name, kind }) => [name, kind]),
+    [
+      ["Program", "map"],
+      ["Las nocą", "map"],
+      ["Trzy czasowniki", "map"],
+      ["Program 2 (z wyprawy)", "map"],
+    ],
+  );
+  // Character 2 had program 3 picked; character 1 used last a program deleted since.
+  assert.deepEqual(state.mapPrograms, { 2: 3 });
+  assert.deepEqual(state.campPrograms, {});
+});
+
+test("the program picked for a character stands before the one it used last, which stands where no pick was", () => {
+  // decision: D-206 "In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one"
+  const document = edited(DOCUMENT_OF_34, (game) => {
+    game.pickedPrograms = { 2: 3 };
+    game.lastUsedPrograms = { 1: 4, 2: 1 };
+  });
+  assert.deepEqual(carried(document).state.mapPrograms, { 1: 4, 2: 3 });
 });
 
 test("the document of version 24 keeps its characters and its programs, and names the lost skill of Ala alone", () => {

@@ -5,7 +5,7 @@ import { MAPS, type MapId } from "./data/maps.js";
 import { programOf, type GameResult } from "./game.js";
 import { teamAfterDeath } from "./resurrection.js";
 import { mapRunEnded } from "./run-end.js";
-import { programById, rowProgram } from "./programs.js";
+import { mapProgramById, rowProgram } from "./programs.js";
 import { mixSeed, nextSeed } from "./random.js";
 import { requireSafeMoment } from "./safe-moment.js";
 import { newMapRun, stepMinute, type GameEvent } from "./run.js";
@@ -116,12 +116,12 @@ function beginRun(
  * itself (D-490): the first
  * map run, seeded from the last seed and `realMs` as a send is, which becomes the last seed. The
  * earning loop carries the content of the program numbered `ids.programId`, or of the character's row where
- * none is given, and nothing else of it. That program becomes the character's program used last and
- * the one with which a character last entered a map, the character's pick is cleared and its entry
+ * none is given, and nothing else of it. That program becomes the character's map program and
+ * the one with which a character last entered a map, the character's entry
  * of `stoppedLoops` goes, and so do the slots the player changed (D-460). The first map run starts
  * with the character's gear. The rule counts and the program they stand beside stay as they were, and
  * no event leaves. A map unknown, a character the team does not list or one that has not completed
- * the map, one in an earning loop or in the manual map run, and a program not on the list are refused with the very state.
+ * the map, one in an earning loop or in the manual map run, and a number that is no map program's of the list are refused with the very state.
  */
 export function startLoop(
   state: GameState,
@@ -144,7 +144,7 @@ export function startLoop(
   const chosen =
     programId === undefined
       ? rowProgram(state, characterId)
-      : programById(state.programs, programId);
+      : mapProgramById(state.programs, programId);
   if (!chosen) return refused;
   const seed = mixSeed(state.lastSeed, realMs);
   const started = beginRun(
@@ -156,8 +156,6 @@ export function startLoop(
     state.team.chest,
     state.team.chestPieces,
   );
-  const pickedPrograms = { ...state.pickedPrograms };
-  delete pickedPrograms[characterId];
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
   const cleared =
@@ -169,11 +167,7 @@ export function startLoop(
       {
         ...cleared,
         lastSeed: seed,
-        pickedPrograms,
-        lastUsedPrograms: {
-          ...state.lastUsedPrograms,
-          [characterId]: chosen.id,
-        },
+        mapPrograms: { ...state.mapPrograms, [characterId]: chosen.id },
         lastEnteredProgram: chosen.id,
         stoppedLoops,
         team: {

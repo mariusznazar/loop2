@@ -2,6 +2,7 @@
 // has is translated by its former name or becomes a gone part (D-547), and a program that cannot be
 // kept is lost by its name. It reads own data properties alone and throws for no value of a document.
 import { itemTargets } from "./action-targets.js";
+import { programConditionDef, programTakesAction } from "./camp-programs.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
 import { ACTIONS } from "./data/actions.js";
 import {
@@ -9,7 +10,7 @@ import {
   CREATED_ARCHETYPE,
   type ArchetypeId,
 } from "./data/archetypes.js";
-import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
+import type { ConditionDef } from "./data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import {
@@ -46,7 +47,14 @@ import {
 import type { SkillId } from "./data/skills.js";
 import { givenName, identity, orNothing } from "./saved-game.js";
 import { skillsGrowing } from "./skills.js";
-import type { Action, Program, ProgramId, SavedProgram } from "./types.js";
+import type {
+  Action,
+  Condition,
+  Program,
+  ProgramId,
+  ProgramKind,
+  SavedProgram,
+} from "./types.js";
 
 /** The mage is the archetype a character is created with; the others are the archetypes it is not. */
 const mageSkills: readonly SkillId[] =
@@ -91,7 +99,7 @@ function mageSkipsRule(action: Action): boolean {
 
 /** What the reader gives of a list of programs. */
 export type CarriedPrograms = {
-  /** Never empty: with no program kept, one empty program as a new game holds. */
+  /** At least one a map program: with none kept, one empty program as a new game holds. */
   programs: SavedProgram[];
   nextProgramId: ProgramId;
   /** The names of the programs that could not be kept. */
@@ -250,15 +258,13 @@ function conditionField(
 }
 
 /** A condition's name; a number the kind takes and the document holds unreadably is left out. */
-function conditionWords({
-  answer,
-  value,
-  namedOpposite,
-  targets,
-}: ProgramElement): string {
+function conditionWords(
+  { answer, value, namedOpposite, targets }: ProgramElement,
+  programKind: ProgramKind,
+): string {
   const def: ConditionDef | undefined =
     answer.kind === "today"
-      ? CONDITIONS[answer.id as keyof typeof CONDITIONS]
+      ? programConditionDef(programKind, answer.id as Condition["kind"])
       : undefined;
   const takesNumber = !def || def.defaultValue !== undefined;
   const field = conditionField(def, targets);
@@ -278,15 +284,17 @@ function conditionWords({
   });
 }
 
-function carriedAction(
-  value: unknown,
-  source: FormerSource | undefined,
-): unknown {
+/** What the reader of a program's parts reads them by: the kind of the program and the former names. */
+type Reading = { kind: ProgramKind; source: FormerSource | undefined };
+
+/** An action of the program, or a gone part where the data or the program's kind do not take it. */
+function carriedAction(value: unknown, { kind, source }: Reading): unknown {
   if (isPlainObject(value) && ownData(value, "gone"))
     return { gone: ownField(value, "gone") };
   const read = element(value, "actions", source);
   const now = translated(read);
-  return admitted(() => checkAction(now, allowedResources(null)))
+  return admitted(() => checkAction(now, allowedResources(null))) &&
+    programTakesAction(kind, (now as Action).kind)
     ? now
     : { gone: actionWords(read) };
 }
@@ -304,45 +312,41 @@ function probe(condition: unknown): object {
 /** A condition that is no list and no gone part. */
 function carriedClosedCondition(
   value: unknown,
-  source: FormerSource | undefined,
+  { kind, source }: Reading,
 ): unknown {
   const read = element(value, "conditions", source);
   const now = translated(read);
-  return admitted(() => checkStoredProgram(probe(now)))
+  return admitted(() => checkStoredProgram(probe(now), kind))
     ? now
-    : { gone: conditionWords(read) };
+    : { gone: conditionWords(read, kind) };
 }
 
 /**
  * A list of conditions standing `depth` deep, the depth checked before its parts are read, so no
  * value takes the reader deeper than the bound (D-491).
  */
-function carriedList(
-  value: unknown,
-  depth: number,
-  source: FormerSource | undefined,
-): unknown {
+function carriedList(value: unknown, depth: number, reading: Reading): unknown {
   if (depth > CONDITION_DEPTH_BOUND) unkept();
   const connective = textOf(ownField(value, "connective"));
   const parts = listOf(ownField(value, "parts"));
-  const now = formerIdentifier("connectives", connective, source);
+  const now = formerIdentifier("connectives", connective, reading.source);
   if (now.kind === "gone") return { gone: now.name };
   return {
     connective: now.id,
-    parts: parts.map((part) => carriedCondition(part, depth + 1, source)),
+    parts: parts.map((part) => carriedCondition(part, depth + 1, reading)),
   };
 }
 
 function carriedCondition(
   value: unknown,
   depth: number,
-  source: FormerSource | undefined,
+  reading: Reading,
 ): unknown {
   if (!isPlainObject(value)) unkept();
   if (ownData(value, "gone")) return { gone: ownField(value, "gone") };
   return ownData(value, "kind")
-    ? carriedClosedCondition(value, source)
-    : carriedList(value, depth, source);
+    ? carriedClosedCondition(value, reading)
+    : carriedList(value, depth, reading);
 }
 
 /** A position of a trip list without its count: today's item, or a gone part under its name. */
@@ -378,17 +382,24 @@ function carriedTripList(
   return [...merged.values()];
 }
 
-/** The content of one program built anew from what the document holds, for the check to read. */
-function rebuilt(value: unknown, source: FormerSource | undefined): object {
+/**
+ * The content of one program built anew from what the document holds, for the check to read. A camp
+ * program has no trip plan, so its lists come out empty whatever the document holds.
+ */
+function rebuilt(value: unknown, reading: Reading): object {
   const plan = ownField(value, "tripPlan");
   const condition = (held: unknown) =>
-    carriedCondition(ownField(held, "condition"), 1, source);
+    carriedCondition(ownField(held, "condition"), 1, reading);
+  const tripList = (list: "take" | "bring") =>
+    reading.kind === "camp"
+      ? []
+      : carriedTripList(ownField(plan, list), reading.source);
   return {
     nextGroupId: ownField(value, "nextGroupId"),
     nextRuleId: ownField(value, "nextRuleId"),
     tripPlan: {
-      take: carriedTripList(ownField(plan, "take"), source),
-      bring: carriedTripList(ownField(plan, "bring"), source),
+      take: tripList("take"),
+      bring: tripList("bring"),
     },
     groups: listOf(ownField(value, "groups")).map((group) => ({
       id: ownField(group, "id"),
@@ -397,19 +408,16 @@ function rebuilt(value: unknown, source: FormerSource | undefined): object {
       rules: listOf(ownField(group, "rules")).map((rule) => ({
         id: ownField(rule, "id"),
         condition: condition(rule),
-        action: carriedAction(ownField(rule, "action"), source),
+        action: carriedAction(ownField(rule, "action"), reading),
       })),
     })),
   };
 }
 
 /** One program's content as the check of a stored program gives it, or nothing where it is lost. */
-function carriedProgram(
-  value: unknown,
-  source: FormerSource | undefined,
-): Program | undefined {
+function carriedProgram(value: unknown, reading: Reading): Program | undefined {
   try {
-    return checkStoredProgram(rebuilt(value, source));
+    return checkStoredProgram(rebuilt(value, reading), reading.kind);
   } catch (error) {
     if (error instanceof Unkept || error instanceof ProgramCheckError)
       return undefined;
@@ -442,7 +450,8 @@ export function namesPassedOver(programs: readonly SavedProgram[]): string[] {
 /**
  * The programs of an old document from its list and its counter of program numbers. A name already
  * borne by a program carried before is numbered, and an unreadable one gives way to the name of a
- * new program (D-169); each program starts at content revision 0 (D-442). `source` gives the former
+ * new program (D-169); each program starts at content revision 0 (D-442). A program whose `kind` is
+ * not `camp`, as every program of a version before the kinds, is a map program. `source` gives the former
  * names, the game's own where none is given.
  */
 export function carriedPrograms(
@@ -455,21 +464,28 @@ export function carriedPrograms(
   const held: unknown[] = [];
   const lost: string[] = [];
   const taken = new Set<string>();
-  const keep = (documentNumber: unknown, name: string, program: Program) => {
+  const keep = (
+    documentNumber: unknown,
+    name: string,
+    kind: ProgramKind,
+    program: Program,
+  ) => {
     const free = freeName(taken, name);
     taken.add(free.toLowerCase());
     held.push(documentNumber);
-    kept.push({ id: 0, name: free, program, contentRevision: 0 });
+    kept.push({ id: 0, name: free, kind, program, contentRevision: 0 });
   };
   for (const item of items ?? []) {
+    const kind = ownField(item, "kind") === "camp" ? "camp" : "map";
     const name =
       orNothing(() => givenName(ownField(item, "name"))) ??
-      suggestedProgramName(kept);
-    const program = carriedProgram(ownField(item, "program"), source);
-    if (program) keep(ownField(item, "id"), name, program);
+      suggestedProgramName(kept, kind);
+    const program = carriedProgram(ownField(item, "program"), { kind, source });
+    if (program) keep(ownField(item, "id"), name, kind, program);
     else lost.push(name);
   }
-  if (kept.length === 0) keep(undefined, FIRST_PROGRAM_NAME, emptyProgram());
+  if (!kept.some((saved) => saved.kind === "map"))
+    keep(undefined, FIRST_PROGRAM_NAME, "map", emptyProgram());
   const { numbers, stayed, next } = carriedNumbers(held, counter);
   const programs = kept.map((saved, at) => ({ ...saved, id: numbers[at] }));
   return {

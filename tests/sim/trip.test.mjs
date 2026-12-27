@@ -318,7 +318,7 @@ test("warnings compare desired pieces and the height of the backpack to the map,
 
 test("restart uses the unsaved copy and current stock; unfinished end and death return nothing", () => {
   // invariant: trip-run-end
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included"
   let state = sent();
   const chestAfterEntry = structuredClone(state.team.chest);
   assert.deepEqual(end(state).state.team.chest, chestAfterEntry);
@@ -519,7 +519,7 @@ test("editing a program accepts one piece on each trip list", () => {
 test("program validation rejects duplicate items and bad counts, permits independent lists and large counts", () => {
   // decision: D-181 "The game accepts an item once on each trip list, and the same item can stand on both lists"
   // decision: D-181 "A position's count is a safe integer from 1 up — at most 9007199254740991, the largest integer a saved game state holds exactly — and below that bound its upper range is left to reality's clipping of the plan"
-  // decision: D-182 "The program of a new game and a newly created program have both trip lists empty"
+  // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty"
   const program = emptyProgram();
   assert.deepEqual(program.tripPlan, { take: [], bring: [] });
   assert.deepEqual(

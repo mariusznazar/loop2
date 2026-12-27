@@ -303,7 +303,7 @@ const makeProgram = () => ({
   nextRuleId: 2,
 });
 const makeState = () => ({
-  programs: [{ id: 1, name: "Program", program: makeProgram() }],
+  programs: [{ id: 1, name: "Program", kind: "map", program: makeProgram() }],
   run: {
     tiles: [{ at: { q: 0, r: 0 }, stock: { stick: 3 } }],
     minute: 1,

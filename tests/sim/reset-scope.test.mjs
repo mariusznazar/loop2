@@ -186,8 +186,8 @@ test("Programy alone leaves one empty program under the next number and the run 
     copy: { ...state.run.copy, programId: null, deletedName: "Program" },
   });
   assert.deepEqual(next.loops, state.loops);
-  assert.deepEqual(next.pickedPrograms, {});
-  assert.deepEqual(next.lastUsedPrograms, {});
+  assert.deepEqual(next.mapPrograms, {});
+  assert.deepEqual(next.campPrograms, {});
   assert.equal(next.lastEnteredProgram, null);
   assert.deepEqual(next.ruleCounts, state.ruleCounts);
   loads(next);

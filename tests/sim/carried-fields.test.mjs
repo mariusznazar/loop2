@@ -1,7 +1,7 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the documents of versions 26 to 33 are checked the same way, under their versions.
+// The fields of the documents of versions 26 to 34 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
@@ -11,6 +11,7 @@ import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
+import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
 import {
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
@@ -25,7 +26,7 @@ const NOW = 1_760_000_100_000;
 
 /** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
 const TABLES =
-  /^game\.(pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
+  /^game\.(mapPrograms|campPrograms|pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
 
 /** The name of the field that the place `path` of `document` stands for. */
 function fieldOf(document, path) {
@@ -364,10 +365,16 @@ const fieldsOfVersion = (frozen) => () => {
   // invariant: saved-game-reader
   // The document alone leaves many fields equal to what a new game holds, so the full documents of
   // the current version stand beside it under its version: only a carrying of that older version
-  // shows that the reader carries a field of it.
+  // shows that the reader carries a field of it. The program a character used last is a field of the
+  // versions before 35 alone, and the frozen documents name a deleted one there, so the full documents
+  // name one their list holds.
   const own = observed([frozen]);
   const beside = observed(
-    made.map((document) => ({ ...document, version: frozen.version })),
+    made.map((document) => ({
+      ...document,
+      version: frozen.version,
+      game: { ...document.game, lastUsedPrograms: { 1: 4 } },
+    })),
   );
   const unaccounted = [...own].filter(([name, field]) => {
     const listed = SKIPPED.some(
@@ -392,6 +399,7 @@ for (const frozen of [
   DOCUMENT_OF_31,
   DOCUMENT_OF_32,
   DOCUMENT_OF_33,
+  DOCUMENT_OF_34,
 ])
   test(
     `every field of the document of version ${frozen.version} is carried or listed as skipped`,

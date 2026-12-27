@@ -50,6 +50,7 @@ import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { newGame, withSaveTime } from "./game.js";
 import { keepCopy, type KeptCopy } from "./kept-copy.js";
 import { keptPieceByPiece } from "./pieces.js";
+import { mapProgramById, programById } from "./programs.js";
 import { resurrectionHasUse } from "./resurrection.js";
 import {
   count,
@@ -68,6 +69,7 @@ import type {
   KnowledgeSeen,
   Pace,
   ProgramId,
+  ProgramKind,
   RunCharacter,
   Team,
   Understanding,
@@ -654,11 +656,12 @@ function openedMaps(
   return { maps: [...maps], lost, read };
 }
 
-/** The program choices, by character, that name a character and a program of the document still carried. */
+/** The programs of `kind` by character that name a character and a program of the document still carried. */
 function choices(
   value: unknown,
   team: CarriedTeam,
   programs: CarriedPrograms,
+  kind: ProgramKind,
 ): Partial<Record<CharacterId, ProgramId>> {
   const kept: Partial<Record<CharacterId, ProgramId>> = {};
   for (const key of textKeys(value)) {
@@ -667,7 +670,8 @@ function choices(
     if (
       String(character) === key &&
       team.documentNumbers.has(character) &&
-      programs.documentNumbers.has(program)
+      programs.documentNumbers.has(program) &&
+      programById(programs.programs, program)?.kind === kind
     )
       kept[character] = program;
   }
@@ -756,15 +760,25 @@ function carriedGame(
   );
   const maps = openedMaps(field("solvedMaps"), closing.team, source);
   const lastEntered = field("lastEnteredProgram") as ProgramId;
+  const assigned = (key: string, kind: ProgramKind) =>
+    choices(ownField(game, key), team, programs, kind);
   const state: GameState = {
     ...base,
     programs: kept.programs,
     nextProgramId: kept.nextProgramId,
-    pickedPrograms: choices(field("pickedPrograms"), team, programs),
-    lastUsedPrograms: choices(field("lastUsedPrograms"), team, programs),
-    lastEnteredProgram: programs.documentNumbers.has(lastEntered)
-      ? lastEntered
-      : null,
+    // A version before the assignments held the pick not yet sent with, which stood before the program
+    // the character used last.
+    mapPrograms: {
+      ...assigned("lastUsedPrograms", "map"),
+      ...assigned("pickedPrograms", "map"),
+      ...assigned("mapPrograms", "map"),
+    },
+    campPrograms: assigned("campPrograms", "camp"),
+    lastEnteredProgram:
+      programs.documentNumbers.has(lastEntered) &&
+      mapProgramById(programs.programs, lastEntered)
+        ? lastEntered
+        : null,
     ...understood(found, closing.team, base),
     team: {
       ...closing.team,

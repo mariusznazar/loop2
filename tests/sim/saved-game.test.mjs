@@ -795,7 +795,7 @@ test("a document of another version is refused as version, whatever its game hol
 });
 
 const HINTS = { shown: ["headquartersSteps"], restored: false };
-const PROGRAMS = [{ id: 1, name: "Program", program: PROGRAM_1 }];
+const PROGRAMS = [{ id: 1, name: "Program", kind: "map", program: PROGRAM_1 }];
 const PROGRAMS_WITH_REVISION = [{ ...PROGRAMS[0], contentRevision: 0 }];
 
 /** A small document of each version of the saved game before the current one, each under its version. */
@@ -1204,7 +1204,7 @@ const CRAFTED = {
       '{"stick":12,"__proto__":{"berry":8}}',
     )),
   "a pick by the key __proto__": (document) =>
-    (document.game.pickedPrograms = JSON.parse('{"__proto__":3}')),
+    (document.game.mapPrograms = JSON.parse('{"__proto__":3}')),
   "the counts with an own __proto__": (document) =>
     (document.game.ruleCounts = JSON.parse(
       '{"1":3,"2":9,"3":4,"4":0,"__proto__":{"5":1}}',
@@ -1338,11 +1338,57 @@ const CRAFTED = {
   "the copy of a listed program with a deleted name": (document) =>
     (document.game.run.copy.programId = 3),
   "a pick for a character not in the team": (document) =>
-    (document.game.pickedPrograms = { 9: 3 }),
+    (document.game.mapPrograms = { 9: 3 }),
   "a pick of a program number never given": (document) =>
-    (document.game.pickedPrograms = { 2: 5 }),
+    (document.game.mapPrograms = { 2: 6 }),
   "a pick by a key that is no number": (document) =>
-    (document.game.pickedPrograms = { Ola: 3 }),
+    (document.game.mapPrograms = { Ola: 3 }),
+  "a camp program as a map program": (document) =>
+    (document.game.mapPrograms = { 2: 5 }),
+  "a map program as a camp program": (document) =>
+    (document.game.campPrograms = { 2: 3 }),
+  "a camp program for a character not in the team": (document) =>
+    (document.game.campPrograms = { 9: 5 }),
+  "a camp program as the one entered with last": (document) =>
+    (document.game.lastEnteredProgram = 5),
+  "a camp program as the one of the copy": (document) => {
+    document.game.run.copy.programId = 5;
+    document.game.run.copy.deletedName = null;
+  },
+  "a program with no kind": (document) => delete document.game.programs[0].kind,
+  "a program of a kind the game has not": (document) =>
+    (document.game.programs[0].kind = "home"),
+  "a program of a kind by an inherited name": (document) =>
+    (document.game.programs[0].kind = "toString"),
+  "camp programs alone": (document) => {
+    document.game.programs = [document.game.programs[3]];
+    document.game.mapPrograms = {};
+    document.game.lastEnteredProgram = null;
+  },
+  "a camp program with a trip plan": (document) =>
+    document.game.programs[3].program.tripPlan.take.push({
+      item: "stick",
+      count: 1,
+    }),
+  "a camp program with an action of a map": (document) =>
+    (document.game.programs[3].program.groups[0].rules[0].action = {
+      kind: "explore",
+    }),
+  "a camp program with a condition of a map": (document) =>
+    (document.game.programs[3].program.groups[0].rules[0].condition = {
+      kind: "healthBelow",
+      value: 30,
+    }),
+  "a camp program with a condition of a map in a list": (document) =>
+    document.game.programs[3].program.groups[0].rules[1].condition.parts.push({
+      kind: "awayFromCampfire",
+    }),
+  "a camp program with a condition of a map at a group": (document) =>
+    (document.game.programs[3].program.groups[0].condition = {
+      kind: "hereBelow",
+      resource: "berry",
+      value: 1,
+    }),
   "counts beside a program during a map run": (document) =>
     (document.game.countsProgram = 1),
   "counts lacking a rule of the copy": (document) =>
@@ -4040,6 +4086,7 @@ test("a program whose number is not below the next program number is refused as 
       document.game.programs.push({
         id: 2,
         name: "Other",
+        kind: "map",
         program: structuredClone(PROGRAM_1),
         contentRevision: 0,
       });

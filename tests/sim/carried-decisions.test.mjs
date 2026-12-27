@@ -106,6 +106,7 @@ function document() {
     game.programs.push({
       id: game.nextProgramId++,
       name,
+      kind: "map",
       program: structuredClone(content),
       contentRevision: 0,
     });
