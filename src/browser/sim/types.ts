@@ -27,26 +27,32 @@ export type Pace = (typeof BALANCE.paces)[number];
 export type Hex = { q: number; r: number };
 
 /**
+ * `opposite` stands for the direction of a condition opposite to the one its kind names: from the
+ * number up, „zajęte” or „jest” (D-376). A condition without it holds in the direction of its kind.
+ */
+type Reversible = { opposite?: true };
+
+/**
  * A condition of the closed list, of a program rule, a rule group or a creature's rule; `value` is
  * the number it compares with, on its kind's step.
  */
 export type Condition =
   | { kind: "always" }
-  | { kind: "hereBelow"; resource: ResourceId; value: number }
-  | { kind: "temperatureBelow"; value: number }
-  | { kind: "satietyBelow"; value: number }
-  | { kind: "natureEnergyBelow"; value: number }
-  | { kind: "itemBelow"; item: ItemId; value: number }
+  | ({ kind: "hereBelow"; resource: ResourceId; value: number } & Reversible)
+  | ({ kind: "temperatureBelow"; value: number } & Reversible)
+  | ({ kind: "satietyBelow"; value: number } & Reversible)
+  | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
+  | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
   /** „Mam co najmniej”: holds from the number of pieces of the item up (D-376). */
   | { kind: "itemAtLeast"; item: ItemId; value: number }
-  | { kind: "campfireLeftBelow"; value: number }
-  | { kind: "healthBelow"; value: number }
-  | { kind: "opponentHealthBelow"; value: number }
-  | { kind: "awayFromCampfire" }
+  | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
+  | ({ kind: "healthBelow"; value: number } & Reversible)
+  | ({ kind: "opponentHealthBelow"; value: number } & Reversible)
+  | ({ kind: "awayFromCampfire" } & Reversible)
   /** „Puste — {miejsce}”: holds where the place of the gear it names holds nothing (D-459). */
-  | { kind: "emptyPlace"; place: GearPlace }
+  | ({ kind: "emptyPlace"; place: GearPlace } & Reversible)
   /** „Napaść możliwa za mniej niż”: holds while fewer minutes are left to the first possible attack (D-376). */
-  | { kind: "attackPossibleWithin"; value: number };
+  | ({ kind: "attackPossibleWithin"; value: number } & Reversible);
 
 /**
  * A list of conditions with one connective (D-491): „wszystkie” or „którykolwiek”. A list among its

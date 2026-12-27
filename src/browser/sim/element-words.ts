@@ -1,6 +1,6 @@
 /**
  * The words of an element's name as the player reads it, composed from pieces: a label, a number
- * with its unit, a target. Pure and free of the view: a reader names an element the data no longer
+ * with its unit, a target, the word of a direction. Pure and free of the view: a reader names an element the data no longer
  * hold whole from the pieces it has, so the simulation holds the composition beside the data.
  */
 
@@ -25,32 +25,38 @@ export function numberText(value: number): string {
 }
 
 /**
- * The pieces of a condition's name: its label, its number and the unit that stands after the number,
+ * The pieces of a condition's name: its label, the word of its direction with the mark that joins it
+ * to the label, where one does, its number and the unit that stands after the number,
  * and its target with the joint that stands before it — „·” for a resource or an item, „—” for a gear
  * place, as the sentences of the program editor write them.
  */
 export type ConditionPieces = {
   label: string;
+  direction?: { word: string; joint?: ":" };
   value?: number;
   unit?: string;
   target?: { name: string; joint: "·" | "—" };
 };
 
 /**
- * A condition's name from its pieces: „Zapas poniżej 8 szt. · Patyk”, „Puste — Głowa”. A piece left out
- * leaves out its own separator and space too, so no dangling „·” or „—” stays behind.
+ * A condition's name from its pieces: „Zapas co najmniej 3 szt. · Patyk”, „Ognisko tutaj: nie ma”,
+ * „Puste — Głowa”. A piece left out leaves out its own separator and space too, so no dangling „:”,
+ * „·” or „—” stays behind.
  */
 export function conditionName({
   label,
+  direction,
   value,
   unit,
   target,
 }: ConditionPieces): string {
+  const way =
+    direction === undefined ? "" : `${direction.joint ?? ""} ${direction.word}`;
   const number =
     value === undefined
       ? ""
       : ` ${numberText(value)}${unit === undefined ? "" : ` ${unit}`}`;
-  const head = `${label}${number}`;
+  const head = `${label}${way}${number}`;
   return target === undefined ? head : `${head} ${target.joint} ${target.name}`;
 }
 

@@ -366,12 +366,15 @@ function nearestCampfireMinutes(run: RunView): number {
   return campfire?.minutesLeft ?? 0;
 }
 
-/** Whether a condition of a program rule holds now. */
-export function conditionHolds(
+/**
+ * Whether a condition holds in the direction its kind names, and `null` where there is nothing
+ * to ask about, so that it holds in neither direction (D-376).
+ */
+function kindHolds(
   run: RunView,
   condition: Condition,
   context?: ConditionContext,
-): boolean {
+): boolean | null {
   switch (condition.kind) {
     case "always":
       return true;
@@ -384,15 +387,14 @@ export function conditionHolds(
     case "satietyBelow":
       return run.body.satiety < condition.value;
     case "natureEnergyBelow":
-      // A character without nature energy has no energy to hold below any number (D-175).
-      return run.hasNatureEnergy && run.natureEnergy < condition.value;
+      // A character without nature energy has no energy below any number or from it up (D-175).
+      return run.hasNatureEnergy ? run.natureEnergy < condition.value : null;
     case "healthBelow":
       return (context?.health ?? run.body.health) < condition.value;
     case "opponentHealthBelow":
-      return (
-        context?.opponentHealth !== undefined &&
-        context.opponentHealth < condition.value
-      );
+      return context?.opponentHealth === undefined
+        ? null
+        : context.opponentHealth < condition.value;
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
     case "itemAtLeast":
@@ -404,6 +406,20 @@ export function conditionHolds(
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
   }
+}
+
+/**
+ * Whether a condition of a program rule holds now, in the direction it names: the opposite direction
+ * holds exactly where that of its kind does not, save where there is nothing to ask about.
+ */
+export function conditionHolds(
+  run: RunView,
+  condition: Condition,
+  context?: ConditionContext,
+): boolean {
+  const holds = kindHolds(run, condition, context);
+  const reversed = "opposite" in condition && condition.opposite === true;
+  return holds !== null && holds !== reversed;
 }
 
 /**

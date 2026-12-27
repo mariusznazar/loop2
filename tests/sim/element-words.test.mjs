@@ -85,6 +85,40 @@ test("a condition with a target and no number leaves no number-space behind", ()
   );
 });
 
+test("the word of a direction stands after the label and before the number", () => {
+  assert.equal(
+    conditionName({
+      label: "Zapas",
+      direction: { word: "co najmniej" },
+      value: 3,
+      unit: "szt.",
+      target: { name: "Patyk", joint: "·" },
+    }),
+    "Zapas co najmniej 3 szt. · Patyk",
+  );
+});
+
+test("the word of a direction stands before the target of a condition with no number", () => {
+  assert.equal(
+    conditionName({
+      label: "Miejsce wyposażenia",
+      direction: { word: "puste" },
+      target: { name: "Kieszeń", joint: "—" },
+    }),
+    "Miejsce wyposażenia puste — Kieszeń",
+  );
+});
+
+test("a direction with a colon joins its word to the label by it", () => {
+  assert.equal(
+    conditionName({
+      label: "Ognisko tutaj",
+      direction: { word: "nie ma", joint: ":" },
+    }),
+    "Ognisko tutaj: nie ma",
+  );
+});
+
 test("an action with a target reads „Wytwórz — Opatrunek”", () => {
   assert.equal(
     actionName({ label: "Wytwórz", target: "Opatrunek" }),

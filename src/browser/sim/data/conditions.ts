@@ -3,6 +3,8 @@ import type { Revelation } from "./revelations.js";
 
 export type ConditionDef = {
   label: string;
+  /** Present only for a condition that holds in either of two directions (D-376, D-459). */
+  directions?: ConditionDirections;
   /**
    * One short sentence of when the condition holds, which holds no number that another field of the
    * data holds (D-487); the pick of the editing of a rule shows it under the name of its cell (D-486).
@@ -35,6 +37,24 @@ export type ConditionDef = {
   /** The event that reveals the condition; absent for a condition known from the start of a new game. */
   revealedBy?: Revelation;
 };
+
+/** The words of the two directions of a condition, as its switch and its name write them. */
+export type ConditionDirections = {
+  /** The word of the direction of a condition without `opposite`. */
+  plain: string;
+  /** The word of the direction of a condition with `opposite`. */
+  opposite: string;
+  /** The direction the switch shows first. */
+  first: "plain" | "opposite";
+  /** The mark that joins the word to the name before it, where one does. */
+  joint?: ":";
+};
+
+const BELOW = {
+  plain: "poniżej",
+  opposite: "co najmniej",
+  first: "plain",
+} as const satisfies ConditionDirections;
 
 /**
  * The groups the program editor's pick sets the conditions in, in the order it shows them (D-290);
@@ -88,6 +108,7 @@ export const CONDITIONS = {
   },
   hereBelow: {
     label: "Tu leży mniej niż",
+    directions: { ...BELOW, plain: "mniej niż" },
     group: "terrain",
     target: "resource",
     description:
@@ -102,6 +123,7 @@ export const CONDITIONS = {
   },
   temperatureBelow: {
     label: "Temperatura poniżej",
+    directions: BELOW,
     group: "body",
     target: "none",
     description: "Spełniony, gdy ciało postaci jest chłodniejsze, niż podano.",
@@ -115,6 +137,7 @@ export const CONDITIONS = {
   },
   satietyBelow: {
     label: "Sytość poniżej",
+    directions: BELOW,
     group: "body",
     target: "none",
     description: "Spełniony, gdy sytość postaci spadła poniżej podanej.",
@@ -128,6 +151,7 @@ export const CONDITIONS = {
   },
   natureEnergyBelow: {
     label: "Energia natury poniżej",
+    directions: BELOW,
     group: "body",
     target: "none",
     description: "Spełniony, gdy postać ma mniej energii natury, niż podano.",
@@ -141,6 +165,7 @@ export const CONDITIONS = {
   },
   itemBelow: {
     label: "Zapas poniżej",
+    directions: BELOW,
     group: "backpack",
     target: "item",
     description:
@@ -171,6 +196,7 @@ export const CONDITIONS = {
   },
   campfireLeftBelow: {
     label: "Zostało mniej niż — ognisko",
+    directions: BELOW,
     group: "terrain",
     target: "none",
     description:
@@ -185,6 +211,7 @@ export const CONDITIONS = {
   },
   healthBelow: {
     label: "Zdrowie poniżej",
+    directions: BELOW,
     group: "body",
     target: "none",
     description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
@@ -198,6 +225,7 @@ export const CONDITIONS = {
   },
   opponentHealthBelow: {
     label: "Przeciwnik ma poniżej",
+    directions: BELOW,
     group: "other",
     target: "none",
     description:
@@ -212,6 +240,12 @@ export const CONDITIONS = {
   },
   awayFromCampfire: {
     label: "Z dala od — ognisko",
+    directions: {
+      plain: "nie ma",
+      opposite: "jest",
+      first: "opposite",
+      joint: ":",
+    },
     group: "terrain",
     target: "none",
     description: "Spełniony, gdy na kafelku postaci nie stoi ognisko.",
@@ -220,6 +254,7 @@ export const CONDITIONS = {
   },
   emptyPlace: {
     label: "Puste",
+    directions: { plain: "puste", opposite: "zajęte", first: "plain" },
     group: "body",
     target: "gear",
     description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
@@ -228,6 +263,7 @@ export const CONDITIONS = {
   },
   attackPossibleWithin: {
     label: "Napaść możliwa za mniej niż",
+    directions: BELOW,
     group: "other",
     target: "none",
     description:
