@@ -4493,7 +4493,9 @@ The simulation keeps the limits of the balance data at the move that would pass 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-213 · derives from D-221 · derives from D-248
-- **Verification:** invariants: over-limit-game-state · nature-energy-range. tests: game states the game's own functions make — of manual map runs going on and ended, earning loops through a death, a stop and the next map run, the report of the catch-up, a settled death, an append of programs, a discovery and the largest trip count — loading back from their saved documents as they were; a save time, the moment the game was made and the team's moment of the next return at zero or below zero loading, and stored as given when a death or a first completion is settled; the moment the game was made far ahead loading too, and a program's content revision of 0 and above; the function that stamps a save time, the ones that settle a death, of a manual map run and of an earning loop's map run, the one that settles a first completion and the one that makes a new game refusing a moment that is no safe integer with a RangeError, and the settling of a death or of a first completion returning the very game state, whatever the moment, where there is nothing to settle; a save made after spent uses came back holding only the uses still spent at the save moment and the moment of the next, the uses reckoned from the save moment on the same as from the state saved; a settlement holding the uses spent after its death, none below one; uses of the resurrection spent above the number of the data, in the team and in the settlement of a death, loading as they stand, nothing cut down, and leaving none to spend, in the team's stock and in the cost line of the end of a run; nature energy above its cap loading as it stands; a chest, backpacks, nature energy, a stick's blows, an Otulina and ranks above the limits of the data borne through the steps of play, a chest and a backpack above their limits taking no piece more and no count of free places reckoned below zero, and the screens reading a chest, nature energy, a worn piece and a rank above their limits as full or exhausted, never with a negative number. For the load comparing no moment with a clock and for the game states no test plays, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: over-limit-game-state · nature-energy-range. No invariant and no
+  test checks that the load compares no moment with a clock, nor the game states no test plays. An
+  agent compares a change with that part:
   - complies: a save time far beyond the present loaded as it stands; a new kind of game state a function of the game makes loading back from its saved document; the game state `passRealTime` gives at the minute of a death refused by the load until the death is settled
   - violates: a load that compares a moment with the clock; a game state made by the game's own functions in a play that the load refuses
 - **Origin:** none
@@ -7118,27 +7120,10 @@ The used uses return one at a time on one clock: a death that uses up a use of a
 - **Based on:** none
 - **Relations:** derives from D-179 · narrows D-189 · derives from D-438
 - **Verification:** invariants: trip-run-end · resurrection-renewal · death-settled-once ·
-  catch-up-death-moment · catch-up-state. tests: a death taking what was carried and paying nothing of its map run,
-  a use of the resurrection left or not and on a solved map too; with none left, all practice, the practice
-  gathered at the earning loop included, every rank bought and one more generation taken, the
-  name, archetype, traits and place in the team kept, and the earning loop stopped; the death of a
-  character with no practice in any skill, no rank bought and none gathered at its earning loop
-  taking nothing more and leaving its generation, the uses of the resurrection and its earning loop as
-  they were; the programs, the chest, the Understanding and the solved maps surviving every death, the
-  map run on the screen kept as it was, and a „Restart” after a death with none left starting from
-  the character as the death left it; one resurrection for the team, one of its uses used up by
-  the death of any character with practice while any is left, in a manual map run, an earning loop
-  and a catch-up alike, a character created while uses are used up bringing none, its number of
-  uses and the real time of the return of one, 3 uses and 4 hours, in the balance data, the used
-  uses returning one at a time on one clock that a death of a full stock starts and a later death
-  leaves as it runs, the clock stopping when the stock is full, a first completion returning one
-  use while the stock is not full and nothing when it is, the clock running on, and a second
-  solving of a map returning nothing; the gear of a character staying with it at a death while a
-  use of the resurrection is left, the last one included, and gone at a death with none left, that of
-  a character with no practice yet included.
+  catch-up-death-moment · catch-up-state.
 - **Origin:** none
 
-*Rationale:* Items carried are at risk on the attempt; items left with the team survive it. Without a cost death means nothing, and dying in the earning loop becomes the norm. The stake holds on every map run — in the earning loop as on a manual try at a hard map — so a night can be lost. Rebuilding goes through work: a new character sent to a solved map grows practice as a side effect, and better programs and a fuller chest shorten it each time. The resurrection is a valve with a few uses, paid back in real time and by a new map solved: a failed try at a wall costs the player what was carried in and, at worst, a wait of hours before the next protected try, and the progression never needs the player's absence (D-438). At a wall where each try succeeds with a share of 25% and every failed try ends in death, 3 uses let the wall fall within one sitting on the uses alone in 58% of sittings, and a full stock returns 12 hours after the first death when one use returns every 4 hours; that is a calculation, and both numbers are lines of the balance data, to be corrected when the walls are measured. The resurrection is numbers of the account and no item; restoring a use by making an item is a later direction, not built. A death in a manual map run of a solved map costs as any other, and the discoveries of that map run enter the Understanding as in any map run the player starts. A use of the resurrection does not save the map run: the map run ends in death as it did, the character loses what it carried and the map run pays nothing; a use of the resurrection guards against what death takes „also” — all practice, every rank bought and the rise of the generation number — and is used up in doing so. The practice gathered at an earning loop is lost with the rest when a death with no use left stops it. The resurrection is the account's, one for all the characters, so a new character made for one risky try does not escape the stake of death that the resurrection weighs: the death of any character with practice takes a use from every character until it returns. A character with no practice has nothing for a resurrection to guard, so its death uses none up and takes it nothing more; otherwise the first death of a new character, which is near certain on the first map, would take a use from the whole team until it returned, would give that character the generation number of a death that cost it nothing and would stop its earning loop. The practice gathered at the earning loop counts as the character's practice, since a death with no use left takes it, so a new character that has gathered practice at its earning loop is guarded. The use returned at a first completion comes for a success, not ahead of each map, which is why it is not the rejected resurrection per map: each map returns a use at most once, and a full stock gains nothing from it. The clock of the other used uses runs on at a completion, so a player who saw the next use due in some hours sees it still, with one use more. Accepted with it: each new map gives the account one use for its next try; the characters of a team no longer weigh a resurrection one by one, and the death of one takes a use from the others; the catch-up gives the last use to the character earlier on the list (D-240); a judging of a program on twelve fixed seeds of a map (D-439) shows at no cost where the program loses before the earning loop, but it covers its twelve seeds alone, so an earning loop on other seeds may still cost the character all its practice when none of its uses is left. A judging can help assess the risk on the seeds it checks, but no result of it promises that a program is safe on every seed. The reset is a penalty while a character that dies with no use left comes back with the same archetype, and that is enough, because without it death costs nothing; a later direction, not built, is a death that brings a character of other predispositions, the reset then being a new run and no penalty for the same one. The gear is no part of what the character carried (D-183), and it is taken by a death only when no use of the resurrection is left, so a death that the resurrection covers costs the character none of what it wears, wields and has at hand, and the gear is lost by the same deaths as the practice. The death of a character with no practice yet takes its gear as well when no use is left, so that a new character cannot be sent with a good piece at no risk, though it takes nothing else besides what it carried. Accepted with it: a new character, whom the exception of this decision keeps from losing its progress, loses what the player put on it.
+*Rationale:* Items carried are at risk on the attempt; items left with the team survive it. Without a cost death means nothing, and dying in the earning loop becomes the norm. The stake holds on every map run — in the earning loop as on a manual try at a hard map — so a night can be lost. Rebuilding goes through work: a new character sent to a solved map grows practice as a side effect, and better programs and a fuller chest shorten it each time. The resurrection is a valve with a few uses, paid back in real time and by a new map solved: a failed try at a wall costs the player what was carried in and, at worst, a wait of hours before the next protected try, and the progression never needs the player's absence (D-438). At a wall where each try succeeds with a share of 25% and every failed try ends in death, 3 uses let the wall fall within one sitting on the uses alone in 58% of sittings, and a full stock returns 12 hours after the first death when one use returns every 4 hours; that is a calculation, and both numbers are lines of the balance data, to be corrected when the walls are measured. The resurrection is numbers of the account and no item; restoring a use by making an item is a later direction, not built. A death in a manual map run of a solved map costs as any other, and the discoveries of that map run enter the Understanding as in any map run the player starts. A use of the resurrection does not save the map run: the map run ends in death as it did, the character loses what it carried and the map run pays nothing; a use of the resurrection guards against what death takes „also” — all practice, every rank bought and the rise of the generation number — and is used up in doing so. The practice gathered at an earning loop is lost with the rest when a death with no use left stops it. The resurrection is the account's, one for all the characters, so a new character made for one risky try does not escape the stake of death that the resurrection weighs: the death of any character with practice takes a use from every character until it returns. A character with no practice has nothing for a resurrection to guard, so its death uses none up and takes it nothing more; otherwise the first death of a new character, which is near certain on the first map, would take a use from the whole team until it returned, would give that character the generation number of a death that cost it nothing and would stop its earning loop. The practice gathered at the earning loop counts as the character's practice, since a death with no use left takes it, so a new character that has gathered practice at its earning loop is guarded. The use returned at a first completion comes for a success, not ahead of each map, which is why it is not the rejected resurrection per map: each map returns a use at most once, and a full stock gains nothing from it. The clock of the other used uses runs on at a completion, so a player who saw the next use due in some hours sees it still, with one use more. Accepted with it: each new map gives the account one use for its next try; the characters of a team no longer weigh a resurrection one by one, and the death of one takes a use from the others; a judging of a program on twelve fixed seeds of a map (D-439) shows at no cost where the program loses before the earning loop, but it covers its twelve seeds alone, so an earning loop on other seeds may still cost the character all its practice when none of its uses is left. A judging can help assess the risk on the seeds it checks, but no result of it promises that a program is safe on every seed. The reset is a penalty while a character that dies with no use left comes back with the same archetype, and that is enough, because without it death costs nothing; a later direction, not built, is a death that brings a character of other predispositions, the reset then being a new run and no penalty for the same one. The gear is no part of what the character carried (D-183), and it is taken by a death only when no use of the resurrection is left, so a death that the resurrection covers costs the character none of what it wears, wields and has at hand, and the gear is lost by the same deaths as the practice. The death of a character with no practice yet takes its gear as well when no use is left, so that a new character cannot be sent with a good piece at no risk, though it takes nothing else besides what it carried. Accepted with it: a new character, whom the exception of this decision keeps from losing its progress, loses what the player put on it.
 *Rejected:* death without a cost; a stake in the earning loop only — one event would be two different deaths, everything risky would be done by hand and the stake would vanish where it matters most; a resurrection per map — ten solved maps would be ten free deaths; a resurrection of each character — a character made for one risky try would escape the stake of death; a resurrection as an item carried in the backpack — not made; a resurrection as an item in the chest — set aside, not refused for good: no chain of making could produce it, and it comes back when a chain appears that could; partial pay for a map run ending in death — a leaky program would earn as much as a tight one; a shared resurrection renewed by the span of real time alone — the player waits for the whole span even after a success; practice counted in the skills alone — a new character that has gathered practice at its earning loop through a night would lose with its death the practice the resurrection should guard; the death of a character with no practice changing everything but the use of the resurrection — a new character that lost nothing would read as generation 2, be told it lost all its practice and have its earning loop stopped; the renewal after eight hours of real time or at once by a first completion, as before, with no uses — after every death on a wall a careful player waits up to eight hours, and a program graded on seeds reduces the failures, not the wait after one; a shorter clock with the rule as it was, one number changed — the wait stays, only shorter, and real time stays the price of progress; 2 uses with one returning after 8 hours — the nearest to the game before, but waiting comes more often and lasts longer; 5 uses with one returning after 2 hours — for a careful player the resurrection hardly stays a stake; each used use returning on its own clock, from the death that used it — the game state keeps a moment for each use, and with the same numbers the game is milder, so the same severity comes only with a longer span; a first completion returning all the uses and stopping the clock — a player going up the ladder hardly waits, and the number of uses weighs only at the wall where the player is stuck; the shape of one change and no further path through crafting — the clock stays the price of progress for good; a full crafted item at once — no cost to the product known; a resurrection as a real item with numbers of its own — no cost to the product known; numbers of the human's own choosing in place of 3 uses and 4 hours — no cost to the product known; the gear staying with the character after every end of a map run, a death with no use left included — death costs less, and the gear shrinks only by wear; the gear sharing the fate of the backpack, taken by every death and, before completion, by „Zakończ”, „Restart” and „Zatrzymaj” — after every death the player puts the gear on anew, an earning loop goes on after a death with a use left with an empty hand, and a piece with good numbers is lost at every death, and together with the way in which every change of the gear erases the judgings of the character every death would erase every judging of the character, on every map; the exception of a character with no practice covering its gear as well, its death taking only the backpack and leaving the stick in its hand — one case more in the rule of death and in its tests.
 
 ### D-216 — Where does the player read what a death took and what a completion returned?
@@ -7711,28 +7696,9 @@ An effect on the creature may also have no number of turns and last to the end o
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: action-in-progress. tests: combat going in turns of one action of
-  each side, the attacker striking first; the needs standing still through the five game minutes of
-  an encounter, whose turns resolve in its last; combat verbs refused outside combat and every other
-  action but „Załóż” refused in it; the wolf's pairs of condition and action kept in its data, of
-  the form of program rules, and the wolf acting by them; an attack interrupting the action under
-  way, which is lost; „Załóż — patyk” carried out in a combat turn that is the character's turn, the
-  wolf acting in it as in any turn and the program not passing in the same turn to the next rule,
-  and out of combat lasting 1 minute; the character with „Rozbłysk” bought acting before the wolf's
-  bite in every turn, and the kick that beats the wolf and the flight by „Podmuch” ending their turn
-  with no action of the wolf, while without the branch, or with „Mocniejsza iskra” alone, the wolf
-  bites first, the record of the encounter saying whether the mage was first; „Zawierucha” taking
-  the wolf's next two actions, each a turn of the record, the encounter going on, and a second one
-  setting the lost turns back to two; the record reading the turns in the order the encounter gave
-  them, the mage's action before the creature's where it acted first, and a turn the creature loses
-  reading its getting up; the saved game loading back a result in which the mage acted first and a
-  turn lost to „Zawierucha”; an effect over turns counting the creature's turns from the first one
-  after the cast; a burning taking health at the start of each of them before the creature acts, in
-  a turn a stunning takes too; a slowing taking the first and the third of four; a turn that a
-  stunning and a slowing take together lost once and counted by the slowing; the weakening of
-  „Kopnij w łapę” lasting to the end of the encounter. For where a creature's behaviour comes from
-  and for the end of an effect with its encounter, which no test holds yet, an agent compares a
-  change with the part no test and no invariant holds:
+- **Verification:** invariants: action-in-progress. No invariant and no test checks
+  where a creature's behaviour comes from, the end of an effect with its encounter, or a slowing
+  taking the fifth and the further odd turns. An agent compares a change with that part:
   - complies: a new creature added to data together with its pairs of condition and action, which
     the engine reads as it reads the wolf's
   - violates: a wolf's behaviour written as a branch of the engine, though it gives the same turns
@@ -10630,11 +10596,7 @@ the chosen program survives every seed.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-490
-- **Verification:** tests: an earning loop starting on a map its character completed with a program that dies; one game minute of an earning loop for each
-  whole real minute, in the balance data, the open game and the catch-up, the pace of the game state
-  reaching none of it, and a manual map run passing its multiple of game minutes at each pace; the
-  next map run of an earning loop starting at once after a completion or a death a resurrection
-  covers, with its own number and seed.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* solving a map is a puzzle and may be fast-forwarded; earning is income and goes with the
@@ -10651,34 +10613,27 @@ than the player's first completion establishes.
 
 ### D-240 — When and how is the time away computed?
 
-The catch-up takes place when the player returns and advances the missed game minutes, taking the
-characters one at a time, each to the end, in the order of the player's list of characters.
-Characters meet only at the borders of map runs and at the account's resurrection: an item
-reaches the chest when a map run completes, and the next map run takes what it finds there; when the
-chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back.
+The catch-up takes place when the player returns and advances the missed game minutes of all the
+characters together, one game minute after another, within each game minute the characters in the
+order of the player's list, as in the open game (D-242). Each character finds in the chest what the
+game minutes before and the characters earlier on the list left there. Of two deaths for the last
+use of the resurrection the earlier in real time takes it, and in one game minute that of the
+character earlier on the list.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-07 · derives from D-22
-- **Verification:** invariants: catch-up-state. tests: the catch-up running when a loaded game comes
-  back, taking the characters one at a time, each to the end, in the order of the list; an item
-  reaching the chest at a completion and the next map run of another character taking it from there;
-  the last room of the chest going to the character earlier on the list, and one use of the resurrection left for two deaths going to the character earlier on the list though it died later in real time, the death of each character finding the uses and the clock as the characters earlier on the list left them, and a clock started by a death settled earlier not moving back.
+- **Relations:** derives from D-07 · derives from D-22 · derives from D-242
+- **Verification:** invariants: catch-up-state.
 - **Origin:** none
 
 *Rationale:* nothing has to run while no browser is open, so the catch-up needs no server of its own.
-Characters that meet only at the borders of map runs make several characters several independent
-computations rather than a schedule, so the catch-up stays cheap arithmetic, and the order of the
-player's list of characters becomes a contract, at the resurrection as at the chest; a handover between map runs going on at once would need a schedule
-and lose that. Accepted with it: the report may show a character lower on the list losing everything
-earlier in real time than a character higher on it died with the last use of the resurrection, and a
-character whose uses of the resurrection or the clock of their return another's turn reaches is outside
-`catch-up-state`.
+Characters meet at the chest and at the resurrection, one taking what another brought, so time away
+gives what the open game would have given. Accepted with it: the catch-up after a long absence takes
+longer to compute, and its time has to be measured.
 *Rejected:* the simulation running on a server — there is nothing to compute while no browser is
-open; characters meeting inside map runs — needs a schedule and loses the cheap catch-up; the
-last use of the resurrection going to the character that died first in real time — it needs the
-characters passed game minute by game minute together, the chest divided in the order of time and a longer catch-up
-after a long absence, the way this decision refuses.
+open; the characters taken one at a time, each to the end — a character would find in the chest what
+another brought there only later, and the last use of the resurrection would go to a character that
+died later than another.
 
 ### D-241 — How does the game state hold earning loops?
 
@@ -10695,21 +10650,7 @@ on: the function that reaches its end deals with that end at once.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-56 · derives from D-164
-- **Verification:** invariants: loop-practice-payment. tests: the earning loops held by character
-  number beside a manual map run of another character, at most one for a character, each with
-  exactly the content of the program taken at its start, its map run going on, the number of that
-  map run, the count of its completions and the practice gathered since the last „Odbierz”, also as
-  a saved game state admits them; an edit or a deletion of the program leaving the content an
-  earning loop holds, in its later map runs too; the open game and the catch-up dealing with the end
-  of an earning loop's map run at once, the state the browser view holds after a reading or a load holding
-  the next map run, and a load refusing an earning loop whose map run has ended; an earning loop
-  starting with no map run completed in a row and a loop record of 0, a completion raising the
-  number in a row and the loop record only where it passes it, a death that does not stop the
-  earning loop, covered by a use of the resurrection or of a character with no practice, setting
-  the number in a row back to zero and leaving the loop record, in the open game and in the
-  catch-up alike, the next earning loop after a stop by a death or by the player starting from 0 and
-  0, and both numbers going through a save and a load, a load refusing a number in a row above the
-  loop record or a loop record above the map runs completed.
+- **Verification:** invariants: loop-practice-payment.
 - **Origin:** none
 
 *Rationale:* the shape itself gives a character one earning loop, and the manual map run stays as
@@ -10751,19 +10692,15 @@ minute the characters in the team's order, however many game minutes it brings; 
 first completion of the manual map run that the reading brings are settled after those game minutes,
 at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it.
 
+The open game and the catch-up pass the game minutes of earning loops through one shared computation.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239
-- **Verification:** invariants: catch-up-minutes · catch-up-death-moment. tests: in the open game,
-  earning loops going by the browser's date and not by the elapsed time of the manual map run, on a
-  loop clock apart from the game state that counts whole game minutes, each as long as the balance
-  data gives, takes its new value before the result reaches the game state, is set to the reading
-  when no earning loop stands and to a reading before it with no game minute passed; a death in an
-  earning loop settled at its game minute's own moment in the open game, the same in calls of any
-  size; the open game passing the game minutes of a reading one after another, within each game
-  minute the characters in the team's order, the same in calls of any size; the death of the manual
-  map run settled at the reading, after the earlier death in an earning loop took the last use of the resurrection. For the first completion of the manual map run that a reading brings, an agent
-  compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
+  test checks that the first completion of the manual map run a reading brings is settled after the
+  game minutes of the earning loops, nor that the open game and the catch-up share one computation.
+  An agent compares a change with the first of these parts:
   - complies: a reading that passes game minutes of earning loops and brings the first completion of
     a map by the manual map run settling that completion after those game minutes, at the reading,
     so a death in those game minutes finds the uses of the resurrection as the completion had not yet returned one
@@ -10779,15 +10716,15 @@ state stays the very same value, as D-04 and the saving of D-207 want. Whole rea
 at one place on the clock however the span is read, so the clock of the returns, when a death during an absence starts it, runs from that death's own moment, and the uses left can cover a further death the same night, with real
 time passed in as an argument (D-04) keeping the earning loop, the catch-up and the renewal of a
 resurrection on one footing. Passing the open game minute by minute keeps
-`minute-span-split` true for every split, two earning loops reaching one chest included. Accepted
-with it: a character reaching the chest or the resurrection in the open game can differ from the
-catch-up, where the characters go one at a time (D-240), which `catch-up-state` leaves outside its
-words.
+`minute-span-split` true for every split, two earning loops reaching one chest included. One shared
+computation gives the open game and the catch-up the same result by its making, and a computer that
+slept catches up as fast as a player who returns.
 *Rejected:* the elapsed measure of a manual map run for earning loops — it would need a claim about
 sleep; a carry of milliseconds in the game state — a new game state at each reading, against D-04
 and D-207; the clock's value in the game state, written at each whole game minute — it duplicates the
-save time and leaves two moments to say where absence starts; the catch-up in lock-step — D-240 names
-it as a breach; the open game one character at a time in a reading of several game minutes — the
+save time and leaves two moments to say where absence starts; a fast
+computation for the catch-up after a load alone — two ways that have to give the same, held together
+by tests alone; the open game one character at a time in a reading of several game minutes — the
 split of a span would change who gets the chest, and `minute-span-split` would need an exception.
 
 ### D-243 — How does the player start an earning loop?
@@ -10956,33 +10893,10 @@ where it is zero.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-39 · derives from D-240
-- **Verification:** invariants: loop-practice-payment. tests: one line for each character that had
-  an earning loop, a later earning loop of a character whose earning loop a death stopped opening a
-  line of its own; each line in the card of its character on Siedziba, under the character's own
-  lines, with no name before it, the line of an earning loop a death stopped before a later line of
-  the same character; the lines of earning loops a death stopped in `danger`, naming no practice
-  and with no „Odbierz”, with the game minutes the catch-up passed, or with no minutes for a stop in
-  the open game, also on a line that held minutes of an earlier return, and with the generation;
-  the others with the game minutes the catch-up passed, the character's own signed change of the
-  chest, the practice waiting and „Odbierz” in `positive` beside it, drawn as the button of the kind `positive`, which opens no screen, what is
-  empty left out, and „ · wskrzeszenie zużyte” where a resurrection covered a death in the
-  catch-up; the row above the tabs of Siedziba while the report holds a line, with the sentence counting the
-  loops that stopped and those that went on, declined by each count, a part of zero left out, „Bez
-  ciebie” only where every line is one of a return, in `danger` where a loop stopped and in
-  `positive` otherwise, „Skrzynka jest pełna.” after it where the chest is full, and one „Zamknij”
-  emptying the whole report; no such row with no line; the practice waiting read from the
-  character's own earning loop, its map run going on included, whenever the report is drawn, gone
-  with its button after „Odbierz” and back when the earning loop gathers more; the report in the
-  game state, surviving a reload, a further return adding to it, the report opening from one whole
-  game minute of the catch-up and at a stop in its first game minute; the report hidden on the
-  screen of a manual map run and on Postać and read on reaching Siedziba; the loop record at the end
-  of the line of an earning loop that goes on, after its other parts, as „ · najdłużej bez śmierci:
-  {n} przejść z rzędu” with „przejście” declined by the number, read from that character's earning
-  loop at each drawing, and none at zero, at a character with no earning loop or on a line of an
-  earning loop a death stopped. For the roles of the lines that went on and of the sentence of a full
-  chest, for a later earning loop of a character whose earning loop „Zatrzymaj” stopped, and for the
-  role of the loop record and what stands beside it, an agent compares a change with the part no
-  invariant and no test holds:
+- **Verification:** invariants: loop-practice-payment. No invariant and no test checks
+  the roles of the lines that went on and of the sentence of a full chest, a later earning loop of a
+  character whose earning loop „Zatrzymaj” stopped, or the role of the loop record and what stands
+  beside it. An agent compares a change with that part:
   - complies: the lines of earning loops that went on in `text`, the loop record at their end
     included, and „Skrzynka jest pełna.” in `warning`; „Zatrzymaj” leaving the character's line
     open, so the next return of a later earning loop of that character adds to it
@@ -11001,7 +10915,8 @@ The chest is the team's, so its sentence stands once, in the row of the report. 
 decides whether a player comes back, so the report shows all the practice waiting, the map run going
 on included, beside a button that pays it.
 In the game state the report outlives a reload between the return and the reading. Each character
-counts its own change, which the catch-up taking characters one at a time gives. A line that closes
+counts its own change, which the catch-up gives by adding up what that character alone took and
+brought at the ends of its map runs. A line that closes
 at the death that stops its earning loop keeps both a right {m} and the return of a later earning
 loop. {m} in the line of an earning loop that a death stopped after a return is what the earning
 loop did in the catch-up before it stopped, not the time since the save. An earning loop a death
@@ -11045,13 +10960,17 @@ bound on them. It runs on its own after each load of a game state, the unsaved g
 memory (D-211) included: after a sign-in, after a reload of the page, after a save lost to another
 browser's (D-209) and after a sign-in to the same account with that unsaved game state.
 
+The catch-up of 12 characters over 30 days takes at most 5 seconds on the computer of the product's
+owner, in Node, and work that does not fit in that returns to the human with the measurement and a
+question instead of raising the limit by itself.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-212 · derives from D-240
-- **Verification:** invariants: catch-up-minutes. tests: the catch-up running on its own after the
-  load the page makes when it opens with a session. For the catch-up after a sign-in, after a save
-  lost to another browser's and after a sign-in with the unsaved game state kept in the page's
-  memory, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: catch-up-minutes. No invariant and no test checks the
+  time the catch-up takes, nor that work over the limit returns to the human, nor its running after a sign-in, after a save lost to another browser's
+  and after a sign-in with the unsaved game state kept in the page's memory. An agent compares a
+  change with the part about its running:
   - complies: the tab that lost to another browser's save loading that save and then catching up; a
     sign-in to the same account with the state kept in the page's memory catching up from that
     state's save time
@@ -11068,12 +10987,17 @@ game minute of the save, and a map run ended by a completion or a death staying 
 its end. The predecessor game bounded the catch-up, and this departs from it. Accepted
 with it: after many months the page stands for some seconds per character, longer on a telephone and
 on longer map runs, and a clock moved by years gives progress in the player's own game, which D-07
-accepts. The seconds rest on a measurement of one character in an earning loop over a window of 30
-days, the median of 5 repeats: from 0.001 ms for a game minute, on short map runs ended by death,
-to 0.011 ms on „Las — głębiej” with fights with the wolf. No earning loop in it ran the whole 30 days, since
-the catch-up of an earning loop ends at a death that takes the character's practice, so the seconds after many
-months are those of an earning loop that does not die, which no earning loop measured was. A bound can be added later, once the game has matured.
-*Rejected:* a bound of 7 days, the rest lost; a bound of another number.
+accepts. The seconds rest on a measurement of the catch-up in Node 24 on the computer of the
+product's owner, the median of 5 repeats, made by the product's own people and with a record not
+open to a reader of the repository. One game minute of one character took from 0.005 ms to 0.015 ms,
+the longest in the shortest span measured, 8 hours. The catch-up of 12 characters over 30 days took
+1.3 s on „Las” and 1.9 s on „Las — głębiej”, where deaths stopped all but two loops and all but one
+before the end, and 3.5 s and 4.8 s with uses of the resurrection that never ran out, so that no loop
+stopped. The limit keeps a long absence from becoming a page that stands for half a minute, and work
+that makes a game minute dearer meets it as a question and not as a slow game. A bound of the missed
+game minutes can be added later, once the game has matured.
+*Rejected:* a bound of 7 days, the rest lost; a bound of another number; the time of the catch-up
+measured with no limit on it — a slow version, a page standing for 26 seconds, would do.
 
 ### D-248 — What is the save time?
 

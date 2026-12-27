@@ -1,7 +1,7 @@
 // The time of earning loops: the open game passing them minute by minute, the catch-up after a load
-// passing the minutes away one character at a time, and the report the catch-up writes. The
+// passing the minutes away of all the characters together, and the report the catch-up writes. The
 // expectations come from D-239 (a game minute of an earning loop is a real minute), D-240 (the
-// catch-up takes the characters one at a time), D-241 (the end of an earning loop's map run is dealt with at
+// catch-up goes in the order of the open game), D-241 (the end of an earning loop's map run is dealt with at
 // once), D-242 (the clock of an earning loop), D-246 (the report), D-247 (the minutes it computes)
 // and D-248 (the save time). The decisions name where the game departs
 // from its predecessor: no upper bound of the catch-up (D-247), one button for the whole report
@@ -27,6 +27,7 @@ import {
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** One real minute in ms: 60 s × 1000. */
@@ -463,32 +464,26 @@ test("the moment of a death is the same in one call and in calls split at any mi
 });
 
 /**
- * The open game minute by minute against the catch-up, over the same span: for the first character
- * the same character, earning loop and chest. No other character has an earning loop, so none reaches its chest or
- * its resurrection, and the whole of the team agrees too.
+ * The open game minute by minute against the catch-up, over the same span: the same characters, earning
+ * loops, chest and resurrection, and the same ends in the same order.
  */
 function assertRelation(state, minutes, label) {
   const open = openGame(state, S, minutes);
   const caught = catchUp(state, S + minutes * MIN);
   assert.equal(open.clockMs, caught.clockMs, label);
-  assert.deepEqual(ala(open.state), ala(caught.state), `${label}: character`);
-  assert.deepEqual(
-    open.state.loops[1],
-    caught.state.loops[1],
-    `${label}: earning loop`,
-  );
   assert.deepEqual(
     open.state.team.chest,
     caught.state.team.chest,
     `${label}: chest`,
   );
-  assert.deepEqual(open.state.team, caught.state.team, label);
-  assert.deepEqual(open.state.loops, caught.state.loops, label);
+  assert.deepEqual(open.state.team, caught.state.team, `${label}: team`);
+  assert.deepEqual(open.state.loops, caught.state.loops, `${label}: loops`);
+  assert.deepEqual(open.events, caught.events, `${label}: events`);
 }
 
 // invariant: catch-up-state
 // D-240: a relation, so no value comes from today's run.
-test("a character whose chest and resurrection no other earning loop reaches ends the catch-up as the open game does, through a covered death and an uncovered one", () => {
+test("a character alone in an earning loop ends the catch-up as the open game does, through a covered death and an uncovered one", () => {
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
   // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on: the function that reaches its end deals with that end at once"
   // It dies of cold in minute 243 and again 243 minutes later: each death is covered, the second by the
@@ -528,7 +523,7 @@ test("a character whose chest and resurrection no other earning loop reaches end
 test("a character whose map run meets a wolf's attack ends the catch-up as the open game does, with the combat under way at the end of the span, resolved in it and ending in a covered death", () => {
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
   // decision: D-190 "The death of a character with practice uses up one use while any is left, and a death of a character with practice with none left stops its earning loop"
-  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes, taking the characters one at a time, each to the end, in the order of the player's list of characters"
+  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
   const state = wolfNext();
   // Preconditions: the wolf attacks in game minute 181 and the combat is resolved in minute 186.
   const underWay = openGame(state, S, 3).state.loops[1].run;
@@ -644,29 +639,143 @@ test("the open game passes minute by minute, the characters in the team's order,
 });
 
 // invariant: trip-transfer
-// D-240, D-242: the open game alternates minute by minute and the catch-up goes one character at
-// a time, so who gets the last room of the chest differs, each as the two decisions give.
-test("with room in the chest for one, the open game gives it to whoever completes first and the catch-up to the earlier character of the team", () => {
-  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes, taking the characters one at a time, each to the end, in the order of the player's list of characters"
-  // decision: D-240 "Characters meet only at the borders of map runs and at the account's resurrection: an item reaches the chest when a map run completes, and the next map run takes what it finds there; when the chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back"
+test("with room in the chest for one, the character that completes first in time gets it, and of two in one game minute the character earlier on the list, in the open game and the catch-up alike", () => {
+  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
+  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
   // decision: D-242 "In the open game a reading passes its game minutes one after another, within each game minute the characters in the team's order, however many game minutes it brings; the death and the first completion of the manual map run that the reading brings are settled after those game minutes, at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
-  let state = looping({ moss: 57 });
-  state = shortBy(state, 1, 2, { stick: 5 });
-  state = shortBy(state, 2, 1, { berry: 5 });
-  state = withProgram(state, 1, withTrip(EMPTY, [], [entry("stick", 5)]));
-  state = withProgram(state, 2, withTrip(EMPTY, [], [entry("berry", 5)]));
-  const open = passLoops(state, S, S + 2 * MIN).state;
-  assert.deepEqual(open.team.chest.pieces, { moss: 57, berry: 3 });
-  const caught = catchUp(state, S + 2 * MIN).state;
-  assert.deepEqual(caught.team.chest.pieces, { moss: 57, stick: 3 });
-  // Ala's own change is hers; Ola's turn found the chest full.
-  assert.deepEqual(caught.awayReport, [
-    line(1, { minutes: 2, chest: { stick: 3 } }),
+  let base = looping({ moss: 57 });
+  base = withProgram(base, 1, withTrip(EMPTY, [], [entry("stick", 5)]));
+  base = withProgram(base, 2, withTrip(EMPTY, [], [entry("berry", 5)]));
+  const ending = (alaMinute, olaMinute) =>
+    shortBy(shortBy(base, 1, alaMinute, { stick: 5 }), 2, olaMinute, {
+      berry: 5,
+    });
+  for (const [label, state, pieces, alaChange, olaChange] of [
+    ["Ola first", ending(2, 1), { moss: 57, berry: 3 }, {}, { berry: 3 }],
+    ["together", ending(2, 2), { moss: 57, stick: 3 }, { stick: 3 }, {}],
+  ]) {
+    const open = passLoops(state, S, S + 2 * MIN).state;
+    assert.deepEqual(open.team.chest.pieces, pieces, `${label}: open game`);
+    // The open game writes nothing for completions.
+    assert.deepEqual(open.awayReport, [], label);
+    const caught = catchUp(state, S + 2 * MIN).state;
+    assert.deepEqual(caught.team.chest.pieces, pieces, `${label}: catch-up`);
+    assert.deepEqual(
+      caught.awayReport,
+      [
+        line(1, { minutes: 2, chest: alaChange }),
+        line(2, { minutes: 2, chest: olaChange }),
+      ],
+      label,
+    );
+  }
+});
+
+// invariant: trip-transfer
+test("in the catch-up a character takes from the chest what another brought in an earlier game minute, and nothing brought only later", () => {
+  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
+  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
+  const brings = withTrip(EMPTY, [], [entry("stick", 4)]);
+  const takes = withTrip(EMPTY, [entry("stick", 2)], []);
+  let state = shortBy(looping(), 1, 2);
+  state = shortBy(state, 2, 1, { stick: 4 });
+  state = withProgram(withProgram(state, 1, takes), 2, brings);
+  // Ola brings 4 sticks in minute 1, so Ala, higher on the list, finds them at her end in minute 2.
+  const handed = catchUp(state, S + 2 * MIN).state;
+  assert.deepEqual(handed.team.chest.pieces, { stick: 2 });
+  assert.equal(handed.loops[1].run.character.backpack.stick, 2);
+  assert.deepEqual(handed.awayReport, [
+    line(1, { minutes: 2, chest: { stick: -2 } }),
+    line(2, { minutes: 2, chest: { stick: 4 } }),
+  ]);
+  // Ola's end comes in minute 1 and Ala brings the sticks in minute 2, so Ola goes on without them.
+  let early = shortBy(looping(), 1, 2, { stick: 4 });
+  early = shortBy(early, 2, 1);
+  early = withProgram(withProgram(early, 1, brings), 2, takes);
+  const missed = catchUp(early, S + 2 * MIN).state;
+  assert.deepEqual(missed.team.chest.pieces, { stick: 4 });
+  assert.equal(missed.loops[2].run.character.backpack.stick ?? 0, 0);
+  assert.deepEqual(missed.awayReport, [
+    line(1, { minutes: 2, chest: { stick: 4 } }),
     line(2, { minutes: 2 }),
   ]);
-  // The open game writes nothing for completions.
-  assert.deepEqual(open.awayReport, []);
+});
+
+/**
+ * The game with Ala, Ola and Ela in earning loops with `program` on Las, saved at `S`, each started at a
+ * moment of its own, so that their map runs differ and end apart.
+ */
+function threeLooping(program, chest) {
+  let state = createCharacter(game(chest), "Ela").state;
+  state = completedByAll({
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        skills: practised(character.skills),
+      })),
+    },
+  });
+  state = setProgram(state, program).state;
+  for (const characterId of [1, 2, 3])
+    state = startLoop(
+      state,
+      { ...FOREST, characterId },
+      S + characterId * 7919,
+    ).state;
+  return withSaveTime(state, S);
+}
+
+// invariant: catch-up-state
+// invariant: minute-span-split
+// D-240, D-242: relations, so no value comes from today's run.
+test("characters that meet at the chest and at the resurrection end the catch-up, and one reading of many minutes, as the open game does minute by minute", () => {
+  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
+  // decision: D-242 "In the open game a reading passes its game minutes one after another, within each game minute the characters in the team's order, however many game minutes it brings; the death and the first completion of the manual map run that the reading brings are settled after those game minutes, at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it"
+  const swapping = withTrip(
+    REFERENCE_PROGRAMS.forestBest,
+    [entry("stick", 3), entry("berry", 2)],
+    [entry("stick", 2), entry("berry", 3), entry("moss", 2)],
+  );
+  let dying = threeLooping(EMPTY, { stick: 9 });
+  dying = shortBy(dying, 1, 3, { stick: 4 });
+  dying = shortBy(dying, 2, 1, { berry: 5 });
+  dying = withProgram(
+    dying,
+    1,
+    withTrip(EMPTY, [entry("berry", 2)], [entry("stick", 4)]),
+  );
+  dying = withProgram(
+    dying,
+    2,
+    withTrip(EMPTY, [entry("stick", 3)], [entry("berry", 5)]),
+  );
+  // Ela dies in minute 1 and takes one of the two uses left; the last one goes to the first of the three
+  // deaths of cold some 243 minutes later, and the other two deaths stop their earning loops.
+  dying = withUses(dyingNext(dying, 3), 1, S + 10_000 * MIN);
+  for (const [label, state, minutes, ends, stops] of [
+    [
+      "map runs that complete",
+      threeLooping(swapping, { stick: 5 }),
+      1500,
+      4,
+      0,
+    ],
+    ["deaths that stop two earning loops", dying, 400, 6, 2],
+  ]) {
+    const reference = openGame(state, S, minutes);
+    assert.ok(reference.events.length >= ends, `${label}: precondition, ends`);
+    assert.ok(
+      3 - Object.keys(reference.state.loops).length >= stops,
+      `${label}: precondition, stops`,
+    );
+    const whole = passLoops(state, S, S + minutes * MIN);
+    assert.deepEqual(whole.state, reference.state, label);
+    assert.deepEqual(whole.events, reference.events, `${label}: events`);
+    assertRelation(state, minutes, label);
+  }
 });
 
 // invariant: trip-transfer
@@ -676,7 +785,7 @@ test("with room in the chest for one, the open game gives it to whoever complete
 test("each character's line holds its own change of the chest with no zero kept, and the practice stays at the earning loop", () => {
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-240 "Characters meet only at the borders of map runs and at the account's resurrection: an item reaches the chest when a map run completes, and the next map run takes what it finds there; when the chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back"
+  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   // decision: D-246 "The practice waiting in a line is read from that character's earning loop whenever the report is drawn, so it always equals what „Odbierz” would pay at that moment, and after „Odbierz” it and the button are gone until the earning loop gathers more; the rest of the report lies in the game state, so it survives a reload, and a further return before „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning loop a death stopped opens it at any number of game minutes"
@@ -961,21 +1070,18 @@ function oneEarlyOneLate(chest = {}) {
 
 // invariant: catch-up-death-moment
 // invariant: resurrection-renewal
-// D-240: the character later on the list dies earlier in real time, and finds the uses and the clock as the
-// character earlier on the list left them: its death spends the second use and the clock does not move back.
-test("a character later on the list that died earlier in real time finds the uses and the clock as the character earlier on the list left them", () => {
-  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes, taking the characters one at a time, each to the end, in the order of the player's list of characters"
-  // decision: D-240 "Characters meet only at the borders of map runs and at the account's resurrection: an item reaches the chest when a map run completes, and the next map run takes what it finds there; when the chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back"
+test("the death earlier in real time starts the clock of the returns, and a death of a character earlier on the list later in time finds that use returned", () => {
+  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
   // decision: D-190 "The used uses return one at a time on one clock: a death that uses up a use of a full stock starts the clock, a death while the clock runs leaves it as it runs, a use returns after the span from the moment the clock started and each next one after the span from the return of the one before it, and the clock stops when the stock is full"
-  // Ala, first on the list, dies in minute 243 with all three uses left and starts the clock there. Ola dies in
-  // minute 1, earlier in real time, and finds one use spent and the clock running from minute 243: her death
-  // spends a second use and leaves the clock as it runs.
+  // Ola, second on the list, dies in minute 1 with all three uses left and starts the clock there, so
+  // her use returns 240 minutes later, in minute 241, and the clock stops with the stock full. Ala dies
+  // in minute 243, spends a use of the full stock and starts the clock anew.
   const reading = S + COLD_DEATH_MINUTE * MIN + 30_000;
   const caught = catchUp(dyingNext(looping(), 2), reading).state;
   const [first, second] = caught.team.characters;
   assert.equal(first.generation, 1);
   assert.equal(second.generation, 1);
-  assert.equal(caught.team.resurrectionUsesSpent, 2);
+  assert.equal(caught.team.resurrectionUsesSpent, 1);
   assert.equal(
     caught.team.resurrectionNextReturnAtMs,
     S + COLD_DEATH_MINUTE * MIN + RENEWAL_MS,
@@ -988,30 +1094,37 @@ test("a character later on the list that died earlier in real time finds the use
 });
 
 // invariant: catch-up-death-moment
-// D-240, D-190: characters meet at the shared resurrection, and the catch-up goes by the list.
-test("with one use left for two deaths the catch-up gives it to the character earlier on the list, though it died later in real time", () => {
+// D-240, D-190: characters meet at the shared resurrection, and the catch-up goes by real time.
+test("with one use left for two deaths the catch-up gives it to the death earlier in real time, and of two in one game minute to the character earlier on the list", () => {
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice, the practice gathered at its earning loop included, and every rank of branch it bought, and the character's generation number grows by one, its archetype unchanged, except that the death of a character with no practice yet — none in any skill, no rank of branch bought and none gathered at its earning loop — takes nothing besides what it carried, leaves the generation number as it was, uses up no use of the resurrection, whether one is left or not, and does not stop its earning loop"
   // decision: D-190 "The death of a character with practice uses up one use while any is left, and a death of a character with practice with none left stops its earning loop"
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes, taking the characters one at a time, each to the end, in the order of the player's list of characters"
-  // decision: D-240 "Characters meet only at the borders of map runs and at the account's resurrection: an item reaches the chest when a map run completes, and the next map run takes what it finds there; when the chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back"
+  // decision: D-240 "Of two deaths for the last use of the resurrection the earlier in real time takes it, and in one game minute that of the character earlier on the list"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   const state = oneLeft(oneEarlyOneLate());
-  const caught = catchUp(state, S + 300 * MIN).state;
+  const caught = catchUp(state, S + COLD_DEATH_MINUTE * MIN).state;
   const [first, second] = caught.team.characters;
-  // Ala's death in minute 243 uses the last use; Ola's, in minute 1, finds none left and takes all.
-  assert.equal(first.generation, 1);
-  assert.equal(second.generation, 2);
+  // Ola's death in minute 1 uses the last use; Ala's, in minute 243, finds none left and takes all.
+  assert.equal(first.generation, 2);
+  assert.equal(second.generation, 1);
   assert.equal(caught.team.resurrectionUsesSpent, 3);
   assert.equal(caught.team.resurrectionNextReturnAtMs, S + 10_000 * MIN);
-  assert.ok(caught.loops[1]);
-  assert.equal(caught.loops[2], undefined);
+  assert.equal(caught.loops[1], undefined);
+  assert.ok(caught.loops[2]);
   assert.deepEqual(caught.awayReport, [
-    line(1, { minutes: 300, resurrectionUsed: true }),
-    line(2, { minutes: 1, stop: { generation: 2, away: true } }),
+    line(1, {
+      minutes: COLD_DEATH_MINUTE,
+      stop: { generation: 2, away: true },
+    }),
+    line(2, { minutes: COLD_DEATH_MINUTE, resurrectionUsed: true }),
   ]);
   assertLoadsBack(caught, "the second of two deaths on the last use");
+  // Both die in minute 243: the first of the list takes the last use.
+  const together = catchUp(oneLeft(looping()), S + 300 * MIN).state;
+  assert.equal(together.team.characters[0].generation, 1);
+  assert.equal(together.team.characters[1].generation, 2);
+  assert.equal(together.team.resurrectionUsesSpent, 3);
 });
 
 // D-242: the open game goes minute by minute, so the death earlier in time takes the resurrection.

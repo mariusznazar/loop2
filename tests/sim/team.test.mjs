@@ -1,7 +1,7 @@
 // The player's one team: creating its characters, its chest and sending its characters, and the uses
 // of its one resurrection. The expectations of the uses come from D-190 (the uses, the one clock they
-// return on, the first solving that returns one), D-220 (a new game starts with every use), D-240
-// (the order of the catch-up), D-386 (the moments the game state holds and the load admits) and the
+// return on, the first solving that returns one), D-220 (a new game starts with every use), D-386
+// (the moments the game state holds and the load admits) and the
 // invariant `resurrection-renewal`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -593,9 +593,9 @@ test("a solving of a map the account had solved returns no use", () => {
 });
 
 // invariant: resurrection-renewal
-// D-240: the catch-up settles in the order of the list, and the second death finds what the first left.
+// A clock of the browser turned back between two deaths settles the second at an earlier real moment.
 test("a death settled later, at an earlier real moment, never moves back a clock an earlier-settled death started", () => {
-  // decision: D-240 "Characters meet only at the borders of map runs and at the account's resurrection: an item reaches the chest when a map run completes, and the next map run takes what it finds there; when the chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back."
+  // decision: D-190 "The used uses return one at a time on one clock: a death that uses up a use of a full stock starts the clock, a death while the clock runs leaves it as it runs, a use returns after the span from the moment the clock started and each next one after the span from the return of the one before it, and the clock stops when the stock is full."
   const team = bothPractised().team;
   const ala = dies(team, 0, T0 + 5_000);
   assert.equal(ala.team.resurrectionNextReturnAtMs, T0 + 5_000 + RENEWAL_MS);
@@ -603,7 +603,7 @@ test("a death settled later, at an earlier real moment, never moves back a clock
   assert.equal(ola.team.resurrectionUsesSpent, 2);
   assert.equal(ola.team.resurrectionNextReturnAtMs, T0 + 5_000 + RENEWAL_MS);
   assert.deepEqual(ola.settlement, { kind: "resurrectionUsed", usesSpent: 2 });
-  // With one use left for two deaths the character settled first takes it, though it died later in real time.
+  // With one use left for two deaths the one settled first takes it, though its moment is the later.
   const lastOne = withUses(bothPractised(), 2, T0 + RENEWAL_MS).team;
   const first = dies(lastOne, 0, T0 + 5_000);
   const second = dies(first.team, 1, T0);
