@@ -557,11 +557,15 @@ test("the entry and exit caps stand apart, each in warning; a zero cap counts; n
 
 // D-327: after the caps stands a line „gasi:” in warning for each skill the map suppresses, with the
 // skill's name from the data, in the order of the map's data; Martwa strefa has no cap and has such
-// lines. Catches a map with no cap getting no line, a line above a cap or without its warning role, a
+// lines, after the sentence of the things it keeps out. Catches a map with no cap getting no line, a line above a cap or without its warning role, a
 // skill named by its identifier and the lines put in the order of the skills' data.
 test("each skill the map suppresses gives a line „gasi:” in warning after the caps, in the order of the map's data, also with no cap", () => {
   // decision: D-327 "„Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data."
   assert.deepEqual(capLines(deadZone), [
+    {
+      text: "Na tę mapę nie wniesiesz: opatrunek, mech, okład z ziół, zioło.",
+      warning: true,
+    },
     { text: "gasi: Rzucanie czaru Płomyk", warning: true },
     { text: "gasi: Rzucanie czaru Otulina", warning: true },
     { text: "gasi: Rzucanie czaru Iskra", warning: true },

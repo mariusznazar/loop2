@@ -424,6 +424,7 @@ test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with 
     assert.deepEqual(lines(), ["wnosisz najwyżej 0"]);
     await inAct(() => screen.update(propsOf("deadZone")));
     assert.deepEqual(lines(), [
+      "Na tę mapę nie wniesiesz: opatrunek, mech, okład z ziół, zioło.",
       "gasi: Rzucanie czaru Płomyk",
       "gasi: Rzucanie czaru Otulina",
       "gasi: Rzucanie czaru Iskra",
@@ -435,7 +436,7 @@ test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with 
       "gasi: Zaklinanie przedmiotów",
       "zaklęte rzeczy działają tu jak zwykłe",
     ]);
-    assert.deepEqual(roles(), Array(10).fill("var(--warning)"));
+    assert.deepEqual(roles(), Array(11).fill("var(--warning)"));
   });
 });
 
@@ -449,9 +450,10 @@ test("a map with both caps and a suppressed skill reads the entry cap, the exit 
     MAPS.deadZone.carryOut = 3;
     await withPage(async (page) => {
       await mountPage(page, propsOf("deadZone"));
-      assert.deepEqual(texts(part(page.root, "Odbiera"), "li").slice(0, 3), [
+      assert.deepEqual(texts(part(page.root, "Odbiera"), "li").slice(0, 4), [
         "wnosisz najwyżej 5",
         "wynosisz najwyżej 3",
+        "Na tę mapę nie wniesiesz: opatrunek, mech, okład z ziół, zioło.",
         "gasi: Rzucanie czaru Płomyk",
       ]);
     });
