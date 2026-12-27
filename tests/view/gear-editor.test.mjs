@@ -1,4 +1,4 @@
-// The program editor's cases of the gear (D-458, D-459, D-443, D-363): the condition „Puste” and its
+// The program editor's cases of the gear (D-458, D-459, D-443, D-363): the condition „Miejsce wyposażenia” and its
 // places, and the action „Załóż” with its targets, tested without a browser. The picks are read from
 // rule-picks.ts, the sentences from rule-sentence.ts, and the time and price of „Załóż” from the
 // editor's pure functions; the orders of the pick stand in program-editor.test.mjs.
@@ -50,8 +50,8 @@ function targetCells(state, held) {
   return step.takesTarget ? step.cells : null;
 }
 
-test("the condition „Puste” is offered once the Understanding holds it, and not before", () => {
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing"
+test("the condition „Miejsce wyposażenia” is offered once the Understanding holds it, and not before", () => {
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing"
   const always = { kind: "always" };
   assert.equal(
     cellsOf(conditionPickGroups(newGame(), always)).emptyPlace,
@@ -60,12 +60,12 @@ test("the condition „Puste” is offered once the Understanding holds it, and 
   const cell = cellsOf(
     conditionPickGroups(newKnowingGame(), always),
   ).emptyPlace;
-  assert.equal(cell.label, "Puste");
+  assert.equal(cell.label, "Miejsce wyposażenia");
   assert.equal(cell.greyed, false);
   assert.equal(cell.reason, null);
 });
 
-test("a new condition „Puste” starts with the first place an item fits, the main hand", () => {
+test("a new condition „Miejsce wyposażenia” starts with the first place an item fits, the main hand", () => {
   const { program, index } = withNewRule();
   const next = withConditionKind(
     program,
@@ -81,7 +81,7 @@ test("a new condition „Puste” starts with the first place an item fits, the 
   });
 });
 
-test("the targets of „Puste” are the places some item fits, each place of the gear", () => {
+test("the targets of „Miejsce wyposażenia” are the places some item fits, each place of the gear", () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
   // „Plecy” comes last, as the last place of the data, because the item of „Plecy” fits it.
   const picks = conditionTargetPick(newKnowingGame(), {
@@ -99,7 +99,7 @@ test("the targets of „Puste” are the places some item fits, each place of th
   assert.ok(picks.every((cell) => !cell.greyed && cell.reason === null));
 });
 
-test("a place no item of the data fits is no target of „Puste”", async () => {
+test("a place no item of the data fits is no target of „Miejsce wyposażenia”", async () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
   await withNoItemFitting(WORN_PLACES, () => {
     const picks = conditionTargetPick(newKnowingGame(), {
@@ -113,14 +113,14 @@ test("a place no item of the data fits is no target of „Puste”", async () =>
   });
 });
 
-test("the sentence of „Puste” names its place: „Puste — Ręka główna”, „Puste — Kieszeń”", () => {
+test("the sentence of „Miejsce wyposażenia” names its place: „Miejsce wyposażenia puste — Ręka główna”, „Miejsce wyposażenia puste — Kieszeń”", () => {
   assert.equal(
     conditionSentence({ kind: "emptyPlace", place: "mainHand" }),
-    "Puste — Ręka główna",
+    "Miejsce wyposażenia puste — Ręka główna",
   );
   assert.equal(
     conditionSentence({ kind: "emptyPlace", place: "pocket" }),
-    "Puste — Kieszeń",
+    "Miejsce wyposażenia puste — Kieszeń",
   );
 });
 
