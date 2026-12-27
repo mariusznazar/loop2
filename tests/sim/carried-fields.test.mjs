@@ -1,7 +1,7 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the documents of versions 26 to 32 are checked the same way, under their versions.
+// The fields of the documents of versions 26 to 33 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
@@ -10,6 +10,7 @@ import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
+import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
 import {
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
@@ -264,6 +265,7 @@ const SKIPPED = [
       ".groups.*.condition.parts.*.parts.*.kind",
       ".groups.*.condition.parts.*.parts.*.item",
       ".groups.*.condition.parts.*.parts.*.value",
+      ".groups.*.condition.parts.*.parts.*.opposite",
       ".groups.*.rules",
       ".groups.*.rules.*",
       ".groups.*.rules.*.id",
@@ -280,6 +282,7 @@ const SKIPPED = [
       ".groups.*.rules.*.condition.parts.*.item",
       ".groups.*.rules.*.condition.parts.*.resource",
       ".groups.*.rules.*.condition.parts.*.value",
+      ".groups.*.rules.*.condition.parts.*.opposite",
       ".groups.*.rules.*.action",
       ".groups.*.rules.*.action.kind",
       ".groups.*.rules.*.action.item",
@@ -388,6 +391,7 @@ for (const frozen of [
   DOCUMENT_OF_30,
   DOCUMENT_OF_31,
   DOCUMENT_OF_32,
+  DOCUMENT_OF_33,
 ])
   test(
     `every field of the document of version ${frozen.version} is carried or listed as skipped`,

@@ -1,6 +1,6 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
-import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
+import { CONDITIONS } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
@@ -93,24 +93,12 @@ function discoveredCreatureName(
   return capitalized(name);
 }
 
-/** A condition's label, followed for a condition that takes a number by „ … ” and its unit. */
-function discoveredConditionText(kind: Understanding["conditions"][number]) {
-  const condition: ConditionDef = CONDITIONS[kind];
-  return condition.unit === undefined
-    ? condition.label
-    : `${condition.label} … ${condition.unit}`;
-}
-
-/** The sentence closed by a full stop, unless a unit such as „szt.” already ended it with one. */
-function closed(sentence: string): string {
-  return sentence.endsWith(".") ? sentence : `${sentence}.`;
-}
-
 /**
  * The text of the band of a discovery for what a game minute revealed: „Odkryto: ” and the labels
  * of the actions and the names of the items, the campfire's included, then „Poznano: ” and the words
  * of the archetypes met (D-122, D-345), then „ W regułach można teraz sprawdzić: ” and the
- * conditions; a part with nothing revealed is left out, and each sentence is closed by a full stop.
+ * conditions, each by its name alone; a part with nothing revealed is left out, and each sentence is
+ * closed by a full stop.
  * Pure.
  */
 export function discoveryText(discovery: Understanding): string {
@@ -121,13 +109,13 @@ export function discoveryText(discovery: Understanding): string {
     ...discovery.trees.map((id) => `drzewo umiejętności ${SKILLS[id].name}`),
   ];
   const met = discovery.archetypes.map((id) => archetypeWords(id).lower);
-  const checkable = discovery.conditions.map(discoveredConditionText);
+  const checkable = discovery.conditions.map((kind) => CONDITIONS[kind].label);
   const sentences: string[] = [];
-  if (found.length > 0) sentences.push(closed(`Odkryto: ${found.join(", ")}`));
-  if (met.length > 0) sentences.push(closed(`Poznano: ${met.join(", ")}`));
+  if (found.length > 0) sentences.push(`Odkryto: ${found.join(", ")}.`);
+  if (met.length > 0) sentences.push(`Poznano: ${met.join(", ")}.`);
   if (checkable.length > 0)
     sentences.push(
-      closed(`W regułach można teraz sprawdzić: ${checkable.join(", ")}`),
+      `W regułach można teraz sprawdzić: ${checkable.join(", ")}.`,
     );
   return sentences.join(" ");
 }

@@ -1,9 +1,9 @@
 /**
  * The picks of the rule panel's editing and the row of its action (D-306, D-290, D-293, D-363,
  * D-486): the pick of a condition, which unfolds under the row of the condition with the names of its
- * groups, the cells of the group shown, the number and the target where the condition has them and
- * „Gotowe z warunkiem”; the row of the action and the pick of the action in two steps, the action
- * and then its target where it takes one, with „Gotowe z czynnością”. The data of the picks come from
+ * groups, the cells of the group shown, the switch of the direction, the number and the target where
+ * the condition has them and „Gotowe z warunkiem”; the row of the action and the pick of the action in
+ * two steps, the action and then its target where it takes one, with „Gotowe z czynnością”. The data of the picks come from
  * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
@@ -14,9 +14,11 @@ import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
 import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
 import { IconMask, ReactButton } from "./controls/react-button.js";
+import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import {
@@ -39,6 +41,7 @@ import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {
   condition: "Warunek",
+  conditionDirection: "Kiedy spełniony",
   number: "Liczba",
   conditionTarget: "Cel warunku",
   action: "Czynność",
@@ -247,7 +250,7 @@ function GroupPills({
  * The description each cell of the grid of `field` shows under its name while the switch „Objaśnienia”
  * is on (D-486): an action's or a condition's from its row of the data, and a target's from the row of
  * its item, a resource's being the item's of the same identifier (D-444); none for a place of the gear,
- * the target of „Puste”, whose data hold no description.
+ * the target of „Miejsce wyposażenia”, whose data hold no description.
  */
 function cellDescriptions(
   field: RuleField,
@@ -268,9 +271,43 @@ function cellDescriptions(
       return (value) => ITEMS[value as ItemId].description;
     case "actionTarget":
       return (value) => ITEMS[value as ItemId].description;
+    case "conditionDirection":
     case "number":
       return () => null;
   }
+}
+
+/**
+ * The switch of the direction of a condition (D-306), its two buttons in the words and the order of
+ * its data; none where the kind has one direction.
+ */
+function DirectionRow({
+  condition,
+  onChoose,
+}: {
+  condition: Condition | GonePart;
+  onChoose: (value: string) => void;
+}) {
+  if (isGonePart(condition)) return null;
+  const { directions }: ConditionDef = CONDITIONS[condition.kind];
+  if (directions === undefined) return null;
+  const plain = { value: "plain", text: directions.plain };
+  const opposite = { value: "opposite", text: directions.opposite };
+  return (
+    <div className="rule-panel-field">
+      <span className="rule-panel-label">
+        {FIELD_LABELS.conditionDirection}
+      </span>
+      <ReactJoinedSwitch
+        label={FIELD_LABELS.conditionDirection}
+        options={
+          directions.first === "plain" ? [plain, opposite] : [opposite, plain]
+        }
+        value={isOpposite(condition) ? "opposite" : "plain"}
+        onChoose={onChoose}
+      />
+    </div>
+  );
 }
 
 /** The number field of a condition, with the unit of its kind beside it; none where the kind takes none. */
@@ -322,8 +359,8 @@ type PickEdits = {
 
 /**
  * The pick of the condition `condition` of the open row, which unfolds under the row (D-306, D-290):
- * the names of the four groups over the cells of the group shown, the number and the target where
- * the condition has them, and „Gotowe z warunkiem”.
+ * the names of the four groups over the cells of the group shown, the switch of the direction, the
+ * number and the target where the condition has them, and „Gotowe z warunkiem”.
  */
 export function ConditionPickView({
   state,
@@ -356,6 +393,10 @@ export function ConditionPickView({
         cells={groups.find((each) => each.id === shown)?.cells ?? []}
         describe={described ? cellDescriptions("condition", condition) : null}
         onChoose={(value) => onChoose("condition", value)}
+      />
+      <DirectionRow
+        condition={condition}
+        onChoose={(value) => onChoose("conditionDirection", value)}
       />
       <NumberRow condition={condition} onCommit={onCommitNumber} />
       {targets === null ? null : (

@@ -4,7 +4,10 @@ import { MAPS, composeMaps } from "../../dist/browser/sim/data/maps.js";
 import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
-import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
+import {
+  CONDITIONS,
+  revelationsOf,
+} from "../../dist/browser/sim/data/conditions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { BALANCE, INITIAL_SEED } from "../../dist/browser/sim/data/balance.js";
 import { GEAR_PLACES, GEAR_SLOTS } from "../../dist/browser/sim/data/gear.js";
@@ -685,7 +688,7 @@ test("a map that names a creature for the record of damage has that creature amo
 });
 
 test("every resource of the map is defined in the resource data, with name and icon", () => {
-  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   assert.deepEqual(Object.keys(RESOURCES), [
     "stick",
     "berry",
@@ -825,14 +828,14 @@ test("the actions the branches open carry their groups, labels, status texts and
   );
 });
 
-test("the condition „Napaść możliwa za mniej niż” takes its minutes from 1 to 240 in steps of 1, starting at 40, in the unit min", () => {
+test("the condition „Czas do możliwej napaści” takes its minutes from 1 to 240 in steps of 1, starting at 40, in the unit min", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name:"
   // D-772 says that „Czujność” of „Unik przed ciosem” opens this condition.
   // The range and the unit written out from the task: from 1 to 240 minutes in steps of 1, the default 40.
   assert.equal(
     CONDITIONS.attackPossibleWithin.label,
-    "Napaść możliwa za mniej niż",
+    "Czas do możliwej napaści",
   );
   assert.equal(CONDITIONS.attackPossibleWithin.group, "other");
   assert.equal(CONDITIONS.attackPossibleWithin.unit, "min");
@@ -846,13 +849,13 @@ test("the condition „Napaść możliwa za mniej niż” takes its minutes from
   });
   assert.equal(
     CONDITIONS.attackPossibleWithin.description,
-    "Spełniony, gdy do chwili, od której stworzenie może napaść, zostało mniej minut, niż podano.",
+    "Porównuje z liczbą, za ile minut stworzenie będzie mogło napaść.",
   );
 });
 
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
-  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
   // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
   // The targets follow the mark every item row carries, `keeping` (D-469), so every item is a target.
@@ -879,7 +882,7 @@ test("„Wyrzuć” is a gathering action of one game minute, revealed by a full
 test("combat actions carry their item requirement, combat effect and attack revelation", () => {
   // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   assert.deepEqual(withoutPinnedWords(ACTIONS.strike), {
     label: "Uderz",
@@ -921,7 +924,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
 test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat rules", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
-  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   assert.deepEqual(withoutPinnedWords(CREATURES.wolf), {
@@ -970,8 +973,8 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 test("each action names its group and each condition its group in the pick", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne."
-  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
     [
@@ -1027,7 +1030,7 @@ test("each action names its group and each condition its group in the pick", () 
     healthBelow: "body",
     natureEnergyBelow: "body",
     itemBelow: "backpack",
-    itemAtLeast: "backpack",
+    backpackRoomBelow: "backpack",
     hereBelow: "terrain",
     campfireLeftBelow: "terrain",
     awayFromCampfire: "terrain",
@@ -1041,10 +1044,55 @@ test("each action names its group and each condition its group in the pick", () 
     ),
     written,
   );
-  // D-290: „Napaść możliwa za mniej niż” stands last in Inne.
+  // D-290: „Czas do możliwej napaści” stands last in Inne.
   assert.deepEqual(
     Object.keys(CONDITIONS).filter((id) => CONDITIONS[id].group === "other"),
     ["always", "opponentHealthBelow", "attackPossibleWithin"],
+  );
+});
+
+test("each condition carries its name, the words of its two directions and its group", () => {
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
+  // decision: D-306 "Where a condition has two directions, „poniżej” and „co najmniej” or a pair of its own such as „jest” and „nie ma”, its pick holds the switch of the direction"
+  // decision: D-306 "A condition freshly picked stands in the direction „poniżej” where it takes a number, save „Tu leży”, which stands in „mniej niż”, while „Ognisko tutaj” stands in „nie ma” and „Miejsce wyposażenia” in „puste”."
+  // Each row: the name, the group and, where the condition has two directions, the word of the one
+  // without `opposite`, the word of the one with it and the one a freshly picked condition stands in.
+  const below = ["poniżej", "co najmniej", "plain"];
+  const written = {
+    always: ["Zawsze", "other"],
+    temperatureBelow: ["Temperatura", "body", ...below],
+    satietyBelow: ["Sytość", "body", ...below],
+    healthBelow: ["Zdrowie", "body", ...below],
+    natureEnergyBelow: ["Energia natury", "body", ...below],
+    emptyPlace: ["Miejsce wyposażenia", "body", "puste", "zajęte", "plain"],
+    itemBelow: ["Zapas", "backpack", ...below],
+    backpackRoomBelow: ["Wolne miejsca w plecaku", "backpack", ...below],
+    hereBelow: ["Tu leży", "terrain", "mniej niż", "co najmniej", "plain"],
+    campfireLeftBelow: ["Czas palenia ogniska", "terrain", ...below],
+    awayFromCampfire: [
+      "Ognisko tutaj",
+      "terrain",
+      "nie ma",
+      "jest",
+      "opposite",
+    ],
+    opponentHealthBelow: ["Zdrowie przeciwnika", "other", ...below],
+    attackPossibleWithin: ["Czas do możliwej napaści", "other", ...below],
+  };
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(CONDITIONS).map(([id, def]) => {
+        const words = def.directions
+          ? [
+              def.directions.plain,
+              def.directions.opposite,
+              def.directions.first,
+            ]
+          : [];
+        return [id, [def.label, def.group, ...words]];
+      }),
+    ),
+    written,
   );
 });
 
@@ -1053,7 +1101,8 @@ test("conditions carry labels and the value range of hereBelow", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   assert.equal(CONDITIONS.always.label, "Zawsze");
   assert.deepEqual(withoutPinnedWords(CONDITIONS.hereBelow), {
-    label: "Tu leży mniej niż",
+    label: "Tu leży",
+    directions: { plain: "mniej niż", opposite: "co najmniej", first: "plain" },
     group: "terrain",
     target: "resource",
     place: 3,
@@ -1066,7 +1115,7 @@ test("conditions carry labels and the value range of hereBelow", () => {
   });
 });
 
-test("each condition that takes a number carries its unit, and a condition that takes none carries no unit", () => {
+test("each condition that takes a number carries its unit, save „Wolne miejsca w plecaku”, and a condition that takes none carries no unit", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   const numberFields = ["defaultValue", "min", "max", "step"];
   for (const [id, condition] of Object.entries(CONDITIONS)) {
@@ -1076,6 +1125,11 @@ test("each condition that takes a number carries its unit, and a condition that 
           field in condition,
           `${id} takes a number but lacks ${field}`,
         );
+      }
+      // Free places of the backpack are a bare count: „Wolne miejsca w plecaku poniżej 1”.
+      if (id === "backpackRoomBelow") {
+        assert.equal("unit" in condition, false, `${id} has a unit`);
+        continue;
       }
       assert.equal(
         typeof condition.unit,
@@ -1093,18 +1147,19 @@ test("each condition that takes a number carries its unit, and a condition that 
   }
 });
 
-test("health conditions use the approved thresholds and are revealed by an attack", () => {
+test("health conditions use the approved thresholds, „Zdrowie” revealed by the first gathered moss or attack and „Zdrowie przeciwnika” by an attack", () => {
   // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
-  // decision: D-376 "„Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives"
+  // decision: D-376 "„Zdrowie” and „Zdrowie przeciwnika” take the numbers D-151 gives"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   assert.deepEqual(withoutPinnedWords(CONDITIONS.healthBelow), {
-    label: "Zdrowie poniżej",
+    label: "Zdrowie",
+    directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },
     group: "body",
     target: "none",
     place: 3,
-    revealedBy: { kind: "attackedByAny" },
+    revealedBy: [{ kind: "gathered", item: "moss" }, { kind: "attackedByAny" }],
     unit: "pkt",
     defaultValue: 50,
     min: 0,
@@ -1112,7 +1167,8 @@ test("health conditions use the approved thresholds and are revealed by an attac
     step: 1,
   });
   assert.deepEqual(withoutPinnedWords(CONDITIONS.opponentHealthBelow), {
-    label: "Przeciwnik ma poniżej",
+    label: "Zdrowie przeciwnika",
+    directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },
     group: "other",
     target: "none",
     place: 1,
@@ -2252,18 +2308,18 @@ const ROWS = [
     items: ["driedBerry"],
   },
   {
-    // D-121: the first gathered moss brings the bandage; „Wytwórz” comes with the first piece of any
-    // item a recipe uses, not with the moss alone.
+    // D-121: the first gathered moss brings the bandage and „Zdrowie”; „Wytwórz” comes with the first
+    // piece of any item a recipe uses, not with the moss alone.
     event: { kind: "gathered", item: "moss" },
     actions: [],
-    conditions: [],
+    conditions: ["healthBelow"],
     items: ["bandage"],
   },
   {
-    // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack, and so does the condition „Mam co najmniej”.
+    // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack.
     event: { kind: "ingredientCollected" },
     actions: ["craft"],
-    conditions: ["itemAtLeast"],
+    conditions: [],
     items: [],
   },
   {
@@ -2385,7 +2441,7 @@ const ROWS = [
     items: [],
   },
   {
-    // D-772: the branch „Czujność” opens the condition „Napaść możliwa za mniej niż”, revealed with its tree.
+    // D-772: the branch „Czujność” opens the condition „Czas do możliwej napaści”, revealed with its tree.
     event: { kind: "treeDiscovered", skill: "dodging" },
     actions: [],
     conditions: ["attackPossibleWithin"],
@@ -2455,10 +2511,11 @@ const ROWS = [
     items: [],
   },
   {
-    // D-121: the first game minute in which the backpack is full brings „Wyrzuć”.
+    // D-121: the first game minute in which the backpack is full brings „Wyrzuć” and
+    // „Wolne miejsca w plecaku”.
     event: { kind: "backpackFull" },
     actions: ["drop"],
-    conditions: [],
+    conditions: ["backpackRoomBelow"],
     items: [],
   },
   {
@@ -2482,20 +2539,23 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
-  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals"
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Czas palenia ogniska” and „Ognisko tutaj”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury”, and the first gathered berry brings „Zjedz” and the condition „Sytość”"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
-  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
-  // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "It brings the action „Załóż” and the condition „Miejsce wyposażenia” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
-  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
-    const is = (def) => JSON.stringify(def.revealedBy) === label;
+    const is = (def) =>
+      revelationsOf(def.revealedBy).some(
+        (event) => JSON.stringify(event) === label,
+      );
     assert.deepEqual(
       Object.keys(ACTIONS).filter((id) => is(ACTIONS[id])),
       row.actions,
@@ -2515,13 +2575,15 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   }
 });
 
-test("every action and condition stands in exactly one row, and Zawsze and Eksploruj in none", () => {
+test("every action and condition stands in exactly one row, „Zdrowie” in two, and Zawsze and Eksploruj in none", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature, and a condition or an action the Understanding holds from the start of a new game has none there"
   // D-121 is the table; D-118: „Zawsze” and „Eksploruj” are known from the start.
   const revealing = (def) =>
-    ROWS.filter(
-      (row) => JSON.stringify(row.event) === JSON.stringify(def.revealedBy),
+    ROWS.filter((row) =>
+      revelationsOf(def.revealedBy).some(
+        (event) => JSON.stringify(row.event) === JSON.stringify(event),
+      ),
     );
   for (const [id, action] of Object.entries(ACTIONS)) {
     if (id === "explore") continue;
@@ -2529,7 +2591,9 @@ test("every action and condition stands in exactly one row, and Zawsze and Ekspl
   }
   for (const [id, condition] of Object.entries(CONDITIONS)) {
     if (id === "always") continue;
-    assert.equal(revealing(condition).length, 1, `condition ${id}`);
+    // D-143: the gathered moss or the first attack brings „Zdrowie”.
+    const rows = id === "healthBelow" ? 2 : 1;
+    assert.equal(revealing(condition).length, rows, `condition ${id}`);
   }
   assert.ok(!("revealedBy" in CONDITIONS.always));
   assert.ok(!("revealedBy" in ACTIONS.explore));
@@ -2543,14 +2607,15 @@ test("every action and condition stands in exactly one row, and Zawsze and Ekspl
   );
   assert.deepEqual(
     [...tableConditions].sort(),
-    Object.keys(CONDITIONS)
-      .filter((id) => id !== "always")
-      .sort(),
+    [
+      ...Object.keys(CONDITIONS).filter((id) => id !== "always"),
+      "healthBelow",
+    ].sort(),
   );
 });
 
 test("the campfire is revealed by the first gathered stick and has an identifier outside the items", () => {
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Czas palenia ogniska” and „Ognisko tutaj”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury”, and the first gathered berry brings „Zjedz” and the condition „Sytość”"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // D-121: the first gathered stick reveals the campfire.
   assert.deepEqual(CAMPFIRE.revealedBy, { kind: "gathered", item: "stick" });

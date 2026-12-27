@@ -41,7 +41,7 @@ const WANDER = { kind: "wander" };
 const KICK = { kind: "kick" };
 const DODGE = { kind: "dodge" };
 // A map run starts with an empty backpack, so this one does not hold.
-const NO = { kind: "itemAtLeast", item: "stick", value: 1 };
+const NO = { kind: "itemBelow", item: "stick", value: 1, opposite: true };
 const GONE_ACTION = { gone: "Wytwórz — tłuk" };
 const GONE_STOCK = { gone: "Zapas poniżej 8 szt. · tłuk" };
 const GONE_CONNECTIVE = { gone: "na przemian" };

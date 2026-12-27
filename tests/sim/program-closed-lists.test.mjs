@@ -23,6 +23,8 @@
 // - a condition whose kind the data do not list: a condition whose `kind` is no key of CONDITIONS
 //   (an action's kind included); an action likewise against ACTIONS; a missing `kind` or one that
 //   is no string is no listed kind either;
+// - `opposite` names the second direction of a condition, and „Zawsze” has none, so `always` with
+//   `opposite` is no condition of the closed list and is refused as an unlisted kind is;
 // - refuses: `setProgram`, the simulation's function that replaces the program, does not take the
 //   program in -- it throws, or the state it returns holds the program the state had before,
 //   unchanged (written out below as BASE); the program the state holds is the copy of the map run
@@ -33,7 +35,7 @@
 //   four enchantings, with the club and with the tunic, the
 //   verbs with a target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the
 //   berry, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
-//   the check lays on Las -- including all eleven condition kinds on groups, is taken in as offered
+//   the check lays on Las -- including twelve condition kinds on groups, is taken in as offered
 //   (the control that shows refusal is no blanket refusal);
 // - a list of conditions with one connective (D-491) holds the conditions of the closed list in
 //   its places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of
@@ -125,7 +127,7 @@ const CONDITION_KINDS = [
   "satietyBelow",
   "natureEnergyBelow",
   "itemBelow",
-  "itemAtLeast",
+  "backpackRoomBelow",
   "campfireLeftBelow",
   "awayFromCampfire",
   "healthBelow",
@@ -180,6 +182,7 @@ const ACTION_KINDS = [
 ];
 
 const ALWAYS = { kind: "always" };
+const OPPOSITE_ALWAYS = { kind: "always", opposite: true };
 
 function rule(condition, action) {
   return { condition, action };
@@ -197,7 +200,11 @@ const VALID = programWithRules([
   rule({ kind: "satietyBelow", value: 50 }, { kind: "wander" }),
   rule({ kind: "natureEnergyBelow", value: 30 }, { kind: "wander" }),
   rule({ kind: "itemBelow", item: "berry", value: 8 }, { kind: "wander" }),
-  rule({ kind: "itemAtLeast", item: "berry", value: 3 }, { kind: "wander" }),
+  rule(
+    { kind: "itemBelow", item: "berry", value: 3, opposite: true },
+    { kind: "wander" },
+  ),
+  rule({ kind: "backpackRoomBelow", value: 1 }, { kind: "wander" }),
   rule({ kind: "campfireLeftBelow", value: 20 }, { kind: "wander" }),
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
   rule(ALWAYS, { kind: "gather", resource: "moss" }),
@@ -365,6 +372,19 @@ function offers() {
       }
     }
   }
+  for (const [shape, condition] of [
+    ["bare", OPPOSITE_ALWAYS],
+    ...joinedShapes(OPPOSITE_ALWAYS),
+  ]) {
+    found.push([
+      `„Zawsze” with a direction ${shape}`,
+      programWithRules([
+        valid[0],
+        rule(condition, { kind: "explore" }),
+        valid[2],
+      ]),
+    ]);
+  }
   for (const kind of UNLISTED_ACTION_KINDS) {
     for (const fields of [{}, PLAUSIBLE_FIELDS]) {
       const bad = rule(ALWAYS, withKind(kind, fields));
@@ -378,7 +398,7 @@ function offers() {
 }
 
 /**
- * A program of eleven groups, each under a condition of one listed kind; the same program with a
+ * A program of twelve groups, each under a condition of one listed kind; the same program with a
  * list of listed kinds under its fourth group, at the top and in a bracket; and the programs that
  * hold an unlisted kind in the condition of its fourth group instead, bare, in a list and in a
  * bracket.
@@ -390,16 +410,17 @@ function groupPrograms() {
     { kind: "temperatureBelow", value: 36.5 },
     { kind: "satietyBelow", value: 50 },
     { kind: "itemBelow", item: "berry", value: 8 },
-    { kind: "itemAtLeast", item: "berry", value: 3 },
+    { kind: "itemBelow", item: "berry", value: 3, opposite: true },
     { kind: "campfireLeftBelow", value: 20 },
     { kind: "awayFromCampfire" },
     { kind: "healthBelow", value: 50 },
     { kind: "opponentHealthBelow", value: 10 },
     { kind: "natureEnergyBelow", value: 30 },
+    { kind: "backpackRoomBelow", value: 1 },
   ];
   const valid = {
     tripPlan: { take: [], bring: [] },
-    nextGroupId: 12,
+    nextGroupId: 13,
     nextRuleId: 1,
     groups: conditions.map((condition, index) => ({
       id: index + 1,
@@ -431,6 +452,14 @@ function groupPrograms() {
         invalid.push(candidate);
       }
     }
+  }
+  for (const condition of [
+    OPPOSITE_ALWAYS,
+    ...joinedShapes(OPPOSITE_ALWAYS).map(([, shaped]) => shaped),
+  ]) {
+    const candidate = structuredClone(valid);
+    candidate.groups[3].condition = condition;
+    invalid.push(candidate);
   }
   return [valid, joinedValid, invalid];
 }

@@ -26,7 +26,7 @@ import {
   takesItem,
 } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { fittedPlaces } from "../sim/program.js";
+import { fittedPlaces } from "../sim/gear-places.js";
 import {
   branchActionAvailable,
   branchConditionAvailable,
@@ -342,8 +342,8 @@ function resourcePick(
 }
 
 /**
- * The places of the gear „Puste” offers: those some item of the data fits, in the order of the places,
- * and the held one greyed where no item fits it any more (D-459). Pure.
+ * The places of the gear „Miejsce wyposażenia” offers: those some item of the data fits, in the
+ * order of the places, and the held one greyed where no item fits it any more (D-459). Pure.
  */
 function placePick(held: GearPlace): PickCell<GearPlace>[] {
   const fitted = fittedPlaces();
@@ -359,19 +359,18 @@ function placePick(held: GearPlace): PickCell<GearPlace>[] {
 }
 
 /**
- * The pick of the condition's target: the resources for „Tu leży mniej niż”, the items of the
- * backpack for „Zapas poniżej” and „Mam co najmniej”, the places of the gear for „Puste”; null for a
- * condition that names none. Pure.
+ * The pick of the condition's target: the resources for „Tu leży”, the items of the
+ * backpack for „Zapas”, the places of the gear for „Miejsce wyposażenia”; null for a condition that
+ * names none. Pure.
  */
 export function conditionTargetPick(
   state: GameState,
   held: Condition | GonePart,
 ): PickCell<ItemId | GearPlace>[] | null {
   if (isGonePart(held)) return null;
-  if (held.kind === "hereBelow")
-    return resourcePick(state, null, held.resource);
-  if (held.kind === "emptyPlace") return placePick(held.place);
-  if (held.kind !== "itemBelow" && held.kind !== "itemAtLeast") return null;
+  if ("resource" in held) return resourcePick(state, null, held.resource);
+  if ("place" in held) return placePick(held.place);
+  if (!("item" in held)) return null;
   const known = offeredItems(state);
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))

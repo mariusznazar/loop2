@@ -134,7 +134,7 @@ export function dropGroup(
 }
 
 /**
- * The items „Zapas poniżej” and „Mam co najmniej” offer, in the data's order: the repertoire's items
+ * The items „Zapas” offers, in the data's order: the repertoire's items
  * of the backpack, bound to no map, since an item can reach the backpack from elsewhere than the
  * map's tiles. The campfire is no item of the backpack. Pure.
  */
@@ -329,7 +329,12 @@ export function withActionItem(
 
 /** The fields of the rule panel, in the order the player moves through them (D-306). */
 export type RuleField =
-  "condition" | "number" | "conditionTarget" | "action" | "actionTarget";
+  | "condition"
+  | "conditionDirection"
+  | "number"
+  | "conditionTarget"
+  | "action"
+  | "actionTarget";
 
 /**
  * The time one carrying out of an action takes, as the editor shows it: its minutes from the data,

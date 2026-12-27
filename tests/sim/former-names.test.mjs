@@ -14,7 +14,8 @@
 // - each of the four cases fails on made-up catalogues, the removal without a row first;
 // - the lookup in src/browser/sim/former-names-lookup.ts: today's identifier, a removal, a chain of
 //   `became` rows, an identifier with no row, a chain that ends in an unknown identifier, a circle,
-//   own keys only, and the catalogues kept apart.
+//   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain;
+// - the former stock from a number up answers as „Zapas” in the second direction.
 //
 // Does NOT cover: the full document of version 24, which is compared with the data in Slice 20.
 import assert from "node:assert/strict";
@@ -87,6 +88,7 @@ const REGISTER = {
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
+    "backpackRoomBelow",
     "itemAtLeast",
     "campfireLeftBelow",
     "healthBelow",
@@ -425,6 +427,15 @@ test("the removed tree of simple tools and its branch answer with the names the 
   });
 });
 
+test("the stock from a number up answers as „Zapas” in the direction „co najmniej”", () => {
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number."
+  assert.deepEqual(formerIdentifier("conditions", "itemAtLeast"), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
+  });
+});
+
 test("control: a removal with no row fails, naming the identifier", () => {
   // invariant: former-identifiers
   const found = problemsOf(
@@ -541,6 +552,44 @@ test("the lookup follows became rows to today's identifier, through a chain", ()
   assert.deepEqual(formerIdentifier("items", "flint", source), {
     kind: "today",
     id: "stone",
+  });
+});
+
+test("the lookup answers a successor with the direction its row names", () => {
+  // decision: D-549 "A successor of a condition may name a direction beside the identifier that took its place, and the reader then takes the element as that condition in that direction."
+  const source = madeUpSource({
+    today: { conditions: { itemBelow: {} } },
+    former: {
+      conditions: { stockAtLeast: { became: "itemBelow", opposite: true } },
+    },
+  });
+  assert.deepEqual(formerIdentifier("conditions", "stockAtLeast", source), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
+  });
+});
+
+test("the lookup combines the directions of a chain of became rows", () => {
+  const source = madeUpSource({
+    today: { conditions: { itemBelow: {} } },
+    former: {
+      conditions: {
+        renamed: { became: "stockAtLeast" },
+        stockAtLeast: { became: "itemBelow", opposite: true },
+        stockShort: { became: "stockAtLeast", opposite: true },
+      },
+    },
+  });
+  assert.deepEqual(formerIdentifier("conditions", "renamed", source), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
+  });
+  // Turned twice, the condition holds in the direction of today's identifier.
+  assert.deepEqual(formerIdentifier("conditions", "stockShort", source), {
+    kind: "today",
+    id: "itemBelow",
   });
 });
 

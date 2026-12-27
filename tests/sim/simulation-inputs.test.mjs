@@ -116,7 +116,10 @@ const AWAY = { kind: "awayFromCampfire" };
 const hereBelow = (resource, value) => ({ kind: "hereBelow", resource, value });
 const below = (kind, value) => ({ kind, value });
 const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
-const itemAtLeast = (item, value) => ({ kind: "itemAtLeast", item, value });
+const itemFrom = (item, value) => ({
+  ...itemBelow(item, value),
+  opposite: true,
+});
 const rule = (condition, action) => ({ condition, action });
 const gather = (resource) => ({ kind: "gather", resource });
 const walkTo = (resource) => ({ kind: "walkTo", resource });
@@ -143,7 +146,7 @@ const CONDITIONS = [
   ...[0, 30, 50, 100].map((v) => below("satietyBelow", v)),
   ...[0, 30, 100].map((v) => below("natureEnergyBelow", v)),
   ...ITEMS.flatMap((i) => [0, 1, 8].map((v) => itemBelow(i, v))),
-  ...ITEMS.flatMap((i) => [1, 8, 50].map((v) => itemAtLeast(i, v))),
+  ...ITEMS.flatMap((i) => [1, 8, 50].map((v) => itemFrom(i, v))),
   ...[0, 1, 20, 120].map((v) => below("campfireLeftBelow", v)),
   AWAY,
 ];
@@ -154,17 +157,16 @@ const CONDITION_KINDS = [
   "satietyBelow",
   "natureEnergyBelow",
   "itemBelow",
-  "itemAtLeast",
   "campfireLeftBelow",
   "awayFromCampfire",
 ];
 const PROGRAMS = [
   programWithRules([]),
   // Every condition kind and every action kind: the acceptance program of
-  // tests/sim/acceptance.test.mjs, with a rule of „Mam co najmniej” before its rules.
+  // tests/sim/acceptance.test.mjs, with a rule of „Zapas co najmniej” before its rules.
   programFromRules(
     // Judged at every pick and never holding, the backpack having no room for 50 pieces.
-    rule(itemAtLeast("berry", 50), { kind: "wander" }),
+    rule(itemFrom("berry", 50), { kind: "wander" }),
     rule(below("satietyBelow", 35), { kind: "eat", item: "berry" }),
     rule(below("temperatureBelow", 36), { kind: "lightCampfire" }),
     rule(below("temperatureBelow", 36.5), {

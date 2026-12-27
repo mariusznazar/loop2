@@ -211,7 +211,7 @@ test("„Zawierucha” stands greyed „gałąź niewykupiona” in a map run wi
 });
 
 test("„Wyczuj” takes a resource as its target, with the moss held, and the bandage is no target of it", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
   const sense = cellsOf(actionPickGroups(newKnowingGame(), EXPLORE)).sense;
   assert.deepEqual([sense.greyed, sense.reason], [false, null]);
   const targets = targetCells(newKnowingGame(), {
@@ -231,7 +231,7 @@ test("„Wyczuj” takes a resource as its target, with the moss held, and the b
 });
 
 test("the row of a rule with „Wyczuj” reads „Wyczuj — Mech”, its target named", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
   assert.equal(
     actionSentence({ kind: "sense", resource: "moss" }),
     "Wyczuj — Mech",

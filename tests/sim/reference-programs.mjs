@@ -21,9 +21,10 @@ export const opponentBelow = (value) => ({
 });
 export const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
 export const itemAtLeast = (item, value) => ({
-  kind: "itemAtLeast",
+  kind: "itemBelow",
   item,
   value,
+  opposite: true,
 });
 export const hereBelow = (resource, value) => ({
   kind: "hereBelow",

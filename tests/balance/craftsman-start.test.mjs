@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { makeState, startOf } from "../../balance/engine.mjs";
 
 // The balance instrument's start of a craftsman, the case of `tests/sim/craftsman-run.test.mjs`: a
-// character without nature energy holds no „Energia natury poniżej” rule, whatever number it asks
+// character without nature energy holds no „Energia natury” rule, whatever number it asks
 // for (D-175), and the instrument starts its map run as the game does (D-427). The rule is stored
 // with 101, past the editor's range of 0 to 100 (D-376), as a saved program may hold it (D-213).
 
@@ -28,7 +28,7 @@ function programWith(rule) {
 }
 
 test("the balance instrument's start of a craftsman passes over the rule of „Energia natury poniżej 101”", () => {
-  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury poniżej” never holds, whatever number it asks for, while the condition stays in its repertoire."
+  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury” never holds, whatever number it asks for, while the condition stays in its repertoire."
   const base = makeState({ archetype: "craftsman" });
   const state = {
     ...base,

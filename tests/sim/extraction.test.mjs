@@ -542,7 +542,7 @@ test("the check of a program takes ore for „Odłup” and „Rozłup” alone,
 // A whetstone is made of 2 ores. Catches a mark that reckons an extraction as a gathering: one that
 // misses the second ore of „Bogata żyła” or of „Rozłup”, or adds the one of „Pełna garść”.
 test("a making of 2 ores fed by an extraction below 1 ore is marked where the extraction brings one ore, and not where it brings two", () => {
-  // decision: D-305 "The explanation names one reason, the first that holds of these three: the conditions of the rule and of its rule group can never hold together; one rule „Wędruj” above it, whose conditions hold whenever this rule's do, always wins, which is said of no rule that can start in combat; or the condition „Mam co najmniej” or the action asks for more pieces of an item than the character has or can gather, every rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”."
+  // decision: D-305 "The explanation names one reason, the first that holds of these three: the conditions of the rule and of its rule group can never hold together; one rule „Wędruj” above it, whose conditions hold whenever this rule's do, always wins, which is said of no rule that can start in combat; or the condition „Zapas co najmniej” or the action asks for more pieces of an item than the character has or can gather, every rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”."
   const fullHand = {
     smallItemGathering: { practice: 0, ranks: { fullHand: 1 } },
   };

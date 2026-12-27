@@ -28,7 +28,7 @@ const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000003;
 const SENTENCE = "Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
 const CHILL_TEXT =
-  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura poniżej … °C.";
+  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura.";
 
 // What the first finished exploration of a tile with sticks and berries reveals.
 const EXPLORED = completeRevelation({
@@ -147,7 +147,7 @@ test("the first finished exploration of a tile with sticks and berries gives the
     const { container } = await draw(document, state);
     assert.equal(
       textOf(container),
-      "Odkryto: Idź, Zbierz, Patyk, Jagoda. W regułach można teraz sprawdzić: Tu leży mniej niż … szt., Zapas poniżej … szt.",
+      "Odkryto: Idź, Zbierz, Patyk, Jagoda. W regułach można teraz sprawdzić: Tu leży, Zapas.",
     );
     assert.deepEqual(labels(container), ["Wznów"]);
   });
@@ -163,7 +163,7 @@ test("the discovery of a tree whose branch opens a condition names the condition
     const { container } = await draw(document, { ...chilled(), discovery });
     assert.equal(
       textOf(container),
-      "Odkryto: drzewo umiejętności Unik przed ciosem. W regułach można teraz sprawdzić: Napaść możliwa za mniej niż … min.",
+      "Odkryto: drzewo umiejętności Unik przed ciosem. W regułach można teraz sprawdzić: Czas do możliwej napaści.",
     );
   });
 });

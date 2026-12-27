@@ -148,7 +148,7 @@ test("an empty backpack is the heading „Plecak 0/15” alone, with no badge an
 // counted once for each pocket.
 test("the gear stands under „Wyposażenie” as badges, the main hand first and two bandages as one, and none of it is in the backpack", async () => {
   // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas” and by no badge of the backpack on the screen of a map run (D-311)"
   await withPage(async ({ document }) => {
     const container = await draw(
       document,

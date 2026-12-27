@@ -2,7 +2,6 @@
 // that they can never hold together, or that a „Wędruj” above holds whenever they do and so always
 // wins. It holds no words.
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import type { ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import { holdsActionOfToday, isGonePart } from "./gone-parts.js";
 import type {
@@ -28,17 +27,13 @@ export type PlacedCondition = { condition: Condition; place: ConditionPlace };
 /** The parts that all hold in one way of fulfilling the conditions of a rule and of its group. */
 export type ConditionAlternative = PlacedCondition[];
 
-/** One of the two parts that contradict each other: its number and where it is written. */
-export type ContradictionSide = { value: number; place: ConditionPlace };
-
 export type RuleConditionFault =
   | {
       kind: "contradictory";
-      item: ItemId;
-      /** „Zapas poniżej”. */
-      below: ContradictionSide;
-      /** „Mam co najmniej”. */
-      atLeast: ContradictionSide;
+      /** The side in the direction its kind names: „poniżej”, „nie ma” or „puste”. */
+      plain: PlacedCondition;
+      /** The side in the opposite direction. */
+      opposite: PlacedCondition;
     }
   | { kind: "covered"; by: RuleId };
 
@@ -46,10 +41,7 @@ export type RuleConditionFault =
 const MOST_ALTERNATIVES = 256;
 
 /** The kinds of condition that hold while what they read is below their number. */
-type BelowKind = Exclude<
-  Extract<Condition, { value: number }>["kind"],
-  "itemAtLeast"
->;
+type BelowKind = Extract<Condition, { value: number }>["kind"];
 
 type BelowCondition = Extract<Condition, { kind: BelowKind }>;
 
@@ -63,6 +55,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   satietyBelow: 0,
   natureEnergyBelow: 0,
   itemBelow: 0,
+  backpackRoomBelow: 0,
   campfireLeftBelow: 0,
   healthBelow: 0,
   opponentHealthBelow: 0,
@@ -73,9 +66,14 @@ function isBelow(condition: Condition): condition is BelowCondition {
   return Object.hasOwn(LOWEST_READ, condition.kind);
 }
 
+/** Whether the condition holds in the direction opposite to the one of its kind (D-376). */
+export function isOpposite(condition: Condition): boolean {
+  return "opposite" in condition && condition.opposite === true;
+}
+
 /** Whether some value fulfils the condition; a player writes one that none does to switch a rule off. */
 function fulfillable(condition: Condition): boolean {
-  if (!isBelow(condition)) return true;
+  if (isOpposite(condition) || !isBelow(condition)) return true;
   const lowest = LOWEST_READ[condition.kind];
   return lowest === null || condition.value > lowest;
 }
@@ -128,35 +126,9 @@ export function conditionAlternatives(
 type Contradiction = Extract<RuleConditionFault, { kind: "contradictory" }>;
 
 /** The order in which pairs are named: within the group, within the rule, then one from each. */
-function pairRank({ below, atLeast }: Contradiction): number {
-  if (below.place !== atLeast.place) return 2;
-  return below.place === "group" ? 0 : 1;
-}
-
-/** The pair of an alternative that no backpack fulfils, the first by `pairRank`; null where none. */
-export function contradictionIn(
-  alternative: ConditionAlternative,
-): Contradiction | null {
-  const pairs: Contradiction[] = alternative.flatMap((low) => {
-    if (low.condition.kind !== "itemBelow") return [];
-    const { item, value } = low.condition;
-    return alternative.flatMap(({ condition, place }) =>
-      condition.kind === "itemAtLeast" &&
-      condition.item === item &&
-      condition.value >= value
-        ? [
-            {
-              kind: "contradictory" as const,
-              item,
-              below: { value, place: low.place },
-              atLeast: { value: condition.value, place },
-            },
-          ]
-        : [],
-    );
-  });
-  const [first] = pairs.sort((one, other) => pairRank(one) - pairRank(other));
-  return first ?? null;
+function pairRank({ plain, opposite }: Contradiction): number {
+  if (plain.place !== opposite.place) return 2;
+  return plain.place === "group" ? 0 : 1;
 }
 
 /** What a condition points at; undefined for a kind that points at nothing. */
@@ -166,13 +138,46 @@ function pointedAt(condition: Condition): string | undefined {
   return "place" in condition ? condition.place : undefined;
 }
 
+/** Whether both read one thing: one kind and one target. */
+function readsSame(one: Condition, other: Condition): boolean {
+  return one.kind === other.kind && pointedAt(one) === pointedAt(other);
+}
+
+/** Whether no value fulfils both a condition and its opposite. */
+function exclude(plain: Condition, opposite: Condition): boolean {
+  if (!readsSame(plain, opposite)) return false;
+  if (!("value" in plain && "value" in opposite)) return true;
+  return opposite.value >= plain.value;
+}
+
+/** The pair of an alternative that no value fulfils, the first by `pairRank`; null where none. */
+export function contradictionIn(
+  alternative: ConditionAlternative,
+): Contradiction | null {
+  const opposites = alternative.filter((each) => isOpposite(each.condition));
+  const pairs: Contradiction[] = alternative.flatMap((plain) => {
+    if (isOpposite(plain.condition)) return [];
+    return opposites
+      .filter((opposite) => exclude(plain.condition, opposite.condition))
+      .map((opposite) => ({
+        kind: "contradictory" as const,
+        plain,
+        opposite,
+      }));
+  });
+  const [first] = pairs.sort((one, other) => pairRank(one) - pairRank(other));
+  return first ?? null;
+}
+
 /** Whether `other` holds in every state in which `part` does, as far as the two alone tell. */
 function implies(part: Condition, other: Condition): boolean {
   if (other.kind === "always") return true;
-  if (part.kind !== other.kind || pointedAt(part) !== pointedAt(other))
+  if (!readsSame(part, other) || isOpposite(part) !== isOpposite(other))
     return false;
   if (!("value" in part && "value" in other)) return true;
-  return isBelow(part) ? other.value >= part.value : other.value <= part.value;
+  return isOpposite(part)
+    ? other.value <= part.value
+    : other.value >= part.value;
 }
 
 /** Whether `wider` holds in every state in which the alternatives of `narrower` do. */

@@ -20,17 +20,32 @@ const EXPLORE = { kind: "explore" };
 const GATHER_STICK = { kind: "gather", resource: "stick" };
 const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
-const ONE_STICK = { kind: "itemAtLeast", item: "stick", value: 1 };
+const ONE_STICK = {
+  kind: "itemBelow",
+  item: "stick",
+  value: 1,
+  opposite: true,
+};
 const HUNGRY = { kind: "satietyBelow", value: 40 };
-const FIVE_STICKS = { kind: "itemAtLeast", item: "stick", value: 5 };
-const TWO_BERRIES = { kind: "itemAtLeast", item: "berry", value: 2 };
+const FIVE_STICKS = {
+  kind: "itemBelow",
+  item: "stick",
+  value: 5,
+  opposite: true,
+};
+const TWO_BERRIES = {
+  kind: "itemBelow",
+  item: "berry",
+  value: 2,
+  opposite: true,
+};
 const CRAFT_FANG_KNIFE = { kind: "craft", item: "fangKnife" };
-/** „Temperatura poniżej 36,5 °C i (Zostało mniej niż — ognisko 20 min lub Sytość poniżej 40 %) i Mam co najmniej 1 szt. · Patyk”. */
+/** „Temperatura poniżej 36,5 °C i (Czas palenia ogniska poniżej 20 min lub Sytość poniżej 40 %) i Zapas co najmniej 1 szt. · Patyk”. */
 const ROW_BRACKET_ROW = {
   connective: "all",
   parts: [COLD, { connective: "any", parts: [FIRE_LOW, HUNGRY] }, ONE_STICK],
 };
-/** „(Temperatura poniżej 36,5 °C lub Zostało mniej niż — ognisko 20 min) i Mam co najmniej 1 szt. · Patyk”. */
+/** „(Temperatura poniżej 36,5 °C lub Czas palenia ogniska poniżej 20 min) i Zapas co najmniej 1 szt. · Patyk”. */
 const COLD_OR_FIRE_AND_STICK = {
   connective: "all",
   parts: [{ connective: "any", parts: [COLD, FIRE_LOW] }, ONE_STICK],
@@ -161,6 +176,13 @@ const labelsIn = (element) =>
   [...element.querySelectorAll(".rule-panel-label")].map(
     (label) => label.textContent,
   );
+/** The button `text` of the switch of the direction of a condition in `element`. */
+const directionButton = (element, text) =>
+  [
+    ...element.querySelectorAll(
+      '[role="group"][aria-label="Kiedy spełniony"] button',
+    ),
+  ].find((button) => button.textContent === text);
 const numberIn = (element) => element.querySelector('input[type="number"]');
 /** The part that stands open under the open row: its pick, its number and its target. */
 const openPart = (root) =>
@@ -293,8 +315,8 @@ test("the field „Warunek” of a joined condition: the shared switch of joined
       rowsOf(page.root).map((row) => row.textContent),
       [
         "Temperatura poniżej 36,5 °C",
-        "Zostało mniej niż — ognisko 20 min",
-        "Mam co najmniej 1 szt. · Patyk",
+        "Czas palenia ogniska poniżej 20 min",
+        "Zapas co najmniej 1 szt. · Patyk",
       ],
     );
     const top = conditionField(page.root).querySelector(".condition-list");
@@ -338,12 +360,14 @@ test("the field „Warunek” of a joined condition: the shared switch of joined
     assert.ok(
       bracket.contains(rowNamed(page.root, "Temperatura poniżej 36,5 °C")) &&
         bracket.contains(
-          rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"),
+          rowNamed(page.root, "Czas palenia ogniska poniżej 20 min"),
         ),
       "both rows of the bracket stand in it",
     );
     assert.ok(
-      !bracket.contains(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk")),
+      !bracket.contains(
+        rowNamed(page.root, "Zapas co najmniej 1 szt. · Patyk"),
+      ),
     );
     assert.deepEqual(
       [...switchOf(bracket).querySelectorAll("button")].map((button) =>
@@ -422,7 +446,7 @@ test("the editing of a joined condition opens with no row open, and a click on a
       1,
       "one row open at a time",
     );
-    assert.equal(nameOf(chosenCell(open)), "Temperatura poniżej");
+    assert.equal(nameOf(chosenCell(open)), "Temperatura");
     assert.equal(page.document.activeElement, chosenCell(open));
     assert.equal(
       declared(page, open, "border-left"),
@@ -443,9 +467,9 @@ test("a pick in a row changes that row alone and moves to no other field, and En
       programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
     );
-    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await press(rowNamed(page.root, "Czas palenia ogniska poniżej 20 min"));
     await showGroup(page.root, "Ciało");
-    await press(cellNamed(openPart(page.root), "Sytość poniżej"));
+    await press(cellNamed(openPart(page.root), "Sytość"));
     assert.equal(shown.commits.length, 1);
     assert.deepEqual(shown.commits[0].groups[0].rules[0].condition, {
       connective: "all",
@@ -485,8 +509,8 @@ test("a pick in a row changes that row alone and moves to no other field, and En
     );
     assert.deepEqual(shown.program.groups[0].rules[0].action, GATHER_STICK);
 
-    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
-    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
+    await showRow(page.root, "Zapas co najmniej 1 szt. · Patyk");
+    await press(cellNamed(openPart(page.root), "Zapas"));
     const second = numberIn(openPart(page.root));
     assert.ok(second, "its number stands in the pick");
     await key(second, "Enter");
@@ -528,7 +552,7 @@ test("in the editing of a group a pick in a row changes that row alone and the e
     );
     assert.deepEqual(openRows(page.root), [], "no row stands open");
     await press(rowNamed(page.root, "Temperatura poniżej 36,5 °C"));
-    await press(cellNamed(openPart(page.root), "Temperatura poniżej"));
+    await press(cellNamed(openPart(page.root), "Temperatura"));
     const number = numberIn(openPart(page.root));
     assert.ok(number, "its number stands in the pick");
     await typeInto(number, "35");
@@ -562,10 +586,10 @@ test("a tap on another row opens its pick of a condition and folds the pick open
       numberIn(openPart(page.root)),
       "precondition: the first row open, its number standing",
     );
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await press(rowNamed(page.root, "Zapas co najmniej 1 szt. · Patyk"));
     assert.deepEqual(
       openRows(page.root).map((row) => row.textContent),
-      ["Mam co najmniej 1 szt. · Patyk"],
+      ["Zapas co najmniej 1 szt. · Patyk"],
     );
     assert.equal(
       conditionField(page.root).querySelectorAll(".condition-open").length,
@@ -578,8 +602,16 @@ test("a tap on another row opens its pick of a condition and folds the pick open
       "on its pick of a condition",
     );
     assert.equal(page.document.activeElement, chosenCell(open));
-    assert.equal(nameOf(chosenCell(open)), "Mam co najmniej");
-    assert.deepEqual(labelsIn(open), ["Liczba", "Cel warunku"]);
+    assert.equal(nameOf(chosenCell(open)), "Zapas");
+    assert.equal(
+      directionButton(open, "co najmniej").getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.deepEqual(labelsIn(open), [
+      "Kiedy spełniony",
+      "Liczba",
+      "Cel warunku",
+    ]);
   });
 });
 
@@ -763,9 +795,9 @@ test("„+ warunek” and „+ nawias” under a bracket append at the end of th
       rowsOf(page.root).map((row) => row.textContent),
       [
         "Temperatura poniżej 36,5 °C",
-        "Zostało mniej niż — ognisko 20 min",
+        "Czas palenia ogniska poniżej 20 min",
         "Zawsze",
-        "Mam co najmniej 1 szt. · Patyk",
+        "Zapas co najmniej 1 szt. · Patyk",
       ],
     );
     assert.equal(openRows(page.root)[0], rowsOf(page.root)[2]);
@@ -853,8 +885,12 @@ test("every row of a condition has the shared „⋯” named for its sentence, 
       ]),
       [
         ["⋯", "Działania warunku: Temperatura poniżej 36,5 °C", "false"],
-        ["⋯", "Działania warunku: Zostało mniej niż — ognisko 20 min", "false"],
-        ["⋯", "Działania warunku: Mam co najmniej 1 szt. · Patyk", "false"],
+        [
+          "⋯",
+          "Działania warunku: Czas palenia ogniska poniżej 20 min",
+          "false",
+        ],
+        ["⋯", "Działania warunku: Zapas co najmniej 1 szt. · Patyk", "false"],
       ],
       "each row has its „⋯”, closed, named for the sentence of its row",
     );
@@ -892,7 +928,7 @@ test("every row of a condition has the shared „⋯” named for its sentence, 
     await press(moreOf(first));
     assert.equal(menuOf(first), null, "a second click on „⋯” closes the menu");
 
-    const last = await openMenu(page.root, "Mam co najmniej 1 szt. · Patyk");
+    const last = await openMenu(page.root, "Zapas co najmniej 1 szt. · Patyk");
     assert.deepEqual(
       ["Przesuń w górę", "Przesuń w dół"].map(
         (name) => menuAction(last, name).disabled,
@@ -1084,7 +1120,7 @@ test("„W nawias” of the menu of a row puts it alone into a bracket of the ot
 // Breaks: „W nawias” of a list that takes a single row or leaves the list where it stood, gives the
 // new list the connective of the list it takes in, or moves the open row elsewhere; „+ warunek” of
 // the new list that adds into the bracket and not beside it; the focus lost from the top line.
-test("„W nawias” of the top line of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once", async () => {
+test("„W nawias” of the top line of the whole condition „Zapas co najmniej 5 szt. · Patyk i Zapas co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Zapas co najmniej 1 szt. · Szczapa” beside the bracket at once", async () => {
   // decision: D-516 "„W nawias” of a list of two parts or more stands in the top line of the frame of that list, after its switch „wszystkie / którykolwiek” and its line, where „Usuń nawias” stands in the frame of a bracket (D-288)."
   // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   await withPage(async (page) => {
@@ -1103,7 +1139,7 @@ test("„W nawias” of the top line of the whole condition „Mam co najmniej 5
     });
     const [bracket] = bracketsOf(page.root);
     assert.deepEqual(textsOf(openRows(page.root)), [
-      "Mam co najmniej 5 szt. · Patyk",
+      "Zapas co najmniej 5 szt. · Patyk",
     ]);
     assert.ok(bracket.contains(openRows(page.root)[0]), "the open row with it");
     assert.equal(
@@ -1114,7 +1150,8 @@ test("„W nawias” of the top line of the whole condition „Mam co najmniej 5
 
     await press(addButton(topList(page.root), "+ warunek"));
     await showGroup(page.root, "Plecak");
-    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
+    await press(cellNamed(openPart(page.root), "Zapas"));
+    await press(directionButton(openPart(page.root), "co najmniej"));
     const number = numberIn(openPart(page.root));
     await typeInto(number, "1");
     await key(number, "Enter");
@@ -1130,7 +1167,7 @@ test("„W nawias” of the top line of the whole condition „Mam co najmniej 5
       connective: "any",
       parts: [
         { connective: "all", parts: [FIVE_STICKS, TWO_BERRIES] },
-        { kind: "itemAtLeast", item: "firewood", value: 1 },
+        { kind: "itemBelow", item: "firewood", value: 1, opposite: true },
       ],
     });
     assert.deepEqual(connectivesOf(topList(page.root)), ["", "lub"]);
@@ -1200,7 +1237,7 @@ test("„Przesuń w dół” and „Przesuń w górę” of the menu move the ro
     assert.equal(shown.commits.length, 2, "each move is a change of the rule");
     await press(moreOf(rowNamed(page.root, cold)));
 
-    const fire = "Zostało mniej niż — ognisko 20 min";
+    const fire = "Czas palenia ogniska poniżej 20 min";
     await showRow(page.root, fire);
     await pickAction(page.root, fire, "Przesuń w dół");
     assert.deepEqual(condition().parts[0], {
@@ -1219,7 +1256,7 @@ test("„Przesuń w dół” and „Przesuń w górę” of the menu move the ro
     );
     await press(moreOf(rowNamed(page.root, fire)));
 
-    const stick = "Mam co najmniej 1 szt. · Patyk";
+    const stick = "Zapas co najmniej 1 szt. · Patyk";
     await pickAction(page.root, stick, "Przesuń w górę");
     assert.deepEqual(
       condition().parts,
@@ -1245,7 +1282,7 @@ test("„Usuń warunek” of the menu deletes the row at once, a bracket whose l
       { groupId: 1, ruleId: 1 },
     );
     const condition = () => changedCondition(shown);
-    const fire = "Zostało mniej niż — ognisko 20 min";
+    const fire = "Czas palenia ogniska poniżej 20 min";
     await showRow(page.root, fire);
     await pickAction(page.root, fire, "Usuń warunek");
     assert.deepEqual(condition().parts[1], {
@@ -1265,14 +1302,14 @@ test("„Usuń warunek” of the menu deletes the row at once, a bracket whose l
     assert.equal(bracketsOf(page.root).length, 0, "the bracket went with it");
     assert.equal(
       page.document.activeElement,
-      rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
+      rowNamed(page.root, "Zapas co najmniej 1 szt. · Patyk"),
       "the row now in the bracket's place",
     );
 
-    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
+    await showRow(page.root, "Zapas co najmniej 1 szt. · Patyk");
     await pickAction(
       page.root,
-      "Mam co najmniej 1 szt. · Patyk",
+      "Zapas co najmniej 1 szt. · Patyk",
       "Usuń warunek",
     );
     assert.deepEqual(condition(), COLD, "one row left stands alone");
@@ -1322,7 +1359,7 @@ test("„Usuń nawias” of the top line deletes the bracket with what it holds 
       programWith(ROW_BRACKET_ROW, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
     );
-    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
+    await showRow(page.root, "Zapas co najmniej 1 szt. · Patyk");
     assert.ok(numberIn(openPart(page.root)), "precondition: its number stands");
     await press(listControl(bracketsOf(page.root)[0], "Usuń nawias"));
     assert.deepEqual(changedCondition(shown), {
@@ -1331,12 +1368,12 @@ test("„Usuń nawias” of the top line deletes the bracket with what it holds 
     });
     assert.equal(shown.commits.length, 1);
     assert.deepEqual(textsOf(openRows(page.root)), [
-      "Mam co najmniej 1 szt. · Patyk",
+      "Zapas co najmniej 1 szt. · Patyk",
     ]);
     assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
-      rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
+      rowNamed(page.root, "Zapas co najmniej 1 szt. · Patyk"),
     );
   });
 });
@@ -1375,13 +1412,13 @@ test("„Usuń nawias” of a bracket holding the whole condition takes off its 
       ),
       { groupId: 1, ruleId: 1 },
     );
-    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
+    await showRow(page.root, "Zapas co najmniej 1 szt. · Patyk");
     assert.ok(numberIn(openPart(page.root)), "precondition: its number stands");
     await press(listControl(bracketsOf(page.root)[0], "Usuń nawias"));
     assert.deepEqual(changedCondition(shown), COLD_OR_FIRE_AND_STICK);
     assert.equal(shown.commits.length, 1);
     assert.deepEqual(textsOf(openRows(page.root)), [
-      "Mam co najmniej 1 szt. · Patyk",
+      "Zapas co najmniej 1 szt. · Patyk",
     ]);
     assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
@@ -1413,7 +1450,7 @@ test("where the page draws the new program a moment later, „W nawias”, a mov
       moreOf(rowNamed(page.root, cold)),
     );
 
-    const stick = "Mam co najmniej 1 szt. · Patyk";
+    const stick = "Zapas co najmniej 1 szt. · Patyk";
     await showRow(page.root, stick);
     await pickAction(page.root, stick, "Przesuń w górę");
     await drawnLater();
@@ -1424,7 +1461,7 @@ test("where the page draws the new program a moment later, „W nawias”, a mov
       moreOf(rowNamed(page.root, stick)),
     );
 
-    const fire = "Zostało mniej niż — ognisko 20 min";
+    const fire = "Czas palenia ogniska poniżej 20 min";
     await showRow(page.root, fire);
     await pickAction(page.root, fire, "Usuń warunek");
     await drawnLater();
@@ -1579,7 +1616,7 @@ test("where the page draws the new program a moment later, „+ warunek” and �
     assert.equal(openRows(page.root)[0], rowsOf(page.root)[1]);
     assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
     await showGroup(page.root, "Ciało");
-    await press(cellNamed(openPart(page.root), "Sytość poniżej"));
+    await press(cellNamed(openPart(page.root), "Sytość"));
     await drawnLater();
     assert.deepEqual(shown.commits.at(-1).groups[0].rules[0].condition, {
       connective: "all",

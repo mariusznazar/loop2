@@ -168,7 +168,7 @@ const notesOf = (container) =>
 // energy is never in `danger` (D-178).
 test("only the number below its threshold stands in danger, health below 35 included", async () => {
   // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text-strong` at every value of the energy, zero included"
-  // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered"
+  // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość” is discovered"
   // decision: D-337 "The body row holds each of its values in a cell of its own"
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red"
   // decision: D-509 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included"
@@ -484,7 +484,7 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
 // tests/sim/body.test.mjs.
 test("the body row stands in cells with the minutes of the needs under temperature and satiety from game minute zero, none under health and nature energy", async () => {
   // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero"
-  // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered"
+  // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość” is discovered"
   // decision: D-337 "The body row holds each of its values in a cell of its own"
   // decision: D-337 "The note under temperature reads the first of these that holds"
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"

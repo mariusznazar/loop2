@@ -40,13 +40,14 @@ test("a condition with a number, its unit and a dotted target reads „Zapas pon
   );
 });
 
-test("a condition on a gear place reads „Puste — Głowa” with the dash joint", () => {
+test("a condition on a gear place reads „Miejsce wyposażenia puste — Głowa” with the dash joint", () => {
   assert.equal(
     conditionName({
-      label: "Puste",
+      label: "Miejsce wyposażenia",
+      direction: { word: "puste" },
       target: { name: "Głowa", joint: "—" },
     }),
-    "Puste — Głowa",
+    "Miejsce wyposażenia puste — Głowa",
   );
 });
 
@@ -82,6 +83,40 @@ test("a condition with a target and no number leaves no number-space behind", ()
       target: { name: "Patyk", joint: "·" },
     }),
     "Zapas poniżej · Patyk",
+  );
+});
+
+test("the word of a direction stands after the label and before the number", () => {
+  assert.equal(
+    conditionName({
+      label: "Zapas",
+      direction: { word: "co najmniej" },
+      value: 3,
+      unit: "szt.",
+      target: { name: "Patyk", joint: "·" },
+    }),
+    "Zapas co najmniej 3 szt. · Patyk",
+  );
+});
+
+test("the word of a direction stands before the target of a condition with no number", () => {
+  assert.equal(
+    conditionName({
+      label: "Miejsce wyposażenia",
+      direction: { word: "puste" },
+      target: { name: "Kieszeń", joint: "—" },
+    }),
+    "Miejsce wyposażenia puste — Kieszeń",
+  );
+});
+
+test("a direction with a colon joins its word to the label by it", () => {
+  assert.equal(
+    conditionName({
+      label: "Ognisko tutaj",
+      direction: { word: "nie ma", joint: ":" },
+    }),
+    "Ognisko tutaj: nie ma",
   );
 });
 

@@ -36,7 +36,12 @@ const CLOCK_MS = 1_760_000_000_000;
 const SENT = { mapId: "forest", characterId: 1 };
 const RUN = { kind: "run", characterId: 1 };
 const ALWAYS = { kind: "always" };
-const STICK_AT_LEAST = { kind: "itemAtLeast", item: "stick", value: 1 };
+const STICK_AT_LEAST = {
+  kind: "itemBelow",
+  item: "stick",
+  value: 1,
+  opposite: true,
+};
 /** A list of two rows and a bracket of two rows: the bracket stands in it. */
 const WITH_BRACKET = {
   connective: "all",
@@ -246,14 +251,14 @@ test("the drawing writes the frames of the example of the data, each condition a
         outer,
         ":scope > .tutorial-bracket-row .tutorial-bracket-sentence",
       ),
-      ["Mam co najmniej 1 szt. · Patyk"],
+      ["Zapas co najmniej 1 szt. · Patyk"],
     );
     assert.deepEqual(
       textsOf(
         inner,
         ":scope > .tutorial-bracket-row .tutorial-bracket-sentence",
       ),
-      ["Temperatura poniżej 36,5 °C", "Zostało mniej niż — ognisko 20 min"],
+      ["Temperatura poniżej 36,5 °C", "Czas palenia ogniska poniżej 20 min"],
     );
     assert.deepEqual(textsOf(outer, ":scope > .tutorial-bracket-word"), ["i"]);
     assert.deepEqual(textsOf(inner, ":scope > .tutorial-bracket-word"), [

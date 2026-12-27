@@ -1,6 +1,6 @@
 // The action „Załóż — {rzecz}” in combat: it takes one turn of the character, in which the wolf acts as
 // in any turn, and changes the gear and the backpack of that turn as it does outside combat; the
-// combat pick takes it with the refusals of its own, the condition „Puste” sees the gear as the turn
+// combat pick takes it with the refusals of its own, the condition „Miejsce wyposażenia puste” sees the gear as the turn
 // before left it, the stick it puts on wears with the strikes after it, and the signs of its rule are
 // neither „trwa walka” nor „tylko w walce”. The expectations come from D-140 (its turn), D-144, D-458
 // (what it does), D-459 (the condition), D-145 (the wear), D-380 (the reasons) and D-309 (the signs)
@@ -117,9 +117,9 @@ test("„Załóż — patyk” in a combat turn puts the stick into the hand in 
   assert.deepEqual(program, programBefore);
 });
 
-test("each turn starts one rule: „Puste” sees the gear and the backpack as the turn before left them, and the program does not pass to the next rule in the turn of „Załóż”", () => {
+test("each turn starts one rule: „Miejsce wyposażenia puste” sees the gear and the backpack as the turn before left them, and the program does not pass to the next rule in the turn of „Załóż”", () => {
   // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty."
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty."
   // decision: D-23 "A character acts only by its program: in each free game minute and immediately before its action in each combat turn it carries out the first program rule whose condition holds and whose action of the character can be carried out then"
   const program = programFromRules(
     { condition: EMPTY_HAND, action: EQUIP_STICK },

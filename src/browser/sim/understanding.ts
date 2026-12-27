@@ -6,7 +6,11 @@ import {
   type ArchetypeId,
 } from "./data/archetypes.js";
 import { CAMPFIRE } from "./data/campfire.js";
-import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
+import {
+  CONDITIONS,
+  revelationsOf,
+  type ConditionDef,
+} from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -259,7 +263,6 @@ export function conditionInRepertoire(
     case "hereBelow":
       return repertoire.items.includes(condition.resource);
     case "itemBelow":
-    case "itemAtLeast":
       return repertoire.items.includes(condition.item);
     default:
       return true;
@@ -295,8 +298,7 @@ function lackedByCondition(
   if (repertoire.conditions.includes(condition.kind)) {
     if (condition.kind === "hereBelow")
       return RESOURCES[condition.resource].name;
-    if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
-      return ITEMS[condition.item].name;
+    if (condition.kind === "itemBelow") return ITEMS[condition.item].name;
   }
   return CONDITIONS[condition.kind].label;
 }
@@ -789,10 +791,12 @@ function newlyRevealed(
     trees,
     conditions: (Object.keys(CONDITIONS) as Condition["kind"][]).filter(
       (kind) => {
-        const revelation = (CONDITIONS[kind] as ConditionDef).revealedBy;
+        const { revealedBy } = CONDITIONS[kind] as ConditionDef;
         return (
           !understanding.conditions.includes(kind) &&
-          (revealing(revelation) || entersWithTree(revelation))
+          revelationsOf(revealedBy).some(
+            (revelation) => revealing(revelation) || entersWithTree(revelation),
+          )
         );
       },
     ),
@@ -910,9 +914,10 @@ export function chillRuleGroupName(state: GameState): string | null {
     actions.some(
       (kind) => (ACTIONS[kind] as ActionDef).revealedBy?.kind === "chilled",
     ) ||
-    conditions.some(
-      (kind) =>
-        (CONDITIONS[kind] as ConditionDef).revealedBy?.kind === "chilled",
+    conditions.some((kind) =>
+      revelationsOf((CONDITIONS[kind] as ConditionDef).revealedBy).some(
+        (revelation) => revelation.kind === "chilled",
+      ),
     );
   if (!atChill) return null;
   if (state.run.minutesByAction.explore > 0) return null;

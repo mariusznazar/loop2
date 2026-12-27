@@ -90,6 +90,7 @@ powodów: wartość bez całkowitej `version` to `shape`, inna wersja niż bież
 `version`, postać o archetypie spoza danych to `archetype`, a dokument poza tym
 źle zbudowany to `shape`. Wczytanie odmawia tylko dokumentowi źle zbudowanemu
 i czyta go ściśle: każdy klucz obecny i żaden obcy (nieobowiązkowe są tylko
+`opposite` w warunku programu, czyli kierunek przeciwny, o wartości `true` (D-376),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
 `creatureEffects` w turze walki i `power` w działaniu postaci w walce,
 niżej), tylko własne klucze, liczby

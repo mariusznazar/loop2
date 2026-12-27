@@ -168,7 +168,7 @@ const SET_OF_COMBAT = {
     "ember",
     "frost",
   ],
-  // „Napaść możliwa za mniej niż” is the condition that „Czujność” of the dodging tree opens (D-772).
+  // „Czas do możliwej napaści” is the condition that „Czujność” of the dodging tree opens (D-772).
   conditions: [
     "healthBelow",
     "opponentHealthBelow",
@@ -282,6 +282,34 @@ test("no other event adds anything, even for an item the player probably held", 
   );
   assert.ok(!result.items.includes("stone"));
   assert.ok(!result.actions.includes("gather"));
+});
+
+test("a condition with a list of events enters where a held thing proves any one of them", () => {
+  // decision: D-548 "Where the data give an entry more than one revealing event (D-128), one of them that is such an event is enough for carrying to add the entry."
+  // decision: D-128 "One thing may be revealed by more than one such event, and the first of them that happens reveals it."
+  // decision: D-548 "Any other event is one of play, which carrying never supposes, so it adds nothing"
+  // No held thing proves the gathering, so the creature alone brings the condition, in either order.
+  const gathered = { kind: "gathered", item: "stick" };
+  const attack = { kind: "attackedByAny" };
+  const data = {
+    ...DATA,
+    conditions: {
+      first: { revealedBy: [attack, gathered] },
+      second: { revealedBy: [gathered, attack] },
+    },
+  };
+  const result = completedUnderstanding(
+    held({ creatures: ["bear"] }),
+    NOTHING,
+    data,
+  );
+  assert.deepEqual(result.conditions, ["first", "second"]);
+  const without = completedUnderstanding(
+    held({ items: ["stick"] }),
+    NOTHING,
+    data,
+  );
+  assert.deepEqual(without.conditions, []);
 });
 
 // Made-up data for the craftings: two actions revealed by the crafting of the club alone, as items and

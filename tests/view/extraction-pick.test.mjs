@@ -55,9 +55,9 @@ const CHIP = { kind: "chip", resource: "ore" };
 const SPLIT = { kind: "split", resource: "ore" };
 
 // Catches a pick that offers a material taken by extraction to „Zbierz” or „Obchód”, one that offers
-// „Odłup” and „Rozłup” anything else, and one that takes ore from „Idź” or from „Tu leży mniej niż”.
+// „Odłup” and „Rozłup” anything else, and one that takes ore from „Idź” or from „Tu leży”.
 test(
-  "ore is the one target of „Odłup” and „Rozłup”, none of „Zbierz” and „Obchód”, and one of „Idź” and „Tu leży mniej niż”",
+  "ore is the one target of „Odłup” and „Rozłup”, none of „Zbierz” and „Obchód”, and one of „Idź” and „Tu leży”",
   onOre(() => {
     // decision: D-953 "A material with the mark, the ore, is taken by extraction alone: it is a target of „Odłup — {rzecz}” and „Rozłup — {rzecz}” and no target of „Zbierz” or „Obchód”, while the actions and conditions that only seek or count what lies on a tile take it as any other material."
     const state = newKnowingGame();

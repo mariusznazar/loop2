@@ -25,7 +25,10 @@ import { completeUnderstanding } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
-const itemAtLeast = (item, value) => ({ kind: "itemAtLeast", item, value });
+const itemFrom = (item, value) => ({
+  ...itemBelow(item, value),
+  opposite: true,
+});
 const hereBelow = (resource, value) => ({
   kind: "hereBelow",
   resource,
@@ -59,8 +62,8 @@ test("a condition of the closed list and a list with brackets come back as they 
   // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
   // decision: D-491 "A list within a list is a bracket, to any depth, and AND and OR do not mix at one level."
   const accepted = {
-    "one condition": itemAtLeast("stick", 5),
-    "two parts": all(itemAtLeast("stick", 5), temperatureBelow(36.5)),
+    "one condition": itemFrom("stick", 5),
+    "two parts": all(itemFrom("stick", 5), temperatureBelow(36.5)),
     "a bracket in a list": any(
       all(itemBelow("berry", 2), hereBelow("moss", 1)),
       satietyBelow(40),
@@ -72,7 +75,7 @@ test("a condition of the closed list and a list with brackets come back as they 
     "a repeated condition": any(satietyBelow(40), satietyBelow(40)),
     "conditions that cannot hold together": all(
       itemBelow("stick", 3),
-      itemAtLeast("stick", 3),
+      itemFrom("stick", 3),
     ),
   };
   for (const [name, condition] of Object.entries(accepted))
@@ -190,8 +193,8 @@ function stockedRun() {
   });
 }
 
-const YES = itemAtLeast("stick", 5);
-const NO = itemAtLeast("moss", 1);
+const YES = itemFrom("stick", 5);
+const NO = itemFrom("moss", 1);
 
 test("a list „wszystkie” holds where every part holds, „którykolwiek” where some part does", () => {
   // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
@@ -242,13 +245,7 @@ const repertoire = () =>
   frozen(
     repertoireOf(
       completeUnderstanding({
-        conditions: [
-          "always",
-          "temperatureBelow",
-          "hereBelow",
-          "itemBelow",
-          "itemAtLeast",
-        ],
+        conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
         items: ["stick"],
       }),
       [],
@@ -272,21 +269,18 @@ test("one part outside the repertoire puts the whole condition outside it, also 
   // decision: D-126 "A program rule of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over whole, as one whose condition lies outside it."
   // decision: D-127 "A rule group of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over with every program rule it holds, as one whose condition lies outside it."
   const outside = {
-    "a kind not held": [
-      any(ALWAYS, natureEnergyBelow(30)),
-      "Energia natury poniżej",
-    ],
+    "a kind not held": [any(ALWAYS, natureEnergyBelow(30)), "Energia natury"],
     "an item not held": [any(ALWAYS, itemBelow("berry", 1)), "jagoda"],
-    "an item not held of „Mam co najmniej”": [
-      all(ALWAYS, any(ALWAYS, itemAtLeast("moss", 1))),
+    "an item not held of „Zapas co najmniej”": [
+      all(ALWAYS, any(ALWAYS, itemFrom("moss", 1))),
       "mech",
     ],
     "a resource not held": [any(ALWAYS, hereBelow("berry", 1)), "jagoda"],
     "a kind and its target not held": [
       any(ALWAYS, { kind: "campfireLeftBelow", value: 1 }),
-      "Zostało mniej niż — ognisko",
+      "Czas palenia ogniska",
     ],
-    "a condition of the closed list": [satietyBelow(40), "Sytość poniżej"],
+    "a condition of the closed list": [satietyBelow(40), "Sytość"],
   };
   for (const [name, [condition, part]] of Object.entries(outside)) {
     frozen(condition);
@@ -326,22 +320,13 @@ test("a kind with a target that is not held is named by its kind, whether its ta
     ),
   );
   const outside = {
-    "„Zapas poniżej” of an item held": [itemBelow("stick", 8), "Zapas poniżej"],
-    "„Zapas poniżej” of an item not held": [
-      itemBelow("berry", 1),
-      "Zapas poniżej",
-    ],
-    "„Mam co najmniej” of an item held": [
-      itemAtLeast("stick", 5),
-      "Mam co najmniej",
-    ],
-    "„Mam co najmniej” of an item not held": [
-      itemAtLeast("berry", 1),
-      "Mam co najmniej",
-    ],
+    "„Zapas poniżej” of an item held": [itemBelow("stick", 8), "Zapas"],
+    "„Zapas poniżej” of an item not held": [itemBelow("berry", 1), "Zapas"],
+    "„Zapas co najmniej” of an item held": [itemFrom("stick", 5), "Zapas"],
+    "„Zapas co najmniej” of an item not held": [itemFrom("berry", 1), "Zapas"],
     "„Tu leży mniej niż” of a resource not held": [
       hereBelow("berry", 1),
-      "Tu leży mniej niż",
+      "Tu leży",
     ],
   };
   for (const [name, [part, named]] of Object.entries(outside))

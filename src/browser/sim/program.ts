@@ -1,6 +1,7 @@
 import {
   backpackCap,
   backpackCount,
+  backpackRoom,
   fitsSlot,
   gearSlots,
   holds,
@@ -14,13 +15,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
-import {
-  GEAR_PLACES,
-  GEAR_SLOTS,
-  WIELDING_SLOT,
-  type GearPlace,
-  type GearSlot,
-} from "./data/gear.js";
+import { GEAR_SLOTS, WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
 import {
@@ -32,6 +27,7 @@ import {
 } from "./hex.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { wrapLeft } from "./spells.js";
+import { placeHasEmptySlot } from "./gear-places.js";
 import {
   actionMinutes,
   branchActionAvailable,
@@ -53,6 +49,7 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
+import { isOpposite } from "./rule-conditions.js";
 import { blowsLostIn } from "./wear.js";
 import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
@@ -372,34 +369,14 @@ function nearestCampfireMinutes(run: RunView): number {
 }
 
 /**
- * The places of the gear that some item of the data fits, in the order of the places (D-459): the
- * targets of the condition „Puste — {miejsce}”, read from the items' rows at each call, so a place
- * gains its target when an item starts to fit it.
+ * Whether a condition holds in the direction its kind names, and `null` where there is nothing
+ * to ask about, so that it holds in neither direction (D-376).
  */
-export function fittedPlaces(): GearPlace[] {
-  const fitted = new Set(Object.values(ITEMS).map((item) => item.fits));
-  return (Object.keys(GEAR_PLACES) as GearPlace[]).filter((place) =>
-    fitted.has(place),
-  );
-}
-
-/**
- * Whether a place of the gear holds nothing (D-459): one of its slots is empty, so „Kieszeń” holds
- * while one of the three pockets is empty. A place no slot has is never empty; the program check
- * refuses such a place before it is ever read.
- */
-function placeHasEmptySlot(gear: Gear, place: GearPlace): boolean {
-  return (Object.keys(GEAR_SLOTS) as GearSlot[]).some(
-    (slot) => GEAR_SLOTS[slot] === place && gear[slot] === null,
-  );
-}
-
-/** Whether a condition of a program rule holds now. */
-export function conditionHolds(
+function kindHolds(
   run: RunView,
   condition: Condition,
   context?: ConditionContext,
-): boolean {
+): boolean | null {
   switch (condition.kind) {
     case "always":
       return true;
@@ -412,19 +389,18 @@ export function conditionHolds(
     case "satietyBelow":
       return run.body.satiety < condition.value;
     case "natureEnergyBelow":
-      // A character without nature energy has no energy to hold below any number (D-175).
-      return run.hasNatureEnergy && run.natureEnergy < condition.value;
+      // A character without nature energy has no energy below any number or from it up (D-175).
+      return run.hasNatureEnergy ? run.natureEnergy < condition.value : null;
     case "healthBelow":
       return (context?.health ?? run.body.health) < condition.value;
     case "opponentHealthBelow":
-      return (
-        context?.opponentHealth !== undefined &&
-        context.opponentHealth < condition.value
-      );
+      return context?.opponentHealth === undefined
+        ? null
+        : context.opponentHealth < condition.value;
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
-    case "itemAtLeast":
-      return run.character.backpack[condition.item] >= condition.value;
+    case "backpackRoomBelow":
+      return backpackRoom(run.character) < condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
@@ -432,6 +408,19 @@ export function conditionHolds(
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
   }
+}
+
+/**
+ * Whether a condition of a program rule holds now, in the direction it names: the opposite direction
+ * holds exactly where that of its kind does not, save where there is nothing to ask about.
+ */
+export function conditionHolds(
+  run: RunView,
+  condition: Condition,
+  context?: ConditionContext,
+): boolean {
+  const holds = kindHolds(run, condition, context);
+  return holds !== null && holds !== isOpposite(condition);
 }
 
 /**

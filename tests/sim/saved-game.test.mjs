@@ -214,8 +214,15 @@ test("a document of the current version loads into the state it describes", () =
       "precondition: the copy and its base hold a group with a bracket",
     );
   assert.ok(
-    DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
-    "precondition: the Understanding holds „Mam co najmniej”",
+    DOCUMENT.game.understanding.conditions.includes("itemBelow") &&
+      DOCUMENT.game.programs
+        .flatMap((entry) => entry.program.groups)
+        .flatMap((group) => group.rules)
+        .some(
+          (rule) =>
+            rule.condition.kind === "itemBelow" && rule.condition.opposite,
+        ),
+    "precondition: the Understanding holds „Zapas” and a rule „Zapas co najmniej”",
   );
   // The seven branches that are no number (D-772), the actions and the condition they open in a
   // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
@@ -249,12 +256,20 @@ test("a document of the current version loads into the state it describes", () =
     );
   assert.ok(
     rules.some((rule) => rule.condition.kind === "attackPossibleWithin"),
-    "precondition: a program holds „Napaść możliwa za mniej niż”",
+    "precondition: a program holds „Czas do możliwej napaści”",
   );
   const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
     (turn) => turn.characterAction?.action.kind,
   );
   assert.ok(fought.includes("kickPaw") && fought.includes("throwWeapon"));
+  const second = DOCUMENT.game.programs.find((entry) => entry.id === 3);
+  const [, night] = second.program.groups;
+  assert.ok(
+    second.program.groups[0].rules.some((rule) => rule.condition.opposite) &&
+      night.condition.parts[0].opposite &&
+      night.condition.parts[1].parts[0].opposite,
+    "precondition: a rule, a group's condition and a bracket hold a second direction",
+  );
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -279,8 +294,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 33 is the current version since the raise, so 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20,
+  // D-206: 34 is the current version since the raise, so 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20,
   // 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 33 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 32 }), {
     ok: false,
     reason: "version",
@@ -348,7 +367,7 @@ test("a count of the Wiedza from 0 up to the length of its list loads, and the d
   const lengths = {
     trees: 19,
     actions: 23,
-    conditions: 11,
+    conditions: 10,
     items: 8,
     creatures: 1,
   };
@@ -749,10 +768,10 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 33 is the current version, so 32 and the earlier ones stand in for another one.
+  // D-206: 34 is the current version, so 33 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, -1,
   ]) {
     assertRefused(
       `version ${version}`,

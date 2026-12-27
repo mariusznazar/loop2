@@ -67,7 +67,7 @@ const fewer = (item, value, action) => ({
   action,
 });
 const holding = (item, action) => ({
-  condition: { kind: "itemAtLeast", item, value: 1 },
+  condition: { kind: "itemBelow", item, value: 1, opposite: true },
   action,
 });
 /** A program that lives through both maps, its rules of spells passed over on Martwa strefa. */

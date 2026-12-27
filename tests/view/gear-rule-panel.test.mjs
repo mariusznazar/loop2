@@ -1,4 +1,4 @@
-// The rule panel of the program editor for the gear (D-290, D-459, D-458): the condition „Puste”
+// The rule panel of the program editor for the gear (D-290, D-459, D-458): the condition „Miejsce wyposażenia”
 // picks its place, the action „Załóż” picks its item with no price, on jsdom through
 // tests/view/page-document.mjs (D-264). The look of the cells and the focus ring are the browser
 // check's (D-88); here the cells, their names, their marks and the keys that move among them are read.
@@ -124,8 +124,8 @@ function key(target, name) {
   return inAct(() => target.dispatchEvent(event));
 }
 
-test("„Puste” takes its place from a pick of the places some item fits, the held one chosen", async () => {
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty. A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
+test("„Miejsce wyposażenia” takes its place from a pick of the places some item fits, the held one chosen", async () => {
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty. A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
   // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.
   await withNoItemFitting(WORN_PLACES, () =>
     withPage(async (page) => {
@@ -136,7 +136,7 @@ test("„Puste” takes its place from a pick of the places some item fits, the 
       );
       await openCondition(page);
       const pick = pickOfField(panelOf(page.root), "Cel warunku");
-      assert.ok(pick, "the target of „Puste” is a pick of cells");
+      assert.ok(pick, "the target of „Miejsce wyposażenia” is a pick of cells");
       const cells = cellsIn(pick);
       assert.deepEqual(cells.map(nameOf), ["Ręka główna", "Kieszeń"]);
       assert.equal(cells[0].getAttribute("aria-pressed"), "true");
@@ -146,7 +146,7 @@ test("„Puste” takes its place from a pick of the places some item fits, the 
   );
 });
 
-test("a pick of „Kieszeń” under „Puste” commits the place by its kind, and the arrow keys move between the two places", async () => {
+test("a pick of „Kieszeń” under „Miejsce wyposażenia” commits the place by its kind, and the arrow keys move between the two places", async () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket"
   // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.

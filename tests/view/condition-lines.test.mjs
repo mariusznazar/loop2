@@ -20,6 +20,7 @@ import {
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { RuleListView } from "../../dist/browser/view/rule-list.js";
 import { conditionSentence } from "../../dist/browser/view/rule-sentence.js";
+import { discoveryText } from "../../dist/browser/view/status-row.js";
 import { all, any } from "../sim/reference-programs.mjs";
 import {
   newKnowingGame,
@@ -27,14 +28,91 @@ import {
 } from "../sim/understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
-const STICKS = { kind: "itemAtLeast", item: "stick", value: 5 };
-const BERRIES = { kind: "itemAtLeast", item: "berry", value: 2 };
-const FANG = { kind: "itemAtLeast", item: "wolfFang", value: 1 };
+const atLeast = (item, value) => ({
+  kind: "itemBelow",
+  item,
+  value,
+  opposite: true,
+});
+const STICKS = atLeast("stick", 5);
+const BERRIES = atLeast("berry", 2);
+const FANG = atLeast("wolfFang", 1);
 const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
-const FIREWOOD = { kind: "itemAtLeast", item: "firewood", value: 1 };
+const FIREWOOD = atLeast("firewood", 1);
 const FEW_STICKS = { kind: "itemBelow", item: "stick", value: 8 };
+
+// Catches a condition that reads under another name, without the word of its direction or with the
+// word of the other one, with the colon of „Ognisko tutaj” dropped or put elsewhere, and with a
+// number, a unit or a target lost or in another order.
+test("the sentence of each condition reads its name, the word of its direction, its number and its target", () => {
+  // decision: D-306 "The name of a condition holds no direction."
+  const opposite = (condition) => ({ ...condition, opposite: true });
+  const rows = [
+    [ALWAYS, "Zawsze"],
+    [COLD, "Temperatura poniżej 36,5 °C"],
+    [opposite(COLD), "Temperatura co najmniej 36,5 °C"],
+    [{ kind: "satietyBelow", value: 50 }, "Sytość poniżej 50 %"],
+    [
+      opposite({ kind: "healthBelow", value: 80 }),
+      "Zdrowie co najmniej 80 pkt",
+    ],
+    [
+      opposite({ kind: "natureEnergyBelow", value: 30 }),
+      "Energia natury co najmniej 30 pkt",
+    ],
+    [
+      { kind: "emptyPlace", place: "pocket" },
+      "Miejsce wyposażenia puste — Kieszeń",
+    ],
+    [
+      { kind: "emptyPlace", place: "pocket", opposite: true },
+      "Miejsce wyposażenia zajęte — Kieszeń",
+    ],
+    [atLeast("stick", 3), "Zapas co najmniej 3 szt. · Patyk"],
+    [FEW_STICKS, "Zapas poniżej 8 szt. · Patyk"],
+    [
+      { kind: "hereBelow", resource: "stick", value: 1 },
+      "Tu leży mniej niż 1 szt. · Patyk",
+    ],
+    [
+      { kind: "hereBelow", resource: "stick", value: 1, opposite: true },
+      "Tu leży co najmniej 1 szt. · Patyk",
+    ],
+    [FIRE_LOW, "Czas palenia ogniska poniżej 20 min"],
+    [{ kind: "awayFromCampfire" }, "Ognisko tutaj: nie ma"],
+    [opposite({ kind: "awayFromCampfire" }), "Ognisko tutaj: jest"],
+    [
+      opposite({ kind: "opponentHealthBelow", value: 40 }),
+      "Zdrowie przeciwnika co najmniej 40 pkt",
+    ],
+    [
+      { kind: "attackPossibleWithin", value: 40 },
+      "Czas do możliwej napaści poniżej 40 min",
+    ],
+  ];
+  for (const [condition, sentence] of rows)
+    assert.equal(conditionSentence(condition), sentence);
+});
+
+// Catches the band of a discovery, whose text the chronicle's entry repeats, naming a condition with
+// its direction, its unit or the mark of the number it takes.
+test("the band of a discovery names a condition alone", () => {
+  // decision: D-306 "The name of a condition holds no direction."
+  const text = discoveryText({
+    actions: [],
+    items: [],
+    creatures: [],
+    trees: [],
+    archetypes: [],
+    conditions: ["temperatureBelow", "itemBelow", "awayFromCampfire"],
+  });
+  assert.equal(
+    text,
+    "W regułach można teraz sprawdzić: Temperatura, Zapas, Ognisko tutaj.",
+  );
+});
 
 // Catches the text of a condition of one row changed, and a word of a connective put before it.
 test("a condition of one row is its sentence alone", () => {
@@ -48,7 +126,7 @@ test("„wszystkie” puts „i” between the parts of the sentence, „któryk
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
   assert.equal(
     conditionSentence(all(STICKS, BERRIES, FANG)),
-    "Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda i Mam co najmniej 1 szt. · Kieł wilka",
+    "Zapas co najmniej 5 szt. · Patyk i Zapas co najmniej 2 szt. · Jagoda i Zapas co najmniej 1 szt. · Kieł wilka",
   );
   assert.equal(
     conditionSentence(any(COLD, HUNGRY)),
@@ -63,11 +141,11 @@ test("a bracket stands in round brackets in the sentence, the whole condition in
   // decision: D-288 "The sentence at the top of the editing and the chronicle give it in the same form."
   assert.equal(
     conditionSentence(all(any(COLD, all(FIRE_LOW, HUNGRY)), FIREWOOD)),
-    "(Temperatura poniżej 36,5 °C lub (Zostało mniej niż — ognisko 20 min i Sytość poniżej 40 %)) i Mam co najmniej 1 szt. · Szczapa",
+    "(Temperatura poniżej 36,5 °C lub (Czas palenia ogniska poniżej 20 min i Sytość poniżej 40 %)) i Zapas co najmniej 1 szt. · Szczapa",
   );
   assert.equal(
     conditionSentence(all(STICKS, any(BERRIES))),
-    "Mam co najmniej 5 szt. · Patyk i (Mam co najmniej 2 szt. · Jagoda)",
+    "Zapas co najmniej 5 szt. · Patyk i (Zapas co najmniej 2 szt. · Jagoda)",
   );
 });
 
@@ -150,11 +228,11 @@ test("the row of a rule of several conditions draws them as one sentence and the
       ),
     );
     assert.deepEqual(drawn(rowOf(root, 1)), [
-      "Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda i Mam co najmniej 1 szt. · Kieł wilka",
+      "Zapas co najmniej 5 szt. · Patyk i Zapas co najmniej 2 szt. · Jagoda i Zapas co najmniej 1 szt. · Kieł wilka",
       ["→", "Wytwórz — Nóż z kła"],
     ]);
     assert.deepEqual(drawn(rowOf(root, 2)), [
-      "(Temperatura poniżej 36,5 °C lub (Zostało mniej niż — ognisko 20 min i Sytość poniżej 40 %)) i Mam co najmniej 1 szt. · Szczapa",
+      "(Temperatura poniżej 36,5 °C lub (Czas palenia ogniska poniżej 20 min i Sytość poniżej 40 %)) i Zapas co najmniej 1 szt. · Szczapa",
       ["→", "Eksploruj"],
     ]);
     for (const id of [1, 2]) {
@@ -224,7 +302,7 @@ test("the sentence of a deep condition is one string with a round bracket for ea
     );
     assert.equal(
       drawn(rowOf(root, 1))[0],
-      "Temperatura poniżej 36,5 °C lub (Sytość poniżej 40 % i (Zostało mniej niż — ognisko 20 min lub (Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda)))",
+      "Temperatura poniżej 36,5 °C lub (Sytość poniżej 40 % i (Czas palenia ogniska poniżej 20 min lub (Zapas co najmniej 5 szt. · Patyk i Zapas co najmniej 2 szt. · Jagoda)))",
     );
     assert.equal(
       rowOf(root, 1)

@@ -36,8 +36,8 @@ import {
 } from "../sim/understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
-const STICK = { kind: "itemAtLeast", item: "stick", value: 5 };
-const BERRY = { kind: "itemAtLeast", item: "berry", value: 2 };
+const STICK = { kind: "itemBelow", item: "stick", value: 5, opposite: true };
+const BERRY = { kind: "itemBelow", item: "berry", value: 2, opposite: true };
 const COLD = { kind: "temperatureBelow", value: 36 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
 const EXPLORE = { kind: "explore" };
@@ -464,7 +464,7 @@ test("an edit of one row changes nothing at a list, at its own value and at an a
   assert.equal(onRule(condition, withConditionValue, 7, [3]), null);
   assert.equal(onRule(condition, withConditionItem, "stick", [0]), null);
   assert.equal(
-    onRule(condition, withConditionKind, "itemAtLeast", [], ["stick"], [0]),
+    onRule(condition, withConditionKind, "itemBelow", [], ["stick"], [0]),
     null,
   );
 });
@@ -477,7 +477,7 @@ test("the chronicle gives an edited condition of several in one string, with its
   assert.deepEqual(
     copyChangeTexts(before, stored(withConditionRow(before, 1, 0, [])), null),
     [
-      "Zmieniono regułę 1.1: „Mam co najmniej 5 szt. · Patyk → Eksploruj” na „Mam co najmniej 5 szt. · Patyk i Zawsze → Eksploruj”",
+      "Zmieniono regułę 1.1: „Zapas co najmniej 5 szt. · Patyk → Eksploruj” na „Zapas co najmniej 5 szt. · Patyk i Zawsze → Eksploruj”",
     ],
   );
   const joined = programOf(all(STICK, any(COLD, HUNGRY)));
@@ -488,7 +488,7 @@ test("the chronicle gives an edited condition of several in one string, with its
       null,
     ),
     [
-      "Zmieniono regułę 1.1: „Mam co najmniej 5 szt. · Patyk i (Temperatura poniżej 36 °C lub Sytość poniżej 40 %) → Eksploruj” na „Mam co najmniej 5 szt. · Patyk i (Sytość poniżej 40 % lub Temperatura poniżej 36 °C) → Eksploruj”",
+      "Zmieniono regułę 1.1: „Zapas co najmniej 5 szt. · Patyk i (Temperatura poniżej 36 °C lub Sytość poniżej 40 %) → Eksploruj” na „Zapas co najmniej 5 szt. · Patyk i (Sytość poniżej 40 % lub Temperatura poniżej 36 °C) → Eksploruj”",
     ],
   );
   const grouped = programOf(STICK, any(COLD, HUNGRY));
@@ -510,7 +510,7 @@ test("a rule that did not fire stands in the end window with its condition of se
   assert.deepEqual(unfiredRules(run), [
     {
       number: "1.1",
-      text: "Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda i (Zawsze) → Eksploruj",
+      text: "Zapas co najmniej 5 szt. · Patyk i Zapas co najmniej 2 szt. · Jagoda i (Zawsze) → Eksploruj",
     },
   ]);
 });

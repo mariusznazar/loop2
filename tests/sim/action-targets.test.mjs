@@ -311,8 +311,8 @@ test("the check refuses a verb with a target in a rule among valid rules and lea
   }
 });
 
-test("the bandage is never accepted as the resource of „Idź”, „Zbierz”, „Obchód” or „Tu leży mniej niż”, in a map run or outside one", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
+test("the bandage is never accepted as the resource of „Idź”, „Zbierz”, „Obchód” or „Tu leży”, in a map run or outside one", () => {
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
   for (const map of Object.values(MAPS))
     assert.ok(
       !map.resources.some((resource) => resource.id === "bandage"),
@@ -323,10 +323,10 @@ test("the bandage is never accepted as the resource of „Idź”, „Zbierz”,
     Idź: programFromRules(rule(ALWAYS, bandage("walkTo"))),
     Zbierz: programFromRules(rule(ALWAYS, bandage("gather"))),
     Obchód: programFromRules(rule(ALWAYS, bandage("patrol"))),
-    "Tu leży mniej niż on a rule": programFromRules(
+    "Tu leży on a rule": programFromRules(
       rule({ ...bandage("hereBelow"), value: 3 }, EXPLORE),
     ),
-    "Tu leży mniej niż on a group": {
+    "Tu leży on a group": {
       ...programFromRules(),
       groups: [
         {

@@ -6,9 +6,14 @@ import {
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
-import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+  type ConnectiveId,
+} from "./data/conditions.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
-import { conditionNumber, fittedPlaces, onStep } from "./program.js";
+import { fittedPlaces } from "./gear-places.js";
+import { conditionNumber, onStep } from "./program.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import type {
   Action,
@@ -105,7 +110,7 @@ function checkTarget(kind: ItemAction["kind"], value: unknown): ItemId {
 }
 
 /**
- * A place of the gear that the condition „Puste — {miejsce}” names: one some item of the data fits at
+ * A place of the gear that the condition „Miejsce wyposażenia” names: one some item of the data fits at
  * this call (D-459). A place is named by its kind only, so a pocket's number or position is refused.
  */
 function checkPlace(value: unknown): GearPlace {
@@ -233,9 +238,11 @@ function editorReading(
   };
 }
 
-function checkCondition(value: unknown, reading: ConditionReading): Condition {
-  if (!isObject(value))
-    throw new ProgramCheckError("program: a rule has no condition");
+/** The copy of a condition's kind and fields, without its direction. */
+function checkKind(
+  value: Record<string, unknown>,
+  reading: ConditionReading,
+): Condition {
   switch (value.kind) {
     case "always":
       return { kind: "always" };
@@ -251,20 +258,13 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
       const number = reading.number("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
-    case "itemAtLeast": {
-      const number = reading.number("itemAtLeast", value.value);
-      return {
-        kind: "itemAtLeast",
-        item: checkItem(value.item),
-        value: number,
-      };
-    }
-    // The body's conditions, nature energy's, those on the campfire and on the next attack name
-    // nothing: the simulation reads the character's body and energy, the campfire on its tile or
-    // the nearest one, and the quiet of the map run.
+    // The body's conditions, nature energy's, that on the free places, those on the campfire and
+    // on the next attack name nothing: the simulation reads the character's body, energy and
+    // backpack, the campfire on its tile or the nearest one, and the quiet of the map run.
     case "temperatureBelow":
     case "satietyBelow":
     case "natureEnergyBelow":
+    case "backpackRoomBelow":
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":
@@ -282,6 +282,26 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
         `program: condition kind ${shown(value.kind)} is not on the closed list`,
       );
   }
+}
+
+/**
+ * A copy of a condition of the closed list. The key `opposite` stands for the second direction
+ * (D-376): only a kind the data give two directions takes it, and `true` is its one value.
+ */
+function checkCondition(value: unknown, reading: ConditionReading): Condition {
+  if (!isObject(value))
+    throw new ProgramCheckError("program: a rule has no condition");
+  const condition = checkKind(value, reading);
+  if (!Object.hasOwn(value, "opposite")) return condition;
+  if (!("directions" in CONDITIONS[condition.kind]))
+    throw new ProgramCheckError(
+      `program: condition kind ${condition.kind} has one direction`,
+    );
+  if (value.opposite !== true)
+    throw new ProgramCheckError(
+      `program: ${shown(value.opposite)} is not a direction of a condition`,
+    );
+  return { ...condition, opposite: true } as Condition;
 }
 
 /**

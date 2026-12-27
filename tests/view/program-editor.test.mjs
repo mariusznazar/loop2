@@ -39,6 +39,7 @@ import {
   withActionResource,
 } from "../../dist/browser/view/program-editor.js";
 import {
+  withConditionDirection,
   withConditionItem,
   withConditionKind,
   withConditionResource,
@@ -167,7 +168,7 @@ test("groups append with monotonic numbers through rename and deletion, includin
 
 test("group conditions offer the same kinds and editable fields while preserving rules and counts", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   // decision: D-93 "The count starts from zero at the start of each manual map run, a map run restart included, at a switch of the character to another program, and when the program rule's condition or action changes; it survives reordering the rule, moving it to another rule group, changing its group's condition or name, and a save of the copy"
   const state = {
     ...setProgram(newGame(), THREE).state,
@@ -543,7 +544,7 @@ test("„Zapas poniżej” offers every item of the data, and its item and numbe
   );
 });
 
-test("the number of the body's and the campfire's conditions can be chosen; „Z dala od” takes none", () => {
+test("the number of the body's and the campfire's conditions can be chosen; „Ognisko tutaj” takes none", () => {
   const withKind = (kind) =>
     withConditionKind(THREE, 1, 0, kind, LAS, ITEMS_LISTED);
   assert.deepEqual(
@@ -828,7 +829,7 @@ test("a condition switching to „Zapas poniżej” takes the first of the offer
 });
 
 test("„Zapas poniżej” starts with Patyk wherever Patyk stands among the offered items, and with the first offered item where Patyk is not offered", () => {
-  // decision: D-423 "A new condition „Zapas poniżej” starts with the item the game's data names as its default, Patyk, beside its default number 8, where the character knows that item"
+  // decision: D-423 "A new condition „Zapas” starts with the item the game's data names as its default, Patyk, beside its default number 8, where the character knows that item"
   const startedWith = (items) =>
     withConditionKind(THREE, 1, 0, "itemBelow", LAS, items).groups[0].rules[0]
       .condition.item;
@@ -851,7 +852,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
-    "itemAtLeast",
+    "backpackRoomBelow",
     "campfireLeftBelow",
     "healthBelow",
     "opponentHealthBelow",
@@ -946,12 +947,16 @@ test("every program the editor builds passes setProgram, before sending and duri
           // The pick of an action offers its own targets alone: „Zbierz” does not offer the ore.
           for (const resource of targetableResources(actionKind, resources))
             keep(withActionResource(program, 1, last, resource));
-        if (conditionKind === "itemBelow" || conditionKind === "itemAtLeast") {
-          for (const item of ITEMS_LISTED)
-            keep(withConditionItem(program, 1, last, item));
-        }
+        // „Zapas” takes its item and its number in „co najmniej” as well.
+        const directions =
+          conditionKind === "itemBelow" ? [false, true] : [false];
         const def = CONDITIONS[conditionKind];
-        if (def.step !== undefined) {
+        for (const opposite of directions) {
+          keep(withConditionDirection(program, 1, last, opposite));
+          if (conditionKind === "itemBelow")
+            for (const item of ITEMS_LISTED)
+              keep(withConditionItem(program, 1, last, item));
+          if (def.step === undefined) continue;
           for (const text of [
             String(def.min),
             String(def.max),
@@ -1229,7 +1234,8 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
 });
 
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
-  // decision: D-290 "The pick of a condition sets the conditions in four named groups"
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   const groups = conditionPickGroups(newKnowingGame(), ALWAYS);
   assert.deepEqual(
     groups.map((group) => [group.label, group.cells.map((cell) => cell.label)]),
@@ -1237,26 +1243,16 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
       [
         "Ciało",
         [
-          "Temperatura poniżej",
-          "Sytość poniżej",
-          "Zdrowie poniżej",
-          "Energia natury poniżej",
-          "Puste",
+          "Temperatura",
+          "Sytość",
+          "Zdrowie",
+          "Energia natury",
+          "Miejsce wyposażenia",
         ],
       ],
-      ["Plecak", ["Zapas poniżej", "Mam co najmniej"]],
-      [
-        "Teren",
-        [
-          "Tu leży mniej niż",
-          "Zostało mniej niż — ognisko",
-          "Z dala od — ognisko",
-        ],
-      ],
-      [
-        "Inne",
-        ["Zawsze", "Przeciwnik ma poniżej", "Napaść możliwa za mniej niż"],
-      ],
+      ["Plecak", ["Zapas", "Wolne miejsca w plecaku"]],
+      ["Teren", ["Tu leży", "Czas palenia ogniska", "Ognisko tutaj"]],
+      ["Inne", ["Zawsze", "Zdrowie przeciwnika", "Czas do możliwej napaści"]],
     ],
   );
   assert.deepEqual(
@@ -1310,7 +1306,7 @@ test("a branch action known and not bought stands greyed: „gałąź niewykupio
   assert.equal(PICK_REASONS.branchWithoutRun, NO_RUN);
 });
 
-test("„Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „Zapas poniżej” with no target to name stand greyed: „nie znasz jeszcze celu”", () => {
+test("„Idź”, „Zbierz”, „Obchód”, „Tu leży” and „Zapas” with no target to name stand greyed: „nie znasz jeszcze celu”", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const bare = withBought(knowing(runningGame(), { items: [] }), "patrol");
   const actions = cellsOf(actionPickGroups(bare, EXPLORE));
@@ -2177,7 +2173,7 @@ test("a row reads as a sentence: the condition with its number and target, then 
   );
   assert.equal(
     conditionSentence({ kind: "campfireLeftBelow", value: 20 }),
-    "Zostało mniej niż — ognisko 20 min",
+    "Czas palenia ogniska poniżej 20 min",
   );
   assert.equal(
     conditionSentence({ kind: "satietyBelow", value: 40 }),
@@ -2189,7 +2185,7 @@ test("a row reads as a sentence: the condition with its number and target, then 
   );
   assert.equal(
     conditionSentence({ kind: "awayFromCampfire" }),
-    "Z dala od — ognisko",
+    "Ognisko tutaj: nie ma",
   );
   assert.equal(actionSentence({ kind: "kick" }), "Kopnij");
   assert.equal(

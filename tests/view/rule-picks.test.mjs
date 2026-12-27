@@ -74,7 +74,10 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "natureEnergyBelow",
     "emptyPlace",
   ]);
-  assert.deepEqual(valuesOf(groups, "backpack"), ["itemBelow", "itemAtLeast"]);
+  assert.deepEqual(valuesOf(groups, "backpack"), [
+    "itemBelow",
+    "backpackRoomBelow",
+  ]);
   assert.deepEqual(valuesOf(groups, "terrain"), [
     "hereBelow",
     "campfireLeftBelow",

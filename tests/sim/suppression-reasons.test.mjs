@@ -192,15 +192,9 @@ test("on Martwa strefa a rule whose condition is undiscovered too reads „jeszc
     { understanding },
   );
 
-  assert.equal(
-    reasonOf(branchNotBought, 11),
-    "jeszcze nieodkryte: Sytość poniżej",
-  );
-  assert.equal(
-    reasonOf(branchBought, 11),
-    "jeszcze nieodkryte: Sytość poniżej",
-  );
-  assert.equal(reasonOf(spell, 11), "jeszcze nieodkryte: Sytość poniżej");
+  assert.equal(reasonOf(branchNotBought, 11), "jeszcze nieodkryte: Sytość");
+  assert.equal(reasonOf(branchBought, 11), "jeszcze nieodkryte: Sytość");
+  assert.equal(reasonOf(spell, 11), "jeszcze nieodkryte: Sytość");
 });
 
 test("on Martwa strefa an action not yet discovered reads „jeszcze nieodkryte”, not „wygaszone na tej mapie”", () => {
@@ -224,7 +218,7 @@ test("outside a suppressing map an undiscovered condition comes before a branch 
     { understanding },
   );
 
-  assert.equal(reasonOf(state, 11), "jeszcze nieodkryte: Sytość poniżej");
+  assert.equal(reasonOf(state, 11), "jeszcze nieodkryte: Sytość");
 });
 
 test("outside a suppressing map a branch not bought with a known condition reads „gałąź niewykupiona”", () => {

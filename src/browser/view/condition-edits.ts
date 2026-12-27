@@ -8,10 +8,16 @@
  * it would leave the stored condition as it is, leave it empty or take it past the depth the check
  * reads.
  */
-import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
+import {
+  CONDITIONS,
+  type ConditionDef,
+  type ConnectiveId,
+} from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { conditionNumber, fittedPlaces } from "../sim/program.js";
+import { conditionTarget } from "../sim/action-targets.js";
+import { fittedPlaces } from "../sim/gear-places.js";
+import { conditionNumber } from "../sim/program.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
 import { sameData } from "../sim/programs.js";
 import type {
@@ -27,6 +33,24 @@ import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
 type ConditionKind = Condition["kind"];
+
+/** Every key that some condition of the closed list has. */
+type ConditionKey = Condition extends infer C
+  ? C extends C
+    ? keyof C
+    : never
+  : never;
+
+/**
+ * `newCondition` writes these keys and leaves `opposite` out. Its casts hide a missing key from the
+ * compiler, so a condition of the closed list with a further key fails the type check here.
+ */
+true satisfies Exclude<
+  ConditionKey,
+  "kind" | "value" | "resource" | "item" | "place" | "opposite"
+> extends never
+  ? true
+  : never;
 
 /**
  * Where a row or a list stands in a condition: the index of the part in each list from the top down;
@@ -70,46 +94,38 @@ export function replaceRule(
 }
 
 /**
- * A new condition of `kind`: a kind that takes a number starts with the data's default, one that
- * names a resource with the first of `resources`, „Zapas poniżej” and „Mam co najmniej” with the item
- * the data names as their default where `items` holds it, otherwise with the first of `items`. Null
- * where there is nothing to name, and for a kind none of the cases names, so that a kind added to the
- * data before the editor names it gives no condition. „Puste” starts with the first place some item
- * fits (D-459).
+ * A new condition of `kind`, made from what the data say it points at and whether it takes a number:
+ * a number starts at the data's default, a resource is the first of `resources`, an item the one the
+ * data name as the kind's default where `items` holds it, otherwise the first of `items`, and a place
+ * of the gear the first some item fits (D-459). Null where there is nothing to name, and where the
+ * data give no number to a kind that points at a resource or an item.
  */
 function newCondition(
   kind: ConditionKind,
   resources: readonly ResourceId[],
   items: readonly ItemId[],
 ): Condition | null {
-  if (kind === "always" || kind === "awayFromCampfire") return { kind };
-  if (kind === "emptyPlace") {
-    const place = fittedPlaces()[0];
-    return place === undefined ? null : { kind, place };
-  }
   const value = conditionNumber(kind)?.defaultValue;
-  if (value === undefined) return null;
-  switch (kind) {
-    case "hereBelow": {
+  switch (conditionTarget(kind)) {
+    case "none":
+      return (value === undefined ? { kind } : { kind, value }) as Condition;
+    case "gear": {
+      const place = fittedPlaces()[0];
+      return place === undefined ? null : ({ kind, place } as Condition);
+    }
+    case "resource": {
       const resource = resources[0];
-      return resource === undefined ? null : { kind, resource, value };
+      return resource === undefined || value === undefined
+        ? null
+        : ({ kind, resource, value } as Condition);
     }
-    case "itemBelow":
-    case "itemAtLeast": {
-      const preferred = CONDITIONS[kind].defaultItem;
-      const item = items.includes(preferred) ? preferred : items[0];
-      return item === undefined ? null : { kind, item, value };
+    case "item": {
+      const preferred = (CONDITIONS[kind] as ConditionDef).defaultItem;
+      const item = items.find((each) => each === preferred) ?? items[0];
+      return item === undefined || value === undefined
+        ? null
+        : ({ kind, item, value } as Condition);
     }
-    case "temperatureBelow":
-    case "satietyBelow":
-    case "natureEnergyBelow":
-    case "campfireLeftBelow":
-    case "healthBelow":
-    case "opponentHealthBelow":
-    case "attackPossibleWithin":
-      return { kind, value };
-    default:
-      return null;
   }
 }
 
@@ -256,10 +272,9 @@ function rowOrGoneAt(
 
 /**
  * The row at `path` switched to `kind` (null index selects the group), with the data's default
- * number; a condition that names a resource takes the first of `resources`, „Zapas poniżej” and „Mam
- * co najmniej” the item the data names as their default where `items` holds it, otherwise the first
- * of `items`. A gone part at the row is replaced by the kind (D-547). Null when the kind is already
- * chosen, there is nothing to name or the path names no row.
+ * number; a condition that names a resource takes the first of `resources`, „Zapas” the item the
+ * data names as its default where `items` holds it, otherwise the first of `items`. A gone part at the
+ * row is replaced by the kind (D-547). Null when the kind is already chosen, there is nothing to name or the path names no row.
  */
 export function withConditionKind(
   program: Program,
@@ -287,11 +302,7 @@ export function withConditionResource(
   path: ConditionPath = [],
 ): Program | null {
   const previous = rowAt(program, groupId, index, path);
-  if (
-    !previous ||
-    previous.kind !== "hereBelow" ||
-    previous.resource === resource
-  )
+  if (!previous || !("resource" in previous) || previous.resource === resource)
     return null;
   return withPart(program, groupId, index, path, () => ({
     ...previous,
@@ -308,7 +319,7 @@ export function withConditionPlace(
   path: ConditionPath = [],
 ): Program | null {
   const previous = rowAt(program, groupId, index, path);
-  if (!previous || previous.kind !== "emptyPlace" || previous.place === place)
+  if (!previous || !("place" in previous) || previous.place === place)
     return null;
   return withPart(program, groupId, index, path, () => ({
     ...previous,
@@ -325,13 +336,29 @@ export function withConditionItem(
   path: ConditionPath = [],
 ): Program | null {
   const previous = rowAt(program, groupId, index, path);
-  if (
-    !previous ||
-    (previous.kind !== "itemBelow" && previous.kind !== "itemAtLeast") ||
-    previous.item === item
-  )
-    return null;
+  if (!previous || !("item" in previous) || previous.item === item) return null;
   return withPart(program, groupId, index, path, () => ({ ...previous, item }));
+}
+
+/**
+ * The direction of the row at `path`, `opposite` for the second one; a null index selects the group.
+ * The number and the target stay. Null result when unchanged, when the condition has one direction or
+ * when absent.
+ */
+export function withConditionDirection(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  opposite: boolean,
+  path: ConditionPath = [],
+): Program | null {
+  const previous = rowAt(program, groupId, index, path);
+  if (!previous || !("directions" in CONDITIONS[previous.kind])) return null;
+  const next: Condition & { opposite?: true } = { ...previous };
+  // Today's direction is written by the absence of the key (D-376).
+  delete next.opposite;
+  if (opposite) next.opposite = true;
+  return withPart(program, groupId, index, path, () => next);
 }
 
 /** The number of the row at `path`; a null index selects the group. Null result when unchanged or absent. */

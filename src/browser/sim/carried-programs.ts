@@ -18,7 +18,12 @@ import {
   ownData,
   ownField,
 } from "./document-checks.js";
-import { actionName, conditionName, targetName } from "./element-words.js";
+import {
+  actionName,
+  conditionName,
+  directionPiece,
+  targetName,
+} from "./element-words.js";
 import {
   formerIdentifier,
   type FormerAnswer,
@@ -139,6 +144,13 @@ type ProgramElement = {
   kind: string;
   answer: FormerAnswer;
   value: unknown;
+  /**
+   * A condition's key of its second direction: as the document holds it, turned where the former
+   * name of its kind names a direction.
+   */
+  opposite: unknown;
+  /** The direction the name of a condition the game cannot keep is said in. */
+  namedOpposite: boolean;
   targets: Partial<Record<TargetField, Target>>;
 };
 
@@ -155,16 +167,31 @@ function element(
     const answer = formerIdentifier(TARGET_CATALOGUES[field], id, source);
     targets[field] = { id, answer };
   }
+  const answer = formerIdentifier(catalogue, kind, source);
+  const held = ownField(value, "opposite");
+  // Only a condition has a direction; a successor of another element that names one turns nothing.
+  const turned =
+    catalogue === "conditions" && answer.kind === "today" && answer.opposite;
   return {
     kind,
-    answer: formerIdentifier(catalogue, kind, source),
+    answer,
     value: ownField(value, "value"),
+    opposite: turned ? turnedDirection(held) : held,
+    // A value that is no direction leaves the direction the kind itself names.
+    namedOpposite: turned ? held !== true : held === true,
     targets,
   };
 }
 
+/** The key of the other direction; a value that is no direction stays for the check to refuse. */
+function turnedDirection(held: unknown): unknown {
+  if (held === undefined) return true;
+  return held === true ? undefined : held;
+}
+
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
-function translated({ kind, answer, value, targets }: ProgramElement): object {
+function translated(read: ProgramElement): object {
+  const { kind, answer, value, opposite, targets } = read;
   const now = (held: FormerAnswer, id: string) =>
     held.kind === "today" ? held.id : id;
   const named = Object.entries(targets).map(([field, target]) => [
@@ -175,6 +202,8 @@ function translated({ kind, answer, value, targets }: ProgramElement): object {
     ...(Object.fromEntries(named) as Partial<Record<TargetField, string>>),
     kind: now(answer, kind),
     value,
+    // Left out where the document has none: the check refuses the key on a kind of one direction.
+    ...(opposite === undefined ? {} : { opposite }),
   };
 }
 
@@ -221,7 +250,12 @@ function conditionField(
 }
 
 /** A condition's name; a number the kind takes and the document holds unreadably is left out. */
-function conditionWords({ answer, value, targets }: ProgramElement): string {
+function conditionWords({
+  answer,
+  value,
+  namedOpposite,
+  targets,
+}: ProgramElement): string {
   const def: ConditionDef | undefined =
     answer.kind === "today"
       ? CONDITIONS[answer.id as keyof typeof CONDITIONS]
@@ -231,6 +265,7 @@ function conditionWords({ answer, value, targets }: ProgramElement): string {
   const name = field && targetWords(field, targets[field]);
   return conditionName({
     label: def?.label ?? (answer as { name: string }).name,
+    direction: def && directionPiece(def, namedOpposite),
     value:
       takesNumber && typeof value === "number" && Number.isFinite(value)
         ? value

@@ -506,7 +506,7 @@ test("in combat the rule the first turn would choose wins, an ordinary rule is a
 });
 
 test("combat conditions read the health of the two sides given", () => {
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now"
   const rules = program(
     group(1, ALWAYS, [
@@ -610,10 +610,7 @@ test("an undiscovered condition or action is named by its label", () => {
     },
   );
   const { judgement } = ruleSigns(state);
-  assert.equal(
-    judgement.rules[11].reason,
-    "jeszcze nieodkryte: Sytość poniżej",
-  );
+  assert.equal(judgement.rules[11].reason, "jeszcze nieodkryte: Sytość");
   assert.equal(judgement.rules[12].reason, "jeszcze nieodkryte: Zjedz");
 });
 
@@ -851,7 +848,7 @@ function fighting(groups) {
 
 test("in the minutes of an attack the signs show the first turn's pick at the health of the mage and of the wolf, and no action is running", () => {
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now"
   // decision: D-308 "A rule whose condition holds and whose action cannot be carried out names the reason, such as „tu nie leży mech”, and a bar at each program rule and rule group of the copy, below the winning rule too"
   const state = fighting([

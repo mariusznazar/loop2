@@ -38,8 +38,13 @@ const NEVER = { kind: "hereBelow", resource: "stick", value: 0 };
 const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
-const ONE_STICK = { kind: "itemAtLeast", item: "stick", value: 1 };
-/** „(Temperatura poniżej 36,5 °C lub Zostało mniej niż — ognisko 20 min) i Mam co najmniej 1 szt. · Patyk”. */
+const ONE_STICK = {
+  kind: "itemBelow",
+  item: "stick",
+  value: 1,
+  opposite: true,
+};
+/** „(Temperatura poniżej 36,5 °C lub Czas palenia ogniska poniżej 20 min) i Zapas co najmniej 1 szt. · Patyk”. */
 const COLD_OR_FIRE_AND_STICK = all(any(COLD, FIRE_LOW), ONE_STICK);
 
 /** One group „Ogień” whose condition is `groupCondition`, with rule 1 „`condition` → `action`” and rule 2. */

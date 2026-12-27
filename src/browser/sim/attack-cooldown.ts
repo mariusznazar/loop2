@@ -23,15 +23,15 @@ export function minutesToPossibleAttack(
 
 /**
  * Whether fewer than `minutes` game minutes are left to the first minute in which the map can draw an
- * attack (D-376): never in a fight, whose last fight has no result yet, nor on a map with no attacks;
- * among several creatures the shortest quiet counts. Draws nothing, so a seed gives the same attacks
- * whether a program reads this or not.
+ * attack (D-376): never on a map with no attacks; among several creatures the shortest quiet counts.
+ * `null` in a fight, whose last fight has no result yet, where there is nothing to ask about.
+ * Draws nothing, so a seed gives the same attacks whether a program reads this or not.
  */
 export function attackPossibleWithin(
   run: Quiet & Pick<MapRun, "mapId">,
   minutes: number,
-): boolean {
-  if (run.lastCombat !== null && run.lastCombat.result === null) return false;
+): boolean | null {
+  if (run.lastCombat !== null && run.lastCombat.result === null) return null;
   const map: MapDef = MAPS[run.mapId];
   return (map.attackers ?? []).some(
     (attacker) =>

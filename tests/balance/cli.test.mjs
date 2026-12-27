@@ -31,6 +31,8 @@ import {
 import {
   REFERENCE_PROGRAMS,
   always,
+  awayFromFire,
+  emptyPlace,
   forestBest,
   forestLoopWithStock,
   gather,
@@ -242,18 +244,13 @@ test("a program is described in the labels and names of the data: its conditions
   const rules = lines.filter((line) => /^\d+\. /.test(line));
   assert.deepEqual(rules, [
     `1. ${CONDITIONS.always.label} → ${ACTIONS.lightCampfire.label}`,
-    `2. ${CONDITIONS.itemBelow.label} 8 × ${ITEMS.stick.name} → ${ACTIONS.gather.label} — ${RESOURCES.stick.name}`,
-    `3. ${CONDITIONS.hereBelow.label} 1 × ${RESOURCES.berry.name} → ${ACTIONS.walkTo.label} — ${RESOURCES.berry.name}`,
+    `2. Zapas poniżej 8 szt. · Patyk → ${ACTIONS.gather.label} — ${RESOURCES.stick.name}`,
+    `3. Tu leży mniej niż 1 szt. · Jagoda → ${ACTIONS.walkTo.label} — ${RESOURCES.berry.name}`,
   ]);
   const groups = lines.filter((line) => line.startsWith("- "));
   assert.equal(groups.length, 2);
   assert.ok(groups[0].includes("Ciepło"), groups[0]);
-  assert.ok(
-    groups[0].includes(
-      `${CONDITIONS.temperatureBelow.label} 36.4 ${CONDITIONS.temperatureBelow.unit}`,
-    ),
-    groups[0],
-  );
+  assert.ok(groups[0].includes("Temperatura poniżej 36,4 °C"), groups[0]);
   assert.ok(groups[1].includes("Zapasy"), groups[1]);
   assert.ok(groups[1].includes(CONDITIONS.always.label), groups[1]);
   const head = lines[0];
@@ -298,13 +295,13 @@ test("a condition of several is described in one string, its parts joined by the
   assert.deepEqual(
     lines.filter((line) => /^\d+\. /.test(line)),
     [
-      `1. ${CONDITIONS.itemBelow.label} 8 × ${ITEMS.stick.name} i (${CONDITIONS.hereBelow.label} 1 × ${RESOURCES.berry.name} lub ${CONDITIONS.itemBelow.label} 2 × ${ITEMS.berry.name}) → ${ACTIONS.gather.label} — ${RESOURCES.stick.name}`,
+      `1. Zapas poniżej 8 szt. · Patyk i (Tu leży mniej niż 1 szt. · Jagoda lub Zapas poniżej 2 szt. · Jagoda) → ${ACTIONS.gather.label} — ${RESOURCES.stick.name}`,
     ],
   );
   assert.ok(
     lines.some((line) =>
       line.endsWith(
-        `when: ${CONDITIONS.always.label} lub ${CONDITIONS.temperatureBelow.label} 36.4 ${CONDITIONS.temperatureBelow.unit}`,
+        `when: ${CONDITIONS.always.label} lub Temperatura poniżej 36,4 °C`,
       ),
     ),
     "the group's condition of several",
@@ -312,6 +309,40 @@ test("a condition of several is described in one string, its parts joined by the
   const unknown = structuredClone(JOINED);
   unknown.groups[0].rules[0].condition.connective = "xor";
   assert.throws(() => describeProgram("broken", unknown), /xor/);
+});
+
+// A program written out in the test whose conditions hold the second direction, a place of the gear
+// in both directions, the campfire and the room of the backpack.
+const DIRECTIONS = program({
+  groups: [
+    {
+      name: "Kierunki",
+      rules: [
+        { kind: "itemBelow", item: "stick", value: 3, opposite: true },
+        emptyPlace("pocket"),
+        { ...emptyPlace("pocket"), opposite: true },
+        awayFromFire,
+        { ...awayFromFire, opposite: true },
+        { kind: "backpackRoomBelow", value: 1 },
+      ].map((condition) => [condition, lightFire]),
+    },
+  ],
+});
+
+test("a condition is described with the word of its direction and the place of the gear it names", () => {
+  const conditions = describeProgram("directions", DIRECTIONS)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /^\d+\. /.test(line))
+    .map((line) => line.replace(/^\d+\. /, "").split(" → ")[0]);
+  assert.deepEqual(conditions, [
+    "Zapas co najmniej 3 szt. · Patyk",
+    "Miejsce wyposażenia puste — Kieszeń",
+    "Miejsce wyposażenia zajęte — Kieszeń",
+    "Ognisko tutaj: nie ma",
+    "Ognisko tutaj: jest",
+    "Wolne miejsca w plecaku poniżej 1",
+  ]);
 });
 
 test("no description of a reference program holds an identifier of the data in place of the word the game shows, and each rule has its line", () => {
@@ -366,7 +397,7 @@ test("an action with an item as its target is described as the game words it, wi
     .map((line) => line.trim())
     .filter((line) => /^\d+\. /.test(line));
   assert.deepEqual(rules, [
-    `1. ${CONDITIONS.itemBelow.label} 1 × ${ITEMS.bandage.name} → Wytwórz — Opatrunek`,
+    "1. Zapas poniżej 1 szt. · Opatrunek → Wytwórz — Opatrunek",
     `2. ${CONDITIONS.always.label} → Opatrz — Opatrunek`,
   ]);
   for (const word of ["craft", "tend", "bandage"])

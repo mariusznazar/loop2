@@ -1,9 +1,10 @@
-// The condition „Puste — {miejsce}” of a program rule: it holds where the place it names holds nothing,
-// it names a place only by its kind, its targets are the places some item of the data fits, and the
-// program check refuses any other place. The expectations come from D-459 (what the condition asks),
-// D-443 (the targets follow from the items' data), D-456 (the places of the gear, the three pockets and „Plecy”),
-// D-126 and D-290 (a rule outside the repertoire and the place of the condition in the pick) in
-// foundations/decisions.md; every gear and every expected value is written out here.
+// The condition „Miejsce wyposażenia puste — {miejsce}” of a program rule: it holds where the place
+// it names holds nothing, it names a place only by its kind, its targets are the places some item of
+// the data fits, and the program check refuses any other place. The expectations come from D-459
+// (what the condition asks), D-443 (the targets follow from the items' data), D-456 (the places of
+// the gear, the three pockets and „Plecy”), D-126 and D-290 (a rule outside the repertoire and the
+// place of the condition in the pick) in foundations/decisions.md;
+// every gear and every expected value is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -54,7 +55,7 @@ function wearing(gear, backpack = {}) {
 }
 
 test("the condition on the main hand holds with the hand empty and fails with a stick in it", () => {
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty."
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty."
   assert.equal(conditionHolds(wearing({}), emptyPlace("mainHand")), true);
   assert.equal(
     conditionHolds(wearing({ mainHand: "stick" }), emptyPlace("mainHand")),
@@ -68,7 +69,7 @@ test("the condition on the main hand holds with the hand empty and fails with a 
 });
 
 test("the condition on the pocket holds while one of its three pockets is empty and fails only with all three full", () => {
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty."
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty."
   assert.equal(conditionHolds(wearing({}), emptyPlace("pocket")), true);
   assert.equal(
     conditionHolds(
@@ -129,7 +130,7 @@ test("the check refuses a place no item of the data fits, and takes the places s
 });
 
 test("in combat the condition reads the gear the turns before left, so a stick the hand holds leaves the strike's rule unmet", () => {
-  // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty."
+  // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const program = programFromRules(
     rule(emptyPlace("mainHand"), { kind: "strike", item: "stick" }),

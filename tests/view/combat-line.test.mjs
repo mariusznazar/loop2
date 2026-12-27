@@ -528,19 +528,26 @@ test("a throw of a weapon taken from the backpack names it twice, and a throw ne
   );
 });
 
-// Catches the condition of a creature's rule written without the item it names.
-test("the condition „Mam co najmniej” of a creature's program names its item", () => {
+// Catches the condition of a creature's rule written without the word of its direction, without the
+// item it names, or in another form than the line of a program writes it.
+test("the condition of a creature's program reads its name, direction, number and item", () => {
+  // decision: D-306 "The name of a condition holds no direction."
   const before = CREATURES.wolf.rules;
   CREATURES.wolf.rules = [
     {
-      condition: { kind: "itemAtLeast", item: "stick", value: 3 },
+      condition: {
+        kind: "itemBelow",
+        item: "stick",
+        value: 3,
+        opposite: true,
+      },
       action: { kind: "strike" },
     },
   ];
   try {
     assert.equal(
       mageText(creature),
-      "Napada wilk (24/24). Wilk: Mam co najmniej 3 szt. Patyk → Uderz.",
+      "Napada wilk (24/24). Wilk: Zapas co najmniej 3 szt. · Patyk → Uderz.",
     );
   } finally {
     CREATURES.wolf.rules = before;

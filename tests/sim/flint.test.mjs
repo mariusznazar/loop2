@@ -208,7 +208,7 @@ test("a finished „Skrzesaj” lights the fire and takes its pieces and one use
 });
 
 test("a finished „Skrzesaj — ognisko” reveals „Zasil” with its tree and „Rozbierz — ognisko”, and a finished „Zapal” of the same campfire also the condition on nature energy", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury”"
   const flintCamp = endingNext(at({ campfires: unlit() }), CAMP);
   const flintLit = step(flintCamp);
   const flintFound = discover(
@@ -241,7 +241,7 @@ test("a finished „Skrzesaj — ognisko” reveals „Zasil” with its tree an
 });
 
 test("a finished „Skrzesaj” with no flint in the backpack reveals nothing", () => {
-  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”"
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury”"
   const camp = endingNext(at({ flints: [], campfires: unlit() }), CAMP);
   const { run, events } = step(camp);
   assert.equal(run.campfires[0].minutesLeft, 0, "precondition: no lighting");

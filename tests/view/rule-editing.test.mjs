@@ -341,11 +341,11 @@ test("the sentence holds a condition of several parts in the form of the row, 鈥
       {
         connective: "all",
         parts: [
-          { kind: "itemAtLeast", item: "stick", value: 5 },
+          { kind: "itemBelow", item: "stick", value: 5, opposite: true },
           {
             connective: "any",
             parts: [
-              { kind: "itemAtLeast", item: "berry", value: 2 },
+              { kind: "itemBelow", item: "berry", value: 2, opposite: true },
               { kind: "temperatureBelow", value: 36 },
             ],
           },
@@ -361,7 +361,7 @@ test("the sentence holds a condition of several parts in the form of the row, 鈥
     assert.ok(sentence, "the sentence stands");
     assert.equal(
       squash(sentence.textContent).toLowerCase(),
-      "gdy mam co najmniej 5 szt. 路 patyk i (mam co najmniej 2 szt. 路 jagoda lub temperatura poni偶ej 36 掳c), posta膰 robi: eksploruj.",
+      "gdy zapas co najmniej 5 szt. 路 patyk i (zapas co najmniej 2 szt. 路 jagoda lub temperatura poni偶ej 36 掳c), posta膰 robi: eksploruj.",
     );
   });
 });

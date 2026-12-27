@@ -681,7 +681,7 @@ const NATURE_EATER = {
 };
 
 test("a judging gives a craftsman no nature energy: a rule of „Energia natury poniżej 101” never starts in its twelve runs, while a rule that eats would hold the cold back", () => {
-  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury poniżej” never holds, whatever number it asks for, while the condition stays in its repertoire."
+  // decision: D-175 "A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury” never holds, whatever number it asks for, while the condition stays in its repertoire."
   // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap and its list of items that do not go in (D-187), all twelve starting with the same equipment, and nothing leaves the chest."
   // Nature energy stands at most at 100, so 101 holds for any character that has it: with energy, the rule
   // would eat the berries and the cold would come later. The control is the eating under a condition that

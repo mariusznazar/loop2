@@ -491,7 +491,7 @@ export const HINTS = {
       condition: {
         connective: "all",
         parts: [
-          { kind: "itemAtLeast", item: "stick", value: 1 },
+          { kind: "itemBelow", item: "stick", value: 1, opposite: true },
           {
             connective: "any",
             parts: [

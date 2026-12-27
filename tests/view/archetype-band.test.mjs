@@ -27,7 +27,7 @@ test("the archetype's sentence stands after „Odkryto: …” and before „W r
         archetypes: ["craftsman"],
       }),
     ),
-    "Odkryto: Eksploruj. Poznano: rzemieślnik. W regułach można teraz sprawdzić: Z dala od — ognisko.",
+    "Odkryto: Eksploruj. Poznano: rzemieślnik. W regułach można teraz sprawdzić: Ognisko tutaj.",
   );
 });
 

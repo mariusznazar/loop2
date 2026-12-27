@@ -22,7 +22,14 @@ import type {
 } from "../sim/types.js";
 
 import { goneWords, isGonePart } from "../sim/gone-parts.js";
-import { actionName, conditionName, targetName } from "../sim/element-words.js";
+import {
+  actionName,
+  conditionName,
+  directionPiece,
+  targetName,
+  type ConditionPieces,
+} from "../sim/element-words.js";
+import { isOpposite } from "../sim/rule-conditions.js";
 import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
@@ -64,40 +71,37 @@ export function namesResource(action: Action): action is ResourceAction {
   return takesResource(action.kind);
 }
 
+/** The target a condition names, in the player's words; none for a condition that names nothing. */
+function targetPiece(condition: Condition): ConditionPieces["target"] {
+  if ("resource" in condition)
+    return {
+      name: targetName(RESOURCES[condition.resource].name),
+      joint: "·",
+    };
+  if ("item" in condition)
+    return { name: targetName(ITEMS[condition.item].name), joint: "·" };
+  if ("place" in condition)
+    return {
+      name: targetName(GEAR_PLACES[condition.place].name),
+      joint: "—",
+    };
+  return undefined;
+}
+
 /**
- * A condition of the closed list in words: its name, its number with the unit of its data and its
- * target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number, as the band of a discovery
- * writes it; a number with a fraction, such as „36,5”, has the decimal comma the body row writes.
+ * A condition of the closed list in words: its name, the word of its direction, its number with the
+ * unit of its data and its target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number;
+ * a number with a fraction, such as „36,5”, has the decimal comma the body row writes.
  */
 function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
-  const value = "value" in condition ? condition.value : undefined;
-  if (condition.kind === "hereBelow")
-    return conditionName({
-      label: def.label,
-      value,
-      unit: def.unit,
-      target: {
-        name: targetName(RESOURCES[condition.resource].name),
-        joint: "·",
-      },
-    });
-  if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
-    return conditionName({
-      label: def.label,
-      value,
-      unit: def.unit,
-      target: { name: targetName(ITEMS[condition.item].name), joint: "·" },
-    });
-  if (condition.kind === "emptyPlace")
-    return conditionName({
-      label: def.label,
-      target: {
-        name: targetName(GEAR_PLACES[condition.place].name),
-        joint: "—",
-      },
-    });
-  return conditionName({ label: def.label, value, unit: def.unit });
+  return conditionName({
+    label: def.label,
+    direction: directionPiece(def, isOpposite(condition)),
+    value: "value" in condition ? condition.value : undefined,
+    unit: def.unit,
+    target: targetPiece(condition),
+  });
 }
 
 /**

@@ -219,11 +219,11 @@ test("the text for the first finished exploration of a tile with sticks and berr
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
     discoveryText(EXPLORED_REVEALED),
-    "Odkryto: Idź, Zbierz, Patyk, Jagoda. W regułach można teraz sprawdzić: Tu leży mniej niż … szt., Zapas poniżej … szt.",
+    "Odkryto: Idź, Zbierz, Patyk, Jagoda. W regułach można teraz sprawdzić: Tu leży, Zapas.",
   );
 });
 
-test("the text for the first chill names its action and its condition with the unit", () => {
+test("the text for the first chill names its action and its condition by its name alone", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
     discoveryText(
@@ -232,7 +232,7 @@ test("the text for the first chill names its action and its condition with the u
         conditions: ["temperatureBelow"],
       }),
     ),
-    "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura poniżej … °C.",
+    "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura.",
   );
 });
 
@@ -246,7 +246,7 @@ test("the text for the first finished exploration names the tree Eksploracja bes
       ...EXPLORED_REVEALED,
       trees: ["exploration", "smallItemGathering"],
     }),
-    "Odkryto: Idź, Zbierz, Patyk, Jagoda, drzewo umiejętności Eksploracja, drzewo umiejętności Zbieranie małych przedmiotów. W regułach można teraz sprawdzić: Tu leży mniej niż … szt., Zapas poniżej … szt.",
+    "Odkryto: Idź, Zbierz, Patyk, Jagoda, drzewo umiejętności Eksploracja, drzewo umiejętności Zbieranie małych przedmiotów. W regułach można teraz sprawdzić: Tu leży, Zapas.",
   );
 });
 
@@ -271,11 +271,11 @@ test("a discovered creature is named from the creature data", () => {
   );
 });
 
-test("a condition that takes no number is named without a unit, and a discovery of conditions alone has no first sentence", () => {
+test("a condition that takes no number is named by its name alone, with no direction, and a discovery of conditions alone has no first sentence", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
     discoveryText(completeRevelation({ conditions: ["awayFromCampfire"] })),
-    "W regułach można teraz sprawdzić: Z dala od — ognisko.",
+    "W regułach można teraz sprawdzić: Ognisko tutaj.",
   );
 });
 

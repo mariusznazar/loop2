@@ -56,6 +56,7 @@ import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import {
   type ConditionPath,
+  withConditionDirection,
   withConditionItem,
   withConditionKind,
   withConditionPlace,
@@ -160,6 +161,14 @@ function changedProgram(
         value as Condition["kind"],
         offeredResources(state),
         offeredItems(state),
+        row,
+      );
+    case "conditionDirection":
+      return withConditionDirection(
+        program,
+        groupId,
+        index,
+        value === "opposite",
         row,
       );
     case "conditionTarget": {
