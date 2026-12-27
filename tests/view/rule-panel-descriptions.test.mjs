@@ -234,7 +234,7 @@ test("while the switch is on, each cell of the pick of a condition, an action an
     );
     await press(pillOf(conditionWindow, "Plecak"));
     assert.equal(
-      descriptionOf(conditionWindow, "Zapas poniżej"),
+      descriptionOf(conditionWindow, "Zapas"),
       CONDITIONS.itemBelow.description,
     );
     assert.ok(

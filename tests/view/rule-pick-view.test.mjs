@@ -39,7 +39,12 @@ const EXPLORE = { kind: "explore" };
 const GATHER_STICK = { kind: "gather", resource: "stick" };
 const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
-const ONE_STICK = { kind: "itemAtLeast", item: "stick", value: 1 };
+const ONE_STICK = {
+  kind: "itemBelow",
+  item: "stick",
+  value: 1,
+  opposite: true,
+};
 const STICKS_BELOW_8 = { kind: "itemBelow", item: "stick", value: 8 };
 const COLD_OR_FIRE_AND_STICK = {
   connective: "all",
@@ -251,35 +256,31 @@ test("a click on the row of a condition unfolds under it the names of the four g
     [
       STICKS_BELOW_8,
       "Plecak",
-      ["Zapas poniżej", "Mam co najmniej"],
-      ["Liczba", "Cel warunku"],
+      ["Zapas", "Wolne miejsca w plecaku"],
+      ["Kiedy spełniony", "Liczba", "Cel warunku"],
     ],
     [
       COLD,
       "Ciało",
       [
-        "Temperatura poniżej",
-        "Sytość poniżej",
-        "Zdrowie poniżej",
-        "Energia natury poniżej",
-        "Puste",
+        "Temperatura",
+        "Sytość",
+        "Zdrowie",
+        "Energia natury",
+        "Miejsce wyposażenia",
       ],
-      ["Liczba"],
+      ["Kiedy spełniony", "Liczba"],
     ],
     [
       { kind: "hereBelow", resource: "stick", value: 1 },
       "Teren",
-      [
-        "Tu leży mniej niż",
-        "Zostało mniej niż — ognisko",
-        "Z dala od — ognisko",
-      ],
-      ["Liczba", "Cel warunku"],
+      ["Tu leży", "Czas palenia ogniska", "Ognisko tutaj"],
+      ["Kiedy spełniony", "Liczba", "Cel warunku"],
     ],
     [
       ALWAYS,
       "Inne",
-      ["Zawsze", "Przeciwnik ma poniżej", "Napaść możliwa za mniej niż"],
+      ["Zawsze", "Zdrowie przeciwnika", "Czas do możliwej napaści"],
       [],
     ],
   ]) {
@@ -374,22 +375,22 @@ test("a click on the name of a group shows its cells and changes no rule, and a 
     await press(pill(page.root, "Teren"));
     assert.deepEqual(shownPills(page.root, CONDITION_GROUPS), ["Teren"]);
     assert.deepEqual(cellsIn(gridOf(page.root, "Warunek")).map(nameOf), [
-      "Tu leży mniej niż",
-      "Zostało mniej niż — ognisko",
-      "Z dala od — ognisko",
+      "Tu leży",
+      "Czas palenia ogniska",
+      "Ognisko tutaj",
     ]);
     assert.equal(shown.commits.length, 0, "a name of a group changes no rule");
     assert.deepEqual(conditionOf(shown), STICKS_BELOW_8);
 
     await press(
-      cellNamed(gridOf(page.root, "Warunek"), "Zostało mniej niż — ognisko"),
+      cellNamed(gridOf(page.root, "Warunek"), "Czas palenia ogniska"),
     );
     assert.equal(shown.commits.length, 1, "the pick changed the rule at once");
     assert.equal(conditionOf(shown).kind, "campfireLeftBelow");
     assert.equal(typeof conditionOf(shown).value, "number");
     assert.deepEqual(
       openRows(page.root).map((row) => row.textContent.split(" ")[0]),
-      ["Zostało"],
+      ["Czas"],
       "the row stays open, now reading the new condition",
     );
     assert.ok(conditionOpen(page.root), "the pick stays open");
@@ -612,8 +613,8 @@ test("one pick stands open at a time, and a second click on its row, „Gotowe z
       programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
     );
     const COLD_ROW = "Temperatura poniżej 36,5 °C";
-    const FIRE_ROW = "Zostało mniej niż — ognisko 20 min";
-    const STICK_ROW = "Mam co najmniej 1 szt. · Patyk";
+    const FIRE_ROW = "Czas palenia ogniska poniżej 20 min";
+    const STICK_ROW = "Zapas co najmniej 1 szt. · Patyk";
     const opened = () => openRows(page.root).map((row) => row.textContent);
     await press(rowNamed(page.root, COLD_ROW));
     assert.deepEqual(opened(), [COLD_ROW]);
@@ -686,7 +687,7 @@ test("a pick of the value the rule holds commits nothing and moves to no other f
       programWith(STICKS_BELOW_8, GATHER_STICK),
     );
     await press(rowsOf(page.root)[0]);
-    await press(cellNamed(gridOf(page.root, "Warunek"), "Zapas poniżej"));
+    await press(cellNamed(gridOf(page.root, "Warunek"), "Zapas"));
     await press(cellNamed(gridOf(page.root, "Cel warunku"), "Patyk"));
     assert.equal(
       shown.commits.length,
