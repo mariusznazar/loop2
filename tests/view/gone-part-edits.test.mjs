@@ -33,7 +33,7 @@ import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
-const STICK = { kind: "itemAtLeast", item: "stick", value: 5 };
+const STICK = { kind: "itemBelow", item: "stick", value: 5, opposite: true };
 const GONE_ACTION = { gone: "Wytwórz — tłuk" };
 const GONE_CONDITION = { gone: "Zbierz — Mech" };
 
