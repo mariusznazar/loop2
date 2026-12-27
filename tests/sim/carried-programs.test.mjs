@@ -198,7 +198,7 @@ test("a condition whose successor names a direction is carried in that direction
   assert.deepEqual(carriedCondition({ ...held, opposite: true }), now);
   // A value that is no direction stays for the check to refuse, and is not turned into one.
   assert.deepEqual(carriedCondition({ ...held, opposite: false }), {
-    gone: "Zapas poniżej 8 szt. · Patyk",
+    gone: "Zapas co najmniej 8 szt. · Patyk",
   });
   // A condition it cannot keep is named in the direction it would have been carried in.
   assert.deepEqual(

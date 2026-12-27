@@ -149,6 +149,8 @@ type ProgramElement = {
    * name of its kind names a direction.
    */
   opposite: unknown;
+  /** The direction the name of a condition the game cannot keep is said in. */
+  namedOpposite: boolean;
   targets: Partial<Record<TargetField, Target>>;
 };
 
@@ -175,6 +177,8 @@ function element(
     answer,
     value: ownField(value, "value"),
     opposite: turned ? turnedDirection(held) : held,
+    // A value that is no direction leaves the direction the kind itself names.
+    namedOpposite: turned ? held !== true : held === true,
     targets,
   };
 }
@@ -249,7 +253,7 @@ function conditionField(
 function conditionWords({
   answer,
   value,
-  opposite,
+  namedOpposite,
   targets,
 }: ProgramElement): string {
   const def: ConditionDef | undefined =
@@ -261,7 +265,7 @@ function conditionWords({
   const name = field && targetWords(field, targets[field]);
   return conditionName({
     label: def?.label ?? (answer as { name: string }).name,
-    direction: def && directionPiece(def, opposite === true),
+    direction: def && directionPiece(def, namedOpposite),
     value:
       takesNumber && typeof value === "number" && Number.isFinite(value)
         ? value
