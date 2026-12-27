@@ -19,7 +19,7 @@ const KNOWN = {
   },
   things: { campfire: ["full", "low"], dust: ["picture"] },
   props: ["chest"],
-  held: { "held-pickaxe": 2 },
+  held: { "held-pickaxe": { frames: 2, width: 20 } },
   landscapes: { forest: ["pineTall2", "oakRound"] },
 };
 
@@ -251,6 +251,14 @@ test("a held thing's variant of other frames than its picture is refused by the 
       "things/held-pickaxe/B/variant.json": json({ frames: { picture: 1 } }),
     }),
     /variant\.json/,
+  );
+});
+
+// Catches a single drawing of a held thing cut in half and shown as its two.
+test("a held thing's variant of one drawing is refused by its picture's name", () => {
+  assert.match(
+    refusalOf({ "things/held-pickaxe/B/picture.png": picture(20, 20) }),
+    /picture\.png/,
   );
 });
 

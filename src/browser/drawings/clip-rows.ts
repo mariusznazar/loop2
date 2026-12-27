@@ -95,6 +95,38 @@ const DOING_LABELS: Readonly<Record<string, string>> = {
 
 const PICTURE_LABELS = { steady: "spokojny", flash: "błysk" } as const;
 
+/** The names of the held things that are no item, to which the data give none. */
+const HELD_LABELS: Readonly<Record<string, string>> = {
+  spyglass: "luneta",
+  staff: "kostur",
+  sack: "worek",
+  hearthStone: "kamień paleniska",
+  hearthRing: "krąg paleniska",
+  palmFlame: "płomień na dłoni",
+  fireSteel: "krzesiwo w dłoni",
+  dryGrass: "sucha trawa",
+  splitLog: "szczapa",
+  burningBranch: "płonąca gałąź",
+  tinderBranch: "gałąź z hubką",
+  bowl: "miseczka",
+  berryBite: "kęs jagód",
+  belt: "pas",
+  hammer: "młotek",
+  woodBlock: "klocek",
+  cordedHandle: "trzonek ze sznurem",
+  cordBall: "kłębek sznura",
+  hatchet: "siekierka",
+  needle: "igła",
+  clothPiece: "kawałek tkaniny",
+  lightRibbon: "wstęga światła",
+  dowsingRod: "różdżka",
+  lightOrb: "kula światła",
+  plainHandle: "goły trzonek",
+  crowbar: "łom",
+  bell: "dzwonek",
+  lightHoop: "obręcz światła",
+};
+
 /** The images of a movement, of which the data give at least one. */
 const nonEmpty = (images: ClipImage[]) => images as [ClipImage, ...ClipImage[]];
 
@@ -243,15 +275,23 @@ export function signRows({ signs, actions }: ClipData): ClipRow[] {
 const pictureName = ({ file }: ScenePicture): string =>
   file.replace(/\.png$/, "");
 
-/** The frames of each picture of a thing a hand holds, by its name. */
+/** The frames of each picture of a thing a hand holds and the width of one, by its name. */
 export function heldPictures({
   things,
-}: Pick<ClipData, "things">): Record<string, number> {
+}: Pick<ClipData, "things">): Record<
+  string,
+  { frames: number; width: number }
+> {
   return Object.fromEntries(
     Object.values(things).flatMap((thing) =>
       thing === undefined
         ? []
-        : [[pictureName(thing.picture), thing.picture.frames]],
+        : [
+            [
+              pictureName(thing.picture),
+              { frames: thing.picture.frames, width: thing.picture.width },
+            ],
+          ],
     ),
   );
 }
@@ -305,7 +345,7 @@ export function heldRows(
     return [
       {
         key: id,
-        label: item?.name ?? id,
+        label: item?.name ?? HELD_LABELS[id] ?? id,
         cells: [present, ...variants.map(variantCell)],
       },
     ];

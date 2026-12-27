@@ -26,8 +26,8 @@ The place of a variant is `<kind>/<identifier>/<label>/`:
 - `variant.json` is needed by a character and by a creature: it gives the frames of every motion
   the variant has. For a creature it may also give its `sink`, the number of rows from the ground line
   down to the frame's lower edge, when it is not 0. For a thing it is optional, and it gives the frames
-  of a file that has more than one; a held thing's variant has the frames of the game's picture, and a
-  description that gives another number is refused. A landscape's pictures have one frame each, so its description gives
+  of a file that has more than one; a held thing's variant has the frames of the game's picture, each as
+  wide as the game's, and a description that gives another number or a picture of another width is refused. A landscape's pictures have one frame each, so its description gives
   no frames.
 
 A missing file is a gap on the page, not an error. A file that cannot be read, or any file the data do

@@ -11,7 +11,7 @@ import { checkPng } from "./png-check.mjs";
 // `known` gives what the data know: `characters` and `creatures` map a key to its motions, `things`
 // maps `campfire` and `dust` to their parts, `props` lists the keys of the props, each with the part
 // `picture`, `held` maps each picture of a thing a hand holds, by its file name without the ending, to
-// its frames, which a variant of it has too, with the part `picture`, and `landscapes` maps a kind of
+// its frames and the width of one, which a variant of it has too, with the part `picture`, and `landscapes` maps a kind of
 // place to the keys of its pictures.
 
 const KINDS = ["characters", "creatures", "things", "landscapes"];
@@ -91,7 +91,8 @@ function readDescription(folder, kind, entries) {
   };
 }
 
-// The frames a variant has because the game's picture has them: a held thing's alone.
+// The frames a variant has, and the width of one, because the game's picture has them: a held thing's
+// alone, which the hand grips at a pixel the data give.
 function fixedFrames(kind, identifier, known) {
   return kind === "things" && Object.hasOwn(known.held, identifier)
     ? known.held[identifier]
@@ -137,7 +138,9 @@ function readFiles(
     checkPng(bytes, path);
     const width = bytes.readUInt32BE(16);
     const height = bytes.readUInt32BE(20);
-    const count = Object.hasOwn(frames, part) ? frames[part] : (fixed ?? 1);
+    const count = Object.hasOwn(frames, part)
+      ? frames[part]
+      : (fixed?.frames ?? 1);
     if (kind === "landscapes" && count !== 1)
       refuse(description.path, "a landscape's pictures have one frame each");
     if (!Number.isInteger(count) || count < 1 || count > width)
@@ -145,13 +148,18 @@ function readFiles(
         description.path,
         `the frames of ${part} are not a whole number that fits its picture`,
       );
-    if (fixed !== undefined && count !== fixed)
+    if (fixed !== undefined && count !== fixed.frames)
       refuse(
         description.path,
-        `the picture of ${identifier} has ${fixed} frames`,
+        `the picture of ${identifier} has ${fixed.frames} frames`,
       );
     if (width % count !== 0)
       refuse(path, `its width ${width} is not divided by its ${count} frames`);
+    if (fixed !== undefined && width / count !== fixed.width)
+      refuse(
+        path,
+        `its width ${width} does not hold ${count} frames of ${fixed.width}`,
+      );
     return {
       part,
       address: `sprite-variants/${kind}/${identifier}/${label}/${part}.png`,

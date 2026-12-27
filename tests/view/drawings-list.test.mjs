@@ -306,6 +306,27 @@ test("a variant of a held picture stands beside the game's drawing in each row t
     drawn("hammer").map(([label]) => label),
     ["obecny", "h"],
   );
+  assert.equal(rowOf(group, "hammer").label, "młotek");
+});
+
+// Catches a held thing that is no item and has no name of the page, so that its row shows the key.
+test("every held thing with a variant has a row named by other than its key", () => {
+  const variants = Object.values(GAME_DRAWINGS.things).map(({ picture }) => ({
+    kind: "things",
+    identifier: picture.file.replace(/\.png$/, ""),
+    label: "v",
+    files: [],
+  }));
+  const { rows } = groupOf(
+    drawingsList(GAME_DRAWINGS, variants),
+    "things",
+    "weapons",
+  );
+  assert.equal(rows.length, Object.keys(GAME_DRAWINGS.things).length);
+  assert.deepEqual(
+    rows.filter((row) => row.label === row.key).map((row) => row.key),
+    [],
+  );
 });
 
 test("the page shows a row for each weapon and each picture of a spell and a sign of the game", () => {

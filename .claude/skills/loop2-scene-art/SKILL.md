@@ -491,7 +491,7 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   and `saplingSnow`.
 - The description file variant.json has at most two keys, `frames` and `sink`. A character and a
   creature need it; for a thing it is optional, a held thing's variant has the frames of the game's
-  picture, and a landscape's pictures have one frame each, so its
+  picture, each as wide as the game's, and a landscape's pictures have one frame each, so its
   description gives no frames:
 
   ```json
