@@ -53,3 +53,35 @@ export const WEAPON_THINGS: Things = {
 };
 
 export const THINGS: Things = { ...WEAPON_THINGS, ...DOING_THINGS };
+
+/** What the drawings page calls a held thing that is no item, since no item gives it a name. */
+export const HELD_LABELS: Readonly<Record<string, string>> = {
+  spyglass: "luneta",
+  staff: "kostur",
+  sack: "worek",
+  hearthStone: "kamień paleniska",
+  hearthRing: "krąg paleniska",
+  palmFlame: "płomień na dłoni",
+  fireSteel: "krzesiwo w dłoni",
+  dryGrass: "sucha trawa",
+  splitLog: "szczapa",
+  burningBranch: "płonąca gałąź",
+  tinderBranch: "gałąź z hubką",
+  bowl: "miseczka",
+  berryBite: "kęs jagód",
+  belt: "pas",
+  hammer: "młotek",
+  woodBlock: "klocek",
+  cordedHandle: "trzonek ze sznurem",
+  cordBall: "kłębek sznura",
+  hatchet: "toporek",
+  needle: "igła",
+  clothPiece: "kawałek tkaniny",
+  lightRibbon: "wstęga światła",
+  dowsingRod: "różdżka",
+  lightOrb: "kula światła",
+  plainHandle: "goły trzonek",
+  crowbar: "łom",
+  bell: "dzwonek",
+  lightHoop: "obręcz światła",
+};

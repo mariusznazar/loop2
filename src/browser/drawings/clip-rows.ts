@@ -14,6 +14,7 @@ import type {
 import type { Things } from "../sim/data/figures.js";
 import type { TimedMovement } from "../sim/data/movements.js";
 import { WIELDING_SLOT } from "../sim/data/gear.js";
+import { HELD_LABELS } from "../sim/data/held-things.js";
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import { spriteOf } from "../view/scene-sprite.js";
@@ -94,38 +95,6 @@ const DOING_LABELS: Readonly<Record<string, string>> = {
 };
 
 const PICTURE_LABELS = { steady: "spokojny", flash: "błysk" } as const;
-
-/** The names of the held things that are no item, to which the data give none. */
-const HELD_LABELS: Readonly<Record<string, string>> = {
-  spyglass: "luneta",
-  staff: "kostur",
-  sack: "worek",
-  hearthStone: "kamień paleniska",
-  hearthRing: "krąg paleniska",
-  palmFlame: "płomień na dłoni",
-  fireSteel: "krzesiwo w dłoni",
-  dryGrass: "sucha trawa",
-  splitLog: "szczapa",
-  burningBranch: "płonąca gałąź",
-  tinderBranch: "gałąź z hubką",
-  bowl: "miseczka",
-  berryBite: "kęs jagód",
-  belt: "pas",
-  hammer: "młotek",
-  woodBlock: "klocek",
-  cordedHandle: "trzonek ze sznurem",
-  cordBall: "kłębek sznura",
-  hatchet: "toporek",
-  needle: "igła",
-  clothPiece: "kawałek tkaniny",
-  lightRibbon: "wstęga światła",
-  dowsingRod: "różdżka",
-  lightOrb: "kula światła",
-  plainHandle: "goły trzonek",
-  crowbar: "łom",
-  bell: "dzwonek",
-  lightHoop: "obręcz światła",
-};
 
 /** The images of a movement, of which the data give at least one. */
 const nonEmpty = (images: ClipImage[]) => images as [ClipImage, ...ClipImage[]];
