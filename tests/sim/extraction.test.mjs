@@ -448,6 +448,8 @@ test("„Rozłup” names the hand, the uses, the ore and the backpack in this o
 });
 
 test("neither takes a pickaxe out of the backpack into an empty hand", () => {
+  // decision: D-953 "It is held in the main hand and is no weapon (D-456), and neither extraction takes one from the backpack (D-457)."
+  // decision: D-457 "„Odłup”, „Rozłup” and „Naostrz” take no pickaxe from the backpack either: with none in the main hand each is passed over, and a pickaxe comes into the hand only by „Załóż — Kilof” or on the screen Postać."
   const run = runWith({ piece: null, skills: SPLITTING });
   const { character } = run;
   const spare = {

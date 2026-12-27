@@ -730,28 +730,7 @@ A document of the current version that the load refuses goes, unless D-206 disca
 - **Scope:** simulation, browser-view, agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-28 · derives from D-04 · derives from D-206
-- **Verification:** invariants: save-version · saved-game-reader. tests: a game state turned into
-  the saved document of the current version beside a copy of the state, changing nothing of it; a
-  document of the current version, also as the server hands it back, loading into the state it
-  describes; a document refused as of another version, as naming an archetype missing from the data
-  or as of a shape the game does not admit, a crafted document of the current version refused whole,
-  one whose Understanding holds no archetype among them, and one whose Understanding lacks „Zawsze”
-  or „Eksploruj”, holds no action, names „Eksploruj” twice, holds a number in place of an action, or
-  has its list of actions missing or of a wrong type; a well-formed document that today's rules and
-  data would not make — a chest and backpacks above their capacity, ranks the rules of buying would
-  not give, a stick that lost more blows than the data give, an Otulina and turns of a fight beyond
-  what the skills and the actions give, what only a suppressed skill gives, entries of the backpack
-  out of the data's order and condition numbers beyond today's range — loading as exactly the game
-  it holds, nothing cut down, and so a document whose Understanding holds the craftsman alone or
-  names the mage after it; no value a document can hold, at any place of it, throwing out of the
-  load; the load changing nothing passed to it; an error of the code in the load leaving it as that
-  error, and on the page leaving the save on the server and the kept state as they stand, building
-  no game, writing one line to the console without the error's text and showing the sentence of
-  D-96; a damaged saved game state of the current version opening with all that can be read, with
-  one console line of its version and the kind of the refusal and nothing of the document. For the
-  exemplar, its kind guidelines, the load standing inside the simulation, the agreement of fields of
-  one document and a further refusal of a well-formed game state, an agent compares a change with
-  the part no test holds:
+- **Verification:** invariants: save-version · saved-game-reader. No invariant and no test checks the exemplar, its kind guidelines, the load standing inside the simulation, the agreement of fields of one document, or that a further refusal of a well-formed game state takes a change of this decision. An agent compares a change with that part:
   - complies: saved-game guidelines identify the first implementation as exemplar and draw the
     kind's boundary with simulation modules as the content-data guidelines draw theirs; a document
     whose minutes of the actions of a map run do not sum to the minute of that map run refused as of
@@ -4129,28 +4108,7 @@ knows that save by its mark, not by its version, reading nothing of the game.
 - **Scope:** simulation, browser-view, account-server
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: save-version · saved-game-reader. tests: the saved document the game
-  writes carrying the current version, and a document of the current version, also as the server
-  hands it back, loading whole into the state it describes; a saved game state discarded whole, also
-  one loaded after a conflict, starting a new game that is saved at once; the server moving into the
-  previous slot the save that a save of a higher version replaces; a document whose character names
-  an archetype missing from the data refused whole by the load; the saved document holding no
-  judging, and a document of the current version holding one refused whole; the judgings the browser
-  remembers for a game discarded whole and for the game before a reset of the whole game, gone from
-  the storage once the game started anew opens them where they stand under the current version of
-  the stored form, that game made at the moment of the clock, and the same triple judged in a game
-  made at another moment showing no mark; the save the page sends at once after a load refused as
-  another version, as an archetype the data lack or as shape, after a conflict too, and the save of
-  the kept state after a sign-in, carrying the mark, and the save after a load that succeeded
-  carrying none; the saver of a game built after a refused load marking its first save, its retries
-  after a failure, after a save answered with no session before any stored save and after one
-  refused as too large, and the save before a logout, until a save is answered saved or
-  found on the server (D-209), and no save after it; the server moving the stored saved game state into the previous slot at a marked save of
-  the same version and at none unmarked; a saved game state of version 24 carried with its
-  characters, chest and programs rather than discarded; one unknown item of its chest lost and
-  named, the rest kept; a character with one unreadable skill keeping everything else. For the
-  server reading nothing of the game to tell the first save after a refused load, an agent compares
-  a change with the part no invariant and no test holds:
+- **Verification:** invariants: save-version · saved-game-reader. No invariant and no test checks that the server reads nothing of the game to tell the first save after a refused load, or that the version rises with a change after which an older document would never get something new. An agent compares a change with that part:
   - complies: the server telling the first save after a refused load by `afterRefusedLoad` alone,
     the game passing through as the text it stores; the version raised by a change that gives an
     action a new character skill tree, though no key of the document changes
@@ -4664,16 +4622,7 @@ A carried character holds every skill its archetype teaches today, one its docum
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · narrows D-118 · narrows D-195
-- **Verification:** invariants: understanding-order. tests: a tree entering where its verb and
-  target are held; a skill the document lacks coming with practice 0; no other event adding an
-  entry, an item the player probably held among them; an attack of any creature proved by a creature
-  the state holds, bringing the set of combat with its trees, and nothing of it to a state that
-  holds no creature. The crafting that a held action proves is held too: a held „Odnów” bringing
-  „Zaklnij płomykiem”, its tree, „Zaklnij żarem” and „Zaklnij szronem” and not „Zaklnij ciepłem”,
-  „Zaklnij płomykiem” held without „Odnów” bringing no „Odnów”, and an action of the crafting of any
-  item of a list proving no thing and a held item no crafting. For an archetype with an event of its
-  own, which no test holds yet, an agent compares a change with the part no invariant and no test
-  holds:
+- **Verification:** invariants: understanding-order. No invariant and no test checks what carrying adds for an archetype with an event of its own. An agent compares a change with that part:
   - complies: a carried game that holds neither an archetype that the data add with an event of its
     own nor a character of it getting no such archetype
   - violates: such an archetype given to a carried game that holds neither it nor a character of it
@@ -5210,9 +5159,9 @@ The steps of „Szybki posiłek” and „Wprawne krzesanie” write „do ” b
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282 · derives from D-494
-- **Verification:** tests: the title and its sentence, the four tabs with their counters and a tab with nothing standing nowhere, the tiles and the card of the thing picked, the first tile picked at each entering of a tab, the plaque „nowe” and the dot of its tab for a thing the Understanding gained since the last visit and for no other, the facts of an action — its minutes and what it uses — and of a creature — the open maps it attacks on and its loot — in its card, computed from the data, and the steps of a branch as tiles; each thing with its icon and its name from the data, in the order of discovery with the newest thing last, the campfire among the items; in the card of a thing its description from its own row, and in that of an item and of the campfire where it comes from and its base values, those of food, fuel, a thing to light, a healing, a weapon, clothing, a shield, a tool, a raise of the backpack, a repair, a sharpening and a patching and the minutes of a making, the campfire's included, read from the data in the forms their counts take, each number joined to its unit or noun by a no-break space, after the words that say they are base, and no such line for an item whose data hold no number; the known trees in the order of the data as folded rows with their names and numbers of branches and a collapser at their start, opened by a click anywhere on the row and folded again by a click on the collapser, an open tree showing each branch with its name, its number of steps, its description and the prices of all its steps, and its steps — the value with no step bought and each step with its value and price — for a branch whose data give a number and none for a branch whose data give none, and the trees folded at each entering of the screen; no level of a character, no practice, no points, no „Kup” and no change of the game state on the screen but the counts set at its entering, by which it tells what is new; the counters declining by their number; the unit of each value of the steps in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”, „6 ciosów”; the steps of „Szybki posiłek” with „do ” before the value of each step and „0 min skrócenia” with no step bought; „od poziomu {n}” in the first line of a branch of a tier above the first, the level of its tier, and none at a branch of the first tier. For the keyboard in a real browser, which the tests on a document imitation do not show, and for the layout, an agent compares a change with the part no test holds:
-  - complies: Enter and Space on the collapser of the row of a tree opening it in the browser, as the browser's own click of a native button; in the phone layout the card of a thing in a sheet from the bottom on `panel` framed in `accent`, and the row of a tree across the width of its area with the steps of each open branch under its description, as in the computer layout; the description of a thing and its lines of where it comes from and of its base values breaking between their words in the card, in both layouts; the steps of „Wprawne krzesanie” reading „0 min skrócenia” and then „do 1 min skrócenia”; „Ostrzenie” standing with its description and price and no tiles of steps
-  - violates: a key handler on the collapser of a tree that stops Enter or Space, or a collapser that is no native button; the row of a tree as wide as its text alone; the description of a thing standing under its tile in the grid; the steps hidden in the phone layout; the plaque „nowe” in `accent`; the description of a thing crossing its card; a tile of steps at „Sucha hubka”
+- **Verification:** No invariant and no test checks the keyboard in a real browser or the layout. An agent compares a change with that part:
+  - complies: Enter and Space on the collapser of the row of a tree opening it in the browser, as the browser's own click of a native button; in the phone layout the card of a thing in a sheet from the bottom on `panel` framed in `accent`, and the row of a tree across the width of its area with the steps of each open branch under its description, as in the computer layout; the description of a thing and its lines of where it comes from and of its base values breaking between their words in the card, in both layouts
+  - violates: a key handler on the collapser of a tree that stops Enter or Space, or a collapser that is no native button; the row of a tree as wide as its text alone; the description of a thing standing under its tile in the grid; the steps hidden in the phone layout; the plaque „nowe” in `accent`; the description of a thing crossing its card
 - **Origin:** none
 
 *Rationale:* the Understanding is the one gain a death never takes, and before this screen the player saw it nowhere, so after losing a character the player saw only what was lost and not what stayed. A branch of a higher tier says from which level it is bought, so the player who reads the trees knows what there is still to grow towards. The predecessor game, loop, has such a screen, with a count of the things known. The screen is for recalling what the player already knows: the tabs set its four kinds apart, the grid of tiles keeps the names a compact list of icons the player runs an eye over, and the card of the thing picked gives its description, where an item and the campfire come from and what they give, with room for each, as the codex of a game does, and an action and a creature give in it the facts their data hold, as an item does, so the player reads how long an action takes and what it uses, and where a creature attacks and what it leaves; on a phone the card slides in from the bottom as the details of an item of the chest do. The first tile stands picked, so the card never stands empty in the computer layout. The plaque „nowe” and the dot of its tab show what the last map runs taught, so a player back from a death sees what was gained, in `discovery`, the colour that says that something new was discovered. The steps of a branch stand as tiles, so each step with its price and value reads as one piece. Buying stands on Postać, so the same rows do not stand on two screens. Accepted with it: one more screen, and with the discoveries the game has today the collection is short; the description of a thing is one click away, a tap on a phone; the screen has to know what the player saw at the last visit. The trees stand in one list, with no parting by archetype: most of the trees a player meets first belong to both archetypes, so headings would need a third group of shared trees, and the data keep the shared trees, those of the craftsman alone and those of the mage alone side by side. Accepted with it: the screen does not say whose a tree is, which the player reads on the screen Postać and at the reason „robi to rzemieślnik” (D-289); a parting is to be weighed again when players do not know whose a tree is. An action of the two lasts at least one game minute, so a step can give less than its number, which „do ” says.
@@ -5367,23 +5316,7 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** game-icons-licence · cc-by-3-adaptation-credit · cc-by-3-licence-copy
 - **Relations:** none
-- **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. tests:
-  every icon the game's data names, the actions' and the campfires' included, standing as an SVG
-  file in `assets/icons/` with a credit whose page is on game-icons.net; the magnifying glass of
-  the search of the catalog of maps and the padlock of a map not yet opened, which no thing of the
-  data names, each standing as an SVG file in `assets/icons/` with its credit in the same section,
-  after the credits of the data's icons, the padlock's right after the magnifying glass's; the section of credits
-  folded under the row of its collapser, „Autorzy grafiki”, standing as the last part of the login
-  card in each of its states, the game holding that one section; the link „Autorzy grafiki” as the
-  last control of Siedziba, outside the cards of its tabs, opening the window of the credits with
-  its heading and its list unfolded in the middle of the screen in the computer layout and as a
-  sheet over a layer in the phone layout, the window closing with „✕”, with a click outside it,
-  with Escape and when the player leaves Siedziba; the list of the window scrolling in it where it is
-  longer than the window.
-  For where
-  the icons' source files stand and where the game draws its icons from, and for the list the
-  window of Siedziba shows, an agent compares the change with the part no invariant and no test
-  holds:
+- **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. No invariant and no test checks where the icons’ source files stand and where the game draws its icons from, or the list the window of Siedziba shows. An agent compares a change with that part:
   - complies: a campfire icon taken from game-icons.net into `assets/icons/`, reaching the
     directory the server serves only through the build's copy; the window of Siedziba showing the
     section of credits of the login card
@@ -6263,21 +6196,7 @@ map run does.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: map-run-repeatability · simulation-randomness · restart-seed ·
-  map-run-layout · instrument-game-agreement. tests: a generator of its own, started from the seed, for the layout, wandering,
-  gathering, attacks and the next seed of an earning loop, the fifth moving no draw of the other
-  four, so that wandering draws the same with gathering or without it and two programs on one seed
-  meet their first attack in the same game minute; the layout's draws in a fixed order, the
-  entrance after the resources; a send after „Zakończ” taking a new seed; the first map run of an
-  earning loop taking the seed a send at that moment takes, and each later one the first draw of
-  the fifth generator of the map run before it; a judging on the twelve seeds of the game's data,
-  one list for every map, each of its runs drawing from its own seed, and the same judging giving
-  the same twelve lines whatever the last seed and the map run of the game; a sixth generator, for
-  the numbers of a piece, started from the seed at a state none of the other five has and moving
-  none of theirs, two draws from one state giving the same piece, a piece taking the same two steps
-  of it whatever its maker holds, a club made moving that generator and no other of the map run and
-  a making short of materials drawing nothing, and two map runs of one seed and one program making
-  the same clubs while another seed makes others.
+- **Verification:** invariants: map-run-repeatability · simulation-randomness · restart-seed · map-run-layout · instrument-game-agreement.
 - **Origin:** none
 
 *Rationale:* the same program on the same seed gives the same map run to the game minute, so a map
@@ -6489,9 +6408,9 @@ Each such edit, discard and switch, the switch to a program that holds the same 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-164
-- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the counts, or that the count of extracted pieces goes to zero as that of made ones does. An agent compares a change with that part:
-  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; a change of the first rule of the copy with three ores extracted, the count at 0 and the three ores in the backpack
-  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; a change of the trip plan alone setting the count of extracted pieces to 0
+- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, or what cold and hunger leave of the counts. An agent compares a change with that part:
+  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood
+  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps
@@ -6581,9 +6500,7 @@ For a material extracted on the map (D-136) the header shows, after the other ba
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · narrows D-39 · narrows D-40
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the bar of the pieces extracted on the map, or that no solving condition asks for made and for extracted pieces at once. An agent compares a change with that part:
-  - complies: „Passa 120/240” and after it „Wydobyte tutaj: ruda 3/8” in the header of a map that asks for a streak and for eight ores extracted there
-  - violates: „Zrobione tutaj: ruda 3/8”; „Ruda w plecaku 3/8” on a map that counts only what was extracted there
+- **Verification:** invariants: design-token-contrast.
 - **Origin:** none
 
 *Rationale:* the player sees during a map run how far the program has come towards the map's
@@ -6659,9 +6576,9 @@ Work that a condition asks for counts only where the character did it on that ma
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that the pieces of a material extracted on the map count as those of an item made there do, or that a solving condition names neither the action, the tool nor the archetype that brings its result about. An agent compares a change with that part:
-  - complies: a map that asks for three clubs made there; a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it; a map that asks for eight ores extracted there, met by a character that still has eight of them and not by one that used two of them up in a whetstone
-  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool; the ores extracted before a change of the program counted after it
+- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that a solving condition names neither the action, the tool nor the archetype that brings its result about. An agent compares a change with that part:
+  - complies: a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it
+  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps fixing
@@ -6839,9 +6756,9 @@ The character that measures a map has its practice only from those maps before i
 - **Scope:** simulation · balance-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks that the progression never requires the player's absence, or that a material taken by extraction alone and the pieces made from it count for the mage save on the maps whose data say otherwise. An agent compares a change with that part:
-  - complies: a new map whose requirement of practice, items and equipment is met by what the first solutions and the manual runs of the maps before it gave, a measurement of the balance instrument showing it with the best reference program and no earning loop; a new map of the mage measured with a thing the craftsman made of ore from a map before it; Las — jar and its rungs measured without it
-  - violates: a new map whose requirement is met only by what an earning loop gathers over hours of real time; a requirement of pace counted in days; a map that no reference program solves; the balance instrument, where the caller gives it no order, measuring the game's maps in another order than that of the rows of their data; a map other than the four named and their rungs that says that things of ore do not count on it
+- **Verification:** No invariant and no test checks that the progression never requires the player's absence. An agent compares a change with that part:
+  - complies: a new map whose requirement of practice, items and equipment is met by what the first solutions and the manual runs of the maps before it gave, a measurement of the balance instrument showing it with the best reference program and no earning loop
+  - violates: a new map whose requirement is met only by what an earning loop gathers over hours of real time; a requirement of pace counted in days; a map that no reference program solves; the balance instrument, where the caller gives it no order, measuring the game's maps in another order than that of the rows of their data
 - **Origin:** none
 
 *Rationale:* A map that can be solved only from some day on is a great mistake: the game is to be engaging, it gives progress and more while the player is away, and it never makes being away a need. The maps before a map are all those before it in the order of the data, not only those that open it one after another, so that what a map is measured with comes near what a player brings who has played the maps that stand before it: the stone that Zbocze lays, and the hatchet and the club made with it, reach the measurement of every map after Zbocze, and the measurement shows where a thing gives too strong an advantage or too small a one. Accepted with it: the practice of many maps buys almost everything its reference program needs, so „can be solved” no longer speaks of a player who takes the shortest way; of two maps that one map opens, the order of the data alone settles which counts as before the other; and that order places the lines of rungs too, so a map cannot be moved in it freely. A reference program names the passive branches and the gear it needs, and one way of naming serves both; the instrument puts on only what the stock brought out of the maps before holds, so that a measurement still shows whether those maps give what the program needs. Accepted with it: that a branch or a piece is needed is the word of the program's author. The check asks no share of the seeds: it shows only that the character built from what the maps before gave, with the best reference program, wins at all, so that the map is not impossible, and that is the whole reading of „can be solved”. Accepted with it: nothing in the project checks that a prepared character usually wins, which shows only in play, and a map may enter hard for the built character. A map counts by the best of the reference programs written for it or for a map before it, because a program written for a later map brings what that map's place in the ladder teaches — a spell, a piece of gear, an idea of a program — and, counted on an earlier map, makes that map look as easy as the later one; to keep each map harder than the map that opens it, the early maps would then have to be made harder for the measure, not for the player. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, with every reference program counted on every map, programs that cast „Otul” solved Las, Las — głębiej, its rungs and Pustkowie as often as the maps that open them, and a density of berries lowered so that Las measured harder left an ordinary program dying of cold on 8 or 9 of the first 20 seeds of Las. The map a program is written for stands beside the program in the data of the reference programs, not in the code of the instrument, so that a review sees every program with the map where it starts to count. Accepted with it: the author of a program decides where it counts, so a map too easy can be hidden behind a program written for a later map, which the list of the programs with their maps puts before the review. *Rejected* turns down letting a best share equal to that of the map that opens it pass as harder for every map, which would silence the check on the early maps. The mage no longer makes the clothing that Zbocze — grań asks for, so a wall that asks for the work of another archetype is measured with that work, made from what the maps before it gave; measured with the mage's own work alone, it would never show what the thing it asks for gives. The mage gets the pieces made from a material taken by extraction alone from the craftsman, so the maps of the mage made after it are measured with them where a map of ore stands before them in the data, save the rungs that grow from the maps the game had before it, since a rung takes from the map that opens it all that its row does not give (D-464). The maps of the mage that the game had before it are measured without them, since the author expects to solve those before having any ore. Accepted with it: who plays almost only the mage may find the later maps harder than the measurement shows, and who comes to the earlier ones with pieces made from ore may find them easier.
@@ -6892,7 +6809,7 @@ The page of a map and the tab „Co daje” of the catalog of the screen Mapy sh
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-24 · derives from D-136 · derives from D-448 · derives from D-542
-- **Verification:** tests: a rung's row taking the numbers it gives and the rest from the map that opens it, its resources and attackers matched by identifier, a resource of density 0 kept in its place and placed on no tile, and a row that gives no number composing a rung with the numbers of that map and the three sentences of the row; every row of a rung giving a layout, a time of day and a weather and never a kind of place, which the rung takes from the map that opens it; each rung of the game's data opened by the map its row names, with the resources in the same order, the attackers and the kinds of solving condition of the map that opens it, and with a sentence of the solving condition, a short sentence of what it demands and a completion text other than that map's; a row that adds a resource, an attacker or a kind of solving condition that map lacks, or names a resource or an attacker twice, refused; the completion text of each rung naming the rung's composed name; the rungs of Zbocze carrying no figure of an archetype. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks what the page, „Co daje” and the search show of a resource of density 0, or that a rung changes no creature. An agent compares a change with that part:
   - complies: the first rung whose row gives moss the density 0 brought with a change of the view after which its page, the search and „Co daje” leave moss out
   - violates: a rung that changes the wolf's health or strike; a rung whose row gives moss the density 0 while its page shows moss with „≈ 0 z 25 kafelków”
 - **Origin:** none
@@ -6924,9 +6841,9 @@ The catalog of the screen Mapy, within the groups each of its views makes and af
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
-- **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds, or that of Zbocze — żleb and its rung. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds. An agent compares a change with that part:
   - complies: a new map that Las — głębiej opens standing after Zbocze III, the last of the line of rungs that grows from Zbocze, the last map that Las — głębiej opens, and before Las — matecznik; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie
-  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region; Zbocze — żleb put right after Zbocze
+  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
 
 *Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order.
@@ -7706,9 +7623,9 @@ On a map that asks for pieces made or extracted there (D-136), „Wyrzuć — {r
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-443 · derives from D-136 · derives from D-474
-- **Verification:** No invariant and no test checks „Wyrzuć” with its thing in a pocket, or that the ores that do not count leave the backpack first. An agent compares a change with that part:
-  - complies: „Wyrzuć — opatrunek” with a bandage in a pocket and none in the backpack passed over for a later rule, the pocket keeping its bandage; „Naostrz” and „Wytwórz — Osełka” on a map that asks for ores extracted there, the recipe taking first the ores that a change of the program left uncounted
-  - violates: „Wyrzuć” taking a piece out of a pocket; „Wyrzuć — Ruda” lowering the count while an ore that does not count lies in the backpack
+- **Verification:** No invariant and no test checks „Wyrzuć” with its thing in a pocket. An agent compares a change with that part:
+  - complies: „Wyrzuć — opatrunek” with a bandage in a pocket and none in the backpack passed over for a later rule, the pocket keeping its bandage
+  - violates: „Wyrzuć” taking a piece out of a pocket
 - **Origin:** none
 
 *Rationale:* A full backpack stops gathering (D-65), and what a beaten attack leaves takes room that the character may need for what a map asks for, so a program has to be able to make room by throwing a thing away. A program repeats a rule, so one piece at a time is enough, and the minute makes the cost seen in the game. A rule that finds nothing to throw away is passed over, so „Zawsze → Wyrzuć — {rzecz}” serves with no new condition on a full backpack. Accepted with it: throwing away much loot costs several minutes of the game.
@@ -7746,9 +7663,9 @@ The pickaxe is a tool kept piece by piece (D-469), made of two stones, one stick
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-22 · derives from D-193 · derives from D-469
-- **Verification:** No invariant and no test checks the mark of extraction, what „Odłup” takes and brings, the wear of the pickaxe, the practice of a hit and of a miss, and the making of the pickaxe. An agent compares a change with that part:
-  - complies: „Odłup — Ruda” with a pickaxe that has 4 uses left hitting, the ore in the backpack, the pickaxe broken and one practice of „Wydobycie” added; a missed „Odłup” taking 10 uses and adding no practice; a harder rock added as a material whose mark gives other numbers, with no change of the code
-  - violates: „Zbierz — Ruda” with a bare hand; „Odłup” passed over because the pickaxe has fewer uses left than an attempt takes; a missed „Odłup” that spares the pickaxe; the chance of the hit drawn from the generator of gathering
+- **Verification:** No invariant and no test checks that neither „Odłup” nor „Rozłup” is an action of a turn of a fight. An agent compares a change with that part:
+  - complies: a rule of „Odłup — Ruda” not carried out while the character fights
+  - violates: „Odłup” carried out as a turn of a fight
 - **Origin:** none
 
 *Rationale:* A material the craftsman alone can take gives it a work of its own on a map, and a tool that wears at every attempt makes the program decide when to sharpen it. One hand holds one pickaxe, so one pickaxe enters a map run and the player chooses between it and a weapon. The numbers stand at the material, so a harder rock is a row of data and the action stays one, and the mark is those numbers themselves, so no second sign can disagree with them. A miss changes the state only by the wear it takes, so it is no action ending in effect and adds no practice. A generator of its own keeps an extraction from moving the draws of gathering. Accepted with it: taking a club from the backpack costs a turn of the fight, and a character that brings no weapon loses more often, by about 8 map runs in 100 in the product's own trial, whose record is not open to a reader of the repository.
@@ -8618,50 +8535,9 @@ With „Druga skóra” bought, the tiles of „Dłuższa otulina” and „Trwa
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-189 · derives from D-492 · derives from D-494 · derives from D-500
-- **Verification:** tests: the tab „Umiejętności” absent before a tree is known, then holding a row
-  for each known tree in its columns, its name, „poziom {p}”, the bar's share, „{wprawa} / {próg}”,
-  the full bar and „najwyższy” after the last threshold and „{k} pkt” only where points wait; „+{n}
-  pkt czeka w pętli” after the name where the practice waiting in the earning loop gives new points,
-  the practice of the map run going on included, and nowhere where it gives none or the character is
-  in no earning loop; the trees folded at each building of the screen and opened and folded again by
-  a click on the row of a tree; the tiles of an open tree in tiers from the lowest, each tier under
-  „od poziomu {n}”, a tier the level does not reach greyed with that heading as its reason until the
-  level reaches it; the parts of a branch's tile, its name, ranks, description, „teraz → po kupnie”
-  and „cena {cena}”, as the view computes them, and the drawn tile with its ranks as dots read as
-  the count, „Kup” and „Cofnij”; the price alone for „Obchód”, „Zwiad”, „Ucisk”, „Druga skóra”,
-  „Rozbłysk”, „Zawierucha”, „Naprawa”, „Podsycenie” and „Kruchy lód” with no before-and-after value; „Kup” disabled for too few points,
-  for a full branch and for a tier not reached; a full branch keeping its present value alone;
-  „Cofnij” beside „Kup” at every branch, disabled with no rank bought and while a manual map run
-  goes on, and taking the rank back; „Kup” the action of its section and „Cofnij” a plain button; each
-  tree folded and unfolded by the collapser at the start of its row, with no small sign in its place;
-  each of the five
-  spell trees standing as a row at level 1 with its first threshold, a level and a point for each
-  threshold reached and „najwyższy” after the last, and „+{n} pkt czeka w pętli” on a spell tree
-  where the practice waiting reaches a threshold and nowhere else; the unit of a numerical branch
-  after its value in the form that value takes, the one form at 1, the few form at 2 to 4 but not at
-  12 to 14, the many form otherwise, the value taken after the floor of the data and not from the
-  rank, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4
-  ciosy”, „6 ciosów”, and a unit that does not inflect, „min” or „energii natury”, staying as it is;
-  the forms standing in the data, three non-empty forms and only whole numbers beside them; the
-  preview of „Szybki posiłek” with „do ” before each value above 0 and „0 min skrócenia” with no
-  rank bought; the preview of „Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina”
-  giving the change alone at the first rank, and the sentence that they add nothing at every rank of
-  „Dłuższa otulina” and „Trwała otulina” with „Druga skóra” bought; under the name of the tab „Umiejętności” „{k} pkt do wydania” in `accent` while the
-  character has points to spend and otherwise the number of its known trees declined in
-  `text-label`; in the phone layout the row of a tree in the columns of the collapser, the name and
-  the bar under the name, with no level, no numbers of the practice and no points; „do ” before the values of „Wprawne krzesanie” and the price alone for „Ostrzenie”, „Łatanie” and „Sucha hubka”. For the keyboard
-  on the collapser of a row in a real browser and the price alone of „Czysty płomień”, an agent
-  compares a change with the part no test holds:
-  - complies: Enter and Space on the collapser of the row of a tree opening the tree in the
-    browser, as the browser's own click of a native button; „Czysty płomień” at rank 0 reading its description and „cena 3” with no before-and-after values
-  - violates: a key handler on the collapser that stops Enter or Space; „false → true” beside „Czysty płomień”
-
-  For the layout of the tiles within a tier, which no test holds, an agent compares a change with
-  the part no test holds:
-  - complies: the three tiles of a tier standing side by side in a wide window and one under another
-    in the phone layout
-  - violates: the tiles of a tier standing side by side in the phone layout, or the screen scrolling
-    to the side there
+- **Verification:** No invariant and no test checks the keyboard on the collapser of a row in a real browser, the price alone of „Czysty płomień”, or the layout of the tiles within a tier. An agent compares a change with that part:
+  - complies: Enter and Space on the collapser of the row of a tree opening the tree in the browser, as the browser's own click of a native button; „Czysty płomień” at rank 0 reading its description and „cena 3” with no before-and-after values; the three tiles of a tier standing side by side in a wide window and one under another in the phone layout
+  - violates: a key handler on the collapser that stops Enter or Space; „false → true” beside „Czysty płomień”; the tiles of a tier standing side by side in the phone layout, or the screen scrolling to the side there
 - **Origin:** none
 
 *Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. „Szybki posiłek” takes its minutes off the eating of a food only down to one game minute, so a food of few minutes loses less than the ranks give, and „do” keeps the preview from promising a number the game does not give; „Wprawne krzesanie” takes its minutes off a lighting that a better flint shortens too, down to one game minute, so it reads the same. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with twenty trees and sixty-three branches. The collapser is a square button with a chevron, large enough to read as a control and to be hit on a phone, and the whole row opens the tree. „Kup” stands as the action of its section, framed in the accent, so the eye finds where points are spent, and the skills take a tab of their own beside the gear, whose counter says in the accent that points wait, so the invitation to spend them shows on a screen that opens on the gear. The branches of an open tree stand as tiles in tiers, which show what the character holds, what it can buy and what a further level opens, where a longer list of branches stays a list; „Cofnij”, an ordinary button beside „Kup” (D-274), stands at every branch, so a tile does not change its shape after the first purchase. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tab and the tree first, two clicks more than with the branches always shown on the screen; the phone layout shows no level, no numbers of the practice and no points at the row of a tree, so a phone player reads the points to spend on the counter of the tab alone and finds the tree that holds them by opening trees; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; a unit that inflects needs its forms written in the data of the branch beside the one string of a unit that does not, and a branch whose value is a fraction keeps one form, since the Polish forms of a count hold for whole numbers; for a branch without a number the player reads what it gives from its description alone; and the tile of a fully bought branch holds less than the others. A final number at „Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina” would depend on the map, the weapon or another branch, which the preview does not know, so it gives what the branch itself changes, and it cannot promise a number the game does not give; accepted with it: on a map with a step of 5 minutes the preview no longer reads „5 min → 3 min”. „Druga skóra” holds the Otulina by its blows, so minutes bought add nothing, and the tile says so before the player spends a point.
@@ -8799,9 +8675,7 @@ The making of the pickaxe and of the whetstone and the sharpening of the pickaxe
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953
-- **Verification:** No invariant and no test checks what the making of the pickaxe and of the whetstone, the sharpening of the pickaxe and extraction grow. An agent compares a change with that part:
-  - complies: a finished „Naostrz — Kilof” adding one practice of „Wytwarzanie narzędzi”
-  - violates: „Odłup” growing „Zbieranie małych przedmiotów”; a mage that learns „Wydobycie”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own.
@@ -8908,9 +8782,9 @@ Seven of these skills give a level and a point at two amounts more, in the same 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493 · derives from D-953
-- **Verification:** No invariant and no test checks where the thresholds stand, those of „Wydobycie”, or what grows by the making of the pickaxe and of the whetstone. An agent compares a change with that part:
-  - complies: the thresholds read by the simulation from the data of the character skills; „Wydobycie” giving nine points at 170 practices
-  - violates: a threshold written into the code of the simulation rather than into the data; the making of a pickaxe growing „Wydobycie”
+- **Verification:** No invariant and no test checks where the thresholds stand. An agent compares a change with that part:
+  - complies: the thresholds read by the simulation from the data of the character skills
+  - violates: a threshold written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. Each of the seven trees has two thresholds more for its branch that is no number, which costs 3 points (D-772), each further from the one before it than that one is from its own, so that the points still buy about two thirds of the tree. Accepted with it: the new thresholds are far, so the player reaches them late. The thresholds of „Zaklinanie przedmiotów” are low, since each enchanting is a long action with a price and one thing gives at most two practices. Accepted with it: full practice takes 24 enchantings, with as many fangs and hours. „Wydobycie” is as deep as „Wytwarzanie narzędzi”, and its nine points buy about two thirds of its tree (D-493).
@@ -8929,9 +8803,7 @@ Each of the seven branches of D-772 stands in the tier of level 4 of its skill: 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-494 · derives from D-954
-- **Verification:** No invariant and no test checks the tiers of the branches of „Wydobycie”. An agent compares a change with that part:
-  - complies: a character of level 3 of „Wydobycie” buying „Lekka ręka” and refused „Rozłupanie”
-  - violates: „Bogata żyła” bought at level 4
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow.
@@ -9003,9 +8875,9 @@ Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-473 · derives from D-479
-- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, „Ostra krawędź”, and what the branches of „Wytwarzanie narzędzi” do to a pickaxe and to a whetstone. An agent compares a change with that part:
-  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not; a pickaxe of a maker with „Wytrzymałe narzędzia” in full drawn 15 uses higher; „Sprawne ręce” of the tree of tools shortening the making of the pickaxe and of the whetstone
-  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data; a whetstone with more sharpenings from „Wytrzymałe narzędzia”; „Ostrzejsze narzędzia” shortening „Odłup”
+- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, or „Ostra krawędź”. An agent compares a change with that part:
+  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not
+  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” are those of the old loop game's data, with their effects and prices, preliminary numbers, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone. „Mocne wiązanie” acts on weapons alone and „Naprawa” repairs weapons, so both stand in the tree of weapons, and „Sprawne ręce” stands in each tree of making, so that every specialist makes the things of its kind sooner. Each of the four trees has a branch with no number, „Naprawa”, „Ostrzenie”, „Łatanie” and „Sucha hubka”, which costs 3 as „Obchód” does and after which a program can be written otherwise and not only better. The numerical branches take their targets from the data, so an item that a later change brings gets them by a row of data with no change of the branches in the code. The branches that raise a number of a piece act at its making, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever uses it, and the player sees a rank bought only in the next piece made (D-473). „Wprawne krzesanie” shortens the lighting with a flint as „Szybka ręka” shortens the mage's, and „Sucha hubka” spares the sticks of the campfire as „Czysty płomień” does (D-63). Accepted with it: three branches „Sprawne ręce” with one effect take the place of branches that would tell specialists apart; no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone; no measurement of the maps sees these numbers, so play shows whether they are too generous or too mean. The pickaxe is a tool of the same tree, so the branch that makes tools last acts on it and one branch sharpens both tools, while the whetstone keeps its number, which that branch would make almost five times as large.
@@ -9152,9 +9024,7 @@ Where the tile holds one ore or the backpack has one free place, an „Odłup”
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-197 · derives from D-493 · derives from D-770 · derives from D-953
-- **Verification:** No invariant and no test checks the branches of „Wydobycie” with their effects and prices, or what „Rozłup” asks, brings and breaks. An agent compares a change with that part:
-  - complies: „Rozłup — Ruda” with a pickaxe of 20 uses left bringing two ores and breaking it; a character with „Bogata żyła” getting one ore from a tile that holds one; a pickaxe with „Lekka ręka” bought in full losing 6 uses at each „Odłup”
-  - violates: „Rozłup” with a pickaxe of 10 uses left; a pickaxe broken by „Rozłup” for one ore; „Bogata żyła” giving a third ore to „Rozłup”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Without branches the extraction is slow and the pickaxe wears fast, and a tree grown gives the advantage. „Rozłupanie” is the branch that is no number: the program gets a choice, to sharpen to the end or to take the last two ores at the price of the pickaxe. The 20 uses it asks for make it cost at the end of a pickaxe too, so it does not take the place of sharpening. The numbers are starting values, which the balance of the maps moves. Accepted with it: a new action, and the next map run of an earning loop that begins with no pickaxe; a character that puts several strong branches together may do without sharpening, which is the reward of a grown tree.
@@ -9253,30 +9123,7 @@ Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchante
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119
-- **Verification:** tests: a character skill left out of the predispositions taking out of the
-  repertoire every action whose pair of verb and target it grows, and only those; with no
-  predisposition the actions no character skill grows, the walks and „Wędruj”, staying open,
-  „Wytwórz” and „Opatrz” with the bandage as the target, which „Opatrywanie małych ran” grows,
-  leaving the repertoire with that skill, and conditions and items never filtered; a second item
-  with a recipe, laid in a test, keeping the kind „Wytwórz” open for a character without that skill
-  while the rule „Wytwórz — Opatrunek” lies outside the repertoire, is passed over by the simulation
-  and reads „robi to {archetyp}” with the word of the archetype that has that skill (D-310), and
-  „Wytwórz” with the second item stays inside it, whether no skill grows its pair or another skill
-  among the predispositions does, and with that skill and without the one of the second item the
-  bandage inside and the second item outside; an action opened by a branch open only to the
-  character that bought the branch, in the program editor and in the simulation; on a map whose data
-  suppress a character skill, a character in a map run there passing over a rule of its action in
-  the pick, in the turn of a fight, in an earning loop and in a judging, the copy keeping the rule
-  and the actions of that skill standing outside its repertoire; a bought branch of that skill doing
-  nothing there, neither opening its action nor changing a minute, a price, a blow, a reach or the
-  order of the turns, while the character keeps its ranks in the map run and after it; and an action
-  that a skill the map does not suppress grows too staying unsuppressed, each beside the same on a
-  map that suppresses nothing. On a map that suppresses „Zaklinanie przedmiotów”, a craftsman's
-  weapon with „płomyk” taking nothing off the creature's blow and taking it off on Las, and clothing
-  with „ciepło” warming nothing while it keeps its enchantment; a rule, a joined condition and a rule group with the condition of a
-  branch passed over without the branch and on a map that suppresses its skill, with their reasons
-  and ✗. For „żar” and „szron” on such a map,
-  which no test holds, an agent compares a change with the decision:
+- **Verification:** No invariant and no test checks „żar” and „szron” on a map that suppresses „Zaklinanie przedmiotów”. An agent compares a change with that part:
   - complies: a craftsman's club with „szron” taking no turn of a creature on a map that suppresses
     „Zaklinanie przedmiotów”, and taking one on Las after it
   - violates: such a club taking a turn there in the hands of a craftsman
@@ -9322,9 +9169,9 @@ The first piece crafted of a weapon that can be enchanted (D-792), the club, the
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
-- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość poniżej” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run, the first flint crafted, or the pickaxe brought by the first gathered stone. An agent compares a change with that part:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; a first berry brought by „Przywołaj” bringing „Sytość poniżej” and the dried berry; the first gathered stone bringing the pickaxe with the hatchet, the flint, the club, the stone knife and the spear
-  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered; the pickaxe brought by the first ore
+- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość poniżej” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run or the first flint crafted. An agent compares a change with that part:
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; a first berry brought by „Przywołaj” bringing „Sytość poniżej” and the dried berry
+  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9647,9 +9494,9 @@ The line of where a thing comes from names the actions, items and creatures the 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-953
-- **Verification:** No invariant and no test checks the words of a description, or where a material of extraction comes from. An agent compares a change with that part:
-  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe; the ore coming by „Odłup” and „Rozłup” from the tiles of maps
-  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; „Zbierz” in the line of where the ore comes from
+- **Verification:** No invariant and no test checks the words of a description. An agent compares a change with that part:
+  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
+  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives
 - **Origin:** none
 
 *Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it.
@@ -9713,9 +9560,7 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-121 · derives from D-195 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks what brings the ore, extraction, the pickaxe and the whetstone into the Understanding. An agent compares a change with that part:
-  - complies: a mage that reveals a tile with ore bringing the ore, „Odłup”, „Rozłup” and the tree „Wydobycie” in that game minute; the first ore of an „Odłup” bringing the whetstone
-  - violates: „Odłup” known from the first pickaxe made; the pickaxe that comes only with the first ore; a missed „Odłup” bringing the whetstone
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player learns an action where there is something to do it to, and a thing where its first material is in hand. The pickaxe comes with the stone, before any map with ore, since a map that lays no stone would otherwise tell the player on the spot that the pickaxe had to be made at home. Accepted with it: a player who gathered stone before the pickaxe entered the game gets it with the next stone gathered (D-548).
@@ -10094,9 +9939,7 @@ At „Rozbierz — ognisko” and at „Przywołaj” a reason about the place, 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954
-- **Verification:** No invariant and no test checks the reasons of „Naostrz” and „Załataj” and those of „Odłup” and „Rozłup”, and their order. An agent compares a change with that part:
-  - complies: „Rozłup” with a pickaxe of 10 uses left on a tile with one ore giving „za mało użyć: 10 z 20”; „Naostrz — Kilof” with neither stone nor whetstone giving „brakuje 1 × kamień”; „Naostrz — Toporek” with no hatchet in a pocket and no stone giving „w kieszeni: nic”
-  - violates: „Odłup” with an empty hand and a full backpack giving „plecak pełny”; a refusal that names the whetstone
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas poniżej” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place.
@@ -10686,12 +10529,7 @@ A map's data can also list items that do not go from the chest into a map run on
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-179 · derives from D-452
-- **Verification:** invariants: trip-transfer. tests: a map's two caps, one for entry and one for
-  exit, each from zero up, set one apart from the other or left unset; gathering during the run
-  bounded, with nothing worn on „Plecy”, by the character's carrying capacity whatever the caps; a character entering a map whose
-  entry cap is 0 with the gear in its slots whole and leaving a map whose exit cap is 0 with it; on laid maps, a map's list of items that do not go in keeping each listed item in the chest, with no place taken in the entry cap or the backpack, the gear with a listed item going in whole, the list the same on a rung, and each map's list in the data well formed. For the gear counted toward a cap above 0 and for a gathering bounded by the height that the
-  item worn on „Plecy” raises, an agent compares a change with the part no invariant and no test
-  holds:
+- **Verification:** invariants: trip-transfer. No invariant and no test checks that the gear counts toward no cap above 0, or a gathering bounded by the height that the item worn on „Plecy” raises. An agent compares a change with that part:
   - complies: a character with a stick in its main hand entering a map whose entry cap is 4 with
     four pieces of its trip plan, the stick staying in the hand; a character wearing the item of
     „Plecy” on a map whose entry cap is 4 entering with four pieces of its trip plan and gathering
@@ -11668,9 +11506,7 @@ a bought branch, while a change that leaves the cause leaves the mark.
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-93
-- **Verification:** tests: no „⊘”, no „nie zadziała” and no element of the class `warning` in a
-  rule list whose rules all fired 0 times and bear no mark; the one reason an explanation names and its words, the silences, when a problem is in sight, the 15 real seconds and the end of the map run, the mark kept in the game state and going with its cause or with the start of its rule, and no mark from an earning loop or a judging. For an amber „0×” drawn by a style of the count itself, an agent compares a change with the part no invariant and no test
-  holds:
+- **Verification:** No invariant and no test checks that no style draws an amber „0×”. An agent compares a change with that part:
   - complies: a rule that has not fired in the map run showing „Wykonano 0×” as any count does
   - violates: a style rule of the count giving „Wykonano 0×” the colour `warning`
 - **Origin:** none
@@ -11820,9 +11656,9 @@ The condition of a branch that the character of the map run has not bought stand
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-120 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119 · derives from D-953
-- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or „Odłup” and „Rozłup” among the greyed cells. An agent compares a change with that part:
-  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” greyed with „robi to rzemieślnik” in the map run of a mage on a map with ore
-  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met; „Ruda” among the targets of „Zbierz”
+- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or that „Odłup” and „Rozłup” with no known target stand greyed with „nie znasz jeszcze celu”. An agent compares a change with that part:
+  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” with no known ore greyed with „nie znasz jeszcze celu”
+  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -11853,9 +11689,9 @@ The pick of an action sets the actions in six named groups: Ruch — „Eksploru
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the places of „Odłup” and „Rozłup”. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Odłup” and „Rozłup” in Zbieranie between „Obchód” and „Wyrzuć”
-  - violates: two columns of cells at a page area 360 px wide; „Odłup” in Wytwarzanie
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Przeciwnik ma poniżej”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -11934,9 +11770,7 @@ The rule panel of the copy a map run carries out reads „Zmiana zeruje passę t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-131 · derives from D-136
-- **Verification:** No invariant and no test checks the sentence of a map whose condition asks for pieces extracted there. An agent compares a change with that part:
-  - complies: „Zmiana zeruje passę i licznik wydobycia.” in the rule panel of the copy on a map that asks for eight ores extracted there
-  - violates: „licznik zamówienia” on that map, whose bar speaks of no order
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a change of the copy's rules sets the streak to zero (D-131), so the panel says so
@@ -11958,9 +11792,9 @@ In the second step of the pick of an action each target that may be picked stand
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
-- **Verification:** No invariant and no test checks the number confirmed by leaving its field, the tap of a real phone, or the note at a target of „Odłup” and „Rozłup”. An agent compares a change with that part:
-  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule; „leży na tej mapie” under „Ruda” in the pick of „Odłup” on a map that lays ore
-  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule; „{n} w plecaku” under „Ruda” in that pick
+- **Verification:** No invariant and no test checks the number confirmed by leaving its field, or the tap of a real phone. An agent compares a change with that part:
+  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule
+  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. The mark answers why a rule does not start and is no wish to change the rule, so a click on it leaves the list where it is. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
@@ -12182,9 +12016,9 @@ The price of „Skrzesaj — ognisko” and of „Skrzesaj — {rzecz}”, which
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443 · derives from D-560 · derives from D-561 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, or the prices of „Odłup”, „Rozłup” and „Naostrz — Kilof”. An agent compares a change with that part:
-  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick; „Odłup — Ruda (6 użyć kilofa)” in a map run of a character with „Lekka ręka” in full
-  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”; a price at the cell of „Odłup” in the pick of actions; „Naostrz — Kilof (1 użycie osełki)”
+- **Verification:** No invariant and no test checks the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, or the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”. An agent compares a change with that part:
+  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick
+  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”
 - **Origin:** none
 
 *Rationale:* the four verbs of a campfire stand side by side, and a player who sees no price learns it only after the fact, so a rule that waits for a missing stick looks like a fault. In a trial of 2026-10-31 an agent playing in the role of a new player had the four verbs „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” side by side with no price anywhere: it counted that a campfire takes 6 sticks only when they left the backpack, counted the price of lighting from the screen, did not know how many sticks were needed or how the two lightings differ, and did not know that nature energy is a fuel; with 3 sticks in the backpack both rules of the campfire stayed at „0×” and the game did not say what was missing. The price stands where the action is picked, as the time does; the row of a rule does not grow, and a rule that waits for a stick is explained there by its reason (D-310). A price read as a sentence, as the row of a rule is (D-288), with the names of things in the form their count takes and the energy by its full name, as the reason does (D-310), is the form of the example „Wytwórz — ognisko (6 patyków)” that the binding sentence gives, and every new thing will need those forms; the price stands in the same text as the name, so it needs no new role of the style guide. The price follows the character of the map run, so it tells the truth about what leaves the backpack and agrees with the reason at the rule. Accepted with it: reading a program, the player sees no prices without opening the panel, which is poorer in that row than the old loop, and the same rule shows another price on two screens. „Zjedz”, „Zasil” and „Zapal” take their piece from their target, so their price is read at the target too and names no item the rule does not use. „Wyrzuć” uses up the piece of its target as „Zjedz” does, so its price is read where that of „Zjedz” is. „Ucisk” uses up the piece of its target as „Opatrz” does, so its price is read where that of „Opatrz” is, and „Napraw” uses up a rope with its target, so its price is read at the target in the same way, its cell in the pick of actions showing none, as at „Wytwórz”, „Opatrz” and „Ucisk”. An action whose price its target gives shows the price at each target, so the player compares the targets before choosing one; while a verb has a single target, that gives the player nothing more than the chosen action does. The price of „Skrzesaj” names the use of the flint, since a price says without what an action does not start, as the energy does for the mage, and it gives the highest cost, while the chance of „Oszczędne krzesanie” is read at the branch. A gathering goes on without a hatchet, so its use is no price. Accepted with it: with „Oszczędne krzesanie” a lighting may take no use though the price names one, and the two tools read differently. The uses „Odłup” takes from the pickaxe are what the program of a map with ore is planned round, so they are a price, where the one use of a hatchet at a gathering is none.
@@ -12254,7 +12088,7 @@ The tab picked and the text typed live while the screen Mapy stands, under eithe
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-280 · derives from D-440
-- **Verification:** invariants: design-token-contrast. tests: the catalog under `#/mapy` with its title, its search and its three tabs, „Krainy” standing first with every region of the data in its order, its counter of the solved maps over all its maps in the data, its bar and its strip, the lists of „Co daje” and „Postęp” with an empty place with no name in „Postęp” for each map not yet opened, a row of „Co daje” holding under the name of the map the line of its facts with its short demand and the numbers of the resource of its group, the search keeping the rows it finds and dimming in „Krainy” each circle it does not find, such a circle mixed with `panel` at the share of the token file, with no opacity, and still opening its page, with the sentence of nothing found, the page of a map under `#/mapy/{map}` in place of the catalog, opened at the top of the window, with „← Mapy” leading back to the catalog where the player left it and the screen entered from another screen opening at the top, the number of D-440 in the row and on the page of a map whose data name a creature for it, and the tab and the text typed living under both addresses and ending with the screen.
+- **Verification:** invariants: design-token-contrast.
 - **Origin:** none
 
 *Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
@@ -12295,9 +12129,9 @@ For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-133 · derives from D-134 · derives from D-136 · derives from D-187 · derives from D-325 · derives from D-440 · narrows D-499
-- **Verification:** No invariant and no test checks the roles of the marks, the two layouts, or the bar and the warning of an extracted material. An agent compares a change with that part:
-  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on the picture; „wilk” in `danger` in „Co tu jest” of Las — głębiej, which has no section „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other; the page of a map that asks for eight ores extracted there with „Wydobyte tutaj: ruda” in „Cel”, and the warning with the mage picked in the card and not with the craftsman
-  - violates: „czeka” in `positive` or in `discovery`; a cap or a line „gasi:” drawn in `text`; „Odbiera” standing empty on a map with no cap and no suppressed skill; „Teren” and „Co tu jest” side by side at a page area 360 px wide; the warning of the ore standing because the character has not bought a branch
+- **Verification:** No invariant and no test checks the roles of the marks, or the two layouts. An agent compares a change with that part:
+  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on the picture; „wilk” in `danger` in „Co tu jest” of Las — głębiej, which has no section „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other
+  - violates: „czeka” in `positive` or in `discovery`; a cap or a line „gasi:” drawn in `text`; „Odbiera” standing empty on a map with no cap and no suppressed skill; „Teren” and „Co tu jest” side by side at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* the player reads on the page what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The page gives a map a screen of its own: the picture of its region with its name and its state says where the player is, „Cel” comes first since what the map demands is read first, and its bars are those the header of a map run fills, so the player meets them before the map run and knows them in it. What lies on the map and what attacks there are what the character meets on it, so they stand together in „Co tu jest”, the name of an attacker in `danger`, since it may cost the character (D-39). „Odbiera” names the caps and each skill the map suppresses, so the player reads before sending a character what the map takes and which skills will not act on it, where otherwise the player would learn it only from a map run, and a map that takes nothing has no such section, as no part a map lacks stands on its page; under the pair, across the left column, it stands after both sections and leaves „Co tu jest” its width. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it say before the send that the stock counts in the minute the streak closes and is to be kept, not gathered once. The short sentence of the map's demand is written by hand for each map, short enough to read at a glance, while the whole sentence of the condition still stands under the bars. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in hours at its bar and in minutes in the sentence of the condition; the bars stand empty on the page, at zero; on a phone the page runs to several screens; a short „Odbiera” across the whole left column leaves the right half of its row empty. The line of the enchanted things tells the player of a craftsman, which has no skill the map suppresses, that the map concerns it too. The words of a material that is extracted differ from those of an order, since nothing is made of it there.
@@ -13717,9 +13551,9 @@ what ended in that minute and before the start of the next action and before a d
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-457 · derives from D-480 · derives from D-145 · derives from D-444 · derives from D-561 · derives from D-481 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks the paragraph of an encounter naming no loot, the names of a list written in lower case, since the data give the names of the loot in lower case already, or the entries of the break of a pickaxe and of a whetstone. An agent compares a change with that part:
-  - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and naming neither the skin nor the fang; a thing of the loot whose data begin its name with a capital letter written in lower case in the list of the entry; „Kilof pękł” at the game minute a „Rozłup” ends
-  - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written with the capital letter its data give it; a pickaxe that breaks with no entry
+- **Verification:** No invariant and no test checks the paragraph of an encounter naming no loot, or the names of a list written in lower case, since the data give the names of the loot in lower case already. An agent compares a change with that part:
+  - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and naming neither the skin nor the fang; a thing of the loot whose data begin its name with a capital letter written in lower case in the list of the entry
+  - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written with the capital letter its data give it
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
@@ -14211,9 +14045,9 @@ With „Rozbierz — ognisko” it goes to the place of the campfire too.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-953
-- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a food other than the berry, or „Odłup” and „Rozłup”. An agent compares a change with that part:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Odłup — Ruda” taking the craftsman to the prop of the ore
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; „Rozłup” leaving the craftsman where it stands
+- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry. An agent compares a change with that part:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
@@ -14418,9 +14252,9 @@ At the end of „Odłup” and of „Rozłup” the icon of the ore flies in the
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
-- **Verification:** No invariant and no test checks the background of the plaque, or the icon at the end of „Odłup” and of „Rozłup”. An agent compares a change with that part:
-  - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage; one icon of the ore flying at a „Rozłup” that brings two
-  - violates: the icon on a plaque with no background of its own, straight on the picture of the landscape; an icon at an „Odłup” that misses
+- **Verification:** No invariant and no test checks the background of the plaque. An agent compares a change with that part:
+  - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
+  - violates: the icon on a plaque with no background of its own, straight on the picture of the landscape
 - **Origin:** none
 
 *Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it. Every resource has a prop, so every icon has a thing to fly from.
@@ -14433,9 +14267,7 @@ When „Zbierz” or „Odłup” ends with no piece more in the backpack, a clo
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-66 · derives from D-271 · derives from D-316 · derives from D-317
-- **Verification:** No invariant and no test checks the dust at an „Odłup” that misses. An agent compares a change with that part:
-  - complies: a missed „Odłup” putting the cloud of dust at the prop of the ore
-  - violates: a missed „Odłup” that shows nothing
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a miss leaves the stock of the tile and the backpack as they were, and the dust shows it where the hand reached for the prop, so that the player sees the gathering fail and not only the numbers stand still. Every resource has a prop, so the dust always has one to stand at.
@@ -14450,8 +14282,8 @@ The scene shows an effect of the end of a gathering, D-365 or D-366, only in a r
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-317 · derives from D-364 · derives from D-365 · derives from D-366
-- **Verification:** No invariant and no test checks that „Odłup” and „Rozłup” count as gatherings. An agent compares a change with that part:
-  - complies: a reading in which one „Odłup” ended with a hit starting the flight of the icon
+- **Verification:** No invariant and no test checks that a „Zbierz” and an „Odłup” or a „Rozłup” that end in one reading show no effect. An agent compares a change with that part:
+  - complies: such a reading showing no flight and no dust
   - violates: a reading in which a „Zbierz” and an „Odłup” ended showing an effect of either
 - **Origin:** none
 
@@ -14525,9 +14357,9 @@ The clothes an archetype starts in are a part of its figure and no item: they ta
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, that the starting clothes take no slot and give no warmth, or that the pickaxe of the main hand is seen as a weapon is. An agent compares a change with that part:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene; a craftsman walking with the pickaxe in its hand
-  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth; a craftsman with a pickaxe on its gear and an empty hand while it walks
+- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, or that the starting clothes take no slot and give no warmth. An agent compares a change with that part:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene
+  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth
 - **Origin:** none
 
 *Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. The figure wears what the character has on, so that a player sees what it wears without reading; in a fight the clothes follow the turn shown, since the gear of the run changes only once the fight is resolved, and „Załóż” would otherwise end with nothing seen. A hand holds one thing at a time, and the tool in it tells the action; the gear card still says that the character has the weapon. Accepted with it: through a long gathering the weapon is not seen. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype. The pickaxe stands in the place of a weapon, so the player sees which of the two the character holds.
@@ -14638,9 +14470,9 @@ Each layout gives one point on the left and one on the right of the clearing, ea
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349
-- **Verification:** No invariant and no test checks how a layout comes about and what its things look like, or that each layout leaves room for an eighth prop, that of the ore. An agent compares a change with that part:
-  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces; a layout of Zbocze with the place of the ore as clear as that of the stone
-  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather; a rock of a layout standing before the place of the ore
+- **Verification:** No invariant and no test checks how a layout comes about and what its things look like. An agent compares a change with that part:
+  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces
+  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
 *Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props.
@@ -14723,9 +14555,9 @@ Outside a fight a movement that repeats keeps its own beat at every pace, so at 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710 · derives from D-953
-- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, the beat at a faster pace of an action outside a fight other than a gathering, and what the character does at „Odłup” and „Rozłup”. An agent compares a change with that part:
-  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”; a craftsman at the rock with ore, turned to it, working with the pickaxe
-  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×; „Odłup” shown at the campfire or with a hammer in the hand
+- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, or the beat at a faster pace of an action outside a fight other than a gathering. An agent compares a change with that part:
+  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”
+  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×
 - **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the movements that may repeat and for the step of „Idź” and „Idź — ognisko”
 
 *Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. The human wants the character to go to the very thing it gathers and a few different movements for variety, not a different one for every thing, so outside a fight movements and held things may repeat. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and actions outside a fight that the picture alone does not tell apart, such as the four of enchanting (D-792), which show what „Otul” shows. The place and the pickaxe tell extraction from other work, so its movement may be one the figure already has.
@@ -15041,9 +14873,7 @@ On a map whose data say that things of ore do not count on it (D-438), whatever 
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-448
-- **Verification:** No invariant and no test checks that a thing of the craftsman stays for the craftsman on a map before the one where the craftsman is met, that a map measured without the mage gives the mage the materials taken by extraction alone, or that a map that says so takes no thing of ore. An agent compares a change with that part:
-  - complies: a program of the mage that carries a thing of ore out of a map before Las — jar, and Las — jar measured with none of it in the chest
-  - violates: a thing of ore reaching Las — matecznik in the stock of a map of the mage that stands before it; a map with that mark compared with the map that opens it, one of them played with a thing of ore
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a player's mage does not solve a map that only the craftsman is measured on, so what that map gives is not counted for the maps of the mage, while a map both are measured with still gives its stock to both. A program says something only of a character of the archetype it is written for, so a map measured with the archetype of the measured character is run by that archetype, as that character's player would run it. Things of ore are kept out of the chest too, since a map of the mage that stands before may bring them out or carry them back.
@@ -15072,19 +14902,19 @@ The closing fill of a fed attempt brings, beside the other items of the measured
 
 In a measurement with the mage the instrument splits the list that a stock is to bring out (D-477) into its extracted part — the materials taken by extraction alone (D-953) that the list names, or that the things it names are made of — and the rest, and brings out each part apart, in the way D-477 gives. The other ingredients of a thing made of ore belong to the rest, and a list with no extracted part is brought out as D-477 alone gives.
 
-The candidate maps of the extracted part are the maps before the measured one in the order of the data that are measured with another archetype than the mage, lay a material of that part at a density above 0 and can be solved by that archetype (D-438). Their runs are those of a character of that archetype, with the best program for it and with its practice. Such a map may have a supplier that is measured with that archetype alone too, the one its own measurement has, and the runs of that supplier are never fed themselves.
+The candidate maps of the extracted part are the maps before the measured one in the order of the data that are measured with another archetype than the mage, lay a material of that part at a density above 0 and can be solved by that archetype (D-438). Their runs are those of a character of that archetype, with the best program for it and with its practice. Such a map keeps the supplier its own measurement has only where that supplier is measured with that archetype alone, and goes without a supplier where the mage measures the supplier too; the runs of a supplier are never fed themselves.
 
 Of what the runs of the extracted part bring out, the stock holds the materials of that part alone, up to the count the list asks. The stock is complete where both parts are, its number of runs is the sum of the runs of the two, and the report of the measurement names the maps of both.
 
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-477 · derives from D-953 · derives from D-982
-- **Verification:** No invariant and no test checks how the extracted part of a list is brought out, from which maps, and what of it the stock keeps. An agent compares a change with that part:
-  - complies: a program of the mage that names a thing of ore getting it from ore that runs of the craftsman brought out of a map with ore, its chest holding none of the berries of those runs; a list with nothing of ore brought out by the same runs as if no map laid ore
-  - violates: a map measured only with the craftsman giving the mage its sticks or its stones; ore given to the mage with no runs that bring it out; a map with ore left without a supplier, though its own measurement has one
+- **Verification:** No invariant and no test checks that the runs of the supplier of a map with ore are never fed. An agent compares a change with that part:
+  - complies: the supplier of a map with ore bringing out from its own chest, no map feeding it
+  - violates: a run of that supplier fed by a map before it
 - **Origin:** none
 
-*Rationale:* D-438 lets ore alone of a map of the craftsman count for the mage, so what else its runs bring stays out, or the maps of the mage would measure easier. A map with ore that lays no stone gives a craftsman with an empty chest no pickaxe and so no ore, which is why such a map needs a supplier. The ore comes from runs that are played, so the measurement shows that it can be had. Accepted with it: a map of the mage whose best program takes a thing of ore gives its stock without that thing to the maps after it.
+*Rationale:* D-438 lets ore alone of a map of the craftsman count for the mage, so what else its runs bring stays out, or the maps of the mage would measure easier. A map with ore that lays no stone gives a craftsman with an empty chest no pickaxe and so no ore, which is why such a map needs a supplier. The ore comes from runs that are played, so the measurement shows that it can be had. Accepted with it: a map of the mage whose best program takes a thing of ore gives its stock without that thing to the maps after it, and a map with ore that lays no stone and whose supplier the mage measures brings out no ore for the mage.
 *Rejected:* unknown
 
 ### D-959 — What must sharpening give on a map with ore?
@@ -15265,9 +15095,9 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469 · derives from D-955
-- **Verification:** No invariant and no test checks „Odnów” and „Wielka odnowa” at a piece of the chest, or where „Naostrz” takes the pickaxe and the whetstone from. An agent compares a change with that part:
-  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club; „Naostrz — Kilof” sharpening the pickaxe of the main hand and not one of the backpack, and taking its use from a whetstone of the backpack
-  - violates: „Odnów — Tłuk” renewing a club of the chest; „Wielka odnowa” mending a club of the chest; „Naostrz — Kilof” sharpening a pickaxe that lies in the backpack
+- **Verification:** No invariant and no test checks „Odnów” and „Wielka odnowa” at a piece of the chest. An agent compares a change with that part:
+  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club
+  - violates: „Odnów — Tłuk” renewing a club of the chest; „Wielka odnowa” mending a club of the chest
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece. A flint is what the character carries and uses up, and a lighting is no act of a fight that needs a thing at hand, so the flint takes no pocket from a bandage or a hatchet; accepted with it: its wear is read in the chest of Siedziba and not in the backpack of a map run. The whetstone, as the flint, is carried and used up outside a fight, so it takes no place on the gear.
@@ -15371,9 +15201,9 @@ An empty slot of the gear stays empty until a rule puts something on it or the c
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-456 · derives from D-474
-- **Verification:** No invariant and no test checks the minutes of a gathering with a hatchet in the backpack alone, or that no extraction and no sharpening takes a pickaxe from the backpack. An agent compares a change with that part:
-  - complies: „Zbierz — Patyk” with no hatchet in a pocket and one in the backpack lasting the minutes of a gathering with no hatchet; „Odłup — Ruda” passed over with an empty hand and a pickaxe in the backpack
-  - violates: that gathering shortened by the hatchet of the backpack; „Odłup” putting a pickaxe into the hand by itself
+- **Verification:** No invariant and no test checks the minutes of a gathering with a hatchet in the backpack alone. An agent compares a change with that part:
+  - complies: „Zbierz — Patyk” with no hatchet in a pocket and one in the backpack lasting the minutes of a gathering with no hatchet
+  - violates: that gathering shortened by the hatchet of the backpack
 - **Origin:** none
 
 *Rationale:* where an empty hand is refilled only when an action needs the piece, the rule of a program that says what goes into the hand, standing above the strike, decides it, and without such a rule the strike takes the stick itself, as the strike of the predecessor game took its weapon from the backpack. Accepted with it: until the first strike the hand is empty, so the gear on the screen of a map run names no weapon, and says „nic” where the character has nothing else on its gear, though the strike works. Where several pieces of the kind fit, the action takes the one that came first to the backpack, a pick by no number of the piece (D-474). A gathering works without a hatchet and the hatchet gives only a gain, so the gathering asks for none and takes none, and the rule „Zawsze → Załóż — Toporek” (D-458) is what brings one from the backpack. The pickaxe takes the place of a weapon, so when it comes into the hand is the program's choice and not a by-work of an action.
@@ -15581,9 +15411,7 @@ The data mark for binding (D-562) only a weapon kept piece by piece. They mark f
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-136
-- **Verification:** No invariant and no test checks the pickaxe and the whetstone among the kinds kept piece by piece, their data with no number of minutes, the mark of sharpening of the pickaxe, or how many ores a map run counts as extracted on it. An agent compares a change with that part:
-  - complies: two pickaxes in the chest standing as two pieces with their own uses; a map run on a map that asks for eight ores counting the five extracted there; the data of the pickaxe giving 20 uses for one sharpening and those of the hatchet 10
-  - violates: a pickaxe whose piece carries 0 minutes; the ores of a map run counted as extracted on a map that asks for none; a whetstone that „Naostrz” sharpens
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, and a tool differs likewise in what it gives and in how long it lasts, while loot is a material of making and food, fuel and poultices are a stock that is used up. A weapon the data mark for binding is kept piece by piece, since „Mocne wiązanie” adds its blows to a piece at its making (D-473), so a weapon counted in pieces would carry the mark and get nothing from the branch. The flint is made and worn out as the hatchet is, so a better maker makes a better flint, and it takes the numbers of a tool rather than a kind of numbers of its own. Accepted with it: a craftsman who lights much makes no better flints by it. A pickaxe made by a better maker lasts longer, so two of them differ as two hatchets do, and the whetstone has to remember how often it has sharpened. A number that acts on nothing would only stand in the words the player reads, so a tool that shortens no action has none.
@@ -15663,9 +15491,7 @@ A number that the data mark as fixed, as the sharpenings of the whetstone are (D
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** narrows D-470 · narrows D-471 · derives from D-18 · derives from D-191
-- **Verification:** No invariant and no test checks that a fixed number is drawn by nothing and moved by neither level nor branch, or that no shortening is drawn for a tool whose data give none. An agent compares a change with that part:
-  - complies: whetstones of a first and of a tenth level each holding the sharpenings of the data
-  - violates: a fixed number written as an interval of width zero, which a bonus of the level still raises
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The number of the kind stands in the data as the centre of the draw, so the data hold one number for a kind and two numbers more, the width and the bonus, which a change of data tunes (D-18). Each level above the first moves the interval, up to the fourth, so the first levels give the maker a visible gain, and the higher ones give points for branches, which raise the numbers further. In a deep tree a bonus at every level would make the best pieces too strong: a shield of the highest level would take the whole blow of a wolf, a fox and a bear. Accepted with it: two pieces of one maker differ by a few points as a rule; a maker with no practice draws around the numbers of the data and gets nothing from the skill, the gain showing from the second level; a craftsman of the tenth level makes the same base as one of the fourth, so long making gives less than a deep tree suggests; with a narrow interval the pieces stay alike, with a wide one chance weighs more than the maker; cheap to undo, since the width and the bonus are data. The branches of the tree of tools add uses to every tool of it, and added to a number as small as the sharpenings of the whetstone they would make it several times as large, so that number is fixed.
@@ -15693,8 +15519,8 @@ On a map that asks for pieces made or extracted there (D-136), „Wyrzuć — {r
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-469 · derives from D-136
-- **Verification:** No invariant and no test checks „Wyrzuć — {rzecz}” between pieces of unequal wear, the order in which the pick of a slot and the chest show the pieces, or „Wyrzuć” among extracted pieces. An agent compares a change with that part:
-  - complies: „Wyrzuć — Tłuk” with two clubs in the backpack throwing away the one that came first, though the other is more worn; „Wyrzuć — Ruda” taking an ore that does not count before one that counts
+- **Verification:** No invariant and no test checks „Wyrzuć — {rzecz}” between pieces of unequal wear, or the order in which the pick of a slot and the chest show the pieces. An agent compares a change with that part:
+  - complies: „Wyrzuć — Tłuk” with two clubs in the backpack throwing away the one that came first, though the other is more worn
   - violates: „Wyrzuć — Tłuk” throwing away the more worn club though the other came first; the chest showing the pieces of a kind by their numbers
 - **Origin:** none
 
@@ -15744,9 +15570,7 @@ The bought branch „Łatanie” of „Wytwarzanie ubrań” opens „Załataj �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-23 · derives from D-145 · derives from D-471 · derives from D-562 · derives from D-953
-- **Verification:** No invariant and no test checks the sharpening of the pickaxe, or the whetstone in place of a stone. An agent compares a change with that part:
-  - complies: „Naostrz — Kilof” with a pickaxe worn by 20 uses in the main hand and one stone in the backpack giving back 20 uses; „Naostrz — Toporek” with no stone and a whetstone in the backpack giving back 10
-  - violates: „Naostrz — Kilof” at a pickaxe worn by 10 uses; a branch of its own for the sharpening of the pickaxe; the whetstone used while a stone lies in the backpack
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A flint wears by its lightings as a hatchet does by its gatherings, so the craftsman pays for fire with a thing it has to renew, as the mage pays with nature energy. Each of the trees of tools and of clothing has a branch after which a program can be written otherwise and not only better, as „Naprawa” is for weapons, and the two actions are cut as „Napraw” is: a piece of the gear, one material of the first maps and a part of the wear given back, once so much of it is gone that nothing given back is lost. „Załataj” leaves out the shield, which wears by blows and not by minutes. The wear of a game minute counts before the effect of an action, so a piece can break under the patching, and then there is nothing to patch. A chance is a kind of draw of its own, so it takes a generator of its own and moves no other draw (D-22). Accepted with it: both actions serve only what the character that carries them out has on itself, as „Napraw” does. One branch opens the sharpening of both tools, and each tool has its own number of uses given back, since an attempt with a pickaxe takes many uses and a gathering with a hatchet takes one. The stone goes first, because the stones otherwise stay in the backpack and take room from the ore.
@@ -15827,9 +15651,7 @@ The whetstone holds 6 sharpenings, a number its data mark as fixed (D-472): neit
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-469 · derives from D-472 · derives from D-561 · derives from D-562 · derives from D-953
-- **Verification:** No invariant and no test checks the making of the whetstone, its fixed number of sharpenings, or that „Naostrz” uses a stone before it. An agent compares a change with that part:
-  - complies: „Naostrz — Kilof” with a stone and a whetstone in the backpack using up the stone; the same with no stone taking one use from the whetstone that came first; a whetstone of a maker with „Wytrzymałe narzędzia” in full holding 6 sharpenings
-  - violates: a whetstone used while a stone lies in the backpack; a whetstone of 21 sharpenings from the branches of its maker; a whetstone giving back fewer uses than a stone
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The first thing of ore is of use at once and weaker than what a furnace gives later. With the stone taken first the stones leave the backpack and make room for the ore; with the whetstone first they would stay and take that room. Each rank of „Wytrzymałe narzędzia” adds uses to every tool of its tree, and added to 6 sharpenings they would make a whetstone last 3.5 times as long, so its number is fixed. The number is 6 because, by a simulation of the product's own people on „Zbocze — żleb”, whose record is not open to a reader of the repository, with the ore that map asks for and a whetstone of 4 or 5 sharpenings the best stock of stones wins over one whetstone brought. Accepted with it: only a craftsman with „Ostrzenie” has a use for it and the mage gets nothing from it; it solves for the player a part of the question of a map with ore, how many stones to take; the player does not choose whether the stone or the whetstone goes first, a choice that a separate action for the whetstone would give at the price of one more action in the list.
@@ -15844,9 +15666,9 @@ Of a whetstone, which lies in the backpack, the player reads „Osełka — {n}/
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-467 · derives from D-471 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks where the player reads the wear of a pickaxe and of a whetstone. An agent compares a change with that part:
-  - complies: a pickaxe of 30 uses worn by 6 reading „Kilof — 24/30 użyć” in the badge of the main hand; two whetstones of the chest on tiles named each with its own uses
-  - violates: „Kilof — 24/30 użyć, 0 min szybciej”; the wear of a whetstone in the badge of the backpack of a map run
+- **Verification:** No invariant and no test checks the words of a pickaxe on the screen of a map run and on the screen Postać. An agent compares a change with that part:
+  - complies: a pickaxe of 30 uses worn by 6 reading „Kilof — 24/30 użyć” in the badge of the main hand
+  - violates: that badge reading „Kilof — 24/30 użyć, 0 min szybciej”
 - **Origin:** none
 
 *Rationale:* A program sharpens the pickaxe by its wear, so the player reads that wear in sight during the map run, where the pickaxe stands in the hand. The whetstone lies in the backpack as the flint does, so it is read as the flint is.

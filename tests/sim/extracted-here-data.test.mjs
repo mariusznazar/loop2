@@ -38,6 +38,7 @@ test("a map that asks for ore asks for that item, and a map that asks for no pie
 });
 
 test("a map whose condition holds made pieces and extracted pieces is refused, naming the map", () => {
+  // decision: D-133 "A solving condition asks for pieces made on the map or for pieces extracted there, never for both."
   const both = asking({
     madeHere: { items: [{ item: "rope", count: 1 }] },
     extractedHere: ORE,

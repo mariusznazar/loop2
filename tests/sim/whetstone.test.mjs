@@ -83,6 +83,7 @@ test("with a stone and a whetstone in the backpack the stone goes and the whetst
 });
 
 test("with no stone one use of the whetstone that came first gives the same uses back", () => {
+  // decision: D-561 "Where the backpack holds no stone, one use of a whetstone takes the place of the stone (D-955)."
   // decision: D-955 "It stands in for the stone that „Naostrz” uses up, for the hatchet and for the pickaxe alike, and gives back as many uses in the same time."
   const { character } = at({ whetstones: [1, 0], wear: 25 });
   const sharp = sharpened(character, PICKAXE);

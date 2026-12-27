@@ -62,6 +62,7 @@ function effectOf(before, after, events, mageX = MAGE_AT_ORE) {
 const goalAt = (x) => ({ kind: "at", place: { x, y: GROUND } });
 
 test("a craftsman who chips or splits ore walks to the place at the ore's prop, as one who gathers does", () => {
+  // decision: D-318 "The character walks to the place its current action leads it to: with „Zbierz”, „Obchód”, „Odłup” and „Rozłup” to the prop of the resource the target names, with „Wytwórz — ognisko”, „Zapal — ognisko”, „Skrzesaj — ognisko” and „Zasil” with every fuel to the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the right edge of the scene, and while it waits, no program rule fitting, to the middle of the clearing."
   // decision: D-720 "„Odłup” and „Rozłup” are such actions, done at the prop of their material"
   for (const action of [CHIP, SPLIT]) {
     const state = asCraftsman(doing(action));
@@ -88,6 +89,7 @@ test("the craftsman chipping or splitting ore faces the ore's prop from its righ
 });
 
 test("a piece of ore that „Odłup” puts into the backpack flies its icon from the ore's prop to the craftsman's body", () => {
+  // decision: D-367 "„Przywołaj”, „Odłup” and „Rozłup” count here as gatherings, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
   // decision: D-365 "At the end of „Odłup” and of „Rozłup” the icon of the ore flies in the same way from its prop"
   assert.deepEqual(effectOf(0, 1, [finished(CHIP)]), {
     kind: "flight",
@@ -98,6 +100,7 @@ test("a piece of ore that „Odłup” puts into the backpack flies its icon fro
 });
 
 test("„Rozłup” that brings two pieces flies one icon of the ore for the whole result", () => {
+  // decision: D-367 "„Przywołaj”, „Odłup” and „Rozłup” count here as gatherings, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
   // decision: D-365 "At the end of „Odłup” and of „Rozłup” the icon of the ore flies in the same way from its prop"
   assert.deepEqual(effectOf(0, 2, [finished(SPLIT)]), {
     kind: "flight",

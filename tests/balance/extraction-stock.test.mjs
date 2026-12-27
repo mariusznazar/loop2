@@ -215,6 +215,8 @@ async function chunksOf(asked, given) {
 // decision: D-956 "The candidate maps of the extracted part are the maps before the measured one in the order of the data that are measured with another archetype than the mage, lay a material of that part at a density above 0 and can be solved by that archetype (D-438)."
 // decision: D-956 "Of what the runs of the extracted part bring out, the stock holds the materials of that part alone, up to the count the list asks."
 test("a mage's program with a thing of ore gets it from ore the craftsman's runs brought out, and its chest holds nothing else of those runs", async () => {
+  // decision: D-438 "The stock of a map measured only with characters of other archetypes than the mage does not count for a map measured with the mage, save a material that the game's data mark as taken by extraction alone and the pieces made from it, directly or through other pieces."
+  // decision: D-982 "A map measured only with characters of other archetypes than the mage is neither a candidate map nor a supplier for a map measured with the mage (D-438), save that such a map gives the mage the materials taken by extraction alone, as D-956 gives."
   const { on } = await wholeOf();
   const { row, results } = on("extOpen", "extBearer");
   const twin = on("extOpen", "extTwin").row.stock;
@@ -228,6 +230,7 @@ test("a mage's program with a thing of ore gets it from ore the craftsman's runs
 // Catches a source with no supplier or with the mage's program, and a number of runs of one part alone.
 // decision: D-956 "The stock is complete where both parts are, its number of runs is the sum of the runs of the two, and the report of the measurement names the maps of both."
 test("the ore comes from the craftsman's map fed by the supplier of its own measurement, and the runs and the maps of both parts are reported", async () => {
+  // decision: D-956 "Their runs are those of a character of that archetype, with the best program for it and with its practice."
   const { asked, on, result } = await wholeOf();
   const { stock } = on("extOpen", "extBearer").row;
   const { runs } = on("extOpen", "extTwin").row.stock;
@@ -327,7 +330,7 @@ test("where no map before the measured one gives ore, the stock is not complete 
 });
 
 // Catches a map of the mage taken for the supplier, also where the craftsman measures it beside him.
-// decision: D-956 "Such a map may have a supplier that is measured with that archetype alone too, the one its own measurement has, and the runs of that supplier are never fed themselves."
+// decision: D-956 "Such a map keeps the supplier its own measurement has only where that supplier is measured with that archetype alone, and goes without a supplier where the mage measures the supplier too; the runs of a supplier are never fed themselves."
 test("a map of ore whose supplier the mage measures too goes without it", async () => {
   const { measuredBy, ...scree } = OVERLAY.MAPS.extScree;
   assert.equal(measuredBy, CRAFTSMAN, "precondition");

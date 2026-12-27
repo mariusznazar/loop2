@@ -74,6 +74,7 @@ const NEW_WHETSTONE = { kind: "whetstone", numbers: { uses: 4 }, wear: 0 };
 
 // Catches a tool that reads minutes of shortening, and two whetstones that stand as one counted tile.
 test("the chest names the pickaxe and each whetstone with its uses left", () => {
+  // decision: D-957 "Of a pickaxe the player reads „Kilof — {n}/{limit} użyć”, such as „Kilof — 24/30 użyć”, with no minutes, since it shortens no action."
   // decision: D-957 "Of a whetstone, which lies in the backpack, the player reads „Osełka — {n}/{limit} użyć” in the name and the details of its tile in the chest of Siedziba."
   const tiles = chestTiles({ pieces: {} }, [PICKAXE, WHETSTONE, NEW_WHETSTONE]);
   assert.deepEqual(

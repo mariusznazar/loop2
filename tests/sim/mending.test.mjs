@@ -116,6 +116,7 @@ test("„Naostrz — Kilof” names the hand first, then the wear, then the ston
 });
 
 test("„Naostrz — Kilof” gives 20 uses back to the pickaxe of the main hand, not to one in the backpack", () => {
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), or the pickaxe of the main hand, uses up one stone from the backpack, lasts 10 game minutes and gives back the uses of wear the data of that tool name, 10 to a hatchet and 20 to a pickaxe, and it is not carried out until that tool has lost at least as many uses, nor where no such tool stands in its place."
   // decision: D-451 "„Naostrz” sharpens the tool the gear holds, a hatchet in a pocket or a pickaxe in the main hand, and where it uses up no stone it takes the use of a whetstone from the backpack (D-955)."
   const run = holding(PICKAXE, { stones: 1, wear: 27, pockets: [12] });
   const after = sharpened(run.character, PICKAXE);
@@ -444,6 +445,7 @@ test("the program takes clothing as the target of „Załataj” and refuses the
 });
 
 test("„Załataj” refuses for the clothing in its place first, then the minutes, then the fibre", () => {
+  // decision: D-380 "„Naostrz” and „Załataj” name the place of the gear first, then the wear, then the lack in the backpack."
   // decision: D-561 "Outside combat it patches the piece the character wears in the place of that clothing, uses up two fibres from the backpack, lasts 10 game minutes and gives back 120 minutes of wear, and it is not carried out until that piece has lost at least 120 minutes, nor where the character does not wear it."
   // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
   assert.equal(

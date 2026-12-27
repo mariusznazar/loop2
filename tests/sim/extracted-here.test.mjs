@@ -137,6 +137,7 @@ test(
 test(
   "ore brought in never counts, „Rozłup” counts two, and „Wyrzuć” throws the brought ore first",
   onQuarry(() => {
+    // decision: D-474 "On a map that asks for pieces made or extracted there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
     // decision: D-484 "Of a counted item, such as the cord or the ore, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
     const sent = onRun(2).run;
     assert.deepEqual(ores(sent), [2, 0], "precondition: the plan took two");
@@ -177,6 +178,8 @@ test(
 test(
   "a whetstone takes the ore that does not count first and lowers the count only to the ore left",
   onQuarry(() => {
+    // decision: D-484 "Of a counted item, such as the cord or the ore, it and every other action that takes pieces of that item out of the backpack there take those that do not count first."
+    // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords; a counted item, such as a stick or a berry, is a count of pieces alike, beside which a map run on a map that asks for pieces of that item made there, or of that material extracted there, keeps how many of them were made or extracted there (D-136)."
     // decision: D-136 "Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more"
     for (const [held, counted, after] of [
       [4, 2, [2, 2]],
