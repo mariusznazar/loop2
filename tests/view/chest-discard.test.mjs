@@ -110,6 +110,8 @@ test("the button follows the number as it is typed and throws that many out at o
 });
 
 test("„Wszystkie” writes the whole stock into the field and throws nothing out, also over an empty field, and the last piece takes the details and gives the focus to the tab", async () => {
+  // decision: D-983 "The player throws a counted item out of the chest of Siedziba in its details (D-503): a number field starts at 1 and takes from 1 to as many as the chest holds, a plain button „Wszystkie” only writes that whole number into the field, and a destructive button „Wyrzuć {n}” throws {n} pieces out at once, with no question."
+  // decision: D-983 "After a part of the pieces is thrown out the details stay open with the new count and the field at 1 again, and after the last piece they close."
   await withPage(async (page) => {
     const screen = await mount(page, game({ stick: 40 }));
     await press(screen.tiles()[0]);
@@ -212,6 +214,7 @@ test("„Wyrzuć” of a piece only asks in its place, „Wróć” brings it ba
 });
 
 test("throwing out one of two identical pieces closes the details, though the other lies in the chest", async () => {
+  // decision: D-984 "The piece thrown out is the one the details show, found as a pick of the gear finds it (D-461), and the details then close."
   await withPage(async (page) => {
     const screen = await mount(page, game({ club: 2 }, [CLUB, { ...CLUB }]));
     await press(screen.tiles()[0]);

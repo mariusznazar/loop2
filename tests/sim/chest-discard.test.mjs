@@ -39,7 +39,11 @@ test("a number of pieces of a counted item leaves the chest, and the last of the
   const state = gameWith({ stick: 40, stone: 2 });
   const part = discardCounted(state, "stick", 15).state;
   assert.deepEqual(part.team.chest.pieces, { stick: 25, stone: 2 });
-  assert.equal(part.team.characters, state.team.characters);
+  // Nothing comes in exchange: the rest of the game is the same as before.
+  assert.deepEqual(
+    { ...part, team: { ...part.team, chest: state.team.chest } },
+    state,
+  );
   const none = discardCounted(part, "stick", 25).state;
   assert.deepEqual(none.team.chest.pieces, { stone: 2 });
   assert.deepEqual(state.team.chest.pieces, { stick: 40, stone: 2 });

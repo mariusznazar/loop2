@@ -1116,7 +1116,9 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W komputerze drugie kliknięcie otwartego kafla zostawia szczegóły. Powód: kafel jest kotwicą okienka, nie miejscem poza nim.
 - Gdy kafla, który otworzył szczegóły, już nie ma, fokus bierze zakładka „Skrzynka”. Powód: reguła Focus does not fall to the page.
 - Gdy skrzynka zmienia się pod otwartymi szczegółami, przedmiot liczony mówi nową liczbę, a egzemplarz idzie za sobą albo za pierwszym równym sobie (D-461); bez takiego szczegóły się zamykają, a ramka `accent` idzie za nimi. Powód: szczegóły mówią o rzeczy, nie o miejscu.
-- Po wyrzuceniu pojedynczej sztuki szczegóły się zamykają, choćby w skrzynce leżała druga taka sama, a fokus wraca na kafel, który je otworzył, a bez niego na zakładkę „Skrzynka”. Powód: szczegóły drugiej sztuki wyglądałyby, jakby nic się nie stało.
+- Po wyrzuceniu pojedynczej sztuki szczegóły się zamykają, choćby w skrzynce leżała druga taka sama, a fokus wraca na kafel tego rodzaju stojący w miejscu tego, który je otworzył, a bez takiego na zakładkę „Skrzynka”. Powód: szczegóły drugiej sztuki wyglądałyby, jakby nic się nie stało.
+- Pod treścią szczegółów rzeczy liczonej pole liczby i „Wszystkie” stoją w jednym rzędzie, a „Wyrzuć {n}” pod nimi. Powód: przycisk nie przeskakuje, gdy liczba na nim rośnie.
+- Pytanie przy pojedynczej sztuce daje fokus „Wróć”, a „Wróć” oddaje go „Wyrzuć”. Powód: drugie naciśnięcie klawisza niczego nie wyrzuca.
 - Linia Wiedzy o przedmiocie dzieli się w szczegółach przy pierwszym dwukropku na parę nazwa–wartość („Skąd”, „Bazowo, bez wprawy i umiejętności” z częściami złączonymi „ · ”). Powód: żadne słowo Wiedzy nie ginie.
 - Liczby egzemplarza stoją jedną linią w `text` między opisem a parami, bez „{Przedmiot} — ” (`pieceWords`): „16/22 ciosów, 14 obrażeń”. Powód: nazwa stoi tuż wyżej.
 - Okno „Autorzy grafiki” ma nagłówek „Autorzy grafiki” i listę rozwiniętą bez drugiego zwijania; przy otwarciu fokus bierze okno, po zamknięciu odnośnik „Autorzy grafiki”. Powód: okno pokazuje całą sekcję (D-27).
@@ -1318,7 +1320,7 @@ Co pokazuje każdy z dwunastu rodzajów miejsc i na jakim podłożu stoi (D-314)
 - **Good:** Potwierdzenie „Zablokuj” pod wierszem, z „Tak, zablokuj” i „Wróć”.
 - **Bad:** „Zablokuj” przy koncie z rolą właściciela.
 
-Pliki: `src/browser/view/accounts-screen.tsx` z `src/browser/accounts-screen.css` — wiersz konta i potwierdzenie; `src/browser/view/accounts-entry.ts` — stan odczytu, operacji i potwierdzenia, wzór dla nowego ekranu.
+Pliki: `src/browser/view/accounts-screen.tsx` z `src/browser/accounts-screen.css` — wiersz konta i potwierdzenie, którego rząd i zdanie rysuje wspólny z Siedzibą `src/browser/confirm-row.css`; `src/browser/view/accounts-entry.ts` — stan odczytu, operacji i potwierdzenia, wzór dla nowego ekranu.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 

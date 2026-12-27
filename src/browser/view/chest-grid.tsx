@@ -18,9 +18,10 @@
  *
  * Under the content stand the controls that throw the thing out (`chest-discard.tsx`, D-983, D-984). After a
  * part of a counted item is thrown out the details stay and the field holds 1 again; after its last piece,
- * or a piece of a kind kept piece by piece, they close, even where an equal piece lies in the chest, and the
- * focus goes back to the tile that opened them, or to the tab where that tile is gone. Nothing runs when the
- * module is imported.
+ * or a piece of a kind kept piece by piece, they close, even where an equal piece lies in the chest. Where
+ * the details close by a throwing out or by a change of the chest and leave the focus on the page, it goes
+ * to the tile of their kind standing in the place of the one that opened them, or to the tab where none
+ * does. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
