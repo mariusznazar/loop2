@@ -160,7 +160,10 @@ function armed(state) {
   return next;
 }
 
-/** A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS` and `more`. */
+/**
+ * A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS` and `more`.
+ * For `BANDAGING` alone she also holds what `armed` puts on.
+ */
 function ready(program, more = {}) {
   let state = {
     ...newGame(),
