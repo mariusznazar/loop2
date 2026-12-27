@@ -14,6 +14,7 @@ import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
 import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
 import { IconMask, ReactButton } from "./controls/react-button.js";
@@ -302,9 +303,7 @@ function DirectionRow({
         options={
           directions.first === "plain" ? [plain, opposite] : [opposite, plain]
         }
-        value={
-          "opposite" in condition && condition.opposite ? "opposite" : "plain"
-        }
+        value={isOpposite(condition) ? "opposite" : "plain"}
         onChoose={onChoose}
       />
     </div>

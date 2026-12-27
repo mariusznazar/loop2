@@ -34,6 +34,24 @@ import type { ResourceId } from "../sim/data/resources.js";
 
 type ConditionKind = Condition["kind"];
 
+/** Every key that some condition of the closed list has. */
+type ConditionKey = Condition extends infer C
+  ? C extends C
+    ? keyof C
+    : never
+  : never;
+
+/**
+ * `newCondition` writes these keys and leaves `opposite` out. Its casts hide a missing key from the
+ * compiler, so a condition of the closed list with a further key fails the type check here.
+ */
+true satisfies Exclude<
+  ConditionKey,
+  "kind" | "value" | "resource" | "item" | "place" | "opposite"
+> extends never
+  ? true
+  : never;
+
 /**
  * Where a row or a list stands in a condition: the index of the part in each list from the top down;
  * empty for the condition itself.

@@ -14,6 +14,7 @@ import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
 import {
   conditionName,
+  directionPiece,
   targetName,
 } from "../dist/browser/sim/element-words.js";
 
@@ -27,14 +28,6 @@ function definitionOf(table, what, kind) {
 /** The name the game shows for an item or a resource of the data. */
 function nameOf(table, what, id) {
   return definitionOf(table, what, id).name;
-}
-
-/** The word of the direction a condition holds in, none for a condition of one direction. */
-function directionPiece({ directions }, condition) {
-  if (directions === undefined) return undefined;
-  const word =
-    condition.opposite === true ? directions.opposite : directions.plain;
-  return { word, joint: directions.joint };
 }
 
 /** The target a condition names, none for a condition that names nothing. */
@@ -76,7 +69,7 @@ function conditionText(condition) {
   const definition = definitionOf(CONDITIONS, "condition", condition.kind);
   return conditionName({
     label: definition.label,
-    direction: directionPiece(definition, condition),
+    direction: directionPiece(definition, condition.opposite === true),
     value: condition.value,
     unit: definition.unit,
     target: targetPiece(condition),

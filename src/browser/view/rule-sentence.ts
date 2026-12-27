@@ -29,6 +29,7 @@ import {
   targetName,
   type ConditionPieces,
 } from "../sim/element-words.js";
+import { isOpposite } from "../sim/rule-conditions.js";
 import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
@@ -96,10 +97,7 @@ function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
   return conditionName({
     label: def.label,
-    direction: directionPiece(
-      def,
-      "opposite" in condition && condition.opposite === true,
-    ),
+    direction: directionPiece(def, isOpposite(condition)),
     value: "value" in condition ? condition.value : undefined,
     unit: def.unit,
     target: targetPiece(condition),
