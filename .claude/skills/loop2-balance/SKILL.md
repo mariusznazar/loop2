@@ -147,7 +147,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (57 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (59 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -448,13 +448,16 @@ among the programs of the check and of every measurement, so the wall's characte
 of the maps before it stay as they are; it is left out only of the first row. A holder that the caller leaves
 out of the list stands in the first row, and the labels under the table show it.
 
-A reference program that holds a thing or a spell, written for Martwa strefa or for a map added after
-it, is built on a base program, the one without it, by one rule that covers both cases, with no
-exception: a rule that takes time from survival, such as making an item, gathering for the thing or
-dressing outside combat, stands below every group of the base program; a rule that is itself survival
-thanks to the thing or the spell, such as a strike with the club in combat or „Otul” against the cold,
-stands in its survival group above the base counterpart. The reference programs written before the one
-of Martwa strefa, such as `ravineClub` and `forestSettledWrap`, stay as they are.
+A reference program that holds a thing or a spell, written to compare a map with and without it, for
+Martwa strefa or for a map added after it, is built on a base program, the one without it, by one rule
+that covers both cases, with no exception: a rule that takes time from survival, such as making an item,
+gathering for the thing or dressing outside combat, stands below every group of the base program; a rule
+that is itself survival thanks to the thing or the spell, such as a strike with the club in combat or
+„Otul” against the cold, stands in its survival group above the base counterpart. The rule binds the
+programs written for such a comparison alone, so that its two rows differ by the thing and not by the
+order of the groups, which keeps the comparison fair; another reference program orders its groups as it
+needs to solve the map. The reference programs written before the one of Martwa strefa, such as
+`ravineClub` and `forestSettledWrap`, stay as they are.
 
 Where the task of a wall asks for it, the tables of the comparison in the description of its request for
 the merge name in each row, beside the label, the thing the row holds or lacks, such as the spell, the
@@ -744,7 +747,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 39 maps and 57 programs, so expect more. `progression` over every map of that set, on
+game now has 39 maps and 59 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

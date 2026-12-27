@@ -31,6 +31,8 @@ import {
   startLoop,
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { putOnPiece } from "../../dist/browser/sim/gear.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, completedByAll } from "./understanding-fixture.mjs";
 
@@ -64,6 +66,10 @@ const fewer = (item, value, action) => ({
   condition: { kind: "itemBelow", item, value },
   action,
 });
+const holding = (item, action) => ({
+  condition: { kind: "itemAtLeast", item, value: 1 },
+  action,
+});
 /** A program that lives through both maps, its rules of spells passed over on Martwa strefa. */
 const LIVING = programFromRules(
   always({ kind: "wrap" }),
@@ -78,6 +84,27 @@ const LIVING = programFromRules(
   fewer("berry", 1, { kind: "walkTo", resource: "berry" }),
   fewer("stick", 4, { kind: "gather", resource: "stick" }),
   fewer("stick", 1, { kind: "walkTo", resource: "stick" }),
+  always({ kind: "explore" }),
+  always({ kind: "wander" }),
+);
+/**
+ * A program that completes Martwa strefa: it strikes with a club, drops the loot and makes the bandages
+ * the map asks for in the backpack from its moss. Its mage holds what `armed` puts on.
+ */
+const BANDAGING = programFromRules(
+  always({ kind: "strike", item: "club" }),
+  always({ kind: "kick" }),
+  {
+    condition: { kind: "satietyBelow", value: 60 },
+    action: { kind: "eat", item: "berry" },
+  },
+  holding("wolfHide", { kind: "drop", item: "wolfHide" }),
+  holding("wolfFang", { kind: "drop", item: "wolfFang" }),
+  fewer("berry", 5, { kind: "gather", resource: "berry" }),
+  fewer("berry", 1, { kind: "walkTo", resource: "berry" }),
+  fewer("bandage", 6, { kind: "craft", item: "bandage" }),
+  fewer("moss", 2, { kind: "gather", resource: "moss" }),
+  fewer("bandage", 6, { kind: "walkTo", resource: "moss" }),
   always({ kind: "explore" }),
   always({ kind: "wander" }),
 );
@@ -109,7 +136,34 @@ const SHORT_EXPLORING = {
   exploration: { practice: 15, ranks: { practicedStep: 1 } },
 };
 
-/** A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS` and `more`. */
+/**
+ * `state` with its mage holding a club and a hide shield, each put on from the chest with the game's own
+ * act.
+ */
+function armed(state) {
+  let next = {
+    ...state,
+    team: {
+      ...state.team,
+      chest: { ...state.team.chest, pieces: { club: 1, hideShield: 1 } },
+      chestPieces: [pieceOfKind("club"), pieceOfKind("hideShield")],
+    },
+  };
+  for (const [slot, item] of [
+    ["mainHand", "club"],
+    ["secondHand", "hideShield"],
+  ]) {
+    const result = putOnPiece(next, next.team.characters[0].id, slot, item);
+    assert.equal(result.refusal, null, `precondition: ${item} put on`);
+    next = result.state;
+  }
+  return next;
+}
+
+/**
+ * A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS` and `more`.
+ * For `BANDAGING` alone she also holds what `armed` puts on.
+ */
 function ready(program, more = {}) {
   let state = {
     ...newGame(),
@@ -120,10 +174,11 @@ function ready(program, more = {}) {
   state = createCharacter(state, "Ala").state;
   const [character] = state.team.characters;
   const skills = { ...character.skills, ...SKILLS, ...more };
-  return completedByAll({
+  const trained = completedByAll({
     ...state,
     team: { ...state.team, characters: [{ ...character, skills }] },
   });
+  return program === BANDAGING ? armed(trained) : trained;
 }
 
 const ended = (run) => run.death !== null || run.completion !== null;
@@ -138,7 +193,10 @@ const looping = (program, mapId, seed = 0) =>
   startLoop(ready(program), { mapId, characterId: 1 }, REAL_MS + seed * 1000)
     .state;
 
-/** On each map a seed from which the program that lives through both maps completes it. */
+/** On each map the program that completes it. */
+const COMPLETER = { [WASTELAND]: LIVING, [DEAD_ZONE]: BANDAGING };
+
+/** On each map a seed from which its program of `COMPLETER` completes it. */
 const COMPLETING = { [WASTELAND]: 2, [DEAD_ZONE]: 8 };
 
 /** The manual map run of `state` passed minute by minute until `done` holds of it. */
@@ -217,7 +275,8 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
     const going = passed(sent(LIVING, mapId), underWay(mapId));
     assertLoads(`${mapId}: a manual map run going on`, documentOf(going));
 
-    const completed = passed(sent(LIVING, mapId, COMPLETING[mapId]), ended);
+    const completer = COMPLETER[mapId];
+    const completed = passed(sent(completer, mapId, COMPLETING[mapId]), ended);
     assert.ok(completed.run.completion, "precondition: completed");
     assertLoads(`${mapId}: a manual map run completed`, documentOf(completed));
 
@@ -232,7 +291,7 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
     assertLoads(`${mapId}: an earning loop going on`, documentOf(loop));
 
     for (const [name, program, end, seed] of [
-      ["a completion", LIVING, "completion", COMPLETING[mapId]],
+      ["a completion", completer, "completion", COMPLETING[mapId]],
       ["a death", EXPLORING, "death", 0],
     ]) {
       const over = loopPassed(looping(program, mapId, seed), ended);
@@ -263,9 +322,9 @@ test("a map run completed in the minute in which a walk ended loads back, and it
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   for (const [mapId, seed, more] of [
     [WASTELAND, 10, SHORT_EXPLORING],
-    [DEAD_ZONE, 119, {}],
+    [DEAD_ZONE, 1827, {}],
   ]) {
-    const completed = passed(sent(LIVING, mapId, seed, more), ended);
+    const completed = passed(sent(COMPLETER[mapId], mapId, seed, more), ended);
     const { run } = completed;
     assert.ok(run.completion, "precondition: completed");
     assert.equal(run.current.endMinute, run.completion.minute, "precondition");

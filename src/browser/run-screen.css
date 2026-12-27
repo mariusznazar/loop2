@@ -231,13 +231,16 @@
  * `text-strong` as names are (D-40), then the clock, the bar of the solving condition and the
  * buttons in their order. The clock stays in Geist Mono (D-46) and in `text` also after a death and
  * a completion, since the text of a completion is „Teraz”'s (D-132). The warnings of an entry, the
- * clipped plan and the list of items that do not go in, are the shared `trip-warning`.
+ * clipped plan and the list of items that do not go in, are the shared `trip-warning`. Between its
+ * parts stands the narrower step `--space-xs`, so that in the computer layout the bars of three
+ * requirements leave room for the buttons on their line while the clock reads „(pauza)”; a longer
+ * name of the map or of the character still breaks the line (D-311).
  */
 .run-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-s);
+  gap: var(--space-s) var(--space-xs);
 }
 
 /* The main button holds the least width of the mock-up, so that „Pauza” and „Wznów” keep the switch of

@@ -726,6 +726,11 @@ export const ROWS = {
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
   // which opens it. The wolf keeps the numbers it has in every map (D-144), but its attacks come more
   // often here than on any other map, so that the map is harder than Las — jar (D-448).
+  // It also asks for bandages in the backpack at the completion, so that each bandage either heals or counts
+  // toward the goal and the player chooses. The things that heal, the bandage and the poultice, and what
+  // they are made of, moss and herbs, do not go from the chest into a map run here: a store from the chest
+  // would cover both the healing and the goal, and there would be nothing to choose. Bandages and poultices
+  // in the pockets of the gear do go in, and count nothing toward the goal (D-455).
   deadZone: {
     name: "Martwa strefa",
     region: "Pustkowie",
@@ -745,10 +750,15 @@ export const ROWS = {
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.034, cooldownMinutes: 29 }],
-    solving: { streak: 540, defeatedAttacks: 3 },
+    solving: {
+      streak: 540,
+      defeatedAttacks: 3,
+      backpackItem: { item: "bandage", count: 6 },
+    },
     solvingText:
-      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
-    goalText: "Dziewięć godzin bez zmiany programu i trzy pokonane wilki.",
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka i 6 opatrunków w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziewięć godzin bez zmiany programu, trzy pokonane wilki i sześć opatrunków w plecaku.",
     completionText: "Martwa strefa rozwiązana",
     opensAfter: "forestRavine",
     suppresses: [
@@ -762,24 +772,30 @@ export const ROWS = {
       "frostSpell",
       "enchanting",
     ],
+    keepsOut: ["bandage", "moss", "poultice", "herb"],
     withoutOreThings: true,
   },
   // The rungs of Martwa strefa keep its suppressed skills and its heat, as every rung keeps what its opener
   // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number
   // of attacks to beat grows with the streak and moves the share little, since the wolves come often enough
-  // that the streak is what a character must live through. They stand after Martwa strefa and before the
-  // rungs of Las — jar, which opens it (D-466).
+  // that the streak is what a character must live through. Each asks for one bandage more than the map
+  // before it, and keeps out of the chest what Martwa strefa keeps out, for the same reason. They stand
+  // after Martwa strefa and before the rungs of Las — jar, which opens it (D-466).
   deadZone2: {
     opensAfter: "deadZone",
     layout: "deadZone2",
     time: "sunset",
     weather: "heat",
     attackers: [{ id: "wolf", chancePerMinute: 0.036, cooldownMinutes: 28 }],
-    solving: { streak: 570, defeatedAttacks: 4 },
+    solving: {
+      streak: 570,
+      defeatedAttacks: 4,
+      backpackItem: { item: "bandage", count: 7 },
+    },
     solvingText:
-      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka i 7 opatrunków w plecaku w chwili rozwiązania",
     goalText:
-      "Dziewięć i pół godziny bez zmiany programu i cztery pokonane wilki.",
+      "Dziewięć i pół godziny bez zmiany programu, cztery pokonane wilki i siedem opatrunków w plecaku.",
     completionText: "Martwa strefa II rozwiązana",
   },
   deadZone3: {
@@ -788,10 +804,15 @@ export const ROWS = {
     time: "dusk",
     weather: "dust",
     attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 26 }],
-    solving: { streak: 600, defeatedAttacks: 5 },
+    solving: {
+      streak: 600,
+      defeatedAttacks: 5,
+      backpackItem: { item: "bandage", count: 8 },
+    },
     solvingText:
-      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści wilka",
-    goalText: "Dziesięć godzin bez zmiany programu i pięć pokonanych wilków.",
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści wilka i 8 opatrunków w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziesięć godzin bez zmiany programu, pięć pokonanych wilków i osiem opatrunków w plecaku.",
     completionText: "Martwa strefa III rozwiązana",
   },
   // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.

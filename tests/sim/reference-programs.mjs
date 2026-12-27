@@ -1855,6 +1855,82 @@ export const slopeGullyOre = oreCamp(8, [["stone", 6]]);
 /** For „Zbocze — żleb II”, which asks for nine, with the list of „Zbocze — żleb”. */
 export const slopeGullyNineOre = oreCamp(9, [["stone", 6]]);
 
+/**
+ * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
+ * from the chest: a mage who strikes with a club, makes bandages from the moss of the map and holds up to
+ * `full` of them. He dresses before he gathers stock: below 70 health while he holds the full number, so
+ * that the bandage leaves him one fewer, and below 35 health always. In a fight, below 50 health, he
+ * presses a bandage however few he holds, one of a pocket first and then one of the backpack, also one put
+ * by for the goal. His pockets hold three bandages and he carries a hide shield, as his needs below name.
+ */
+const bandageGoalCamp = (full) =>
+  program({
+    take: [
+      ["berry", 7],
+      ["stick", 3],
+    ],
+    bring: ALL_OUT,
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      {
+        name: "Walka",
+        rules: [
+          [healthBelow(50), pressure("bandage")],
+          [always, strikeWith("club")],
+          ...FIGHT.rules,
+        ],
+      },
+      {
+        name: "Opatrunek",
+        rules: [
+          [all(healthBelow(70), itemAtLeast("bandage", full)), tend("bandage")],
+          [healthBelow(35), tend("bandage")],
+        ],
+      },
+      {
+        name: "Łup",
+        rules: [
+          [itemAtLeast("wolfHide", 1), drop("wolfHide")],
+          [itemAtLeast("wolfFang", 1), drop("wolfFang")],
+        ],
+      },
+      {
+        name: "Głód",
+        when: satietyBelow(50),
+        rules: [
+          [itemBelow("berry", 1), gather("berry")],
+          [itemBelow("berry", 1), walkTo("berry")],
+        ],
+      },
+      {
+        name: "Opatrunki",
+        when: itemBelow("bandage", full),
+        rules: [
+          [itemAtLeast("moss", 2), craft("bandage")],
+          [itemBelow("moss", 2), gather("moss")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [itemBelow("berry", 6), gather("berry")],
+          [itemBelow("stick", 2), gather("stick")],
+          [itemBelow("berry", 3), walkTo("berry")],
+          [itemBelow("bandage", full), walkTo("moss")],
+          [itemBelow("bandage", full), wander],
+          [itemBelow("berry", 3), wander],
+        ],
+      },
+    ],
+  });
+
+/** `bandageGoalCamp` that holds up to seven bandages. */
+export const deadZoneSevenBandages = bandageGoalCamp(7);
+
+/** `bandageGoalCamp` that holds up to ten bandages. */
+export const deadZoneTenBandages = bandageGoalCamp(10);
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1914,6 +1990,8 @@ export const REFERENCE_PROGRAMS = {
   forestWolfTrailSixKnives,
   slopeGullyOre,
   slopeGullyNineOre,
+  deadZoneSevenBandages,
+  deadZoneTenBandages,
 };
 
 /**
@@ -1981,6 +2059,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestWolfTrailSixKnives: "forestWolfTrail2",
   slopeGullyOre: "slopeGully",
   slopeGullyNineOre: "slopeGully2",
+  deadZoneSevenBandages: "deadZone",
+  deadZoneTenBandages: "deadZone",
 };
 
 /**
@@ -2045,6 +2125,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestWolfTrailSixKnives: "craftsman",
   slopeGullyOre: "craftsman",
   slopeGullyNineOre: "craftsman",
+  deadZoneSevenBandages: "elementalMage",
+  deadZoneTenBandages: "elementalMage",
 };
 
 /**
@@ -2111,5 +2193,13 @@ export const REFERENCE_PROGRAM_NEEDS = {
   slopeGullyNineOre: {
     branches: ["keenEye", "quickMeal", "quickFlint"],
     gear: ["pickaxe", "hideCarrier"],
+  },
+  deadZoneSevenBandages: {
+    branches: ["strongerStrike", "quickMeal"],
+    gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
+  },
+  deadZoneTenBandages: {
+    branches: ["strongerStrike", "quickMeal"],
+    gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
   },
 };
