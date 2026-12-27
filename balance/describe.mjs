@@ -9,8 +9,13 @@ import {
   CONDITIONS,
   CONNECTIVES,
 } from "../dist/browser/sim/data/conditions.js";
+import { GEAR_PLACES } from "../dist/browser/sim/data/gear.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
+import {
+  conditionName,
+  targetName,
+} from "../dist/browser/sim/element-words.js";
 
 /** The definition of a kind in a table of the data, or an error naming what the data lacks. */
 function definitionOf(table, what, kind) {
@@ -24,11 +29,34 @@ function nameOf(table, what, id) {
   return definitionOf(table, what, id).name;
 }
 
+/** The word of the direction a condition holds in, none for a condition of one direction. */
+function directionPiece({ directions }, condition) {
+  if (directions === undefined) return undefined;
+  const word =
+    condition.opposite === true ? directions.opposite : directions.plain;
+  return { word, joint: directions.joint };
+}
+
+/** The target a condition names, none for a condition that names nothing. */
+function targetPiece({ item, resource, place }) {
+  if (item !== undefined)
+    return { name: targetName(nameOf(ITEMS, "item", item)), joint: "·" };
+  if (resource !== undefined) {
+    const name = nameOf(RESOURCES, "resource", resource);
+    return { name: targetName(name), joint: "·" };
+  }
+  if (place === undefined) return undefined;
+  return {
+    name: targetName(nameOf(GEAR_PLACES, "gear place", place)),
+    joint: "—",
+  };
+}
+
 /**
- * The condition as the game words it: the label, then the number with its unit, or the number with
- * the item or the resource it counts, as the program editor shows it. A condition of several, a list
- * (D-491), is its parts in one string, joined by the word of the list's connective, „i” or „lub”, a
- * bracket in parentheses, as the chronicle gives it (D-288); a connective the data lack is an error.
+ * The condition as the game words it: its name, the word of its direction, its number with the unit
+ * and its target, as the program editor shows it. A condition of several, a list (D-491), is its
+ * parts in one string, joined by the word of the list's connective, „i” or „lub”, a bracket in
+ * parentheses, as the chronicle gives it (D-288); a connective the data lack is an error.
  */
 function conditionText(condition) {
   if (condition.parts !== undefined) {
@@ -46,20 +74,13 @@ function conditionText(condition) {
       .join(` ${word} `);
   }
   const definition = definitionOf(CONDITIONS, "condition", condition.kind);
-  const { label } = definition;
-  if (condition.item !== undefined)
-    return `${label} ${condition.value} × ${nameOf(ITEMS, "item", condition.item)}`;
-  if (condition.resource !== undefined)
-    return `${label} ${condition.value} × ${nameOf(RESOURCES, "resource", condition.resource)}`;
-  if (condition.value === undefined) return label;
-  return definition.unit
-    ? `${label} ${condition.value} ${definition.unit}`
-    : `${label} ${condition.value}`;
-}
-
-/** A name of the data with its first letter capital, as the game shows the target of an action. */
-function capitalized(name) {
-  return name.charAt(0).toLocaleUpperCase("pl") + name.slice(1);
+  return conditionName({
+    label: definition.label,
+    direction: directionPiece(definition, condition),
+    value: condition.value,
+    unit: definition.unit,
+    target: targetPiece(condition),
+  });
 }
 
 /**
@@ -70,7 +91,7 @@ function capitalized(name) {
 function actionText(action) {
   const { label } = definitionOf(ACTIONS, "action", action.kind);
   if (action.item !== undefined)
-    return `${label} — ${capitalized(nameOf(ITEMS, "item", action.item))}`;
+    return `${label} — ${targetName(nameOf(ITEMS, "item", action.item))}`;
   return action.resource === undefined
     ? label
     : `${label} — ${nameOf(RESOURCES, "resource", action.resource)}`;
