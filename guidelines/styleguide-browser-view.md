@@ -908,6 +908,8 @@ Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „
 
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”.
 
+Przewinięcie strony zamyka arkusz, chyba że fokus stoi w jego polu tekstowym albo liczbowym. Powód: klawiatura ekranowa telefonu może przewinąć stronę, a zamknięty arkusz zabrałby pole, w które gracz pisze.
+
 ### Section headings, group headings and cards
 
 - **Decision:** D-499 · D-40 · D-43 · D-180 · D-27 · D-500 · D-276 · D-287 · D-325 · D-327 · D-329 · D-331 · D-311 · D-288 · D-93
@@ -1112,7 +1114,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W telefonie siatka kafli ma tyle kolumn co najmniej 56 px, ile zmieści rząd, rozciągniętych na jego szerokość, nie pięć kolumn makiety, a kafel jest kwadratem o boku kolumny. Powód: kafle są kwadratowe (D-503), a 56 px trzyma cel dotyku (D-396).
 - Siatka kończy się na ostatnim przedmiocie, bez pustych kafli makiety. Powód: pojemność niosą pasek i licznik (D-184).
 - Podpis kafla (`title`) czyta też czytnik: „patyk: 4”, a przy egzemplarzu jego słowa z liczbami (D-475, D-467, D-471). Powód: liczba w rogu jest obrazkiem.
-- Okienko szczegółów w komputerze stoi 8 px pod kaflem, a gdy tam się nie mieści, a nad nim tak, 8 px nad, nie dalej w prawo niż obszar, w stronie, z kaflem; zmiana układu przy 1280 px zamyka szczegóły. Powód: szczegóły stoją przy kaflu, w układzie, dla którego je narysowano.
+- Okienko szczegółów w komputerze stoi 8 px pod kaflem, a gdy tam się nie mieści, a nad nim tak, 8 px nad, nie dalej w prawo niż obszar, w stronie, z kaflem; gdy nie mieści się ani pod, ani nad nim, stoi 8 px z boku kafla, z prawej, a bez miejsca z lewej, przesunięte tak, żeby całe było w oknie przeglądarki. Nie jest wyższe niż okno przeglądarki, dłuższa treść przewija się w nim. Zmiana układu przy 1280 px zamyka szczegóły. Powód: szczegóły stoją przy kaflu, w układzie, dla którego je narysowano.
 - W komputerze drugie kliknięcie otwartego kafla zostawia szczegóły. Powód: kafel jest kotwicą okienka, nie miejscem poza nim.
 - Gdy kafla, który otworzył szczegóły, już nie ma, fokus bierze zakładka „Skrzynka”. Powód: reguła Focus does not fall to the page.
 - Gdy skrzynka zmienia się pod otwartymi szczegółami, przedmiot liczony mówi nową liczbę, a egzemplarz idzie za sobą albo za pierwszym równym sobie (D-461); bez takiego szczegóły się zamykają, a ramka `accent` idzie za nimi. Powód: szczegóły mówią o rzeczy, nie o miejscu.

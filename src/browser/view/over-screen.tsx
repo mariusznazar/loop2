@@ -6,7 +6,9 @@
  *
  * It has three forms. The window beside its anchor stands in the page, so it moves with its anchor, 8 px
  * under it or, where the room below does not hold it and the room above does, 8 px above it, and no
- * further right than the page area allows. The sheet lies across the window at its lower edge, with a
+ * further right than the page area allows; where neither room holds it, it stands at the side of the
+ * anchor, moved up or down so that the browser's window holds it. It is no taller than that window, and
+ * its content scrolls in it. The sheet lies across the window at its lower edge, with a
  * layer under it that has no look, covers the whole visible screen, takes every touch outside the sheet
  * and only closes it; a block asks for it with `sheetOnPhone`, and the part draws it in the phone layout
  * alone. The window in the middle of the screen stands where the window of the browser stands. A block
@@ -17,7 +19,8 @@
  * stopped nor prevented, and the focus stays where the click put it, or goes to `opener` where that place
  * takes none. A click on `opener` is not a click outside: the control closes, keeps open or moves the
  * block itself, as a toggle or as the opener of another block does. The sheet also closes when the page
- * scrolls, and every block closes when the layout changes at the width of 1280 px. The part does no more
+ * scrolls, save while the focus stands in a field of the sheet the player types in, since the keyboard of a
+ * phone may scroll the page; and every block closes when the layout changes at the width of 1280 px. The part does no more
  * than ask `onClose`; the screen takes the block down.
  *
  * The layout is read from the page area, `window.innerWidth`, as the `@media (width < 1280px)` blocks of
@@ -47,6 +50,19 @@ export const PHONE_BELOW = 1280;
  */
 const GAP = 8;
 
+/** The types of the inputs the player types in, which bring up the keyboard of a phone. */
+const TYPED_INPUTS = new Set(["text", "number", "email", "password"]);
+
+/** Whether the focus stands in a field of `block` the player types in. */
+function typesIn(block: HTMLElement | null): boolean {
+  const focused = document.activeElement;
+  return (
+    focused?.tagName === "INPUT" &&
+    TYPED_INPUTS.has((focused as HTMLInputElement).type) &&
+    block?.contains(focused) === true
+  );
+}
+
 /** Whether the page area is that of the phone layout (D-396). */
 export function phoneLayout(): boolean {
   return window.innerWidth < PHONE_BELOW;
@@ -58,7 +74,7 @@ export type Place = { left: number; top: number };
 /** What the place of a window beside its anchor is made from, all in px. */
 export type PlaceInput = {
   /** The rectangle of the anchor in the window of the browser. */
-  anchor: { left: number; top: number; bottom: number };
+  anchor: { left: number; right: number; top: number; bottom: number };
   /** The size of the window to place. */
   size: { width: number; height: number };
   /** The page area: its width and the height of the browser's window. */
@@ -71,24 +87,42 @@ export type PlaceInput = {
  * The place of the window beside its anchor: 8 px under the anchor, or 8 px above it where the room from
  * the anchor's lower edge to the lower edge of the browser's window does not hold the window and the room
  * above the anchor does; in both cases no further right than the area allows, and never left of its edge.
+ * Where neither room holds it, it stands 8 px right of the anchor, or left of it where the area has no room
+ * on the right, level with the anchor's upper edge as far as the browser's window holds the whole window.
  * The place is in the coordinates of the page, so the window moves with its anchor when the page scrolls.
  */
 export function windowPlace({ anchor, size, area, scroll }: PlaceInput): Place {
   const holdsBelow = area.height - anchor.bottom >= GAP + size.height;
   const holdsAbove = anchor.top >= GAP + size.height;
-  const top =
-    holdsBelow || !holdsAbove
+  const inArea = (left: number): number =>
+    Math.max(0, Math.min(left, area.width - size.width));
+  if (holdsBelow || holdsAbove) {
+    const top = holdsBelow
       ? anchor.bottom + GAP
       : anchor.top - GAP - size.height;
-  const left = Math.max(0, Math.min(anchor.left, area.width - size.width));
-  return { left: left + scroll.x, top: top + scroll.y };
+    return { left: inArea(anchor.left) + scroll.x, top: top + scroll.y };
+  }
+  const right = anchor.right + GAP;
+  const leftOfAnchor = anchor.left - GAP - size.width;
+  const takesLeft = right + size.width > area.width && leftOfAnchor >= 0;
+  const left = takesLeft ? leftOfAnchor : right;
+  const top = Math.max(
+    GAP,
+    Math.min(anchor.top, area.height - GAP - size.height),
+  );
+  return { left: inArea(left) + scroll.x, top: top + scroll.y };
 }
 
 /** The place of `block` beside `anchor`, from what the page measures now. */
 function measuredPlace(anchor: HTMLElement, block: HTMLElement): Place {
   const rect = anchor.getBoundingClientRect();
   return windowPlace({
-    anchor: { left: rect.left, top: rect.top, bottom: rect.bottom },
+    anchor: {
+      left: rect.left,
+      right: rect.right,
+      top: rect.top,
+      bottom: rect.bottom,
+    },
     size: { width: block.offsetWidth, height: block.offsetHeight },
     area: {
       width: document.documentElement.clientWidth,
@@ -216,6 +250,7 @@ export function OverScreen({
     }
     function onScroll(event: Event): void {
       if (block.current?.contains(event.target as Node | null)) return;
+      if (typesIn(block.current)) return;
       closeKeepingFocus();
     }
     function onResize(): void {
