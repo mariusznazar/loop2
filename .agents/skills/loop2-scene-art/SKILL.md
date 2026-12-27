@@ -336,13 +336,15 @@ that hand is `free` for it:
   the movement. The weapon is not seen, and no image gives `weapon`.
 - `free`: the near hand only rests or swings, or casts a spell in a fight. Every image gives `weapon`: the
   `drawing` and `turns` of a thing in a hand and, where needed, `shift`, whole pixels that move the grip off
-  the hand along the weapon. One pose serves every weapon, those to come included.
+  the hand along the weapon. One pose serves every weapon, those to come included; an image's `own`
+  gives one weapon a pose of its own where the shared one cannot serve it, as the pickaxe's wide head
+  near the face or the ground.
 
 Pick the pose so that the weapon clears the face and the beard, stays above the ground, still lies on the
 hand and, in the image of `still`, shows at least half of its drawing; the spear is the longest and the
 knives are covered the most. The ready frames, which are no parts, take the hand and the pose from
 `READY_HANDS` in `src/browser/sim/data/ready-hands.ts`, one row for each frame of an archetype's sheet; `own`
-gives one weapon a pose of its own there. Of the ready frames the rule of the half holds
+gives one weapon a pose of its own there, which with `behindHead` lies under the head. Of the ready frames the rule of the half holds
 in those shown under reduced motion, save the last two of the craftsman's dying, where its head lies before
 the arm. `tests/view/weapon-hand.test.mjs` names every movement and image, and `tests/ready-hands.test.mjs`
 every ready frame, that lacks a pose or breaks these rules. Look at the weapons in „Broń” of the drawings
