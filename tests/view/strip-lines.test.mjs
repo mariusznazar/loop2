@@ -16,7 +16,7 @@ const TOTAL_MAPS = Object.keys(MAPS).length;
 const LAS_START = ["forestEdge", "forest", "forestDeep"];
 
 // The archetypes a player knows before meeting anyone: the one the game creates.
-const KNOWN = ["mage"];
+const KNOWN = ["elementalMage"];
 
 // The map of the strip of Pustkowie that a case solves, with its opener solved before it.
 const PUSTKOWIE_SOLVED = [
@@ -493,7 +493,7 @@ test("a solved or waiting circle of a map with an unmet figure says somebody is 
       .map((circle) => circle.id);
   assert.deepEqual(somebodyOn(LAS_START, KNOWN), ["slope"]);
   assert.deepEqual(somebodyOn([...LAS_START, "slope"], KNOWN), ["slope"]);
-  assert.deepEqual(somebodyOn(LAS_START, ["mage", "craftsman"]), []);
+  assert.deepEqual(somebodyOn(LAS_START, ["elementalMage", "craftsman"]), []);
   // Before the opening map is solved, the map stands as a padlock.
   assert.deepEqual(somebodyOn([], KNOWN), []);
 });

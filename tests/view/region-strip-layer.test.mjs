@@ -25,7 +25,7 @@ async function mountStrips({ document, root }) {
       createRoot(host).render(
         createElement(RegionStrips, {
           solvedMaps: [],
-          archetypes: ["mage"],
+          archetypes: ["elementalMage"],
           layout: "computer",
           query: "",
         }),

@@ -47,7 +47,13 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         weapon: AT_SIDE,
         own: { pickaxe: { ...AHEAD, shift: { forward: 3, up: -1 } } },
       },
-      { x: 27, y: 56, depth: 5, weapon: AT_SIDE },
+      {
+        x: 27,
+        y: 56,
+        depth: 5,
+        weapon: AT_SIDE,
+        own: { pickaxe: { ...AHEAD, shift: { forward: 3, up: 0 } } },
+      },
       {
         x: 27,
         y: 56,

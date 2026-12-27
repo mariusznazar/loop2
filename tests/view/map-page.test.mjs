@@ -592,7 +592,7 @@ test("the page of a map with a figure the player has not met says on the picture
       ...props.state,
       understanding: {
         ...props.state.understanding,
-        archetypes: ["mage", "craftsman"],
+        archetypes: ["elementalMage", "craftsman"],
       },
     };
     await inAct(() => screen.update({ ...props, state: met }));

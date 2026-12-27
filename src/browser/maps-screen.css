@@ -357,7 +357,7 @@
   text-shadow: var(--map-node-label-shadow);
 }
 
-/* „Ktoś tu jest” by the name and the tag, in light text on the darkened part of the picture (D-272, D-327). */
+/* „Ktoś tu jest” by the name and the tag, in light text on the darkened part of the picture (D-272, D-986). */
 .map-page-somebody {
   color: var(--text);
   text-shadow: var(--map-node-label-shadow);

@@ -5618,3 +5618,36 @@ test("a closed menu takes no focus: Escape and a click outside leave focus where
     assert.equal(moreBlockOf(container), null);
   });
 });
+
+// Breaks: a sign at an edge that loses its side, its arrow, its bust or its name.
+test("a sign at an edge holds the arrow of its side and its icon, hidden from a reader of the screen, is named by its label and says nothing of selection", async () => {
+  // decision: D-331 "At each edge of a strip beyond which the centre of such a circle stands"
+  await withPage(async ({ document }) => {
+    for (const [side, arrow] of [
+      ["left", "←"],
+      ["right", "→"],
+    ]) {
+      const button = drawnElement(
+        await drawn(
+          document,
+          createElement(ReactButton, {
+            kind: "edge-sign",
+            side,
+            icon: "character",
+            label: "Przewiń: ktoś tu jest",
+            onClick: () => {},
+          }),
+        ),
+      );
+      assert.equal(button.className, `button edge-sign ${side}`);
+      assert.equal(button.getAttribute("type"), "button");
+      assert.equal(button.getAttribute("aria-label"), "Przewiń: ktoś tu jest");
+      assert.equal(button.getAttribute("aria-pressed"), null);
+      assert.equal(button.textContent, arrow);
+      assert.match(
+        button.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        /character\.svg/,
+      );
+    }
+  });
+});

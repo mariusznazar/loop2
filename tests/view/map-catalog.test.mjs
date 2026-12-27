@@ -98,7 +98,7 @@ async function mount({ root }, props) {
           createElement(Parent, {
             catalog: {
               recordOf: () => null,
-              archetypes: ["mage"],
+              archetypes: ["elementalMage"],
               ...next,
             },
           }),

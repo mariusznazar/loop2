@@ -114,12 +114,12 @@ test("the data of Zbocze, whose row stands before that of Zbocze — grań, plac
 
 test("a map has an unmet figure while the archetype of its figure is not among those the player knows", () => {
   // decision: D-541 "The mage stands in the Understanding from the start of a new game"
-  assert.deepEqual(unmetFigure(MAPS.slope, ["mage"]), {
+  assert.deepEqual(unmetFigure(MAPS.slope, ["elementalMage"]), {
     archetype: "craftsman",
     at: "entrance",
   });
-  assert.equal(unmetFigure(MAPS.slope, ["mage", "craftsman"]), null);
-  assert.equal(unmetFigure(MAPS.forest, ["mage"]), null);
+  assert.equal(unmetFigure(MAPS.slope, ["elementalMage", "craftsman"]), null);
+  assert.equal(unmetFigure(MAPS.forest, ["elementalMage"]), null);
 });
 
 test("a map run of Zbocze begun without the craftsman carries the figure on the tile it enters on, whichever tile the seed draws", () => {
