@@ -1,10 +1,12 @@
 // The strip of each region on the screen Mapy as pure functions: the circles of each region with
-// their state, name, icon, condition and centre, the map the strip opens at, the counters of the
-// region and of the tabs. The module names no map, region or creature; the game's data gives them
+// their state, name, icon, condition, centre and whether somebody not met yet is there, the map the
+// strip opens at, the counters of the region and of the tabs. The module names no map, region or creature; the game's data gives them
 // (D-18). It draws nothing: the view writes what it gives (D-331, D-149, D-466, D-325).
 import { CREATURES } from "../sim/data/creatures.js";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { REGIONS, type RegionName } from "../sim/data/map-defs.js";
+import { unmetFigure } from "../sim/understanding.js";
 
 export type StripLayout = "computer" | "phone";
 
@@ -36,6 +38,8 @@ export type StripCircle = {
   icon: string | null;
   /** The condition under a padlock: „? · po: {mapa}” where the opening map is open, „?” where it is not. */
   condition: string | null;
+  /** Whether the open map carries a figure the player has not met; a padlock says nothing of it (D-331). */
+  somebody: boolean;
   /** The centre of the circle in px from the left end of the strip's path. */
   x: number;
   /** The centre of the circle in px from the top of the strip. */
@@ -89,6 +93,7 @@ function circleOf(
   index: number,
   solved: ReadonlySet<MapId>,
   geometry: { height: number; step: number; end: number },
+  known: readonly ArchetypeId[],
 ): StripCircle {
   const map = MAPS[id];
   const state: CircleState = solved.has(id)
@@ -106,6 +111,7 @@ function circleOf(
         ? CREATURES[attacker.id].icon
         : null,
     condition: state === "padlock" ? conditionOf(id, solved) : null,
+    somebody: state !== "padlock" && unmetFigure(map, known) !== null,
     x: geometry.end + index * geometry.step,
     y: (geometry.height * CENTRE_PERCENT[index % 2]) / 100,
   };
@@ -124,10 +130,13 @@ function stripOf(
   region: RegionName,
   solved: ReadonlySet<MapId>,
   layout: StripLayout,
+  known: readonly ArchetypeId[],
 ): RegionStrip {
   const geometry = GEOMETRY[layout];
   const ids = ALL_MAPS.filter((id) => MAPS[id].region === region);
-  const circles = ids.map((id, index) => circleOf(id, index, solved, geometry));
+  const circles = ids.map((id, index) =>
+    circleOf(id, index, solved, geometry, known),
+  );
   const count = ids.filter((id) => solved.has(id)).length;
   const total = ids.length;
   return {
@@ -144,14 +153,17 @@ function stripOf(
 
 /**
  * The strip of each region of the game, in the order of the regions, with the counters of the tabs,
- * for the maps solved so far and the layout of the screen. Pure.
+ * for the maps solved so far, the layout of the screen and the archetypes the player knows. Pure.
  */
 export function stripLines(
   solvedMaps: readonly MapId[],
   layout: StripLayout,
+  known: readonly ArchetypeId[],
 ): StripLines {
   const solved = new Set(solvedMaps);
-  const regions = REGIONS.map((region) => stripOf(region, solved, layout));
+  const regions = REGIONS.map((region) =>
+    stripOf(region, solved, layout, known),
+  );
   const waiting = regions.reduce(
     (sum, strip) =>
       sum + strip.circles.filter((circle) => circle.state === "waiting").length,
@@ -177,4 +189,23 @@ export function countBeyondRightEdge(
   width: number,
 ): number {
   return circles.filter((circle) => circle.x > scrolledTo + width).length;
+}
+
+/**
+ * For each edge of a strip scrolled to `scrolledTo` px, in a width of `width` px, the nearest circle
+ * with somebody whose centre stands beyond it, or null; a centre is beyond an edge as the counter of
+ * the right edge takes it (D-331). The circles stand in the order of their centres. Pure.
+ */
+export function somebodyBeyond<
+  Circle extends Pick<StripCircle, "x" | "somebody">,
+>(
+  circles: readonly Circle[],
+  scrolledTo: number,
+  width: number,
+): { left: Circle | null; right: Circle | null } {
+  const somebody = circles.filter((circle) => circle.somebody);
+  return {
+    left: somebody.filter((circle) => circle.x < scrolledTo).at(-1) ?? null,
+    right: somebody.find((circle) => circle.x > scrolledTo + width) ?? null,
+  };
 }

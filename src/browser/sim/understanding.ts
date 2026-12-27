@@ -13,6 +13,7 @@ import {
 } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
 import { RESOURCES } from "./data/resources.js";
@@ -932,4 +933,18 @@ export function chillRuleGroupName(state: GameState): string | null {
     ),
   );
   return group ? group.name : null;
+}
+
+/**
+ * The figure the data of `map` place while `archetypes`, those a player knows, do not hold its
+ * archetype, so that the player has not met it (D-541); null otherwise.
+ */
+export function unmetFigure(
+  map: MapDef,
+  archetypes: readonly ArchetypeId[],
+): NonNullable<MapDef["figure"]> | null {
+  const { figure } = map;
+  return figure === undefined || archetypes.includes(figure.archetype)
+    ? null
+    : figure;
 }

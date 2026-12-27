@@ -63,7 +63,13 @@ type Loading = string | readonly [string, string | null];
 type ButtonLook = {
   kind?: Exclude<
     ReactButtonKind,
-    "value-cell" | "tile" | "collapser" | "item-tile" | "explain" | "thing-tile"
+    | "value-cell"
+    | "tile"
+    | "collapser"
+    | "item-tile"
+    | "explain"
+    | "thing-tile"
+    | "edge-sign"
   >;
   variant?: ReactButtonVariant;
   submit?: boolean;

@@ -26,7 +26,7 @@ test("the craftsman has no nature energy, so it has no spell and pays nothing fo
 });
 
 test("the craftsman's icon is the anvil of game-icons.net, with its title, not the hammer", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.icon, "anvil");
   assert.equal(ARCHETYPES.craftsman.iconTitle, "Anvil icon");

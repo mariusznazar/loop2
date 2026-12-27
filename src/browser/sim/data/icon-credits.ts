@@ -12,4 +12,10 @@ export const CONTENT_ICON_CREDITS = {
     sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
     changes: CHANGES,
   },
+  // Cut from the icon of mining, whose rock was taken out; its page and title stay those of the source.
+  pickaxe: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
+    changes: "zmienione (bez tła, jasny kolor, bez skały)",
+  },
 } as const;

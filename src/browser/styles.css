@@ -438,10 +438,10 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * fourteen looks beside the plain one: the destructive button, the button in `positive`, the button
+ * fifteen looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
  * cell of the body row, the tile of a slot of the gear, the dashed button, the item tile, the
- * tile of a thing, the explanation button, the collapser and the
+ * tile of a thing, the explanation button, the collapser, the sign at an edge and the
  * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
  * and the switch of a setting are controls of their own, below too.
  */
@@ -1064,6 +1064,34 @@ a.button {
 .button.explain:disabled,
 .button.explain.danger:disabled {
   color: var(--text-disabled);
+}
+
+/*
+ * The sign at an edge (D-44): a light pill with no frame, its icon and arrow dark, which stays as it is
+ * under the pointer, where the background `highlight` would hide the dark face. The screen places it.
+ */
+.button.edge-sign {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--edge-sign-padding-block) var(--edge-sign-padding-inline);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--edge-sign-font-size);
+  line-height: 1;
+  color: var(--panel);
+}
+
+.button.edge-sign,
+.button.edge-sign:hover:not(:disabled) {
+  background: var(--text-strong);
+}
+
+.button.edge-sign .icon-mask {
+  width: var(--edge-sign-icon-size);
+  height: var(--edge-sign-icon-size);
 }
 
 /* The variant `tall` of the dashed button (D-44): at least 150 px high in the computer layout. */
@@ -1893,6 +1921,17 @@ a.button {
 
   .button.filter-pill {
     border-radius: var(--radius-control);
+  }
+
+  /*
+   * The sign at an edge is drawn smaller than the target: its field of 48 px high stands round it, 8 px
+   * up and at the sides and 12 px down, laid by the pseudo-element (D-396).
+   */
+  .button.edge-sign::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-s)) calc(-1 * var(--space-s))
+      calc(-1 * var(--space-m));
   }
 
   /* These two are `content-box` by default, so the minimum would come on top of their padding. */

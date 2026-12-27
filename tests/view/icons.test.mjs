@@ -134,6 +134,7 @@ const CHANGES = "zmienione (bez tła, jasny kolor)";
 const CHANGES_OF = {
   "wood-pile": "zmienione (zmieniony kolor)",
   hatchet: "zmienione (zmieniony kolor)",
+  pickaxe: "zmienione (bez tła, jasny kolor, bez skały)",
   "trash-can": "zmienione (zmieniony kolor)",
   knapsack: "zmienione (zmieniony kolor)",
 };
@@ -229,8 +230,7 @@ const TITLES = {
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
   ore: "Ore icon",
-  mining: "Mining icon",
-  "stone-block": "Stone block icon",
+  pickaxe: "Mining icon",
   "sewing-needle": "Sewing needle icon",
   crowbar: "Crowbar icon",
   "foot-trip": "Foot trip icon",
@@ -241,9 +241,12 @@ const TITLES = {
   "flaming-arrow": "Flaming arrow icon",
   "ice-spear": "Ice spear icon",
   sun: "Sun icon",
-  chisel: "Chisel icon",
-  "hammer-break": "Hammer break icon",
+  "edge-crack": "Edge crack icon",
+  character: "Character icon",
 };
+
+/** The icon files that are the product's own drawings, which take no credit (D-27). */
+const OWN_DRAWINGS = ["split-rock", "whetstone"];
 
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
@@ -282,8 +285,7 @@ const ITEM_ICONS = [
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
   { name: "ruda", icon: "ore" },
-  { name: "kilof", icon: "mining" },
-  { name: "osełka", icon: "stone-block" },
+  { name: "kilof", icon: "pickaxe" },
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
@@ -301,8 +303,7 @@ const ACTION_ICONS = [
   { name: "Wędruj", icon: "hiking" },
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
-  { name: "Odłup", icon: "chisel" },
-  { name: "Rozłup", icon: "hammer-break" },
+  { name: "Odłup", icon: "edge-crack" },
   { name: "Wyrzuć", icon: "trash-can" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
@@ -351,12 +352,13 @@ const ARCHETYPE_ICONS = [
 
 /**
  * The icons of the interface, which stand for no thing of the game's data, one line each after the
- * archetypes': the magnifying glass of the search field of the catalog of maps, then the padlock of a
- * map not open yet on the strip of its region (D-149).
+ * archetypes': the magnifying glass of the search field of the catalog of maps, the padlock of a map
+ * not open yet on the strip of its region (D-149), and the bust of a map with somebody not met (D-331).
  */
 const INTERFACE_ICONS = [
   { name: "szukanie mapy albo zasobu", icon: "magnifying-glass" },
   { name: "kłódka mapy", icon: "padlock" },
+  { name: "znak, że ktoś jest na mapie", icon: "character" },
 ];
 
 /**
@@ -399,7 +401,7 @@ test("the section credits the extinguished campfire's icon, by Delapouite, right
 });
 
 test("the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const bandageAt = ITEM_ICONS.findIndex(
     (item) => item.icon === "first-aid-kit",
@@ -416,7 +418,7 @@ test("the section credits the bandage's icon, the first aid kit by Delapouite, a
 });
 
 test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz”", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
     ACTIONS_AT + ACTION_ICONS.findIndex((a) => a.name === "Opatrz, Ucisk");
@@ -436,64 +438,54 @@ test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once
 });
 
 test("the bandage's data names the icon file first-aid-kit.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   assert.equal(ITEMS.bandage.icon, "first-aid-kit");
   assert.equal(ITEMS.bandage.iconTitle, "First aid kit icon");
   assert.ok(existsSync(`${ICONS}first-aid-kit.svg`));
 });
 
-test("the icons of ore, pickaxe and whetstone are credited with their author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+test("the icons of ore and pickaxe are credited with their author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   assert.deepEqual(ICON_CREDITS.ore, {
     author: "Faithtoken",
     sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
     changes: CHANGES,
   });
-  assert.deepEqual(ICON_CREDITS.mining, {
+  assert.deepEqual(ICON_CREDITS.pickaxe, {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
-    changes: CHANGES,
-  });
-  assert.deepEqual(ICON_CREDITS["stone-block"], {
-    author: "Lorc",
-    sourceUrl: "https://game-icons.net/1x1/lorc/stone-block.html",
-    changes: CHANGES,
+    changes: CHANGES_OF.pickaxe,
   });
 });
 
-test("the icons of Odłup and Rozłup are credited with their author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  assert.deepEqual(ICON_CREDITS.chisel, {
-    author: "Delapouite",
-    sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
-    changes: CHANGES,
-  });
-  assert.deepEqual(ICON_CREDITS["hammer-break"], {
-    author: "Delapouite",
-    sourceUrl: "https://game-icons.net/1x1/delapouite/hammer-break.html",
+test("the icon of Odłup is credited with its author, their page on game-icons.net and their change", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  assert.deepEqual(ICON_CREDITS["edge-crack"], {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/edge-crack.html",
     changes: CHANGES,
   });
 });
 
 test("the actions Odłup and Rozłup name their own icons with their titles, and the files exist", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  assert.equal(ACTIONS.chip.icon, "chisel");
-  assert.equal(ACTIONS.chip.iconTitle, "Chisel icon");
-  assert.equal(ACTIONS.split.icon, "hammer-break");
-  assert.equal(ACTIONS.split.iconTitle, "Hammer break icon");
-  for (const icon of ["chisel", "hammer-break"])
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
+  assert.equal(ACTIONS.chip.icon, "edge-crack");
+  assert.equal(ACTIONS.chip.iconTitle, "Edge crack icon");
+  assert.equal(ACTIONS.split.icon, "split-rock");
+  assert.equal(ACTIONS.split.iconTitle, null);
+  for (const icon of ["edge-crack", "split-rock"])
     assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
-test("the data names the icons of ore, pickaxe and whetstone with their titles, and their files exist", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+test("the data names the icons of ore, pickaxe and whetstone, the titles of the first two, and their files exist", () => {
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   assert.equal(ITEMS.ore.icon, "ore");
   assert.equal(ITEMS.ore.iconTitle, "Ore icon");
-  assert.equal(ITEMS.pickaxe.icon, "mining");
+  assert.equal(ITEMS.pickaxe.icon, "pickaxe");
   assert.equal(ITEMS.pickaxe.iconTitle, "Mining icon");
-  assert.equal(ITEMS.whetstone.icon, "stone-block");
-  assert.equal(ITEMS.whetstone.iconTitle, "Stone block icon");
-  for (const icon of ["ore", "mining", "stone-block"])
+  assert.equal(ITEMS.whetstone.icon, "whetstone");
+  assert.equal(ITEMS.whetstone.iconTitle, null);
+  for (const icon of ["ore", "pickaxe", "whetstone"])
     assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
@@ -508,7 +500,7 @@ test("the section credits the actions' icons after the two campfires', one line 
 });
 
 test("the section credits the wolf's icon, by Lorc, after the actions' icons and before the bear's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length;
   assert.equal(
@@ -523,7 +515,7 @@ test("the section credits the wolf's icon, by Lorc, after the actions' icons and
 });
 
 test("the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 1;
   assert.equal(
@@ -538,7 +530,7 @@ test("the section credits the bear's icon, by Delapouite, after the wolf's and b
 });
 
 test("the section credits the fox's icon, by Lorc, after the bear's and before the archetype's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 2;
@@ -554,7 +546,7 @@ test("the section credits the fox's icon, by Lorc, after the bear's and before t
 });
 
 test("the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.equal(CREATURES.fox.icon, "fox-head");
   assert.equal(CREATURES.fox.iconTitle, "Fox head icon");
@@ -562,7 +554,7 @@ test("the fox's data names the icon file fox-head.svg and its title on game-icon
 });
 
 test("the section credits the archetypes' icons, the mage's cultist and the craftsman's anvil, both by Lorc, after the creatures' and before the icons of the interface", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + CREATURE_ICONS.length;
@@ -586,7 +578,7 @@ test("the section credits the archetypes' icons, the mage's cultist and the craf
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
     ACTIONS_AT +
@@ -602,11 +594,11 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
   );
   assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
-  assert.equal(items.length, at + 2);
+  assert.equal(items.length, at + 3);
 });
 
-test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and last", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's", () => {
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
   const items = itemsOf(sectionMarkup());
   const at =
@@ -626,7 +618,7 @@ test("the section credits the padlock of a map not open yet, by Lorc, right afte
 });
 
 test("the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
   assert.equal(ICON_CREDITS.padlock?.author, "Lorc");
   assert.equal(TITLES.padlock, "Padlock icon");
@@ -635,14 +627,14 @@ test("the padlock's credit names the file padlock.svg and its title on game-icon
 });
 
 test("the search field's icon names the file magnifying-glass.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   assert.equal(SEARCH_ICON.icon, "magnifying-glass");
   assert.equal(SEARCH_ICON.iconTitle, "Magnifying glass icon");
   assert.ok(existsSync(`${ICONS}magnifying-glass.svg`));
 });
 
 test("the craftsman's data names the icon file anvil.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.icon, "anvil");
@@ -651,7 +643,7 @@ test("the craftsman's data names the icon file anvil.svg and its title on game-i
 });
 
 test("the elemental mage's data names the icon file cultist.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
   assert.equal(ARCHETYPES.elementalMage.icon, "cultist");
   assert.equal(ARCHETYPES.elementalMage.iconTitle, "Cultist icon");
@@ -659,7 +651,7 @@ test("the elemental mage's data names the icon file cultist.svg and its title on
 });
 
 test("the wolf's data names the icon file wolf-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
   assert.equal(CREATURES.wolf.icon, "wolf-head");
   assert.equal(CREATURES.wolf.iconTitle, "Wolf head icon");
@@ -667,7 +659,7 @@ test("the wolf's data names the icon file wolf-head.svg and its title on game-ic
 });
 
 test("the bear's data names the icon file bear-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.equal(CREATURES.bear.icon, "bear-head");
   assert.equal(CREATURES.bear.iconTitle, "Bear head icon");
@@ -685,18 +677,22 @@ test("the extinguished campfire's data names the icon file wood-pile.svg and its
 });
 
 test("each icon the data names, the campfire's included, exists as a file", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   const names = NAMED.map((named) => named.icon);
   assert.ok(names.includes(CAMPFIRE.icon));
   for (const icon of names) assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
 test("each action of the data names an icon and its title, and the icon file exists", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   for (const [id, action] of Object.entries(ACTIONS)) {
     assert.ok(action.icon, `${id} names no icon`);
-    assert.ok(action.iconTitle, `${id} names no icon title`);
+    assert.equal(
+      action.iconTitle === null,
+      OWN_DRAWINGS.includes(action.icon),
+      `${id}: a title exactly where the icon is no own drawing`,
+    );
     assert.ok(
       existsSync(`${ICONS}${action.icon}.svg`),
       `${id}: ${action.icon}`,
@@ -705,7 +701,7 @@ test("each action of the data names an icon and its title, and the icon file exi
 });
 
 test("each icon file has a credit with an author and the source commit", () => {
-  // decision: D-27 "The game's icons are SVG files from game-icons.net"
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose"
   assert.match(ICON_SOURCE_COMMIT, /^[0-9a-f]{40}$/);
   for (const named of NAMED) {
     const credit = ICON_CREDITS[named.icon];
@@ -713,8 +709,25 @@ test("each icon file has a credit with an author and the source commit", () => {
     assert.ok(credit.author.length > 0, named.icon);
     assert.match(credit.sourceUrl, /^https:\/\/game-icons\.net\//, named.icon);
   }
-  for (const name of files)
-    assert.ok(ICON_CREDITS[name.replace(/\.svg$/, "")], name);
+  for (const name of files) {
+    const stem = name.replace(/\.svg$/, "");
+    assert.equal(
+      stem in ICON_CREDITS,
+      !OWN_DRAWINGS.includes(stem),
+      `${name}: a credit exactly where the icon is no own drawing`,
+    );
+  }
+});
+
+test("the product's own drawings stand in the icon directory, and the section credits none of them", () => {
+  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose"
+  const markup = sectionMarkup();
+  for (const icon of OWN_DRAWINGS) {
+    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
+    assert.equal(ICON_CREDITS[icon], undefined, icon);
+  }
+  // The whetstone and „Rozłup” show own drawings, so no line names either.
+  assert.doesNotMatch(markup, /<li>(osełka|Rozłup)\b/u);
 });
 
 test("the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names", () => {

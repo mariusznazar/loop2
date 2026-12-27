@@ -1,6 +1,6 @@
 import { CHANGES, CONTENT_ICON_CREDITS } from "../sim/data/icon-credits.js";
 
-/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg`, `knapsack.svg`, `crowbar.svg`, `foot-trip.svg`, `anvil-impact.svg`, `thrown-knife.svg` and `magnet.svg` from their pages. */
+/** Credits of the icon files in assets/icons that come from game-icons.net, the product's own drawings having none (D-27): from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg`, `knapsack.svg`, `crowbar.svg`, `foot-trip.svg`, `anvil-impact.svg`, `thrown-knife.svg` and `magnet.svg` from their pages. */
 export type IconCredit = {
   /** Author, as the source repository's licence file names the contributor of the icon's folder. */
   author: string;
@@ -342,16 +342,6 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     changes: CHANGES,
   },
   ...CONTENT_ICON_CREDITS,
-  mining: {
-    author: "Lorc",
-    sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
-    changes: CHANGES,
-  },
-  "stone-block": {
-    author: "Lorc",
-    sourceUrl: "https://game-icons.net/1x1/lorc/stone-block.html",
-    changes: CHANGES,
-  },
   "sewing-needle": {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/sewing-needle.html",
@@ -402,14 +392,14 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/sun.html",
     changes: CHANGES,
   },
-  chisel: {
-    author: "Delapouite",
-    sourceUrl: "https://game-icons.net/1x1/delapouite/chisel.html",
+  "edge-crack": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/edge-crack.html",
     changes: CHANGES,
   },
-  "hammer-break": {
+  character: {
     author: "Delapouite",
-    sourceUrl: "https://game-icons.net/1x1/delapouite/hammer-break.html",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/character.html",
     changes: CHANGES,
   },
 };
@@ -434,8 +424,16 @@ export const PADLOCK_ICON: InterfaceIcon = {
   iconTitle: "Padlock icon",
 };
 
+/** The bust over the circle of a map with somebody not met yet, and in the sign that scrolls to it (D-331). */
+export const SOMEBODY_ICON: InterfaceIcon = {
+  name: "znak, że ktoś jest na mapie",
+  icon: "character",
+  iconTitle: "Character icon",
+};
+
 /** The icons of the interface, credited after the icons of the game's data, in this order. */
 export const INTERFACE_ICONS: readonly InterfaceIcon[] = [
   SEARCH_ICON,
   PADLOCK_ICON,
+  SOMEBODY_ICON,
 ];

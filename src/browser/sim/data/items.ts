@@ -52,8 +52,11 @@ export type ItemDef = {
   plural: { few: string; many: string };
   /** File name in assets/icons, without the extension. */
   icon: string;
-  /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
-  iconTitle: string;
+  /**
+   * Title of the icon, as its page on game-icons.net gives it, which the section of credits names; null
+   * for a drawing of the product's own, which takes no credit (D-27).
+   */
+  iconTitle: string | null;
   /**
    * One short sentence of what the item is and what it is for, one of its words (D-444), which holds no
    * number and no origin that another field of the data holds (D-487).
@@ -802,7 +805,7 @@ const ITEM_ROWS = {
     instrumental: "kilofem",
     genitive: "kilofa",
     plural: { few: "kilofy", many: "kilofów" },
-    icon: "mining",
+    icon: "pickaxe",
     iconTitle: "Mining icon",
     description: "Narzędzie, którym odłupuje się rudę ze skały.",
     revealedBy: { kind: "gathered", item: "stone" },
@@ -828,8 +831,8 @@ const ITEM_ROWS = {
     accusative: "osełkę",
     instrumental: "osełką",
     plural: { few: "osełki", many: "osełek" },
-    icon: "stone-block",
-    iconTitle: "Stone block icon",
+    icon: "whetstone",
+    iconTitle: null,
     description: "Osełka, która zastępuje kamień przy ostrzeniu.",
     revealedBy: { kind: "gathered", item: "ore" },
     keeping: "piece-by-piece",

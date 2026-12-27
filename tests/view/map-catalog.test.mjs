@@ -96,7 +96,11 @@ async function mount({ root }, props) {
       flushSync(() =>
         reactRoot.render(
           createElement(Parent, {
-            catalog: { recordOf: () => null, ...next },
+            catalog: {
+              recordOf: () => null,
+              archetypes: ["mage"],
+              ...next,
+            },
           }),
         ),
       ),

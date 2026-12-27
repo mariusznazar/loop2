@@ -1,7 +1,7 @@
 /**
  * The samples of the kinds of the shared button that stand on `highlight` as a thing set apart: the
- * tile of a slot of the gear, the item tile of the chest, the tile of a thing and the explanation
- * button (D-44, D-217, D-461, D-503, D-535). They are kept apart from `control-samples.tsx` so that each file stays under the
+ * tile of a slot of the gear, the item tile of the chest, the tile of a thing, the explanation
+ * button and the sign at an edge (D-44, D-217, D-461, D-503, D-535). They are kept apart from `control-samples.tsx` so that each file stays under the
  * size limit of D-425; `CONTROLS` there spreads `TILE_KIND_CONTROLS` at the place its samples held.
  * Like every module of the page, it stands in `src/browser/kitchen-sink/`, so nothing of it is
  * compiled into what `npm run build` writes.
@@ -149,6 +149,34 @@ function explainSample(text: string, danger: boolean, expanded: boolean) {
   };
 }
 
+/** Why a state does not apply to the sign at an edge, as the page states it. */
+const EDGE_SIGN_NOT_APPLYING = {
+  disabled:
+    "Nie dotyczy: znak stoi tylko wtedy, gdy za krawędzią coś jest, więc nie bywa wyłączony (D-331).",
+  loading:
+    "Nie dotyczy: znak nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-44).",
+};
+
+/** The sign at an edge of a side in each state (D-44); its icon and what it says are made up. */
+function edgeSignSample(side: "left" | "right") {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.buttonError);
+    if (state === "empty") return reason(NOT_APPLYING.buttonEmpty);
+    if (state === "loading") return reason(EDGE_SIGN_NOT_APPLYING.loading);
+    if (state === "disabled") return reason(EDGE_SIGN_NOT_APPLYING.disabled);
+    return (
+      <Forced state={state}>
+        <ReactButton
+          kind="edge-sign"
+          side={side}
+          icon={TILE_ICON}
+          label="Przewiń: przykładowy przedmiot"
+        />
+      </Forced>
+    );
+  };
+}
+
 /** The made-up item of the chest samples, its name and its icon. */
 const ITEM_NAME = "Przykładowy przedmiot";
 const ITEM_TILE: TileFace = {
@@ -190,4 +218,6 @@ export const TILE_KIND_CONTROLS: readonly (readonly [
     "Przycisk objaśnienia bez użyć",
     explainSample("♥ Wskrzeszenia 0 z 3", true, false),
   ],
+  ["Znak przy lewej krawędzi", edgeSignSample("left")],
+  ["Znak przy prawej krawędzi", edgeSignSample("right")],
 ];
