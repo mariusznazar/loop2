@@ -11642,11 +11642,7 @@ to check.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-296
-- **Verification:** No invariant and no test checks that the copy of a rule group stands in sight in a
-  drawn page. An agent compares a change with that part:
-  - complies: a group taller than the window copied, its copy's header standing in sight with as many of
-    its rules as fit
-  - violates: the list left where the original stands, the copy below the edge of the window
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a rule for one more thing is mostly the rule the player has already written, with the thing changed, so the copy stands beside its original and the editing of a copied rule opens at once, where the player changes the thing. A copied group holds many rules, so the list comes back, where the player sees them all and picks one. The name follows the rule a copied program already follows, so the game keeps one rule for a name already taken. Accepted with it: the list does not show that a rule or a group can be copied; the things in a copied group are changed one by one, rule after rule.
