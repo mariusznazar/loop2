@@ -73,8 +73,8 @@ names a map of another archetype, with a sentence that names the map.
   takes one seed, default 1; `progression` defaults to `1-500`.
 - `--tuning-seeds <list>`: for `progression` with `--maps` only, seeds written as `--seeds` takes
   them. The maps of `--maps` and the maps that open them are measured on these seeds, each with the
-  character the maps before it give, measured on `--seeds` (below, "Adding a rung of the ladder and
-  checking it").
+  character the maps before it give, measured on `--seeds` (below, "The short check of a new or
+  changed map").
 - `--chest <pairs>`: the pieces in the chest at the start, as `stick=12,berry=3`. `sweep`, `trace`
   and `loop` take the chest only from this flag; `check-map` takes it from each program's take list.
 - `--practice <pairs>` and `--ranks <pairs>`: the practice of the character's skills and the bought
@@ -549,7 +549,7 @@ stands behind them:
 - a build made in the same worktree while a measurement starts;
 - a record and its digest edited by hand.
 
-## Adding a rung of the ladder and checking it
+## Adding a rung of the ladder
 
 A rung is a game map that differs from the map that opens it by its numbers and by the look of its
 scene alone — its layout of the landscape, its time of day and its weather — and that the ladder
@@ -580,116 +580,184 @@ which no rung carries (D-464). To add a rung:
    condition), `goalText` (one short sentence of what the rung demands) and `completionText` (the text
    after its solving, which names the rung by its composed name, as in `Las — głębiej II rozwiązany`).
 
-Then check the rung before it enters the game through a merge:
+## The short check of a new or changed map
+
+A change that adds or changes a map, that is adds or changes its row in the game maps' data, a rung
+of the ladder included, makes one measurement of those maps before its merge. No change of how the
+game plays waits before its merge for a measurement of every map, which the end of a project makes
+(below, "The measurement at the end of a project"). A change of how the game plays that adds or
+changes no map makes no measurement of a map before its merge: the curves of practice, the tiers and
+the prices of the branches, healing, the reference programs. A rebuild of the simulation that is not
+to change how the game plays gives its own proof before its merge (below, "A rebuild of the
+simulation").
 
 ```sh
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
+npm run --silent balance -- progression --maps <id,id> --tuning-seeds 1-100 --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
 ```
 
-Run it on the data of the branch, with no overlay, without `--programs` and on the seeds 1-500 that
-are the default; the quick measurement is enough. The rung passes where all three hold:
+`--maps` names the added and changed maps. Run it on the data of the branch, with no overlay and
+without `--programs`. Every map that stands before a named one in the data is measured on the seeds
+1-500, and the named maps and their openers on the seeds 1-100.
 
-- its `Can be solved` is `yes`: its best program solves one seed or more of the 500;
-- its `Harder than the opener` is `yes`;
-- the line under the second table does not name it (D-488).
+- Only a `no` in `Can be solved` holds up the merge.
+- Where `Can be solved` is `no`, since no program solves the map on the seeds 1-100, run the same
+  command without `--tuning-seeds`, on the seeds 1-500, which decides (D-438 counts 1-500).
+- Where it is `no` there too, change the numbers of that map by the smallest change, and say in the
+  request for the merge which numbers changed and why. Where that does not suffice, stop in a
+  blocked request and ask the human.
+- `Harder than the opener` and the line of the rules under the second table (D-488) go into the
+  description of the request for the merge and hold up nothing.
+- Where the check of the state to be merged, with its run on the seeds 1-500 where there was one,
+  takes more than 30 minutes, the description of the request gives its time, so that it shows when
+  the check stops being short. The runs made while tuning are not counted.
+- A command that may run longer than 30 minutes is started by the session that leads the work, since
+  an agent of a task cycle stops its command after that time. The same holds for the measurements at
+  the end of a project.
 
-While tuning, narrow the run with `--maps <id>` and `--tuning-seeds 1-100`:
+The description of the request holds the two tables with their labels `P1`, `P2`... only; the
+programs and the attempts stay with the agent (D-428, D-429).
 
-```sh
-npm run --silent balance -- progression --maps forestDeep2 --tuning-seeds 1-100 --out .runs/<name>.md
-```
+While tuning, run the same command. The run still measures every map that stands before the named
+map in the data, on the seeds 1-500, so the map and the map that opens it are measured with the same
+character as in the run over every map: the same best programs of the maps before them, the same
+practice and the same stock. Only the named map and its opener are measured on the seeds 1-100.
+Their shares then differ from those of that run by the seeds alone: for a share near 50 %, a share on
+100 seeds drawn at random from the 500 lies within about 9 percentage points either way of the share
+on all 500 in about 19 draws of 20 (two standard deviations), and nearer 0 % or 100 % within less.
+The seeds 1-100 are one fixed slice of the 500, not a draw, so read the 9 points as the size of the
+spread to expect, not as a bound. Do not narrow with `--seeds 1-100`: it measures the maps before the
+named one on those seeds too, so their best programs, the practice their first solvings pay and the
+stocks they bring out can differ from those of the run over every map, and the map is read with
+another character.
 
-The run still measures every map that stands before the rung in the data, on the seeds 1-500, so the
-rung and the map that opens it are measured with the same character as in the run over every map: the
-same best programs of the maps before them, the same practice and the same stock. Only the rung and its
-opener are measured on the seeds 1-100. Their shares then differ from those of that run by the seeds
-alone: for a share near 50 %, a share on 100 seeds drawn at random from the 500 lies within about 9
-percentage points either way of the share on all 500 in about 19 draws of 20 (two standard
-deviations), and nearer 0 % or 100 % within less. The seeds 1-100 are one fixed slice of the 500, not a
-draw, so read the 9 points as the size of the spread to expect, not as a bound. Do not narrow with `--seeds 1-100`: it measures the maps before the rung on those seeds too, so
-their best programs, the practice their first solvings pay and the stocks they bring out can differ
-from those of the run over every map, and the rung is read with another character. At the end make one
-run over every map on the seeds 1-500, without `--maps` and `--tuning-seeds`. Where the rung fails, change its numbers only as far as the check
-needs, and say in the request for the merge which numbers changed and why. The description of that
-request holds the two tables with their labels `P1`, `P2`... only; the programs and the attempts stay
-with the agent (D-428, D-429).
+## The measurement at the end of a project
 
-## Changes that need a measurement before the merge
+A project that changed how the game plays has one task before it closes: the measurement of every
+map and the corrections of numbers. The task stands in the plan of the project; where it is not
+there, the session that closes the project adds it before it closes. A change that belongs to no
+project is measured by the project that ends next.
 
-A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498, D-562, D-581, D-772, D-793), of healing — the items that heal, „Opatrz”, „Ucisk” and the
-health a character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`,
-needs before its merge one run of `progression` over every map, as a new rung does above, in which
-every map passes every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and
-the line under the second table names no map. The quick measurement is enough, also with `--saved`,
-since it says of each condition what the full one says. Such a change can move what the character built for a later map holds,
-as the practice that buys „Ucisk” for the reference program of Las — matecznik, with no test of the
-gate failing.
+1. The quick measurement over every map, on the data of the branch, with no overlay, without
+   `--programs` and on the seeds 1-500 that are the default:
 
-Where a map fails such a measurement, the change follows first the rule for such failures that the
-document of the change accepted. Without such a rule, or where it does not suffice, the change first
-changes the numbers it brings — thresholds, prices, branches and their tiers, also those of a map
-it adds or changes — by the smallest change, and says so in the request for the merge. Where that does
-not suffice, the change stops in a blocked request and asks the human. The numbers of a map the change
-does not change, and a reference program beyond what the change itself changes, are never changed. This
-rule binds every such change, also a later one.
+   ```sh
+   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+   npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
+   ```
 
-A change of the simulation that is not to change how the game plays — code moved from one file to
-another, a function rebuilt — shows that it changes none by one full measurement (`--full`) before it
-and one after it, every map, seed and reference program as by default, whose results are identical in
-everything above the two fingerprint lines. The quick measurement does not do: a program that does not
-show in it can run code that no best program runs. The tests of the gate alone do not show it either: a
-change of the order in which a game minute's effects take hold can pass every test and still move what
-a map measures. A kept file of `.runs/pomiary/full/` serves as the "before" where both its fingerprint
-lines equal those of the base; a quick measurement on the base writes them to standard error before it
-counts, and may be stopped there. A line that says there is no fingerprint agrees with nothing.
+2. Corrections (below, "What the end of a project may correct") and further quick measurements,
+   until every map passes all three conditions: its `Can be solved` is `yes`, its
+   `Harder than the opener` is `yes`, and the line under the second table does not name it (D-488).
+3. On the corrected state one full measurement, into `.runs/pomiary/full/`:
+
+   ```sh
+   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+   npm run --silent balance -- progression --full --out "$main/.runs/pomiary/full/progression-$(git rev-parse --short=8 HEAD).txt"
+   ```
+
+4. The comparison of the full one with the quick one of the same state: the second table, the
+   sentence on the stocks, the line of the rules and each map's best row, which stands in the full
+   first table to the character. A difference between the two becomes a new task, and the directory
+   of saved results is deleted before the next measurement.
+
+A project is not closed without this full measurement.
+
+### What the end of a project may correct
+
+- Only what this project added or changed, its maps, thresholds, prices and things, and each by the
+  smallest change. The same holds for what a change outside a project added or changed since the
+  previous full measurement. Every other map and reference program stays as it is (D-449).
+- A reference program only where this project or such a change added or changed it.
+- Where that does not suffice, or a map would have to be removed from the game, the task stops in a
+  blocked request and asks the human.
+- Each correction of what a change outside a project brought, and each change of a reference program,
+  stands on its own in the description of the request for the merge, with the result of the map
+  before and after, so that it shows where a program corrected the map and not its numbers.
+
+The previous full measurement is the newest file of `.runs/pomiary/full/` made before this task,
+whose name gives its
+commit, or its tables in the request or the record of the cycle it was made for.
 
 ### The margins of the maps
 
-The margin of a map is the number of the 500 map runs by which it is harder than the map that opens it:
-the opener's best share less the best share with the opener's character, times 5. One run of every map
-is enough to judge the maps, and a difference of one map run is enough: a map that is solved even once
-less than its opener is harder (D-448).
+The task of the end of a project looks at the margins. The margin of a map is the number of the 500
+map runs by which it is harder than the map that opens it: the opener's best share less the best
+share with the opener's character, times 5. One run of every map is enough to judge the maps, and a
+difference of one map run is enough: a map that is solved even once less than its opener is harder
+(D-448).
 
 - **A close pair.** Where a margin is under 20, on a new map or an old one, measure the pair a second
   time on other seeds, and tell both figures in the request for the merge:
 
   ```sh
+  main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
   npm run --silent balance -- progression --maps <id,id> --tuning-seeds 501-1000 --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
   ```
 
   `--maps` names the harder maps; their openers are measured with them. The seeds 1-500 alone decide,
   and the second measurement blocks nothing.
-- **A fallen margin.** Compare the margins of the maps already in the game with a measurement made
-  before the change. Where one fell by half or more, the request says so with both figures, such as
-  „from 168 to 80”, and where the margin before was under 20 it adds that the fall may be chance.
-- **The measurement before the change** is the last full one, kept in `.runs/pomiary/full/`, or its
-  tables in the request or the record of the change it was made for. Where the simulation, the game's
-  data, the reference programs or the instrument changed on `main` since, measure `main` itself before
-  you add a map.
+- **A fallen margin.** Compare the margins of the maps already in the game with those of the previous
+  full measurement, read from its file or from its tables in a request or a record of a cycle. Where
+  one fell by half or more, the request says so with both figures, such as „from 168 to 80”, and where
+  the margin before was under 20 it adds that the fall may be chance. Where there is neither the file
+  nor the tables, the description of the request says that the fall was not counted.
 - **The limit of 20** was reckoned on the maps before the order maps. Where the second measurements
   show that it does not fit, the request says so: it is too low where the two figures of one pair lie 20
   or more apart, and too high where those of every pair lie only a few apart. With too few pairs to
   tell, the request says that.
 
-### Who makes the full measurement
+## A rebuild of the simulation
 
-A merge does not wait for a full measurement. The day's advisor (`doradca dnia`, a skill of the
-author's that lies outside this repository) makes one at night when at least one merge of a change that
-needs a measurement, those of this section and a new rung, has landed since the last full one. Where
-the day's advisor does not run, the session that closes the project makes it at the latest: a project is
-not closed without a full measurement of the state it closes.
+A change of the simulation that is not to change how the game plays — code moved from one file to
+another, a function rebuilt — shows that it changes none with `sweep`: every reference program plays
+the map it is written for on the seeds 1-500, before the change and after it, with the same flags,
+and the two files of `--out`, which hold the row of each seed, are identical. Run the side before on
+a checkout of the base and the side after on the change, with each file of `--overlay` at the same
+relative path, which the result holds, and compare the files with `cmp`:
 
-Each full measurement is made so:
+```sh
+npm run --silent balance -- sweep --map forestLair --program forestLairClub --seeds 1-500 --ranks secondSkin=1,strongerSpark=3,pressure=1 --gear mainHand=club,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest stone=1 --out .runs/<side>/forestLairClub.json
+```
 
-1. the quick measurement with `--saved` on the same commit first;
-2. then the full one, into `.runs/pomiary/full/`;
-3. then the comparison of both: the second table, the sentence on the stocks, the line of the rules and
-   each map's best row, which stands in the full first table to the character.
+The flags of a program give it what it uses:
 
-A difference between the two, or a map that fails, becomes a new task. After a difference delete the
-directory of saved results before the next measurement.
+- `--map`: the map `REFERENCE_PROGRAM_MAPS` of `tests/sim/reference-programs.mjs` names for it.
+- `--ranks`: the branches its entry of `REFERENCE_PROGRAM_NEEDS` names and the branches that open an
+  action its rules use (those of `BRANCHES` whose `effect` is of the kind `action`), each at its
+  highest rank, the number of its `costs`, since more of the game's code is then played. `BRANCHES`
+  stands in `src/browser/sim/data/skills.ts`, some of its rows in the `branches-*.ts` files and `src/browser/sim/data/enchanting.ts` beside it.
+- `--gear`: the items its entry of `REFERENCE_PROGRAM_NEEDS` names as gear, each in a slot it fits
+  (`mainHand`, `secondHand`, `head`, `torso`, `legs`, `pocket1`..., `back`), so three bandages take
+  three pockets.
+- `--chest`: the items of its list „Zabierz” in the numbers given there; `programs --out <dir>`
+  writes each program with that list as `tripPlan.take`.
+
+A flag with nothing to give is left out. A program of the craftsman on a map that the mage measures
+(today one, `slopeFlintCamp` on Zbocze) takes an overlay that writes `measuredBy: "craftsman"` into
+that map; without it `sweep` plays the program with the mage, who cannot strike a fire:
+
+```json
+{ "MAPS": { "slope": { "measuredBy": "craftsman" } } }
+```
+
+```sh
+npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slope --program slopeFlintCamp --seeds 1-500 --chest stone=1,stick=9,berry=5 --out .runs/<side>/slopeFlintCamp.json
+```
+
+`sweep` plays no enchanted thing, so the two programs that wear one, `slopeRidgeWarmTunic` and
+`forestLairFlameClub`, play in it without their enchantment. Where the rebuild touches the code of
+enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
+it, every map, seed and reference program as by default, whose results are identical in everything
+above the two fingerprint lines. The quick measurement does not do: a program that does not show in
+it can run code that no best program runs. A kept file of `.runs/pomiary/full/` serves as the
+"before" where both its fingerprint lines equal those of the base; a quick measurement on the base
+writes them to standard error before it counts, and may be stopped there. A line that says there is
+no fingerprint agrees with nothing.
+
+The proof by `sweep` does not cover a program that plays a map other than its own, nor code that runs
+only with practice gained: these show only in the measurement at the end of the project. The time is
+an estimate and not measured, several to a dozen or so minutes a side.
 
 ## Threads
 
