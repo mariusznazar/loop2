@@ -10971,7 +10971,7 @@ question instead of raising the limit by itself.
 - **Based on:** none
 - **Relations:** derives from D-212 · derives from D-240
 - **Verification:** invariants: catch-up-minutes. No invariant and no test checks the
-  time the catch-up takes, nor its running after a sign-in, after a save lost to another browser's
+  time the catch-up takes, nor that work over the limit returns to the human, nor its running after a sign-in, after a save lost to another browser's
   and after a sign-in with the unsaved game state kept in the page's memory. An agent compares a
   change with the part about its running:
   - complies: the tab that lost to another browser's save loading that save and then catching up; a
