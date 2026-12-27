@@ -22,6 +22,7 @@ const REVERSIBLE = [
   { kind: "satietyBelow", value: 50 },
   { kind: "natureEnergyBelow", value: 30 },
   { kind: "itemBelow", item: "stick", value: 8 },
+  { kind: "backpackRoomBelow", value: 1 },
   { kind: "campfireLeftBelow", value: 20 },
   { kind: "healthBelow", value: 50 },
   { kind: "opponentHealthBelow", value: 10 },
