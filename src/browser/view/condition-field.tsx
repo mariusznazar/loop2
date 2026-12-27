@@ -39,6 +39,7 @@ import type {
   GroupId,
   JoinedCondition,
   Program,
+  ProgramKind,
 } from "../sim/types.js";
 import {
   type ConditionPath,
@@ -58,6 +59,7 @@ import {
   ReactMoreMenu,
 } from "./controls/react-more-menu.js";
 import { FIELD_LABELS } from "./rule-pick.js";
+import { useProgramKind } from "./program-kind.js";
 import { conditionSentence } from "./rule-sentence.js";
 
 /**
@@ -575,6 +577,7 @@ function RowMenu({
   path: ConditionPath;
   acts: FieldActs;
 }) {
+  const programKind = useProgramKind();
   const { up, down } = acts.arrows(path);
   const items: MoreMenuItem[] = [
     {
@@ -608,7 +611,10 @@ function RowMenu({
     },
   ];
   return (
-    <ReactMoreMenu label={`Działania warunku: ${rowText(row)}`} items={items} />
+    <ReactMoreMenu
+      label={`Działania warunku: ${rowText(row, programKind)}`}
+      items={items}
+    />
   );
 }
 
@@ -635,8 +641,10 @@ export function ConditionMark({
 }
 
 /** The words of a row: its sentence, or for a gone condition the marked text it alone holds (D-547). */
-function rowText(row: Condition | GonePart): string {
-  return isGonePart(row) ? goneWords(row.gone) : conditionSentence(row);
+function rowText(row: Condition | GonePart, programKind: ProgramKind): string {
+  return isGonePart(row)
+    ? goneWords(row.gone)
+    : conditionSentence(row, programKind);
 }
 
 /** One row: the button with its sentence and, while it stands open, what it unfolds under it. */
@@ -648,11 +656,12 @@ function ConditionRow({
   unfolded,
   acts,
 }: ListShared & { row: Condition | GonePart; path: ConditionPath }) {
+  const programKind = useProgramKind();
   const isOpen = pickOpen && samePath(path, open);
   return (
     <>
       <ReactButton
-        text={rowText(row)}
+        text={rowText(row, programKind)}
         selected={isOpen}
         expanded={isOpen}
         onClick={() => acts.openRow(path)}

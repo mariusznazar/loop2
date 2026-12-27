@@ -21,6 +21,7 @@ import type {
   GroupId,
   JoinedCondition,
   Program,
+  ProgramKind,
   ProgramRule,
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
@@ -101,11 +102,16 @@ function inSentence(pieces: SentencePiece[]): SentencePiece[] {
  * round brackets, and its action with its target; an element the game no longer has stands in its
  * place in the warning role (D-547). Pure apart from the element it returns.
  */
-export function ruleAsSentence(rule: ProgramRule): ReactNode {
+export function ruleAsSentence(
+  rule: ProgramRule,
+  programKind: ProgramKind = "map",
+): ReactNode {
   return (
     <>
       {"Gdy "}
-      <SentenceParts pieces={inSentence(conditionParts(rule.condition))} />
+      <SentenceParts
+        pieces={inSentence(conditionParts(rule.condition, programKind))}
+      />
       {", postać robi: "}
       <SentenceParts pieces={inSentence(actionParts(rule.action))} />
       {"."}

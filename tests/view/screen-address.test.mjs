@@ -32,8 +32,8 @@ function explicitGame() {
       chest: { pieces: {} },
     },
     programs: [
-      { id: 1, name: "Program", program: {} },
-      { id: 3, name: "Las nocą", program: {} },
+      { id: 1, name: "Program", kind: "map", program: {} },
+      { id: 3, name: "Las nocą", kind: "map", program: {} },
     ],
     run: null,
   };

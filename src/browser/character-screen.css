@@ -291,10 +291,12 @@
  * (`postac.html` lines 113–114), the picture and the button each at its own size and
  * the facts taking the rest of the row, which they may shrink below the longest word of a name
  * (`min-width: 0`). It stands apart from the tabs under it by the gap of the cards, 16 px in the computer
- * layout and 12 px in the phone layout (styles.css).
+ * layout and 12 px in the phone layout (styles.css). The lists of the assigned programs take a row of
+ * their own under them, for which the row wraps.
  */
 .character-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-l);
   margin-bottom: var(--space-l);
@@ -308,6 +310,37 @@
 /* The button at the right of the card, at its own size (D-447). */
 .character-header-act {
   flex: none;
+}
+
+/*
+ * The two programs assigned to the character, at the bottom of the header card across its width (D-446,
+ * D-170): two columns of equal width, 16 px apart as the parts of the card are, each holding the name of
+ * its list, the list, which takes the width of its column and cuts a long name of a program (styles.css),
+ * and, under „Program w obozie”, the sentence that the characters do not work at the camp yet. The name is
+ * as the one of the list „Program” of the page of a map draws it; the sentence is an explanation (D-40).
+ */
+.character-programs {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-l);
+}
+
+.character-program {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.character-program-label {
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+.character-program-note {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 /*
@@ -330,6 +363,11 @@
 
   .character-header-act > .button {
     width: 100%;
+  }
+
+  .character-programs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
   }
 }
 

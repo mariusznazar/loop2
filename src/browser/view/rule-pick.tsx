@@ -10,13 +10,19 @@
 import { useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
-import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
+import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
 import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
-import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
+import type {
+  Action,
+  Condition,
+  GameState,
+  GonePart,
+  ProgramKind,
+} from "../sim/types.js";
 import { IconMask, ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
@@ -28,6 +34,7 @@ import {
   readNumberField,
   type RuleField,
 } from "./program-editor.js";
+import { useProgramKind } from "./program-kind.js";
 import {
   actionPickGroups,
   actionTargetStep,
@@ -250,17 +257,22 @@ function GroupPills({
  * The description each cell of the grid of `field` shows under its name while the switch „Objaśnienia”
  * is on (D-486): an action's or a condition's from its row of the data, and a target's from the row of
  * its item, a resource's being the item's of the same identifier (D-444); none for a place of the gear,
- * the target of „Miejsce wyposażenia”, whose data hold no description.
+ * the target of „Miejsce wyposażenia”, whose data hold no description. A camp program has its own
+ * where the camp is another place than a map.
  */
 function cellDescriptions(
   field: RuleField,
   condition: Condition | GonePart | null,
+  programKind: ProgramKind,
 ): (value: string) => string | null {
   switch (field) {
     case "condition":
-      return (value) => CONDITIONS[value as Condition["kind"]].description;
+      return (value) =>
+        programConditionDef(programKind, value as Condition["kind"])
+          .description;
     case "action":
-      return (value) => ACTIONS[value as Action["kind"]].description;
+      return (value) =>
+        programActionDef(programKind, value as Action["kind"]).description;
     case "conditionTarget":
       if (
         condition !== null &&
@@ -289,7 +301,8 @@ function DirectionRow({
   onChoose: (value: string) => void;
 }) {
   if (isGonePart(condition)) return null;
-  const { directions }: ConditionDef = CONDITIONS[condition.kind];
+  // The words of a direction are the same in both kinds of program.
+  const { directions } = programConditionDef("map", condition.kind);
   if (directions === undefined) return null;
   const plain = { value: "plain", text: directions.plain };
   const opposite = { value: "opposite", text: directions.opposite };
@@ -318,12 +331,13 @@ function NumberRow({
   condition: Condition | GonePart;
   onCommit: (value: number) => void;
 }) {
+  const programKind = useProgramKind();
   // A gone condition has no number, so none is drawn for it (D-547).
   if (isGonePart(condition)) return null;
-  const number = conditionNumber(condition.kind);
+  const number = conditionNumber(condition.kind, programKind);
   if (number === null || !("value" in condition)) return null;
   // The unit comes from the condition's data, beside the field and not in the field itself.
-  const def: ConditionDef = CONDITIONS[condition.kind];
+  const def = programConditionDef(programKind, condition.kind);
   return (
     <div className="rule-panel-field">
       <span className="rule-panel-label">{FIELD_LABELS.number}</span>
@@ -359,7 +373,7 @@ type PickEdits = {
 
 /**
  * The pick of the condition `condition` of the open row, which unfolds under the row (D-306, D-290):
- * the names of the four groups over the cells of the group shown, the switch of the direction, the
+ * the names of the groups over the cells of the group shown, the switch of the direction, the
  * number and the target where the condition has them, and „Gotowe z warunkiem”.
  */
 export function ConditionPickView({
@@ -376,7 +390,8 @@ export function ConditionPickView({
   condition: Condition | GonePart;
   onCommitNumber: (value: number) => void;
 }) {
-  const groups = conditionPickGroups(state, condition);
+  const programKind = useProgramKind();
+  const groups = conditionPickGroups(state, condition, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
   return (
@@ -391,7 +406,11 @@ export function ConditionPickView({
         key={shown}
         label={FIELD_LABELS.condition}
         cells={groups.find((each) => each.id === shown)?.cells ?? []}
-        describe={described ? cellDescriptions("condition", condition) : null}
+        describe={
+          described
+            ? cellDescriptions("condition", condition, programKind)
+            : null
+        }
         onChoose={(value) => onChoose("condition", value)}
       />
       <DirectionRow
@@ -408,7 +427,9 @@ export function ConditionPickView({
             label={FIELD_LABELS.conditionTarget}
             cells={targets.map((cell) => ({ ...cell, time: null, note: null }))}
             describe={
-              described ? cellDescriptions("conditionTarget", condition) : null
+              described
+                ? cellDescriptions("conditionTarget", condition, programKind)
+                : null
             }
             onChoose={(value) => onChoose("conditionTarget", value)}
           />
@@ -451,6 +472,7 @@ export function ActionRow({
   described: boolean;
   onToggle: () => void;
 }) {
+  const programKind = useProgramKind();
   const value = actionRowText(state, action);
   // A gone action has no icon, time or description to draw: it has no kind (D-547).
   const gone = isGonePart(action);
@@ -472,7 +494,7 @@ export function ActionRow({
       </div>
       {described && !gone ? (
         <p className="rule-panel-action-description">
-          {ACTIONS[action.kind].description}
+          {programActionDef(programKind, action.kind).description}
         </p>
       ) : null}
     </div>
@@ -481,7 +503,7 @@ export function ActionRow({
 
 /**
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
- * the names of the seven groups over the cells of the group shown, and, where the action takes a
+ * the names of the groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
  * so. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
  * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
@@ -495,7 +517,8 @@ export function ActionPickView({
   onChoose,
   onDone,
 }: PickEdits & { state: GameState; action: Action | GonePart }) {
-  const groups = actionPickGroups(state, action);
+  const programKind = useProgramKind();
+  const groups = actionPickGroups(state, action, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const step = actionTargetStep(state, action);
   return (
@@ -514,7 +537,9 @@ export function ActionPickView({
         label={FIELD_LABELS.action}
         cells={groups.find((each) => each.id === shown)?.cells ?? []}
         icon={(value) => ACTIONS[value as Action["kind"]].icon}
-        describe={described ? cellDescriptions("action", null) : null}
+        describe={
+          described ? cellDescriptions("action", null, programKind) : null
+        }
         onChoose={(value) => onChoose("action", value)}
       />
       {step.takesTarget ? (
@@ -525,7 +550,11 @@ export function ActionPickView({
           <PickGrid
             label={FIELD_LABELS.actionTarget}
             cells={step.cells}
-            describe={described ? cellDescriptions("actionTarget", null) : null}
+            describe={
+              described
+                ? cellDescriptions("actionTarget", null, programKind)
+                : null
+            }
             onChoose={(value) => onChoose("actionTarget", value)}
           />
         </>

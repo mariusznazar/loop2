@@ -288,8 +288,9 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
         "character-portrait character-portrait-head",
         "character-header-who",
         "character-header-act",
+        "character-programs",
       ],
-      "the picture at the left, the facts beside it and the button at the right",
+      "the picture at the left, the facts beside it, the button at the right and the lists of programs under them",
     );
     const who = header.querySelector(".character-header-who");
     assert.deepEqual(
@@ -789,7 +790,7 @@ test("„Wybierz mapę →” is a link to the catalogue of maps with the look o
   // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
-    const place = headerOf(page.root).lastElementChild;
+    const place = headerOf(page.root).children[2];
     assert.equal(place.className, "character-header-act");
     const link = place.firstElementChild;
     assert.equal(place.children.length, 1);

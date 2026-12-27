@@ -234,7 +234,7 @@ function coveringCondition(covering: CoveringRow): {
   if (shown.length === 0)
     return { text: conditionSentence(covering.condition), bare: true };
   const words = shown.length > 1 ? joinedSentence : conditionSentence;
-  return { text: shown.map(words).join(" i "), bare: false };
+  return { text: shown.map((each) => words(each)).join(" i "), bare: false };
 }
 
 /**

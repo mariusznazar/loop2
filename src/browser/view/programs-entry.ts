@@ -13,6 +13,7 @@ import {
   programById,
   renameProgram,
 } from "../sim/programs.js";
+import { knowsCampAction } from "../sim/camp-programs.js";
 import type { GameResult } from "../sim/game.js";
 import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState, ProgramId } from "../sim/types.js";
@@ -71,6 +72,7 @@ export function createProgramsEntry(
         reset: ResetState;
         restore: RestoreState;
         copyUnsaved: boolean;
+        offersCamp: boolean;
       } | null = null;
 
       /**
@@ -113,12 +115,14 @@ export function createProgramsEntry(
         const resetState = reset.state();
         const restoreState = restore.state();
         const copyUnsaved = copyHasUnsavedChanges(state);
+        const offersCamp = knowsCampAction(state.understanding);
         if (
           drawn?.programs === state.programs &&
           drawn.chosenId === chosenId &&
           drawn.reset === resetState &&
           drawn.restore === restoreState &&
-          drawn.copyUnsaved === copyUnsaved
+          drawn.copyUnsaved === copyUnsaved &&
+          drawn.offersCamp === offersCamp
         )
           return;
         drawn = {
@@ -127,10 +131,12 @@ export function createProgramsEntry(
           reset: resetState,
           restore: restoreState,
           copyUnsaved,
+          offersCamp,
         };
         list.update({
           programs: state.programs,
           chosenId,
+          offersCamp,
           reset: reset.view(copyUnsaved, restoreState.waiting),
           restore: restore.view(resetState.waiting),
         });
@@ -181,8 +187,8 @@ export function createProgramsEntry(
           onRestoreConfirm: restore.confirm,
           onRestoreWithdraw: restore.withdraw,
         },
-        onCreate() {
-          addAndOpen((state) => createProgram(state));
+        onCreate(kind) {
+          addAndOpen((state) => createProgram(state, kind));
         },
         // „Kopiuj” appends the program it makes at the end of the list and opens it, as „Nowy program” does (D-167).
         onCopy(programId) {

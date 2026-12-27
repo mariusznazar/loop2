@@ -81,6 +81,7 @@ import {
   withActionResource,
   type RuleField,
 } from "./program-editor.js";
+import { useProgramKind } from "./program-kind.js";
 import {
   ActionPickView,
   ActionRow,
@@ -507,6 +508,7 @@ export function RulePanelView({
   // The name typed into the group's name field while it has the focus; null while it has none.
   const [name, setName] = useState<string | null>(null);
 
+  const programKind = useProgramKind();
   const own = useRef<HTMLElement>(null);
   const crumbId = useId();
   const described = useDescribed(descriptions);
@@ -654,7 +656,9 @@ export function RulePanelView({
         onBack={close}
       />
       {rule === undefined ? null : (
-        <p className="rule-panel-sentence">{ruleAsSentence(rule)}</p>
+        <p className="rule-panel-sentence">
+          {ruleAsSentence(rule, programKind)}
+        </p>
       )}
       {index === null ? (
         <>

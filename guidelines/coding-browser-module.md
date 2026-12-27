@@ -22,6 +22,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/camp-picture.ts` | copy | — |
 | `src/browser/view/camp.tsx` | copy | — |
 | `src/browser/view/character-entry.ts` | copy | — |
+| `src/browser/view/character-programs.tsx` | copy | — |
 | `src/browser/view/character-screen.tsx` | copy | — |
 | `src/browser/view/character-skills.ts` | copy | — |
 | `src/browser/view/chronicle-entries.ts` | copy | — |
@@ -67,6 +68,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/previous-save-lines.ts` | copy | — |
 | `src/browser/view/program-editor.ts` | copy | — |
 | `src/browser/view/program-head.tsx` | copy | — |
+| `src/browser/view/program-kind.ts` | copy | — |
 | `src/browser/view/program-list.tsx` | copy | — |
 | `src/browser/view/program-panel-acts.ts` | copy | — |
 | `src/browser/view/program-panel-parts.ts` | copy | — |

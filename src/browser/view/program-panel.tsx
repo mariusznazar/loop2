@@ -30,12 +30,19 @@ import { standingMarks } from "../sim/fault-marks.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
 import { mapRunEnded } from "../sim/run-end.js";
-import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
+import {
+  copyHasUnsavedChanges,
+  isLastMapProgram,
+  mapProgramById,
+  programById,
+  programsOfKind,
+} from "../sim/programs.js";
 import type {
   GameState,
   GroupId,
   Program,
   ProgramId,
+  ProgramKind,
   RuleId,
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
@@ -43,6 +50,7 @@ import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { offeredItems } from "./program-editor.js";
 import { useOpenRule } from "./open-rule.js";
 import { ProgramsHead, RunHead } from "./program-head.js";
+import { ProgramKindContext } from "./program-kind.js";
 import { useNaming } from "./program-naming.js";
 import {
   COPY_VALUE,
@@ -77,7 +85,7 @@ export type ProgramPanelControls = {
   createProgram(): void;
   /** „Zapisz” of „Zmień nazwę”, called only with a name the name rule takes. */
   renameProgram(programId: ProgramId, name: string): void;
-  /** „Usuń” of the program shown, called only while the list holds more than one program. */
+  /** „Usuń” of the program shown, never called for the last map program. */
   deleteProgram(programId: ProgramId): void;
   /** „Zapisz w programie”, called only while the copy has unsaved changes and its program is on the list. */
   saveCopy(): void;
@@ -203,8 +211,8 @@ function asPlayed(state: GameState, shown: ShownProgram): ShownProgram {
  * Which program the panel shows after the simulation call that took `previous` to `state` and
  * produced `events` (D-166, D-173, D-384): at a map run started, by a send or „Restart”, the copy,
  * and the same for the first state shown when it holds a map run, as a loaded game state may
- * (D-212); at a map run's end, the copy's program, or the first of the list where it is gone; a copy
- * shown without a map run or a saved program gone from the list gives way to the first of the list;
+ * (D-212); at a map run's end, the copy's program, or the first map program where it is gone; a copy
+ * shown without a map run or a saved program gone from the list gives way to the first map program;
  * otherwise what was shown. During a map run the copy's program is never given as a saved one: it is
  * the copy (D-166, D-384). Pure.
  */
@@ -216,7 +224,7 @@ export function nextShown(
 ): ShownProgram {
   const first: ShownProgram = {
     kind: "saved",
-    programId: state.programs[0].id,
+    programId: programsOfKind(state.programs, "map")[0].id,
   };
   if (
     state.run &&
@@ -231,26 +239,35 @@ export function nextShown(
   if (shown.kind === "copy") return state.run ? shown : first;
   return asPlayed(
     state,
-    programById(state.programs, shown.programId) ? shown : first,
+    mapProgramById(state.programs, shown.programId) ? shown : first,
   );
 }
 
 /**
- * The program the editor shows and the counts beside its rules (D-93): the copy with the counts of
+ * The program the editor shows, its kind and the counts beside its rules (D-93): the copy with the counts of
  * the map run, a saved program during a map run with none, and outside a map run a saved program
  * with the counts only where they stand beside it. Pure.
  */
 export function shownContent(
   state: GameState,
   shown: ShownProgram,
-): { program: Program; counts: GameState["ruleCounts"] } {
+): {
+  program: Program;
+  programKind: ProgramKind;
+  counts: GameState["ruleCounts"];
+} {
   if (shown.kind === "copy" && state.run)
-    return { program: state.run.copy.program, counts: state.ruleCounts };
+    return {
+      program: state.run.copy.program,
+      programKind: "map",
+      counts: state.ruleCounts,
+    };
   const saved =
     (shown.kind === "saved" && programById(state.programs, shown.programId)) ||
     state.programs[0];
   return {
     program: saved.program,
+    programKind: saved.kind,
     counts:
       !state.run && state.countsProgram === saved.id ? state.ruleCounts : null,
   };
@@ -281,7 +298,7 @@ function canSwitchTo(
   return (
     run !== null &&
     !mapRunEnded(run) &&
-    programById(state.programs, shown.programId) !== undefined
+    mapProgramById(state.programs, shown.programId) !== undefined
   );
 }
 
@@ -317,7 +334,7 @@ type ProgramPanelViewProps = {
 /**
  * The panel drawn from the game state and the program shown. In `run` mode it holds the list
  * „Program:”, the actions of the list, the copy's section and the name field above the editor; in
- * `programs` mode the sentence of a waiting map run, the program's name and its trip plan. Both hold
+ * `programs` mode the sentence above the editor, the program's name and, for a map program, its trip plan. Both hold
  * the rule list, which the editing of a rule or of a group takes the place of while it is open.
  */
 export function ProgramPanelView({
@@ -342,6 +359,11 @@ export function ProgramPanelView({
   const editing = useRef<HTMLDivElement>(null);
   const run = state.run;
   const content = shownContent(state, shown);
+  const { programKind } = content;
+  // The camp is another place than the map of a map run, so the picks, times and prices of a camp
+  // program are read as with no map run going on (D-992).
+  const editorState =
+    programKind === "camp" && run !== null ? { ...state, run: null } : state;
   const { followed, openRule, closeRule } = useOpenRule({
     key,
     program: content.program,
@@ -372,10 +394,12 @@ export function ProgramPanelView({
   const folded = memory.get(key) ?? NO_GROUPS;
 
   function remove(): void {
-    if (shown.kind !== "saved" || state.programs.length === 1) return;
+    if (shown.kind !== "saved") return;
+    const saved = programById(state.programs, shown.programId);
+    if (saved === undefined || isLastMapProgram(state.programs, saved)) return;
     actions.deleteProgram(shown.programId);
     // A button gone, where the panel then shows the program the character plays, or disabled, with one
-    // program left, loses focus: focus goes to the list.
+    // map program left, loses focus: focus goes to the list.
     if (deleteButton.current === null || deleteButton.current.disabled)
       list.current?.focus();
   }
@@ -404,7 +428,7 @@ export function ProgramPanelView({
   const rulePanel =
     followed !== null ? (
       <RulePanelView
-        state={state}
+        state={editorState}
         program={content.program}
         open={followed}
         copy={copyShown}
@@ -419,7 +443,7 @@ export function ProgramPanelView({
   // The advice of a common condition (D-810) goes to the tracker with the closing of an editing, and the sentence
   // of its first rule carries the mark the step lights up; a panel that leaves the screen takes its advice away.
   // The sentence, not the row: the row carries the mark of its amber bar in the same attribute (D-527).
-  const advice = advisedGroup(content.program, folded);
+  const advice = advisedGroup(content.program, folded, programKind);
   const wasEditing = useRef(false);
   useEffect(() => {
     const closed = wasEditing.current && !editingStands;
@@ -472,7 +496,7 @@ export function ProgramPanelView({
     );
 
   return (
-    <>
+    <ProgramKindContext value={programKind}>
       {head}
       <div
         className="program-editing"
@@ -481,7 +505,7 @@ export function ProgramPanelView({
           ? { [TUTORIAL_MARKS.element]: "runEmptyProgram" }
           : {})}
       >
-        {mode === "programs" ? (
+        {mode === "programs" && programKind === "map" ? (
           <TripPlanView
             key={key}
             program={content.program}
@@ -491,7 +515,7 @@ export function ProgramPanelView({
         ) : null}
         {rulePanel ?? (
           <RuleListView
-            state={state}
+            state={editorState}
             program={content.program}
             counts={content.counts}
             folded={folded}
@@ -507,7 +531,7 @@ export function ProgramPanelView({
           />
         )}
       </div>
-    </>
+    </ProgramKindContext>
   );
 }
 

@@ -34,6 +34,7 @@ import {
   ruleNumber,
   type RuleField,
 } from "./program-editor.js";
+import { useProgramKind } from "./program-kind.js";
 import type { RuleDrag } from "./rule-drag.js";
 import {
   actionSentence,
@@ -170,6 +171,8 @@ export type PlaqueRules = { now: RuleId | null; next: RuleId | null };
 /** The edits a group's actions and its collapser ask of the list. */
 export type ListEdits = {
   add: (group: RuleGroup) => void;
+  /** Whether „+ reguła” has an action to start a rule from, so that it stands active. */
+  adds: boolean;
   toggleFold: (id: GroupId) => void;
 };
 
@@ -403,6 +406,7 @@ type RowProps = {
  */
 function RuleRow({ parts, group, groupIndex, index }: RowProps) {
   const { state, counts, signs, drag, track, onOpen, pick } = parts;
+  const programKind = useProgramKind();
   const each = group.rules[index];
   const mark = pick?.marks.get(`rule:${each.id}`);
   const fault: RuleFault | undefined = parts.faults[each.id];
@@ -467,7 +471,9 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
           <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
           <span className="rule-sentence">
             <span className="rule-condition">
-              <SentenceParts pieces={conditionParts(each.condition)} />
+              <SentenceParts
+                pieces={conditionParts(each.condition, programKind)}
+              />
             </span>
             <span className="rule-line">
               <span className="rule-arrow">→</span>
@@ -542,6 +548,7 @@ type GroupProps = {
  */
 function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const { counts, folded, signs, drag, track, onOpen, edits, pick } = parts;
+  const programKind = useProgramKind();
   const summary = groupSummary(group, counts);
   const isFolded = folded.includes(group.id);
   // The mark stands in a folded header only, when one of the group's rules has a fault (D-305).
@@ -609,7 +616,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
             )}
           </span>
           <span className="rule-list-condition">
-            <SentenceParts pieces={conditionParts(group.condition)} />
+            <SentenceParts
+              pieces={conditionParts(group.condition, programKind)}
+            />
           </span>
         </span>
       </RowText>
@@ -653,6 +662,7 @@ export function GroupSection({ parts, group, groupIndex }: GroupProps) {
               kind="action"
               variant="small"
               buttonRef={track(`group:${group.id}:add`)}
+              disabled={!edits.adds}
               onClick={() => edits.add(group)}
             />
           </div>

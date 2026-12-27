@@ -612,7 +612,7 @@ test("where the picked character stops taking a pick the pick passes to the firs
   await withPage(async (page) => {
     const base = solved(createProgram(teamOf("Ala", "Bob", "Cyryl")).state);
     const [, second] = base.programs;
-    const state = { ...base, pickedPrograms: { 2: second.id } };
+    const state = { ...base, mapPrograms: { 2: second.id } };
     const { screen } = await mount(page, propsOf(state, "forest"));
     await press(tileOf(page.root, "Bob"));
     assert.deepEqual(pickedNames(page.root), ["Bob"]);
@@ -727,12 +727,12 @@ test("where the character of a waiting map run is the one that would be picked t
 // and a change hands the page the character and the program picked. Catches a list of another character
 // than the picked one, and a pick handed for the wrong character.
 test("the list „Program” is the picked character's, shows its program in the order of the player's list and a change hands the page the pick", async () => {
-  // decision: D-170 "The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329)."
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
+  // decision: D-170 "The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329)."
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [first, second] = state.programs;
-    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    const picked = { ...state, mapPrograms: { 2: second.id } };
     const { calls } = await mount(page, propsOf(picked, "forest"));
     assert.equal(
       all(page.root, "select").length,
@@ -932,7 +932,7 @@ test("„Wejdź jako {imię} →” is the large main button, and its click hand
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [, second] = state.programs;
-    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    const picked = { ...state, mapPrograms: { 2: second.id } };
     const { calls } = await mount(page, propsOf(picked, "forest"));
     const button = mainButton(page.root);
     assert.equal(button.textContent, "Wejdź jako Ala →");
@@ -1117,7 +1117,7 @@ test("beside the list „Program” stands the badge for twelve of twelve and �
     assert.deepEqual(markOf(page.root), ["9 z 12", ""], "„{n} z 12” in text");
 
     // The list shows another program: the mark of the program judged does not stand.
-    const picked = { ...base, pickedPrograms: { 1: second.id } };
+    const picked = { ...base, mapPrograms: { 1: second.id } };
     await inAct(() => screen.update(on(picked, "forest")));
     assert.equal(markOf(page.root), null);
     cache.remember(
@@ -1507,7 +1507,7 @@ test("a result stands through draws and goes where another program or another ch
       pick: (shown, characterId, programId) =>
         shown.update(
           propsOf(
-            { ...state, pickedPrograms: { [characterId]: programId } },
+            { ...state, mapPrograms: { [characterId]: programId } },
             "forest",
           ),
         ),
@@ -1609,7 +1609,7 @@ test("a result stands only while the list shows the program it was judged for an
     assert.ok(resultOf(page.root), "precondition: the result stands");
     await inAct(() =>
       screen.update(
-        propsOf({ ...state, pickedPrograms: { 1: second.id } }, "forest"),
+        propsOf({ ...state, mapPrograms: { 1: second.id } }, "forest"),
       ),
     );
     assert.equal(resultOf(page.root), null, "the list shows another program");
@@ -1805,10 +1805,10 @@ async function judgeFirst(page, store) {
 test("the entry judges through the store's act, gives the record of the judging for the character, program and map to the cache, and takes no result into the store", async () => {
   // decision: D-409 "An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock and passes the time elapsed to the simulation before the act runs, so no act reads the clock itself before it calls the simulation."
   // decision: D-440 "A judging, the one „Puść w pętlę” runs included (D-243), replaces the judging remembered for its character, program and map."
-  // decision: D-170 "The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329)."
+  // decision: D-170 "The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329)."
   await withPage(async (page) => {
     const before = createProgram(teamOf("Ala")).state;
-    const state = { ...before, pickedPrograms: { 1: before.programs[1].id } };
+    const state = { ...before, mapPrograms: { 1: before.programs[1].id } };
     const store = standInStore(state);
     const storage = mapStorage();
     const cache = cacheOn(storage, state);
@@ -2391,7 +2391,7 @@ test("the waiting second click goes where another program is picked, a new judgi
       pick: (shown, characterId, programId) =>
         shown.update(
           propsOf(
-            { ...state, pickedPrograms: { [characterId]: programId } },
+            { ...state, mapPrograms: { [characterId]: programId } },
             "forest",
           ),
         ),
@@ -2862,7 +2862,7 @@ test("the bar of the phone stands on the page of a map after the card, with the 
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [first, second] = state.programs;
-    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    const picked = { ...state, mapPrograms: { 2: second.id } };
     await mount(page, propsOf(picked, "forest"));
     assert.equal(all(page.root, ".maps-phone-bar").length, 1, "one bar");
     assert.ok(
@@ -2903,7 +2903,7 @@ test("the click on „Wejdź →” of the bar hands the page the picked charact
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [, second] = state.programs;
-    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    const picked = { ...state, mapPrograms: { 2: second.id } };
     const { calls } = await mount(page, propsOf(picked, "forest"));
     assert.ok(phoneBar(page.root), "precondition: the bar stands");
     await press(phoneBarButton(page.root));
