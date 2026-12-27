@@ -35,7 +35,7 @@ const KICK = { kind: "kick" };
 const DODGE = { kind: "dodge" };
 // A map run starts with an empty backpack, so of the first two one holds and one does not.
 const YES = { kind: "itemBelow", item: "stick", value: 5 };
-const NO = { kind: "itemAtLeast", item: "stick", value: 1 };
+const NO = { kind: "itemBelow", item: "stick", value: 1, opposite: true };
 const COLD_ENERGY = { kind: "natureEnergyBelow", value: 30 };
 
 const rule = (id, condition, action) => ({ id, condition, action });
@@ -69,7 +69,7 @@ function sentWith(groups, understanding) {
   return send(set, SENT, T0).state;
 }
 
-/** The full Understanding less the condition „Energia natury poniżej” and the item „mech”. */
+/** The full Understanding less the condition „Energia natury” and the item „mech”. */
 function withoutEnergyAndMoss() {
   const full = fullUnderstanding();
   return {
@@ -265,7 +265,7 @@ test("a rule with a part outside the repertoire shows amber with the first such 
 
   assert.deepEqual(judgement.rules[11], {
     bar: "blocked",
-    reason: "jeszcze nieodkryte: Energia natury poniżej",
+    reason: "jeszcze nieodkryte: Energia natury",
   });
   assert.deepEqual(judgement.rules[12], {
     bar: "blocked",

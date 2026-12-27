@@ -412,12 +412,12 @@ test("the window of the first bracket holds its text, and its example is a condi
   assert.equal(window.heading, "Nowe · nawiasy");
   assert.equal(window.title, "Warunki w ramkach");
   assert.equal(plain(window.text), BRACKET_TEXT);
-  // the drawing: all of [at least 1 stick, any of [temperature below 36,5, campfire left below 20]],
+  // the drawing: all of [„Zapas co najmniej” 1 stick, any of [temperature below 36,5, campfire left below 20]],
   // marked ✓ ✓ ✗
   assert.deepEqual(window.example.condition, {
     connective: "all",
     parts: [
-      { kind: "itemAtLeast", item: "stick", value: 1 },
+      { kind: "itemBelow", item: "stick", value: 1, opposite: true },
       {
         connective: "any",
         parts: [

@@ -23,6 +23,8 @@
 // - a condition whose kind the data do not list: a condition whose `kind` is no key of CONDITIONS
 //   (an action's kind included); an action likewise against ACTIONS; a missing `kind` or one that
 //   is no string is no listed kind either;
+// - `opposite` names the second direction of a condition, and „Zawsze” has none, so `always` with
+//   `opposite` is no condition of the closed list and is refused as an unlisted kind is;
 // - refuses: `setProgram`, the simulation's function that replaces the program, does not take the
 //   program in -- it throws, or the state it returns holds the program the state had before,
 //   unchanged (written out below as BASE); the program the state holds is the copy of the map run
@@ -181,6 +183,7 @@ const ACTION_KINDS = [
 ];
 
 const ALWAYS = { kind: "always" };
+const OPPOSITE_ALWAYS = { kind: "always", opposite: true };
 
 function rule(condition, action) {
   return { condition, action };
@@ -199,6 +202,10 @@ const VALID = programWithRules([
   rule({ kind: "natureEnergyBelow", value: 30 }, { kind: "wander" }),
   rule({ kind: "itemBelow", item: "berry", value: 8 }, { kind: "wander" }),
   rule({ kind: "itemAtLeast", item: "berry", value: 3 }, { kind: "wander" }),
+  rule(
+    { kind: "itemBelow", item: "berry", value: 3, opposite: true },
+    { kind: "wander" },
+  ),
   rule({ kind: "backpackRoomBelow", value: 1 }, { kind: "wander" }),
   rule({ kind: "campfireLeftBelow", value: 20 }, { kind: "wander" }),
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
@@ -367,6 +374,19 @@ function offers() {
       }
     }
   }
+  for (const [shape, condition] of [
+    ["bare", OPPOSITE_ALWAYS],
+    ...joinedShapes(OPPOSITE_ALWAYS),
+  ]) {
+    found.push([
+      `„Zawsze” with a direction ${shape}`,
+      programWithRules([
+        valid[0],
+        rule(condition, { kind: "explore" }),
+        valid[2],
+      ]),
+    ]);
+  }
   for (const kind of UNLISTED_ACTION_KINDS) {
     for (const fields of [{}, PLAUSIBLE_FIELDS]) {
       const bad = rule(ALWAYS, withKind(kind, fields));
@@ -434,6 +454,14 @@ function groupPrograms() {
         invalid.push(candidate);
       }
     }
+  }
+  for (const condition of [
+    OPPOSITE_ALWAYS,
+    ...joinedShapes(OPPOSITE_ALWAYS).map(([, shaped]) => shaped),
+  ]) {
+    const candidate = structuredClone(valid);
+    candidate.groups[3].condition = condition;
+    invalid.push(candidate);
   }
   return [valid, joinedValid, invalid];
 }
