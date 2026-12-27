@@ -1,0 +1,57 @@
+tables 2 2; header1 ['Map', 'Program', 'Solved (seeds 1-500)', 'Median game minutes of solved runs', 'Deaths by cause', 'Runs at the cap']
+['Map', 'Best share (seeds 1-500)', 'Can be solved', 'Opener', "Opener's best share", "Best share with the opener's character", 'Harder than the opener']
+Skraj lasu | 97 % | yes | — | — | — | —
+Las | 94 % | yes | Skraj lasu | 97 % | 71.8 % | yes
+Las — głębiej | 92.8 % | yes | Las | 94 % | 92.8 % | yes
+Las — wataha | 46.6 % | yes | Las — głębiej | 92.8 % | 46.6 % | yes
+Las — głębiej II | 90 % | yes | Las — głębiej | 92.8 % | 90 % | yes
+Las — głębiej III | 81.8 % | yes | Las — głębiej II | 90 % | 81.8 % | yes
+Las — głębiej IV | 68.2 % | yes | Las — głębiej III | 81.8 % | 68.2 % | yes
+Las — wyręb | 83 % | yes | Las — głębiej IV | 68.2 % | 51 % | yes
+Las — wyręb II | 80.8 % | yes | Las — wyręb | 83 % | 80.8 % | yes
+Pustkowie | 100 % | yes | Las | 94 % | 86.4 % | yes
+Pustkowie — legowisko | 98 % | yes | Pustkowie | 100 % | 98 % | yes
+Pustkowie — legowisko II | 94.8 % | yes | Pustkowie — legowisko | 98 % | 94.8 % | yes
+Pustkowie II | 96.2 % | yes | Pustkowie | 100 % | 96.2 % | yes
+Pustkowie III | 91.8 % | yes | Pustkowie II | 96.2 % | 91.8 % | yes
+Zbocze | 80.6 % | yes | Las — głębiej | 92.8 % | 81.8 % | yes
+Zbocze — grań | 99 % | yes | Zbocze | 80.6 % | 23.8 % | yes
+Zbocze — grań II | 94.2 % | yes | Zbocze — grań | 99 % | 94.2 % | yes
+Zbocze — grań III | 85.4 % | yes | Zbocze — grań II | 94.2 % | 85.4 % | yes
+Zbocze II | 99.4 % | yes | Zbocze | 80.6 % | 64.8 % | yes
+Zbocze III | 95.8 % | yes | Zbocze II | 99.4 % | 95.8 % | yes
+Las — polana | 43.2 % | yes | Zbocze | 22 % | 9.6 % | yes
+Las — polana II | 49.8 % | yes | Las — polana | 43.2 % | 31 % | yes
+Zbocze — rumowisko | 21.8 % | yes | Zbocze | 22 % | 1.4 % | yes
+Zbocze — rumowisko II | 13.8 % | yes | Zbocze — rumowisko | 21.8 % | 11.2 % | yes
+Zbocze — przełęcz | 25.4 % | yes | Zbocze | 22 % | 0 % | yes
+Zbocze — przełęcz II | 21.8 % | yes | Zbocze — przełęcz | 25.4 % | 11.2 % | yes
+Las — wilczy trop | 23 % | yes | Zbocze | 22 % | 12 % | yes
+Las — wilczy trop II | 17.8 % | yes | Las — wilczy trop | 23 % | 14 % | yes
+Zbocze — żleb | 43.4 % | yes | Zbocze | 22 % | 0 % | yes
+Zbocze — żleb II | 40 % | yes | Zbocze — żleb | 43.4 % | 40 % | yes
+Las — matecznik | 79 % | yes | Las — wataha | 46.6 % | 0 % | yes
+Las — jar | 99.8 % | yes | Las — wataha | 46.6 % | 37.6 % | yes
+Martwa strefa | 80.4 % | yes | Las — jar | 99.8 % | 80.4 % | yes
+Martwa strefa II | 71 % | yes | Martwa strefa | 80.4 % | 71 % | yes
+Martwa strefa III | 38 % | yes | Martwa strefa II | 71 % | 38 % | yes
+Las — jar II | 94 % | yes | Las — jar | 99.8 % | 94 % | yes
+Las — jar III | 83.6 % | yes | Las — jar II | 94 % | 83.6 % | yes
+Las — wataha II | 100 % | yes | Las — wataha | 46.6 % | 42 % | yes
+Las — wataha III | 93 % | yes | Las — wataha II | 100 % | 93 % | yes
+new maps: ['Zbocze — żleb', 'Zbocze — żleb II']
+NEWBEST ['Zbocze — żleb', 'P56', '43.4 %', '690', 'combat 96, cold 186, hunger 1', '0']
+NEWBEST ['Zbocze — żleb II', 'P57', '40 %', '751', 'combat 101, cold 198, hunger 1', '0']
+rows after first table: 39
+--- base other
+Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (Skraj lasu: no manual run; Las: 2 manual runs; Las — głębiej: 4 manual runs; Las — wataha: 4 manual runs; Las — głębiej II: 4 manual runs; Las — głębiej III: 4 manual runs; Las — głębiej IV: 4 manual runs; Las — wyręb: 5 manual runs; Las — wyręb II: 5 manual runs; Pustkowie: 3 manual runs; Pustkowie — legowisko: 3 manual runs; Pustkowie — legowisko II: 3 manual runs; Pustkowie II: 3 manual runs; Pustkowie III: 3 manual runs; Zbocze: 17 manual runs; Zbocze — grań: 19 manual runs; Zbocze — grań II: 19 manual runs; Zbocze — grań III: 19 manual runs; Zbocze II: 19 manual runs; Zbocze III: 19 manual runs; Las — polana: 15 manual runs; Las — polana II: 15 manual runs; Zbocze — rumowisko: 15 manual runs; Zbocze — rumowisko II: 15 manual runs; Zbocze — przełęcz: 15 manual runs; Zbocze — przełęcz II: 15 manual runs; Las — wilczy trop: 15 manual runs; Las — wilczy trop II: 15 manual runs; Las — matecznik: 20 manual runs; Las — jar: 19 manual runs; Martwa strefa: 30 manual runs; Martwa strefa II: 30 manual runs; Martwa strefa III: 30 manual runs; Las — jar II: 19 manual runs; Las — jar III: 19 manual runs; Las — wataha II: 4 manual runs; Las — wataha III: 19 manual runs).
+Worn enchanted: Zbocze — grań, P40: kaftan ze skóry (warmth); Zbocze — grań, P42: tłuk (flame); Zbocze — grań II, P40: kaftan ze skóry (warmth); Zbocze — grań II, P42: tłuk (flame); Zbocze — grań III, P40: kaftan ze skóry (warmth); Zbocze — grań III, P42: tłuk (flame); Zbocze II, P40: kaftan ze skóry (warmth); Zbocze II, P42: tłuk (flame); Zbocze III, P40: kaftan ze skóry (warmth); Zbocze III, P42: tłuk (flame); Las — matecznik, P40: kaftan ze skóry (warmth); Las — matecznik, P42: tłuk (flame); Las — jar, P40: kaftan ze skóry (warmth); Las — jar, P42: tłuk (flame); Martwa strefa, P40: kaftan ze skóry (warmth); Martwa strefa, P42: tłuk (flame); Martwa strefa II, P40: kaftan ze skóry (warmth); Martwa strefa II, P42: tłuk (flame); Martwa strefa III, P40: kaftan ze skóry (warmth); Martwa strefa III, P42: tłuk (flame); Las — jar II, P40: kaftan ze skóry (warmth); Las — jar II, P42: tłuk (flame); Las — jar III, P40: kaftan ze skóry (warmth); Las — jar III, P42: tłuk (flame); Las — wataha II, P40: kaftan ze skóry (warmth); Las — wataha II, P42: tłuk (flame); Las — wataha III, P40: kaftan ze skóry (warmth); Las — wataha III, P42: tłuk (flame).
+Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana, Las — polana II, Zbocze — rumowisko, Zbocze — rumowisko II, Zbocze — przełęcz, Zbocze — przełęcz II, Las — wilczy trop, Las — wilczy trop II.
+Every rule of the best program usable by the character built for its map: 37 maps checked, none failed.
+Fingerprint of the game: e9e19875e43beaff9ff567ac57b8b6f1e76a41ed47a790fc281b94fcf73ec282
+Fingerprint of the instrument: 8ae5fd8fa96a591c38a4f697a82a7afe319acd21206df3149de0d0cfaad93204
+--- after other
+Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (Skraj lasu: no manual run; Las: 2 manual runs; Las — głębiej: 4 manual runs; Las — wataha: 4 manual runs; Las — głębiej II: 4 manual runs; Las — głębiej III: 4 manual runs; Las — głębiej IV: 4 manual runs; Las — wyręb: 5 manual runs; Las — wyręb II: 5 manual runs; Pustkowie: 3 manual runs; Pustkowie — legowisko: 3 manual runs; Pustkowie — legowisko II: 3 manual runs; Pustkowie II: 3 manual runs; Pustkowie III: 3 manual runs; Zbocze: 17 manual runs; Zbocze — grań: 19 manual runs; Zbocze — grań II: 19 manual runs; Zbocze — grań III: 19 manual runs; Zbocze II: 19 manual runs; Zbocze III: 19 manual runs; Las — polana: 15 manual runs; Las — polana II: 15 manual runs; Zbocze — rumowisko: 15 manual runs; Zbocze — rumowisko II: 15 manual runs; Zbocze — przełęcz: 15 manual runs; Zbocze — przełęcz II: 15 manual runs; Las — wilczy trop: 15 manual runs; Las — wilczy trop II: 15 manual runs; Zbocze — żleb: 29 manual runs; Zbocze — żleb II: 29 manual runs; Las — matecznik: 20 manual runs; Las — jar: 19 manual runs; Martwa strefa: 30 manual runs; Martwa strefa II: 30 manual runs; Martwa strefa III: 30 manual runs; Las — jar II: 19 manual runs; Las — jar III: 19 manual runs; Las — wataha II: 4 manual runs; Las — wataha III: 19 manual runs).
+Worn enchanted: Las — matecznik, P42: tłuk (flame).
+Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana, Las — polana II, Zbocze — rumowisko, Zbocze — rumowisko II, Zbocze — przełęcz, Zbocze — przełęcz II, Las — wilczy trop, Las — wilczy trop II, Zbocze — żleb, Zbocze — żleb II.
+Every rule of the best program usable by the character built for its map: 39 maps checked, none failed.

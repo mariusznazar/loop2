@@ -1,0 +1,20 @@
+heavy: start after 0 s
+Cloning into '.runs/move-proof/.the-way'...
+Submodule path '.the-way': checked out '41f4444b9a8248a4437b48307309dd4c0c208073'
+
+added 392 packages, and audited 540 packages in 31s
+
+108 packages are looking for funding
+  run `npm fund` for details
+
+30 vulnerabilities (24 moderate, 6 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+balance: counting on 2 threads
+wrote 1 file, the first .runs/task-cycles/wydobycie-rzemieslnika/measurements/progression-move-full.md

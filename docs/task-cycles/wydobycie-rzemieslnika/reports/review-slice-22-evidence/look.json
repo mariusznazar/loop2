@@ -1,0 +1,104 @@
+{
+ "computer-pick": [
+  {
+   "name": "ZbierzZbiera z kafelka postaci wybrany zasób do plecaka, czasem chybiając.",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/grab.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "ObchódZbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.wybierzesz w przejściu postaci, która ją kupiła",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/grab.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "OdłupOdłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/chisel.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "RozłupRozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.wybierzesz w przejściu postaci, która ją kupiła",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/hammer-break.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  }
+ ],
+ "computer-credits": [
+  "Zbierz, Obchód: „Grab icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  "Odłup: „Chisel icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  "Rozłup: „Hammer break icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)"
+ ],
+ "phone-pick": [
+  {
+   "name": "ZbierzZbiera z kafelka postaci wybrany zasób do plecaka, czasem chybiając.",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/grab.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "ObchódZbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.wybierzesz w przejściu postaci, która ją kupiła",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/grab.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "OdłupOdłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/chisel.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  },
+  {
+   "name": "RozłupRozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.wybierzesz w przejściu postaci, która ją kupiła",
+   "icons": [
+    {
+     "mask": "url(\"https://127.0.0.1:54864/icons/hammer-break.svg\")",
+     "src": null,
+     "w": 21,
+     "h": 21
+    }
+   ]
+  }
+ ],
+ "phone-credits": [
+  "Zbierz, Obchód: „Grab icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  "Odłup: „Chisel icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  "Rozłup: „Hammer break icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)"
+ ]
+}
