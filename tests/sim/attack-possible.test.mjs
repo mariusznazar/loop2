@@ -1,7 +1,7 @@
-// „Napaść możliwa za mniej niż {n} min” (D-376, D-142): the game minutes left to the first minute in
-// which the map can draw an attack. Every number below is written out by hand: a map with 180 minutes
-// of quiet draws first in minute 181 of the quiet, one with 29 after a flight by „Podmuch” first in
-// minute 15.
+// „Czas do możliwej napaści poniżej {n} min” (D-376, D-142): the game minutes left to the first minute
+// in which the map can draw an attack. Every number below is written out by hand: a map with 180
+// minutes of quiet draws first in minute 181 of the quiet, one with 29 after a flight by „Podmuch”
+// first in minute 15.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -43,7 +43,7 @@ const after = (mapId, start, outcome, minute) =>
 const holds = (run, value) => conditionHolds(run, within(value));
 
 test("the condition holds while fewer minutes than its number are left to the first minute of a draw", () => {
-  // decision: D-376 "„Napaść możliwa za mniej niż” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes"
+  // decision: D-376 "„Czas do możliwej napaści” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes"
   const at = (minute) => runOf("forestDeep", { minute });
   assert.equal(holds(at(141), 40), false, "40 minutes left");
   assert.equal(holds(at(142), 40), true, "39 minutes left");
@@ -139,7 +139,7 @@ test("the condition draws nothing: one seed meets the same attacks with it and w
 });
 
 test("the program takes the numbers 1 to 240 in steps of 1 and a stored one keeps its number", () => {
-  // decision: D-376 "„Napaść możliwa za mniej niż” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes"
+  // decision: D-376 "„Czas do możliwej napaści” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes"
   const program = (value) =>
     programFromRules({ condition: within(value), action: { kind: "wander" } });
   const condition = (checked) => checked.groups[0].rules[0].condition;

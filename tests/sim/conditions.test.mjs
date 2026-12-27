@@ -19,10 +19,9 @@ import { programFromRules, programRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
 // The conditions on the body, the backpack and the campfire (D-26, D-57, D-376). Every number below
-// is written out by hand from D-376: „Temperatura poniżej” takes 30.0 to 37.0 °C in steps of 0.1,
-// „Sytość poniżej” 0 to 100 %, „Zapas poniżej” 0 to 50 pieces, „Zostało mniej niż — ognisko” 0 to
-// 120 minutes and „Tu leży mniej niż” 0 to 50 pieces, each of these four in steps of 1;
-// „Z dala od — ognisko” takes no number.
+// is written out by hand from D-376: „Temperatura” takes 30.0 to 37.0 °C in steps of 0.1,
+// „Sytość” 0 to 100 %, „Zapas” 0 to 50 pieces, „Czas palenia ogniska” 0 to 120 minutes and
+// „Tu leży” 0 to 50 pieces, each of these four in steps of 1; „Ognisko tutaj” takes no number.
 
 const mapId = "forest";
 const forest = MAPS[mapId];
@@ -76,7 +75,7 @@ function carrying(pieces) {
 const holds = (run, condition) => conditionHolds(run, condition);
 
 test("health conditions compare the acting side and its opponent in health points", () => {
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
   // decision: D-151 "Outside combat the own-health condition still reads the character’s health and the opponent-health condition is false, while ordinary world conditions keep their meaning in combat"
   const woundedWolf = { health: 6, opponentHealth: 100 };
   assert.equal(conditionHolds(handMade(), healthBelow(8), woundedWolf), true);
@@ -149,13 +148,13 @@ test("„Zapas poniżej N szt.” counts only the named item of the backpack", (
   assert.equal(holds(carrying({}), itemBelow(firstItem, 0)), false);
 });
 
-test("„Zostało mniej niż N min — ognisko” reads 0 where there is no campfire", () => {
+test("„Czas palenia ogniska poniżej N min” reads 0 where there is no campfire", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   assert.equal(holds(handMade(), campfireLeftBelow(1)), true);
   assert.equal(holds(handMade(), campfireLeftBelow(0)), false);
 });
 
-test("„Zostało mniej niż N min — ognisko” reads the minutes left to a campfire on the character's tile", () => {
+test("„Czas palenia ogniska poniżej N min” reads the minutes left to a campfire on the character's tile", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   const here = (minutesLeft) =>
     handMade({ campfires: [{ at: entrance, minutesLeft }] });
@@ -165,7 +164,7 @@ test("„Zostało mniej niż N min — ognisko” reads the minutes left to a ca
   assert.equal(holds(here(0), campfireLeftBelow(0)), false);
 });
 
-test("„Zostało mniej niż N min — ognisko” reads the nearest campfire, extinguished or not, not a farther one", () => {
+test("„Czas palenia ogniska poniżej N min” reads the nearest campfire, extinguished or not, not a farther one", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // Every tile costs 10 minutes to enter, so the neighbour is the nearer of the two.
   const run = handMade();
@@ -194,7 +193,7 @@ test("„Zostało mniej niż N min — ognisko” reads the nearest campfire, ex
   assert.equal(holds(fires(100, 0), campfireLeftBelow(100)), false);
 });
 
-test("„Zostało mniej niż N min — ognisko” counts nearness in game minutes of walking, not in tiles", () => {
+test("„Czas palenia ogniska poniżej N min” counts nearness in game minutes of walking, not in tiles", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // Every tile costs 10 minutes to enter but the neighbour `slow`, which costs 100: a tile two
   // tiles away through another neighbour is 20 minutes away, `slow` 100.
@@ -220,7 +219,7 @@ test("„Zostało mniej niż N min — ognisko” counts nearness in game minute
   assert.equal(holds(fires, campfireLeftBelow(61)), true);
 });
 
-test("„Z dala od — ognisko” holds where no campfire stands on the character's tile", () => {
+test("„Ognisko tutaj: nie ma” holds where no campfire stands on the character's tile", () => {
   const [near] = neighbours(handMade().tiles, entrance);
   assert.equal(holds(handMade(), AWAY), true, "no campfire");
   assert.equal(
@@ -301,7 +300,7 @@ test("the check refuses a temperature off the step of 0.1 or outside 30.0–37.0
   }
 });
 
-test("the check takes the whole numbers of „Tu leży mniej niż” as before, and only those", () => {
+test("the check takes the whole numbers of „Tu leży” as before, and only those", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // decision: D-376 "The program check refuses a number that is no finite number, lies outside the range or off the step"
   for (const value of [0, 1, 7, 50]) {
@@ -314,8 +313,8 @@ test("the check takes the whole numbers of „Tu leży mniej niż” as before, 
 test("the check takes each new kind's numbers from its minimum to its maximum on its step", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // decision: D-376 "The program check refuses a number that is no finite number, lies outside the range or off the step"
-  // decision: D-376 "„Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-376 "„Zdrowie” and „Zdrowie przeciwnika” take the numbers D-151 gives"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   const ranges = [
     [satietyBelow, 0, 100],
     // D-376: from 0 to 100 by 1.
@@ -364,7 +363,7 @@ test("the check refuses a number that is no finite number, for every kind that t
   }
 });
 
-test("„Zapas poniżej” takes every item of the data, and nothing else", () => {
+test("„Zapas” takes every item of the data, and nothing else", () => {
   for (const item of Object.keys(ITEMS)) {
     for (const condition of held(itemBelow(item, 8)))
       assert.deepEqual(condition, itemBelow(item, 8));
@@ -374,7 +373,7 @@ test("„Zapas poniżej” takes every item of the data, and nothing else", () =
   }
 });
 
-test("„Z dala od — ognisko” takes no number and no target", () => {
+test("„Ognisko tutaj: nie ma” takes no number and no target", () => {
   for (const condition of held(AWAY)) assert.deepEqual(condition, AWAY);
   for (const condition of held({ ...AWAY, value: 3 }))
     assert.deepEqual(condition, AWAY);

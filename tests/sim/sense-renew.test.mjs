@@ -219,7 +219,7 @@ test("„Wyczuj” lands on energy that reaches its price exactly and leaves non
 // Catches the items of a tile „Wyczuj” revealed not entering the Understanding, or entering where it
 // revealed none.
 test("the moss and the other items lying on the tile „Wyczuj” revealed enter the Understanding in the minute of its landing", () => {
-  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   const understanding = completeUnderstanding({
     actions: ["explore", "wander", "walkTo", "gather", "patrol", "sense"],
     conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],

@@ -187,7 +187,7 @@ test("ordinary actions cannot be carried out during combat", () => {
 test("character health conditions are checked after the creature's strike", () => {
   // decision: D-20 "The program chooses again at the next free game minute, and before the character's action in each combat turn"
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   const program = programFromRules({
     condition: { kind: "healthBelow", value: 94 },
@@ -202,7 +202,7 @@ test("character health conditions are checked after the creature's strike", () =
 
 test("combat checks group conditions in order against post-strike health", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   const always = { kind: "always" };
   const kick = { kind: "kick" };
@@ -236,7 +236,7 @@ test("combat checks group conditions in order against post-strike health", () =>
 // earlier group wins. The first bite leaves 100 - 7 = 93 health.
 // Sources: D-23, D-144.
 test("combat skips a false first group and selects it when its condition holds", () => {
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   for (const [threshold, expectedAction, expectedWolfHealth] of [
     [50, "kick", 21],
@@ -277,7 +277,7 @@ test("combat skips a false first group and selects it when its condition holds",
 // same group. The wolf still has 24 health before the character's first action.
 // Sources: D-23, D-144.
 test("combat skips a false first rule and selects it when its condition holds", () => {
-  // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   for (const [threshold, expectedAction, expectedWolfHealth] of [
     [10, "kick", 21],
