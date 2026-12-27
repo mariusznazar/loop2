@@ -4493,7 +4493,9 @@ The simulation keeps the limits of the balance data at the move that would pass 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-213 · derives from D-221 · derives from D-248
-- **Verification:** invariants: over-limit-game-state · nature-energy-range. tests: game states the game's own functions make — of manual map runs going on and ended, earning loops through a death, a stop and the next map run, the report of the catch-up, a settled death, an append of programs, a discovery and the largest trip count — loading back from their saved documents as they were; a save time, the moment the game was made and the team's moment of the next return at zero or below zero loading, and stored as given when a death or a first completion is settled; the moment the game was made far ahead loading too, and a program's content revision of 0 and above; the function that stamps a save time, the ones that settle a death, of a manual map run and of an earning loop's map run, the one that settles a first completion and the one that makes a new game refusing a moment that is no safe integer with a RangeError, and the settling of a death or of a first completion returning the very game state, whatever the moment, where there is nothing to settle; a save made after spent uses came back holding only the uses still spent at the save moment and the moment of the next, the uses reckoned from the save moment on the same as from the state saved; a settlement holding the uses spent after its death, none below one; uses of the resurrection spent above the number of the data, in the team and in the settlement of a death, loading as they stand, nothing cut down, and leaving none to spend, in the team's stock and in the cost line of the end of a run; nature energy above its cap loading as it stands; a chest, backpacks, nature energy, a stick's blows, an Otulina and ranks above the limits of the data borne through the steps of play, a chest and a backpack above their limits taking no piece more and no count of free places reckoned below zero, and the screens reading a chest, nature energy, a worn piece and a rank above their limits as full or exhausted, never with a negative number. For the load comparing no moment with a clock and for the game states no test plays, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: over-limit-game-state · nature-energy-range. No invariant and no
+  test checks that the load compares no moment with a clock, nor the game states no test plays. An
+  agent compares a change with that part:
   - complies: a save time far beyond the present loaded as it stands; a new kind of game state a function of the game makes loading back from its saved document; the game state `passRealTime` gives at the minute of a death refused by the load until the death is settled
   - violates: a load that compares a moment with the clock; a game state made by the game's own functions in a play that the load refuses
 - **Origin:** none
@@ -7694,28 +7696,9 @@ An effect on the creature may also have no number of turns and last to the end o
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: action-in-progress. tests: combat going in turns of one action of
-  each side, the attacker striking first; the needs standing still through the five game minutes of
-  an encounter, whose turns resolve in its last; combat verbs refused outside combat and every other
-  action but „Załóż” refused in it; the wolf's pairs of condition and action kept in its data, of
-  the form of program rules, and the wolf acting by them; an attack interrupting the action under
-  way, which is lost; „Załóż — patyk” carried out in a combat turn that is the character's turn, the
-  wolf acting in it as in any turn and the program not passing in the same turn to the next rule,
-  and out of combat lasting 1 minute; the character with „Rozbłysk” bought acting before the wolf's
-  bite in every turn, and the kick that beats the wolf and the flight by „Podmuch” ending their turn
-  with no action of the wolf, while without the branch, or with „Mocniejsza iskra” alone, the wolf
-  bites first, the record of the encounter saying whether the mage was first; „Zawierucha” taking
-  the wolf's next two actions, each a turn of the record, the encounter going on, and a second one
-  setting the lost turns back to two; the record reading the turns in the order the encounter gave
-  them, the mage's action before the creature's where it acted first, and a turn the creature loses
-  reading its getting up; the saved game loading back a result in which the mage acted first and a
-  turn lost to „Zawierucha”; an effect over turns counting the creature's turns from the first one
-  after the cast; a burning taking health at the start of each of them before the creature acts, in
-  a turn a stunning takes too; a slowing taking the first and the third of four; a turn that a
-  stunning and a slowing take together lost once and counted by the slowing; the weakening of
-  „Kopnij w łapę” lasting to the end of the encounter. For where a creature's behaviour comes from
-  and for the end of an effect with its encounter, which no test holds yet, an agent compares a
-  change with the part no test and no invariant holds:
+- **Verification:** invariants: action-in-progress. No invariant and no test checks
+  where a creature's behaviour comes from, the end of an effect with its encounter, or a slowing
+  taking the fifth and the further odd turns. An agent compares a change with that part:
   - complies: a new creature added to data together with its pairs of condition and action, which
     the engine reads as it reads the wolf's
   - violates: a wolf's behaviour written as a branch of the engine, though it gives the same turns
@@ -10616,11 +10599,7 @@ the chosen program survives every seed.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-490
-- **Verification:** tests: an earning loop starting on a map its character completed with a program that dies; one game minute of an earning loop for each
-  whole real minute, in the balance data, the open game and the catch-up, the pace of the game state
-  reaching none of it, and a manual map run passing its multiple of game minutes at each pace; the
-  next map run of an earning loop starting at once after a completion or a death a resurrection
-  covers, with its own number and seed.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* solving a map is a puzzle and may be fast-forwarded; earning is income and goes with the
@@ -10674,21 +10653,7 @@ on: the function that reaches its end deals with that end at once.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-56 · derives from D-164
-- **Verification:** invariants: loop-practice-payment. tests: the earning loops held by character
-  number beside a manual map run of another character, at most one for a character, each with
-  exactly the content of the program taken at its start, its map run going on, the number of that
-  map run, the count of its completions and the practice gathered since the last „Odbierz”, also as
-  a saved game state admits them; an edit or a deletion of the program leaving the content an
-  earning loop holds, in its later map runs too; the open game and the catch-up dealing with the end
-  of an earning loop's map run at once, the state the browser view holds after a reading or a load holding
-  the next map run, and a load refusing an earning loop whose map run has ended; an earning loop
-  starting with no map run completed in a row and a loop record of 0, a completion raising the
-  number in a row and the loop record only where it passes it, a death that does not stop the
-  earning loop, covered by a use of the resurrection or of a character with no practice, setting
-  the number in a row back to zero and leaving the loop record, in the open game and in the
-  catch-up alike, the next earning loop after a stop by a death or by the player starting from 0 and
-  0, and both numbers going through a save and a load, a load refusing a number in a row above the
-  loop record or a loop record above the map runs completed.
+- **Verification:** invariants: loop-practice-payment.
 - **Origin:** none
 
 *Rationale:* the shape itself gives a character one earning loop, and the manual map run stays as
