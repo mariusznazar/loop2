@@ -26,7 +26,7 @@ import {
 const SENT = { mapId: "forest", characterId: 1 };
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
 const REAL_MS = 1760000000003;
-const SENTENCE = "Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
+const SENTENCE = "Gra dopisała regułę w grupie „Grupa 1”: Zawsze → Eksploruj.";
 const CHILL_TEXT =
   "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura.";
 
@@ -168,7 +168,7 @@ test("the discovery of a tree whose branch opens a condition names the condition
   });
 });
 
-test("the first chill of a new game gives the text of the discovery and the sentence naming the group Program, with no number of the rule", async () => {
+test("the first chill of a new game gives the text of the discovery and the sentence naming the group Grupa 1, with no number of the rule", async () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote"
   // decision: D-312 "Where a band names the discovery at which the game wrote a program rule"
   await withPage(async ({ document }) => {

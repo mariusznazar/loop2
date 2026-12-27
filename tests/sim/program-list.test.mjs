@@ -33,7 +33,7 @@ const rule = (condition, action) => ({ condition, action });
 const EXPLORING = programFromRules(rule(ALWAYS, { kind: "explore" }));
 const WANDERING = programFromRules(rule(ALWAYS, { kind: "wander" }));
 const EMPTY = {
-  groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
+  groups: [{ id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] }],
   tripPlan: { take: [], bring: [] },
   nextGroupId: 2,
   nextRuleId: 1,
@@ -92,8 +92,8 @@ test("a second created program is named „Program 2” and takes the number 2",
   );
 });
 
-test("a created program holds the empty group „Program” under „Zawsze”, at the end, and takes the next number", () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+test("a created program holds the empty group „Grupa 1” under „Zawsze”, at the end, and takes the next number", () => {
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   const { state, events } = createProgram(team());

@@ -127,12 +127,12 @@ test("a rule with a gone action shows its marked text on the button, with no tim
   });
 });
 
-test("the pick of a gone action opens on the six groups of today's actions, with no cell chosen and no second step", async () => {
+test("the pick of a gone action opens on the seven groups of today's actions, with no cell chosen and no second step", async () => {
   await withPage(async (page) => {
     await mountPanel(page, programWith({ action: GONE_ACTION }));
     await press(actionButton(page.root));
     const labels = groupNames(ACTION_GROUPS);
-    assert.equal(labels.length, 6);
+    assert.equal(labels.length, 7);
     assert.deepEqual(groupLabels(page.root, "Grupy czynności"), labels);
     assert.deepEqual(shownGroups(page.root, "Grupy czynności"), [labels[0]]);
     assert.ok(cellsIn(page.root).length > 0, "the group shown has cells");

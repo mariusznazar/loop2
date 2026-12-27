@@ -58,12 +58,14 @@ const AMBER_MARK: HintElement = "amberBar";
 /**
  * The row, or with a null rule the header of the group, a click or an addition asks to open. The
  * editing opens with no pick open (D-306), except that of a rule just added, which asks for the pick
- * of its condition with `field` (D-124).
+ * of its condition with `field` (D-124) and says with `justAdded` that its conditions suggest an action
+ * (D-988).
  */
 export type RuleListTarget = {
   groupId: GroupId;
   ruleId: number | null;
   field?: RuleField;
+  justAdded?: true;
 };
 
 /** „1 reguła”, „2 reguły”, „5 reguł”: the number of a group's rules in the player's words. */

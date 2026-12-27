@@ -52,7 +52,7 @@ import {
 } from "./program-panel-parts.js";
 import { markedName } from "./rule-fault.js";
 import { RuleListView } from "./rule-list.js";
-import { RulePanelView } from "./rule-panel.js";
+import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
 import { useDescribed } from "./rule-editing.js";
 import {
   useRunScreenSnapshot,
@@ -380,6 +380,20 @@ export function ProgramPanelView({
       list.current?.focus();
   }
 
+  /** The copy made in the editing (D-987): a rule opens its own editing, a group stands unfolded on the list. */
+  function showCopied(made: RulePanelOpen): void {
+    if (made.ruleId !== null) {
+      openRule(made);
+      return;
+    }
+    // A program put back to an earlier content gives its next number again, which may stand folded here.
+    folding.set(
+      key,
+      folded.filter((id) => id !== made.groupId),
+    );
+    closeRule(made);
+  }
+
   // The editing stands in place of the list (D-288): the copy's section and the list go while it
   // stands, and the list comes back with it closed (D-171).
   const editingStands = followed !== null;
@@ -395,7 +409,8 @@ export function ProgramPanelView({
         open={followed}
         copy={copyShown}
         onCommit={actions.edit}
-        onClose={closeRule}
+        onClose={() => closeRule()}
+        onCopied={showCopied}
         descriptions={descriptions}
         hints={hints}
       />

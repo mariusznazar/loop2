@@ -374,7 +374,12 @@ export function RuleListView({
     if (next === null) return;
     const id = program.nextRuleId;
     commit(next, [`rule:${id}:open`, `group:${group.id}:add`]);
-    onOpen({ groupId: group.id, ruleId: id, field: "condition" });
+    onOpen({
+      groupId: group.id,
+      ruleId: id,
+      field: "condition",
+      justAdded: true,
+    });
   }
 
   function addWholeGroup(): void {

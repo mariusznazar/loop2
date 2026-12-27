@@ -24,10 +24,10 @@ const WANDER_FIRST = programFromRules(
   rule(ALWAYS, { kind: "wander" }),
   rule(ALWAYS, { kind: "explore" }),
 );
-// The program of a new game and of „Nowy program”: the empty rule group „Program” under „Zawsze”
+// The program of a new game and of „Nowy program”: the empty rule group „Grupa 1” under „Zawsze”
 // (D-91).
 const EMPTY = {
-  groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
+  groups: [{ id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] }],
   tripPlan: { take: [], bring: [] },
   nextGroupId: 2,
   nextRuleId: 1,
@@ -59,7 +59,7 @@ function twoPrograms(records = {}, game = withEdgeSolved(newKnowingGame())) {
   };
 }
 
-test("a new game holds program 1, „Program”, with the empty rule group „Program” under „Zawsze”, the next program number 2 and no record of a program", () => {
+test("a new game holds program 1, „Program”, with the empty rule group „Grupa 1” under „Zawsze”, the next program number 2 and no record of a program", () => {
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   const state = newGame();
@@ -239,7 +239,7 @@ test("Zakończ clears the counts where the copy's program is gone", () => {
 
 // D-123: the rule of the first chill (minute 84, see tests/sim/discovery.test.mjs).
 test("the first chill writes „Zawsze → Eksploruj” into the copy, its base and the copy's program, and into no other program", () => {
-  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds the rule group „Program” with the condition „Zawsze” and writes the rule into it; the other programs of the list stay as they were"
+  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds a rule group with the condition „Zawsze”, named „Grupa” with its number as „+ grupa” names one, and writes the rule into it; the other programs of the list stay as they were."
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
   // decision: D-123 "The rule so written counts neither as an unsaved change of the copy nor as a change of the program that a save of the copy announces"
   const state = {

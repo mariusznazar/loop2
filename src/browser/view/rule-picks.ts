@@ -420,7 +420,7 @@ export function conditionPickGroups(
 }
 
 /**
- * The six named groups of the actions, in the order of the data (D-290), each with its cells in the
+ * The seven named groups of the actions, in the order of the data (D-290), each with its cells in the
  * order of the actions; a cell carries its time beside it, and the group of the held action is the one
  * shown, the first group where the held value is a gone part (D-547). A group with no cell in sight
  * stays in the list, so the names always stand in a row. Pure.
@@ -475,4 +475,14 @@ export function actionTargetStep(
       note: targetNote(state, held.kind, cell.value, cell.greyed),
     })),
   };
+}
+
+/**
+ * Whether the player could pick `action` with its target now: neither its cell nor the cell of its
+ * target stands greyed (D-289). Pure.
+ */
+export function mayBePicked(state: GameState, action: Action): boolean {
+  const cell = actionCells(state, action).find((each) => each.chosen);
+  const target = actionTargetPick(state, action)?.find((each) => each.chosen);
+  return cell?.greyed === false && target?.greyed !== true;
 }

@@ -109,7 +109,7 @@ test("Usuń is inactive while the list holds one program and active beside two (
 });
 
 test("Usuń hands the chosen program's number to the page, and Nowy program hands it the act", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     await press(buttonNamed(page.root, "Usuń"));

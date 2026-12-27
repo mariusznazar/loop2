@@ -57,8 +57,11 @@ export type OpenRuleState = {
   followed: RulePanelOpen | null;
   /** Opens the rule panel for `target`, under the program shown. */
   openRule: (target: RuleListTarget) => void;
-  /** Closes the rule panel and moves the focus to its row or header at the next commit. */
-  closeRule: () => void;
+  /**
+   * Closes the rule panel and moves the focus at the next commit to its row or header, or to those of
+   * `onto`, the group just copied from it (D-987).
+   */
+  closeRule: (onto?: RuleListTarget) => void;
 };
 
 /**
@@ -127,7 +130,12 @@ export function useOpenRule({
       followed === null ? null : { key, target: followed, program };
     if (followed !== null) {
       const top = editing.current?.querySelector(".rule-panel");
-      if (before === null && top != null && topOutOfSight(top))
+      const another =
+        before === null ||
+        before.target.ruleId !== followed.ruleId ||
+        (followed.ruleId === null &&
+          before.target.groupId !== followed.groupId);
+      if (another && top != null && topOutOfSight(top))
         scrollInto(top, "start");
       return;
     }
@@ -169,6 +177,10 @@ export function useOpenRule({
         );
     }
     if (target instanceof HTMLElement) {
+      // The rules of a group come into sight first, as far as they fit with its header.
+      const section = target.closest("[data-group]");
+      if (closed?.ruleId === null && section !== null)
+        scrollInto(section, "nearest");
       scrollInto(target, "nearest");
       target.focus();
     }
@@ -177,9 +189,9 @@ export function useOpenRule({
   return {
     followed,
     openRule: (target) => setOpen({ key, target }),
-    closeRule() {
+    closeRule(onto) {
       if (followed === null) return;
-      focusClosed.current = followed;
+      focusClosed.current = onto ?? followed;
       setOpen(null);
     },
   };

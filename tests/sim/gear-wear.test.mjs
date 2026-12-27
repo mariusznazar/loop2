@@ -634,14 +634,12 @@ test("a rule with „Załóż” lies in the repertoire only where the Understan
   );
 });
 
-test("„Załóż” ends the group „Żywność i walka” of the pick", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
+test("„Załóż” ends the group „Walka” of the pick", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
   const group = Object.keys(ACTIONS).filter(
-    (id) => ACTIONS[id].group === "foodAndCombat",
+    (id) => ACTIONS[id].group === "combat",
   );
   assert.deepEqual(group, [
-    "eat",
-    "tend",
     "strike",
     "throwWeapon",
     "kick",
@@ -653,6 +651,7 @@ test("„Załóż” ends the group „Żywność i walka” of the pick", () =>
     "ember",
     "frost",
     "pressure",
+    "tend",
     "equip",
   ]);
 });

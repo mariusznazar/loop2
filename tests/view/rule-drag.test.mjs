@@ -348,7 +348,7 @@ for (const [moved, dragged] of [
 }
 
 test("a press with no movement on the header of a group opens its editing once, and a plain click or a key opens it too", async () => {
-  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout."
+  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout"
   await withPage(async (page) => {
     const { element, calls } = await mount(page, twoGroups());
     const header = headerOf(element, 2);

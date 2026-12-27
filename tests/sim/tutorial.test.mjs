@@ -51,7 +51,7 @@ function withFirstProgram(state, program) {
 
 const EMPTY_PROGRAM = {
   tripPlan: { take: [], bring: [] },
-  groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
+  groups: [{ id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] }],
   nextGroupId: 2,
   nextRuleId: 1,
 };
@@ -312,8 +312,8 @@ test("the map run carries out the new rule: the pick reads the copy as it stands
   assert.ok(resume(written).run.minutesByAction.explore > 0);
 });
 
-test("a program with no rule group gets the group „Program” under „Zawsze” with the rule, in the copy and in its program", () => {
-  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds the rule group „Program” with the condition „Zawsze” and writes the rule into it"
+test("a program with no rule group gets the group „Grupa” with its next number under „Zawsze” with the rule, in the copy and in its program", () => {
+  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds a rule group with the condition „Zawsze”, named „Grupa” with its number as „+ grupa” names one"
   const none = { ...EMPTY_PROGRAM, groups: [], nextGroupId: 5, nextRuleId: 8 };
   const started = sendPlayer(
     withFirstProgram(newTeamGame(), none),
@@ -324,7 +324,7 @@ test("a program with no rule group gets the group „Program” under „Zawsze�
   const written = [
     {
       id: 5,
-      name: "Program",
+      name: "Grupa 5",
       condition: ALWAYS,
       rules: [{ id: 8, condition: ALWAYS, action: EXPLORE }],
     },

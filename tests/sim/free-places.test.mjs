@@ -84,6 +84,10 @@ test("the row of „Wolne miejsca w plecaku” stands in „Plecak” right afte
   assert.deepEqual(CONDITIONS.backpackRoomBelow, {
     label: "Wolne miejsca w plecaku",
     directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },
+    suggests: {
+      plain: { opens: [{ group: "gather" }] },
+      opposite: { opens: [{ group: "gather" }] },
+    },
     group: "backpack",
     target: "none",
     description:

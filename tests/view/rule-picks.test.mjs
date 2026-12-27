@@ -102,8 +102,8 @@ test("the group of the held condition is the one shown", () => {
   );
 });
 
-test("the actions stand in six named groups, in the order of the data", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups:"
+test("the actions stand in seven named groups, in the order of the data", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups:"
   const groups = actionPickGroups(newKnowingGame(), { kind: "explore" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -111,7 +111,8 @@ test("the actions stand in six named groups, in the order of the data", () => {
       ["move", "Ruch"],
       ["gather", "Zbieranie"],
       ["fire", "Ogień"],
-      ["foodAndCombat", "Żywność i walka"],
+      ["food", "Żywność"],
+      ["combat", "Walka"],
       ["crafting", "Wytwarzanie"],
       ["spells", "Czary"],
     ],
@@ -138,9 +139,7 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "feedCampfire",
     "dismantleCampfire",
   ]);
-  assert.deepEqual(valuesOf(groups, "foodAndCombat"), [
-    "eat",
-    "tend",
+  assert.deepEqual(valuesOf(groups, "combat"), [
     "strike",
     "throwWeapon",
     "kick",
@@ -152,6 +151,7 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "ember",
     "frost",
     "pressure",
+    "tend",
     "equip",
   ]);
   assert.deepEqual(valuesOf(groups, "crafting"), [
@@ -291,7 +291,7 @@ function craftsmanRun({
   };
 }
 
-/** The cell of an action in the pick of actions, flat over the six groups. */
+/** The cell of an action in the pick of actions, flat over the seven groups. */
 function actionCellOf(state, kind) {
   return actionPickGroups(state, { kind: "explore" })
     .flatMap((group) => group.cells)

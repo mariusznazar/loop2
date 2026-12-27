@@ -1,5 +1,5 @@
 // The spells in the pick of the rule panel: the group „Czary” with its nine cells, the spells of combat in
-// „Żywność i walka” in their order, each with its price in brackets, a spell's price after a rank of its
+// „Walka” in their order, each with its price in brackets, a spell's price after a rank of its
 // branch, the greyed „Zawierucha” without its branch, the target of „Wyczuj” as the resource pick gives it,
 // and the state of the program that a resource action takes with no resource to name. The view computes
 // these from the data; the expected words and values are written out here, not read from the code under test.
@@ -79,12 +79,12 @@ function programWith(action) {
   };
 }
 
-test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj”, „Przywołaj”, „Odnów”, „Wielka odnowa” and the four „Zaklnij” in that order", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
+test("„Czary” is the seventh group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj”, „Przywołaj”, „Odnów”, „Wielka odnowa” and the four „Zaklnij” in that order", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
   const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
     groups.map((named) => named.label),
-    ["Ruch", "Zbieranie", "Ogień", "Żywność i walka", "Wytwarzanie", "Czary"],
+    ["Ruch", "Zbieranie", "Ogień", "Żywność", "Walka", "Wytwarzanie", "Czary"],
   );
   assert.deepEqual(
     group(groups, "Czary").map((cell) => cell.value),
@@ -154,14 +154,12 @@ test("each spell of „Czary” shows its price in brackets after its name, „O
   assert.equal(cells.greatRenewal.label, "Wielka odnowa (30 energii natury)");
 });
 
-test("the spells of combat stand in „Żywność i walka” after „Odskocz” and before „Ucisk”, „Żar” and „Szron” after „Zawierucha”, with „Załóż” ending the group", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
+test("the spells of combat stand in „Walka” after „Odskocz” and before „Ucisk” and „Opatrz”, „Żar” and „Szron” after „Zawierucha”, with „Załóż” ending the group", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
   const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
-    group(groups, "Żywność i walka").map((cell) => cell.value),
+    group(groups, "Walka").map((cell) => cell.value),
     [
-      "eat",
-      "tend",
       "strike",
       "throwWeapon",
       "kick",
@@ -173,6 +171,7 @@ test("the spells of combat stand in „Żywność i walka” after „Odskocz”
       "ember",
       "frost",
       "pressure",
+      "tend",
       "equip",
     ],
   );

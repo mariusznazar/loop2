@@ -1,6 +1,7 @@
 import { noFaults, rejudgedFaults } from "./fault-marks.js";
 import type { GameResult } from "./game.js";
 import { checkProgram } from "./program-check.js";
+import { numberedGroup } from "./numbered-group.js";
 import type { GameEvent } from "./run.js";
 import { nothingCounted } from "./made-here.js";
 import { mapRunEnded } from "./run-end.js";
@@ -63,13 +64,11 @@ export function sameData(a: unknown, b: unknown): boolean {
 /** The name of the program a new game holds. */
 export const FIRST_PROGRAM_NAME = "Program";
 
-/** The content of a new program: the empty rule group „Program” under „Zawsze” (D-91). */
+/** The content of a new program: the empty rule group „Grupa 1” under „Zawsze” (D-91). */
 export function emptyProgram(): Program {
   return {
     tripPlan: { take: [], bring: [] },
-    groups: [
-      { id: 1, name: "Program", condition: { kind: "always" }, rules: [] },
-    ],
+    groups: [numberedGroup(1)],
     nextGroupId: 2,
     nextRuleId: 1,
   };
@@ -192,7 +191,7 @@ function requireProgram(
 
 /**
  * Creates a program with the suggested name, the next program number and one empty rule group
- * „Program” under „Zawsze”, at the end of the list. The caller finds its number as the last
+ * „Grupa 1” under „Zawsze”, at the end of the list. The caller finds its number as the last
  * program of the new list, or as the previous `nextProgramId`.
  */
 export function createProgram(state: GameState): GameResult {
@@ -215,8 +214,8 @@ export function createProgram(state: GameState): GameResult {
 }
 
 /**
- * The name a program takes when it is copied (D-167) or appended to the list (D-169), on a list whose
- * names, in lower case, are `taken`: its own name where none of them is it, letter case ignored, else
+ * The name a program takes when it is copied (D-167) or appended to the list (D-169), and a rule group
+ * when it is copied (D-987), on a list whose names, in lower case, are `taken`: its own name where none of them is it, letter case ignored, else
  * the name, a space and „(n)” for the smallest n from 2 that makes it free (D-169).
  */
 export function freeName(taken: ReadonlySet<string>, name: string): string {

@@ -93,7 +93,7 @@ const kindsOf = (solved) => [
  * A knowing game with Ala (1) and Ola (2) in the team, two programs, Skraj lasu solved and the first
  * program holding `program`.
  */
-function game(program = programFromRules()) {
+function game(program = newGame().programs[0].program) {
   let state = createCharacter(newKnowingGame(), "Ala").state;
   state = createCharacter(state, "Ola").state;
   state = createProgram(state).state;

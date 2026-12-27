@@ -36,6 +36,7 @@ import {
   targetItem,
 } from "./skills.js";
 import { happened, sameRevelation } from "./revealing-events.js";
+import { numberedGroup } from "./numbered-group.js";
 import type { GameEvent } from "./run.js";
 import type {
   Action,
@@ -853,8 +854,8 @@ export function discover(
 
 /**
  * The program with the rule "Zawsze → Eksploruj" appended to its first group, with the next rule
- * identity; where it has no group, with a group "Program" under "Zawsze" made for it, with the
- * next group identity. Inputs are not changed.
+ * identity; where it has no group, with a group made for it, with the next group identity, named and
+ * under "Zawsze" as `numberedGroup` gives it (D-123). Inputs are not changed.
  */
 export function withFirstChillRule(program: Program): Program {
   const rule: ProgramRule = {
@@ -871,14 +872,7 @@ export function withFirstChillRule(program: Program): Program {
     };
   return {
     ...program,
-    groups: [
-      {
-        id: program.nextGroupId,
-        name: "Program",
-        condition: { kind: "always" },
-        rules: [rule],
-      },
-    ],
+    groups: [{ ...numberedGroup(program.nextGroupId), rules: [rule] }],
     nextGroupId: program.nextGroupId + 1,
     nextRuleId: program.nextRuleId + 1,
   };

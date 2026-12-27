@@ -1044,7 +1044,7 @@ test("the question asked by „Zakończ” of the window leads to Postać after 
       assert.equal(left.run, null, `${name}: the map run ended`);
       assert.equal(
         left.programs[0].program.groups[0].name,
-        expectSaved ? "Zmieniony" : "Program",
+        expectSaved ? "Zmieniony" : "Grupa 1",
         `${name}: the program holds what the answer gives`,
       );
       assert.equal(shownScreen(root), "character", name);
@@ -1103,7 +1103,7 @@ test("the question asked by „Otwarte: …” leads to the screen Mapy at the o
       assert.equal(left.run, null, `${name}: the map run ended`);
       assert.equal(
         left.programs[0].program.groups[0].name,
-        expectSaved ? "Zmieniony" : "Program",
+        expectSaved ? "Zmieniony" : "Grupa 1",
         name,
       );
       assert.equal(shownScreen(root), "maps", name);

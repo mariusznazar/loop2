@@ -46,7 +46,7 @@ function sent(program = EXPLORING, realMs = REAL_MS) {
 // D-91, D-164: the player's programs replace the game's one program, and a
 // new game holds one, „Program”, with no program rule.
 test("a new game has one empty program, a team with no character and an empty chest, no map run, the initial seed and no pause", () => {
-  // decision: D-91 "A new game starts with one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-91 "A new game starts with one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   // decision: D-129 "The pace the player picks stays until the player picks another, through a pause, the pause at a discovery included, „Restart”, „Zakończ” and the next send of a character, and a new game starts at 1×"
   // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack"
   // decision: D-51 "A new game starts with an empty team, and the player creates the first character in the headquarters before sending any character to a game map"

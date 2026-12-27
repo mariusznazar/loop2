@@ -864,7 +864,7 @@ test("the first „Wytwórz” that ends with its effect on the bandage reveals 
       kind: "discovered",
       minute: 1,
       ...completeRevelation({
-        actions: ["tend", "pressure"],
+        actions: ["pressure", "tend"],
         trees: ["tending"],
       }),
     },
@@ -872,8 +872,8 @@ test("the first „Wytwórz” that ends with its effect on the bandage reveals 
   assert.deepEqual(result.state.understanding.actions, [
     "explore",
     "craft",
-    "tend",
     "pressure",
+    "tend",
   ]);
   assert.equal(result.state.run.character.backpack.bandage, 1);
 });

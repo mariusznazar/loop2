@@ -295,7 +295,7 @@ const ACTIONS_AT = CAMPFIRE_AT + 2;
 
 /**
  * The icons of the actions, one line each in the section, after the campfire's: named by the actions
- * that show the icon, in the order of the data (actions.ts); „Opatrz” and „Ucisk” bring the roll of
+ * that show the icon, in the order of the data (actions.ts); „Ucisk” and „Opatrz” bring the roll of
  * bandage, and „Wytwórz” joins „Wytwórz — ognisko”, whose icon it shares.
  */
 const ACTION_ICONS = [
@@ -311,7 +311,6 @@ const ACTION_ICONS = [
   { name: "Zasil", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
-  { name: "Opatrz, Ucisk", icon: "bandage-roll" },
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Rzuć", icon: "thrown-knife" },
   { name: "Kopnij", icon: "boot-kick" },
@@ -322,6 +321,7 @@ const ACTION_ICONS = [
   { name: "Zawierucha", icon: "whirlwind" },
   { name: "Żar", icon: "burning-embers" },
   { name: "Szron", icon: "frozen-orb" },
+  { name: "Ucisk, Opatrz", icon: "bandage-roll" },
   { name: "Załóż", icon: "gloves" },
   { name: "Napraw", icon: "auto-repair" },
   { name: "Naostrz", icon: "stone-wheel" },
@@ -417,20 +417,20 @@ test("the section credits the bandage's icon, the first aid kit by Delapouite, a
   );
 });
 
-test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz”", () => {
+test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Szron”", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
-    ACTIONS_AT + ACTION_ICONS.findIndex((a) => a.name === "Opatrz, Ucisk");
+    ACTIONS_AT + ACTION_ICONS.findIndex((a) => a.name === "Ucisk, Opatrz");
   assert.equal(
     textOfMarkup(items[at]),
-    "Opatrz, Ucisk: „Bandage roll icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "Ucisk, Opatrz: „Bandage roll icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
   );
   assert.match(
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/bandage-roll\.html"/,
   );
-  assert.match(textOfMarkup(items[at - 1]), /^Zjedz: /);
+  assert.match(textOfMarkup(items[at - 1]), /^Szron: /);
   assert.equal(
     items.filter((item) => item.includes("bandage-roll.html")).length,
     1,

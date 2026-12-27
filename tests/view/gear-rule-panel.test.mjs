@@ -226,7 +226,7 @@ test("the cell „Załóż” of the pick of actions has no price and stands wit
       groupId: 1,
       ruleId: 1,
     });
-    await openAction(page, "Żywność i walka");
+    await openAction(page, "Walka");
     const cell = cellNamed(panelOf(page.root), "Załóż");
     assert.ok(cell, "„Załóż” stands in the pick with no price in its name");
     assert.equal(timeOf(cell), "1 min");

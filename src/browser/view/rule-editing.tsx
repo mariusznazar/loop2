@@ -1,8 +1,8 @@
 /**
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
  * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
- * section under its small heading, the bottom with the sentence of the copy, the deletion and
- * „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
+ * section under its small heading, the bottom with the sentence of the copy, the deletion, the copying
+ * and „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
  * in the area of the program in place of the list of rules (`program-panel.tsx`, `program-panel.css`).
  * The rule panel (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
  * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when the module is
@@ -27,9 +27,13 @@ import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
+  copyGroup,
+  copyRule,
+  groupHoldsGone,
   groupNumber,
   removeGroup,
   removeRule,
+  ruleHoldsGone,
   ruleNumber,
 } from "./program-editor.js";
 import { SentenceParts } from "./rule-row.js";
@@ -53,6 +57,10 @@ const ORDER_COPY_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
 
 /** „Zmiana zeruje passę i licznik wydobycia.”: the same on a map that asks for extracted pieces (D-302). */
 const EXTRACTION_COPY_NOTE = "Zmiana zeruje passę i licznik wydobycia.";
+
+/** Beside a copying button that is disabled: a rule or a group with an element the game no longer has is not copied (D-547). */
+const GONE_NOTE =
+  "Żeby skopiować, najpierw wymień albo usuń element, który nie działa w tej wersji.";
 
 /** The sentence of the copy on a map whose solving condition is `solving`. */
 function copyNote(solving: SolvingDef | undefined): string {
@@ -227,6 +235,8 @@ type BottomProps = {
    */
   solving: SolvingDef | undefined;
   onCommit: (program: Program, move?: MoveHint) => void;
+  /** Called with the copy of the rule or the group once it is committed (D-987). */
+  onCopied: (copy: { groupId: GroupId; ruleId: number | null }) => void;
   /** „Gotowe”: asks the editing to close. */
   onDone: () => void;
 };
@@ -272,7 +282,9 @@ export function focusAfterDeletion(
  * The bottom of the editing, which scrolls with its content: the sentence of the copy where the program shown
  * is the copy, which names the count of an order or of extraction too where the map asks for one (D-302), the
  * destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule or the group at once (D-303, D-507),
- * the editing closing with it, and the main button „Gotowe” (D-274).
+ * the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z regułami” (D-987), disabled with a
+ * sentence where the rule or the group holds an element the game no longer has (D-547), and the main button
+ * „Gotowe” (D-274).
  */
 export function RuleEditingBottom({
   program,
@@ -281,6 +293,7 @@ export function RuleEditingBottom({
   copy,
   solving,
   onCommit,
+  onCopied,
   onDone,
 }: BottomProps) {
   const groupAt = program.groups.findIndex((each) => each.id === groupId);
@@ -290,6 +303,9 @@ export function RuleEditingBottom({
     ruleId === null ? -1 : group.rules.findIndex((each) => each.id === ruleId);
   if (ruleId !== null && ruleAt < 0) return null;
   const isRule = ruleId !== null;
+  const gone = isRule
+    ? ruleHoldsGone(group.rules[ruleAt])
+    : groupHoldsGone(group);
 
   function remove(): void {
     const next = isRule
@@ -299,14 +315,34 @@ export function RuleEditingBottom({
     onCommit(next);
   }
 
+  function duplicate(): void {
+    const next = isRule
+      ? copyRule(program, groupId, ruleAt)
+      : copyGroup(program, groupId);
+    if (next === null) return;
+    onCommit(next);
+    onCopied(
+      isRule
+        ? { groupId, ruleId: program.nextRuleId }
+        : { groupId: program.nextGroupId, ruleId: null },
+    );
+  }
+
   return (
     <div className="rule-panel-bottom">
       {copy ? <p className="rule-panel-note">{copyNote(solving)}</p> : null}
+      {gone ? <p className="rule-panel-note">{GONE_NOTE}</p> : null}
       <ReactButton
         text={isRule ? "Usuń regułę" : "Usuń z regułami"}
         kind="destructive"
         variant="small"
         onClick={remove}
+      />
+      <ReactButton
+        text={isRule ? "Kopiuj regułę" : "Kopiuj z regułami"}
+        variant="small"
+        disabled={gone}
+        onClick={duplicate}
       />
       <ReactButton text="Gotowe" kind="main" onClick={onDone} />
     </div>
