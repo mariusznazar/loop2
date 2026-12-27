@@ -107,7 +107,7 @@ test("the first gathered moss brings „Zdrowie” before any attack, and the at
 });
 
 test("the first attack brings „Zdrowie” to one who has gathered no moss, and the moss that follows does not bring it again", () => {
-  // decision: D-121 "the condition „Zdrowie” comes with the first gathered moss or the first attack of a creature, whichever is first"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding"
   const attacked = attackedByWolf(START);
   assert.ok(attacked.discovery.conditions.includes("healthBelow"));
   const moss = gatheredMoss(attacked.understanding);
