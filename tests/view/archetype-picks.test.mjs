@@ -35,7 +35,7 @@ function inForestAs(archetype) {
   return send(team, { mapId: "forest", characterId: 1 }, 0).state;
 }
 
-/** The cell of a kind in the pick of actions, flat over the six groups. */
+/** The cell of a kind in the pick of actions, flat over the seven groups. */
 function actionCell(state, kind) {
   return actionPickGroups(state, { kind: "explore" })
     .flatMap((group) => group.cells)

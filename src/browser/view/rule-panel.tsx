@@ -15,8 +15,9 @@
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
  * on the row of a condition or of the action opens its pick, a second click on the same row or „Gotowe z
  * …” folds it, and a pick of another row folds the one open. The page may open the editing on a pick
- * (`field` of `RulePanelOpen`), which it does for a rule just added (D-124). A pick changes the rule at
- * once and moves to no other field, a pick of the value held committing nothing; the number is
+ * (`field` of `RulePanelOpen`), which it does for a rule just added (D-124); in that rule a pick of a
+ * condition may write the action too, or open its group (`action-suggestion.ts`, D-988). A pick changes
+ * the rule at once and moves to no other field, a pick of the value held committing nothing; the number is
  * confirmed by Enter or by leaving its field. Where the page gives it the setting of the switch
  * „Objaśnienia” (D-486), each cell of a pick of an action, a condition and an item shows under its name
  * the description of its data. Each pick hands the page a whole new program through `onCommit`, never
@@ -29,6 +30,8 @@
  * is imported.
  */
 import {
+  type ComponentProps,
+  type ReactNode,
   type RefObject,
   useEffect,
   useId,
@@ -63,6 +66,7 @@ import {
   withConditionResource,
   withConditionValue,
 } from "./condition-edits.js";
+import { useActionSuggestion } from "./action-suggestion.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
@@ -107,6 +111,8 @@ export type RulePanelOpen = {
   groupId: GroupId;
   ruleId: number | null;
   field?: RuleField;
+  /** The rule was just added by „+ reguła”, so its conditions suggest an action (D-988). */
+  justAdded?: true;
 };
 
 /** What the page gives the panel; every call of `update` gives it whole. */
@@ -129,6 +135,11 @@ export type RulePanelHandlers = {
   onCommit: (program: Program, move?: MoveHint) => void;
   /** Called when the player asks to close the panel, by „Gotowe”, „← Program” or Escape. */
   onClose: () => void;
+  /**
+   * Called after the commit of a copy of the open rule or group with the copy, so that the page opens the
+   * editing of a rule and shows a group on the list (D-987).
+   */
+  onCopied: (copy: RulePanelOpen) => void;
 };
 
 /**
@@ -423,17 +434,11 @@ function usePickedAction(
   return (value: ActionId): void => setPicked({ key: openKey, action: value });
 }
 
-/** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
-export function RulePanelView({
-  state,
-  program,
-  open,
-  copy,
-  onCommit,
-  onClose,
-  descriptions,
-  hints,
-}: RulePanelViewProps) {
+/**
+ * What `open` names in `program`: the group with its place, the rule, the rule's place in its group for
+ * the edits, null for the group's own condition, and the condition and the action the editing changes.
+ */
+function openedPart(program: Program, open: RulePanelOpen | null) {
   const groupIndex =
     open === null
       ? -1
@@ -444,10 +449,59 @@ export function RulePanelView({
       ? -1
       : group.rules.findIndex((each) => each.id === open.ruleId);
   const rule = ruleIndex < 0 ? undefined : group?.rules[ruleIndex];
-  // The rule's place in its group for the edits; null addresses the group's own condition.
-  const index = open?.ruleId === null ? null : ruleIndex;
-  const condition = rule?.condition ?? group?.condition;
-  const action = rule?.action ?? null;
+  return {
+    groupIndex,
+    group,
+    rule,
+    index: open?.ruleId === null ? null : ruleIndex,
+    condition: rule?.condition ?? group?.condition,
+    action: rule?.action ?? null,
+  };
+}
+
+/** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
+function ActionSection({
+  state,
+  action,
+  open,
+  described,
+  onToggle,
+  children,
+}: ComponentProps<typeof ActionRow> & { children: ReactNode }) {
+  return (
+    <RuleEditingSection heading="Co robi">
+      <div className="rule-panel-field">
+        <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
+          <ActionRow
+            state={state}
+            action={action}
+            open={open}
+            described={described}
+            onToggle={onToggle}
+          />
+        </div>
+        {children}
+      </div>
+    </RuleEditingSection>
+  );
+}
+
+/** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
+export function RulePanelView({
+  state,
+  program,
+  open,
+  copy,
+  onCommit,
+  onClose,
+  onCopied,
+  descriptions,
+  hints,
+}: RulePanelViewProps) {
+  const { groupIndex, group, rule, index, condition, action } = openedPart(
+    program,
+    open,
+  );
   const opened = useOpenField(open, condition, rule);
   const { row, single, active, show } = opened;
   // The name typed into the group's name field while it has the focus; null while it has none.
@@ -459,11 +513,13 @@ export function RulePanelView({
   const pendingFocus = usePendingFocus(own, opened);
   const pickedAction = usePickedAction(opened.openKey, hints);
   const bracketMark = useBracketWindow(condition, hints);
+  const suggestion = useActionSuggestion();
 
   if (open === null || group === undefined || condition === undefined)
     return null;
   if (open.ruleId !== null && rule === undefined) return null;
   const groupId = group.id;
+  const justAdded = open.justAdded === true;
   // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
   // the function that picks the rule gives them; a rule or group it passed over has none.
   const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
@@ -506,12 +562,19 @@ export function RulePanelView({
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
     if (field === "action") pickedAction(value as ActionId);
-    const next = changedProgram(
+    const changed = changedProgram(
       state,
       program,
       { groupId, index, row, condition: single, action },
       field,
       value,
+    );
+    const next = suggestion.after(
+      { key: opened.openKey, justAdded, state, groupId, index, row },
+      field,
+      value,
+      program,
+      changed,
     );
     if (next !== null) onCommit(next);
   }
@@ -613,27 +676,23 @@ export function RulePanelView({
         </RuleEditingSection>
       )}
       {action === null ? null : (
-        <RuleEditingSection heading="Co robi">
-          <div className="rule-panel-field">
-            <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
-              <ActionRow
-                state={state}
-                action={action}
-                open={active === "action"}
-                described={described}
-                onToggle={openAction}
-              />
-            </div>
-            {active === "action" ? (
-              <ActionPickView
-                {...edits}
-                state={state}
-                action={action}
-                onDone={() => fold("action")}
-              />
-            ) : null}
-          </div>
-        </RuleEditingSection>
+        <ActionSection
+          state={state}
+          action={action}
+          open={active === "action"}
+          described={described}
+          onToggle={openAction}
+        >
+          {active === "action" ? (
+            <ActionPickView
+              {...edits}
+              group={opened.group ?? suggestion.groupOf(opened.openKey)}
+              state={state}
+              action={action}
+              onDone={() => fold("action")}
+            />
+          ) : null}
+        </ActionSection>
       )}
       <RuleEditingBottom
         program={program}
@@ -642,6 +701,7 @@ export function RulePanelView({
         copy={copy}
         solving={solving}
         onCommit={onCommit}
+        onCopied={onCopied}
         onDone={close}
       />
     </section>

@@ -133,7 +133,7 @@ function assertWritten(state, program) {
   assert.deepEqual(state.programs[0].program, program, "program 1");
 }
 
-test("a new game sent with its one empty group waits until the minute of the first chill, which learns Wędruj and Temperatura, writes Zawsze → Eksploruj into the group Program and starts exploring in that minute", () => {
+test("a new game sent with its one empty group waits until the minute of the first chill, which learns Wędruj and Temperatura, writes Zawsze → Eksploruj into the group Grupa 1 and starts exploring in that minute", () => {
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
@@ -181,7 +181,7 @@ test("a new game sent with its one empty group waits until the minute of the fir
     groups: [
       {
         id: 1,
-        name: "Program",
+        name: "Grupa 1",
         condition: { kind: "always" },
         rules: [explorationRule(1)],
       },
@@ -224,8 +224,8 @@ test("the same span of minutes, however split, reaches the same game state with 
   );
 });
 
-test("a program with no group gets the group Program with the condition Zawsze at the first chill, holding the rule", () => {
-  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds the rule group „Program” with the condition „Zawsze” and writes the rule into it"
+test("a program with no group gets the group Grupa 1 with the condition Zawsze at the first chill, holding the rule", () => {
+  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds a rule group with the condition „Zawsze”, named „Grupa” with its number as „+ grupa” names one"
   // decision: D-123 "The rule so written counts neither as an unsaved change of the copy nor as a change of the program that a save of the copy announces"
   const empty = {
     tripPlan: { take: [], bring: [] },
@@ -238,7 +238,7 @@ test("a program with no group gets the group Program with the condition Zawsze a
     groups: [
       {
         id: 1,
-        name: "Program",
+        name: "Grupa 1",
         condition: { kind: "always" },
         rules: [explorationRule(1)],
       },
@@ -1471,10 +1471,10 @@ function deepFreeze(value) {
   return value;
 }
 
-test("the first chill of a new game names the group Program, where the game wrote the rule", () => {
+test("the first chill of a new game names the group Grupa 1, where the game wrote the rule", () => {
   // decision: D-312 "Where a band names the discovery at which the game wrote a program rule"
   const state = advanceMinutes(sentNew(), 100).state;
-  assert.equal(chillRuleGroupName(state), "Program");
+  assert.equal(chillRuleGroupName(state), "Grupa 1");
 });
 
 test("a copy whose first group the player renamed before the first chill names that name", () => {
@@ -1489,11 +1489,11 @@ test("a copy whose first group the player renamed before the first chill names t
   assert.equal(chillRuleGroupName(state), "Ogień");
 });
 
-test("a copy with no rule group gets the group Program at the first chill, and the name is Program", () => {
-  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds the rule group „Program” with the condition „Zawsze” and writes the rule into it"
+test("a copy with no rule group gets the group Grupa 1 at the first chill, and the name is Grupa 1", () => {
+  // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to, while that program is on the player's list, and where either holds no rule group, the game adds a rule group with the condition „Zawsze”, named „Grupa” with its number as „+ grupa” names one"
   // decision: D-312 "Where a band names the discovery at which the game wrote a program rule"
   const state = chilledIn();
-  assert.equal(chillRuleGroupName(state), "Program");
+  assert.equal(chillRuleGroupName(state), "Grupa 1");
 });
 
 test("a group dragged above the one holding the rule while the band stands leaves the name where the rule stands", () => {
@@ -1669,7 +1669,7 @@ function gatheringWith(held, understanding, body = HEALTHY_BODY) {
 test("the first game minute after which the backpack holds as many pieces as its height brings „Wyrzuć” and „Wolne miejsca w plecaku”, and a minute below that brings nothing", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat"
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”"
   const cap = backpackCap(sentNew().run.character);
   const full = advanceMinutes(gatheringWith(cap - 1, KNOWN_BUT_DROP), 1);
   assert.equal(

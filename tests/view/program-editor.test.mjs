@@ -871,7 +871,6 @@ test("every program the editor builds passes setProgram, before sending and duri
     "split",
     "drop",
     ...CAMPFIRE_AND_BACKPACK,
-    "tend",
     "strike",
     "throwWeapon",
     "kick",
@@ -883,6 +882,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "ember",
     "frost",
     "pressure",
+    "tend",
     "equip",
     "craft",
     "repair",
@@ -1150,10 +1150,10 @@ function cellsOf(sections) {
   );
 }
 
-test("the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat", () => {
+test("the actions of the pick stand in seven named groups, in the order of D-290, the combat ones picked outside combat", () => {
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own, and the rule panel offers its pick in steps, the action first and its target after it"
   // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed, with its reason where one of those above fits and with none otherwise, and the player can change it"
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
@@ -1178,11 +1178,10 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Rozbierz — ognisko",
         ],
       ],
+      ["Żywność", ["Zjedz"]],
       [
-        "Żywność i walka",
+        "Walka",
         [
-          "Zjedz",
-          "Opatrz",
           "Uderz",
           "Rzuć",
           "Kopnij",
@@ -1194,6 +1193,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Żar (15 energii natury)",
           "Szron (25 energii natury)",
           "Ucisk",
+          "Opatrz",
           "Załóż",
         ],
       ],
@@ -1235,7 +1235,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
 
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   const groups = conditionPickGroups(newKnowingGame(), ALWAYS);
   assert.deepEqual(
     groups.map((group) => [group.label, group.cells.map((cell) => cell.label)]),
@@ -1279,7 +1279,7 @@ test("a group holds only what the Understanding holds: a new game's condition pi
   );
 });
 
-test("every action names one of the six groups and every condition one of the four named groups of the data", () => {
+test("every action names one of the seven groups and every condition one of the four named groups of the data", () => {
   for (const [kind, def] of Object.entries(ACTIONS))
     assert.ok(def.group in ACTION_GROUPS, `action ${kind}`);
   for (const [kind, def] of Object.entries(CONDITIONS))
@@ -1929,7 +1929,7 @@ test("a value the rule holds outside the pick stands chosen and greyed: with its
   const group = actionPickGroups(unknown, { kind: "kick" }).find((section) =>
     section.cells.some((cell) => cell.value === "kick"),
   );
-  assert.equal(group.label, "Żywność i walka");
+  assert.equal(group.label, "Walka");
   const condition = cellsOf(
     conditionPickGroups(unknown, { kind: "healthBelow", value: 5 }),
   ).healthBelow;

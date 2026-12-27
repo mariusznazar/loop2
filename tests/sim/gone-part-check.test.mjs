@@ -196,7 +196,7 @@ const KEPT = {
 };
 
 test("an edit that moves, wraps, removes or changes the count of a gone part passes the check", () => {
-  // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name."
+  // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name"
   for (const [name, change] of Object.entries(KEPT)) {
     const next = edit(change);
     assert.deepEqual(checkProgram(next, null, HELD), next, name);
@@ -231,7 +231,7 @@ const REFUSED = {
 };
 
 test("an edit that adds, doubles or renames a gone part is refused", () => {
-  // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name."
+  // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name"
   for (const [name, change] of Object.entries(REFUSED))
     assert.throws(
       () => checkProgram(edit(change), null, HELD),

@@ -1,5 +1,5 @@
 // What a player does on the screens with the real events of a browser: scrolling under the bar of
-// tabs, dragging a rule and changing the address.
+// tabs, dragging a rule, copying a group and changing the address.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { screenAddress } from "../../dist/browser/view/screen-address.js";
@@ -333,3 +333,39 @@ for (const layout of Object.keys(LAYOUTS))
       assert.deepEqual(orderOf(await rulesNow(page)), expected);
     });
   });
+
+// Catches the header of a copied group left under the bar of tabs, which is held at the top of the window, so
+// that the player sees rules and not whose they are.
+test("a group copied in a map run stands with its header under the bar of tabs in the phone layout", async () => {
+  // decision: D-75 "A new scenario comes with the fix of a defect that only a browser shows."
+  // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group and opens the editing of the duplicate, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a duplicate of the group with its rules, in their order, right under it and brings back the list with the duplicate unfolded and in sight"
+  await game.onPage({ layout: "phone", player }, async ({ page }) => {
+    await openGame(page, game.origin(), SCREENS.run);
+    const headers = page.locator(`${OPEN_SCREEN} .rule-list-header`);
+    const count = await headers.count();
+    // The group with the most rules, taller than the window, so the page scrolls to its copy.
+    const sizes = (await rulesNow(page)).map(({ rules }) => rules.length);
+    const longest = sizes.indexOf(Math.max(...sizes));
+    // The header takes the focus and Enter opens its editing, as a tap does, wherever the page stands.
+    await headers.nth(longest).press("Enter");
+    await page
+      .locator(OPEN_SCREEN)
+      .getByRole("button", { name: "Kopiuj z regułami" })
+      .tap();
+    await headers.nth(count).waitFor();
+    await settled(page);
+    const { header, bar, height } = await headers
+      .nth(longest + 1)
+      .evaluate((copy) => ({
+        header: copy.getBoundingClientRect(),
+        bar: [...globalThis.document.querySelectorAll(".tab-bar")]
+          .find((each) => each.checkVisibility())
+          .getBoundingClientRect(),
+        height: globalThis.innerHeight,
+      }));
+    assert.ok(
+      header.top >= bar.bottom && header.bottom <= height,
+      `the header from ${header.top} to ${header.bottom} px stands between the bar of tabs, which ends at ${bar.bottom} px, and the edge of the window at ${height} px`,
+    );
+  });
+});

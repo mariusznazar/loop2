@@ -201,15 +201,13 @@ test("the action „Załóż” takes the items whose row names a place, and no 
   assert.equal(ITEMS.bandage.fits, "pocket");
 });
 
-test("„Załóż” sits at the end of „Żywność i walka”, after „Odskocz” and the spells of combat", () => {
+test("„Załóż” sits at the end of „Walka”, after „Odskocz” and the spells of combat", () => {
   const group = actionPickGroups(newKnowingGame(), { kind: "explore" }).find(
-    (named) => named.label === "Żywność i walka",
+    (named) => named.label === "Walka",
   );
   assert.deepEqual(
     group.cells.map((cell) => cell.label),
     [
-      "Zjedz",
-      "Opatrz",
       "Uderz",
       "Rzuć",
       "Kopnij",
@@ -221,6 +219,7 @@ test("„Załóż” sits at the end of „Żywność i walka”, after „Odsko
       "Żar (15 energii natury)",
       "Szron (25 energii natury)",
       "Ucisk",
+      "Opatrz",
       "Załóż",
     ],
   );

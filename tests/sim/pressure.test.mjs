@@ -107,14 +107,12 @@ const SPLINT = {
   healing: { health: 10 },
 };
 
-test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and before „Załóż”, with the icon of „Opatrz” and a turn for its time", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
+test("„Ucisk” stands in „Walka” after „Odskocz” and before „Opatrz” and „Załóż”, with the icon of „Opatrz” and a turn for its time", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
-    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
+    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "combat"),
     [
-      "eat",
-      "tend",
       "strike",
       "throwWeapon",
       "kick",
@@ -126,6 +124,7 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
       "ember",
       "frost",
       "pressure",
+      "tend",
       "equip",
     ],
   );

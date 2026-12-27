@@ -75,9 +75,9 @@ const standing = (cell) => [cell.greyed, cell.reason];
 test("each new action stands in its place in the groups of the pick, „Rozbierz — ognisko” last in „Ogień”", () => {
   const groups = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.equal(valuesOf(groups, "fire").at(-1), "dismantleCampfire");
-  const food = valuesOf(groups, "foodAndCombat");
-  assert.equal(after(food, "strike"), "throwWeapon");
-  assert.equal(after(food, "kick"), "kickPaw");
+  const combat = valuesOf(groups, "combat");
+  assert.equal(after(combat, "strike"), "throwWeapon");
+  assert.equal(after(combat, "kick"), "kickPaw");
   const spells = valuesOf(groups, "spells");
   assert.equal(after(spells, "sense"), "summon");
   assert.equal(after(spells, "renew"), "greatRenewal");

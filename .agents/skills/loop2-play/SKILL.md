@@ -13,11 +13,11 @@ This inspection adds to what a person checks and replaces none of it. Nothing of
 repository of loop2: no script, no frame, no snapshot, no screenshot. The permanent tests in a real
 browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
 the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
-a rule dragged to another group, the focus after a change of the address, a save whose answer was
-lost, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You still look at
-what no test of them sees: whether the changed screen looks right and reads well, its other states,
-the motion, and every act of the player outside that list. Passed
-tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
+a rule dragged to another group, a copied rule group in sight under the tabs of the phone layout, the
+focus after a change of the address, a save whose answer was lost, and the window „Autorzy grafiki”
+scrolled, its „✕” on no text of its list. You still look at what no test of them sees: whether the
+changed screen looks right and reads well, its other states, the motion, and every act of the player
+outside that list. Passed tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
 (`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
 show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
 description of the request as an image (section "Show a screenshot to the human"); the rest of its
@@ -438,7 +438,7 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
    click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
    open the editing of that rule, which takes the place of the list and leaves the tabs as they were.
    Click the row of the action under „Co robi”: its first step, „1 Czynność”, shows the names of the
-   six groups of actions over the cells of the group the rule's action stands in. Click „Żywność i walka”
+   seven groups of actions over the cells of the group the rule's action stands in. Click „Walka”
    for the cells „Uderz”, „Kopnij” and „Odskocz”, and „Zbieranie” for „Obchód”. A strike names its weapon
    as a target in step „2”, and a rule that strikes with the stick reads „Uderz — Patyk”.
 

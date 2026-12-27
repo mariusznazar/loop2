@@ -70,14 +70,14 @@ function withPressureBought(state) {
   };
 }
 
-test("„Ucisk” stands in „Żywność i walka” after the spells of combat and before „Załóż”, with the icon of „Opatrz”", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”"
+test("„Ucisk” stands in „Walka” after the spells of combat and before „Opatrz” and „Załóż”, with the icon of „Opatrz”", () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
   const groups = actionPickGroups(newKnowingGame(), EXPLORE);
-  const food = groups.find((group) => group.label === "Żywność i walka");
-  assert.ok(food, "the group „Żywność i walka” is in the pick");
-  const labels = food.cells.map((cell) => cell.label);
+  const combat = groups.find((group) => group.label === "Walka");
+  assert.ok(combat, "the group „Walka” is in the pick");
+  const labels = combat.cells.map((cell) => cell.label);
   const at = labels.indexOf("Odskocz");
-  // The spells of combat (D-290, D-363) stand between „Odskocz” and „Ucisk”; „Załóż” ends the group.
+  // The spells of combat (D-290, D-363) stand between „Odskocz” and „Ucisk”; „Opatrz” and „Załóż” end the group.
   assert.deepEqual(labels.slice(at), [
     "Odskocz",
     "Iskra (10 energii natury)",
@@ -86,6 +86,7 @@ test("„Ucisk” stands in „Żywność i walka” after the spells of combat 
     "Żar (15 energii natury)",
     "Szron (25 energii natury)",
     "Ucisk",
+    "Opatrz",
     "Załóż",
   ]);
   // The view draws the icon from the action's data; the pick's cell carries none (see the report).

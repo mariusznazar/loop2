@@ -490,7 +490,7 @@ test("an empty group says „Pusta grupa — przepuszcza dalej.” and a group w
 
 test("a click on a row asks to open that rule, on a header that group, and a click on the collapser of a header asks only to fold the group", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
-  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout."
+  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout"
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
     await press(rowOf(page.root, 2).querySelector(".rule-condition"));
@@ -567,7 +567,7 @@ test("Enter and Space on a row or a header ask to open it, and other keys and th
 // included, or a button beside the collapser of a header.
 for (const width of LAYOUTS) {
   test(`at a page area ${width} px wide a row with no mark holds no button and a header holds its collapser alone, and no arrow, no „Usuń” and no „✕” stands in the list`, async () => {
-    // decision: D-288 "Rows and headers hold no arrow and no deletion in any layout (D-297)."
+    // decision: D-288 "Rows and headers hold no arrow, deletion or copying in any layout (D-297)."
     // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
     await withPage(async (page) => {
       areaOf(page, width);
@@ -655,8 +655,8 @@ test("an edit that moves nothing hands no hint: „+ reguła” and „+ grupa�
 });
 
 // Breaks: a „+ reguła” that asks to open the new rule with no pick open, or on the pick of its action.
-test("„+ reguła” adds „Zawsze → Eksploruj” at the end of its group and asks to open the editing of the new rule on the pick of its condition", async () => {
-  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open, „Zawsze → Eksploruj” standing there until the player picks otherwise, and it is never disabled."
+test("„+ reguła” adds „Zawsze → Eksploruj” at the end of its group and asks to open the editing of the new rule, as one just added, on the pick of its condition", async () => {
+  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open, „Zawsze → Eksploruj” standing there until the player picks otherwise or a condition the player picks suggests another action (D-988), and it is never disabled."
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
     await press(buttonIn(sectionOf(page.root, 1), "+ reguła"));
@@ -669,7 +669,7 @@ test("„+ reguła” adds „Zawsze → Eksploruj” at the end of its group an
     });
     assert.deepEqual(calls[1], [
       "open",
-      { groupId: 1, ruleId: 4, field: "condition" },
+      { groupId: 1, ruleId: 4, field: "condition", justAdded: true },
     ]);
   });
 });
@@ -677,7 +677,7 @@ test("„+ reguła” adds „Zawsze → Eksploruj” at the end of its group an
 // D-124: with „Eksploruj” in the Understanding from the start the button always has a rule to add,
 // so it is never disabled — not in a new game and not where the Understanding holds no action.
 test("„+ reguła” is never disabled, in a new game or in a game whose Understanding holds no action, and adds its rule there", async () => {
-  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open, „Zawsze → Eksploruj” standing there until the player picks otherwise, and it is never disabled."
+  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open, „Zawsze → Eksploruj” standing there until the player picks otherwise or a condition the player picks suggests another action (D-988), and it is never disabled."
   const noAction = {
     ...newGame(),
     understanding: { ...fullUnderstanding(), actions: [] },
@@ -1222,7 +1222,7 @@ test("a pick of a cell hands the page a whole new program with the rule changed 
       ruleId: 2,
     });
     await press(actionRowOf(page.root));
-    await press(groupNamed(page.root, "Żywność i walka"));
+    await press(groupNamed(page.root, "Walka"));
     await press(cellNamed(gridOf(page.root, "Czynność"), "Kopnij"));
     assert.equal(calls.length, 1);
     const next = calls[0][1];
@@ -1360,7 +1360,7 @@ test("the price stands in the name of each action cell, a greyed one too, and th
       cellNamed(gathering, "Obchód").getAttribute("aria-disabled"),
       "true",
     );
-    await press(groupNamed(page.root, "Żywność i walka"));
+    await press(groupNamed(page.root, "Walka"));
     assert.ok(
       cellNamed(gridOf(page.root, "Czynność"), "Uderz"),
       "a strike leaves the stick",
@@ -1464,7 +1464,7 @@ test("a „Wyrzuć — {rzecz}” rule of the copy with none of the thing in the
 });
 
 test("the editing of a group holds its name and its condition and no action, its name typed stays through a redraw, and a pick of its condition changes the group", async () => {
-  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout."
+  // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout"
   await withPage(async (page) => {
     const { panel, calls, props } = await mountPanel(page, twoGroups(), {
       groupId: 1,
