@@ -73,6 +73,7 @@ const FORMER = {
     conditions: {
       wetAbove: { removed: "Mokro powyżej" },
       stockBelow: { became: "itemBelow" },
+      stockAtLeast: { became: "itemBelow", opposite: true },
     },
     connectives: { oneOf: { removed: "dokładnie jeden" } },
     gearPlaces: { neck: { removed: "szyja" } },
@@ -153,8 +154,20 @@ test("a condition the check refuses is named with its label, its number and its 
     [{ kind: "wetAbove", value: 3 }, "Mokro powyżej 3"],
     [{ kind: "itemBelow", item: "stick", value: "8" }, "Zapas poniżej · Patyk"],
     [{ kind: "itemBelow", value: 2 }, "Zapas poniżej 2 szt."],
-    [{ kind: "emptyPlace", place: "neck" }, "Puste — Szyja"],
+    [
+      { kind: "emptyPlace", place: "neck" },
+      "Miejsce wyposażenia puste — Szyja",
+    ],
+    [
+      { kind: "emptyPlace", place: "neck", opposite: true },
+      "Miejsce wyposażenia zajęte — Szyja",
+    ],
     [{ kind: "temperatureBelow" }, "Temperatura poniżej"],
+    [
+      { kind: "itemBelow", item: "mace", value: 8, opposite: true },
+      "Zapas co najmniej 8 szt. · Maczuga",
+    ],
+    [{ kind: "awayFromCampfire", opposite: "no" }, "Ognisko tutaj: nie ma"],
   ];
   for (const [condition, gone] of cases)
     assert.deepEqual(carriedCondition(condition), { gone });
@@ -175,6 +188,28 @@ test("an element renamed in the data, its target included, is translated and wor
     }),
     { kind: "itemBelow", item: "stick", value: 8 },
   );
+});
+
+test("a condition whose successor names a direction is carried in that direction, its own direction turned with it", () => {
+  // decision: D-549 "A successor of a condition may name a direction beside the identifier that took its place, and the reader then takes the element as that condition in that direction."
+  const held = { kind: "stockAtLeast", item: "twig", value: 8 };
+  const now = { kind: "itemBelow", item: "stick", value: 8 };
+  assert.deepEqual(carriedCondition(held), { ...now, opposite: true });
+  assert.deepEqual(carriedCondition({ ...held, opposite: true }), now);
+  // A value that is no direction stays for the check to refuse, and is not turned into one.
+  assert.deepEqual(carriedCondition({ ...held, opposite: false }), {
+    gone: "Zapas poniżej 8 szt. · Patyk",
+  });
+  // A condition it cannot keep is named in the direction it would have been carried in.
+  assert.deepEqual(
+    carriedCondition({ kind: "stockAtLeast", item: "mace", value: 8 }),
+    { gone: "Zapas co najmniej 8 szt. · Maczuga" },
+  );
+});
+
+test("a condition with its second direction is carried with it", () => {
+  const held = { kind: "healthBelow", value: 30, opposite: true };
+  assert.deepEqual(carriedCondition(held), held);
 });
 
 test("a list whose connective is gone becomes one gone part, a part of a list its own, and a stored gone part passes", () => {

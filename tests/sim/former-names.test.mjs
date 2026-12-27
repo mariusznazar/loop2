@@ -14,7 +14,7 @@
 // - each of the four cases fails on made-up catalogues, the removal without a row first;
 // - the lookup in src/browser/sim/former-names-lookup.ts: today's identifier, a removal, a chain of
 //   `became` rows, an identifier with no row, a chain that ends in an unknown identifier, a circle,
-//   own keys only, and the catalogues kept apart.
+//   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain.
 //
 // Does NOT cover: the full document of version 24, which is compared with the data in Slice 20.
 import assert from "node:assert/strict";
@@ -542,6 +542,44 @@ test("the lookup follows became rows to today's identifier, through a chain", ()
   assert.deepEqual(formerIdentifier("items", "flint", source), {
     kind: "today",
     id: "stone",
+  });
+});
+
+test("the lookup answers a successor with the direction its row names", () => {
+  // decision: D-549 "A successor of a condition may name a direction beside the identifier that took its place, and the reader then takes the element as that condition in that direction."
+  const source = madeUpSource({
+    today: { conditions: { itemBelow: {} } },
+    former: {
+      conditions: { stockAtLeast: { became: "itemBelow", opposite: true } },
+    },
+  });
+  assert.deepEqual(formerIdentifier("conditions", "stockAtLeast", source), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
+  });
+});
+
+test("the lookup combines the directions of a chain of became rows", () => {
+  const source = madeUpSource({
+    today: { conditions: { itemBelow: {} } },
+    former: {
+      conditions: {
+        renamed: { became: "stockAtLeast" },
+        stockAtLeast: { became: "itemBelow", opposite: true },
+        stockShort: { became: "stockAtLeast", opposite: true },
+      },
+    },
+  });
+  assert.deepEqual(formerIdentifier("conditions", "renamed", source), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
+  });
+  // Turned twice, the condition holds in the direction of today's identifier.
+  assert.deepEqual(formerIdentifier("conditions", "stockShort", source), {
+    kind: "today",
+    id: "itemBelow",
   });
 });
 

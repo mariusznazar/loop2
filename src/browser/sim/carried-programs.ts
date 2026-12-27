@@ -139,7 +139,10 @@ type ProgramElement = {
   kind: string;
   answer: FormerAnswer;
   value: unknown;
-  /** A condition's key of its second direction, as the document holds it. */
+  /**
+   * A condition's key of its second direction: as the document holds it, turned where the former
+   * name of its kind names a direction.
+   */
   opposite: unknown;
   targets: Partial<Record<TargetField, Target>>;
 };
@@ -157,13 +160,24 @@ function element(
     const answer = formerIdentifier(TARGET_CATALOGUES[field], id, source);
     targets[field] = { id, answer };
   }
+  const answer = formerIdentifier(catalogue, kind, source);
+  const held = ownField(value, "opposite");
+  // Only a condition has a direction; a successor of another element that names one turns nothing.
+  const turned =
+    catalogue === "conditions" && answer.kind === "today" && answer.opposite;
   return {
     kind,
-    answer: formerIdentifier(catalogue, kind, source),
+    answer,
     value: ownField(value, "value"),
-    opposite: ownField(value, "opposite"),
+    opposite: turned ? turnedDirection(held) : held,
     targets,
   };
+}
+
+/** The key of the other direction; a value that is no direction stays for the check to refuse. */
+function turnedDirection(held: unknown): unknown {
+  if (held === undefined) return true;
+  return held === true ? undefined : held;
 }
 
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
@@ -227,7 +241,12 @@ function conditionField(
 }
 
 /** A condition's name; a number the kind takes and the document holds unreadably is left out. */
-function conditionWords({ answer, value, targets }: ProgramElement): string {
+function conditionWords({
+  answer,
+  value,
+  opposite,
+  targets,
+}: ProgramElement): string {
   const def: ConditionDef | undefined =
     answer.kind === "today"
       ? CONDITIONS[answer.id as keyof typeof CONDITIONS]
@@ -235,8 +254,13 @@ function conditionWords({ answer, value, targets }: ProgramElement): string {
   const takesNumber = !def || def.defaultValue !== undefined;
   const field = conditionField(def, targets);
   const name = field && targetWords(field, targets[field]);
+  const directions = def?.directions;
   return conditionName({
     label: def?.label ?? (answer as { name: string }).name,
+    direction: directions && {
+      word: directions[opposite === true ? "opposite" : "plain"],
+      joint: directions.joint,
+    },
     value:
       takesNumber && typeof value === "number" && Number.isFinite(value)
         ? value
