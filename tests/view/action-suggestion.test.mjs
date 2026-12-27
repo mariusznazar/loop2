@@ -316,6 +316,30 @@ test("an action the player picks starts from the thing of the condition, and no 
   });
 });
 
+// Breaks: a click on the action the rule already holds that leaves another thing in it, and another thing
+// picked in step „2” that takes the place of the condition's at the next click.
+test("the action the rule holds starts from the thing of the condition too, and so does an action clicked after another thing was picked", async () => {
+  // decision: D-306 "In a rule just added a pick in the condition may change the action too (D-988), and until its editing closes each action clicked, the one held included, starts from the thing of the condition changed last where it may take it, even after another was picked."
+  await withPage(async (page) => {
+    const at = await editorIn(page, "programs");
+    await at.press("+ reguła");
+    await at.condition("Plecak", "Zapas");
+    await at.toggleAction();
+    await at.pick("Cel czynności", "Jagoda");
+    assert.deepEqual(at.rules()[1].action, gather("berry"));
+    await at.pick("Czynność", "Zbierz");
+    assert.deepEqual(at.rules()[1].action, gather("stick"), "the one held");
+    await at.pick("Cel czynności", "Jagoda");
+    await at.press("Ruch");
+    await at.pick("Czynność", "Idź");
+    assert.deepEqual(
+      at.rules()[1].action,
+      { kind: "walkTo", resource: "stick" },
+      "another one",
+    );
+  });
+});
+
 // Breaks: a click on the action the rule holds that the game takes for no pick, and one on the thing of the
 // action, so that the next condition overwrites what the player confirmed.
 test("a pick of the action the rule already holds, or of its thing, ends the suggestions too", async () => {

@@ -124,7 +124,8 @@ test("the name of a copied group takes the smallest free number from 2, letter c
 
 for (const mode of SCREENS) {
   // Breaks: the button missing on one screen or standing elsewhere than beside the deletion, the editing
-  // staying on the original or closing, the copy opened on a pick, and a copy reached by an edit of the original.
+  // staying on the original or closing, the copy opened on a pick, and a deletion of the copy that takes
+  // the original.
   test(`„Kopiuj regułę” stands beside „Usuń regułę”, and the editing of the copy opens (${mode})`, async () => {
     // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306)"
     // decision: D-987 "„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy"
@@ -197,6 +198,48 @@ for (const mode of SCREENS) {
     });
   });
 }
+
+/** The panel of Programy with the rule `ruleId` open on the pick of its one condition, changed there to „Sytość”. */
+async function conditionChanged(game, ruleId) {
+  await pressed(rowOf(game.root, ruleId), `the row of rule ${ruleId}`);
+  await pressed(
+    game.root.querySelector(".condition-body > .button"),
+    "the row of the condition",
+  );
+  await pressed(buttonNamed(game.root, "Ciało"), "the group „Ciało”");
+  await pressed(
+    [...game.root.querySelectorAll(".pick-cell")].find(
+      (cell) => cell.textContent === "Sytość",
+    ),
+    "the cell „Sytość”",
+  );
+  await pressed(buttonNamed(game.root, "Gotowe"), "„Gotowe”");
+}
+
+// Breaks: a copy that shares its rules with the original, so that a change of either side changes both.
+test("a change of a copied group or rule leaves the original as it is, and a change of the original leaves the copy", async () => {
+  // decision: D-987 "The copy holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the copy start at zero while those of the original stay."
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, "programs", groups());
+    const contents = (at) =>
+      game.program().groups[at].rules.map(({ condition }) => condition.kind);
+    await pressed(headerOf(game.root, 1), "the header of the group");
+    await pressed(buttonNamed(game.root, "Kopiuj z regułami"), "the button");
+    // The copy is the group 3 with the rules 4 and 5.
+    await conditionChanged(game, 5);
+    assert.deepEqual(contents(1), ["itemBelow", "satietyBelow"]);
+    assert.deepEqual(contents(0), ["itemBelow", "always"], "the original");
+    await conditionChanged(game, 1);
+    assert.deepEqual(contents(0), ["satietyBelow", "always"]);
+    assert.deepEqual(contents(1), ["itemBelow", "satietyBelow"], "the copy");
+
+    await pressed(rowOf(game.root, 2), "the row of rule 2");
+    await pressed(buttonNamed(game.root, "Kopiuj regułę"), "the button");
+    await pressed(buttonNamed(game.root, "Gotowe"), "„Gotowe”");
+    await conditionChanged(game, 6);
+    assert.deepEqual(contents(0), ["satietyBelow", "always", "satietyBelow"]);
+  });
+});
 
 // Breaks: the counts of the original lost or carried over to the copy.
 test("the copy counts „Wykonano” from zero and the original keeps its count", async () => {

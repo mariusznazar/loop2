@@ -215,8 +215,9 @@ export function createProgram(state: GameState): GameResult {
 
 /**
  * The name a program takes when it is copied (D-167) or appended to the list (D-169), and a rule group
- * when it is copied (D-987), on a list whose names, in lower case, are `taken`: its own name where none of them is it, letter case ignored, else
- * the name, a space and „(n)” for the smallest n from 2 that makes it free (D-169).
+ * when it is copied (D-987), on a list whose names, in lower case, are `taken`: its own name where none
+ * of them is it, letter case ignored, else the name, a space and „(n)” for the smallest n from 2 that
+ * makes it free (D-169).
  */
 export function freeName(taken: ReadonlySet<string>, name: string): string {
   if (!taken.has(name.toLowerCase())) return name;
