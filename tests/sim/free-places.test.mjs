@@ -87,7 +87,7 @@ test("the row of „Wolne miejsca w plecaku” stands in „Plecak” right afte
     group: "backpack",
     target: "none",
     description:
-      "Porównuje liczbę wolnych miejsc w plecaku z liczbą. Poniżej 1: plecak jest pełny.",
+      "Porównuje liczbę wolnych miejsc w plecaku z liczbą, a poniżej 1 znaczy, że plecak jest pełny.",
     place: 2,
     revealedBy: { kind: "backpackFull" },
     defaultValue: 1,
