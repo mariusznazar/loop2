@@ -5158,16 +5158,18 @@ The counters of the screen decline by the number, as in loop: „1 drzewo”, �
 
 The steps of „Szybki posiłek” and „Wprawne krzesanie” write „do ” before each value above 0, as the screen Postać does (D-199).
 
+The furnace stands among the items, as the campfire does.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282 · derives from D-494
-- **Verification:** No invariant and no test checks the keyboard in a real browser or the layout. An agent compares a change with that part:
-  - complies: Enter and Space on the collapser of the row of a tree opening it in the browser, as the browser's own click of a native button; in the phone layout the card of a thing in a sheet from the bottom on `panel` framed in `accent`, and the row of a tree across the width of its area with the steps of each open branch under its description, as in the computer layout; the description of a thing and its lines of where it comes from and of its base values breaking between their words in the card, in both layouts
-  - violates: a key handler on the collapser of a tree that stops Enter or Space, or a collapser that is no native button; the row of a tree as wide as its text alone; the description of a thing standing under its tile in the grid; the steps hidden in the phone layout; the plaque „nowe” in `accent`; the description of a thing crossing its card
+- **Verification:** No invariant and no test checks the keyboard in a real browser, the layout or the furnace among the items. An agent compares a change with that part:
+  - complies: Enter and Space on the collapser of the row of a tree opening it in the browser, as the browser's own click of a native button; in the phone layout the card of a thing in a sheet from the bottom on `panel` framed in `accent`, and the row of a tree across the width of its area with the steps of each open branch under its description, as in the computer layout; the description of a thing and its lines of where it comes from and of its base values breaking between their words in the card, in both layouts; the furnace known since the first entry onto its map standing as a tile of „Przedmioty”
+  - violates: a key handler on the collapser of a tree that stops Enter or Space, or a collapser that is no native button; the row of a tree as wide as its text alone; the description of a thing standing under its tile in the grid; the steps hidden in the phone layout; the plaque „nowe” in `accent`; the description of a thing crossing its card; the furnace known and standing in no tab
 - **Origin:** none
 
 *Rationale:* the Understanding is the one gain a death never takes, and before this screen the player saw it nowhere, so after losing a character the player saw only what was lost and not what stayed. A branch of a higher tier says from which level it is bought, so the player who reads the trees knows what there is still to grow towards. The predecessor game, loop, has such a screen, with a count of the things known. The screen is for recalling what the player already knows: the tabs set its four kinds apart, the grid of tiles keeps the names a compact list of icons the player runs an eye over, and the card of the thing picked gives its description, where an item and the campfire come from and what they give, with room for each, as the codex of a game does, and an action and a creature give in it the facts their data hold, as an item does, so the player reads how long an action takes and what it uses, and where a creature attacks and what it leaves; on a phone the card slides in from the bottom as the details of an item of the chest do. The first tile stands picked, so the card never stands empty in the computer layout. The plaque „nowe” and the dot of its tab show what the last map runs taught, so a player back from a death sees what was gained, in `discovery`, the colour that says that something new was discovered. The steps of a branch stand as tiles, so each step with its price and value reads as one piece. Buying stands on Postać, so the same rows do not stand on two screens. Accepted with it: one more screen, and with the discoveries the game has today the collection is short; the description of a thing is one click away, a tap on a phone; the screen has to know what the player saw at the last visit. The trees stand in one list, with no parting by archetype: most of the trees a player meets first belong to both archetypes, so headings would need a third group of shared trees, and the data keep the shared trees, those of the craftsman alone and those of the mage alone side by side. Accepted with it: the screen does not say whose a tree is, which the player reads on the screen Postać and at the reason „robi to rzemieślnik” (D-289); a parting is to be weighed again when players do not know whose a tree is. An action of the two lasts at least one game minute, so a step can give less than its number, which „do ” says.
-*Rejected:* the card of an action and of a creature with their description alone, the facts kept for an item and the campfire — the card would say less of them than their data hold, and the player would not read how long an action takes or what a creature leaves; the two areas side by side, the Understanding under the heading „Zrozumienie” with the counter „{n} poznanych rzeczy” in three groups with the description, the origin and the base values always under each name, and the trees beside it — with the description, the origin and the base values under each name the screen grew long and read badly, the names no longer a list the eye runs over; the tabs holding cards in a grid, each thing with its icon, name, description and facts at once — everything without a click, but a long screen; the tabs holding rows as in an encyclopedia, the icon and the name on the left and the description and the facts on the right across the width — clear with long descriptions, but the names no longer form a compact list of icons; the same rows of skills on two screens, as in loop — the rows of Postać repeated in Wiedza with their level, practice, points and buying, which is what this rejects, not the layout of the row of a tree that the two screens share; the branch of an open tree with the words it had before the steps, only laid out better — the player still would not learn what a step gives; beside the name of a tree the icons of the actions the tree develops — the same action would stand twice on the screen; the steps in the computer layout alone, the branch in the phone layout without them — a player on a phone would not learn what a step gives, and the decision and the styleguide would tell the two layouts apart, each with a test; the row of a tree as a button with a frame as wide as its text — frames of different lengths, a row ragged at its right edge; for a game that knows no thing yet, the sentence of loop „Pusto. Zrozumienie rośnie z zetknięcia: odsłania je to, co postać napotka na mapie.” — one sentence and its test more, and a player sees it only where a game starts with no known action; one list of names with no tabs, counters and icons — less than loop, and a list with no division reads worse at a dozen things; the trees always open — about 83 rows at twenty trees and sixty-three branches, where loop kept the trees folded; the trees in three groups with headings, those of both archetypes, of the craftsman and of the mage — a change of the screen in both layouts, and the heading „Rzemieślnik” would stand before the player meets the craftsman, of middling cost to undo; no groups, the word of the archetype in the row of a tree that one archetype alone has — a smaller change, cheap to undo, which stays open for later; before the first known tree a sentence in the tab „Umiejętności”, such as „Drzewa umiejętności poznasz razem z czynnościami, które rozwijają.” — the tab would not stand empty, but the game would announce skills before the player discovers them, which the screen Postać avoids; the branches of an open tree of Wiedza given the new look of those of the screen Postać, tiles in tiers with their ranks as dots, with no „Kup” and no „Cofnij” — a second screen redrawn where the trees of Postać are the ones that need it, of middling cost to undo; no rule for the counters — how a numeral declines would be left to each author of the screen.
+*Rejected:* the card of an action and of a creature with their description alone, the facts kept for an item and the campfire — the card would say less of them than their data hold, and the player would not read how long an action takes or what a creature leaves; the two areas side by side, the Understanding under the heading „Zrozumienie” with the counter „{n} poznanych rzeczy” in three groups with the description, the origin and the base values always under each name, and the trees beside it — with the description, the origin and the base values under each name the screen grew long and read badly, the names no longer a list the eye runs over; the tabs holding cards in a grid, each thing with its icon, name, description and facts at once — everything without a click, but a long screen; the tabs holding rows as in an encyclopedia, the icon and the name on the left and the description and the facts on the right across the width — clear with long descriptions, but the names no longer form a compact list of icons; the same rows of skills on two screens, as in loop — the rows of Postać repeated in Wiedza with their level, practice, points and buying, which is what this rejects, not the layout of the row of a tree that the two screens share; the branch of an open tree with the words it had before the steps, only laid out better — the player still would not learn what a step gives; beside the name of a tree the icons of the actions the tree develops — the same action would stand twice on the screen; the steps in the computer layout alone, the branch in the phone layout without them — a player on a phone would not learn what a step gives, and the decision and the styleguide would tell the two layouts apart, each with a test; the row of a tree as a button with a frame as wide as its text — frames of different lengths, a row ragged at its right edge; for a game that knows no thing yet, the sentence of loop „Pusto. Zrozumienie rośnie z zetknięcia: odsłania je to, co postać napotka na mapie.” — one sentence and its test more, and a player sees it only where a game starts with no known action; one list of names with no tabs, counters and icons — less than loop, and a list with no division reads worse at a dozen things; the trees always open — about 83 rows at twenty trees and sixty-three branches, where loop kept the trees folded; the trees in three groups with headings, those of both archetypes, of the craftsman and of the mage — a change of the screen in both layouts, and the heading „Rzemieślnik” would stand before the player meets the craftsman, of middling cost to undo; no groups, the word of the archetype in the row of a tree that one archetype alone has — a smaller change, cheap to undo, which stays open for later; before the first known tree a sentence in the tab „Umiejętności”, such as „Drzewa umiejętności poznasz razem z czynnościami, które rozwijają.” — the tab would not stand empty, but the game would announce skills before the player discovers them, which the screen Postać avoids; the branches of an open tree of Wiedza given the new look of those of the screen Postać, tiles in tiers with their ranks as dots, with no „Kup” and no „Cofnij” — a second screen redrawn where the trees of Postać are the ones that need it, of middling cost to undo; no rule for the counters — how a numeral declines would be left to each author of the screen; for the furnace among the items, what was weighed is unknown.
 
 ### D-421 — Which stylesheets does the browser view have, and what does each hold?
 
@@ -8170,18 +8172,20 @@ The fraction stands in the data of the action (D-18).
 
 „Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece, the club, the stone knife, the fang knife or the spear, and never the stick, which is counted in pieces. It deals three times the damage of the piece thrown, to which neither „Mocniejszy cios” nor „Parowanie” adds anything and from which the wear of the piece takes nothing. The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile.
 
+The sword is a weapon kept piece by piece (D-994) and is thrown by the same rules.
+
 The weapon flies from the main hand, and into an empty main hand it comes from the backpack in the same turn, the piece that came there first (D-457, D-474), while with another weapon in the hand the throw is not carried out, as „Uderz” is not. After the throw the main hand is empty. The three stands in the data of the action (D-18).
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-120 · derives from D-144 · derives from D-443 · derives from D-457 · derives from D-471 · derives from D-474
-- **Verification:** tests: „Rzuć” taking the weapons kept piece by piece and never the stick; three times the damage of the piece, with nothing from „Mocniejszy cios”, „Parowanie” or the wear; the piece lost from the hand and the backpack; the weapon that came first flying from an empty main hand, and none thrown with another weapon in it. For the place of the multiplier, which no test holds, an agent compares a change with the part no test holds:
-  - complies: the three read from the data of the action
-  - violates: the three written into the code of the simulation
+- **Verification:** No invariant and no test checks the place of the multiplier, or a throw of the sword. An agent compares a change with that part:
+  - complies: the three read from the data of the action; „Rzuć — Miecz” dealing three times the damage of the sword thrown, the sword then lost
+  - violates: the three written into the code of the simulation; „Rzuć” refused to a sword in the main hand
 - **Origin:** none
 
 *Rationale:* The program decides on which creature to spend a weapon that the craftsman made and the mage got from it. Three knives of a beginner and then a club beat the bear for about 36 health where the club alone takes about 72, and at twice the damage they would save one turn alone. The throw multiplies the whole damage of the piece, so a better maker's weapon is worth more in it too. Accepted with it: a character with a chest full of knives wins a fight by its stock alone, held back by the craftsman's work and by the room of the backpack; a trained craftsman with „Ostra krawędź” mostly needs two knives for the bear and not three; a weapon almost worn out is worth throwing before it breaks. Where play shows it too easy, the three is the first number to change.
-*Rejected:* a throw of the stick too — it works from the first map, but sticks grow back and take the place of the craftsman's weapons; „Zamach”, a turn of preparing and then a stronger blow — mainly for a mage that can hold the creature still; „Ogłuszenie”, a blow that takes a turn of the creature — simple, but the mage has such a spell; for the strength: the maker's addition counted once, the damage of the piece and twice the number of its kind — three knives take the bear for 36 health in anyone's hand, but the player cannot guess the rule and a better knife changes almost nothing in the throw; twice the damage — three knives of a beginner and a club mostly cost 60 health in place of 36.
+*Rejected:* a throw of the stick too — it works from the first map, but sticks grow back and take the place of the craftsman's weapons; „Zamach”, a turn of preparing and then a stronger blow — mainly for a mage that can hold the creature still; „Ogłuszenie”, a blow that takes a turn of the creature — simple, but the mage has such a spell; for the strength: the maker's addition counted once, the damage of the piece and twice the number of its kind — three knives take the bear for 36 health in anyone's hand, but the player cannot guess the rule and a better knife changes almost nothing in the throw; twice the damage — three knives of a beginner and a club mostly cost 60 health in place of 36; for the sword, what was weighed is unknown.
 
 ## Character skills and nature energy
 
@@ -8823,7 +8827,7 @@ The bar of the practice of a tree on the screen Postać has a darker track and a
 
 ### D-562 — What do the branches of the craftsman's trees of making and of lighting give, and at what prices?
 
-Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3; „Ostra krawędź” +2 damage of every weapon made, price 2.
+Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3; „Ostra krawędź” +2 damage of every weapon made save the sword, price 2. No branch of this tree does anything to the sword, whose branches stand in the tree „Praca przy piecu” (D-993, D-994).
 
 „Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2.
 
@@ -8838,13 +8842,13 @@ Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-473 · derives from D-479
-- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, or „Ostra krawędź”. An agent compares a change with that part:
-  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not
-  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
+- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, or „Ostra krawędź”, on the sword included. An agent compares a change with that part:
+  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not; a sword of a maker with „Ostra krawędź” with the damage it has without it
+  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data; „Ostra krawędź” adding damage to a sword
 - **Origin:** none
 
-*Rationale:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” are those of the old loop game's data, with their effects and prices, preliminary numbers, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone. „Mocne wiązanie” acts on weapons alone and „Naprawa” repairs weapons, so both stand in the tree of weapons, and „Sprawne ręce” stands in each tree of making, so that every specialist makes the things of its kind sooner. Each of the four trees has a branch with no number, „Naprawa”, „Ostrzenie”, „Łatanie” and „Sucha hubka”, which costs 3 as „Obchód” does and after which a program can be written otherwise and not only better. The numerical branches take their targets from the data, so an item that a later change brings gets them by a row of data with no change of the branches in the code. The branches that raise a number of a piece act at its making, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever uses it, and the player sees a rank bought only in the next piece made (D-473). „Wprawne krzesanie” shortens the lighting with a flint as „Szybka ręka” shortens the mage's, and „Sucha hubka” spares the sticks of the campfire as „Czysty płomień” does (D-63). Accepted with it: three branches „Sprawne ręce” with one effect take the place of branches that would tell specialists apart; no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone; no measurement of the maps sees these numbers, so play shows whether they are too generous or too mean. The pickaxe is a tool of the same tree, so the branch that makes tools last acts on it and one branch sharpens both tools, while the whetstone keeps its number, which that branch would make almost five times as large.
-*Rejected:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” all in the tree of weapons — a specialist of tools or of clothing has nothing that shortens its making, unless a new branch gives it; none of the three kept, the trees designed anew — the greatest freedom, but the player may not find the branches it knows; „Naprawa” alone, with thresholds up to its price — the least work, but once it is bought further making gives nothing in the tree; „Mocne wiązanie” for the stick as well, as in the old loop game — the branch then acts by two rules once a weapon is a piece of its own, at its making for the club and at a strike for the stick, of middling cost to undo; the branch „Owijanie” with the action „Owiń — {rzecz}” in place of „Naprawa” — „Owiń — Tłuk” in a rule does not say by itself that it repairs; no branch without a number in the trees of tools, of clothing and of lighting — a character of such a tree gets better numbers and no other program; for which branches act on the pickaxe and on the whetstone, what was weighed is unknown.
+*Rationale:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” are those of the old loop game's data, with their effects and prices, preliminary numbers, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone. „Mocne wiązanie” acts on weapons alone and „Naprawa” repairs weapons, so both stand in the tree of weapons, and „Sprawne ręce” stands in each tree of making, so that every specialist makes the things of its kind sooner. Each of the four trees has a branch with no number, „Naprawa”, „Ostrzenie”, „Łatanie” and „Sucha hubka”, which costs 3 as „Obchód” does and after which a program can be written otherwise and not only better. The numerical branches take their targets from the data, so an item that a later change brings gets them by a row of data with no change of the branches in the code. The branches that raise a number of a piece act at its making, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever uses it, and the player sees a rank bought only in the next piece made (D-473). „Wprawne krzesanie” shortens the lighting with a flint as „Szybka ręka” shortens the mage's, and „Sucha hubka” spares the sticks of the campfire as „Czysty płomień” does (D-63). Accepted with it: three branches „Sprawne ręce” with one effect take the place of branches that would tell specialists apart; no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone; no measurement of the maps sees these numbers, so play shows whether they are too generous or too mean. The pickaxe is a tool of the same tree, so the branch that makes tools last acts on it and one branch sharpens both tools, while the whetstone keeps its number, which that branch would make almost five times as large. The sword has its branches in the tree of the furnace, so that tree means something beside that of weapons.
+*Rejected:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” all in the tree of weapons — a specialist of tools or of clothing has nothing that shortens its making, unless a new branch gives it; none of the three kept, the trees designed anew — the greatest freedom, but the player may not find the branches it knows; „Naprawa” alone, with thresholds up to its price — the least work, but once it is bought further making gives nothing in the tree; „Mocne wiązanie” for the stick as well, as in the old loop game — the branch then acts by two rules once a weapon is a piece of its own, at its making for the club and at a strike for the stick, of middling cost to undo; the branch „Owijanie” with the action „Owiń — {rzecz}” in place of „Naprawa” — „Owiń — Tłuk” in a rule does not say by itself that it repairs; no branch without a number in the trees of tools, of clothing and of lighting — a character of such a tree gets better numbers and no other program; for which branches act on the pickaxe and on the whetstone, what was weighed is unknown; for the sword: the branches of „Wytwarzanie broni” acting on it — the tree of the furnace then means less.
 
 ### D-581 — What do the branches of „Rzucanie czaru Żar” and „Rzucanie czaru Szron” give, and at what prices, apart from „Tańszy szron”?
 
@@ -9452,16 +9456,18 @@ Each action, item, creature and condition of the game and the campfire hold in t
 
 The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328).
 
+The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-992).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-953
-- **Verification:** No invariant and no test checks the words of a description. An agent compares a change with that part:
-  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
-  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives
+- **Verification:** No invariant and no test checks the words of a description, or what is said of the furnace. An agent compares a change with that part:
+  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe; the 2 sticks and the 60 minutes of a lighting of the furnace read from its data
+  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
-*Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it.
-*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data
+*Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it. The furnace is made of nothing, since it stands on its map, so its numbers are what the data say of it.
+*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data; for the furnace, what was weighed is unknown.
 
 ### D-541 — How does an archetype come into the game?
 
@@ -9866,7 +9872,7 @@ act all the same and one with „którykolwiek” does, cheap to undo.
 *Rationale:* „Wędruj” is the move with no target, and the design of the game has it go in a random direction, onto a tile not yet revealed where it can. The old loop game's tests hold the same preference, the choice of any neighbour when all are revealed, „Wędruj” being possible while the tile has a neighbour, and a check of that which leaves the generator alone; the one draw for a choice of step is of the design of the game as well. Accepted with it: which neighbour a draw picks, by what formula, and the order in which the candidates are taken are left to the code, so a change of the picking that keeps the rules above is no change of this decision.
 *Rejected:* unknown
 
-### D-376 — What numbers does a condition on the body, the backpack, the campfire, the tile and the next attack accept?
+### D-376 — What numbers does a condition on the body, the backpack, the campfire, the furnace, the tile and the next attack accept?
 
 A condition that takes a number holds in one of two directions, „poniżej” below the number or „co najmniej” from the number up. A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001.
 
@@ -9878,20 +9884,22 @@ A number that a stored program already holds is read by the program check as the
 
 Where there is nothing to ask about, both directions of a condition are false: the opponent's health outside combat, the nature energy of a character that has none, and the time to a possible attack during a fight. No burning campfire is 0 minutes of burning, so „Czas palenia ogniska” then holds „poniżej” every number above 0 and „co najmniej” no number above 0.
 
+„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”, and a furnace that does not burn, or a map with none, is 0 minutes of burning for it (D-992).
+
 „Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0. A full backpack is written as „Wolne miejsca w plecaku poniżej 1”, and no condition asks for a full backpack alone.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-23 · derives from D-175 · derives from D-213
 - **Verification:** No invariant and no test checks the number field of the rule panel taking the
-  range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, or the number either
-  of the two starts with in the program editor. An agent compares a change with that part:
-  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places
-  - violates: a number field that takes 51 places
+  range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, the number either
+  of the two starts with in the program editor, or the numbers of „Czas palenia pieca”. An agent compares a change with that part:
+  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places; „Czas palenia pieca poniżej 20” holding on a map with no furnace
+  - violates: a number field that takes 51 places; „Czas palenia pieca” taking 121 minutes
 - **Origin:** none
 
-*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for.
-*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej”, the former separate condition of the stock from a number up, starting with 5 and not 1 (the first number of „Zapas” is weighed in D-423) — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo; for „Napaść możliwa za mniej niż”, the ways weighed stand in D-772; a plain reversal where there is nothing to ask about — a rule such as „Zdrowie przeciwnika co najmniej 40” with eating a berry would work all the time outside combat; a condition „Plecak pełny” with no number — not enough for a thing that takes several places, and a second condition would be needed.
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for. The furnace burns by the fuel and the minutes of the campfire, so its condition takes the same numbers.
+*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej”, the former separate condition of the stock from a number up, starting with 5 and not 1 (the first number of „Zapas” is weighed in D-423) — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo; for „Napaść możliwa za mniej niż”, the ways weighed stand in D-772; a plain reversal where there is nothing to ask about — a rule such as „Zdrowie przeciwnika co najmniej 40” with eating a berry would work all the time outside combat; a condition „Plecak pełny” with no number — not enough for a thing that takes several places, and a second condition would be needed; for the numbers of „Czas palenia pieca”, what was weighed is unknown.
 
 ### D-380 — Which reason does a refused action name before another?
 
@@ -9926,23 +9934,18 @@ At a furnace the reasons of the furnace stand first, and „nie ma tu pieca” b
 
 An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data. An action on the campfire keeps a kind of its own, since the campfire is no item of the data, and so does an action with no target, such as „Eksploruj” and „Kopnij”.
 
+The furnace is no item of the data either, so „Idź — piec”, „Rozpal — piec” and „Rozdmuchaj — piec” keep kinds of their own, while „Dołóż do pieca” and „Przekuj” take their targets from the properties of the items.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-26
-- **Verification:** tests: the targets of „Wytwórz” and „Opatrz” following the recipe and the
-  healing property of the items in the data, in the simulation, in the pick of the rule panel and in
-  the balance instrument, a second item laid in a test or in an overlay alone becoming a target of
-  each and moss of neither, and the check of a program refusing either verb with a target the data
-  do not give; the targets of „Ucisk” following the healing property of the items in the data, a
-  second item laid in a test becoming one, and the check of a program refusing „Ucisk” with another
-  item or none; and the price of „Zjedz”, „Zasil”, „Zapal”, „Opatrz” and „Ucisk” given an item the verb does not take
-  holding no piece and no nature energy; „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}” two kinds of action; a weapon kept piece by piece and a food that lies on a map, laid in a test alone, becoming targets of „Rzuć” and of „Przywołaj”. An agent compares a change with the part no test holds:
-  - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206)
-  - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states
+- **Verification:** No invariant and no test checks that no former kind of action is translated, or the kinds and the targets of the actions of a furnace. An agent compares a change with that part:
+  - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206); an item laid with the property of a fuel becoming a target of „Dołóż do pieca”
+  - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states; the sword named in the code as the target of „Przekuj”
 - **Origin:** none
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests. The campfire stands on a tile and is made and fed there; no row of the items describes it, so no property of an item could make it a target.
-*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none.
+*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none; for the actions of a furnace, what was weighed is unknown.
 
 ### D-491 — How does a program rule join several conditions?
 
@@ -13822,22 +13825,21 @@ run, the death and the completion in the words in which „Teraz” says them in
 „{archetyp} zamarzł”, „{archetyp} umarł z głodu”, „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it, „Las rozwiązany” or „Las — głębiej rozwiązany”. The entry of a completion stands in the role `positive`, as in „Teraz”, and the
 entries of a death and of „Ognisko wygasło” in `text`.
 
+„Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-992).
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39
-- **Verification:** tests: the entries „Ognisko wygasło”, one for each campfire, „Mag zamarzł”,
-  „Mag umarł z głodu”, „Mag zginął w walce”, the same words with „Rzemieślnik” at the death of a craftsman, „Las rozwiązany” and „Las — głębiej rozwiązany” under
-  the filter „Świat” alone; a campfire's event in the game minute its last minute of burning passes,
-  in a minute of an encounter too, and none for a campfire unlit or already out or in the minute of
-  a death; the entry of a completion in `positive` and those of a death and of „Ognisko wygasło” in
-  `text`.
+- **Verification:** No invariant and no test checks the entry „Piec wygasł”. An agent compares a change with that part:
+  - complies: a furnace whose last minute of burning passes in a fight giving one entry „Piec wygasł” in that game minute, under the filter „Świat”
+  - violates: „Piec wygasł” in `danger`; „Ognisko wygasło” written when a furnace goes out; an entry when the embers pass
 - **Origin:** none
 
 *Rationale:* a chronicle with no entry of a campfire going out is worse than loop's, which had one,
 and the player reads in the chronicle the words of „Teraz”, the completion in green as in „Teraz”
 and at the end of a map run (D-132). Accepted with it: the simulation gets the work of reporting a
 campfire going out; a death stands out by no colour, the loss of the streak beside it standing in
-`danger` only where the streak was above zero. An entry of a death names the archetype that died, as „Teraz” does.
+`danger` only where the streak was above zero. An entry of a death names the archetype that died, as „Teraz” does. A furnace that goes out ends the work at it, so the player reads it as the going out of a campfire.
 *Rejected:* the five kinds of D-338 alone — cheaper, but no entry „Ognisko wygasło”, which loop had,
 and a campfire going out shows only in the table of revealed tiles, as „ognisko — wygasłe”, and in
 the cause „od zimna”, which tells of lost health, not of the fire; the agent playing in the role of a
@@ -13846,7 +13848,7 @@ its own hypothesis, not as something the game said; the entry of a death in `dan
 two red entries in one game minute at a death of cold, and a death that has already happened read
 as what D-39 calls something that may be lost; the words of loop, „Postać zamarzła.”, „Postać
 zagłodziła się.”, „Postać zginęła w walce.”, „Program utrzymał się bez ciebie — mapa rozwiązana.”
-— two wordings of one thing on one screen, „Teraz” reading „Mag zamarzł” in the same game minute; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue.
+— two wordings of one thing on one screen, „Teraz” reading „Mag zamarzł” in the same game minute; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; for „Piec wygasł”, what was weighed is unknown.
 
 ### D-345 — What does the entry of a discovery say in the chronicle?
 
@@ -13879,23 +13881,16 @@ what the act was and, for an edit, from the copy before the act and the copy aft
 the program rule or rule group the player moved where the program editor names it, which never
 enters the simulation, and no event of the simulation describes such a change.
 
+The running out of the burning minutes of the furnace of the map (D-992) is such an event of the simulation too.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-147 · derives from D-341 · derives from D-342 · derives from D-344
-- **Verification:** tests: the losses of the streak returned by the simulation as events in their
-  game minute, with the streak before the loss and its cause, from the body step and from an edit, a
-  discard and a switch of the copy, the same whether a span of game minutes is passed whole or
-  split; a campfire's event in the game minute its burning runs out; the paragraph of the last
-  encounter composed from the facts the map run keeps; the entries of an act on the copy written
-  from what the act was and, for an edit, from the copy before and after it, with the rule or group
-  the editor names as moved, which the editor hands over for a move alone; the acts on the copy
-  returning no event of the simulation but the loss of the streak. For the events kept out of the
-  game state and the hint of a move kept out of the simulation, an agent compares a change with the
-  part no invariant and no test holds:
-  - complies: the game state and the save holding no loss of the streak and no campfire gone out;
+- **Verification:** No invariant and no test checks that the events stay out of the game state and the hint of a move out of the simulation, or the event of a furnace that goes out. An agent compares a change with that part:
+  - complies: the game state and the save holding no loss of the streak, no campfire gone out and no furnace gone out;
     the hint of a move handed to the chronicle alone
   - violates: a field of the game state, and with it of the save, holding the losses of the streak;
-    the hint of a move passed to a function of the simulation
+    the hint of a move passed to a function of the simulation; the chronicle telling that a furnace went out from a comparison of two readings
 - **Origin:** none
 
 *Rationale:* when the choice was open, the simulation returned no event of a loss of the streak, of
@@ -13910,14 +13905,14 @@ copies before and after an edit describe its changes exactly, and only which of 
 swapped places the player moved is known to the program editor alone. Accepted with it: a new way of setting a streak above zero to zero
 leaves a loss the chronicle never shows unless it returns the event; a new place of the editor that
 moves a rule or a group and names none gives a swap described from the copies alone, which may name
-the other one.
+the other one. A furnace lit again within one reading would be lost to a comparison as a campfire is, so its going out is an event as well.
 *Rejected:* readings of the game state alone, each compared with the one before — the game minute of
 a loss and its cause, and a campfire lit again within one reading, are lost; every fact as an event,
 the changes of the copy included — the simulation does not know which of two swapped neighbours the
 player moved, so it would take the editor's hint or describe some swaps wrongly, and it would
 describe facts the view already holds exactly; the program editor describing every edit at each of
 its places, with no comparison of the copies — many more places to keep right; the comparison
-alone, a swap decided by a fixed rule — „↓” on 2.1 reading in half the cases as 2.2 moving up.
+alone, a swap decided by a fixed rule — „↓” on 2.1 reading in half the cases as 2.2 moving up; for the event of a furnace, what was weighed is unknown.
 
 ### D-382 — How does the list of the chronicle draw a chronicle that grows through a long map run?
 
@@ -14155,29 +14150,31 @@ other action, and in a fight, it stays where it stands.
 
 With „Rozbierz — ognisko” it goes to the place of the campfire too.
 
+At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, „Przekuj” and the making of a thing of the furnace it goes to the furnace, and with „Idź — piec” to the right edge of the scene.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-953
-- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry. An agent compares a change with that part:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
+- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a food other than the berry, or where the character goes for the actions of a furnace. An agent compares a change with that part:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Wytwórz — miecz” taking the craftsman to the furnace and „Wytwórz — Tłuk” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; „Rozpal — piec” taking the craftsman to the place of the campfire
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
 fire it tends, the edge it sets out through, as in loop. The place is fixed for every action, also
 for those that no earlier choice named, so that later work on the scene does not rearrange the
-places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing and dressing the character's wounds happen where the mage
+places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing away from a furnace and dressing the character's wounds happen where the mage
 stands, as eating does, with the movement and the thing in the hand that D-720 gives each; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk. „Wyrzuć” leads nowhere
 as eating does: no prop of the scene stands for throwing a piece away, and a new place would need
 a picture.
 Accepted with it: the right edge does not say which way the character really walks on the map, and
 „Zapal” with a thing to light as its target departs from loop, where the mage walked to the
-campfire. The staying is one rule for every action the decision gives no place, so an action that a later change brings needs no word here until a place is given to it.
+campfire. The staying is one rule for every action the decision gives no place, so an action that a later change brings needs no word here until a place is given to it. A furnace is a fire the character tends and works at, so its place tells that work as the campfire tells its own.
 *Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
-of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown.
+of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown; for the actions of a furnace, what was weighed is unknown.
 
 ### D-319 — How does the mage walk to its place?
 
@@ -14673,7 +14670,7 @@ At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, �
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-710 · derives from D-953 · narrows D-318
+- **Relations:** derives from D-18 · derives from D-710 · derives from D-953 · derives from D-318
 - **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, the beat at a faster pace of an action outside a fight other than a gathering, or where the character works at a furnace. An agent compares a change with that part:
   - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”
   - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×; „Wytwórz — miecz” shown away from the furnace
@@ -15294,18 +15291,20 @@ The gear is no backpack: a piece in the gear takes no room of the backpack's cap
 
 The item that raises the backpack's height (D-64) is named „nosidło ze skóry”, neither „plecak” nor a name that holds the word „plecak”, which names the container a character always has.
 
+The actions of a furnace that take pieces from the backpack, „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec” and „Przekuj”, take none from the gear either.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-64
 - **Verification:** No invariant and no test checks „Wyrzuć — {rzecz}” with its thing in a pocket,
-  or „Skrzesaj — Patyk” with a stick in the main hand alone. An agent compares a change with that
+  „Skrzesaj — Patyk” with a stick in the main hand alone, or the actions of a furnace with their piece in the gear alone. An agent compares a change with that
   part:
-  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; „Skrzesaj — Patyk” refused with a stick in the main hand alone
-  - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket; „Skrzesaj — Patyk” lighting the stick of the main hand
+  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; „Skrzesaj — Patyk” refused with a stick in the main hand alone; „Przekuj — miecz” refused with a worn sword in the main hand alone
+  - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket; „Skrzesaj — Patyk” lighting the stick of the main hand; „Dołóż do pieca — Patyk” burning the stick of the main hand
 - **Origin:** none
 
 *Rationale:* a piece in the gear is what the character works with, not what it carries; counted in the backpack it would take room of the cap from what the character carries, and a campfire could burn the stick of the hand. The item of „Plecy” keeps off the word „plecak” because „Załóż — plecak” beside the heading of the backpack, „Plecak {pieces}/{cap}”, would give one word two meanings. Accepted with it: „plecak” is the word that first comes to mind for such a thing, which carries another name.
-*Rejected:* the item of „Plecy” named „plecak” — one word with two meanings, which would ask for an entry of the glossary and a sentence of this decision, and „Załóż — plecak” beside „Plecak {pieces}/{cap}”.
+*Rejected:* the item of „Plecy” named „plecak” — one word with two meanings, which would ask for an entry of the glossary and a sentence of this decision, and „Załóż — plecak” beside „Plecak {pieces}/{cap}”; for the actions of a furnace, what was weighed is unknown.
 
 ### D-456 — Which slots does the gear have, and which item fits which?
 
@@ -15878,7 +15877,7 @@ The sword, „miecz”, is a weapon kept piece by piece (D-469) that either arch
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-456 · derives from D-469 · derives from D-472 · derives from D-479 · derives from D-774 · derives from D-792 · derives from D-992 · narrows D-562
+- **Relations:** derives from D-18 · derives from D-456 · derives from D-469 · derives from D-472 · derives from D-479 · derives from D-774 · derives from D-792 · derives from D-992 · derives from D-562
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
   - complies: a mage striking with a sword it enchanted with „płomyk”; „Rzuć — Miecz” dealing three times the damage of its piece; „Wielka odnowa” giving back blows of a sword
   - violates: a sword made at a campfire or away from a furnace; „Ostra krawędź” adding damage to a sword; „Napraw — Miecz” offered as a target
