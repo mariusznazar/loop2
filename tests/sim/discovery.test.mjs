@@ -370,6 +370,7 @@ test("a character of a new game whose program holds Zawsze → Eksploruj from th
 });
 
 test("the first finished exploration reveals Idź, Zbierz, Tu leży, Zapas, the items of the tile, read from the tile, and the tree Eksploracja beside the gathering tree", () => {
+  // decision: D-958 "An ore that enters the backpack counts for the Understanding as a thing gathered, so it brings „Wytwórz” too where the player does not know it yet, while „Zapas”, the condition on how many pieces of a thing the backpack holds, is known from the first finished exploration (D-121)."
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
