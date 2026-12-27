@@ -105,8 +105,8 @@ export function withUsesAt(team: Team, nowMs: number): Team {
  * resurrection would have guarded: the uses and the character stay as they are. Otherwise a use
  * that is left is spent and the character stays. A death on a full stock starts the clock, the next
  * use returning the renewal after `nowMs`; a death while the clock runs leaves the moment of the next
- * return as it stands, so a death settled at an earlier real moment after another never moves it
- * back (D-190, D-240). With none left the character loses all its practice and ranks and its
+ * return as it stands, so one settled at an earlier moment, as after a clock turned back, never moves
+ * it back (D-190). With none left the character loses all its practice and ranks and its
  * generation grows by one. The gear and the counts of blows are taken where no use is left at
  * `nowMs`, a character with no practice included, and given back otherwise, the death that spends
  * the last use included, as `teamAtRunEnd` gives them (D-190, D-145). `nowMs` is taken as a safe
