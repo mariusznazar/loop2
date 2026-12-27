@@ -36,6 +36,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/carried-trees.ts` | copy | — |
 | `src/browser/sim/character.ts` | copy | — |
 | `src/browser/sim/closed-outings.ts` | copy | — |
+| `src/browser/sim/combat-pieces.ts` | copy | — |
 | `src/browser/sim/combat-spells.ts` | copy | — |
 | `src/browser/sim/combat.ts` | copy | — |
 | `src/browser/sim/completed-understanding.ts` | copy | — |

@@ -34,6 +34,15 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
   return { ...backpack, [item]: backpack[item] - count };
 }
 
+/** The character with `count` pieces of `item` taken out of its backpack. */
+function using(
+  character: RunCharacter,
+  item: ItemId,
+  count: number,
+): RunCharacter {
+  return { ...character, backpack: without(character.backpack, item, count) };
+}
+
 /**
  * The character after „Wyrzuć — {rzecz}” (D-484), or null where the backpack holds no piece of `item`.
  * Of a kind kept piece by piece a piece without the mark of a made piece goes first, so that what
@@ -163,35 +172,25 @@ function mealEaten(
 }
 
 /**
- * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
- * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
- * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
- * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
- * included. Every bought rank and every level read here comes from `skills`, those of the map
- * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
- * counted as made here (D-136).
+ * The part of `landUse` for the campfire and for lighting a thing; the state as it is for every other
+ * action.
  */
-function landUse<T extends Landing>(
+function campfireUse<T extends Landing>(
   state: T,
   action: Action,
   skills: CharacterSkills,
-  asked: readonly ItemId[],
 ): T {
   const { character } = state;
   const at = character.at;
   const here = campfireHere(state);
   const backpack = character.backpack;
-  const using = (item: ItemId, count: number) => ({
-    ...character,
-    backpack: without(backpack, item, count),
-  });
   switch (action.kind) {
     case "craftCampfire": {
       const { item, count } = CAMPFIRE.craft;
       if (here || backpack[item] < count) return state;
       return {
         ...state,
-        character: using(item, count),
+        character: using(character, item, count),
         campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
       };
     }
@@ -204,7 +203,7 @@ function landUse<T extends Landing>(
           : campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
       const paid = flintUsed(
-        using(item, count),
+        using(character, item, count),
         action,
         skills,
         state.flintRandom,
@@ -230,7 +229,12 @@ function landUse<T extends Landing>(
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
-      const paid = flintUsed(using(item, 1), action, skills, state.flintRandom);
+      const paid = flintUsed(
+        using(character, item, 1),
+        action,
+        skills,
+        state.flintRandom,
+      );
       if (paid === null) return state;
       return {
         ...state,
@@ -247,7 +251,7 @@ function landUse<T extends Landing>(
       if (!here || !fuel || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? {
@@ -261,12 +265,35 @@ function landUse<T extends Landing>(
         ),
       };
     }
+    default:
+      return state;
+  }
+}
+
+/**
+ * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
+ * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
+ * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
+ * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
+ * included. Every bought rank and every level read here comes from `skills`, those of the map
+ * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
+ * counted as made here (D-136).
+ */
+function landUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+  asked: readonly ItemId[],
+): T {
+  const { character } = state;
+  const backpack = character.backpack;
+  switch (action.kind) {
     case "eat": {
       const food = ITEMS[action.item].food;
       if (!food || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         body: eatenBody(
           state.body,
           food.satiety + skillBonus(skills, "nourishment", "eat"),
@@ -350,7 +377,7 @@ function landUse<T extends Landing>(
         return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         body: tendedBody(state.body, healingOf(skills, action.item)),
       };
     }
@@ -365,7 +392,7 @@ function landUse<T extends Landing>(
       return mended === null ? state : { ...state, character: mended };
     }
     default:
-      return state;
+      return campfireUse(state, action, skills);
   }
 }
 

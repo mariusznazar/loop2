@@ -1,6 +1,7 @@
 import { tendedBody } from "./body.js";
 import { thrownAway } from "./branch-actions.js";
 import { copyGearPieces, copyPiece } from "./character.js";
+import { combatItem, combatPiece, healsInCombat } from "./combat-pieces.js";
 import {
   actsFirst,
   castInCombat,
@@ -22,11 +23,8 @@ import { afterFlame, powerAtBlow } from "./enchanting.js";
 import {
   chooseCombatRule,
   combatDamage,
-  combatItem,
-  combatPiece,
   conditionHolds,
   equipped,
-  healsInCombat,
   type RunView,
 } from "./program.js";
 import { putOn } from "./pieces.js";
