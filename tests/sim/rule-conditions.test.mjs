@@ -21,9 +21,10 @@ const stockBelow = (value, item = "stick") => ({
   value,
 });
 const atLeast = (value, item = "stick") => ({
-  kind: "itemAtLeast",
+  kind: "itemBelow",
   item,
   value,
+  opposite: true,
 });
 const gone = { gone: "Dawny warunek" };
 
@@ -63,7 +64,7 @@ function faultOf(program, ruleId, lacking = {}, skills = {}) {
   return ruleConditionFault(program, ruleId, reach, skills);
 }
 
-/** The branches that open „Rzuć”, „Kopnij w łapę” and „Napaść możliwa za mniej niż”, bought. */
+/** The branches that open „Rzuć”, „Kopnij w łapę” and „Czas do możliwej napaści”, bought. */
 const OPENED = {
   oneHandedCombat: { practice: 0, ranks: { weaponThrow: 1 } },
   kicking: { practice: 0, ranks: { pawKick: 1 } },
@@ -72,9 +73,8 @@ const OPENED = {
 
 const contradiction = (belowValue, belowPlace, atLeastValue, atLeastPlace) => ({
   kind: "contradictory",
-  item: "stick",
-  below: { value: belowValue, place: belowPlace },
-  atLeast: { value: atLeastValue, place: atLeastPlace },
+  plain: { condition: stockBelow(belowValue), place: belowPlace },
+  opposite: { condition: atLeast(atLeastValue), place: atLeastPlace },
 });
 
 // decision: D-305 "The explanation names one reason, the first that holds of these three: the conditions of the rule and of its rule group can never hold together;"
@@ -306,7 +306,7 @@ test("a rule that can start in combat is never covered, but can contradict itsel
     });
 });
 
-test("„Napaść możliwa za mniej niż” is covered by the same condition of a higher number alone", () => {
+test("„Czas do możliwej napaści poniżej” is covered by the same condition of a higher number alone", () => {
   const within = (minutes) => below("attackPossibleWithin", minutes);
   const under = (above) => oneGroup(wander(within(above)), rule(within(20)));
   const covered = { kind: "covered", by: 1 };

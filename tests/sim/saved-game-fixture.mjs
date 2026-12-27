@@ -112,7 +112,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "hereBelow", resource: "berry", value: 1 },
-                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                      {
+                        kind: "itemBelow",
+                        item: "berry",
+                        value: 1,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "walkTo", resource: "berry" },
@@ -123,7 +128,12 @@ export const DOCUMENT = {
                     connective: "any",
                     parts: [
                       { kind: "itemBelow", item: "berry", value: 12 },
-                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 4,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "patrol", resource: "berry" },
@@ -156,7 +166,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "awayFromCampfire", opposite: true },
-                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 2,
+                        opposite: true,
+                      },
                     ],
                   },
                 ],
@@ -323,7 +338,6 @@ export const DOCUMENT = {
         "natureEnergyBelow",
         "emptyPlace",
         "attackPossibleWithin",
-        "itemAtLeast",
       ],
       items: [
         "stick",
@@ -1101,7 +1115,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "awayFromCampfire" },
-                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 2,
+                        opposite: true,
+                      },
                     ],
                   },
                   { gone: "Stary warunek" },
@@ -1114,7 +1133,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "always" },
-                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                      {
+                        kind: "itemBelow",
+                        item: "berry",
+                        value: 1,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "explore" },
@@ -1130,7 +1154,12 @@ export const DOCUMENT = {
                     connective: "any",
                     parts: [
                       { kind: "opponentHealthBelow", value: 30 },
-                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 4,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "strike", item: "stick" },
@@ -1181,7 +1210,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "awayFromCampfire" },
-                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 2,
+                        opposite: true,
+                      },
                     ],
                   },
                   { gone: "Stary warunek" },
@@ -1194,7 +1228,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "always" },
-                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                      {
+                        kind: "itemBelow",
+                        item: "berry",
+                        value: 1,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "explore" },
@@ -1210,7 +1249,12 @@ export const DOCUMENT = {
                     connective: "any",
                     parts: [
                       { kind: "opponentHealthBelow", value: 30 },
-                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 4,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "strike", item: "stick" },
@@ -1327,7 +1371,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "hereBelow", resource: "berry", value: 1 },
-                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                      {
+                        kind: "itemBelow",
+                        item: "berry",
+                        value: 1,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "walkTo", resource: "berry" },
@@ -1338,7 +1387,12 @@ export const DOCUMENT = {
                     connective: "any",
                     parts: [
                       { kind: "itemBelow", item: "berry", value: 12 },
-                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 4,
+                        opposite: true,
+                      },
                     ],
                   },
                   action: { kind: "patrol", resource: "berry" },
@@ -1366,7 +1420,12 @@ export const DOCUMENT = {
                     connective: "all",
                     parts: [
                       { kind: "awayFromCampfire" },
-                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                      {
+                        kind: "itemBelow",
+                        item: "stick",
+                        value: 2,
+                        opposite: true,
+                      },
                     ],
                   },
                 ],

@@ -21,9 +21,10 @@ const stockBelow = (value, item = "stick") => ({
   value,
 });
 const atLeast = (value, item = "stick") => ({
-  kind: "itemAtLeast",
+  kind: "itemBelow",
   item,
   value,
+  opposite: true,
 });
 const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 
@@ -99,7 +100,7 @@ const threshold = (needed, below, gatherer = 1, neededBy = "action") => ({
   below,
 });
 
-// decision: D-305 "The explanation names one reason, the first that holds of these three: the conditions of the rule and of its rule group can never hold together; one rule „Wędruj” above it, whose conditions hold whenever this rule's do, always wins, which is said of no rule that can start in combat; or the condition „Mam co najmniej” or the action asks for more pieces of an item than the character has or can gather, every rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”."
+// decision: D-305 "The explanation names one reason, the first that holds of these three: the conditions of the rule and of its rule group can never hold together; one rule „Wędruj” above it, whose conditions hold whenever this rule's do, always wins, which is said of no rule that can start in combat; or the condition „Zapas co najmniej” or the action asks for more pieces of an item than the character has or can gather, every rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”."
 test("a campfire asks for 6 sticks, more than the gathering below a number gives", () => {
   for (const [value, expected] of [
     [4, threshold(6, 4)],
@@ -177,7 +178,7 @@ test("the numbers of a gathering rule and of its group bound it together", async
       5,
     ],
     ["no number at all", bounded(ALWAYS, ALWAYS), null],
-    ["„Mam co najmniej” is no number", bounded(ALWAYS, atLeast(1)), null],
+    ["„Zapas co najmniej” is no number", bounded(ALWAYS, atLeast(1)), null],
   ];
   for (const [name, program, number] of cases)
     await t.test(name, () => {
@@ -222,7 +223,7 @@ test("a gathering rule that cannot start gathers nothing, so the game is silent"
   });
 });
 
-test("a „Mam co najmniej” of the rule or of its group is named before the action", async (t) => {
+test("a „Zapas co najmniej” of the rule or of its group is named before the action", async (t) => {
   const explore = (condition) => oneGroup(gather(4), rule(condition, EXPLORE));
   const mossPatrol = { kind: "patrol", resource: "moss" };
   const unbought = oneGroup(gather(4), rule(atLeast(6), mossPatrol));

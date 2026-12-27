@@ -236,7 +236,12 @@ test("after „Zakończ” an edit or a deletion of the program judges the entri
 test("the purchase of a branch after „Zakończ” takes a threshold away", () => {
   const program = programOf(
     gatherBelow(1, 5),
-    rule(2, EXPLORE, { kind: "itemAtLeast", item: "stick", value: 6 }),
+    rule(2, EXPLORE, {
+      kind: "itemBelow",
+      item: "stick",
+      value: 6,
+      opposite: true,
+    }),
   );
   const skills = { smallItemGathering: { practice: 100_000, ranks: {} } };
   const started = advanceMinutes(withSticks(sent(program, skills), 5), 2).state;

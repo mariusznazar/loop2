@@ -214,8 +214,15 @@ test("a document of the current version loads into the state it describes", () =
       "precondition: the copy and its base hold a group with a bracket",
     );
   assert.ok(
-    DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
-    "precondition: the Understanding holds „Mam co najmniej”",
+    DOCUMENT.game.understanding.conditions.includes("itemBelow") &&
+      DOCUMENT.game.programs
+        .flatMap((entry) => entry.program.groups)
+        .flatMap((group) => group.rules)
+        .some(
+          (rule) =>
+            rule.condition.kind === "itemBelow" && rule.condition.opposite,
+        ),
+    "precondition: the Understanding holds „Zapas” and a rule „Zapas co najmniej”",
   );
   // The seven branches that are no number (D-772), the actions and the condition they open in a
   // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
@@ -249,7 +256,7 @@ test("a document of the current version loads into the state it describes", () =
     );
   assert.ok(
     rules.some((rule) => rule.condition.kind === "attackPossibleWithin"),
-    "precondition: a program holds „Napaść możliwa za mniej niż”",
+    "precondition: a program holds „Czas do możliwej napaści”",
   );
   const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
     (turn) => turn.characterAction?.action.kind,
@@ -360,7 +367,7 @@ test("a count of the Wiedza from 0 up to the length of its list loads, and the d
   const lengths = {
     trees: 19,
     actions: 23,
-    conditions: 11,
+    conditions: 10,
     items: 8,
     creatures: 1,
   };

@@ -32,7 +32,7 @@ export const CONTRADICTORY = {
   connective: "all",
   parts: [
     { kind: "itemBelow", item: "stick", value: 4 },
-    { kind: "itemAtLeast", item: "stick", value: 6 },
+    { kind: "itemBelow", item: "stick", value: 6, opposite: true },
   ],
 };
 
@@ -51,7 +51,12 @@ export const COVERED = programOf(rule(1, WANDER), rule(2, EXPLORE));
 /** A rule that asks for 6 sticks over a gathering that stops below 4. */
 export const THRESHOLD = programOf(
   gatherBelow(1, 4),
-  rule(2, EXPLORE, { kind: "itemAtLeast", item: "stick", value: 6 }),
+  rule(2, EXPLORE, {
+    kind: "itemBelow",
+    item: "stick",
+    value: 6,
+    opposite: true,
+  }),
   rule(3, EXPLORE),
   rule(4, WANDER),
 );
