@@ -1,0 +1,14 @@
+asked: 6 / 7 / 8
+deadZone | deadZoneSevenBandages | control: bandages | 84.6 % | combat 63, hunger 14 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone | deadZoneSevenBandages | poultices | 89.6 % | combat 47, hunger 5 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+deadZone | deadZoneTenBandages | control: bandages | 83.2 % | hunger 21, combat 63 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone | deadZoneTenBandages | poultices | 87.4 % | combat 45, hunger 18 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+deadZone2 | deadZoneSevenBandages | control: bandages | 69.4 % | combat 135, hunger 18 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone2 | deadZoneSevenBandages | poultices | 82.2 % | combat 81, hunger 8 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+deadZone2 | deadZoneTenBandages | control: bandages | 70.2 % | combat 116, hunger 33 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone2 | deadZoneTenBandages | poultices | 81 % | combat 80, hunger 15 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+deadZone3 | deadZoneSevenBandages | control: bandages | 0 % | combat 466, hunger 20 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone3 | deadZoneSevenBandages | poultices | 0 % | combat 470, hunger 12 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+deadZone3 | deadZoneTenBandages | control: bandages | 52.8 % | combat 212, hunger 20 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":"bandage","pocket3":"bandage","back":null}
+deadZone3 | deadZoneTenBandages | poultices | 78.2 % | hunger 20, combat 89 | {"mainHand":"club","secondHand":"hideShield","head":null,"torso":null,"legs":null,"pocket1":"poultice","pocket2":"poultice","pocket3":"poultice","back":null}
+measured best: deadZone 84.6, deadZone2 70.2, deadZone3 52.8
