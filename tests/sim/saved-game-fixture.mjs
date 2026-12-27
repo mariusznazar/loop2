@@ -878,6 +878,7 @@ export const DOCUMENT = {
       hasNatureEnergy: true,
       figure: { archetype: "craftsman", at: { q: 1, r: 1 } },
       campfires: [{ at: { q: 1, r: 1 }, minutesLeft: 41 }],
+      furnace: null,
       burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
         activity: {
@@ -1684,6 +1685,7 @@ export const DOCUMENT = {
           hasNatureEnergy: true,
           figure: null,
           campfires: [],
+          furnace: null,
           burningItems: [],
           current: {
             activity: {
@@ -2266,6 +2268,7 @@ export const HEADQUARTERS = {
           hasNatureEnergy: false,
           figure: null,
           campfires: [],
+          furnace: null,
           burningItems: [],
           current: null,
           activeCombat: {
