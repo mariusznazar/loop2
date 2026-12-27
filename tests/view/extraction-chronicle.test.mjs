@@ -1,7 +1,7 @@
 // What the browser view writes about the craftsman's extraction: the entry of the chronicle of a pickaxe
 // and of a whetstone that break (D-340), and the line „Skąd” of the ore on the screen Wiedza (D-487). The
 // cases lay the ore on the tile of Las by hand. The numbers are written
-// out here: the pickaxe has 30 uses and „Odłup” takes 10 of them, the whetstone has 4 uses.
+// out here: the pickaxe has 30 uses and „Odłup” takes 10 of them, the whetstone of the cases is laid with 4 uses.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

@@ -181,8 +181,7 @@ export type ItemDef = {
     from?: "backpack";
   };
   /**
-   * The name after „użycie”, which every tool of the backpack holds, since its use stands in a price
-   * (D-363).
+   * The name after „użycie”, which a tool whose use stands in a price holds (D-363).
    */
   genitive?: string;
   /**
