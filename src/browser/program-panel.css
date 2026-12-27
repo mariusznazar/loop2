@@ -1386,6 +1386,11 @@
     top: var(--tab-bar-height);
   }
 
+  /* So is what the page scrolls to once the editing closes: a row, a header or a copied group (D-350, D-987). */
+  .run-program-place :is(.rule-list-group, .rule-list-header, .rule-list-row) {
+    scroll-margin-top: var(--tab-bar-height);
+  }
+
   /*
    * Each list set in takes the column of the words and its own edge and padding on both sides, and the
    * switch „wszystkie / którykolwiek”, whose buttons hold the touch target, cannot break. So the column
