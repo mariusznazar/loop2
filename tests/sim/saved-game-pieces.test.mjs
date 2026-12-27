@@ -828,7 +828,6 @@ test("a tool kept piece by piece with no use, a fractional or text number, or a 
 // admits one, a number the kind has not got.
 test("a tool whose data give no shortening loads with its uses alone, and is refused whole as shape with a shortening or no uses", () => {
   // decision: D-472 "Of a tool to which the data give no shortening, as the pickaxe, none is drawn."
-  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
   const usesAlone = {
     ...AXE,
     tool: { uses: 30 },

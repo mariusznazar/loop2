@@ -629,7 +629,7 @@ test("control: the flint's generator starts from the seed of its map run, at eac
   assert.notEqual(seedOf(first), seedOf(other), "two real times give one seed");
 });
 
-// Catches a generator of extraction that starts from something other than the map run's seed, or from the
+// Catches a generator of extraction that starts differently in two map runs of one seed, or from the
 // stream of another kind of draw.
 test("control: two map runs of one seed start the generator of extraction alike, apart from the others", async () => {
   // invariant: simulation-randomness

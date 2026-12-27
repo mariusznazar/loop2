@@ -1,6 +1,6 @@
 // When the player learns extraction and its things (D-958): the revealed tile that holds ore, by
-// exploring or by „Wyczuj”, and the first ore that enters the backpack. No map of the game holds ore, so
-// the cases lay it on the tiles of Las by hand.
+// exploring or by „Wyczuj”, and the first ore that enters the backpack. The cases lay the ore on the tiles of Las
+// by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

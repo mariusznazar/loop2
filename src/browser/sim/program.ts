@@ -162,10 +162,10 @@ export type ActionPrice = {
   natureEnergy: number;
   /**
    * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj”,
-   * the uses of the pickaxe for „Odłup” in the main hand (D-955); absent for an action that takes none.
+   * the uses of the pickaxe for „Odłup” in the main hand (D-953); absent for an action that takes none.
    */
   toolUse?: { item: ItemId; uses: number };
-  /** The tool of extraction that „Rozłup” breaks, shown as one piece of it; it leaves no piece (D-955). */
+  /** The tool of extraction that „Rozłup” breaks, shown as one piece of it; it leaves no piece (D-953, D-954). */
   breaks?: ItemId;
 };
 
@@ -193,7 +193,7 @@ function extractionTool(): ItemId | undefined {
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
  * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a
  * material as its target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”,
- * and „Rozłup” by the pickaxe it breaks (D-955). A strike has no
+ * and „Rozłup” by the pickaxe it breaks (D-953, D-954). A strike has no
  * price, whatever its target, and nor does any action of walking, gathering or any other of combat
  * but „Ucisk” and „Rzuć”.
  * Pure.

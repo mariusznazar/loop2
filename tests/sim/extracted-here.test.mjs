@@ -1,7 +1,7 @@
 // The count of the ore extracted on a map (D-136, D-131, D-474, D-484 in foundations/decisions.md): it
 // keeps the rules of the count of made pieces. What ends it, what an edit of the trip plan leaves, and
-// which ore leaves the backpack first. No map of the game asks for a material, so the cases lay a
-// quarry on Las; every number is written out here.
+// which ore leaves the backpack first. The cases lay a quarry on Las, apart from the maps of the game that
+// ask for ore; every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

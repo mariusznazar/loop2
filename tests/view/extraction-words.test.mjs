@@ -1,7 +1,7 @@
 // The requirement of pieces extracted on a map (D-136): that it solves a map, and its own words in the
 // header of a map run, in „Cel”, in the catalog, in the warning before a send and in the rule panel
-// (D-133, D-327, D-302), on jsdom through tests/view/page-document.mjs (D-264). No map of the data asks
-// for extracted pieces yet, so each case lays such a condition on Las.
+// (D-133, D-327, D-302), on jsdom through tests/view/page-document.mjs (D-264). Each case lays such a
+// condition on Las.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

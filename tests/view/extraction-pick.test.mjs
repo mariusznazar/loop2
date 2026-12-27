@@ -1,6 +1,5 @@
 // „Odłup” and „Rozłup” in the picks of the editing of a rule (D-290, D-306, D-289, D-953): their
-// targets are the materials taken by extraction alone. No map of the data lays ore yet, so each case
-// lays it on Las; the expected values are written out from the data and the decisions.
+// targets are the materials taken by extraction alone. Each case lays ore on Las; the expected values are written out from the data and the decisions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

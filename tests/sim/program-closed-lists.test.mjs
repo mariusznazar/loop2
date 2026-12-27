@@ -93,8 +93,8 @@ const SENT = { mapId: "forest", characterId: 1 };
 // solved.
 const LOOPED = { mapId: "forestEdge", characterId: 1 };
 const T = 1760000000000;
-// No map of the data holds ore yet, and „Odłup” and „Rozłup” take a resource of the map that the
-// data mark for extraction, so Las gets ore for the whole of this file, which runs in a process of
+// „Odłup” and „Rozłup” take a resource of the map that the data mark for extraction, and Las, the
+// map sent to, holds none, so Las gets ore for the whole of this file, which runs in a process of
 // its own.
 MAPS[SENT.mapId] = {
   ...MAPS[SENT.mapId],

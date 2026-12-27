@@ -1,7 +1,7 @@
 // The data of a map that asks for pieces extracted on it (D-136): the requirement of one material and a
 // number, a rung that takes it from the map that opens it, and whether a character could ever extract the
-// material there (D-120, D-327). No map of the game asks for a material, so the cases lay one on Las or
-// make rows of their own. Every number is written out here.
+// material there (D-120, D-327). The cases lay one on Las or make rows of their
+// own, apart from the maps of the game that ask for ore. Every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";

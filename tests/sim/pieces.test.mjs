@@ -847,7 +847,6 @@ test("„Mocne wiązanie” adds no blows to a bound weapon whose blows are fixe
 // or one that takes a step of the generator for the number it has not got.
 test("a tool whose data give no shortening has its uses alone, and „Ostrzejsze narzędzia” does nothing to it", () => {
   // decision: D-472 "Of a tool to which the data give no shortening, as the pickaxe, none is drawn."
-  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
   const row = { tool: { uses: 30 }, drawn: { uses: { width: 6, bonus: 2 } } };
   withHone(row, () => {
     assert.deepEqual(pieceOfKind("hone").numbers, { uses: 30 });
@@ -865,7 +864,6 @@ test("a tool whose data give no shortening has its uses alone, and „Ostrzejsze
 
 // Catches a use shortened by a number that a piece has not got, which makes its minutes no number.
 test("a piece of a tool with no shortening, taken for a use, shortens it by nothing", () => {
-  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
   const row = {
     tool: { uses: 30 },
     serves: AXE.serves,
