@@ -908,6 +908,8 @@ Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „
 
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”.
 
+Przewinięcie strony zamyka arkusz, chyba że fokus stoi w jego polu tekstowym albo liczbowym. Powód: klawiatura ekranowa telefonu może przewinąć stronę, a zamknięty arkusz zabrałby pole, w które gracz pisze.
+
 ### Section headings, group headings and cards
 
 - **Decision:** D-499 · D-40 · D-43 · D-180 · D-27 · D-500 · D-276 · D-287 · D-325 · D-327 · D-329 · D-331 · D-311 · D-288 · D-93
@@ -1088,7 +1090,7 @@ Wilk:
 
 ### The screen Siedziba
 
-- **Decision:** D-502 · D-389 · D-503 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
+- **Decision:** D-502 · D-389 · D-503 · D-983 · D-984 · D-985 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
 - **Invariant:** none
 - **Good:** Karty postaci bez własnego tła, w ramce `control-border`.
 - **Bad:** Puste kafle po ostatnim przedmiocie; błysk pasa obozu.
@@ -1112,10 +1114,13 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W telefonie siatka kafli ma tyle kolumn co najmniej 56 px, ile zmieści rząd, rozciągniętych na jego szerokość, nie pięć kolumn makiety, a kafel jest kwadratem o boku kolumny. Powód: kafle są kwadratowe (D-503), a 56 px trzyma cel dotyku (D-396).
 - Siatka kończy się na ostatnim przedmiocie, bez pustych kafli makiety. Powód: pojemność niosą pasek i licznik (D-184).
 - Podpis kafla (`title`) czyta też czytnik: „patyk: 4”, a przy egzemplarzu jego słowa z liczbami (D-475, D-467, D-471). Powód: liczba w rogu jest obrazkiem.
-- Okienko szczegółów w komputerze stoi 8 px pod kaflem, a gdy tam się nie mieści, a nad nim tak, 8 px nad, nie dalej w prawo niż obszar, w stronie, z kaflem; zmiana układu przy 1280 px zamyka szczegóły. Powód: szczegóły stoją przy kaflu, w układzie, dla którego je narysowano.
+- Okienko szczegółów w komputerze stoi 8 px pod kaflem, a gdy tam się nie mieści, a nad nim tak, 8 px nad, nie dalej w prawo niż obszar, w stronie, z kaflem; gdy nie mieści się ani pod, ani nad nim, stoi 8 px z boku kafla, z prawej, a bez miejsca z lewej, przesunięte tak, żeby całe było w oknie przeglądarki. Nie jest wyższe niż okno przeglądarki, dłuższa treść przewija się w nim. Zmiana układu przy 1280 px zamyka szczegóły. Powód: szczegóły stoją przy kaflu, w układzie, dla którego je narysowano.
 - W komputerze drugie kliknięcie otwartego kafla zostawia szczegóły. Powód: kafel jest kotwicą okienka, nie miejscem poza nim.
 - Gdy kafla, który otworzył szczegóły, już nie ma, fokus bierze zakładka „Skrzynka”. Powód: reguła Focus does not fall to the page.
 - Gdy skrzynka zmienia się pod otwartymi szczegółami, przedmiot liczony mówi nową liczbę, a egzemplarz idzie za sobą albo za pierwszym równym sobie (D-461); bez takiego szczegóły się zamykają, a ramka `accent` idzie za nimi. Powód: szczegóły mówią o rzeczy, nie o miejscu.
+- Po wyrzuceniu pojedynczej sztuki szczegóły się zamykają, choćby w skrzynce leżała druga taka sama, a fokus wraca na kafel tego rodzaju stojący w miejscu tego, który je otworzył, a bez takiego na zakładkę „Skrzynka”. Powód: szczegóły drugiej sztuki wyglądałyby, jakby nic się nie stało.
+- Pod treścią szczegółów rzeczy liczonej pole liczby i „Wszystkie” stoją w jednym rzędzie, a „Wyrzuć {n}” pod nimi. Powód: przycisk nie przeskakuje, gdy liczba na nim rośnie.
+- Pytanie przy pojedynczej sztuce daje fokus „Wróć”, a „Wróć” oddaje go „Wyrzuć”. Powód: drugie naciśnięcie klawisza niczego nie wyrzuca.
 - Linia Wiedzy o przedmiocie dzieli się w szczegółach przy pierwszym dwukropku na parę nazwa–wartość („Skąd”, „Bazowo, bez wprawy i umiejętności” z częściami złączonymi „ · ”). Powód: żadne słowo Wiedzy nie ginie.
 - Liczby egzemplarza stoją jedną linią w `text` między opisem a parami, bez „{Przedmiot} — ” (`pieceWords`): „16/22 ciosów, 14 obrażeń”. Powód: nazwa stoi tuż wyżej.
 - Okno „Autorzy grafiki” ma nagłówek „Autorzy grafiki” i listę rozwiniętą bez drugiego zwijania; przy otwarciu fokus bierze okno, po zamknięciu odnośnik „Autorzy grafiki”. Powód: okno pokazuje całą sekcję (D-27).
@@ -1317,7 +1322,7 @@ Co pokazuje każdy z dwunastu rodzajów miejsc i na jakim podłożu stoi (D-314)
 - **Good:** Potwierdzenie „Zablokuj” pod wierszem, z „Tak, zablokuj” i „Wróć”.
 - **Bad:** „Zablokuj” przy koncie z rolą właściciela.
 
-Pliki: `src/browser/view/accounts-screen.tsx` z `src/browser/accounts-screen.css` — wiersz konta i potwierdzenie; `src/browser/view/accounts-entry.ts` — stan odczytu, operacji i potwierdzenia, wzór dla nowego ekranu.
+Pliki: `src/browser/view/accounts-screen.tsx` z `src/browser/accounts-screen.css` — wiersz konta i potwierdzenie, którego rząd i zdanie rysuje wspólny z Siedzibą `src/browser/confirm-row.css`; `src/browser/view/accounts-entry.ts` — stan odczytu, operacji i potwierdzenia, wzór dla nowego ekranu.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 

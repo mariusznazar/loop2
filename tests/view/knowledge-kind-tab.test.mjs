@@ -196,6 +196,7 @@ test("in the phone layout no tile stands framed and no card stands until a tile 
 // Catches a touch that opens nothing, a sheet of another thing, a tile that does not say its card stands open,
 // and a card that stays beside the grid as well as in the sheet.
 test("in the phone layout a touch on a tile opens the sheet with its card and frames that tile alone", async () => {
+  // decision: D-503 "The details of an item of the chest hold as well the controls that throw it out of the chest (D-983, D-984), which the card of the screen Wiedza, though its content is shared, does not have."
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   // decision: D-535 "It stands always on `highlight` framed in `control-border`, unchanged under the pointer, and framed in `accent` while the card of its thing stands open, which it says by `aria-expanded`"
   await withPage(async (page) => {
@@ -209,6 +210,12 @@ test("in the phone layout a touch on a tile opens the sheet with its card and fr
       sheet.querySelectorAll(".item-details").length,
       1,
       "the card stands in the sheet",
+    );
+    assert.equal(
+      sheet.querySelectorAll("input, button:not([aria-label='Zamknij'])")
+        .length,
+      0,
+      "the card of Wiedza throws nothing out",
     );
     assert.equal(page.root.querySelector(".knowledge-card-beside"), null);
     assert.deepEqual(framed(page.root), ["false", "true", "false"]);

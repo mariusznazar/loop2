@@ -799,6 +799,7 @@ test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile 
 // that takes a count in its corner or merges with an equal piece, tiles out of the order of the data, an
 // empty tile after the last one, and a heading or an empty note left in a tab that holds items.
 test("the tab „Skrzynka” holds a grid of tiles, one for each counted item and each piece, in the order of the data, a count in the corner of a counted one alone, and no empty tile", async () => {
+  // decision: D-503 "Each tile is the item tile (D-44)."
   // decision: D-503 "The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest."
   // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
@@ -1013,7 +1014,7 @@ test("a click on a tile opens its details in a window over the screen beside it 
     assert.equal(block.querySelector(".item-details-piece"), null);
     assert.deepEqual(
       all(block, "button").map((button) => button.textContent),
-      ["✕"],
+      ["Wszystkie", "Wyrzuć 1", "✕"],
     );
     assert.deepEqual(openTiles(page.root), ["true", "false", "false"]);
     assert.equal(document.activeElement, stick, "the focus stays on the tile");
@@ -1148,7 +1149,7 @@ test("in the phone layout the details are a sheet over a layer that takes each t
     assert.ok(inOrder(layer, sheet));
     assert.deepEqual(
       all(sheet, "button").map((button) => button.textContent),
-      ["✕"],
+      ["Wszystkie", "Wyrzuć 1", "✕"],
     );
     assert.equal(document.activeElement, stick, "the focus stays on the tile");
 

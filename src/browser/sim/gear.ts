@@ -7,12 +7,13 @@ import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
 import {
   keptPieceByPiece,
+  placeOfEqualPiece,
   samePiece,
   withoutMadeMark,
   type Piece,
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
-import { chestRoom } from "./trip.js";
+import { chestRoom, withoutCounted } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
 import type { GameResult } from "./game.js";
 import type {
@@ -163,22 +164,14 @@ function placeOfPiece(
   chosen: PieceChoice | undefined,
 ): number | null {
   const pieces = state.team.chestPieces;
+  // A chosen piece of another kind than the item is none of the item's.
   const at =
     chosen === undefined
       ? pieces.findIndex((piece) => piece.kind === item)
-      : placeOfEqual(pieces, item, chosen);
+      : chosen.piece.kind === item
+        ? placeOfEqualPiece(pieces, chosen.piece, chosen.place)
+        : -1;
   return at < 0 ? null : at;
-}
-
-/** The index of the piece of `pieces` that equals the chosen piece, as `placeOfPiece` finds it; -1 where none does. */
-function placeOfEqual(
-  pieces: readonly Piece[],
-  item: PieceKind,
-  { piece, place }: PieceChoice,
-): number {
-  const equals = (listed: Piece | undefined): boolean =>
-    listed !== undefined && listed.kind === item && samePiece(listed, piece);
-  return equals(pieces[place]) ? place : pieces.findIndex(equals);
 }
 
 /**
@@ -226,9 +219,6 @@ export function putOnPiece(
       chestPieces.push(copyPiece(heldPiece));
     }
   }
-  const left = (pieces[item] ?? 0) - 1;
-  if (left > 0) pieces[item] = left;
-  else delete pieces[item];
   return acted(
     state,
     character,
@@ -240,7 +230,7 @@ export function putOnPiece(
         [slot]: picked === null ? null : copyPiece(picked),
       },
     },
-    { chest: { pieces }, chestPieces },
+    { chest: { pieces: withoutCounted(pieces, item, 1) }, chestPieces },
   );
 }
 

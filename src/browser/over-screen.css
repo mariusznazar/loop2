@@ -38,12 +38,15 @@
 /*
  * The window beside its anchor (D-503): it stands in the page, so it moves with its anchor when the page
  * scrolls, and the part gives it its place, `left` and `top` of the page, from the rectangle of the anchor.
+ * It is no taller than the window of the browser, so that the controls under a long content are reached
+ * without a scroll of the page.
  */
 .over-screen-window {
   position: absolute;
   top: 0;
   left: 0;
   width: var(--over-window-width);
+  max-height: calc(100vh - 2 * var(--space-s));
   padding: var(--over-window-padding-block) var(--over-window-padding-inline);
   border-radius: var(--radius-block);
 }

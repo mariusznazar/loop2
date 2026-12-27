@@ -203,6 +203,39 @@
 }
 
 /*
+ * The controls that throw a thing of the chest out, under its details (D-983, D-984). Those of a counted item
+ * stand in two rows, the number field with „Wszystkie” and under them the destructive button, so that the
+ * button stays in its place while the number on it grows or shrinks.
+ */
+.chest-discard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+}
+
+.chest-discard-counted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.chest-discard-counted > .destructive {
+  justify-self: start;
+}
+
+.chest-discard input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* The content of the details scrolls in its box, which would cut the focus ring of a control at its edge. */
+.over-screen-content:has(> .chest-discard) {
+  margin: calc(-1 * (var(--focus-width) + var(--focus-offset)));
+  padding: calc(var(--focus-width) + var(--focus-offset));
+}
+
+/*
  * The grid of the item tiles: in the computer layout columns the width of a tile, as many as fit, 6 px
  * apart; the tile itself stands in styles.css, the shared button of the kind `item-tile`. The grid ends
  * at the last item or piece, with no empty tile after it.

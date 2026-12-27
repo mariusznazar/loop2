@@ -57,8 +57,8 @@ function stubGeometry(window, { tile, size }) {
   prototype.getBoundingClientRect = function getBoundingClientRect() {
     const rect = this.id === "tile" ? tile : { left: 0, top: 0, bottom: 0 };
     return {
-      ...rect,
       right: rect.left,
+      ...rect,
       width: 0,
       height: rect.bottom - rect.top,
     };
@@ -81,7 +81,7 @@ function stubGeometry(window, { tile, size }) {
  * block is closed by what `onClose` does, as a screen closes it; the control opens and closes it as a
  * toggle, so that a click on it that the part took for a click outside would show.
  */
-function Screen({ log, block = {}, startOpen = true }) {
+function Screen({ log, block = {}, startOpen = true, typed = null }) {
   const tile = useRef(null);
   const [open, setOpen] = useState(startOpen);
   return createElement(
@@ -113,6 +113,9 @@ function Screen({ log, block = {}, startOpen = true }) {
             ...block,
           },
           createElement("p", { id: "content" }, "Treść"),
+          typed === null
+            ? null
+            : createElement("input", { id: "typed", type: typed }),
         )
       : null,
   );
@@ -522,6 +525,37 @@ test("the page scrolling closes the sheet, its own content scrolling does not, a
   }
 });
 
+// Catches a sheet that the keyboard of a phone closes under the player's typing by scrolling the page, one
+// that then stays at every scroll, and one kept open by a control that brings up no keyboard or by a field
+// outside it.
+test("the page scrolling leaves the sheet while the focus stands in its text or number field, and closes it otherwise", async () => {
+  for (const [type, stays] of [
+    ["text", true],
+    ["number", true],
+    ["checkbox", false],
+  ]) {
+    await withPage(async ({ window, document }) => {
+      setPageArea(window, { width: PHONE });
+      const log = [];
+      await draw(document, createElement(Screen, { log, typed: type }));
+      document.getElementById("typed").focus();
+      await scrollPage(document);
+      assert.equal(blockOf(document) !== null, stays, type);
+      if (!stays) return;
+      document.getElementById("typed").blur();
+      await scrollPage(document);
+      assert.equal(blockOf(document), null, `${type}, the field left`);
+    });
+  }
+  await withPage(async ({ window, document }) => {
+    setPageArea(window, { width: PHONE });
+    await draw(document, createElement(Screen, { log: [] }));
+    document.getElementById("field").focus();
+    await scrollPage(document);
+    assert.equal(blockOf(document), null, "a field outside the sheet");
+  });
+});
+
 // Catches a block that stays open when the layout changes at 1280 px, whichever form it has, one
 // that closes at a resize that changes no layout, and a layout read from another threshold.
 test("a change of layout at 1280 px closes the block of any form, and a resize within one layout leaves it", async () => {
@@ -608,7 +642,7 @@ const WINDOW = { width: 300, height: 200 };
 const AREA = { width: 1000, height: 800 };
 const at = (anchor, overrides = {}) =>
   windowPlace({
-    anchor,
+    anchor: { right: anchor.left + 56, ...anchor },
     size: WINDOW,
     area: AREA,
     scroll: { x: 0, y: 0 },
@@ -629,14 +663,6 @@ test("the window opens 8 px under its anchor, and 8 px above it where the room b
     left: 100,
     top: 492,
   });
-  // Neither holds a window 600 high: it opens below.
-  assert.deepEqual(
-    at(
-      { left: 100, top: 200, bottom: 256 },
-      { size: { width: 300, height: 600 } },
-    ),
-    { left: 100, top: 264 },
-  );
   // The room below is exactly the gap and the window: it opens below.
   assert.deepEqual(
     at(
@@ -653,12 +679,45 @@ test("the window opens 8 px under its anchor, and 8 px above it where the room b
     ),
     { left: 100, top: 0 },
   );
+  // One pixel less above too: neither holds it, and it stands beside the anchor.
   assert.deepEqual(
     at(
       { left: 100, top: 207, bottom: 264 },
       { area: { width: 1000, height: 471 } },
     ),
-    { left: 100, top: 272 },
+    { left: 164, top: 207 },
+  );
+});
+
+// Catches a window that neither room holds left running past the lower or the upper edge of the browser's
+// window, one that covers its anchor though a side has room, and one pushed off the area.
+test("where neither the room below nor the room above holds the window, it stands beside its anchor, whole in the browser's window", () => {
+  const tall = { size: { width: 300, height: 600 } };
+  // Level with the anchor, 8 px right of it, moved up so that its lower edge is 8 px above the window's.
+  assert.deepEqual(at({ left: 100, top: 300, bottom: 356 }, tall), {
+    left: 164,
+    top: 192,
+  });
+  // No room on the right: 8 px left of the anchor.
+  assert.deepEqual(at({ left: 800, top: 150, bottom: 206 }, tall), {
+    left: 492,
+    top: 150,
+  });
+  // An anchor scrolled above the window: 8 px under the window's upper edge, in the page's coordinates.
+  assert.deepEqual(
+    at(
+      { left: 100, top: -100, bottom: -44 },
+      { size: { width: 300, height: 900 }, scroll: { x: 0, y: 300 } },
+    ),
+    { left: 164, top: 308 },
+  );
+  // No room on either side: as far right as the area allows.
+  assert.equal(
+    at(
+      { left: 100, top: 300, bottom: 356 },
+      { ...tall, area: { width: 420, height: 800 } },
+    ).left,
+    120,
   );
 });
 
@@ -796,6 +855,10 @@ test("the window is 300 px wide with the radius of a block over the screen and i
     const window = ".over-screen-window";
     assert.equal(declared(sheet, window, "position"), "absolute");
     assert.equal(declared(sheet, window, "width"), "var(--over-window-width)");
+    assert.equal(
+      declared(sheet, window, "max-height"),
+      "calc(100vh - 2 * var(--space-s))",
+    );
     assert.equal(
       declared(sheet, window, "border-radius"),
       "var(--radius-block)",

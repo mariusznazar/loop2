@@ -7,6 +7,7 @@
  * tells it that the player goes to another screen, which closes what stands open. Showing Siedziba again
  * on Siedziba is neither. Nothing here runs when the module is imported.
  */
+import { discardCounted, discardPiece } from "../sim/chest-discard.js";
 import { createCharacter } from "../sim/game.js";
 import { closeAwayReport, stopLoop, takeLoopPractice } from "../sim/loop.js";
 import { createHeadquarters } from "./headquarters.js";
@@ -47,6 +48,13 @@ export function createHeadquartersEntry(
             store.act((take) =>
               take(takeLoopPractice(store.get(), characterId)),
             );
+          },
+          // The time is passed first (D-409), so what an earning loop took meanwhile is gone already.
+          discardCounted(item, count) {
+            store.act((take) => take(discardCounted(store.get(), item, count)));
+          },
+          discardPiece(chosen) {
+            store.act((take) => take(discardPiece(store.get(), chosen)));
           },
         },
         props: props(),

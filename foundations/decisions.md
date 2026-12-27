@@ -6001,15 +6001,18 @@ The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz pos
 
 „Zablokuj” of the list of accounts (D-411), which opens a confirmation, is a destructive button as well.
 
+„Wyrzuć” in the details of an item of the chest of Siedziba, with its number or without, and „Tak, wyrzuć” of the question there (D-983, D-984) are destructive buttons as well.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44
-- **Verification:** tests: „Zakończ”, „Usuń” of a program and of a position of the trip plan, „Usuń warunek” and „Usuń nawias” of the field „Warunek”, „Przełącz postać na ten program”, „Zatrzymaj”, „Odrzuć” of the question and „Zablokuj” of the list of accounts drawn as the shared destructive button, and „Usuń regułę” at the bottom of the editing of a rule and „Usuń z regułami” at the bottom of the editing of a rule group drawn as the same button; „Restart” drawn as the plain button and „Zakończ” as the destructive one, in the header of a map run and in the window of its end. An agent compares a change with the part no test holds:
-  - complies: „Porzuć zmiany” and „Zacznij od nowa” made with the shared destructive button;
-  - violates: „Porzuć zmiany” made as a plain button.
+- **Verification:** No invariant and no test checks that „Porzuć zmiany” is a destructive button.
+  An agent compares a change with that part:
+  - complies: „Porzuć zmiany” made with the shared destructive button
+  - violates: „Porzuć zmiany” made as a plain button
 - **Origin:** none
 
-*Rationale:* Which buttons are destructive can change on its own: a destructive button added or taken away changes no control the screens build on, so the list stands apart from the controls and from the look of a destructive button (D-44). A button that ends a map run, deletes a program rule, a rule group or a part of a condition, starts the game anew in whole or in part, discards the unsaved changes of the copy, or blocks an account, which ends the player's sessions in every browser and which unblocking does not restore (D-411), is destructive, in every place it stands. „Restart” starts the map run again with the same character and program, a step the player takes again and again while trying a program, so it stays a plain button beside „Zakończ”, the one red button of the header of a map run; accepted with it: the progress of a map run that „Restart” drops is marked by no red. „Zacznij od nowa” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change.
+*Rationale:* Which buttons are destructive can change on its own: a destructive button added or taken away changes no control the screens build on, so the list stands apart from the controls and from the look of a destructive button (D-44). Throwing a thing out of the chest loses it for good, so its buttons are destructive too. A button that ends a map run, deletes a program rule, a rule group or a part of a condition, starts the game anew in whole or in part, discards the unsaved changes of the copy, or blocks an account, which ends the player's sessions in every browser and which unblocking does not restore (D-411), is destructive, in every place it stands. „Restart” starts the map run again with the same character and program, a step the player takes again and again while trying a program, so it stays a plain button beside „Zakończ”, the one red button of the header of a map run; accepted with it: the progress of a map run that „Restart” drops is marked by no red. „Zacznij od nowa” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change.
 *Rejected:* the rule above of which buttons are destructive in place of the list — it leaves out „Przełącz postać na ten program” while the copy holds no unsaved changes and „Usuń” of a position of the trip plan, so it would change which buttons are destructive; an interrupted run of an earning loop kept to be looked at, as in loop — a third kind of the end of a run, taking the place of the only manual run; „Przełącz postać na ten program” as a plain button — a button that sets the streak to zero and can drop the copy's unsaved changes would look like a safe one; „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” as a plain button — a button that loses the copy's unsaved changes would look like a safe one; a destructive look for it where something would be lost and a plain one elsewhere — the same button would change its look with the state of the map run; the button that deletes a group from its editing reading „Usuń” — it does not say that the rules of the group go with it — or „✕” — taken for the „✕” that closes a block over the screen.
 
 ### D-508 — Which sentences about a shared control of the browser view stay in a decision for the whole browser view, and which stand in the decision of one place?
@@ -10599,6 +10602,55 @@ pusty”.
 *Rationale:* an empty plan shown as its heading alone looks as though it has not loaded.
 *Rejected:* the heading alone — an empty plan looks as though it has not loaded.
 
+### D-983 — How does the player throw counted items out of the chest of Siedziba?
+
+The player throws a counted item out of the chest of Siedziba in its details (D-503): a number field starts at 1 and takes from 1 to as many as the chest holds, a plain button „Wszystkie” only writes that whole number into the field, and a destructive button „Wyrzuć {n}” throws {n} pieces out at once, with no question. What is thrown out is lost, gives nothing in exchange and frees its room at once.
+
+{n} is the number in the field as it is typed, lowered to what the chest holds, and the game throws out as many as the button showed at the click, or what the chest still holds where that is fewer. The button is inactive at an empty field, a zero and a fraction. After a part of the pieces is thrown out the details stay open with the new count and the field at 1 again, and after the last piece they close.
+
+- **Scope:** browser-view, simulation
+- **Based on:** none
+- **Relations:** derives from D-503 · derives from D-50
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the chest has a cap, and while it is full new loot is lost, so the player needs a way to make room, above all early in the game, before anything takes the surplus. A number with „Wszystkie” beside it leaves part of a stock or empties a whole tile in two touches with no keyboard. No question stands before a counted item goes, since typing the number is a step of its own and the button shows the number, which keeps 40 from being thrown out in place of 4. The name „Wyrzuć” says what happens to a thing.
+*Rejected:* two buttons, „1” and „wszystkie” — leaving 10 of 40 sticks takes 30 clicks; all of them at once alone — a part of the stock cannot be kept, so the player loses what is needed too; a question before every throwing out — one click more at every tile; no question and a „Cofnij” — the most work, the game has to remember what was thrown out, and an earning loop may take the freed room meanwhile; „Usuń” as the name — in the game it deletes programs and positions of a trip plan, not things; a wrong number corrected to the nearest good one, as the threshold of a rule of a program is — a zero becomes 1, so a piece may be lost that the player did not mean to throw out.
+
+### D-984 — How does the player throw a piece with numbers of its own out of the chest of Siedziba?
+
+The details of a piece of a kind kept piece by piece in the chest (D-475) have a destructive button „Wyrzuć”, which throws nothing out: in its place it shows the sentence „Ta sztuka przepadnie na zawsze.” in `warning` with a destructive „Tak, wyrzuć”, which throws the piece out, and a plain „Wróć”, which brings the button back, while the rest of the details stays in sight. The piece thrown out is the one the details show, found as a pick of the gear finds it (D-461), and the details then close. Where no piece equal to it is left in the chest, nothing is thrown out and the details close with no message.
+
+- **Scope:** browser-view, simulation
+- **Based on:** none
+- **Relations:** derives from D-503 · derives from D-461 · derives from D-475
+- **Verification:** No invariant and no test checks the colour of the sentence. An agent compares a
+  change with that part:
+  - complies: „Ta sztuka przepadnie na zawsze.” in `warning`
+  - violates: the sentence in `text` or in `danger`
+- **Origin:** none
+
+*Rationale:* a piece carries numbers of its own and its wear, so one thrown out cannot be made again as it was, and one mistaken touch would take for good a good club. The numbers stay in sight beside the question, so the player sees which piece goes.
+*Rejected:* no question — one mistaken touch takes for good e.g. a good club.
+
+### D-985 — When may the player throw things out of the chest?
+
+The player may throw things out of the chest at any time, while a manual map run goes on and while an earning loop runs included, and the game gives no warning that a loop then takes less: at its next sending the loop takes what is left. Throwing out of the chest leaves what the characters have on untouched.
+
+- **Scope:** browser-view, simulation
+- **Based on:** none
+- **Relations:** derives from D-50
+- **Verification:** No invariant and no test checks that no warning of an earning loop stands, nor what
+  the loop takes at its next sending. An agent compares a change with that part:
+  - complies: the details of sticks that an earning loop takes on its trips offering „Wyrzuć 5” with no
+    word of the loop, which then takes what is left
+  - violates: a sentence in those details saying that the loop takes less, or a question before the sticks
+    go
+- **Origin:** none
+
+*Rationale:* a full chest loses new loot, also while a map run or a loop goes on, which is when the chest fills. A loop already takes no more than the chest holds, so it goes on with less.
+*Rejected:* unknown
+
 ## Earning loop and time away
 
 How an earning loop runs and is stopped, how time away is caught up, and what the player reads after it.
@@ -12359,20 +12411,13 @@ The details give how many of the item the chest holds as „w skrzynce: {n}”, 
 
 Each tile is the item tile (D-44).
 
+The details of an item of the chest hold as well the controls that throw it out of the chest (D-983, D-984), which the card of the screen Wiedza, though its content is shared, does not have.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: the tab „Skrzynka” holding a grid of tiles, one for each counted
-  item with its count in its corner and one for each piece with none, each drawn as the shared item
-  tile, in the order of the data and
-  the pieces of a kind in the order they came into the chest, and no empty tile; the name of the
-  item as the title of its tile; a click on a tile opening its details in a window over the screen
-  beside it in the computer layout and in a sheet over a layer in the phone layout, with the icon,
-  the name, „w skrzynce: {n}”, the description, the pairs of where the item comes from and of its
-  base values split from the lines the screen Wiedza writes for it, none lost and none added, and
-  at a club its numbers, the tile framed in `accent` meanwhile; „✕”, a click outside them and
-  Escape closing the details; the details of each of two clubs reading „w skrzynce: 2”. For the
-  shape of a tile, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the shape of a tile. An agent compares a
+  change with that part:
   - complies: each tile a square in both layouts, in the phone layout as wide as its column and as
     high as it is wide
   - violates: a tile of the phone layout stretched to the width of its column at the height of the
