@@ -53,7 +53,10 @@ function withoutLoopColumns(markdown) {
     .join("\n");
 }
 
-/** The maps of both parts of a stock whose materials taken by extraction were brought out apart (D-956), else nothing. */
+/**
+ * The maps of both parts of a stock whose materials taken by extraction were brought out apart, and how
+ * many of the runs went into the supplies the runs for those started with (D-956), else nothing.
+ */
 function partsText(parts) {
   if (parts === undefined) return "";
   const from = ({ mapName, feederName }) => {
@@ -62,7 +65,12 @@ function partsText(parts) {
       feederName === null ? "" : ` fed by manual runs of ${feederName}`;
     return `from ${mapName}${fed}`;
   };
-  return `, the materials taken by extraction ${from(parts.extracted)} and the rest ${from(parts.rest)}`;
+  const { supplyRuns } = parts.extracted;
+  const supplies =
+    supplyRuns === undefined
+      ? ""
+      : `, ${supplyRuns} of the runs for the supplies its runs started with,`;
+  return `, the materials taken by extraction ${from(parts.extracted)}${supplies} and the rest ${from(parts.rest)}`;
 }
 
 /** What a map's stock took, in words that name no item; `where` says, where given, on which maps the runs were made. */

@@ -869,7 +869,8 @@ function measuredByOthers(wanted) {
  * quick one, and the `maps` with their best program, whether it solves one seed or more, whether the
  * character built for the map can use every rule of that program as `usesEveryRule` (D-488), the manual
  * runs its stock took, the map that stock came from as `stockMapId` and what its chest held as
- * `stockChest`, where its ore was brought out apart the maps of both parts as `stockParts` (D-956), the
+ * `stockChest`, where its ore was brought out apart the maps of both parts as `stockParts`, with the
+ * runs that went into the supplies of the runs for the ore (D-956), the
  * practice the map was measured with and its first solving pays, and its comparison with the map that
  * opens it (D-448): that map's identifier as `opener` and its name as `openerName`, its best share as
  * `openerBestShare`, the best share of the map measured with the opener's character as

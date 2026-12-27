@@ -43,7 +43,7 @@ function coveredPieces(chest, take) {
 }
 
 /** Whether the chest holds the whole of the list. */
-function holdsList(chest, list) {
+export function holdsList(chest, list) {
   return coveredPieces(chest, list) === total(list);
 }
 
@@ -344,7 +344,7 @@ function betterStock(a, b, take) {
 }
 
 /** The best of the attempts by `betterStock`, the earliest of equals. */
-function bestAttempt(attempts, take) {
+export function bestAttempt(attempts, take) {
   return attempts.reduce((best, attempt) =>
     betterStock(attempt, best, take) ? attempt : best,
   );
@@ -489,6 +489,16 @@ export function* stockSteps({
   return stocks.map((stock) => stock ?? settled.shift());
 }
 
+/** What the generator `steps` returns, as `stockSteps` gives one, each chunk counted in the calling thread. */
+export function countedHere(steps) {
+  let step = steps.next();
+  while (!step.done)
+    step = steps.next(
+      step.value.map(({ name, args }) => STOCK_CHUNKS[name](args)),
+    );
+  return step.value;
+}
+
 /**
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
  * `candidates` (`{ mapId, program, branches, archetype, practice, given, gear, enchanted, standing, feed
@@ -500,13 +510,7 @@ export function* stockSteps({
  * thread.
  */
 export function stocksFor(options) {
-  const steps = stockSteps(options);
-  let step = steps.next();
-  while (!step.done)
-    step = steps.next(
-      step.value.map(({ name, args }) => STOCK_CHUNKS[name](args)),
-    );
-  return step.value;
+  return countedHere(stockSteps(options));
 }
 
 /**

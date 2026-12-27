@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { joinStocks } from "../../balance/extraction-stock.mjs";
+import { joinStocks, partedStocks } from "../../balance/extraction-stock.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
 import {
   measureProgram,
@@ -31,7 +31,8 @@ import { WARM_MAP } from "./progression-fixture.mjs";
 // The ore of the mage's stock in the mode `progression` (D-477, D-956, D-982), on made-up maps laid by an
 // overlay after the game's own and measured in the order of LADDER. Larder, a map of the mage, lays
 // berries. Scree and Gully are maps of the craftsman: Scree lays all a pickaxe is made of, and Gully ore
-// and berries, so that nobody chips the ore of Gully with what Gully lays. Open and Later are maps of the
+// and berries, so that nobody chips the ore of Gully with what Gully lays, and its runs for the ore start
+// with the stock brought out for it in its own measurement. Open and Later are maps of the
 // mage: Open is solved with a whetstone in the backpack, which is made of two pieces of ore.
 
 const CRAFTSMAN = "craftsman";
@@ -140,10 +141,21 @@ const WRITTEN_FOR = {
   extTwin: ["extOpen", MAGE],
 };
 
+/** Gully's miner with a list that no map of the order can fill, so that the stock of Gully is never complete. */
+const WANTING_MINER = {
+  extMiner: {
+    ...PROGRAMS.extMiner,
+    tripPlan: {
+      ...PROGRAMS.extMiner.tripPlan,
+      take: [{ item: "moss", count: 1 }],
+    },
+  },
+};
+
 /** Runs `work` with the made-up maps and programs laid, and takes them away once it has ended. */
-async function withMadeUp(work, maps = {}) {
+async function withMadeUp(work, maps = {}, programs = {}) {
   const restore = applyOverlay({ MAPS: { ...OVERLAY.MAPS, ...maps } });
-  Object.assign(REFERENCE_PROGRAMS, PROGRAMS);
+  Object.assign(REFERENCE_PROGRAMS, PROGRAMS, programs);
   REFERENCE_PROGRAM_NEEDS.extMiner = { gear: ["pickaxe"] };
   for (const [id, [mapId, archetype]] of Object.entries(WRITTEN_FOR)) {
     REFERENCE_PROGRAM_MAPS[id] = mapId;
@@ -227,11 +239,144 @@ test("a mage's program with a thing of ore gets it from ore the craftsman's runs
   for (const { taken } of results) assert.equal(taken.whetstone, 1);
 });
 
+/** The candidate for the ore that the measurement of Open was given. */
+function sourceIn(asked) {
+  const { extractionSources } = asked.find(({ mapId }) => mapId === "extOpen");
+  assert.equal(extractionSources.length, 1, "precondition: Gully alone");
+  return extractionSources[0];
+}
+
+let withoutSupplier;
+/** Open with Scree measured by the mage too, so that the supplier of Gully falls away, made once. */
+function fullWithoutSupplier() {
+  const { measuredBy, ...scree } = OVERLAY.MAPS.extScree;
+  assert.equal(measuredBy, CRAFTSMAN, "precondition");
+  withoutSupplier ??= withMadeUp(() => fullOf(), { extScree: scree });
+  return withoutSupplier;
+}
+
+let wanting;
+/** Open where the stock of Gully is not complete, made once. */
+function fullOfWanting() {
+  wanting ??= withMadeUp(() => fullOf(), {}, WANTING_MINER);
+  return wanting;
+}
+
+/** The stock of `count` pieces of ore for the mage from `sources`, in at most `maxRuns` runs for the ore. */
+function oreStock(sources, count, maxRuns = 100) {
+  const [stock] = partedStocks({
+    takes: [[{ item: "ore", count }]],
+    candidates: [],
+    extractionSources: sources,
+    practice: {},
+    gear: {},
+    maxRuns,
+  });
+  return stock;
+}
+
+// Catches ore runs that start with an empty chest, supplies that reach the mage, and runs left uncounted.
+// decision: D-956 "Each run of such a map for the ore starts anew with the stock brought out for that map in its own measurement, beside what the run gets as above, where that stock was complete, and nothing of these supplies enters the stock of the mage."
+// decision: D-956 "The report says how many of the runs went into the supplies."
+test("a run for ore that brings none from an empty chest brings it with the supplies of its map, which the mage never holds and the report counts", async () => {
+  const { asked, on, result } = await fullWithoutSupplier();
+  const source = sourceIn(asked);
+  const ore = [{ item: "ore", count: 2 }];
+  const [bare] = await withMadeUp(() =>
+    STOCK_CHUNKS.stockAttempts({
+      candidate: source,
+      takes: [ore],
+      practice: source.practice,
+      gear: {},
+      maxRuns: 100,
+    }),
+  );
+  assert.equal(bare.chest.ore ?? 0, 0, "precondition: no ore from nothing");
+  const { row } = on("extOpen", "extBearer");
+  const twin = on("extOpen", "extTwin").row.stock;
+  const own = on("extGully", "extMiner").row.stock;
+  assert.equal(own.complete, true, "precondition");
+  assert.ok(own.runs > 0, "precondition: the supplies take runs");
+  assert.equal(row.stock.complete, true);
+  assert.deepEqual(row.stock.chest, { ...twin.chest, ore: 2 });
+  assert.deepEqual(row.stock.chestPieces, twin.chestPieces);
+  const { supplyRuns } = row.stock.parts.extracted;
+  const oreRuns = row.stock.runs - twin.runs - supplyRuns;
+  assert.ok(oreRuns >= 1);
+  assert.equal(supplyRuns, oreRuns * own.runs);
+  assert.ok(
+    renderProgression(result).includes(
+      `Open: ${row.stock.runs} manual runs, the materials taken by extraction from Gully, ${supplyRuns} of the runs for the supplies its runs started with, and the rest from Larder`,
+    ),
+  );
+});
+
+// Catches supplies counted once for all the runs, and a bound that the runs of the supplies use up.
+// decision: D-956 "The bound of stock runs (D-477) holds the runs for the ore alone, while the runs of the extracted part are counted as the runs for the ore times one more than the runs that stock took, since it is brought out anew before each of them."
+test("the supplies are counted before each run for the ore, and the bound holds the runs for the ore alone", async () => {
+  const { asked } = await fullWithoutSupplier();
+  const source = sourceIn(asked);
+  const costly = { ...source, supplies: { ...source.supplies, runs: 7 } };
+  await withMadeUp(() => {
+    const cut = oreStock([costly], 40, 3);
+    assert.equal(cut.complete, false);
+    // Three runs, each with the seven before it.
+    assert.equal(cut.runs, 24);
+    assert.equal(cut.parts.extracted.supplyRuns, 21);
+    // One run brings out at most two pieces.
+    const six = oreStock([costly], 6);
+    assert.equal(six.complete, true);
+    assert.deepEqual(six.chest, { ore: 6 });
+    assert.ok(six.runs >= 24, `${six.runs} runs`);
+    assert.equal(six.runs % 8, 0);
+  });
+});
+
+// Catches ore of the supplies that a run carries in and out again counted as ore it brought.
+test("ore that a run carries in from its supplies never comes to the mage", async () => {
+  const { asked } = await fullWithoutSupplier();
+  const source = sourceIn(asked);
+  const { program: miner, supplies } = source;
+  const carrier = {
+    ...source,
+    program: {
+      ...miner,
+      tripPlan: { ...miner.tripPlan, take: [{ item: "ore", count: 1 }] },
+    },
+    supplies: {
+      ...supplies,
+      list: [...supplies.list, { item: "ore", count: 1 }],
+    },
+  };
+  await withMadeUp(() => {
+    // The miner chips until it holds two pieces. The first run finds no ore to carry in and brings two;
+    // the second carries one of those in, chips one, and brings two out: three in all.
+    assert.deepEqual(oreStock([carrier], 4, 2).chest, { ore: 3 });
+  });
+});
+
+// Catches supplies whose runs do not weigh in the choice between two maps of ore.
+test("of a map with supplies and one with a supplier the stock is the one with fewer runs, those of the supplies counted", async () => {
+  const fed = sourceIn((await fullOfWanting()).asked);
+  const supplied = sourceIn((await fullWithoutSupplier()).asked);
+  const at = (runs) => ({
+    ...supplied,
+    supplies: { ...supplied.supplies, runs },
+  });
+  await withMadeUp(() => {
+    const viaSupplier = oreStock([fed], 2);
+    assert.equal(viaSupplier.complete, true, "precondition");
+    assert.ok(viaSupplier.runs < 1000, "precondition");
+    assert.deepEqual(oreStock([fed, at(1000)], 2), viaSupplier);
+    assert.equal(oreStock([fed, at(0)], 2).parts.extracted.supplyRuns, 0);
+  });
+});
+
 // Catches a source with no supplier or with the mage's program, and a number of runs of one part alone.
 // decision: D-956 "The stock is complete where both parts are, its number of runs is the sum of the runs of the two, and the report of the measurement names the maps of both."
-test("the ore comes from the craftsman's map fed by the supplier of its own measurement, and the runs and the maps of both parts are reported", async () => {
+test("where the stock of the craftsman's map was not complete, the ore comes from it fed by the supplier of its own measurement, and the runs and the maps of both parts are reported", async () => {
   // decision: D-956 "Their runs are those of a character of that archetype, with the best program for it and with its practice."
-  const { asked, on, result } = await wholeOf();
+  const { asked, on, result } = await fullOfWanting();
   const { stock } = on("extOpen", "extBearer").row;
   const { runs } = on("extOpen", "extTwin").row.stock;
   assert.deepEqual(stock.parts, {
@@ -248,11 +393,10 @@ test("the ore comes from the craftsman's map fed by the supplier of its own meas
       feederName: null,
     },
   });
-  const [source] = asked.find(
-    ({ mapId }) => mapId === "extOpen",
-  ).extractionSources;
+  const source = sourceIn(asked);
+  assert.equal(source.supplies, undefined);
   assert.equal(source.archetype, CRAFTSMAN);
-  assert.equal(source.program, PROGRAMS.extMiner);
+  assert.equal(source.program, WANTING_MINER.extMiner);
   assert.ok(source.practice.extraction > 0, "the practice of the craftsman");
   const ofOre = await withMadeUp(() =>
     STOCK_CHUNKS.fedAttempts({
@@ -331,13 +475,15 @@ test("where no map before the measured one gives ore, the stock is not complete 
 
 // Catches a map of the mage taken for the supplier, also where the craftsman measures it beside him.
 // decision: D-956 "Such a map keeps the supplier its own measurement has only where that supplier is measured with that archetype alone, and goes without a supplier where the mage measures the supplier too; the runs of a supplier are never fed themselves."
-test("a map of ore whose supplier the mage measures too goes without it", async () => {
+test("a map of ore whose supplier the mage measures too goes without it, and gives no ore where its own stock was not complete", async () => {
   const { measuredBy, ...scree } = OVERLAY.MAPS.extScree;
   assert.equal(measuredBy, CRAFTSMAN, "precondition");
-  const { asked, on } = await withMadeUp(() => fullOf(), { extScree: scree });
-  const [source] = asked.find(
-    ({ mapId }) => mapId === "extOpen",
-  ).extractionSources;
+  const { asked, on } = await withMadeUp(
+    () => fullOf(),
+    { extScree: scree },
+    WANTING_MINER,
+  );
+  const source = sourceIn(asked);
   assert.equal(source.mapId, "extGully");
   assert.equal(source.feed, null);
   assert.equal(on("extOpen", "extBearer").row.stock.complete, false);
@@ -352,7 +498,7 @@ test("the comparison of a wall names the maps of both parts of the thing program
   assert.equal(row.stock.parts.extracted.mapId, "extGully", "precondition");
   assert.ok(
     renderProgression(result).includes(
-      `${row.programLabel} ${row.stock.runs} manual runs, the materials taken by extraction from Gully fed by manual runs of Scree and the rest from Larder`,
+      `${row.programLabel} ${row.stock.runs} manual runs, the materials taken by extraction from Gully, ${row.stock.parts.extracted.supplyRuns} of the runs for the supplies its runs started with, and the rest from Larder`,
     ),
   );
 });
