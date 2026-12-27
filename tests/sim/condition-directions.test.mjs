@@ -132,7 +132,7 @@ test("„Energia natury” holds in neither direction for a character with no na
 });
 
 test("„Zapas” holds below its number of pieces one way and from it up the other", () => {
-  // decision: D-376 "It is „Zapas” in the direction „co najmniej”, with the range, the step and the first number of „Zapas”."
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number."
   const carrying = (stick) => {
     const run = handMade();
     const backpack = { ...run.character.backpack, stick };

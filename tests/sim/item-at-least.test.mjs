@@ -87,8 +87,7 @@ const DESCRIPTION_SENTENCE =
   "Porównuje liczbę sztuk przedmiotu w plecaku z liczbą.";
 
 test("„Zapas co najmniej” holds from the number up and not below it", () => {
-  // decision: D-376 "The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data."
-  // decision: D-376 "It is „Zapas” in the direction „co najmniej”, with the range, the step and the first number of „Zapas”."
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number."
   assert.equal(
     holds(carrying({ [firstItem]: 2 }), stockFrom(firstItem, 3)),
     false,
@@ -110,8 +109,7 @@ test("„Zapas co najmniej” holds from the number up and not below it", () => 
 });
 
 test("„Zapas co najmniej” counts only the named item of the backpack", () => {
-  // decision: D-376 "The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data."
-  // decision: D-376 "It is „Zapas” in the direction „co najmniej”, with the range, the step and the first number of „Zapas”."
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number."
   assert.equal(
     holds(carrying({ [secondItem]: 9 }), stockFrom(firstItem, 1)),
     false,
@@ -125,7 +123,6 @@ test("„Zapas co najmniej” counts only the named item of the backpack", () =>
 test("the check takes 0 to 50 pieces by 1, and refuses 51, a fraction, a negative number and an item the data lack", () => {
   // decision: D-376 "The program check refuses a number that is no finite number, lies outside the range or off the step"
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1"
-  // decision: D-376 "It is „Zapas” in the direction „co najmniej”, with the range, the step and the first number of „Zapas”."
   for (const value of [0, 1, 2, 49, 50]) {
     for (const condition of held(stockFrom(firstItem, value)))
       assert.deepEqual(condition, stockFrom(firstItem, value));
@@ -137,7 +134,7 @@ test("the check takes 0 to 50 pieces by 1, and refuses 51, a fraction, a negativ
 });
 
 test("„Zapas co najmniej” takes every item of the data", () => {
-  // decision: D-376 "The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data."
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1; „Czas palenia ogniska” from 0 to 120 minutes, with 20; „Energia natury” from 0 to 100 points, with 30; „Wolne miejsca w plecaku” from 0 to 50 places, with 1; each of these but the first in steps of 1; holding below is the direction „poniżej”, „mniej niż” at „Tu leży”, and in „co najmniej” each condition with a number holds from the number up, with the same range, step and first number."
   for (const item of Object.keys(ITEMS)) {
     for (const condition of held(stockFrom(item, 50)))
       assert.deepEqual(condition, stockFrom(item, 50));
