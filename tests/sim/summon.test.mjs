@@ -333,7 +333,7 @@ function sentWith(mapId, { game = newKnowingGame(), current, run = {} }) {
 }
 
 test("a summoned berry reveals what a gathered one reveals", () => {
-  // decision: D-121 "A piece that „Przywołaj” brings (D-775) brings into the Understanding what the same thing gathered brings, „Wytwórz” and „Mam co najmniej” included."
+  // decision: D-121 "A piece that „Przywołaj” brings (D-775) brings into the Understanding what the same thing gathered brings, „Wytwórz” included."
   const knowing = newKnowingGame();
   const { understanding } = knowing;
   const game = {
@@ -344,7 +344,7 @@ test("a summoned berry reveals what a gathered one reveals", () => {
         (kind) => kind !== "eat" && kind !== "craft",
       ),
       conditions: understanding.conditions.filter(
-        (kind) => kind !== "itemAtLeast",
+        (kind) => kind !== "itemBelow",
       ),
     },
   };
@@ -359,7 +359,10 @@ test("a summoned berry reveals what a gathered one reveals", () => {
     next.understanding.actions.includes("craft"),
     "an ingredient of a recipe",
   );
-  assert.ok(next.understanding.conditions.includes("itemAtLeast"));
+  assert.ok(
+    !next.understanding.conditions.includes("itemBelow"),
+    "the ingredient brings no condition",
+  );
 });
 
 test("an attack that interrupts it takes neither a berry nor nature energy", () => {

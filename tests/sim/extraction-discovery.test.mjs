@@ -126,8 +126,8 @@ for (const [name, kind, taken] of [
   ["the first hit of „Odłup”", "chip", 1],
   ["the first „Rozłup”", "split", 2],
 ]) {
-  test(`${name} brings the whetstone, „Wytwórz” and „Mam co najmniej”`, () => {
-    // decision: D-958 "The first gathered stone brings the pickaxe, as it brings the hatchet, and the first ore that enters a character's backpack, by „Odłup” or by „Rozłup”, brings the whetstone. An ore that enters the backpack counts for the Understanding as a thing gathered, so it brings „Wytwórz” and „Mam co najmniej” too where the player does not know them yet."
+  test(`${name} brings the whetstone and „Wytwórz”, with no condition`, () => {
+    // decision: D-958 "The first gathered stone brings the pickaxe, as it brings the hatchet, and the first ore that enters a character's backpack, by „Odłup” or by „Rozłup”, brings the whetstone. An ore that enters the backpack counts for the Understanding as a thing gathered, so it brings „Wytwórz” too where the player does not know it yet"
     const { run, discoveries } = minuteEnding(
       { kind, resource: "ore" },
       EXTRACTING,
@@ -138,7 +138,7 @@ for (const [name, kind, taken] of [
     assert.deepEqual(discoveries, [
       discovery({
         actions: ["craft", "sharpen"],
-        conditions: ["itemAtLeast"],
+        conditions: [],
         items: ["whetstone"],
         trees: ["toolCrafting"],
       }),
