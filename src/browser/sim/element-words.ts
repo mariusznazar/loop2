@@ -3,6 +3,7 @@
  * with its unit, a target, the word of a direction. Pure and free of the view: a reader names an element the data no longer
  * hold whole from the pieces it has, so the simulation holds the composition beside the data.
  */
+import type { ConditionDef } from "./data/conditions.js";
 
 /** A resource's, an item's or a gear place's name in the player's words: its data name, capitalised. */
 export function targetName(name: string): string {
@@ -38,9 +39,21 @@ export type ConditionPieces = {
   target?: { name: string; joint: "·" | "—" };
 };
 
+/** The word of the direction a condition holds in, none for a condition of one direction. */
+export function directionPiece(
+  { directions }: ConditionDef,
+  opposite: boolean,
+): ConditionPieces["direction"] {
+  if (directions === undefined) return undefined;
+  return {
+    word: opposite ? directions.opposite : directions.plain,
+    joint: directions.joint,
+  };
+}
+
 /**
  * A condition's name from its pieces: „Zapas co najmniej 3 szt. · Patyk”, „Ognisko tutaj: nie ma”,
- * „Puste — Głowa”. A piece left out leaves out its own separator and space too, so no dangling „:”,
+ * „Miejsce wyposażenia puste — Głowa”. A piece left out leaves out its own separator and space too, so no dangling „:”,
  * „·” or „—” stays behind.
  */
 export function conditionName({

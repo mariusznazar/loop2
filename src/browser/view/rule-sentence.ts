@@ -25,6 +25,7 @@ import { goneWords, isGonePart } from "../sim/gone-parts.js";
 import {
   actionName,
   conditionName,
+  directionPiece,
   targetName,
   type ConditionPieces,
 } from "../sim/element-words.js";
@@ -69,19 +70,6 @@ export function namesResource(action: Action): action is ResourceAction {
   return takesResource(action.kind);
 }
 
-/** The word of the direction a condition holds in, none for a condition of one direction. */
-function directionPiece(
-  { directions }: ConditionDef,
-  condition: Condition,
-): ConditionPieces["direction"] {
-  if (directions === undefined) return undefined;
-  const opposite = "opposite" in condition && condition.opposite === true;
-  return {
-    word: opposite ? directions.opposite : directions.plain,
-    joint: directions.joint,
-  };
-}
-
 /** The target a condition names, in the player's words; none for a condition that names nothing. */
 function targetPiece(condition: Condition): ConditionPieces["target"] {
   if ("resource" in condition)
@@ -108,7 +96,10 @@ function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
   return conditionName({
     label: def.label,
-    direction: directionPiece(def, condition),
+    direction: directionPiece(
+      def,
+      "opposite" in condition && condition.opposite === true,
+    ),
     value: "value" in condition ? condition.value : undefined,
     unit: def.unit,
     target: targetPiece(condition),

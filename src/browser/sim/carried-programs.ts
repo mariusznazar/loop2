@@ -18,7 +18,12 @@ import {
   ownData,
   ownField,
 } from "./document-checks.js";
-import { actionName, conditionName, targetName } from "./element-words.js";
+import {
+  actionName,
+  conditionName,
+  directionPiece,
+  targetName,
+} from "./element-words.js";
 import {
   formerIdentifier,
   type FormerAnswer,
@@ -254,13 +259,9 @@ function conditionWords({
   const takesNumber = !def || def.defaultValue !== undefined;
   const field = conditionField(def, targets);
   const name = field && targetWords(field, targets[field]);
-  const directions = def?.directions;
   return conditionName({
     label: def?.label ?? (answer as { name: string }).name,
-    direction: directions && {
-      word: directions[opposite === true ? "opposite" : "plain"],
-      joint: directions.joint,
-    },
+    direction: def && directionPiece(def, opposite === true),
     value:
       takesNumber && typeof value === "number" && Number.isFinite(value)
         ? value
