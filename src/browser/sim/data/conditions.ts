@@ -177,6 +177,20 @@ export const CONDITIONS = {
     max: 50,
     step: 1,
   },
+  backpackRoomBelow: {
+    label: "Wolne miejsca w plecaku",
+    directions: BELOW,
+    group: "backpack",
+    target: "none",
+    description:
+      "Porównuje liczbę wolnych miejsc w plecaku z liczbą. Poniżej 1: plecak jest pełny.",
+    place: 2,
+    revealedBy: { kind: "backpackFull" },
+    defaultValue: 1,
+    min: 0,
+    max: 50,
+    step: 1,
+  },
   itemAtLeast: {
     label: "Mam co najmniej",
     group: "backpack",

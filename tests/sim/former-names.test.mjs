@@ -87,6 +87,7 @@ const REGISTER = {
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
+    "backpackRoomBelow",
     "itemAtLeast",
     "campfireLeftBelow",
     "healthBelow",

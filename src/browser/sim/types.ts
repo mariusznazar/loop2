@@ -43,15 +43,17 @@ export type Condition =
   | ({ kind: "satietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
+  /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */
+  | ({ kind: "backpackRoomBelow"; value: number } & Reversible)
   /** „Mam co najmniej”: holds from the number of pieces of the item up (D-376). */
   | { kind: "itemAtLeast"; item: ItemId; value: number }
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)
   | ({ kind: "opponentHealthBelow"; value: number } & Reversible)
   | ({ kind: "awayFromCampfire" } & Reversible)
-  /** „Puste — {miejsce}”: holds where the place of the gear it names holds nothing (D-459). */
+  /** „Miejsce wyposażenia”: „puste” holds where the place of the gear it names holds nothing (D-459). */
   | ({ kind: "emptyPlace"; place: GearPlace } & Reversible)
-  /** „Napaść możliwa za mniej niż”: holds while fewer minutes are left to the first possible attack (D-376). */
+  /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
   | ({ kind: "attackPossibleWithin"; value: number } & Reversible);
 
 /**

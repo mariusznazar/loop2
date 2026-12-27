@@ -110,7 +110,7 @@ function checkTarget(kind: ItemAction["kind"], value: unknown): ItemId {
 }
 
 /**
- * A place of the gear that the condition „Puste — {miejsce}” names: one some item of the data fits at
+ * A place of the gear that the condition „Miejsce wyposażenia” names: one some item of the data fits at
  * this call (D-459). A place is named by its kind only, so a pocket's number or position is refused.
  */
 function checkPlace(value: unknown): GearPlace {
@@ -266,12 +266,13 @@ function checkKind(
         value: number,
       };
     }
-    // The body's conditions, nature energy's, those on the campfire and on the next attack name
-    // nothing: the simulation reads the character's body and energy, the campfire on its tile or
-    // the nearest one, and the quiet of the map run.
+    // The body's conditions, nature energy's, that on the free places, those on the campfire and
+    // on the next attack name nothing: the simulation reads the character's body, energy and
+    // backpack, the campfire on its tile or the nearest one, and the quiet of the map run.
     case "temperatureBelow":
     case "satietyBelow":
     case "natureEnergyBelow":
+    case "backpackRoomBelow":
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":

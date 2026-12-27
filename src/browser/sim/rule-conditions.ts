@@ -35,7 +35,7 @@ export type RuleConditionFault =
   | {
       kind: "contradictory";
       item: ItemId;
-      /** „Zapas poniżej”. */
+      /** „Zapas” in the direction „poniżej”. */
       below: ContradictionSide;
       /** „Mam co najmniej”. */
       atLeast: ContradictionSide;
@@ -63,6 +63,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   satietyBelow: 0,
   natureEnergyBelow: 0,
   itemBelow: 0,
+  backpackRoomBelow: 0,
   campfireLeftBelow: 0,
   healthBelow: 0,
   opponentHealthBelow: 0,

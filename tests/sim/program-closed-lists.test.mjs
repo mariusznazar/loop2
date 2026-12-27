@@ -33,7 +33,7 @@
 //   four enchantings, with the club and with the tunic, the
 //   verbs with a target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the
 //   berry, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
-//   the check lays on Las -- including all eleven condition kinds on groups, is taken in as offered
+//   the check lays on Las -- including twelve condition kinds on groups, is taken in as offered
 //   (the control that shows refusal is no blanket refusal);
 // - a list of conditions with one connective (D-491) holds the conditions of the closed list in
 //   its places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of
@@ -125,6 +125,7 @@ const CONDITION_KINDS = [
   "satietyBelow",
   "natureEnergyBelow",
   "itemBelow",
+  "backpackRoomBelow",
   "itemAtLeast",
   "campfireLeftBelow",
   "awayFromCampfire",
@@ -198,6 +199,7 @@ const VALID = programWithRules([
   rule({ kind: "natureEnergyBelow", value: 30 }, { kind: "wander" }),
   rule({ kind: "itemBelow", item: "berry", value: 8 }, { kind: "wander" }),
   rule({ kind: "itemAtLeast", item: "berry", value: 3 }, { kind: "wander" }),
+  rule({ kind: "backpackRoomBelow", value: 1 }, { kind: "wander" }),
   rule({ kind: "campfireLeftBelow", value: 20 }, { kind: "wander" }),
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
   rule(ALWAYS, { kind: "gather", resource: "moss" }),
@@ -378,7 +380,7 @@ function offers() {
 }
 
 /**
- * A program of eleven groups, each under a condition of one listed kind; the same program with a
+ * A program of twelve groups, each under a condition of one listed kind; the same program with a
  * list of listed kinds under its fourth group, at the top and in a bracket; and the programs that
  * hold an unlisted kind in the condition of its fourth group instead, bare, in a list and in a
  * bracket.
@@ -396,10 +398,11 @@ function groupPrograms() {
     { kind: "healthBelow", value: 50 },
     { kind: "opponentHealthBelow", value: 10 },
     { kind: "natureEnergyBelow", value: 30 },
+    { kind: "backpackRoomBelow", value: 1 },
   ];
   const valid = {
     tripPlan: { take: [], bring: [] },
-    nextGroupId: 12,
+    nextGroupId: 13,
     nextRuleId: 1,
     groups: conditions.map((condition, index) => ({
       id: index + 1,

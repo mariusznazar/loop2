@@ -1,6 +1,7 @@
 import {
   backpackCap,
   backpackCount,
+  backpackRoom,
   fitsSlot,
   gearSlots,
   holds,
@@ -397,6 +398,8 @@ function kindHolds(
         : context.opponentHealth < condition.value;
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
+    case "backpackRoomBelow":
+      return backpackRoom(run.character) < condition.value;
     case "itemAtLeast":
       return run.character.backpack[condition.item] >= condition.value;
     case "campfireLeftBelow":
