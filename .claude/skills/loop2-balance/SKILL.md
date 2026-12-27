@@ -726,7 +726,7 @@ The flags of a program give it what it uses:
 - `--ranks`: the branches its entry of `REFERENCE_PROGRAM_NEEDS` names and the branches that open an
   action its rules use (those of `BRANCHES` whose `effect` is of the kind `action`), each at its
   highest rank, the number of its `costs`, since more of the game's code is then played. `BRANCHES`
-  stands in `src/browser/sim/data/skills.ts`, some of its rows in the `branches-*.ts` files and `enchanting.ts` beside it.
+  stands in `src/browser/sim/data/skills.ts`, some of its rows in the `branches-*.ts` files and `src/browser/sim/data/enchanting.ts` beside it.
 - `--gear`: the items its entry of `REFERENCE_PROGRAM_NEEDS` names as gear, each in a slot it fits
   (`mainHand`, `secondHand`, `head`, `torso`, `legs`, `pocket1`..., `back`), so three bandages take
   three pockets.
