@@ -1,4 +1,4 @@
-// „Czujność” (D-772) opens the condition „Napaść możliwa za mniej niż” (D-119, D-120): without the
+// „Czujność” (D-772) opens the condition „Czas do możliwej napaści” (D-119, D-120): without the
 // branch, and on a map that suppresses its skill, a rule or a rule group that holds the condition is
 // passed over, gives its reason (D-310) and marks the condition ✗ (D-300). The run below is at minute
 // 142 of forestDeep, 39 minutes before the first minute of a draw, so the condition with 40 holds for
