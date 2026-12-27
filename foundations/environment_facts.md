@@ -729,6 +729,12 @@ The TAP runner of StrykerJS 10.0.0 takes the entries of `tap.testFiles` as glob 
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/tap-runner.md § Configuring — "The tap runner will look for files that match the testFiles glob expressions and execute them using the nodeArgs as additional node arguments."; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.init — "this.testFiles = await findTestyLookingFiles(this.options.tap.testFiles);"; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-helper.ts § findTestyLookingFiles — "return glob(globPatterns, { ignore: ['**/node_modules/**'], posix: true });"; read 2026-12-27
 
+## glob-pattern-negation
+
+In a part of a path pattern, `!(…)` of glob 13.0.6 matches anything that matches none of the patterns given in the parentheses.
+
+- **Source:** https://raw.githubusercontent.com/isaacs/node-glob/e80cb38ae60d6cbff9e75f39032a994858994d35/README.md § Glob Primer — "!(pattern|pattern|pattern) Matches anything that does not match any of the patterns provided."; read 2026-12-27
+
 ## typescript-nocheck-support
 
 TypeScript 7.0.2 accepts TypeScript files marked `// @ts-nocheck` and emits JavaScript despite type errors in their source.

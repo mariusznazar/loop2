@@ -1358,7 +1358,7 @@ Each range the tool is given is written as `<from>-<to>`, a range of one line to
 - **Scope:** simulation, browser-view, build-tools
 - **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run · stryker-test-file-patterns
 - **Relations:** derives from D-73
-- **Verification:** invariants: mutation-test-selection. An agent compares a change with the decision:
+- **Verification:** invariants: mutation-test-selection. No invariant and no test checks the use of the tool for simulation without a type-checking plugin, who runs it on what and with which ranges, the limit of the initial test run, when the run is left out and when browser-view joins. An agent compares a change with that part:
   - complies: the reviewer of the whole change runs StrykerJS on the whole functions of the simulation that hold changed lines, a new file whole, each range written from its first line to its last, without a type-checking plugin; other parts retain the author's mental mutation check
   - violates: installing a type-checking plugin; counting an author's mental check as the tool run for changed simulation files; the limit of the initial test run left at the default of the tool; a single line given with no end of its range; the run left out of a change of simulation logic with no agreement of a human; extending the tool to browser-view without changing the decision
 - **Origin:** none
