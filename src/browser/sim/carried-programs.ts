@@ -139,6 +139,8 @@ type ProgramElement = {
   kind: string;
   answer: FormerAnswer;
   value: unknown;
+  /** A condition's key of its second direction, as the document holds it. */
+  opposite: unknown;
   targets: Partial<Record<TargetField, Target>>;
 };
 
@@ -159,12 +161,14 @@ function element(
     kind,
     answer: formerIdentifier(catalogue, kind, source),
     value: ownField(value, "value"),
+    opposite: ownField(value, "opposite"),
     targets,
   };
 }
 
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
-function translated({ kind, answer, value, targets }: ProgramElement): object {
+function translated(read: ProgramElement): object {
+  const { kind, answer, value, opposite, targets } = read;
   const now = (held: FormerAnswer, id: string) =>
     held.kind === "today" ? held.id : id;
   const named = Object.entries(targets).map(([field, target]) => [
@@ -175,6 +179,8 @@ function translated({ kind, answer, value, targets }: ProgramElement): object {
     ...(Object.fromEntries(named) as Partial<Record<TargetField, string>>),
     kind: now(answer, kind),
     value,
+    // Left out where the document has none: the check refuses the key on a kind of one direction.
+    ...(opposite === undefined ? {} : { opposite }),
   };
 }
 

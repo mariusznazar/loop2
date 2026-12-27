@@ -6,7 +6,11 @@ import {
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
-import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+  type ConnectiveId,
+} from "./data/conditions.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { fittedPlaces } from "./gear-places.js";
 import { conditionNumber, onStep } from "./program.js";
@@ -234,9 +238,11 @@ function editorReading(
   };
 }
 
-function checkCondition(value: unknown, reading: ConditionReading): Condition {
-  if (!isObject(value))
-    throw new ProgramCheckError("program: a rule has no condition");
+/** The copy of a condition's kind and fields, without its direction. */
+function checkKind(
+  value: Record<string, unknown>,
+  reading: ConditionReading,
+): Condition {
   switch (value.kind) {
     case "always":
       return { kind: "always" };
@@ -283,6 +289,26 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
         `program: condition kind ${shown(value.kind)} is not on the closed list`,
       );
   }
+}
+
+/**
+ * A copy of a condition of the closed list. The key `opposite` stands for the second direction
+ * (D-376): only a kind the data give two directions takes it, and `true` is its one value.
+ */
+function checkCondition(value: unknown, reading: ConditionReading): Condition {
+  if (!isObject(value))
+    throw new ProgramCheckError("program: a rule has no condition");
+  const condition = checkKind(value, reading);
+  if (!Object.hasOwn(value, "opposite")) return condition;
+  if (!("directions" in CONDITIONS[condition.kind]))
+    throw new ProgramCheckError(
+      `program: condition kind ${condition.kind} has one direction`,
+    );
+  if (value.opposite !== true)
+    throw new ProgramCheckError(
+      `program: ${shown(value.opposite)} is not a direction of a condition`,
+    );
+  return { ...condition, opposite: true } as Condition;
 }
 
 /**

@@ -62,14 +62,14 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 33 is raised once, for the generator of extraction of a
- * map run and for the items, the actions, the skill and the branches of extraction, and until the
- * change that raises it reaches a server no saved game outside that change holds it, so until then
- * this document may be rewritten under it without a further raise; from then on every change of the
- * shape raises the version (D-206).
+ * optional branch the game state has. Version 34 is raised once, for the changes of the conditions of
+ * program rules, the key `opposite` of the second direction first, and until the change that raises it
+ * reaches a server no saved game outside that change holds it, so until then this document may be
+ * rewritten under it without a further raise; from then on every change of the shape raises the
+ * version (D-206).
  */
 export const DOCUMENT = {
-  version: 33,
+  version: 34,
   game: {
     programs: [
       {
@@ -130,7 +130,12 @@ export const DOCUMENT = {
                 },
                 {
                   id: 4,
-                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  condition: {
+                    kind: "itemBelow",
+                    item: "bandage",
+                    value: 2,
+                    opposite: true,
+                  },
                   action: { kind: "craft", item: "bandage" },
                 },
                 {
@@ -146,11 +151,11 @@ export const DOCUMENT = {
               condition: {
                 connective: "any",
                 parts: [
-                  { kind: "temperatureBelow", value: 35.5 },
+                  { kind: "temperatureBelow", value: 35.5, opposite: true },
                   {
                     connective: "all",
                     parts: [
-                      { kind: "awayFromCampfire" },
+                      { kind: "awayFromCampfire", opposite: true },
                       { kind: "itemAtLeast", item: "stick", value: 2 },
                     ],
                   },
@@ -1812,7 +1817,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 33,
+  version: 34,
   game: {
     programs: [
       {
