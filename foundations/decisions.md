@@ -10279,6 +10279,19 @@ The copy of a map run and the program of an earning loop hold content alone and 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
 *Rejected:* a fingerprint of the program's content alone, in place of the count — a program changed from one content to another and back shows the judging of the first content again, which a change of the program erases (D-440); the content revision as the real moment of each change, read from the clock — it never repeats, but every function that writes a program's content, and its tests, take a clock argument for the case of a lost save; the judgings erased by the view at each change, the store handing the view each new game state with the one before it — a second way beside the check when a judging is read, which a reload, another tab and another device still need, and a write to the browser's storage at edits; a program „Kopiuj” appends taking the content revision of the program it copies — a new rule, while the count tells the game whether a judging remembered for a program still fits its content; for a carried program and a kept copy, what was weighed is unknown.
 
+### D-990 — Which resources that the map of the map run lacks may an edit of the copy name?
+
+While the game holds a map run, the check of an edit of the copy takes a resource that the map of the map run lacks only in a condition or an action of the kind in which the copy before the edit already names it, and refuses it anywhere else. So an edit of another place, of the order or of the rest of the rule leaves the resource in the copy as it stands, and a rule or a rule group that names it can be copied (D-987).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-166 · derives from D-987
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* a program written for one map can be sent to another, and a check that refused what the program already names would keep nothing the player does in the editor until the map run closes. The resource lies on other maps, so the rule stays worth keeping and worth copying, unlike one with an element the game no longer has (D-547). The pick lets the player pick no such target anew (D-289), so the check still guards what comes from elsewhere. Accepted with it: the check does not tell a copied rule from one written with the same resource and the same kind. The agent that advises the author of the game asked on 2026-12-27, in his name, that such an edit be kept and the rule stay in the program unchanged; he did not say it himself.
+*Rejected:* unknown
+
 ## Trip plan, chest and items
 
 How items go into a map run and out of it, the trip plan, the chest and what a map run pays or takes.
@@ -11637,7 +11650,7 @@ to check.
 
 ### D-987 — How does the player copy a program rule or a rule group?
 
-„Kopiuj regułę”, at the bottom of the editing of a rule, puts a copy of the rule right under it in its rule group and opens the editing of the copy, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a copy of the group with its rules, in their order, right under it and brings back the list with the copy unfolded and in sight. The copy holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the copy start at zero while those of the original stay. The copy of a rule group takes the name of the group, a space and „(n)” for the smallest n from 2 that no rule group of the program bears, letter case ignored, as the copy of a program takes its name (D-169), and a group with no name to read gives a copy with none.
+„Kopiuj regułę”, at the bottom of the editing of a rule, puts a duplicate of the rule right under it in its rule group and opens the editing of the duplicate, and „Kopiuj z regułami”, at the bottom of the editing of a rule group, puts a duplicate of the group with its rules, in their order, right under it and brings back the list with the duplicate unfolded and in sight. The duplicate holds what the original holds, a later change of one leaves the other as it is, and the counts „Wykonano” of the duplicate start at zero while those of the original stay. The duplicate of a rule group takes the name of the group, a space and „(n)” for the smallest n from 2 that no rule group of the program bears, letter case ignored, as the copy of a program takes its name (D-169), and a group with no name to read gives a duplicate with none.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -11645,8 +11658,8 @@ to check.
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* a rule for one more thing is mostly the rule the player has already written, with the thing changed, so the copy stands beside its original and the editing of a copied rule opens at once, where the player changes the thing. A copied group holds many rules, so the list comes back, where the player sees them all and picks one. The name follows the rule a copied program already follows, so the game keeps one rule for a name already taken. Accepted with it: the list does not show that a rule or a group can be copied; the things in a copied group are changed one by one, rule after rule.
-*Rejected:* a button „⋯” at each row of the list — it takes the width of the text on a phone and brings back the buttons in the rows (D-297); „Zamień rzecz” in the editing of a group, which changes one thing into another in the whole copy — a new element of the screen, and rules of its own for the rules in which the change makes no sense, such as „Zjedz — Patyk”; for the counts and for a group with no name to read, what was weighed is unknown.
+*Rationale:* a rule for one more thing is mostly the rule the player has already written, with the thing changed, so the duplicate stands beside its original and the editing of a copied rule opens at once, where the player changes the thing. A copied group holds many rules, so the list comes back, where the player sees them all and picks one. The name follows the rule a copied program already follows, so the game keeps one rule for a name already taken. Accepted with it: the list does not show that a rule or a group can be copied; the things in a copied group are changed one by one, rule after rule.
+*Rejected:* a button „⋯” at each row of the list — it takes the width of the text on a phone and brings back the buttons in the rows (D-297); „Zamień rzecz” in the editing of a group, which changes one thing into another in the whole duplicate — a new element of the screen, and rules of its own for the rules in which the change makes no sense, such as „Zjedz — Patyk”; for the counts and for a group with no name to read, what was weighed is unknown.
 
 ## Rule panel and the signs of a rule
 
@@ -12068,7 +12081,7 @@ The switch works alike in the computer layout and in the phone layout, so that t
 
 ### D-988 — When does a condition suggest the action of a program rule?
 
-A condition suggests an action only in a rule just added by „+ reguła” (D-124), while its editing stays open: each change of a condition's kind, direction or thing writes an action into the rule in the same edit, or opens a group of the pick of an action (D-290), as the game's data give for that condition and direction, and of several conditions the one changed last decides. An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand; and the pick of an action unfolds only at the player's click. The writing and the opening end once the player picks an action or its target, the one the rule holds included, and a rule opened again, an old, moved or copied one and the condition of a rule group take no suggestion.
+A condition suggests an action only in a rule just added by „+ reguła” (D-124), while its editing stays open: each change of a condition's kind, direction or thing writes an action into the rule in the same edit, or opens a group of the pick of an action (D-290), as the game's data give for that condition and direction, and of several conditions the one changed last decides. An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand, the deletion also the thing an action clicked then starts from (D-306); and the pick of an action unfolds only at the player's click. The writing and the opening end once the player picks an action or its target, the one the rule holds included, and a rule opened again, an old, moved or copied one and the condition of a rule group take no suggestion.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -12077,7 +12090,7 @@ A condition suggests an action only in a rule just added by „+ reguła” (D-1
 - **Origin:** none
 
 *Rationale:* most conditions ask of a thing or of a need that a few actions answer, so the game takes the player to those actions, and in a new rule the action standing there is one nobody chose, so nothing of the player's is lost. Once the player has picked an action it is the player's, and no condition changes it. Accepted with it: during a map run the rule acts at once, before the player has finished it, as „Eksploruj” acted before; in a copied rule a change of the thing in the condition leaves the action as it was.
-*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked.
+*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked; for the thing that stays after the deletion of its condition, what was weighed is unknown.
 
 ### D-989 — Which actions may a condition write into a rule by itself?
 
