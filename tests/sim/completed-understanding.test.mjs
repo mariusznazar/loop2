@@ -284,6 +284,33 @@ test("no other event adds anything, even for an item the player probably held", 
   assert.ok(!result.actions.includes("gather"));
 });
 
+test("a condition with a list of events enters where a held thing proves any one of them", () => {
+  // decision: D-128 "One thing may be revealed by more than one such event, and the first of them that happens reveals it."
+  // decision: D-548 "Any other event is one of play, which carrying never supposes, so it adds nothing"
+  // No held thing proves the gathering, so the creature alone brings the condition, in either order.
+  const gathered = { kind: "gathered", item: "stick" };
+  const attack = { kind: "attackedByAny" };
+  const data = {
+    ...DATA,
+    conditions: {
+      first: { revealedBy: [attack, gathered] },
+      second: { revealedBy: [gathered, attack] },
+    },
+  };
+  const result = completedUnderstanding(
+    held({ creatures: ["bear"] }),
+    NOTHING,
+    data,
+  );
+  assert.deepEqual(result.conditions, ["first", "second"]);
+  const without = completedUnderstanding(
+    held({ items: ["stick"] }),
+    NOTHING,
+    data,
+  );
+  assert.deepEqual(without.conditions, []);
+});
+
 // Made-up data for the craftings: two actions revealed by the crafting of the club alone, as items and
 // conditions can be, entries revealed by the first crafting of any enchantable thing, which the club is,
 // and one by that of any piece of clothing, which it is not.

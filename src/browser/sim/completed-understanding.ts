@@ -2,7 +2,11 @@
 // game, then completed by what follows from the discovery itself and from a crafting a held action
 // proves, repeated until nothing new comes.
 import { ACTIONS } from "./data/actions.js";
-import { CONDITIONS } from "./data/conditions.js";
+import {
+  CONDITIONS,
+  revelationsOf,
+  type RevealedBy,
+} from "./data/conditions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS } from "./data/items.js";
@@ -10,14 +14,16 @@ import type { Revelation } from "./data/revelations.js";
 import { SKILLS, type GrownPair } from "./data/skills.js";
 import type { Understanding } from "./types.js";
 
-/** An entry of the data; the event that reveals it is its `revealedBy`, when it has one. */
+/** An entry of the data; its `revealedBy`, when it has one, names the events that reveal it. */
 type Revealable = object;
 
-/** The event that reveals an entry of the data, or undefined where no event does. */
-function revealedOf(entry: Revealable): Revelation | undefined {
-  return "revealedBy" in entry
-    ? (entry.revealedBy as Revelation | undefined)
-    : undefined;
+/** The events that reveal an entry of the data; none where no event does. */
+function revealedOf(entry: Revealable): readonly Revelation[] {
+  return revelationsOf(
+    "revealedBy" in entry
+      ? (entry.revealedBy as RevealedBy | undefined)
+      : undefined,
+  );
 }
 
 /**
@@ -50,21 +56,22 @@ function joined(held: readonly string[], more: readonly string[]): string[] {
 /** The items the player has crafted for sure: those a held action is revealed by the crafting of (D-548). */
 function provenCrafted(source: RevealingSource, lists: Lists): string[] {
   return lists.actions.flatMap((id) => {
-    const revelation = revealedOf(source.actions[id] ?? {});
-    return revelation?.kind === "crafted" ? [revelation.item] : [];
+    // A crafting that is one of several events is not proven by the held action.
+    const [only, ...others] = revealedOf(source.actions[id] ?? {});
+    return only?.kind === "crafted" && others.length === 0 ? [only.item] : [];
   });
 }
 
 /**
- * Whether the event of an entry is the discovery of an entry already held, or a crafting that a held
+ * Whether an event of an entry is the discovery of an entry already held, or a crafting that a held
  * action proves (D-195, D-548).
  */
 function revealedByHeld(
-  revelation: Revelation | undefined,
+  revelation: Revelation,
   lists: Lists,
   source: RevealingSource,
 ) {
-  switch (revelation?.kind) {
+  switch (revelation.kind) {
     case "crafted":
       return provenCrafted(source, lists).includes(revelation.item);
     case "craftedAny":
@@ -97,7 +104,10 @@ function entering(
   return Object.entries(source[list])
     .filter(
       ([id, entry]) =>
-        !held.includes(id) && revealedByHeld(revealedOf(entry), lists, source),
+        !held.includes(id) &&
+        revealedOf(entry).some((revelation) =>
+          revealedByHeld(revelation, lists, source),
+        ),
     )
     .map(([id]) => id);
 }
@@ -133,7 +143,7 @@ function sizeOf(lists: Lists): number {
  * The Understanding of a carried game: `held` joined with `newGame` (what a new game holds from its
  * start, so the condition „Zawsze” and the action „Eksploruj” are in it), then completed until a
  * round adds nothing. Only a tree that a held pair of verb and target grows enters, and only an entry
- * whose event is the discovery of a held entry, an attack of any creature among these events, which
+ * one of whose events is the discovery of a held entry, an attack of any creature among these events, which
  * any held creature proves, or a crafting that a held action proves: an action revealed by the crafting
  * of one named item proves that item crafted, while neither an action revealed by the crafting of any
  * item of a list nor a held item proves a crafting (D-548). No other event adds anything. Inputs are not

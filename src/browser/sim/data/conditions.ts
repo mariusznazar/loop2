@@ -34,9 +34,23 @@ export type ConditionDef = {
    * editor takes the first item the character knows, in the order of the items' data.
    */
   defaultItem?: ItemId;
-  /** The event that reveals the condition; absent for a condition known from the start of a new game. */
-  revealedBy?: Revelation;
+  /**
+   * The events that reveal the condition, the first that happens revealing it (D-128); absent for a
+   * condition known from the start of a new game.
+   */
+  revealedBy?: RevealedBy;
 };
+
+/** One revealing event, or a list of them of which any one is enough. */
+export type RevealedBy = Revelation | readonly Revelation[];
+
+/** The revealing events of an entry of the data in either form; none where it has none. */
+export function revelationsOf(
+  revealedBy: RevealedBy | undefined,
+): readonly Revelation[] {
+  if (revealedBy === undefined) return [];
+  return "kind" in revealedBy ? [revealedBy] : revealedBy;
+}
 
 /** The words of the two directions of a condition, as its switch and its name write them. */
 export type ConditionDirections = {
@@ -213,7 +227,7 @@ export const CONDITIONS = {
     target: "none",
     description: "Porównuje zdrowie postaci z liczbą.",
     place: 3,
-    revealedBy: { kind: "attackedByAny" },
+    revealedBy: [{ kind: "gathered", item: "moss" }, { kind: "attackedByAny" }],
     unit: "pkt",
     defaultValue: 50,
     min: 0,

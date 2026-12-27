@@ -28,7 +28,7 @@ test("the pick of a condition sets the conditions in four named groups, in this 
 });
 
 test("each condition names the group of the pick it stands in", () => {
-  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   assert.deepEqual(fieldOf(CONDITIONS, "group"), {
     always: "other",
     hereBelow: "terrain",
@@ -36,20 +36,20 @@ test("each condition names the group of the pick it stands in", () => {
     satietyBelow: "body",
     natureEnergyBelow: "body",
     itemBelow: "backpack",
-    itemAtLeast: "backpack",
+    backpackRoomBelow: "backpack",
     campfireLeftBelow: "terrain",
     healthBelow: "body",
     opponentHealthBelow: "other",
     awayFromCampfire: "terrain",
     emptyPlace: "body",
-    // D-376 places the condition „Napaść możliwa za mniej niż” in „Inne”, last of that group.
+    // D-290 places the condition „Czas do możliwej napaści” in „Inne”, last of that group.
     attackPossibleWithin: "other",
   });
 });
 
 test("each condition names what it points at: a resource, an item, a place of the gear or nothing, read through conditionTarget", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups"
-  // „Puste” points at a place of the gear the player picks, not at an item or a resource.
+  // „Miejsce wyposażenia” points at a place of the gear the player picks, not at an item or a resource.
   const expected = {
     always: "none",
     hereBelow: "resource",
@@ -57,7 +57,7 @@ test("each condition names what it points at: a resource, an item, a place of th
     satietyBelow: "none",
     natureEnergyBelow: "none",
     itemBelow: "item",
-    itemAtLeast: "item",
+    backpackRoomBelow: "none",
     campfireLeftBelow: "none",
     healthBelow: "none",
     opponentHealthBelow: "none",

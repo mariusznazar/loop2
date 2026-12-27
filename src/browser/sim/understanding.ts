@@ -6,7 +6,11 @@ import {
   type ArchetypeId,
 } from "./data/archetypes.js";
 import { CAMPFIRE } from "./data/campfire.js";
-import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
+import {
+  CONDITIONS,
+  revelationsOf,
+  type ConditionDef,
+} from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -787,10 +791,12 @@ function newlyRevealed(
     trees,
     conditions: (Object.keys(CONDITIONS) as Condition["kind"][]).filter(
       (kind) => {
-        const revelation = (CONDITIONS[kind] as ConditionDef).revealedBy;
+        const { revealedBy } = CONDITIONS[kind] as ConditionDef;
         return (
           !understanding.conditions.includes(kind) &&
-          (revealing(revelation) || entersWithTree(revelation))
+          revelationsOf(revealedBy).some(
+            (revelation) => revealing(revelation) || entersWithTree(revelation),
+          )
         );
       },
     ),
@@ -908,9 +914,10 @@ export function chillRuleGroupName(state: GameState): string | null {
     actions.some(
       (kind) => (ACTIONS[kind] as ActionDef).revealedBy?.kind === "chilled",
     ) ||
-    conditions.some(
-      (kind) =>
-        (CONDITIONS[kind] as ConditionDef).revealedBy?.kind === "chilled",
+    conditions.some((kind) =>
+      revelationsOf((CONDITIONS[kind] as ConditionDef).revealedBy).some(
+        (revelation) => revelation.kind === "chilled",
+      ),
     );
   if (!atChill) return null;
   if (state.run.minutesByAction.explore > 0) return null;
