@@ -145,6 +145,7 @@ test("an action the check refuses is named as the player reads it, by today's wo
 });
 
 test("a condition the check refuses is named with its label, its number and its target", () => {
+  // decision: D-547 "The name of a condition to which the data give two directions holds the word of its direction too, after its label."
   // decision: D-547 "The name is what the player read of the element — its label, its number and its target, a piece the data no longer hold by its former name (D-549) — and is not empty and at most 100 characters long."
   const cases = [
     [

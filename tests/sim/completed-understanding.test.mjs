@@ -285,6 +285,7 @@ test("no other event adds anything, even for an item the player probably held", 
 });
 
 test("a condition with a list of events enters where a held thing proves any one of them", () => {
+  // decision: D-548 "Where the data give an entry more than one revealing event (D-128), one of them that is such an event is enough for carrying to add the entry."
   // decision: D-128 "One thing may be revealed by more than one such event, and the first of them that happens reveals it."
   // decision: D-548 "Any other event is one of play, which carrying never supposes, so it adds nothing"
   // No held thing proves the gathering, so the creature alone brings the condition, in either order.

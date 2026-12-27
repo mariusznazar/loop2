@@ -4613,7 +4613,7 @@ Where the copy of the closed manual map run holds unsaved changes by the game's 
 
 Carrying adds to the Understanding of the document what a new game holds from its start and what follows from the held itself, again until nothing new comes: a character skill tree, where the Understanding holds a pair of verb and target that the tree grows and the data give the tree no event of its own, and an entry whose event in the data is itself the discovery of an entry held — a tree discovered, a creature that attacks, an archetype met or an item that lies on a tile. It adds as well the archetype of every carried character and the tree of every skill in which such a character has practice or ranks. Any other event is one of play, which carrying never supposes, so it adds nothing, and what carrying adds counts on the screen Wiedza as not yet seen (D-531).
 
-An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it.
+An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it. Where the data give an entry more than one revealing event (D-128), one of them that is such an event is enough for carrying to add the entry.
 
 The crafting of one named item is such an event of an entry too: an action held that the data reveal by that crafting proves that the player crafted the item, so carrying adds also what the same crafting reveals, as a held „Odnów” proves a crafted club and brings „Zaklnij płomykiem” (D-121). An action that the data reveal by the crafting of any item of a list proves no item of it, and an item held proves no crafting.
 
@@ -4621,7 +4621,7 @@ A carried character holds every skill its archetype teaches today, one its docum
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-206 · narrows D-118 · narrows D-195
+- **Relations:** derives from D-128 · derives from D-206 · narrows D-118 · narrows D-195
 - **Verification:** invariants: understanding-order. No invariant and no test checks what carrying adds for an archetype with an event of its own. An agent compares a change with that part:
   - complies: a carried game that holds neither an archetype that the data add with an event of its
     own nor a character of it getting no such archetype
@@ -4629,7 +4629,7 @@ A carried character holds every skill its archetype teaches today, one its docum
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised. An action that only the crafting of one named item reveals is no guess but the proof of that crafting. Accepted with it: whoever later changes what reveals such an action has to settle whether it still proves the crafting.
-*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another.
+*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another; for an entry that more than one event reveals, what was weighed is unknown.
 
 ### D-549 — Where does the name of an element that left the game's data stay?
 
@@ -9380,7 +9380,8 @@ What reveals an archetype stands in the data of the game map that places its fig
 - **Relations:** derives from D-18 · derives from D-118
 - **Verification:** No invariant and no test checks the simulation reading what reveals a thing from
   the data, so that a thing revealed by a kind of revealing event the simulation already handles is
-  added, or what reveals it changed, by a change of data alone, a wolf beaten with no room in the
+  added, or what reveals it changed, by a change of data alone, a thing other than a condition
+  revealed by more than one event, a wolf beaten with no room in the
   backpack, or the discovery of a bear beaten in a map run.
   An agent compares a change with that part:
   - complies: the craftsman moved from Zbocze to another map by a change of the rows of the two maps alone; the simulation reading what reveals „Zasil” from the field of its entry in the data of
@@ -9972,14 +9973,17 @@ Only the reader of D-206 makes such an element. The player replaces it with an e
 
 The name is what the player read of the element — its label, its number and its target, a piece the data no longer hold by its former name (D-549) — and is not empty and at most 100 characters long. An element that can be given no such name, and an item of the trip plan with a count that cannot be read, cost their program, which is lost and named (D-96). A trip plan whose list of what comes out holds nothing but such elements earns nothing, so D-326 holds for it as for an empty list.
 
+The name of a condition to which the data give two directions holds the word of its direction too, after its label.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-126 · derives from D-206
-- **Verification:** tests: a rule with a gone part in its action, in a bracket or as a whole list passed over, and a rule group with one in its condition; a gone position of the trip plan neither taken nor brought; an edit that moves or removes a gone part passing the check; a load refusing a gone part anywhere but in a program; the pick of a gone action offering the actions of today; a carried program keeping the rule of a gone element.
+- **Verification:** No invariant and no test checks that a later version that brings the thing back
+  does not revive it.
 - **Origin:** none
 
 *Rationale:* a program is the player's long work, so one gone element costs the rule that holds it and not the program, and it stays where it was under the name the player knows, which shows what to mend. The rule is passed over, as one outside the repertoire is, because the program no longer says all the player meant by it. The element holds a name and nothing else, so the game state keeps no unchecked piece of an old document and later versions need nothing to show it. Accepted with it: no revival, the player putting the element back by hand; a rule group whose condition holds such an element stops whole.
-*Rejected:* the same with no name — the author of a change writes nothing, but the player does not know what stood there; for the form of the element, for its life under an edit, for its name and for no revival, what was weighed is unknown.
+*Rejected:* the same with no name — the author of a change writes nothing, but the player does not know what stood there; for the form of the element, for its life under an edit, for its name and for no revival, what was weighed is unknown; for the word of a direction in the name, what was weighed is unknown.
 
 ## Programs: ownership, names and the copy
 
