@@ -1,7 +1,7 @@
 // „Odłup” and „Rozłup” (D-953, D-954): what the end of each takes and brings, its draw, the wear and the
 // break of the pickaxe, its practice, the pieces counted where a map asks for them, the reasons of a
 // refusal and their order (D-380), the checks of a program that names them and the fault marks that
-// reckon with what they bring (D-305). No map of the game holds ore, so the cases lay it on tiles of Las
+// reckon with what they bring (D-305). The cases lay the ore on tiles of Las
 // by hand. The numbers are written out here: „Odłup” lasts 15 minutes, hits below a draw of 0.7 and takes
 // 10 uses; „Rozłup” brings 2 ores and asks for 20 uses left. The one draw of an attempt is worked out
 // apart from the simulation, by a mulberry32 step written out below from the published algorithm.
@@ -194,6 +194,30 @@ test("„Bogata żyła” brings two ores for one practice, and one where the ti
     const { run } = ended(CHIP, { ...fields, skills });
     assertEnd(run, { taken, left, wear: 10, practice: 1 }, name);
   }
+});
+
+// Catches a taking that writes the stock of the character's tile onto the other tiles of the map.
+test("„Odłup” that hits changes the stock of its own tile alone", () => {
+  // decision: D-953 "It lasts 15 game minutes, hits with a chance of 70 in 100, drawn from a random generator of its own (D-22), and a hit brings one ore into the backpack."
+  const before = runWith({ draw: HIT });
+  const [rich, bare] = before.tiles.filter(
+    (tile) => !sameHex(tile.at, before.character.at),
+  );
+  const tiles = before.tiles.map((tile) =>
+    tile === rich
+      ? { ...tile, stock: { ore: 3 } }
+      : tile === bare
+        ? { ...tile, stock: {} }
+        : tile,
+  );
+  const { run } = stepMinute(
+    endingNext({ ...before, tiles }, CHIP),
+    forest,
+    IDLE,
+  );
+  assert.equal(oreHere(run), 5, "the character's tile");
+  assert.deepEqual(tileAt(run.tiles, rich.at).stock, { ore: 3 });
+  assert.deepEqual(tileAt(run.tiles, bare.at).stock, {});
 });
 
 // Catches a use spared where the piece cannot move, and a practice given for a draw that brought nothing.
