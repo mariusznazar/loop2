@@ -974,7 +974,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-987 · D-988 · D-989 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** none
@@ -993,6 +993,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Otwarty wiersz warunku jest wybrany w swojej grupie, a to, co rozwija — wybór warunku, przełącznik kierunku, liczba, cel — stoi pod nim w ramce warunku, wcięte, z linią w `selected` po lewej (D-279), na tle `panel`, w obu układach, i nie cofa się ani o kolumnę słów, ani o nawias. Powód: wybór stoi pod wierszem, który zmienia, w ramce jego własnej listy.
 - Usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu. Powód: reguła Focus does not fall to the page.
 - Element, którego gra już nie ma (D-547): na liście wyprawy jego napis stoi w `warning` (`trip-gone`), a w polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
+- Zdanie, dlaczego reguły albo grupy nie da się skopiować (D-547), stoi na dole edycji nad przyciskami, w `text-secondary`, jak inne zdania edycji. Powód: jest wyjaśnieniem wyłączonego przycisku (D-40), a wiersz przycisków zachowuje swój układ.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
 - Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
 - Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku (D-295). Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie.

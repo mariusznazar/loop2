@@ -438,7 +438,7 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
    click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
    open the editing of that rule, which takes the place of the list and leaves the tabs as they were.
    Click the row of the action under „Co robi”: its first step, „1 Czynność”, shows the names of the
-   six groups of actions over the cells of the group the rule's action stands in. Click „Żywność i walka”
+   seven groups of actions over the cells of the group the rule's action stands in. Click „Walka”
    for the cells „Uderz”, „Kopnij” and „Odskocz”, and „Zbieranie” for „Obchód”. A strike names its weapon
    as a target in step „2”, and a rule that strikes with the stick reads „Uderz — Patyk”.
 
