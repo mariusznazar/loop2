@@ -14,13 +14,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
-import {
-  GEAR_PLACES,
-  GEAR_SLOTS,
-  WIELDING_SLOT,
-  type GearPlace,
-  type GearSlot,
-} from "./data/gear.js";
+import { GEAR_SLOTS, WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
 import {
@@ -32,6 +26,7 @@ import {
 } from "./hex.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { wrapLeft } from "./spells.js";
+import { placeHasEmptySlot } from "./gear-places.js";
 import {
   actionMinutes,
   branchActionAvailable,
@@ -369,29 +364,6 @@ function nearestCampfireMinutes(run: RunView): number {
     sameHex(each.at, target.tile.at),
   );
   return campfire?.minutesLeft ?? 0;
-}
-
-/**
- * The places of the gear that some item of the data fits, in the order of the places (D-459): the
- * targets of the condition „Puste — {miejsce}”, read from the items' rows at each call, so a place
- * gains its target when an item starts to fit it.
- */
-export function fittedPlaces(): GearPlace[] {
-  const fitted = new Set(Object.values(ITEMS).map((item) => item.fits));
-  return (Object.keys(GEAR_PLACES) as GearPlace[]).filter((place) =>
-    fitted.has(place),
-  );
-}
-
-/**
- * Whether a place of the gear holds nothing (D-459): one of its slots is empty, so „Kieszeń” holds
- * while one of the three pockets is empty. A place no slot has is never empty; the program check
- * refuses such a place before it is ever read.
- */
-function placeHasEmptySlot(gear: Gear, place: GearPlace): boolean {
-  return (Object.keys(GEAR_SLOTS) as GearSlot[]).some(
-    (slot) => GEAR_SLOTS[slot] === place && gear[slot] === null,
-  );
 }
 
 /** Whether a condition of a program rule holds now. */

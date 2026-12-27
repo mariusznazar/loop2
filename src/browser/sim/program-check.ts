@@ -8,7 +8,8 @@ import { MAPS } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
 import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
-import { conditionNumber, fittedPlaces, onStep } from "./program.js";
+import { fittedPlaces } from "./gear-places.js";
+import { conditionNumber, onStep } from "./program.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import type {
   Action,

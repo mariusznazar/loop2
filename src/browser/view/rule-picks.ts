@@ -26,7 +26,7 @@ import {
   takesItem,
 } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { fittedPlaces } from "../sim/program.js";
+import { fittedPlaces } from "../sim/gear-places.js";
 import {
   branchActionAvailable,
   branchConditionAvailable,
@@ -368,10 +368,9 @@ export function conditionTargetPick(
   held: Condition | GonePart,
 ): PickCell<ItemId | GearPlace>[] | null {
   if (isGonePart(held)) return null;
-  if (held.kind === "hereBelow")
-    return resourcePick(state, null, held.resource);
-  if (held.kind === "emptyPlace") return placePick(held.place);
-  if (held.kind !== "itemBelow" && held.kind !== "itemAtLeast") return null;
+  if ("resource" in held) return resourcePick(state, null, held.resource);
+  if ("place" in held) return placePick(held.place);
+  if (!("item" in held)) return null;
   const known = offeredItems(state);
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))
