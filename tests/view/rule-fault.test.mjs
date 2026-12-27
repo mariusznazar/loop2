@@ -43,9 +43,14 @@ const COVERED_BY_1 = { kind: "covered", by: 1 };
 /** Rule 2 can never start: the stock of sticks may not be below 4 and at least 6 at once. */
 const CONTRADICTION = {
   kind: "contradictory",
-  item: "stick",
-  below: { value: 4, place: "rule" },
-  atLeast: { value: 6, place: "rule" },
+  plain: {
+    condition: { kind: "itemBelow", item: "stick", value: 4 },
+    place: "rule",
+  },
+  opposite: {
+    condition: { kind: "itemAtLeast", item: "stick", value: 6 },
+    place: "rule",
+  },
 };
 
 function drawnIn(page, handlers, props) {
@@ -173,7 +178,13 @@ test("an explanation unfolded follows a change of the numbers", async () =>
   withPage(async (page) => {
     const shown = await mount(page, { 3: CONTRADICTION });
     await inAct(() => press(markIn(rowOf(shown.element, 3))));
-    const changed = { ...CONTRADICTION, below: { value: 2, place: "rule" } };
+    const changed = {
+      ...CONTRADICTION,
+      plain: {
+        condition: { kind: "itemBelow", item: "stick", value: 2 },
+        place: "rule",
+      },
+    };
     await inAct(() => shown.update({ ...shown.props, faults: { 3: changed } }));
     assert.equal(
       explanationAfter(shown.element, 3)?.textContent,

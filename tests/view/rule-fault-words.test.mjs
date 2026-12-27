@@ -13,6 +13,24 @@ const ALWAYS = { kind: "always" };
 const stickBelow = (value) => ({ kind: "itemBelow", item: "stick", value });
 const stickAtLeast = (value) => ({ kind: "itemAtLeast", item: "stick", value });
 
+/** A contradiction of the two sides, each a condition with the place it is written in. */
+function contradiction(
+  plain,
+  opposite,
+  plainPlace = "rule",
+  oppositePlace = "rule",
+) {
+  return {
+    kind: "contradictory",
+    plain: { condition: plain, place: plainPlace },
+    opposite: { condition: opposite, place: oppositePlace },
+  };
+}
+
+/** A contradiction of sticks: the stock below `low` and at least `high` pieces. */
+const stockContradiction = (low, high, lowPlace, highPlace) =>
+  contradiction(stickBelow(low), stickAtLeast(high), lowPlace, highPlace);
+
 // The rule's own action as the program data names it: campfire craft, a made item, mending.
 const craftCampfire = { kind: "craftCampfire" };
 const craftRope = { kind: "craft", item: "rope" };
@@ -237,12 +255,7 @@ test("a single condition joined with „lub” is quoted with no brackets, as th
 
 test("a contradiction inside the rule names both numbers, the lower one first", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
-  const fault = {
-    kind: "contradictory",
-    item: "stick",
-    below: { value: 4, place: "rule" },
-    atLeast: { value: 6, place: "rule" },
-  };
+  const fault = stockContradiction(4, 6);
   assert.equal(
     ruleFaultWords(fault, { name: NAME, action: { kind: "wander" } }),
     "Ta reguła nigdy nie ruszy. Zapas patyków nie może być naraz poniżej 4 i co najmniej 6.",
@@ -251,12 +264,7 @@ test("a contradiction inside the rule names both numbers, the lower one first", 
 
 test("a contradiction between the group's condition and the rule's: the group works below 4, the rule waits for at least 6", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
-  const fault = {
-    kind: "contradictory",
-    item: "stick",
-    below: { value: 4, place: "group" },
-    atLeast: { value: 6, place: "rule" },
-  };
+  const fault = stockContradiction(4, 6, "group", "rule");
   assert.equal(
     ruleFaultWords(fault, { name: NAME, action: { kind: "wander" } }),
     "Ta reguła nigdy nie ruszy. Jej grupa działa przy zapasie patyków poniżej 4, a reguła czeka na co najmniej 6.",
@@ -265,12 +273,7 @@ test("a contradiction between the group's condition and the rule's: the group wo
 
 test("a contradiction between the group's condition and the rule's: the group waits for at least 6, the rule works below 4", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
-  const fault = {
-    kind: "contradictory",
-    item: "stick",
-    below: { value: 4, place: "rule" },
-    atLeast: { value: 6, place: "group" },
-  };
+  const fault = stockContradiction(4, 6, "rule", "group");
   assert.equal(
     ruleFaultWords(fault, { name: NAME, action: { kind: "wander" } }),
     "Ta reguła nigdy nie ruszy. Jej grupa czeka na co najmniej 6 patyków, a reguła działa przy zapasie poniżej 4.",
@@ -279,15 +282,130 @@ test("a contradiction between the group's condition and the rule's: the group wa
 
 test("a contradiction inside the group's condition names the condition of the group", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
-  const fault = {
-    kind: "contradictory",
-    item: "stick",
-    below: { value: 4, place: "group" },
-    atLeast: { value: 6, place: "group" },
-  };
+  const fault = stockContradiction(4, 6, "group", "group");
   assert.equal(
     ruleFaultWords(fault, { name: NAME, action: { kind: "wander" } }),
     "Ta reguła nigdy nie ruszy. W warunku jej grupy zapas patyków nie może być naraz poniżej 4 i co najmniej 6.",
+  );
+});
+
+const NEVER = "Ta reguła nigdy nie ruszy.";
+const below = (kind, value, rest = {}) => ({ kind, ...rest, value });
+const from = (kind, value, rest = {}) => ({
+  ...below(kind, value, rest),
+  opposite: true,
+});
+const empty = (place) => ({ kind: "emptyPlace", place });
+const taken = (place) => ({ ...empty(place), opposite: true });
+const AWAY = { kind: "awayFromCampfire" };
+const HERE = { kind: "awayFromCampfire", opposite: true };
+
+const wordsOf = (fault) =>
+  ruleFaultWords(fault, { name: NAME, action: { kind: "wander" } });
+
+// decision: D-305 "Conditions can never hold together also where a condition stands with its own opposite and no value fulfils both, at every condition that has two directions"
+test("a condition with a number and its opposite are named by the condition and both numbers", async (t) => {
+  const cases = [
+    ["healthBelow", "Zdrowie", 30, 50, "30", "50"],
+    ["temperatureBelow", "Temperatura", 35, 36.5, "35", "36,5"],
+    ["satietyBelow", "Sytość", 30, 50, "30", "50"],
+    ["natureEnergyBelow", "Energia natury", 30, 50, "30", "50"],
+    ["opponentHealthBelow", "Zdrowie przeciwnika", 30, 50, "30", "50"],
+    ["campfireLeftBelow", "Czas palenia ogniska", 30, 50, "30", "50"],
+    ["attackPossibleWithin", "Czas do możliwej napaści", 30, 50, "30", "50"],
+  ];
+  for (const [kind, label, low, high, lowText, highText] of cases)
+    await t.test(kind, () => {
+      const rest = `nie może być naraz poniżej ${lowText} i co najmniej ${highText}.`;
+      const [plain, opposite] = [below(kind, low), from(kind, high)];
+      assert.equal(
+        wordsOf(contradiction(plain, opposite)),
+        `${NEVER} ${label} ${rest}`,
+      );
+      assert.equal(
+        wordsOf(contradiction(plain, opposite, "group", "group")),
+        `${NEVER} W warunku jej grupy ${label.toLowerCase()} ${rest}`,
+      );
+    });
+});
+
+test("the free places, a resource on the tile, the gear and a campfire have sentences of their own", async (t) => {
+  const stickHere = { resource: "stick" };
+  const cases = [
+    [
+      "free places",
+      [below("backpackRoomBelow", 1), from("backpackRoomBelow", 3)],
+      "Wolnych miejsc w plecaku nie może być naraz poniżej 1 i co najmniej 3.",
+      "wolnych miejsc w plecaku nie może być naraz poniżej 1 i co najmniej 3.",
+    ],
+    [
+      "a resource on the tile",
+      [below("hereBelow", 1, stickHere), from("hereBelow", 3, stickHere)],
+      "Patyk: na kafelku postaci nie może leżeć naraz mniej niż 1 szt. i co najmniej 3 szt.",
+      "patyk: na kafelku postaci nie może leżeć naraz mniej niż 1 szt. i co najmniej 3 szt.",
+    ],
+    [
+      "a feminine place",
+      [empty("pocket"), taken("pocket")],
+      "Kieszeń nie może być naraz pusta i zajęta.",
+      "kieszeń nie może być naraz pusta i zajęta.",
+    ],
+    [
+      "a masculine place",
+      [empty("torso"), taken("torso")],
+      "Tułów nie może być naraz pusty i zajęty.",
+      "tułów nie może być naraz pusty i zajęty.",
+    ],
+    [
+      "the legs",
+      [empty("legs"), taken("legs")],
+      "Nogi nie mogą być naraz puste i zajęte.",
+      "nogi nie mogą być naraz puste i zajęte.",
+    ],
+    [
+      "the back",
+      [empty("back"), taken("back")],
+      "Plecy nie mogą być naraz puste i zajęte.",
+      "plecy nie mogą być naraz puste i zajęte.",
+    ],
+    [
+      "a campfire here",
+      [AWAY, HERE],
+      "Ognisko nie może naraz tutaj być i nie być.",
+      "ognisko nie może naraz tutaj być i nie być.",
+    ],
+  ];
+  for (const [name, [plain, opposite], alone, grouped] of cases)
+    await t.test(name, () => {
+      assert.equal(
+        wordsOf(contradiction(plain, opposite)),
+        `${NEVER} ${alone}`,
+      );
+      assert.equal(
+        wordsOf(contradiction(plain, opposite, "group", "group")),
+        `${NEVER} W warunku jej grupy ${grouped}`,
+      );
+    });
+});
+
+test("one side in the group and one in the rule quote both conditions, the group's first", () => {
+  const plain = below("healthBelow", 30);
+  const opposite = from("healthBelow", 50);
+  assert.equal(
+    wordsOf(contradiction(plain, opposite, "group", "rule")),
+    `${NEVER} Jej grupa działa przy warunku „Zdrowie poniżej 30 pkt”, a reguła przy warunku „Zdrowie co najmniej 50 pkt”.`,
+  );
+  assert.equal(
+    wordsOf(contradiction(plain, opposite, "rule", "group")),
+    `${NEVER} Jej grupa działa przy warunku „Zdrowie co najmniej 50 pkt”, a reguła przy warunku „Zdrowie poniżej 30 pkt”.`,
+  );
+});
+
+test("„Zapas” from a number up takes the sentences of the stock", () => {
+  const opposite = from("itemBelow", 6, { item: "stick" });
+  assert.equal(
+    wordsOf(contradiction(stickBelow(4), opposite)),
+    `${NEVER} Zapas patyków nie może być naraz poniżej 4 i co najmniej 6.`,
   );
 });
 

@@ -51,9 +51,14 @@ const THRESHOLD_BY_1 = {
 /** Rule 3 can never start. */
 const CONTRADICTION = {
   kind: "contradictory",
-  item: "stick",
-  below: { value: 4, place: "rule" },
-  atLeast: { value: 6, place: "rule" },
+  plain: {
+    condition: { kind: "itemBelow", item: "stick", value: 4 },
+    place: "rule",
+  },
+  opposite: {
+    condition: { kind: "itemAtLeast", item: "stick", value: 6 },
+    place: "rule",
+  },
 };
 
 const BOTH = "Pokaż obie reguły";

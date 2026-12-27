@@ -6,10 +6,14 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
+import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { targetName } from "../sim/element-words.js";
+import { RESOURCES } from "../sim/data/resources.js";
+import { numberText, targetName } from "../sim/element-words.js";
+import type { ConditionPlace } from "../sim/rule-conditions.js";
 import type { RuleFault, ThresholdFault } from "../sim/rule-faults.js";
-import type { Action, JoinedCondition } from "../sim/types.js";
+import type { Action, Condition, JoinedCondition } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import { actionSentence, conditionSentence } from "./rule-sentence.js";
 
@@ -134,24 +138,85 @@ function thresholdSentence(
   return `${NEVER} ${needOf(fault, action)}, ${why}`;
 }
 
-/** A contradiction: the two counts that cannot both hold, each named with the place it is written in. */
-function contradictionSentence(
-  fault: Extract<RuleFault, { kind: "contradictory" }>,
-): string {
-  const { item, below, atLeast } = fault;
-  const stock = ITEMS[item].plural.many;
-  const low = below.value;
-  const high = atLeast.value;
-  if (below.place === atLeast.place) {
-    const where =
-      below.place === "group"
-        ? `W warunku jej grupy zapas ${stock}`
-        : `Zapas ${stock}`;
-    return `${NEVER} ${where} nie może być naraz poniżej ${low} i co najmniej ${high}.`;
+/** How a place of the gear says that it cannot be empty and taken at once, by its grammar. */
+const EMPTY_AND_TAKEN = {
+  feminine: "nie może być naraz pusta i zajęta",
+  masculine: "nie może być naraz pusty i zajęty",
+  plural: "nie mogą być naraz puste i zajęte",
+} as const;
+
+/** The grammar of the name of each place of the gear; a new place fails the compiler. */
+const PLACE_GRAMMAR: Record<GearPlace, keyof typeof EMPTY_AND_TAKEN> = {
+  mainHand: "feminine",
+  secondHand: "feminine",
+  head: "feminine",
+  torso: "masculine",
+  legs: "plural",
+  pocket: "feminine",
+  back: "plural",
+};
+
+/**
+ * The sentence that a condition and its opposite, both written in one place, never hold together. A
+ * kind with a number and no words of its own here takes its label and the words of its directions.
+ */
+function neverBoth(plain: Condition, opposite: Condition): string {
+  const low = "value" in plain ? numberText(plain.value) : "";
+  const high = "value" in opposite ? numberText(opposite.value) : "";
+  switch (plain.kind) {
+    case "itemBelow":
+      return `Zapas ${ITEMS[plain.item].plural.many} nie może być naraz poniżej ${low} i co najmniej ${high}.`;
+    case "hereBelow": {
+      const { unit } = CONDITIONS.hereBelow;
+      const resource = targetName(RESOURCES[plain.resource].name);
+      return `${resource}: na kafelku postaci nie może leżeć naraz mniej niż ${low} ${unit} i co najmniej ${high} ${unit}`;
+    }
+    case "backpackRoomBelow":
+      return `Wolnych miejsc w plecaku nie może być naraz poniżej ${low} i co najmniej ${high}.`;
+    case "emptyPlace": {
+      const place = targetName(GEAR_PLACES[plain.place].name);
+      return `${place} ${EMPTY_AND_TAKEN[PLACE_GRAMMAR[plain.place]]}.`;
+    }
+    case "awayFromCampfire":
+      return "Ognisko nie może naraz tutaj być i nie być.";
+    default: {
+      const { label, directions }: ConditionDef = CONDITIONS[plain.kind];
+      return `${label} nie może być naraz ${directions!.plain} ${low} i ${directions!.opposite} ${high}.`;
+    }
   }
-  if (below.place === "group")
-    return `${NEVER} Jej grupa działa przy zapasie ${stock} poniżej ${low}, a reguła czeka na co najmniej ${high}.`;
-  return `${NEVER} Jej grupa czeka na co najmniej ${countOf(high, item)}, a reguła działa przy zapasie poniżej ${low}.`;
+}
+
+/** The sentence of a stock of which one side stands in the group and the other in the rule. */
+function splitStockSentence(
+  item: ItemId,
+  low: number,
+  high: number,
+  lowPlace: ConditionPlace,
+): string {
+  if (lowPlace === "group")
+    return `Jej grupa działa przy zapasie ${ITEMS[item].plural.many} poniżej ${low}, a reguła czeka na co najmniej ${high}.`;
+  return `Jej grupa czeka na co najmniej ${countOf(high, item)}, a reguła działa przy zapasie poniżej ${low}.`;
+}
+
+/** A contradiction: a condition and its opposite, each named with the place it is written in. */
+function contradictionSentence({
+  plain,
+  opposite,
+}: Extract<RuleFault, { kind: "contradictory" }>): string {
+  if (plain.place === opposite.place) {
+    const sentence = neverBoth(plain.condition, opposite.condition);
+    if (plain.place === "rule") return `${NEVER} ${sentence}`;
+    const inGroup = sentence.charAt(0).toLocaleLowerCase("pl");
+    return `${NEVER} W warunku jej grupy ${inGroup}${sentence.slice(1)}`;
+  }
+  const stock = plain.condition;
+  if (stock.kind === "itemBelow" && "value" in opposite.condition) {
+    const high = opposite.condition.value;
+    return `${NEVER} ${splitStockSentence(stock.item, stock.value, high, plain.place)}`;
+  }
+  const [ofGroup, ofRule] =
+    plain.place === "group" ? [plain, opposite] : [opposite, plain];
+  return `${NEVER} Jej grupa działa przy warunku „${conditionSentence(ofGroup.condition)}”, a reguła przy warunku „${conditionSentence(ofRule.condition)}”.`;
 }
 
 function isAlways(condition: JoinedCondition): boolean {

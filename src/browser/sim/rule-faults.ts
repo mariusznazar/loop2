@@ -21,6 +21,7 @@ import { holdsActionOfToday, isGonePart } from "./gone-parts.js";
 import {
   conditionAlternatives,
   contradictionIn,
+  isOpposite,
   judged,
   ruleConditionFault,
   type ConditionAlternative,
@@ -59,11 +60,11 @@ export type ThresholdFault = {
   item: ItemId;
   /** The pieces the rule asks for. */
   needed: number;
-  /** Its action, or „Mam co najmniej” of the rule or of its group. */
+  /** Its action, or „Zapas” co najmniej of the rule or of its group. */
   neededBy: "action" | ConditionPlace;
   /** The gathering rule that gathers the item to the highest number. */
   gatherer: RuleId;
-  /** The number of its „Zapas poniżej” that gives that bound. */
+  /** The number of its „Zapas” poniżej that gives that bound. */
   below: number;
 };
 
@@ -109,7 +110,7 @@ function candidates(inputs: FaultInputs): Candidate[] {
 }
 
 /**
- * The lowest „Zapas poniżej” of `item` in each alternative, the highest of those; null where some
+ * The lowest „Zapas” poniżej of `item` in each alternative, the highest of those; null where some
  * alternative has none, so that nothing bounds the rule.
  */
 function highestBelow(
@@ -120,7 +121,9 @@ function highestBelow(
   const lowest = alternatives.map((alternative) =>
     Math.min(
       ...alternative.map(({ condition }) =>
-        condition.kind === "itemBelow" && condition.item === item
+        condition.kind === "itemBelow" &&
+        !isOpposite(condition) &&
+        condition.item === item
           ? condition.value
           : Infinity,
       ),
@@ -245,7 +248,8 @@ function lacksOf(inputs: FaultInputs, inPlay: Candidate[], own: Candidate) {
   };
   const ofAlternatives = (own.alternatives ?? []).map((alternative) =>
     alternative.flatMap(({ condition, place }) =>
-      condition.kind === "itemAtLeast"
+      (condition.kind === "itemBelow" || condition.kind === "itemAtLeast") &&
+      isOpposite(condition)
         ? lack(condition.item, condition.value, place)
         : [],
     ),
@@ -298,7 +302,7 @@ export function ruleFaults(inputs: FaultInputs): Record<RuleId, RuleFault> {
   return faults;
 }
 
-/** `condition` with „Zapas poniżej” of the items lacking, where it holds now, read as „Zawsze”. */
+/** `condition` with „Zapas” poniżej of the items lacking, where it holds now, read as „Zawsze”. */
 function readPastStock(
   run: RunView,
   condition: JoinedCondition,
@@ -311,6 +315,7 @@ function readPastStock(
       parts: condition.parts.map((part) => readPastStock(run, part, items)),
     };
   return condition.kind === "itemBelow" &&
+    !isOpposite(condition) &&
     items.includes(condition.item) &&
     joinedConditionHolds(run, condition)
     ? { kind: "always" }
