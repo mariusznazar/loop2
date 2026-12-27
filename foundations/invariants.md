@@ -646,10 +646,10 @@ A focused gate run fails if it executes no test or receives a file that is not a
 
 ## mutation-test-selection
 
-The StrykerJS configuration lists every `tests/sim/*.test.mjs` file except `rules.test.mjs`.
+The StrykerJS configuration selects its test files by the one pattern `tests/sim/!(rules).test.mjs`, which takes in every `tests/sim/*.test.mjs` file except `rules.test.mjs`.
 
 - **Method:** test
-- **Rests on:** none
+- **Rests on:** stryker-test-file-patterns · glob-pattern-negation
 - **Derives from:** D-94
 - **Part:** build-tools
 - **Violated:** no

@@ -322,8 +322,9 @@ plików oddziela się przecinkami, a nowy plik podaje bez zakresu. Gdy zmiana
 przenosi albo osłabia testy, zakresem jest też kod, który te testy trzymają.
 Pominąć przebieg wolno tylko wtedy, gdy zmieniły się same dane bez logiki albo
 człowiek zgodził się na to w tej prośbie o scalenie.
-`stryker.config.json` ogranicza domyślny zakres do `simulation` i wymienia
-pliki `tests/sim/*.test.mjs` poza `tests/sim/rules.test.mjs`, który sprawdza tekst źródeł.
+`stryker.config.json` ogranicza domyślny zakres do `simulation` i obejmuje
+jednym wzorcem pliki `tests/sim/*.test.mjs` poza `tests/sim/rules.test.mjs`,
+który sprawdza tekst źródeł, więc nowego pliku testu nigdzie się nie dopisuje.
 Wynik w konsoli pokazuje plik i wiersz ocalałej zmiany; raport JSON trafia
 do `.runs/stryker/mutation.json`, a kopie robocze do `.stryker-tmp/`.
 Krok `buildCommand` kompiluje przerobione źródła raz na przebieg.
@@ -449,8 +450,10 @@ Nie uruchamia innych testów, kontroli fundamentu ani sprawdzenia plików instru
 plik niebędący testem i przebieg bez wykonanego testu kończą się porażką;
 pusty plik, pusta grupa i same pominięte testy nie są sukcesem.
 Chroni to `tests/quality/test_test_gate.py`. Przed requestem nadal wymagany
-jest pełny `npm test` bez argumentów. Lista plików symulacji dla narzędzia
-mutacyjnego ma osobną kontrolę `tests/quality/test_mutation_test_selection.py`.
+jest pełny `npm test` bez argumentów. Pliki testów symulacji dla narzędzia
+mutacyjnego obejmuje wzorzec, więc nowego pliku testu nigdzie się nie dopisuje;
+że w konfiguracji stoi ten wzorzec, sprawdza
+`tests/quality/test_mutation_test_selection.py`.
 
 ## Recipes
 

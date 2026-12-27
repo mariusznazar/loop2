@@ -1,4 +1,4 @@
-"""Keep the mutation runner's explicit list complete as simulation tests are added."""
+"""Keep the mutation runner on the one pattern that takes in the simulation tests."""
 
 import json
 from pathlib import Path
@@ -8,17 +8,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class MutationTestSelection(unittest.TestCase):
-    def test_every_simulation_test_except_source_rules_is_listed(self):
+    def test_simulation_tests_except_source_rules_are_selected_by_one_pattern(self):
         # invariant: mutation-test-selection
-        # Adding a test without registering it must fail, not silently reduce mutation coverage.
+        # A list of files in place of the pattern would leave a new test out of the mutation run.
         config = json.loads((ROOT / "stryker.config.json").read_text(encoding="utf-8"))
-        expected = {
-            path.relative_to(ROOT).as_posix()
-            for path in (ROOT / "tests/sim").glob("*.test.mjs")
-            if path.is_file() and path.name != "rules.test.mjs"
-        }
-        self.assertTrue(expected, "no simulation tests found")
-        self.assertEqual(set(config["tap"]["testFiles"]), expected)
+        self.assertEqual(config["tap"]["testFiles"], ["tests/sim/!(rules).test.mjs"])
 
 
 if __name__ == "__main__":
