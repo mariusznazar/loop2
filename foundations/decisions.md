@@ -6797,7 +6797,7 @@ At the end of a project that changed how the game plays, where a map fails the c
 - **Scope:** simulation · balance-tools
 - **Based on:** none
 - **Relations:** derives from D-448 · derives from D-438
-- **Verification:** an agent compares a change with the decision:
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
   - complies: the resources of a new map set by the change as its check needs them, with no decision or invariant naming them and no test expecting them; a test of the simulation that expects the numbers D-388 names for Las and Las — głębiej; a rung that makes the check of D-448 fail for an older map standing after it in the data, retuned at the end of its project, the numbers of that map left as they are
   - violates: a test or a decision that expects the share of a map's runs solved, or what its earning loop takes from the chest and puts into it, where no decision or invariant names that number; a new map whose number a decision or an invariant names changed with no change of that decision or invariant; a map that neither the project being closed nor a change outside a project since the previous full measurement added or changed, made harder or easier in its numbers only so that the check of D-438, D-448 or D-488 passes for it; a map removed from the game, or a line of rungs in it shortened, with no answer of the human
 - **Origin:** none
