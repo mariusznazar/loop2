@@ -389,11 +389,18 @@ test("a mage of version 31 has the point of the new threshold of „Wytwarzanie 
 });
 
 /**
- * Checks that the carrying of `document` keeps what its Understanding held of `list` at the start and
- * adds `ids` after it, past the count of the Wiedza of the document, so not yet seen.
+ * Checks that the carrying of `document` keeps what its Understanding held of `list` at the start,
+ * „Mam co najmniej” of a condition list as „Zapas”, held once, and adds `ids` after it, past the
+ * count of the Wiedza of the document, so not yet seen.
  */
 function assertAddedUnseen(document, state, list, ids) {
-  const held = document.game.understanding[list];
+  const held = [
+    ...new Set(
+      document.game.understanding[list].map((id) =>
+        id === "itemAtLeast" ? "itemBelow" : id,
+      ),
+    ),
+  ];
   const now = state.understanding[list];
   assert.deepEqual(now.slice(0, held.length), held, list);
   assert.deepEqual(
@@ -529,7 +536,7 @@ function identifiersOf(document) {
   return found;
 }
 
-test("every identifier the document of version 24 holds is in today's data but the gone skill, which its former name answers", () => {
+test("every identifier the document of version 24 holds is in today's data but the gone skill and the stock from a number up, which their former names answer", () => {
   const found = identifiersOf(DOCUMENT_OF_24);
   const catalogues = {
     actions: "actions",
@@ -542,9 +549,9 @@ test("every identifier the document of version 24 holds is in today's data but t
     creatures: "creatures",
   };
   for (const [name, catalogue] of Object.entries(catalogues)) {
-    const gone = name === "skills" ? ["toolmaking"] : [];
-    if (name === "skills") assert.ok(found.skills.has("toolmaking"));
-    const ids = [...found[name]].filter((id) => !gone.includes(id));
+    const gone = { skills: ["toolmaking"], conditions: ["itemAtLeast"] }[name];
+    for (const id of gone ?? []) assert.ok(found[name].has(id), id);
+    const ids = [...found[name]].filter((id) => !gone?.includes(id));
     if (name !== "creatures") {
       assert.ok(ids.length > 0, `${name} of the document are none`);
     }
@@ -559,6 +566,11 @@ test("every identifier the document of version 24 holds is in today's data but t
   assert.deepEqual(formerIdentifier("skills", "toolmaking"), {
     kind: "gone",
     name: "Wytwarzanie prostych narzędzi",
+  });
+  assert.deepEqual(formerIdentifier("conditions", "itemAtLeast"), {
+    kind: "today",
+    id: "itemBelow",
+    opposite: true,
   });
   assert.deepEqual(formerIdentifier("branches", "nimbleHands"), {
     kind: "gone",
