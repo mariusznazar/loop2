@@ -1,0 +1,88 @@
+[Survived] ArrayDeclaration
+src/browser/sim/chest-discard.ts:17:76
+-     return { state: { ...state, team: { ...state.team, ...chest } }, events: [] };
++     return { state: { ...state, team: { ...state.team, ...chest } }, events: ["Stryker was here"] };
+Tests ran:
+    tests/sim/chest-discard.test.mjs
+[Survived] EqualityOperator
+src/browser/sim/chest-discard.ts:34:5
+-       count < 1 ||
++       count <= 1 ||
+Tests ran:
+    tests/sim/chest-discard.test.mjs
+    tests/sim/simulation-inputs.test.mjs
+[Survived] EqualityOperator
+src/browser/sim/chest-discard.ts:35:5
+-       held < 1
++       held <= 1
+Tests ran:
+    tests/sim/chest-discard.test.mjs
+    tests/sim/simulation-inputs.test.mjs
+[Survived] ArrayDeclaration
+src/browser/sim/chest-discard.ts:37:29
+-       return { state, events: [] };
++       return { state, events: ["Stryker was here"] };
+Tests ran:
+    tests/sim/chest-discard.test.mjs
+    tests/sim/simulation-inputs.test.mjs
+[Survived] ArrayDeclaration
+src/browser/sim/chest-discard.ts:59:39
+-     if (at < 0) return { state, events: [] };
++     if (at < 0) return { state, events: ["Stryker was here"] };
+Tests ran:
+    tests/sim/chest-discard.test.mjs
+    tests/sim/simulation-inputs.test.mjs
+[NoCoverage] UnaryOperator
+src/browser/sim/gear.ts:173:11
+-           : -1;
++           : +1;
+[NoCoverage] StringLiteral
+src/browser/sim/gear.ts:206:25
+-           throw new Error(`pieces: the chest holds no piece of ${item}`);
++           throw new Error(``);
+[NoCoverage] StringLiteral
+src/browser/sim/gear.ts:218:25
+-           throw new Error(`pieces: ${slot} holds no piece of ${held}`);
++           throw new Error(``);
+[Survived] ConditionalExpression
+src/browser/sim/gear.ts:171:9
+-         : chosen.piece.kind === item
++         : true
+Tests ran:
+    tests/sim/gear-pieces.test.mjs
+[Survived] ConditionalExpression
+src/browser/sim/gear.ts:170:37
+-         ? pieces.findIndex((piece) => piece.kind === item)
++         ? pieces.findIndex((piece) => true)
+Tests ran:
+    tests/sim/clothing.test.mjs
+    tests/sim/gear-acts.test.mjs
+    tests/sim/gear-pieces.test.mjs
+  and 2 more tests!
+[Survived] ConditionalExpression
+src/browser/sim/gear.ts:205:11
+-         if (chosen === undefined)
++         if (false)
+Tests ran:
+    tests/sim/gear-pieces.test.mjs
+[Survived] ConditionalExpression
+src/browser/sim/gear.ts:217:11
+-         if (heldPiece === null)
++         if (false)
+Tests ran:
+    tests/sim/gear-pieces.test.mjs
+Ran 1.19 tests per mutant on average.
+------------------|------------------|----------|-----------|------------|----------|----------|
+                  | % Mutation score |          |           |            |          |          |
+File              |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files         |  90.24 |   92.50 |      111 |         0 |          9 |        3 |        0 |
+ chest-discard.ts |  87.50 |   87.50 |       35 |         0 |          5 |        0 |        0 |
+ gear.ts          |  89.71 |   93.85 |       61 |         0 |          4 |        3 |        0 |
+ pieces.ts        | 100.00 |  100.00 |        7 |         0 |          0 |        0 |        0 |
+ trip.ts          | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        0 |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+05:57:57 (38968) INFO JsonReporter Your report can be found at: file:///.runs/review-whole/head/.runs/stryker/mutation.json
+05:57:57 (38968) INFO MutationTestExecutor Done in 9 minutes and 7 seconds.
+rc 0
+Sun Dec 27 05:57:57     2026
