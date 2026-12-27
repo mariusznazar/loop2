@@ -115,7 +115,7 @@ const HELD_LABELS: Readonly<Record<string, string>> = {
   woodBlock: "klocek",
   cordedHandle: "trzonek ze sznurem",
   cordBall: "kłębek sznura",
-  hatchet: "siekierka",
+  hatchet: "toporek",
   needle: "igła",
   clothPiece: "kawałek tkaniny",
   lightRibbon: "wstęga światła",
