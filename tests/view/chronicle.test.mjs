@@ -36,7 +36,7 @@ const REAL_MS = 1760000000003;
 const WAIT = "Czeka — żadna reguła nie pasuje";
 // The band at the first chill of a new game (tests/view/discovery-band.test.mjs; D-122, D-312).
 const CHILL_BAND =
-  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura. Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
+  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura. Gra dopisała regułę w grupie „Grupa 1”: Zawsze → Eksploruj.";
 
 /** A new game with one character, not yet sent. */
 function readyGame() {

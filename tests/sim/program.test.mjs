@@ -181,8 +181,8 @@ const grouped = (...groups) => ({
 });
 const identified = (id, condition, action) => ({ id, condition, action });
 
-test("a new game starts with one empty Program group under always", () => {
-  // decision: D-91 "A new game starts with one empty rule group named „Program”, whose condition is „Zawsze”"
+test("a new game starts with one empty group Grupa 1 under always", () => {
+  // decision: D-91 "A new game starts with one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   // decision: D-90 "A program holds an ordered list of rule groups, and every program rule belongs to exactly one of those groups"
   const initial = newGame().programs[0].program;
   assert.ok(
@@ -190,7 +190,7 @@ test("a new game starts with one empty Program group under always", () => {
     "the program is an ordered list of groups",
   );
   assert.equal(initial.groups.length, 1);
-  assert.equal(initial.groups[0].name, "Program");
+  assert.equal(initial.groups[0].name, "Grupa 1");
   assert.deepEqual(initial.groups[0].condition, ALWAYS);
   assert.deepEqual(initial.groups[0].rules, []);
   assert.ok(initial.nextGroupId > initial.groups[0].id);

@@ -259,7 +259,7 @@ test("in the pick of actions the cell „Wytwórz” shows no price and no time,
     const craft = cellNamed(panelOf(page.root), "Wytwórz");
     assert.ok(craft, "the cell of „Wytwórz” has no price in its name");
     assert.equal(timeAt(craft), null);
-    await press(pill(panelOf(page.root), "Żywność i walka"));
+    await press(pill(panelOf(page.root), "Walka"));
     const tend = cellNamed(panelOf(page.root), "Opatrz");
     assert.ok(tend, "the cell of „Opatrz” has no price in its name");
     assert.equal(timeAt(tend), TEND_TIME);
@@ -318,7 +318,7 @@ test("the cell „Zjedz” of the pick of actions shows no time, and each food i
       ruleId: 1,
     });
     await openAction(page);
-    await press(pill(panelOf(page.root), "Żywność i walka"));
+    await press(pill(panelOf(page.root), "Żywność"));
     const eat = cellNamed(panelOf(page.root), "Zjedz");
     assert.ok(eat, "the cell of „Zjedz”");
     assert.equal(timeAt(eat), null);

@@ -17,17 +17,17 @@ test("the eight spells stand in the data with their labels, prices and times", (
     { group: "spells", status: "Otula", minutes: 5, natureEnergy: 25 },
   );
   assert.deepEqual(pick(ACTIONS.spark, ["group", "minutes", "natureEnergy"]), {
-    group: "foodAndCombat",
+    group: "combat",
     minutes: null,
     natureEnergy: 10,
   });
   assert.deepEqual(pick(ACTIONS.gust, ["group", "minutes", "natureEnergy"]), {
-    group: "foodAndCombat",
+    group: "combat",
     minutes: null,
     natureEnergy: 20,
   });
   assert.deepEqual(pick(ACTIONS.gale, ["group", "minutes", "natureEnergy"]), {
-    group: "foodAndCombat",
+    group: "combat",
     minutes: null,
     natureEnergy: 30,
   });
@@ -47,8 +47,8 @@ test("the eight spells stand in the data with their labels, prices and times", (
       pick(ACTIONS[id], ["group", "minutes", "natureEnergy"]),
     ]),
     [
-      ["Żar", { group: "foodAndCombat", minutes: null, natureEnergy: 15 }],
-      ["Szron", { group: "foodAndCombat", minutes: null, natureEnergy: 25 }],
+      ["Żar", { group: "combat", minutes: null, natureEnergy: 15 }],
+      ["Szron", { group: "combat", minutes: null, natureEnergy: 25 }],
     ],
   );
 });
@@ -153,14 +153,15 @@ test("the spells' status words read as the combat record and the pick need them"
   assert.equal(ACTIONS.renew.status, "Odnawia");
 });
 
-test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open and the four enchantings, last", () => {
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
+test("the group Czary is the seventh, after Wytwarzanie, and holds the three ordinary spells with the two that branches open and the four enchantings, last", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
     "gather",
     "fire",
-    "foodAndCombat",
+    "food",
+    "combat",
     "crafting",
     "spells",
   ]);
@@ -181,14 +182,12 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
   );
 });
 
-test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
+test("the combat spells stand in Walka after Odskocz and before Ucisk and Opatrz, Załóż last", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
   assert.deepEqual(
-    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
+    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "combat"),
     [
-      "eat",
-      "tend",
       "strike",
       "throwWeapon",
       "kick",
@@ -200,6 +199,7 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
       "ember",
       "frost",
       "pressure",
+      "tend",
       "equip",
     ],
   );

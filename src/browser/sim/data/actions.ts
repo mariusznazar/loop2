@@ -161,7 +161,8 @@ export const ACTION_GROUPS = {
   move: { label: "Ruch" },
   gather: { label: "Zbieranie" },
   fire: { label: "Ogień" },
-  foodAndCombat: { label: "Żywność i walka" },
+  food: { label: "Żywność" },
+  combat: { label: "Walka" },
   crafting: { label: "Wytwarzanie" },
   spells: { label: "Czary" },
 } as const satisfies Record<string, { label: string }>;
@@ -396,7 +397,7 @@ export const ACTIONS = {
   eat: {
     label: "Zjedz",
     question: "Co zjeść?",
-    group: "foodAndCombat",
+    group: "food",
     status: "Je",
     minutes: { fromTarget: "food" },
     addsToBackpack: "none",
@@ -406,27 +407,12 @@ export const ACTIONS = {
     iconTitle: "Meal icon",
     description: "Zjada przedmiot, który syci postać.",
   },
-  // „Opatrz” takes the targets of the items that hold a healing property and its own minutes.
-  tend: {
-    label: "Opatrz",
-    question: "Czym opatrzyć?",
-    group: "foodAndCombat",
-    status: "Opatruje",
-    minutes: 10,
-    addsToBackpack: "none",
-    itemTargets: { property: "healing" },
-    revealedBy: { kind: "crafted", item: "bandage" },
-    icon: "bandage-roll",
-    iconTitle: "Bandage roll icon",
-    description:
-      "Poza walką opatruje rany przedmiotem, który przywraca zdrowie.",
-  },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.
   strike: {
     label: "Uderz",
     question: "Czym uderzyć?",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Uderza",
     minutes: null,
     addsToBackpack: "none",
@@ -442,7 +428,7 @@ export const ACTIONS = {
   throwWeapon: {
     label: "Rzuć",
     question: "Czym rzucić?",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca",
     minutes: null,
     addsToBackpack: "none",
@@ -456,7 +442,7 @@ export const ACTIONS = {
   },
   kick: {
     label: "Kopnij",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Kopie",
     minutes: null,
     addsToBackpack: "none",
@@ -470,7 +456,7 @@ export const ACTIONS = {
   // striking weaker by a third of its blow to the end of the fight (D-771).
   kickPaw: {
     label: "Kopnij w łapę",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Kopie w łapę",
     minutes: null,
     addsToBackpack: "none",
@@ -485,7 +471,7 @@ export const ACTIONS = {
   },
   dodge: {
     label: "Odskocz",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Odskakuje",
     minutes: null,
     addsToBackpack: "none",
@@ -499,7 +485,7 @@ export const ACTIONS = {
   // (D-146); „Zawierucha” takes the creature's next two turns (D-140). Each takes no target.
   spark: {
     label: "Iskra",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca iskrę",
     minutes: null,
     addsToBackpack: "none",
@@ -512,7 +498,7 @@ export const ACTIONS = {
   },
   gust: {
     label: "Podmuch",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca podmuch",
     minutes: null,
     addsToBackpack: "none",
@@ -526,7 +512,7 @@ export const ACTIONS = {
   },
   gale: {
     label: "Zawierucha",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca zawieruchę",
     minutes: null,
     addsToBackpack: "none",
@@ -541,7 +527,7 @@ export const ACTIONS = {
   // „Żar” burns and „Szron” slows the creature; neither is cast again while its effect lasts (D-582).
   ember: {
     label: "Żar",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca żar",
     minutes: null,
     addsToBackpack: "none",
@@ -557,7 +543,7 @@ export const ACTIONS = {
   },
   frost: {
     label: "Szron",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Rzuca szron",
     minutes: null,
     addsToBackpack: "none",
@@ -574,7 +560,7 @@ export const ACTIONS = {
   pressure: {
     label: "Ucisk",
     question: "Czym ucisnąć ranę?",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Uciska ranę",
     minutes: null,
     addsToBackpack: "none",
@@ -586,11 +572,26 @@ export const ACTIONS = {
     description:
       "W walce uciska ranę przedmiotem z kieszeni pasa, przywracając zdrowie.",
   },
+  // „Opatrz” takes the targets of the items that hold a healing property and its own minutes.
+  tend: {
+    label: "Opatrz",
+    question: "Czym opatrzyć?",
+    group: "combat",
+    status: "Opatruje",
+    minutes: 10,
+    addsToBackpack: "none",
+    itemTargets: { property: "healing" },
+    revealedBy: { kind: "crafted", item: "bandage" },
+    icon: "bandage-roll",
+    iconTitle: "Bandage roll icon",
+    description:
+      "Poza walką opatruje rany przedmiotem, który przywraca zdrowie.",
+  },
   // „Załóż” takes the targets of the items whose row names a place of the gear, and uses nothing up.
   equip: {
     label: "Załóż",
     question: "Co założyć?",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Zakłada",
     minutes: 1,
     addsToBackpack: "putsBack",

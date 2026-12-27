@@ -345,10 +345,17 @@ test("a number up to 2^52 stays, and a counter above it is reckoned from the num
   assert.equal(carriedPrograms([entry(2, "A")], 40).nextProgramId, 40);
 });
 
+// Breaks: a load that names the group „Program” of an old save anew.
+test("a rule group named „Program” in a saved program keeps its name", () => {
+  // decision: D-91 "A rule group of a saved program keeps the name it has, „Program” included."
+  const carried = carriedPrograms([entry(1, "Program")], 2);
+  assert.equal(carried.programs[0].program.groups[0].name, "Program");
+});
+
 test("with no readable program the game holds one empty program, as a new game does", () => {
   const empty = {
     tripPlan: { take: [], bring: [] },
-    groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
+    groups: [{ id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] }],
     nextGroupId: 2,
     nextRuleId: 1,
   };

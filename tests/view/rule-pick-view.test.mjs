@@ -55,7 +55,8 @@ const ACTION_GROUPS = [
   "Ruch",
   "Zbieranie",
   "Ogień",
-  "Żywność i walka",
+  "Żywność",
+  "Walka",
   "Wytwarzanie",
   "Czary",
 ];
@@ -409,7 +410,7 @@ test("a click on the name of a group shows its cells and changes no rule, and a 
 // Breaks: a pick of an action that stands as one step, a step „2” for an action that takes no target,
 // the sentence missing, the question of the data missing, the cells of every group at once, or no
 // „Gotowe z czynnością”.
-test("a click on the row of the action unfolds under it step „1 Czynność” with the names of the six groups over the cells of the group of the action, and step „2” under the question of the data only where the action takes a target", async () => {
+test("a click on the row of the action unfolds under it step „1 Czynność” with the names of the seven groups over the cells of the group of the action, and step „2” under the question of the data only where the action takes a target", async () => {
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition — the groups of conditions, their cells, and the number field and the target where the condition has them — and a click on the row of the action opens under it the pick of the action in two steps, „1 Czynność” and, where the action takes a target, „2” under the question its data give, such as „Co zebrać?”; one pick stands open at a time, and „Gotowe z warunkiem”, „Gotowe z czynnością” or a click on the row it stands under folds it."
   // decision: D-290 "Each pick shows the names of its groups in a row over the cells of one group at a time"
   await withPage(async (page) => {
@@ -481,8 +482,8 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
 
 // Breaks: the actions of a group named wrong or in another order, a group missing its cells, a price
 // at a cell whose price its target gives, none at a spell, a time beside the cell of „Opatrz”.
-test("the six groups of the pick of an action hold the actions of D-290 in its order, with the price in brackets at the cells whose price the action has, and the time beside the cell", async () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups:"
+test("the seven groups of the pick of an action hold the actions of D-290 in its order, with the price in brackets at the cells whose price the action has, and the time beside the cell", async () => {
+  // decision: D-290 "The pick of an action sets the actions in seven named groups:"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes"
   await withPage(async (page) => {
@@ -509,12 +510,8 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
       "Rozbierz — ognisko",
     ]);
     assert.deepEqual(
-      (await names("Żywność i walka")).map((name) =>
-        name.replace(/ \(.*\)$/, ""),
-      ),
+      (await names("Walka")).map((name) => name.replace(/ \(.*\)$/, "")),
       [
-        "Zjedz",
-        "Opatrz",
         "Uderz",
         "Rzuć",
         "Kopnij",
@@ -526,6 +523,7 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
         "Żar",
         "Szron",
         "Ucisk",
+        "Opatrz",
         "Załóż",
       ],
     );

@@ -146,8 +146,10 @@ test("the data row of „Zapas”, one for both directions, takes the first plac
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość” from 0 to 100 %, with 50; „Zapas” and „Tu leży” from 0 to 50 pieces, with 8 and 1"
   // decision: D-423 "„Zapas” is one condition with the directions „poniżej” and „co najmniej”, known from the first finished exploration (D-121), and it starts with the number 8 in both."
   // decision: D-423 "A new condition „Zapas” starts with the item the game's data names as its default, Patyk, beside its default number 8, where the character knows that item."
-  const { description, ...row } = CONDITIONS.itemBelow;
+  // What the condition suggests, `suggests`, is pinned in data.test.mjs with that of every condition.
+  const { description, suggests, ...row } = CONDITIONS.itemBelow;
   assert.equal(description, DESCRIPTION_SENTENCE);
+  assert.ok(suggests, "both directions stand in the one row");
   assert.deepEqual(row, {
     label: "Zapas",
     directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },

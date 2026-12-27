@@ -824,10 +824,10 @@ test("an edit of the copy leaves the question unless the copy then equals its pr
       "Inny",
     );
     assert.ok(questionOf(root), "still different from the program: it stands");
-    await renameGroupTo(root, "Program");
+    await renameGroupTo(root, "Grupa 1");
     assert.equal(
       (await heldState(view)).run.copy.program.groups[0].name,
-      "Program",
+      "Grupa 1",
       "precondition: the copy is the program again",
     );
     assert.equal(questionOf(root), undefined);

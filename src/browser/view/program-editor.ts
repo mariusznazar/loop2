@@ -7,11 +7,24 @@ import {
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import {
+  goneInCondition,
+  goneRuleReason,
+  isGonePart,
+} from "../sim/gone-parts.js";
+import { numberedGroup } from "../sim/numbered-group.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
+import { freeName, sameData } from "../sim/programs.js";
 import { actionMinutes } from "../sim/skills.js";
 import { editorRepertoire, skillsOn } from "../sim/understanding.js";
-import type { Action, GameState, GroupId, Program } from "../sim/types.js";
+import type {
+  Action,
+  GameState,
+  GroupId,
+  Program,
+  ProgramRule,
+  RuleGroup,
+} from "../sim/types.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
 import {
@@ -34,15 +47,7 @@ export function addGroup(program: Program): Program {
   return {
     ...program,
     nextGroupId: program.nextGroupId + 1,
-    groups: [
-      ...program.groups,
-      {
-        id: program.nextGroupId,
-        name: `Grupa ${program.nextGroupId}`,
-        condition: { kind: "always" },
-        rules: [],
-      },
-    ],
+    groups: [...program.groups, numberedGroup(program.nextGroupId)],
   };
 }
 
@@ -58,6 +63,73 @@ export function renameGroup(
     groups: program.groups.map((each) =>
       each.id === id ? { ...each, name } : each,
     ),
+  };
+}
+
+/** Whether a rule holds an element the game no longer has, which no edit may double (D-547). */
+export function ruleHoldsGone(rule: ProgramRule): boolean {
+  return goneRuleReason(rule) !== null;
+}
+
+/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
+export function groupHoldsGone(group: RuleGroup): boolean {
+  return (
+    goneInCondition(group.condition).length > 0 ||
+    group.rules.some(ruleHoldsGone)
+  );
+}
+
+/**
+ * „Kopiuj regułę” (D-987): the rule at `index` copied right under it, with a fresh identity. Null where
+ * the rule is unknown or holds an element the game no longer has. The program checked after the edit
+ * is a copy of its own, so the two rules share no record an edit of one changes.
+ */
+export function copyRule(
+  program: Program,
+  groupId: GroupId,
+  index: number,
+): Program | null {
+  const rules = program.groups.find((each) => each.id === groupId)?.rules;
+  const rule = rules?.[index];
+  if (rules === undefined || rule === undefined || ruleHoldsGone(rule))
+    return null;
+  return {
+    ...replaceRules(
+      program,
+      groupId,
+      rules.flatMap((each) =>
+        each === rule ? [rule, { ...rule, id: program.nextRuleId }] : [each],
+      ),
+    ),
+    nextRuleId: program.nextRuleId + 1,
+  };
+}
+
+/**
+ * „Kopiuj z regułami” (D-987): the group copied with its rules right under it, the group and each rule
+ * with a fresh identity, its name numbered as the name of a copied program is; a group whose name holds
+ * nothing to read keeps it. Null where the group is unknown or holds an element the game no longer has.
+ */
+export function copyGroup(program: Program, id: GroupId): Program | null {
+  const group = program.groups.find((each) => each.id === id);
+  if (group === undefined || groupHoldsGone(group)) return null;
+  const taken = new Set(program.groups.map((each) => each.name.toLowerCase()));
+  const copy: RuleGroup = {
+    ...group,
+    id: program.nextGroupId,
+    name: group.name.trim() === "" ? group.name : freeName(taken, group.name),
+    rules: group.rules.map((rule, place) => ({
+      ...rule,
+      id: program.nextRuleId + place,
+    })),
+  };
+  return {
+    ...program,
+    groups: program.groups.flatMap((each) =>
+      each === group ? [group, copy] : [each],
+    ),
+    nextGroupId: program.nextGroupId + 1,
+    nextRuleId: program.nextRuleId + group.rules.length,
   };
 }
 
@@ -262,6 +334,20 @@ export function withActionKind(
     ...rule,
     action: { kind, resource },
   });
+}
+
+/** The rule at `index` with the whole action `action`; null when the rule holds it already. */
+export function withAction(
+  program: Program,
+  groupId: GroupId,
+  index: number,
+  action: Action,
+): Program | null {
+  const rule = program.groups.find((group) => group.id === groupId)?.rules[
+    index
+  ];
+  if (rule === undefined || sameData(rule.action, action)) return null;
+  return replaceRule(program, groupId, index, { ...rule, action });
 }
 
 /**

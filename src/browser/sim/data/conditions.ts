@@ -1,10 +1,16 @@
-import type { ItemId } from "./items.js";
+import type { ActionGroupId, ActionId } from "./actions.js";
+import type { ItemId, TargetProperty } from "./items.js";
 import type { Revelation } from "./revelations.js";
 
 export type ConditionDef = {
   label: string;
   /** Present only for a condition that holds in either of two directions (D-376, D-459). */
   directions?: ConditionDirections;
+  /**
+   * What the condition suggests for the action of a rule just added (D-988), for each of its directions;
+   * a direction left out suggests nothing.
+   */
+  suggests?: { plain?: ActionSuggestion; opposite?: ActionSuggestion };
   /**
    * One short sentence of when the condition holds, which holds no number that another field of the
    * data holds (D-487); the pick of the editing of a rule shows it under the name of its cell (D-486).
@@ -63,6 +69,26 @@ export type ConditionDirections = {
   /** The mark that joins the word to the name before it, where one does. */
   joint?: ":";
 };
+
+/**
+ * What one direction of a condition suggests: the first of the actions `writes` that takes the thing the
+ * condition names is written into the rule, and where none takes it the group of the pick of an action
+ * opens that the first fitting row of `opens` names. A row with `holds` fits a thing whose row of the
+ * items holds that property, and a row without it fits every thing and a condition that names none.
+ */
+export type ActionSuggestion = {
+  writes?: readonly ActionId[];
+  opens?: readonly {
+    holds?: TargetProperty;
+    group: ActionGroupId;
+  }[];
+};
+
+const opens = <Group extends ActionGroupId>(group: Group) =>
+  ({ opens: [{ group }] }) as const;
+
+/** The actions that take a thing from its tile: the gathering, and the extraction of a material of its own. */
+const TAKEN_FROM_TILE = ["gather", "chip"] as const;
 
 const BELOW = {
   plain: "poniżej",
@@ -123,6 +149,10 @@ export const CONDITIONS = {
   hereBelow: {
     label: "Tu leży",
     directions: { ...BELOW, plain: "mniej niż" },
+    suggests: {
+      plain: { writes: ["walkTo"] },
+      opposite: { writes: TAKEN_FROM_TILE },
+    },
     group: "terrain",
     target: "resource",
     description: "Porównuje liczbę sztuk zasobu na kafelku postaci z liczbą.",
@@ -137,6 +167,7 @@ export const CONDITIONS = {
   temperatureBelow: {
     label: "Temperatura",
     directions: BELOW,
+    suggests: { plain: opens("fire") },
     group: "body",
     target: "none",
     description: "Porównuje temperaturę ciała postaci z liczbą.",
@@ -151,6 +182,7 @@ export const CONDITIONS = {
   satietyBelow: {
     label: "Sytość",
     directions: BELOW,
+    suggests: { plain: opens("food") },
     group: "body",
     target: "none",
     description: "Porównuje sytość postaci z liczbą.",
@@ -165,6 +197,7 @@ export const CONDITIONS = {
   natureEnergyBelow: {
     label: "Energia natury",
     directions: BELOW,
+    suggests: { opposite: opens("spells") },
     group: "body",
     target: "none",
     description: "Porównuje energię natury postaci z liczbą.",
@@ -179,6 +212,23 @@ export const CONDITIONS = {
   itemBelow: {
     label: "Zapas",
     directions: BELOW,
+    // A thing with no recipe that lies on no tile comes from a beaten creature. No use of a thing is
+    // written, since it would use the stock up before the player has finished the rule (D-989).
+    suggests: {
+      plain: {
+        writes: TAKEN_FROM_TILE,
+        opens: [{ holds: "recipe", group: "crafting" }, { group: "combat" }],
+      },
+      opposite: {
+        opens: [
+          { holds: "food", group: "food" },
+          { holds: "fuel", group: "fire" },
+          { holds: "lightable", group: "fire" },
+          { holds: "fits", group: "combat" },
+          { group: "crafting" },
+        ],
+      },
+    },
     group: "backpack",
     target: "item",
     description: "Porównuje liczbę sztuk przedmiotu w plecaku z liczbą.",
@@ -194,6 +244,7 @@ export const CONDITIONS = {
   backpackRoomBelow: {
     label: "Wolne miejsca w plecaku",
     directions: BELOW,
+    suggests: { plain: opens("gather"), opposite: opens("gather") },
     group: "backpack",
     target: "none",
     description:
@@ -208,6 +259,7 @@ export const CONDITIONS = {
   campfireLeftBelow: {
     label: "Czas palenia ogniska",
     directions: BELOW,
+    suggests: { plain: opens("fire") },
     group: "terrain",
     target: "none",
     description:
@@ -223,6 +275,7 @@ export const CONDITIONS = {
   healthBelow: {
     label: "Zdrowie",
     directions: BELOW,
+    suggests: { plain: opens("combat") },
     group: "body",
     target: "none",
     description: "Porównuje zdrowie postaci z liczbą.",
@@ -237,6 +290,7 @@ export const CONDITIONS = {
   opponentHealthBelow: {
     label: "Zdrowie przeciwnika",
     directions: BELOW,
+    suggests: { plain: opens("combat"), opposite: opens("combat") },
     group: "other",
     target: "none",
     description: "Porównuje w walce zdrowie stworzenia z liczbą.",
@@ -256,6 +310,7 @@ export const CONDITIONS = {
       first: "opposite",
       joint: ":",
     },
+    suggests: { plain: opens("fire"), opposite: opens("fire") },
     group: "terrain",
     target: "none",
     description: "Sprawdza, czy ognisko stoi na kafelku postaci.",
@@ -265,6 +320,7 @@ export const CONDITIONS = {
   emptyPlace: {
     label: "Miejsce wyposażenia",
     directions: { plain: "puste", opposite: "zajęte", first: "plain" },
+    suggests: { plain: opens("combat") },
     group: "body",
     target: "gear",
     description:
@@ -275,6 +331,7 @@ export const CONDITIONS = {
   attackPossibleWithin: {
     label: "Czas do możliwej napaści",
     directions: BELOW,
+    suggests: { plain: opens("combat") },
     group: "other",
     target: "none",
     description:

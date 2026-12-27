@@ -72,7 +72,7 @@ test("each condition names what it points at: a resource, an item, a place of th
 });
 
 test("the twenty-six actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // The question of step „2” is the data's own text; a slice of the view repeats none of it.
   const expected = {
     walkTo: "Dokąd iść?",

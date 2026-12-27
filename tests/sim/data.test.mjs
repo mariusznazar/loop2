@@ -23,10 +23,16 @@ import {
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
-/** The row without the words that tests of their own pin: its description and the forms of its name. */
+/** The row without the words that tests of their own pin: its description, the forms of its name and what a condition suggests. */
 function withoutPinnedWords(row) {
   const copy = { ...row };
-  for (const word of ["description", "gender", "accusative", "instrumental"])
+  for (const word of [
+    "description",
+    "gender",
+    "accusative",
+    "instrumental",
+    "suggests",
+  ])
     delete copy[word];
   return copy;
 }
@@ -792,7 +798,7 @@ test("the actions the branches open carry their groups, labels, status texts and
   assert.equal(ACTIONS.dismantleCampfire.group, "fire");
   assert.equal(ACTIONS.dismantleCampfire.status, "Rozbiera ognisko");
   assert.equal(ACTIONS.throwWeapon.label, "Rzuć");
-  assert.equal(ACTIONS.throwWeapon.group, "foodAndCombat");
+  assert.equal(ACTIONS.throwWeapon.group, "combat");
   assert.equal(ACTIONS.throwWeapon.question, "Czym rzucić?");
   assert.equal(ACTIONS.throwWeapon.status, "Rzuca");
   assert.equal(ACTIONS.throwWeapon.minutes, null);
@@ -805,7 +811,7 @@ test("the actions the branches open carry their groups, labels, status texts and
     multiplier: 3,
   });
   assert.equal(ACTIONS.kickPaw.label, "Kopnij w łapę");
-  assert.equal(ACTIONS.kickPaw.group, "foodAndCombat");
+  assert.equal(ACTIONS.kickPaw.group, "combat");
   assert.equal(ACTIONS.kickPaw.combat.leaves.divisor, 3);
   assert.equal(ACTIONS.summon.label, "Przywołaj");
   assert.equal(ACTIONS.summon.group, "spells");
@@ -854,7 +860,7 @@ test("the condition „Czas do możliwej napaści” takes its minutes from 1 to
 });
 
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
   // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
@@ -887,7 +893,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
   assert.deepEqual(withoutPinnedWords(ACTIONS.strike), {
     label: "Uderz",
     question: "Czym uderzyć?",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Uderza",
     minutes: null,
     addsToBackpack: "none",
@@ -899,7 +905,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.kick), {
     label: "Kopnij",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Kopie",
     minutes: null,
     addsToBackpack: "none",
@@ -910,7 +916,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.dodge), {
     label: "Odskocz",
-    group: "foodAndCombat",
+    group: "combat",
     status: "Odskakuje",
     minutes: null,
     addsToBackpack: "none",
@@ -971,9 +977,9 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 // D-290: the group of each action and the group of each condition in the pick of the rule panel,
 // written out in the order the pick shows them.
 test("each action names its group and each condition its group in the pick", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
-  // decision: D-290 "The pick of an action sets the actions in six named groups"
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
+  // decision: D-290 "The pick of an action sets the actions in seven named groups"
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
@@ -994,20 +1000,20 @@ test("each action names its group and each condition its group in the pick", () 
       ["flintItem", "fire"],
       ["feedCampfire", "fire"],
       ["dismantleCampfire", "fire"],
-      ["eat", "foodAndCombat"],
-      ["tend", "foodAndCombat"],
-      ["strike", "foodAndCombat"],
-      ["throwWeapon", "foodAndCombat"],
-      ["kick", "foodAndCombat"],
-      ["kickPaw", "foodAndCombat"],
-      ["dodge", "foodAndCombat"],
-      ["spark", "foodAndCombat"],
-      ["gust", "foodAndCombat"],
-      ["gale", "foodAndCombat"],
-      ["ember", "foodAndCombat"],
-      ["frost", "foodAndCombat"],
-      ["pressure", "foodAndCombat"],
-      ["equip", "foodAndCombat"],
+      ["eat", "food"],
+      ["strike", "combat"],
+      ["throwWeapon", "combat"],
+      ["kick", "combat"],
+      ["kickPaw", "combat"],
+      ["dodge", "combat"],
+      ["spark", "combat"],
+      ["gust", "combat"],
+      ["gale", "combat"],
+      ["ember", "combat"],
+      ["frost", "combat"],
+      ["pressure", "combat"],
+      ["tend", "combat"],
+      ["equip", "combat"],
       ["craft", "crafting"],
       ["repair", "crafting"],
       ["sharpen", "crafting"],
@@ -1091,6 +1097,58 @@ test("each condition carries its name, the words of its two directions and its g
           : [];
         return [id, [def.label, def.group, ...words]];
       }),
+    ),
+    written,
+  );
+});
+
+// Breaks: a direction of a condition that suggests another action or group than the table the task gives,
+// or one that suggests where the table gives nothing. The rows of „Zapas” are read item by item in
+// tests/view/action-suggestion.test.mjs.
+test("each condition suggests the action it writes or the group it opens in each direction, and nothing in the rest", () => {
+  const written = {
+    always: undefined,
+    hereBelow: { plain: ["walkTo"], opposite: ["gather", "chip"] },
+    temperatureBelow: { plain: "fire" },
+    satietyBelow: { plain: "food" },
+    natureEnergyBelow: { opposite: "spells" },
+    itemBelow: {
+      plain: ["gather", "chip", ["recipe", "crafting"], "combat"],
+      opposite: [
+        ["food", "food"],
+        ["fuel", "fire"],
+        ["lightable", "fire"],
+        ["fits", "combat"],
+        "crafting",
+      ],
+    },
+    backpackRoomBelow: { plain: "gather", opposite: "gather" },
+    campfireLeftBelow: { plain: "fire" },
+    healthBelow: { plain: "combat" },
+    opponentHealthBelow: { plain: "combat", opposite: "combat" },
+    awayFromCampfire: { plain: "fire", opposite: "fire" },
+    emptyPlace: { plain: "combat" },
+    attackPossibleWithin: { plain: "combat" },
+  };
+  const read = ({ writes = [], opens = [] }) => {
+    const rows = opens.map(({ holds, group }) =>
+      holds === undefined ? group : [holds, group],
+    );
+    const all = [...writes, ...rows];
+    return writes.length === 0 && opens.length === 1 ? all[0] : all;
+  };
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(CONDITIONS).map(([id, { suggests }]) => [
+        id,
+        suggests &&
+          Object.fromEntries(
+            Object.entries(suggests).map(([direction, given]) => [
+              direction,
+              read(given),
+            ]),
+          ),
+      ]),
     ),
     written,
   );

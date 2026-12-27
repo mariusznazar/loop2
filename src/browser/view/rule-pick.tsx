@@ -481,7 +481,7 @@ export function ActionRow({
 
 /**
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
- * the names of the six groups over the cells of the group shown, and, where the action takes a
+ * the names of the seven groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
  * so. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
  * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
