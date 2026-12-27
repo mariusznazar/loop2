@@ -583,11 +583,13 @@ which no rung carries (D-464). To add a rung:
 ## The short check of a new or changed map
 
 A change that adds or changes a map, that is adds or changes its row in the game maps' data, a rung
-of the ladder included, makes one measurement of those maps before its merge. No change waits before
-its merge for a measurement of every map, which the end of a project makes (below, "The measurement
-at the end of a project"). A change that adds or changes no map makes no measurement of a map before
-its merge, also where it changes how the game plays: the curves of practice, the tiers and the
-prices of the branches, healing, the reference programs.
+of the ladder included, makes one measurement of those maps before its merge. No change of how the
+game plays waits before its merge for a measurement of every map, which the end of a project makes
+(below, "The measurement at the end of a project"). A change of how the game plays that adds or
+changes no map makes no measurement of a map before its merge: the curves of practice, the tiers and
+the prices of the branches, healing, the reference programs. A rebuild of the simulation that is not
+to change how the game plays gives its own proof before its merge (below, "A rebuild of the
+simulation").
 
 ```sh
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
@@ -650,6 +652,7 @@ project is measured by the project that ends next.
 3. On the corrected state one full measurement, into `.runs/pomiary/full/`:
 
    ```sh
+   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
    npm run --silent balance -- progression --full --out "$main/.runs/pomiary/full/progression-$(git rev-parse --short=8 HEAD).txt"
    ```
 
@@ -672,7 +675,8 @@ A project is not closed without this full measurement.
   stands on its own in the description of the request for the merge, with the result of the map
   before and after, so that it shows where a program corrected the map and not its numbers.
 
-The previous full measurement is the newest file of `.runs/pomiary/full/`, whose name gives its
+The previous full measurement is the newest file of `.runs/pomiary/full/` made before this task,
+whose name gives its
 commit, or its tables in the request or the record of the cycle it was made for.
 
 ### The margins of the maps
@@ -687,6 +691,7 @@ difference of one map run is enough: a map that is solved even once less than it
   time on other seeds, and tell both figures in the request for the merge:
 
   ```sh
+  main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
   npm run --silent balance -- progression --maps <id,id> --tuning-seeds 501-1000 --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
   ```
 
@@ -721,7 +726,7 @@ The flags of a program give it what it uses:
 - `--ranks`: the branches its entry of `REFERENCE_PROGRAM_NEEDS` names and the branches that open an
   action its rules use (those of `BRANCHES` whose `effect` is of the kind `action`), each at its
   highest rank, the number of its `costs`, since more of the game's code is then played. `BRANCHES`
-  stands in `src/browser/sim/data/skills.ts`, some of its rows in the `branches-*.ts` files beside it.
+  stands in `src/browser/sim/data/skills.ts`, some of its rows in the `branches-*.ts` files and `enchanting.ts` beside it.
 - `--gear`: the items its entry of `REFERENCE_PROGRAM_NEEDS` names as gear, each in a slot it fits
   (`mainHand`, `secondHand`, `head`, `torso`, `legs`, `pocket1`..., `back`), so three bandages take
   three pockets.
