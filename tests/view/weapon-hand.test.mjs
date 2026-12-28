@@ -108,6 +108,28 @@ function heldByHilt(layers, hand) {
     .some(([x, y]) => Math.abs(x - hand.x) <= 1 && Math.abs(y - hand.y) <= 1);
 }
 
+/**
+ * The farthest from the point of the hand that what is seen of the sword may begin: 3 pixels, just past the
+ * fist, and one more for the beard, which lies between them where the mage falls with the fist at its chin.
+ */
+const REACH = 4;
+
+/** Whether what the layers over the sword leave of it begins at the hand, and not beyond a sleeve. */
+function seenAtHand(layers, hand) {
+  const at = layers.findIndex(
+    ({ picture }) => picture === THINGS.sword.picture,
+  );
+  const over = new Set(
+    layers.slice(at + 1).flatMap((layer) => [...filled(layer).keys()]),
+  );
+  return [...filled(layers[at]).keys()]
+    .filter((place) => !over.has(place))
+    .map((place) => place.split(",").map(Number))
+    .some(
+      ([x, y]) => Math.max(Math.abs(x - hand.x), Math.abs(y - hand.y)) <= REACH,
+    );
+}
+
 /** Whether some of the hand, a pixel around its point, shows beside a head drawn over it. */
 function handShows({ layers, head, hand }) {
   const sword = layers.findIndex(
@@ -123,7 +145,7 @@ function handShows({ layers, head, hand }) {
 }
 
 // Catches a sword that the main hand holds and the scene does not draw, and a pose of a ready frame that
-// moves the hand along the weapon on to the blade.
+// moves the hand along the weapon on to the blade or lays the hilt under a sleeve, apart from the blade seen.
 for (const character of CHARACTERS)
   test(`the ${character} holds the sword by its hilt in every ready frame, standing first`, () => {
     // decision: D-540 "The sword is held in the hand by its hilt, with a grip and an angle of its own in every movement that shows it, so that it never looks as if it hung in front of the figure."
@@ -133,9 +155,15 @@ for (const character of CHARACTERS)
       ({ picture }) => picture.file,
     );
     assert.ok(files.includes("held-sword.png"), files.join(", "));
-    const off = READY_HANDS[character].flatMap((hand, column) =>
-      heldByHilt(readyFrame(dress, column, false), hand) ? [] : [column],
-    );
+    const off = OUTFITS.flatMap((outfit) => {
+      const worn = dressOf(character, { ...outfit, mainHand: "sword" });
+      return READY_HANDS[character].flatMap((hand, column) => {
+        const layers = readyFrame(worn, column, false);
+        return heldByHilt(layers, hand) && seenAtHand(layers, hand)
+          ? []
+          : [`${column}, ${outfit.torso ?? "bare"}`];
+      });
+    });
     assert.deepEqual(off, []);
   });
 
@@ -144,19 +172,28 @@ test("the hand lies on the hilt of the sword in every image of a movement that s
   // decision: D-540 "The sword is held in the hand by its hilt, with a grip and an angle of its own in every movement that shows it, so that it never looks as if it hung in front of the figure."
   const off = [];
   const look = (character, id, index, picture) => {
-    if (!heldByHilt(picture.layers, picture.hand) || !handShows(picture))
+    const { layers, hand } = picture;
+    if (
+      !heldByHilt(layers, hand) ||
+      !seenAtHand(layers, hand) ||
+      !handShows(picture)
+    )
       off.push(`${id} ${index}, ${character}`);
   };
   for (const character of CHARACTERS) {
     for (const [id, movement] of FREE)
-      movement.images.forEach((image, index) =>
-        look(
-          character,
-          id,
-          index,
-          imageOf(character, movement, image, { mainHand: "sword" }),
-        ),
-      );
+      for (const outfit of OUTFITS)
+        movement.images.forEach((image, index) =>
+          look(
+            character,
+            id,
+            index,
+            imageOf(character, movement, image, {
+              ...outfit,
+              mainHand: "sword",
+            }),
+          ),
+        );
     for (const id of ["strike", "throwWeapon"])
       MOVEMENTS[id].images.forEach((image, index) => {
         if (image.things?.near === undefined) return;

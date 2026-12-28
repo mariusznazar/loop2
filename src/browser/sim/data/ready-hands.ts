@@ -157,7 +157,11 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         depth: 5,
         weapon: { ...HANGS, shift: { forward: -1, up: -3 } },
         own: {
-          sword: { ...DOWN_BEHIND, shift: { forward: -1, up: -1 } },
+          sword: {
+            ...DOWN_AHEAD,
+            shift: { forward: 0, up: -1 },
+            behindHead: true,
+          },
           spear: { ...DOWN_BEHIND, shift: { forward: -4, up: -5 } },
           pickaxe: { ...HANGS, shift: { forward: -2, up: -3 } },
         },
