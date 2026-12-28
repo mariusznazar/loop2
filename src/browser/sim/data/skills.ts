@@ -104,7 +104,7 @@ const skills = {
     ],
     thresholds: [10, 28, 60, 110, 180, 275, 400, 560, 760],
   },
-  // The craftsman's trees of making, after the trees both archetypes hold and before the spell trees,
+  // The craftsman's trees of making, after the trees the archetypes share and before the spell trees,
   // which the mage alone holds (D-479).
   weaponCrafting: {
     name: "Wytwarzanie broni",

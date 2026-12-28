@@ -6,7 +6,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chestTiles } from "../../dist/browser/view/chest-lines.js";
 import { eventEntry } from "../../dist/browser/view/chronicle-entries.js";
-import { pieceNumbers, pieceWords } from "../../dist/browser/view/gear-lines.js";
+import {
+  pieceNumbers,
+  pieceWords,
+} from "../../dist/browser/view/gear-lines.js";
 import {
   itemBaseValues,
   itemOrigins,
@@ -43,8 +46,16 @@ test("the chest gives each lantern a tile of its own, named with its minutes", (
   assert.deepEqual(
     tiles.map(({ label, title, count }) => ({ label, title, count })),
     [
-      { label: "Latarenka — 360/360 min", title: "Latarenka — 360/360 min", count: null },
-      { label: "Latarenka — 300/360 min", title: "Latarenka — 300/360 min", count: null },
+      {
+        label: "Latarenka — 360/360 min",
+        title: "Latarenka — 360/360 min",
+        count: null,
+      },
+      {
+        label: "Latarenka — 300/360 min",
+        title: "Latarenka — 300/360 min",
+        count: null,
+      },
     ],
   );
 });
@@ -68,7 +79,7 @@ test("the page of the lantern in Wiedza holds its price of 40 energii natury", (
 test("a lantern of the backpack that goes out is an entry of the kind „Świat”: „Latarenka zgasła”, in text", () => {
   // decision: D-344 "„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1016)."
   assert.deepEqual(
-    eventEntry({ kind: "lanternWentOut", minute: 61 }, null),
+    eventEntry({ kind: "lanternWentOut", minute: 61, item: "lantern" }, null),
     { kind: "world", minute: 61, text: "Latarenka zgasła", role: "text" },
   );
 });

@@ -453,7 +453,7 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 
 Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
 
-- na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory obu postaci,
+- na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory wspólne dla wszystkich postaci,
   za którymi idą ich wiersze: „Broń” i „Ubranie”;
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;

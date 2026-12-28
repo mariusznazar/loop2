@@ -489,20 +489,19 @@
   border: var(--frame-width) dashed var(--control-border);
 }
 
-.team-add-archetype {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+/* With them the sentence under the pick of an archetype that the game does not yet play (archetype
+   note in the data). */
+.team-add-archetype,
+.team-add-note {
   margin: 0;
   font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
-/* The sentence under the pick of an archetype that the game does not yet play (archetype note in the data). */
-.team-add-note {
-  margin: 0;
-  font-size: var(--font-size-label);
-  color: var(--text-secondary);
+.team-add-archetype {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 /*

@@ -328,7 +328,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
-    // Met here, before the walls that ask for his work (D-542).
+    // No wall asks for the cook's work yet; one that does is to stand after this map (D-542).
     figure: { archetype: "cook", at: "entrance" },
   },
   forestPack: {

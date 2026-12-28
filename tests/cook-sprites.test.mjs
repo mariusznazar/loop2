@@ -115,6 +115,7 @@ const MADE = [
   .sort();
 
 test("the command writes the two pictures of each layer of the cook", (t) => {
+  // decision: D-539 "Each of the three writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratchDirectory(t);
   writeMaterials(root);
   const result = runCopy(root, []);
@@ -153,6 +154,8 @@ test("materials whose last sheet does not join are refused with nothing written"
 });
 
 test("the committed pictures of the cook, one pair for each layer, are what the script makes of the committed materials", (t) => {
+  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`, and a third, run in the same way, those of the cook."
+  // decision: D-539 "Each of the three also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/cook"]);
   const result = runCopy(root, []);
@@ -213,9 +216,8 @@ const committedPicture = (name, width, height) => {
   return picture;
 };
 
-// The box of the cook in his starting clothes in each frame of a sheet, its right and bottom
-// edges exclusive, read in the committed layers, whose
-// six rows of depths all lie in one frame.
+// The box of the cook in his starting clothes in each frame of a sheet, its right and bottom edges
+// exclusive, read in the committed layers, whose six rows of depths all lie in one frame.
 function figureBoxes(name, frames) {
   const pictures = DRESSED.map((layer) =>
     committedPicture(layer, 18 * 64, 6 * 64),

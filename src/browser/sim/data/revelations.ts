@@ -34,8 +34,9 @@ export type Revelation =
   /** The first finished „Zapal”, of a campfire or of an item: the spell lights a fire (D-121). */
   | { kind: "lit" }
   /**
-   * The first finished lighting that starts a fire, by the spell „Zapal” or by the flint „Skrzesaj”, of a
-   * campfire or of an item; a fire started by either way reveals „Zasil” (D-121).
+   * The first finished lighting that starts a fire, by the spell „Zapal”, by the flint „Skrzesaj” or with
+   * the lantern, „Rozpal latarenką”, of a campfire or of an item; a fire started by any of these ways
+   * reveals „Zasil” (D-121).
    */
   | { kind: "kindled" }
   /** A skill tree revealed with its first discovered action. */

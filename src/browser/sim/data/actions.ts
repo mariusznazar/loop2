@@ -114,8 +114,8 @@ export type ActionDef = {
    */
   onlyWithoutNatureEnergy?: true;
   /**
-   * Present for an action that asks for a piece of the item in the backpack as it starts, and takes
-   * nothing of it, neither then nor at its end (D-451, D-560).
+   * Present for an action that asks for a piece of the item in the backpack as it starts; on a map it
+   * takes nothing of it, neither then nor at its end (D-451, D-560).
    */
   needsInBackpack?: ItemId;
   /** The pieces of an item the action puts into the backpack when it ends (D-68). */
@@ -153,9 +153,8 @@ export type ActionDef = {
 
 /**
  * The name of the nature energy that a spell costs, or a making whose recipe names it (D-1016), in the
- * forms its count takes in a price: „1 energia
- * natury”, „2 energie natury”, „10 energii natury”. The form after 2 to 4 (and 22 to 24, not 12 to
- * 14) is `few`, after 0, 5 and more `many`.
+ * forms its count takes in a price: „1 energia natury”, „2 energie natury”, „10 energii natury”. The
+ * form after 2 to 4 (and 22 to 24, not 12 to 14) is `few`, after 0, 5 and more `many`.
  */
 export const NATURE_ENERGY_NAME = {
   one: "energia natury",
@@ -387,7 +386,7 @@ export const ACTIONS = {
       "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
   },
   // The lighting with the lantern of the mage, for an archetype with no nature energy (D-560). It takes
-  // no use of a tool: the lantern is only asked for.
+  // no use of a tool: on a map the lantern is only asked for, and at the camp it loses minutes (D-1004).
   lanternCampfire: {
     label: "Rozpal latarenką — ognisko",
     group: "fire",

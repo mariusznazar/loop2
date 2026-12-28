@@ -100,6 +100,22 @@ test("„Wytwórz — Latarenka” starts only with the whole price, the lack of
   assert.notEqual(actionRefusal(at({ sticks: 5 }), MAKE), null);
 });
 
+test("the making of a lantern lasts 10 game minutes", () => {
+  const program = programFromRules({
+    condition: { kind: "always" },
+    action: MAKE,
+  });
+  const { run } = newMapRun(
+    forest,
+    3,
+    program,
+    { mapId: "forest", characterId: 1 },
+    { backpack: at().character.backpack },
+  );
+  assert.deepEqual(run.current.activity.action, MAKE, "precondition");
+  assert.equal(run.current.endMinute - run.current.startMinute, 10);
+});
+
 test("the end of the making takes the pieces and the energy together and gives a lantern of 360 minutes", () => {
   const run = at({ energy: 50 });
   const { run: after } = madeAfter(run);

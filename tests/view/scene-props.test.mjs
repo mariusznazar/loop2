@@ -34,8 +34,9 @@ const FROST = 16;
 const FARTHEST_LINE = 122;
 const MAGE_LINE = 136;
 const CREATURE_WIDTH = 64;
-// The envelope that holds each character standing: 25 columns of its 64-pixel frame, 20 to 44 where it
-// faces right and their mirror, 19 to 43, where it faces left, and 34 rows over the line it stands on.
+// The envelope that holds the mage and the craftsman standing, which the cook reaches past: 25 columns
+// of the 64-pixel frame, 20 to 44 where the figure faces right and their mirror, 19 to 43, where it
+// faces left, and 34 rows over the line it stands on.
 const FIGURE = {
   right: { from: 20, to: 45 },
   left: { from: 19, to: 44 },

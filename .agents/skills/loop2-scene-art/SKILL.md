@@ -103,8 +103,8 @@ A task goes through as many steps as its picture needs; most stop at the second.
      place of the mage at it (`mageAt`, `mageFaces`) and the one across it (`across`), and with it the
      movement the resource is gathered in (section "Movements"); `tests/view/scene-props.test.mjs`
      holds where it may stand, that no other resource has its picture, and that each character of
-     `ARCHETYPE_FIGURES` (the mage and the craftsman, and the cook once his figure is in the data) stands
-     in the frame at both places and leave a part of the prop seen. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
+     `ARCHETYPE_FIGURES` (the mage, the cook and the craftsman) stands in the frame at both places and
+     leaves a part of the prop seen. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
      `tests/view/icons.test.mjs`, under the game's own drawings.
 
 ## The three checks

@@ -165,6 +165,23 @@ test("a lighting that lacks the lantern or the sticks at its end takes nothing",
   assertNothing(chestOf(2, [lantern()], { fire: 1 }), null);
 });
 
+// Catches the lantern worn by the end of work that is no lighting with it.
+test("the end of other work of the camp takes nothing from a lantern in the chest", () => {
+  // decision: D-1016 "Lying in the chest it loses none"
+  for (const action of [
+    { kind: "feedCampfire", item: "stick" },
+    { kind: "craft", item: "torch" },
+  ]) {
+    const store = chestOf(3, [lantern(10)], { fire: 100 });
+    store.chest.pieces.fiber = 3;
+    const current = { action, minutes: 5, minutesLeft: 1 };
+    const result = campLanded(store, cook(), campEntry({ current }));
+    assert.equal(result.reason, null, "precondition: the work took hold");
+    assert.ok(result.store.chest.pieces.stick < 3, "precondition");
+    assert.deepEqual(result.store.chestPieces, [lantern(10)], action.kind);
+  }
+});
+
 // Catches minutes taken from a lantern for lying in the chest.
 test("a lantern loses nothing lying in the chest while the fire burns", () => {
   // decision: D-1016 "Lying in the chest it loses none"

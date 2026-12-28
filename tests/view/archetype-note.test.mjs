@@ -6,14 +6,12 @@
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
-import {
-  createCharacter,
-  newGame,
-} from "../../dist/browser/sim/game.js";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createHeadquarters } from "../../dist/browser/view/headquarters.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 
-const NOTE = "Kucharz jeszcze nie gotuje. Potrawy dojdą w jednej z następnych zmian gry.";
+const NOTE =
+  "Kucharz jeszcze nie gotuje. Potrawy dojdą w jednej z następnych zmian gry.";
 // The node order flag of DOM Node.compareDocumentPosition: the other node follows this one.
 const FOLLOWS = 4;
 const NOW = 1_800_000_000_000;
@@ -130,7 +128,11 @@ test("a creation of the cook alone, the one archetype the Understanding holds, s
       understanding: { ...state.understanding, archetypes: ["cook"] },
     };
     const open = await openCreation(page, alone);
-    assert.equal(open.querySelector(".pick-cell"), null, "one archetype: no cell");
+    assert.equal(
+      open.querySelector(".pick-cell"),
+      null,
+      "one archetype: no cell",
+    );
     assert.equal(noteIn(open)?.textContent, NOTE);
   });
 });
@@ -138,7 +140,10 @@ test("a creation of the cook alone, the one archetype the Understanding holds, s
 test("a creation of another archetype shows no sentence at all", async () => {
   // Catches a note drawn for every archetype, or one that stays drawn after the cook's cell is left.
   await withPage(async (page) => {
-    const open = await openCreation(page, teamWith(["craftsman", "elementalMage"]));
+    const open = await openCreation(
+      page,
+      teamWith(["craftsman", "elementalMage"]),
+    );
     assert.equal(noteIn(open), null);
     await press(cellsOf(open)[1]);
     assert.equal(noteIn(open), null, "the mage is picked: no note");

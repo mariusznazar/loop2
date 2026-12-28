@@ -221,24 +221,21 @@ function extractionTool(): ItemId | undefined {
 }
 
 /**
- * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1016),
- * and that of a spell (D-175) with the ranks of „Tańsza
- * otulina” of the character taken off „Otul” (D-363). An action with a target
- * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces and energy of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and „Przekuj” by one piece of it, „Napraw” by the piece the mark
- * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
- * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
- * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
- * „Skrzesaj” as „Zapal” with the same target, and one
- * use of the flint; the bare verb, with no target, uses up no piece,
- * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
- * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a
- * material as its target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”,
- * and „Rozłup” by the pickaxe it breaks (D-953, D-954). A strike has no
- * price, whatever its target, and nor does any action of walking, gathering or any other of combat
- * but „Ucisk” and „Rzuć”.
- * Pure.
+ * The price of an action for a character of `skills`, as the data gives it: what crafting and lighting
+ * a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1016), and
+ * that of a spell (D-175) with the ranks of „Tańsza otulina” of the character taken off „Otul” (D-363).
+ * An action with a target is priced by it, given as `item`: „Wytwórz” by the recipe's pieces and energy
+ * of its target, „Wyrzuć”, „Zjedz”, „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and
+ * „Przekuj” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
+ * (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its target, also with none (D-792),
+ * „Naostrz” by the piece the mark of sharpening of its target's row names (D-561), „Załataj” by the
+ * fibre the mark of patching of its target's row names (D-561); „Skrzesaj” as „Zapal” with the same
+ * target, and one use of the flint; the bare verb, with no target, uses up no piece, and the bare
+ * „Zapal” takes no nature energy either, since its whole price is read at its target (D-363). An item
+ * that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a material as its
+ * target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”, and „Rozłup” by
+ * the pickaxe it breaks (D-953, D-954). A strike has no price, whatever its target, and nor does any
+ * action of walking, gathering or any other of combat but „Ucisk” and „Rzuć”. Pure.
  */
 export function actionPrice(
   kind: Action["kind"],

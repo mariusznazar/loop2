@@ -113,7 +113,7 @@ export type GameEvent =
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1016). */
-  | { kind: "lanternWentOut"; minute: number }
+  | { kind: "lanternWentOut"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
   | { kind: "moved"; minute: number; from: Hex; to: Hex }
   | { kind: "characterDied"; minute: number; cause: DeathCause }
@@ -620,9 +620,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
   const minute = run.minute + 1;
   const lamps = burnedLanterns(run.character);
-  const lampEvents = Array.from({ length: lamps.wentOut }, (): GameEvent => ({
+  const lampEvents = lamps.wentOut.map((item): GameEvent => ({
     kind: "lanternWentOut",
     minute,
+    item,
   }));
   if (run.activeCombat) {
     const world = worldMinute(run, map, minute);

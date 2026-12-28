@@ -43,21 +43,30 @@ function targetCell(state, action, item) {
 
 test("in a map run of a mage „Rozpal latarenką — ognisko” stands greyed with „robi to kucharz”", () => {
   const cell = actionCell(inForestAs("elementalMage"), "lanternCampfire");
-  assert.ok(cell, "the cell of „Rozpal latarenką — ognisko” stands in the pick");
+  assert.ok(
+    cell,
+    "the cell of „Rozpal latarenką — ognisko” stands in the pick",
+  );
   assert.equal(cell.greyed, true);
   assert.equal(cell.reason, "robi to kucharz");
 });
 
 test("in a map run of a craftsman „Rozpal latarenką — ognisko” stands open", () => {
   const cell = actionCell(inForestAs("craftsman"), "lanternCampfire");
-  assert.ok(cell, "the cell of „Rozpal latarenką — ognisko” stands in the pick");
+  assert.ok(
+    cell,
+    "the cell of „Rozpal latarenką — ognisko” stands in the pick",
+  );
   assert.equal(cell.greyed, false);
   assert.equal(cell.reason, null);
 });
 
 test("in a map run of a cook „Rozpal latarenką — ognisko” stands open", () => {
   const cell = actionCell(inForestAs("cook"), "lanternCampfire");
-  assert.ok(cell, "the cell of „Rozpal latarenką — ognisko” stands in the pick");
+  assert.ok(
+    cell,
+    "the cell of „Rozpal latarenką — ognisko” stands in the pick",
+  );
   assert.equal(cell.greyed, false);
   assert.equal(cell.reason, null);
 });
@@ -82,7 +91,10 @@ test("in a camp program „Rozpal latarenką — ognisko” shows neither „rob
   // The camp program names no character, so no archetype's reason stands on the cell (D-289).
   const state = { ...newKnowingGame(), understanding: fullUnderstanding() };
   const cell = actionCell(state, "lanternCampfire", "camp");
-  assert.ok(cell, "the cell of „Rozpal latarenką — ognisko” stands in the camp's pick");
+  assert.ok(
+    cell,
+    "the cell of „Rozpal latarenką — ognisko” stands in the camp's pick",
+  );
   assert.equal(cell.greyed, false);
   assert.equal(cell.reason, null);
 });

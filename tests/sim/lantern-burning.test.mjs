@@ -52,8 +52,8 @@ test("each lantern of the backpack loses a minute, and the one at its last leave
   assert.deepEqual(
     after.events.filter((event) => event.kind === "lanternWentOut"),
     [
-      { kind: "lanternWentOut", minute: 1 },
-      { kind: "lanternWentOut", minute: 1 },
+      { kind: "lanternWentOut", minute: 1, item: "lantern" },
+      { kind: "lanternWentOut", minute: 1, item: "lantern" },
     ],
   );
   assert.ok(!kinds(after.events).includes("pieceBroke"));
@@ -125,7 +125,7 @@ test("a backpack with no lantern comes back the very one it was", () => {
   const burnt = burnedLanterns(character);
   assert.equal(burnt.character, character);
   assert.equal(burnt.character.backpack, character.backpack);
-  assert.equal(burnt.wentOut, 0);
+  assert.deepEqual(burnt.wentOut, []);
 });
 
 test("a lantern burns down in the map run of an earning loop", () => {
