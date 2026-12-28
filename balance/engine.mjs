@@ -18,6 +18,7 @@ import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { CAMPFIRE } from "../dist/browser/sim/data/campfire.js";
 import { CONDITIONS } from "../dist/browser/sim/data/conditions.js";
 import { CREATURES } from "../dist/browser/sim/data/creatures.js";
+import { FURNACE } from "../dist/browser/sim/data/furnace.js";
 import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
@@ -64,7 +65,7 @@ export function fullUnderstanding() {
     trees: Object.keys(SKILLS),
     actions: Object.keys(ACTIONS),
     conditions: Object.keys(CONDITIONS),
-    items: [...Object.keys(ITEMS), CAMPFIRE.id],
+    items: [...Object.keys(ITEMS), CAMPFIRE.id, FURNACE.id],
     creatures: Object.keys(CREATURES),
     archetypes: Object.keys(ARCHETYPES),
   };
