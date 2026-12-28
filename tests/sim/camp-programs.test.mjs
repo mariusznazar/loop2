@@ -267,12 +267,9 @@ test("the actions whose words speak of a map have words of their own at the camp
       "Wytwarza przedmiot z rzeczy w skrzynce według jego przepisu.",
     ],
   );
-  for (const kind of ["eat", "feedCampfire"])
-    assert.equal(description(kind, "camp"), description(kind, "map"));
-  assert.notEqual(
-    description("lightCampfire", "map"),
-    description("lightCampfire", "camp"),
-  );
+  assert.equal(description("eat", "camp"), description("eat", "map"));
+  for (const kind of ["lightCampfire", "feedCampfire"])
+    assert.notEqual(description(kind, "map"), description(kind, "camp"));
 });
 
 test("a camp program refuses a trip plan", () => {
