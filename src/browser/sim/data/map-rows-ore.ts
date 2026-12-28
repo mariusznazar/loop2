@@ -32,7 +32,7 @@ export const ORE_ROWS = {
       "Cztery godziny bez jednej zmiany programu i osiem rud odłupanych ze skały, na której nie ma czym ostrzyć.",
     completionText: "Zbocze — żleb rozwiązane",
     opensAfter: "slope",
-    keepsOut: ["ore", "pickaxe"],
+    keepsOut: ["ore", "pickaxe", "ironPickaxe"],
     measuredBy: "craftsman",
   },
   slopeGully2: {

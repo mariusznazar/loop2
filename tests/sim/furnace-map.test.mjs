@@ -72,7 +72,7 @@ function openedFor(minutes) {
   return state;
 }
 
-test("Zbocze — stary piec asks for a sword made at its furnace and a streak of 240, and keeps out swords and ore", () => {
+test("Zbocze — stary piec asks for a sword made at its furnace and a streak of 240, and keeps out swords, ore and iron pickaxes", () => {
   // decision: D-997 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
   assert.ok("slopeFurnace" in MAPS, "precondition: the map stands in the data");
   // Its look is judged by eye and held by no number.
@@ -104,7 +104,7 @@ test("Zbocze — stary piec asks for a sword made at its furnace and a streak of
       "Cztery godziny bez jednej zmiany programu i miecz z rudy, zrobiony w starym piecu, który trzeba rozpalić i podtrzymywać.",
     completionText: "Zbocze — stary piec rozwiązane",
     opensAfter: "slopeGully",
-    keepsOut: ["sword", "ore"],
+    keepsOut: ["sword", "ore", "ironPickaxe"],
     measuredBy: "craftsman",
   });
 });
@@ -114,11 +114,8 @@ test("Zbocze — stary piec stands right after Zbocze — żleb II and before La
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("slopeFurnace");
   assert.ok(at >= 0, "precondition: the map stands in the data");
-  assert.deepEqual(ids.slice(at - 1, at + 2), [
-    "slopeGully2",
-    "slopeFurnace",
-    "forestLair",
-  ]);
+  assert.equal(ids[at - 1], "slopeGully2");
+  assert.ok(ids.indexOf("forestLair") > at);
 });
 
 test("a map run with a lit furnace comes back from a save as it was", () => {

@@ -297,6 +297,8 @@ const REGISTER = {
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
+    "slopeLong",
+    "slopeForge",
     "forestLair",
     "forestRavine",
     "deadZone",

@@ -30,7 +30,7 @@ test("Zbocze — żleb is a map of ore without stone that Zbocze opens, measured
       "Cztery godziny bez jednej zmiany programu i osiem rud odłupanych ze skały, na której nie ma czym ostrzyć.",
     completionText: "Zbocze — żleb rozwiązane",
     opensAfter: "slope",
-    keepsOut: ["ore", "pickaxe"],
+    keepsOut: ["ore", "pickaxe", "ironPickaxe"],
     measuredBy: "craftsman",
   });
 });
@@ -62,20 +62,19 @@ test("Zbocze — żleb II is Zbocze — żleb with nine pieces of ore, opened by
       "Cztery godziny bez jednej zmiany programu i dziewięć rud odłupanych ze skały, na której nie ma czym ostrzyć.",
     completionText: "Zbocze — żleb II rozwiązane",
     opensAfter: "slopeGully",
-    keepsOut: ["ore", "pickaxe"],
+    keepsOut: ["ore", "pickaxe", "ironPickaxe"],
     measuredBy: "craftsman",
   });
 });
 
-test("Zbocze — żleb and its rung stand right after the last order map, before Zbocze — stary piec and Las — matecznik", () => {
+test("Zbocze — żleb and its rung stand right after the last order map, before the maps with a furnace", () => {
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("slopeGully");
   assert.ok(at >= 0, "precondition: the map stands in the data");
-  assert.deepEqual(ids.slice(at - 1, at + 4), [
+  assert.deepEqual(ids.slice(at - 1, at + 3), [
     "forestWolfTrail2",
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
-    "forestLair",
   ]);
 });
