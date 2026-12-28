@@ -112,6 +112,21 @@ test("a satiety, an energy and a number to leave above the limits of the data lo
   assert.equal(loaded.state.camp.leaveAtLeast.stick, 61);
 });
 
+test("an action under way that no camp program may hold loads as it stands", () => {
+  // invariant: save-version
+  // decision: D-213 "The load refuses a document only where it is badly formed — a key missing, foreign or not its own, a number of a wrong type or out of its range, an identifier the game's data do not hold, a reference the simulation follows that leads nowhere, a hole in a list, or a count of pieces other than the pieces in the places they stand in — and it loads as it stands a well-formed game state that today's rules and data of the game would not make, trimming and repairing nothing."
+  const loaded = loadSavedGame(
+    withCamp(
+      (camp) => (camp.characters[1].current.action = { kind: "wander" }),
+    ),
+  );
+  assert.deepEqual(loaded.state?.camp.characters[1].current, {
+    action: { kind: "wander" },
+    minutes: 5,
+    minutesLeft: 5,
+  });
+});
+
 const first = (camp) => camp.characters[1];
 const line = (camp) => camp.report[0];
 /** Puts `value` under `key` as an own key, `__proto__` included. */
@@ -144,8 +159,6 @@ const REFUSED = {
   "minutes left below 1": (camp) => (first(camp).current.minutesLeft = 0),
   "minutes of an action of no whole number": (camp) =>
     (first(camp).current.minutes = 5.5),
-  "an action of no camp program": (camp) =>
-    (first(camp).current.action = { kind: "explore" }),
   "an action on an item unknown": (camp) =>
     (first(camp).current.action.item = "nothing"),
   "a stop of no kind": (camp) => (first(camp).stop = { kind: "sleep" }),

@@ -15,7 +15,6 @@ import {
   type BranchId,
   type SkillId,
 } from "./data/skills.js";
-import { programTakesAction } from "./camp-programs.js";
 import { fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
@@ -1932,12 +1931,15 @@ function campStop(value: unknown): CampStop {
   return CAMP_STOPS[oneOf(own(plainObject(value), "kind"), CAMP_STOPS)](value);
 }
 
-/** The action under way at the camp: one a camp program may hold, its minutes left within its own. */
+/**
+ * The action under way at the camp, its minutes left within its own. Whether a camp program may hold
+ * it is not compared, since a change of the camp's lists would otherwise refuse a save the game wrote
+ * (D-213).
+ */
 function campAction(value: unknown): CampCharacter["current"] {
   if (value === null) return null;
   const read = fields(value, ["action", "minutes", "minutesLeft"]);
   const doing = action(read.action);
-  if (!programTakesAction("camp", doing.kind)) refuse();
   const minutes = count(read.minutes);
   const minutesLeft = identity(read.minutesLeft);
   if (minutesLeft > minutes) refuse();
