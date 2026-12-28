@@ -2,8 +2,8 @@
  * The screen Siedziba (D-502, D-282, D-276, D-287, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447,
  * D-184, D-330, D-389, D-27): at the top, over the title and the tabs, the picture band, a picture of the
  * campfire, the chest and the characters at the camp (`camp.tsx`); under it the title „Siedziba” with one
- * sentence under it that says what the place is; while the report on earning loops holds a line, the row
- * of its sentence that counts the earning loops, with „Zamknij”; the bar of the tabs „Drużyna” and
+ * sentence under it that says what the place is; while the report after being away holds a line, the row
+ * of its sentence, which counts the earning loops or speaks of the camp (D-1000), with „Zamknij”; the bar of the tabs „Drużyna” and
  * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
  * a section in it; and, last on the screen, the link „Autorzy grafiki”, which opens the credits of the
  * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
@@ -47,6 +47,7 @@ import {
   CHEST_FULL_TEXT,
   reportChestFull,
   reportSummary,
+  type ReportSummary,
 } from "./away-report.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -86,7 +87,7 @@ export type HeadquartersControls = {
   create: (name: string, archetype: ArchetypeId) => void;
   /** Stops a character's earning loop at once. */
   stop: (characterId: CharacterId) => void;
-  /** Closes the whole report on earning loops (D-246). */
+  /** Closes the whole report after being away (D-246, D-1000). */
   closeReport: () => void;
   /** Takes the practice waiting at a character's earning loop with „Odbierz” (D-189). */
   takePractice: (characterId: CharacterId) => void;
@@ -202,15 +203,22 @@ function teamCounter(count: number): string {
 }
 
 type ReportProps = {
-  state: Pick<GameState, "awayReport" | "team">;
+  state: Pick<GameState, "awayReport" | "team" | "camp">;
   onClose: () => void;
   sectionRef: RefObject<HTMLElement | null>;
 };
 
+/** The role the sentence of the report stands in, as its class. */
+function toneOf({ danger, warning }: ReportSummary): string {
+  if (danger) return "danger";
+  return warning ? "warning" : "positive";
+}
+
 /**
- * The row of the report on earning loops above the tabs (D-246): the sentence that counts the earning
- * loops, in `danger` where one stopped and in `positive` otherwise, „Skrzynka jest pełna.” in `warning`
- * where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the
+ * The row of the report above the tabs (D-246, D-1000): the sentence that counts the earning loops, in
+ * `danger` where one stopped and in `positive` otherwise, or with lines of the camp alone the sentence
+ * of the camp, in `warning` where its work stood and in `positive` otherwise, „Skrzynka jest pełna.” in
+ * `warning` where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the
  * report stand in the cards of their characters. The row stays in the page, hidden and empty, while
  * the report holds no line.
  */
@@ -224,13 +232,7 @@ function AwayReport({ state, onClose, sectionRef }: ReportProps) {
     >
       {summary === null ? null : (
         <>
-          <p
-            className={
-              summary.danger
-                ? "away-report-summary danger"
-                : "away-report-summary positive"
-            }
-          >
+          <p className={`away-report-summary ${toneOf(summary)}`}>
             {summary.text}
           </p>
           {reportChestFull(state.team.chest) ? (
@@ -423,6 +425,9 @@ type Drawn = {
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
+  /** The lines of the camp in the report, and the numbers to leave, which the words of a stop name. */
+  campReport: GameState["camp"]["report"];
+  leaveAtLeast: GameState["camp"]["leaveAtLeast"];
   /** The plaque of the resurrection with its explanation, as the moment gives it. */
   plaque: string;
 };
@@ -442,6 +447,8 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
     awayReport: state.awayReport,
+    campReport: state.camp.report,
+    leaveAtLeast: state.camp.leaveAtLeast,
     plaque: JSON.stringify(resurrectionPlaque(state.team, nowMs)),
   };
 }
@@ -469,6 +476,8 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
+    one.campReport === other.campReport &&
+    one.leaveAtLeast === other.leaveAtLeast &&
     one.plaque === other.plaque
   );
 }

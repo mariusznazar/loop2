@@ -71,10 +71,15 @@ const entriesOf = (
   awayReport,
   waiting = {},
   characterId = awayReport[0]?.characterId ?? 1,
-) => reportLinesOf({ awayReport, loops: loopsOf(waiting) }, characterId);
+) =>
+  reportLinesOf(
+    { awayReport, loops: loopsOf(waiting), camp: game().camp },
+    characterId,
+  );
 
 /** The sentence above „Drużyna” for the report `awayReport` of the team of Ala, Ola and Ela. */
-const summaryOf = (awayReport) => reportSummary({ team: team(), awayReport });
+const summaryOf = (awayReport) =>
+  reportSummary({ team: team(), awayReport, camp: game().camp });
 
 test("importing the report touches no DOM: Node has no document and the import succeeded", () => {
   assert.equal(typeof globalThis.document, "undefined");

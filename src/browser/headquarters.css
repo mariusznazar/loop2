@@ -1,7 +1,7 @@
 /*
  * The stylesheet of the screen Siedziba (D-421): the picture band at the top, the title with its sentence,
  * the tabs „Drużyna” and „Skrzynka” with the card of each, the cards of the team and the chest, the report
- * on earning loops, the tile „+ nowa postać” and the link „Autorzy grafiki” at the foot. The window of the
+ * after being away, the tile „+ nowa postać” and the link „Autorzy grafiki” at the foot. The window of the
  * credits and the folded credits of the login card stand in credits.css. The characters of the picture band
  * are standing figures, which standing-figure.css animates; its fire is animated by a rule that stands in
  * styles.css with the keyframes both use. The page links this file
@@ -85,7 +85,7 @@
 }
 
 /*
- * The screen under the picture band: its title with its sentence, the report on earning loops and the
+ * The screen under the picture band: its title with its sentence, the report after being away and the
  * tabs with the card of the chosen one, one under the other, apart by the gap of the cards, with no block
  * round them; the card stands in styles.css.
  */
@@ -147,9 +147,9 @@
 }
 
 /*
- * The row of the report on earning loops above the tabs (D-246): the sentence that counts the earning
- * loops, in `danger` where one stopped and in `positive` otherwise, „Skrzynka jest pełna.” in `warning`
- * after it, and „Zamknij”, in one line that wraps (D-39).
+ * The row of the report above the tabs (D-246, D-1000): its sentence, in `danger` where a loop stopped,
+ * in `warning` where the work at the camp stood and in `positive` otherwise, „Skrzynka jest pełna.” in
+ * `warning` after it, and „Zamknij”, in one line that wraps (D-39).
  */
 .away-report {
   display: flex;
@@ -169,6 +169,10 @@
 
 .away-report-summary.positive {
   color: var(--positive);
+}
+
+.away-report-summary.warning {
+  color: var(--warning);
 }
 
 .away-report-full {
