@@ -120,8 +120,8 @@ test("a trace names the item of an action that starts with an item as its target
 });
 
 test("the trace names the going out of the furnace of the map once", () => {
-  // No map of the game holds a furnace yet, so the case puts one on a map the craftsman measures,
-  // which alone can light it. Two sticks allow one lighting, so the furnace goes out once.
+  // The case puts a furnace on a map the craftsman measures, who alone can light it. Two sticks
+  // allow one lighting, so the furnace goes out once.
   const lighting = program({
     take: [
       ["stick", 2],
@@ -152,6 +152,16 @@ test("the trace names the going out of the furnace of the map once", () => {
       1,
       traced.lines.join("\n"),
     );
+    // The furnace is the only fire of this program.
+    assert.ok(traced.lines.some((line) => /furnace=[1-9]/.test(line)));
+    const measured = runOnce({
+      mapId: "forestGlade",
+      program: lighting,
+      seed: 1,
+      chest: { stick: 2, flint: 1 },
+      capMinutes: 150,
+    });
+    assert.notEqual(measured.firstFire, null);
   } finally {
     delete MAPS.forestGlade.furnace;
   }

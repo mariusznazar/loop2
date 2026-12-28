@@ -31,6 +31,7 @@ import {
 } from "../../dist/browser/sim/saved-game.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { DOCUMENTS } from "./saved-game-documents.mjs";
 import {
   DOCUMENT,
   editedAt,
@@ -102,8 +103,8 @@ const withCarrierCount = (backpack) => ({
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
-// saved game state of the current version exists anywhere. The furnace of their map runs is null, as no
-// map of the data places one (D-991).
+// saved game state of the current version exists anywhere. The furnace of their map runs is null, as their
+// maps place none (D-991); `saved-game-documents.mjs` holds the document with a furnace.
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
 function tile(col, row, q, revealed, stock) {
@@ -279,6 +280,16 @@ test("a document of the current version loads into the state it describes", () =
   assert.deepEqual(loadSavedGame(structuredClone(HEADQUARTERS)), {
     ok: true,
     state: HEADQUARTERS.game,
+  });
+});
+
+test("a document of the current version with the furnaces of its map runs loads with them", () => {
+  // invariant: save-version
+  const document =
+    DOCUMENTS["a run by the furnace of its map and a loop by one"];
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
   });
 });
 

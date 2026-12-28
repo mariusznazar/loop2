@@ -67,7 +67,8 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 35 is raised once, for the furnace of a map and what
+ * optional branch the game state has but the furnace of a map run, which `saved-game-documents.mjs`
+ * fills. Version 35 is raised once, for the furnace of a map and what
  * comes with it, the furnace of a map run first, and until the change that raises it reaches a server
  * no saved game outside that change holds it, so until then this document may be rewritten under it
  * without a further raise; from then on every change of the shape raises the version (D-206).

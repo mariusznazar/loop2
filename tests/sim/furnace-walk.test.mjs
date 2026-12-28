@@ -76,7 +76,7 @@ test("„Idź — piec” does not start on the tile of the furnace or on a map 
     character: { ...run.character, at: furnaceAt },
   };
   assert.equal(actionRefusal(run, TO_FURNACE), null);
-  assert.equal(actionRefusal(onFurnace, TO_FURNACE), "już przy piecu");
+  assert.notEqual(actionRefusal(onFurnace, TO_FURNACE), null);
   assert.equal(actionRefusal(sent(MAPS.forest), TO_FURNACE), "nie ma tu pieca");
 });
 

@@ -299,7 +299,8 @@ function observeMinute(observation, before, after) {
     observation.firstStreakLoss = after.minute;
   if (
     observation.firstFire === null &&
-    after.campfires.some((campfire) => campfire.minutesLeft > 0)
+    (after.campfires.some((campfire) => campfire.minutesLeft > 0) ||
+      after.furnace?.minutesLeft > 0)
   ) {
     observation.firstFire = after.minute;
     observation.healthAtFirstFire = after.body.health;

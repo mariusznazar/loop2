@@ -14,7 +14,7 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 
-// No map of the game holds a furnace, so the cases compose their own.
+// The cases compose their own map with a furnace.
 const withFurnace = { ...MAPS.forest, furnace: { col: 2, row: 1 } };
 const furnaceAt = offsetToAxial(2, 1);
 const REKINDLE = { kind: "rekindleFurnace" };

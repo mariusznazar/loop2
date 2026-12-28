@@ -1,6 +1,5 @@
 // The furnace on the running scene: where the drawing holds it, which of its two frames shows, where it
-// lies among the figures and which light it casts. No map holds a furnace yet, so each case puts one in
-// the map run. Every place, file and frame is written out here.
+// lies among the figures and which light it casts. Each case puts a furnace in the map run. Every place, file and frame is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Scene } from "three";

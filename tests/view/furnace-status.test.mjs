@@ -1,6 +1,5 @@
 // The furnace of a map in the chronicle and in the body row: the entry of a furnace going out and the
-// words of the explanation of temperature on its tile. No map of the game holds a furnace yet, so
-// each case composes its own.
+// words of the explanation of temperature on its tile. Each case composes its own map with a furnace.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

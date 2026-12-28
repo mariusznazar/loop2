@@ -306,9 +306,6 @@ const EMPTY_IN_EVERY_SAVE = [
   // A loop's run that ended does not load; the reader pays no practice for one all the same.
   "game.loops.*.run.death",
   "game.loops.*.run.completion",
-  // Null until a map of the data holds a furnace (D-991).
-  "game.run.furnace",
-  "game.loops.*.run.furnace",
 ];
 
 /** What is wrong with the observed fields against the rows, each failure with the field's name. */

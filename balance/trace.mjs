@@ -22,7 +22,7 @@ import {
   startOf,
 } from "./engine.mjs";
 
-/** The line of one game minute: its number, the body, the energy, the streak, fire, pack, place and text. */
+/** The line of one game minute: its number, the body, the energy, the streak, fire, furnace, pack, place and text. */
 function lineOf(run, text) {
   const { body } = run;
   const fire = run.campfires.map((campfire) => campfire.minutesLeft).join("/");
@@ -39,6 +39,7 @@ function lineOf(run, text) {
     `E=${run.natureEnergy.toFixed(0)}`,
     `streak=${run.streak}`,
     `fire=[${fire}]`,
+    ...(run.furnace ? [`furnace=${run.furnace.minutesLeft}`] : []),
     `pack=[${pack}]`,
     `at=${q},${r}`,
     `:: ${text}`,

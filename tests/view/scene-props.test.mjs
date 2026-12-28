@@ -129,12 +129,13 @@ test("the data of the furnace give the size of a frame of its file, which holds 
 });
 
 test("a character at the furnace reaches it and is whole in the frame", () => {
-  const { mageAt, mageFaces } = SCENE_FURNACE;
+  const { picture, mageAt, mageFaces } = SCENE_FURNACE;
   const box = boxOf(SCENE_FURNACE);
   const figure = figureAt(mageAt, mageFaces);
   const between =
     mageFaces === "right" ? box.left - figure.right : figure.left - box.right;
   assert.ok(between <= 0, `${between} px short of it`);
+  assert.ok(-between < picture.width / 2, `${-between} px over it`);
   assert.ok(figure.left >= 0 && figure.right <= SCENE.width);
 });
 

@@ -18,7 +18,7 @@ import { laidRun } from "./order-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
-// No map of the game holds a furnace, so the cases compose their own.
+// The cases compose their own map with a furnace.
 const withFurnace = { ...MAPS.forest, furnace: { col: 2, row: 1 } };
 const furnaceAt = offsetToAxial(2, 1);
 const beside = offsetToAxial(0, 3);
@@ -126,6 +126,20 @@ test("the sword in the hand is never taken", () => {
   assert.equal(finishUse(run, REFORGE, BOUGHT, []), run);
 });
 
+test("„Przekuj — miecz” reads and takes no worn piece that is not a sword", () => {
+  const flint = {
+    kind: "flint",
+    numbers: { shortening: 0, uses: 60 },
+    wear: 50,
+  };
+  const made = reforged(at({ swords: [flint, sword(20)] }));
+  assert.deepEqual(made.run.character.backpackPieces, [flint]);
+  assert.equal(
+    actionRefusal(at({ swords: [flint, sword(3)] }), REFORGE),
+    "za małe zużycie: 3 z 20 ciosów",
+  );
+});
+
 test("the room for the ore is counted with the sword gone from the backpack", () => {
   // decision: D-993 "It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore."
   const cap = backpackCap(at({}).character);
@@ -207,4 +221,14 @@ test("a rule asking for ore that „Przekuj” gives back has no fault of its th
   };
   assert.equal(faultOfForge(chip, forge), "threshold");
   assert.equal(faultOfForge(chip, forge, reforge), undefined);
+  // The sword gives back ore and no other item.
+  const gatherFiber = {
+    condition: { kind: "itemBelow", item: "fiber", value: 2 },
+    action: { kind: "gather", resource: "fiber" },
+  };
+  const rope = {
+    condition: { kind: "always" },
+    action: { kind: "craft", item: "rope" },
+  };
+  assert.equal(faultOfForge(gatherFiber, rope, reforge), "threshold");
 });

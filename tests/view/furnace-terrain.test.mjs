@@ -1,5 +1,5 @@
 // The furnace of a map on the drawing of the game map, in the list of revealed tiles and on the page of
-// the map. No map holds a furnace yet, so each case puts one in the map run or in the data of a map.
+// the map. Each case puts a furnace in the map run or in the data of a map.
 // Every place, file and text is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";

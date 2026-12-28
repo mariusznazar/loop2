@@ -1,7 +1,6 @@
 // What a furnace brings into the Understanding (D-118, D-121, D-996): the first game minute on a
 // map with a furnace brings the furnace itself, and a finished lighting of it is a revealing event
-// of its own. No map of the game holds a furnace yet, so the cases that play a game lay one on Las
-// for their own time.
+// of its own. The cases that play a game lay a furnace on Las for their own time.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";

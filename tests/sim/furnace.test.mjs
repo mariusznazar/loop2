@@ -1,5 +1,5 @@
 // The furnace of a map (D-991, D-992, D-993): where a map run holds it, how it burns out into
-// embers and what it warms. No map of the game holds one yet, so each case composes its own.
+// embers and what it warms. Each case composes its own map with a furnace.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeMaps, MAPS } from "../../dist/browser/sim/data/maps.js";

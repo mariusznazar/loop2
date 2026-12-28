@@ -1,6 +1,6 @@
 // The actions and the conditions of the furnace in the rule panel's picks: what the two conditions suggest,
 // who sees the work of the furnace greyed, the prices at the cells and the targets, and the notes under
-// the targets of „Dołóż do pieca”. No map of the game holds a furnace yet, and the picks ask for none.
+// the targets of „Dołóż do pieca”. The picks ask for no map with a furnace.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
@@ -121,6 +121,7 @@ test("a target of „Dołóż do pieca”, „Przekuj” and „Wytwórz — mie
 });
 
 test("a fuel of „Dołóż do pieca” carries the note of what the backpack holds, as one of „Zasil” does", () => {
+  // decision: D-306 "In the second step of the pick of an action each target that may be picked stands with a note under its name of what the map run holds of it"
   const state = inForest("craftsman");
   const held = withCharacter(state, {
     backpack: { ...state.run.character.backpack, stick: 3 },
