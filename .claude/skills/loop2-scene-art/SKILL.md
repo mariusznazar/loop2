@@ -102,7 +102,8 @@ A task goes through as many steps as its picture needs; most stop at the second.
    - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place, the
      place of the mage at it (`mageAt`, `mageFaces`) and the one across it (`across`), and with it the
      movement the resource is gathered in (section "Movements"); `tests/view/scene-props.test.mjs`
-     holds where it may stand, that no other resource has its picture, and that both characters stand
+     holds where it may stand, that no other resource has its picture, and that each character of
+     `ARCHETYPE_FIGURES` (the mage and the craftsman, and the cook once his figure is in the data) stands
      in the frame at both places and leave a part of the prop seen. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
      `tests/view/icons.test.mjs`, under the game's own drawings.
 
@@ -229,8 +230,9 @@ A thing worn on the body is one whose item has `head`, `torso`, `legs`, `secondH
 6. Run `npm run drawings` and look at the characters in the outfits that hold the new thing.
 7. Run the tests that name what is missing: `tests/view/worn-coverage.test.mjs` (an item with no layer,
    or a part it is not drawn on), `tests/mage-sprites.test.mjs` (a pixel outside its place, a file
-   that differs from the materials), `tests/cook-sprites.test.mjs` (the same for the files of the cook)
-   and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
+   that differs from the materials), `tests/cook-sprites.test.mjs` (only a file of the cook that differs
+   from the materials, and the standing cook outside columns 16 to 47 or rows 30 to 63; a pixel of a worn
+   thing outside its place is not caught for the cook as it is for the others) and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
    Add the thing to the lists written by hand in `tests/view/scene-pictures.test.mjs` (`GAME_LAYERS`),
    `tests/view/standing-figure.test.mjs` (`LAYERS`), `tests/view/drawings-list.test.mjs` (`LAYERS`) and
    `tests/view/drawings-page.test.mjs` (the outfits offered).
@@ -370,7 +372,7 @@ A character's figure is a row of `ARCHETYPE_FIGURES` in `src/browser/sim/data/fi
   or `null` for a part painted into the body cells. A part that is `null` is not drawn apart, and
   neither is a thing in the hand of such an arm.
 
-The mage and the craftsman draw all six parts apart, so the head and the legs show as the movement
+The mage, the craftsman and the cook draw all six parts apart, so the head and the legs show as the movement
 names them. The lowest row of the torso and the legs stands on the ground, and nothing holds the head
 above it: of a figure lying down, look on the page whether the head and the brim of the mage's hat stay
 above the ground, and name another drawing of the head where they do not.

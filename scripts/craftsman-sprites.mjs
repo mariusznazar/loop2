@@ -21,9 +21,10 @@
 // 4. Add the item's entry, `layer("<name>")`, to `worn` in `src/browser/sim/data/worn-things.ts`.
 // 5. Name its six files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
 // 6. Look at it on the drawings page (`npm run drawings`).
-// 7. Run `worn-coverage` and `icons` of `tests/view/` and `tests/mage-sprites.test.mjs`, which name
-//    what is missing, and add it to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and
-//    `drawings-page` there.
+// 7. Run `worn-coverage` and `icons` of `tests/view/`, `tests/mage-sprites.test.mjs` and
+//    `tests/cook-sprites.test.mjs`, which name what is missing (the cook's test catches only a file
+//    that differs from its materials and a standing cook outside its columns and rows), and add it
+//    to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and `drawings-page` there.
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makePictures, reportOf } from "./mage-sprites.mjs";
 
