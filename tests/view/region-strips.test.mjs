@@ -820,9 +820,10 @@ test("a circle the search does not find stands dimmed in its colour mixed with p
 });
 
 // Breaks: a search that finds by anything but a fragment of the map's name or of one of its resources,
-// that is case-sensitive, does not trim the text, folds the Polish letters, or dims at no text.
-test("the search finds an open map by a fragment of its name or of the name of a resource, whatever the case, and folds no Polish letter", async () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+// that is case-sensitive, does not trim the text, tells a Polish letter from the plain one, or dims at
+// no text.
+test("the search finds an open map by a fragment of its name or of the name of a resource, whatever the case, with Polish letters taken for plain ones", async () => {
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   await withPage(async (page) => {
     withStylesheets(page);
     const states = async (query) => {
@@ -857,9 +858,10 @@ test("the search finds an open map by a fragment of its name or of the name of a
     assert.equal(await states("głębiej"), "--+-+", "by the name of the map");
     assert.equal(
       await states("glebiej"),
-      "-----",
-      "„ł” and „ę” are not folded into „l” and „e”",
+      "--+-+",
+      "„ł” and „ę” are found by „l” and „e”",
     );
+    assert.equal(await states("glebiejx"), "-----", "no name holds the text");
   });
 });
 

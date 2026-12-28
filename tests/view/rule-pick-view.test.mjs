@@ -16,6 +16,7 @@
 // The columns and the look are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { inEveryKind, showKindOf } from "./thing-kinds.mjs";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -351,10 +352,10 @@ test("a click on the row of a condition unfolds under it the names of the four g
 // Breaks: a name of a group that changes the rule, a group that does not change the cells, or a group
 // pick that moves the pick to the number field; a pick in another group that leaves the row on the old
 // kind or moves on to the number.
-// Breaks: a search field or a row „ostatnio” put above the cells of the pick of conditions, or a value
+// Breaks: a search field or a row „ostatnio” put above the cells of the conditions, or a value
 // such as „teraz 3” put beside a condition, in its row or in the open pick, outside a map run.
-test("the open pick of conditions holds no field to type text in, no row „ostatnio” and no current value", async () => {
-  // decision: D-299 "The pick of the rule panel holds no search field and no row of recent picks"
+test("the open pick of conditions holds no field over the conditions, no row „ostatnio” and no current value", async () => {
+  // decision: D-299 "The pick of a thing in the rule panel holds a search field where it shows more than eight things, the greyed ones counted, and none where it shows eight or fewer; the picks of an action and of a condition hold none, and no pick of the rule panel holds a row of recent picks."
   // decision: D-300 "No current value, such as „teraz 3”, stands beside a condition"
   for (const held of [STICKS_BELOW_8, COLD, ALWAYS]) {
     await withPage(async (page) => {
@@ -365,8 +366,10 @@ test("the open pick of conditions holds no field to type text in, no row „osta
         [...panelOf(page.root).querySelectorAll("input")].map(
           (input) => input.type,
         ),
-        held === STICKS_BELOW_8 || held === COLD ? ["number"] : [],
-        "the number of the condition is the only field",
+        { [STICKS_BELOW_8.kind]: ["number", "text"], [COLD.kind]: ["number"] }[
+          held.kind
+        ] ?? [],
+        "the number of the condition and the search of its things are the only fields",
       );
       assert.doesNotMatch(panelOf(page.root).textContent, /ostatnio|teraz/);
     });
@@ -938,14 +941,18 @@ test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zj
     ],
   ]) {
     await withPage(async (page) => {
-      const cells = await targetsOf(page, action, pieces);
+      await targetsOf(page, action, pieces);
+      const cells = () => cellsIn(gridOf(page.root, "Cel czynności"));
       for (const [name, note] of expected) {
-        const cell = cells.find((each) => bareNameOf(each) === name);
+        await showKindOf(panelOf(page.root), name);
+        const cell = cells().find((each) => bareNameOf(each) === name);
         assert.ok(cell, `${action.kind}: the cell of ${name}`);
         assert.equal(noteOf(cell), note, `${action.kind}: ${name}`);
       }
-      for (const cell of cells)
-        if (isGreyed(cell)) assert.equal(noteOf(cell), null, nameOf(cell));
+      await inEveryKind(panelOf(page.root), () => {
+        for (const cell of cells())
+          if (isGreyed(cell)) assert.equal(noteOf(cell), null, nameOf(cell));
+      });
     });
   }
   for (const action of [
@@ -962,8 +969,10 @@ test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zj
     await withPage(async (page) => {
       const cells = await targetsOf(page, action, pieces);
       assert.ok(cells.length > 0, `${action.kind}: targets stand`);
-      for (const cell of cells)
-        assert.equal(noteOf(cell), null, `${action.kind}: ${nameOf(cell)}`);
+      await inEveryKind(panelOf(page.root), () => {
+        for (const cell of cellsIn(gridOf(page.root, "Cel czynności")))
+          assert.equal(noteOf(cell), null, `${action.kind}: ${nameOf(cell)}`);
+      });
     });
   }
 });

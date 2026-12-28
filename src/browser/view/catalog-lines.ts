@@ -26,6 +26,7 @@ import {
   streakText,
 } from "./map-lines.js";
 import { neverSolves, solvedByOther, type Viewer } from "./viewer-lines.js";
+import { foldName, nameHolds } from "./name-search.js";
 
 /** The two lists of the catalog (D-325). */
 export type CatalogView = "coDaje" | "postep";
@@ -236,9 +237,9 @@ function matches(context: Context, id: MapId): boolean {
   if (context.query === "") return true;
   const map = context.maps[id];
   return (
-    map.name.toLowerCase().includes(context.query) ||
+    nameHolds(map.name, context.query) ||
     map.resources.some((resource) =>
-      RESOURCES[resource.id].name.toLowerCase().includes(context.query),
+      nameHolds(RESOURCES[resource.id].name, context.query),
     )
   );
 }
@@ -333,11 +334,11 @@ function resourceGroups(
     .map(({ resource, list }): ResourceGroup => {
       const named =
         context.query === "" ||
-        RESOURCES[resource].name.toLowerCase().includes(context.query);
+        nameHolds(RESOURCES[resource].name, context.query);
       const found = named
         ? list
         : list.filter((holding) =>
-            context.maps[holding.id].name.toLowerCase().includes(context.query),
+            nameHolds(context.maps[holding.id].name, context.query),
           );
       const rows = [
         ...found.filter((holding) => context.solved.has(holding.id)),
@@ -397,7 +398,7 @@ export function catalogLinesOf(
     usual: usualStep(Object.values(data)),
     open: new Set(open),
     solved: new Set(input.solvedMaps),
-    query: typed.toLowerCase(),
+    query: foldName(typed),
     typed,
     recordOf: input.recordOf,
     viewer: input.viewer ?? null,

@@ -159,7 +159,8 @@ export function GroupPills({
 }: {
   label: string;
   groups: { id: string; label: string }[];
-  shown: string;
+  /** The group selected; null where none is. */
+  shown: string | null;
   onShow: (id: string) => void;
 }) {
   return (

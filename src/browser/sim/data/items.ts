@@ -1,6 +1,7 @@
 import type { ActionId } from "./actions.js";
 import type { FURNACE } from "./furnace.js";
 import type { GearPlace } from "./gear.js";
+import type { ItemGroupId } from "./item-groups.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
@@ -63,6 +64,8 @@ export type ItemDef = {
    * number and no origin that another field of the data holds (D-487).
    */
   description: string;
+  /** The one kind of thing it is, under which the rule panel's pick of a thing sets it (D-1016). */
+  group: ItemGroupId;
   /** The event that reveals the item to the player. */
   revealedBy: Revelation;
   /**
@@ -340,6 +343,7 @@ type ItemRow = Omit<
  */
 const ITEM_ROWS = {
   stick: {
+    group: "materials",
     ...wordsOf("stick"),
     revealedBy: { kind: "tileHolds", item: "stick" },
     keeping: "counted",
@@ -349,27 +353,32 @@ const ITEM_ROWS = {
     weapon: { damage: 6, blows: 8 },
   },
   berry: {
+    group: "food",
     ...wordsOf("berry"),
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
     food: { satiety: 25, minutes: 5 },
   },
   moss: {
+    group: "materials",
     ...wordsOf("moss"),
     revealedBy: { kind: "tileHolds", item: "moss" },
     keeping: "counted",
   },
   fiber: {
+    group: "materials",
     ...wordsOf("fiber"),
     revealedBy: { kind: "tileHolds", item: "fiber" },
     keeping: "counted",
   },
   stone: {
+    group: "materials",
     ...wordsOf("stone"),
     revealedBy: { kind: "tileHolds", item: "stone" },
     keeping: "counted",
   },
   rope: {
+    group: "materials",
     name: "sznur",
     gender: "masculine",
     accusative: "sznur",
@@ -383,6 +392,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
   },
   club: {
+    group: "weapons",
     name: "tłuk",
     gender: "masculine",
     accusative: "tłuk",
@@ -413,6 +423,7 @@ const ITEM_ROWS = {
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   bandage: {
+    group: "healing",
     name: "opatrunek",
     gender: "masculine",
     accusative: "opatrunek",
@@ -428,6 +439,7 @@ const ITEM_ROWS = {
     fits: "pocket",
   },
   driedBerry: {
+    group: "food",
     name: "suszona jagoda",
     gender: "feminine",
     accusative: "suszoną jagodę",
@@ -442,12 +454,14 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "berry", count: 3 }], minutes: 5 },
   },
   mushroom: {
+    group: "food",
     ...wordsOf("mushroom"),
     revealedBy: { kind: "tileHolds", item: "mushroom" },
     keeping: "counted",
     food: { satiety: 15, minutes: 3 },
   },
   firewood: {
+    group: "materials",
     name: "szczapa",
     gender: "feminine",
     accusative: "szczapę",
@@ -462,6 +476,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "stick", count: 2 }], minutes: 5 },
   },
   torch: {
+    group: "tools",
     name: "pochodnia",
     gender: "feminine",
     accusative: "pochodnię",
@@ -482,11 +497,13 @@ const ITEM_ROWS = {
     },
   },
   herb: {
+    group: "materials",
     ...wordsOf("herb"),
     revealedBy: { kind: "tileHolds", item: "herb" },
     keeping: "counted",
   },
   poultice: {
+    group: "healing",
     name: "okład z ziół",
     gender: "masculine",
     accusative: "okład z ziół",
@@ -502,6 +519,7 @@ const ITEM_ROWS = {
     fits: "pocket",
   },
   wolfHide: {
+    group: "materials",
     name: "skóra wilka",
     gender: "feminine",
     accusative: "skórę wilka",
@@ -514,6 +532,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   wolfFang: {
+    group: "materials",
     name: "kieł wilka",
     gender: "masculine",
     accusative: "kieł wilka",
@@ -527,6 +546,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   bearFur: {
+    group: "materials",
     name: "futro niedźwiedzia",
     gender: "neuter",
     accusative: "futro niedźwiedzia",
@@ -539,6 +559,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   stoneKnife: {
+    group: "weapons",
     name: "kamienny nóż",
     gender: "masculine",
     accusative: "kamienny nóż",
@@ -560,6 +581,7 @@ const ITEM_ROWS = {
     },
   },
   spear: {
+    group: "weapons",
     name: "włócznia",
     gender: "feminine",
     accusative: "włócznię",
@@ -589,6 +611,7 @@ const ITEM_ROWS = {
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   fangKnife: {
+    group: "weapons",
     name: "nóż z kła",
     gender: "masculine",
     accusative: "nóż z kła",
@@ -609,6 +632,7 @@ const ITEM_ROWS = {
     },
   },
   sword: {
+    group: "weapons",
     name: "miecz",
     gender: "masculine",
     accusative: "miecz",
@@ -640,6 +664,7 @@ const ITEM_ROWS = {
     reforge: { returns: { item: "ore", count: 3 } },
   },
   fiberCap: {
+    group: "clothing",
     name: "czapka z włókna",
     gender: "feminine",
     accusative: "czapkę z włókna",
@@ -661,6 +686,7 @@ const ITEM_ROWS = {
     },
   },
   fiberTunic: {
+    group: "clothing",
     name: "kaftan z włókna",
     gender: "masculine",
     accusative: "kaftan z włókna",
@@ -681,6 +707,7 @@ const ITEM_ROWS = {
     },
   },
   fiberLeggings: {
+    group: "clothing",
     name: "nogawice z włókna",
     gender: "plural",
     accusative: "nogawice z włókna",
@@ -701,6 +728,7 @@ const ITEM_ROWS = {
     },
   },
   leatherTunic: {
+    group: "clothing",
     name: "kaftan ze skóry",
     gender: "masculine",
     accusative: "kaftan ze skóry",
@@ -721,6 +749,7 @@ const ITEM_ROWS = {
     },
   },
   furTunic: {
+    group: "clothing",
     name: "kaftan z futra",
     gender: "masculine",
     accusative: "kaftan z futra",
@@ -741,6 +770,7 @@ const ITEM_ROWS = {
     },
   },
   hideShield: {
+    group: "clothing",
     name: "tarcza ze skóry",
     gender: "feminine",
     accusative: "tarczę ze skóry",
@@ -767,6 +797,7 @@ const ITEM_ROWS = {
     },
   },
   stoneHatchet: {
+    group: "tools",
     name: "toporek",
     gender: "masculine",
     accusative: "toporek",
@@ -804,6 +835,7 @@ const ITEM_ROWS = {
   // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, and
   // only a branch raises its minutes (D-562).
   flint: {
+    group: "tools",
     name: "krzesiwo",
     gender: "neuter",
     accusative: "krzesiwo",
@@ -836,6 +868,7 @@ const ITEM_ROWS = {
     },
   },
   ore: {
+    group: "materials",
     ...wordsOf("ore"),
     revealedBy: { kind: "tileHolds", item: "ore" },
     keeping: "counted",
@@ -849,6 +882,7 @@ const ITEM_ROWS = {
     },
   },
   pickaxe: {
+    group: "tools",
     name: "kilof",
     gender: "masculine",
     accusative: "kilof",
@@ -876,6 +910,7 @@ const ITEM_ROWS = {
     sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
   },
   whetstone: {
+    group: "tools",
     name: "osełka",
     gender: "feminine",
     accusative: "osełkę",
@@ -893,6 +928,7 @@ const ITEM_ROWS = {
     standsInFor: "stone",
   },
   hideCarrier: {
+    group: "clothing",
     name: "nosidło ze skóry",
     gender: "neuter",
     accusative: "nosidło ze skóry",

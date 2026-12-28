@@ -17,6 +17,7 @@ import {
   pressed,
   wiredPanel,
 } from "./wired-program-panel.mjs";
+import { showKindOf } from "./thing-kinds.mjs";
 
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
@@ -182,11 +183,14 @@ async function editorIn(page, mode) {
       `.rule-panel-pick[aria-label="${field}"] .pick-cell`,
     ),
   ];
-  const pick = (field, name) =>
-    pressed(
+  const pick = async (field, name) => {
+    if (field !== "Warunek" && field !== "Czynność")
+      await showKindOf(root, name);
+    await pressed(
       cells(field).find((cell) => cell.textContent === name),
       `the cell „${name}” of „${field}”`,
     );
+  };
   const actionRow = () =>
     root.querySelector(".rule-panel-action-row > .button");
   return {

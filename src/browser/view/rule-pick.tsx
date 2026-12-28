@@ -31,7 +31,7 @@ import {
   readNumberField,
   type RuleField,
 } from "./program-editor.js";
-import { GroupPills, PickGrid, type Describe } from "./pick-grid.js";
+import { GroupPills, PickGrid } from "./pick-grid.js";
 import { useProgramKind } from "./program-kind.js";
 import {
   actionPickGroups,
@@ -40,6 +40,7 @@ import {
   conditionTargetPick,
 } from "./rule-picks.js";
 import { actionSentence, namesResource } from "./rule-sentence.js";
+import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
@@ -223,6 +224,9 @@ export function ConditionPickView({
   const groups = conditionPickGroups(state, condition, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
+  // A place of the gear is no thing, so its pick has no kinds and no search.
+  const ConditionTarget =
+    !isGonePart(condition) && "place" in condition ? PickGrid : ThingPick;
   return (
     <>
       <GroupPills
@@ -252,7 +256,8 @@ export function ConditionPickView({
           <span className="rule-panel-label">
             {FIELD_LABELS.conditionTarget}
           </span>
-          <PickGrid
+          <ConditionTarget
+            key={isGonePart(condition) ? "" : condition.kind}
             label={FIELD_LABELS.conditionTarget}
             cells={targets.map((cell) => ({ ...cell, time: null, note: null }))}
             describe={
@@ -376,7 +381,8 @@ export function ActionPickView({
           <p className="rule-panel-step">
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
-          <PickGrid
+          <ThingPick
+            key={isGonePart(action) ? "" : action.kind}
             label={FIELD_LABELS.actionTarget}
             cells={step.cells}
             describe={

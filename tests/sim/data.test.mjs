@@ -11,6 +11,7 @@ import {
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { BALANCE, INITIAL_SEED } from "../../dist/browser/sim/data/balance.js";
 import { GEAR_PLACES, GEAR_SLOTS } from "../../dist/browser/sim/data/gear.js";
+import { ITEM_GROUPS } from "../../dist/browser/sim/data/item-groups.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
@@ -34,6 +35,8 @@ function withoutPinnedWords(row) {
     "suggests",
   ])
     delete copy[word];
+  // The kind of an item has a case of its own below; `group` of another row is pinned with the row.
+  if ("keeping" in copy) delete copy.group;
   return copy;
 }
 
@@ -1561,6 +1564,40 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     typeof healing.health === "number" && healing.health > 0,
     `health ${healing.health}`,
   );
+});
+
+// Catches an item set under another kind than the task's table gives it. A thing added later is not
+// listed here; the type of a row asks a kind of it.
+test("each item stands under its one kind", () => {
+  // decision: D-1016 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
+  for (const [group, label, ids] of [
+    ["food", "Jedzenie", "berry driedBerry mushroom"],
+    ["healing", "Leczenie", "bandage poultice"],
+    ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
+    ["tools", "Narzędzia", "torch stoneHatchet flint pickaxe whetstone"],
+    [
+      "clothing",
+      "Ubrania i osłony",
+      "fiberCap fiberTunic fiberLeggings leatherTunic furTunic hideShield hideCarrier",
+    ],
+    [
+      "materials",
+      "Materiały i opał",
+      "stick moss fiber stone rope firewood herb wolfHide wolfFang bearFur ore",
+    ],
+  ]) {
+    assert.equal(ITEM_GROUPS[group].label, label);
+    for (const id of ids.split(" "))
+      assert.equal(ITEMS[id].group, group, `${id} stands under ${label}`);
+  }
+  assert.deepEqual(Object.keys(ITEM_GROUPS), [
+    "food",
+    "healing",
+    "weapons",
+    "tools",
+    "clothing",
+    "materials",
+  ]);
 });
 
 // Catches ore taken as a gathered material is, without the mark of extraction, and a mark with other

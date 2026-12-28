@@ -30,8 +30,7 @@ import type {
 } from "./catalog-lines.js";
 import { ReactTabBar } from "./controls/react-tab-bar.js";
 import type { Tab } from "./controls/react-tab-bar.js";
-import { ReactTextField } from "./controls/react-text-field.js";
-import { SEARCH_ICON } from "./credits.js";
+import { SearchField } from "./search-field.js";
 import { MapsWho } from "./maps-who.js";
 import type { MapsWhoProps } from "./maps-who.js";
 import { phoneLayout } from "./over-screen.js";
@@ -325,19 +324,13 @@ export function MapCatalog({
     <div className="maps-catalog">
       <div className="maps-catalog-top">
         <h2 className="maps-catalog-title">Mapy</h2>
-        <div className="maps-catalog-search">
-          <IconMask
-            name={SEARCH_ICON.icon}
-            className="maps-catalog-search-icon"
-          />
-          <ReactTextField
-            label="Szukaj mapy albo zasobu"
-            hint="szukaj mapy albo zasobu"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-          />
-        </div>
+        <SearchField
+          className="maps-catalog-search"
+          label="Szukaj mapy albo zasobu"
+          hint="szukaj mapy albo zasobu"
+          value={query}
+          onType={onQuery}
+        />
       </div>
       <ReactTabBar
         className="maps-catalog-tabs"
