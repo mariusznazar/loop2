@@ -231,6 +231,7 @@ const TITLES = {
   "trash-can": "Trash can icon",
   knapsack: "Knapsack icon",
   "flint-spark": "Flint spark icon",
+  "lantern-flame": "Lantern flame icon",
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
   ore: "Ore icon",
@@ -256,7 +257,7 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
- * clothing, the shield, the hatchet and the flint, and last the item of „Plecy”, in the order of the data (items.ts).
+ * clothing, the shield, the hatchet, the flint and the lantern, and last the item of „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -289,6 +290,7 @@ const ITEM_ICONS = [
   { name: "tarcza ze skóry", icon: "tribal-shield" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
+  { name: "latarenka", icon: "lantern-flame" },
   { name: "ruda", icon: "ore" },
   { name: "kilof", icon: "pickaxe" },
   { name: "nosidło ze skóry", icon: "knapsack" },
@@ -314,6 +316,7 @@ const ACTION_ICONS = [
   { name: "Wytwórz — ognisko, Wytwórz, Przekuj", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal, Rozdmuchaj — piec", icon: "match-tip" },
   { name: "Skrzesaj — ognisko, Skrzesaj, Rozpal — piec", icon: "sparkles" },
+  { name: "Rozpal latarenką — ognisko", icon: "lantern-flame" },
   { name: "Zasil, Dołóż do pieca", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
