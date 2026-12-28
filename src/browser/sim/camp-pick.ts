@@ -156,13 +156,13 @@ export function lightingRefusal(
   action: Action,
 ): Refusal {
   if (store.campfireMinutes > 0) return "passed";
-  const flint = action.kind === "flintCampfire";
-  const sticks = (flint ? flintLightCount : campfireLightCount)(
+  const struck = action.kind === "flintCampfire";
+  const sticks = (struck ? flintLightCount : campfireLightCount)(
     character.skills,
   );
   const lack =
     lackOf(store, CAMPFIRE.light.item, sticks) ??
-    (flint ? lackOf(store, backpackToolKind(action.kind)!, 1) : null);
+    (struck ? lackOf(store, backpackToolKind(action.kind)!, 1) : null);
   if (lack !== null) return { kind: "fire", noEnergy: false };
   return camp.natureEnergy < natureEnergyCost(action, character.skills)
     ? { kind: "fire", noEnergy: true }
