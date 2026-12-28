@@ -7,12 +7,11 @@ import {
   revelationsOf,
   type RevealedBy,
 } from "./data/conditions.js";
-import { CAMPFIRE } from "./data/campfire.js";
 import { CREATURES } from "./data/creatures.js";
-import { ITEMS } from "./data/items.js";
 import type { Revelation } from "./data/revelations.js";
 import { SKILLS, type GrownPair } from "./data/skills.js";
 import type { Understanding } from "./types.js";
+import { DISCOVERABLE_ITEMS } from "./understanding.js";
 
 /** An entry of the data; its `revealedBy`, when it has one, names the events that reveal it. */
 type Revealable = object;
@@ -41,7 +40,7 @@ export type RevealingSource = {
 export const TODAY_REVEALING: RevealingSource = {
   actions: ACTIONS,
   conditions: CONDITIONS,
-  items: { ...ITEMS, [CAMPFIRE.id]: CAMPFIRE },
+  items: DISCOVERABLE_ITEMS,
   creatures: CREATURES,
   skills: SKILLS,
 };

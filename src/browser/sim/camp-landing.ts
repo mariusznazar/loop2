@@ -9,6 +9,7 @@ import {
   type CampStore,
   type Refusal,
 } from "./camp-pick.js";
+import { programMayHold } from "./camp-programs.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
@@ -47,6 +48,8 @@ function endRefusal(
   camp: CampCharacter,
   action: Action,
 ): Refusal {
+  // A loaded save may hold any action as the one under way, the making of a sword too (D-213).
+  if (!programMayHold("camp", action)) return "passed";
   switch (action.kind) {
     case "eat":
     case "feedCampfire":
@@ -58,7 +61,6 @@ function endRefusal(
     case "craft":
       return materialsRefusal(store, action.item);
     default:
-      // A loaded save may hold any action as the one under way (D-213).
       return "passed";
   }
 }

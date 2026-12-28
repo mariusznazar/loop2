@@ -566,7 +566,7 @@ const BAD_VALUES = [
   ],
   [
     "an item the data lack",
-    JSON.stringify({ ...VALID, equipment: [["sword", 1]] }),
+    JSON.stringify({ ...VALID, equipment: [["sabre", 1]] }),
   ],
   [
     "an item called __proto__",

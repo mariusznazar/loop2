@@ -275,7 +275,13 @@ test("a click on the row of a condition unfolds under it the names of the four g
     [
       { kind: "hereBelow", resource: "stick", value: 1 },
       "Teren",
-      ["Tu leży", "Czas palenia ogniska", "Ognisko tutaj"],
+      [
+        "Tu leży",
+        "Czas palenia ogniska",
+        "Ognisko tutaj",
+        "Czas palenia pieca",
+        "Piec tutaj",
+      ],
       ["Kiedy spełniony", "Liczba", "Cel warunku"],
     ],
     [
@@ -379,6 +385,8 @@ test("a click on the name of a group shows its cells and changes no rule, and a 
       "Tu leży",
       "Czas palenia ogniska",
       "Ognisko tutaj",
+      "Czas palenia pieca",
+      "Piec tutaj",
     ]);
     assert.equal(shown.commits.length, 0, "a name of a group changes no rule");
     assert.deepEqual(conditionOf(shown), STICKS_BELOW_8);
@@ -466,6 +474,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
       "Wędruj",
       "Idź",
       "Idź — ognisko",
+      "Idź — piec",
     ]);
     assert.equal(gridOf(page.root, "Cel czynności"), null, "no step 2");
     const text = squashed(panelOf(page.root));
@@ -473,7 +482,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
     assert.ok(text.includes("Taczynnośćniepotrzebujecelu."));
     assert.equal(
       cellsIn(panelOf(page.root)).length,
-      4,
+      5,
       "no cell of a target stands",
     );
     assert.ok(buttonNamed(page.root, "Gotowe z czynnością"));
@@ -486,6 +495,7 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
   // decision: D-290 "The pick of an action sets the actions in seven named groups:"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   await withPage(async (page) => {
     await mountPanel(page, programWith(ALWAYS, EXPLORE));
     await openAction(page);
@@ -507,6 +517,9 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
       "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
       "Skrzesaj",
       "Zasil",
+      "Rozpal — piec (2 patyki, 1 użycie krzesiwa)",
+      "Dołóż do pieca",
+      "Rozdmuchaj — piec (2 patyki)",
       "Rozbierz — ognisko",
     ]);
     assert.deepEqual(
@@ -532,6 +545,7 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
       "Napraw",
       "Naostrz",
       "Załataj",
+      "Przekuj",
     ]);
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",
@@ -882,7 +896,7 @@ test("in a map run the targets of „Idź”, „Zbierz”, „Obchód” and �
 // Breaks: a count of pieces that is not the backpack's, „brak w plecaku” at a target the backpack
 // holds, no note at „Załóż”, or a note at „Uderz”, „Napraw”, „Odnów”, „Zaklnij”, „Ucisk” or „Wytwórz”.
 test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” none", async () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk”, „Wytwórz” and „Przekuj” count as neither."
   const pieces = {
     stick: 3,
     berry: 0,

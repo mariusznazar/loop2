@@ -5,9 +5,11 @@ import { test } from "node:test";
 import { campCharacterOf, newCamp } from "../../dist/browser/sim/camp-state.js";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { newGame } from "../../dist/browser/sim/game.js";
+import { catchUp } from "../../dist/browser/sim/loop.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
 import { DOCUMENT_OF_35 } from "./carried-document-35.mjs";
+import { DOCUMENT_OF_36 } from "./carried-document-36.mjs";
 import { DOCUMENT } from "./saved-game-fixture.mjs";
 
 const NOW = 1_760_000_100_000;
@@ -67,7 +69,7 @@ const CAMP = {
 /** The full document of the current version with `edit` applied to a copy of `CAMP` in it. */
 function withCamp(edit = () => {}) {
   const document = structuredClone(DOCUMENT);
-  document.version = 36;
+  document.version = 37;
   document.game.camp = structuredClone(CAMP);
   edit(document.game.camp, document.game);
   return document;
@@ -305,15 +307,51 @@ test("a value of the camp the reader cannot read becomes the fresh one and is na
   assert.deepEqual(carried.report.lost, sound.report.lost);
 });
 
-test("a saved game state of version 35 gets an extinguished campfire and full characters", () => {
-  // invariant: saved-game-reader
-  const carried = carriedSave(structuredClone(DOCUMENT_OF_35), NOW);
-  assert.deepEqual(carried.state.camp, newCamp());
-  const [{ id }] = carried.state.team.characters;
-  const entry = campCharacterOf(carried.state, id);
-  assert.equal(entry.satiety, 100);
-  assert.equal(entry.natureEnergy, 100);
-  assert.notDeepEqual(carried.state.campPrograms, {});
+for (const document of [DOCUMENT_OF_35, DOCUMENT_OF_36])
+  test(`a saved game state of version ${document.version} gets an extinguished campfire and full characters`, () => {
+    // invariant: saved-game-reader
+    const carried = carriedSave(structuredClone(document), NOW);
+    assert.deepEqual(carried.state.camp, newCamp());
+    const [{ id }] = carried.state.team.characters;
+    const entry = campCharacterOf(carried.state, id);
+    assert.equal(entry.satiety, 100);
+    assert.equal(entry.natureEnergy, 100);
+    assert.notDeepEqual(carried.state.campPrograms, {});
+  });
+
+// Catches a sword made at the camp by an older camp program, or its rule standing in the way of the next.
+test("a camp program of version 36 that names the sword is carried, makes none and works by its next rule", () => {
+  // decision: D-992 "The reader of D-206 keeps such an element in its place as one that does not work in this version (D-547), under its name, though it works in a map program."
+  const document = structuredClone(DOCUMENT_OF_36);
+  const always = { kind: "always" };
+  const { program } = document.game.programs.find(({ id }) => id === 5);
+  program.groups[0].rules = ["sword", "rope"].map((item, index) => ({
+    id: index + 1,
+    condition: always,
+    action: { kind: "craft", item },
+  }));
+  // The craftsman, who has the skill of both makings.
+  document.game.campPrograms = { 3: 5 };
+  Object.assign(document.game.team.chest.pieces, { ore: 6, rope: 1, fiber: 3 });
+  const { state } = carriedSave(document, NOW);
+  const { rules } = state.programs.find(({ id }) => id === 5).program.groups[0];
+  assert.ok(rules[0].action.gone, "the sword is a gone part under its name");
+  const { fiber, ore } = state.team.chest.pieces;
+  const minutes = (fire, count) =>
+    catchUp(
+      { ...state, camp: { ...state.camp, campfireMinutes: fire } },
+      NOW + count * 60_000,
+    ).state;
+  // The campfire is extinguished: the work stands, and the reason is told.
+  assert.deepEqual(minutes(0, 1).camp.characters[3].stop, {
+    kind: "fire",
+    noEnergy: false,
+  });
+  const worked = minutes(100, 11);
+  assert.deepEqual(worked.camp.report[0].made, { rope: 1 });
+  assert.equal(worked.team.chest.pieces.ore, ore);
+  assert.equal(worked.team.chest.pieces.fiber ?? 0, fiber - 3);
+  assert.equal(worked.team.chest.pieces.sword, undefined);
 });
 
 // Catches the values of a completed manual run carried into a camp its saved game state never had.

@@ -2,7 +2,7 @@
 // has is translated by its former name or becomes a gone part (D-547), and a program that cannot be
 // kept is lost by its name. It reads own data properties alone and throws for no value of a document.
 import { itemTargets } from "./action-targets.js";
-import { programConditionDef, programTakesAction } from "./camp-programs.js";
+import { programConditionDef, programMayHold } from "./camp-programs.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
 import { ACTIONS } from "./data/actions.js";
 import {
@@ -294,7 +294,7 @@ function carriedAction(value: unknown, { kind, source }: Reading): unknown {
   const read = element(value, "actions", source);
   const now = translated(read);
   return admitted(() => checkAction(now, allowedResources(null))) &&
-    programTakesAction(kind, (now as Action).kind)
+    programMayHold(kind, now as Action)
     ? now
     : { gone: actionWords(read) };
 }

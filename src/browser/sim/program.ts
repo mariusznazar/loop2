@@ -7,15 +7,24 @@ import {
   holds,
   itemName,
   lacking,
+  shortOfOne,
   unknownPlace,
 } from "./character.js";
 import { itemTargets, takesItem } from "./action-targets.js";
 import { attackPossibleWithin } from "./attack-cooldown.js";
+import {
+  combatItem,
+  combatPiece,
+  healsInCombat,
+  missingInCombat,
+  otherInHand,
+} from "./combat-pieces.js";
 import { programConditionDef } from "./camp-programs.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import { FURNACE } from "./data/furnace.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
-import { GEAR_SLOTS, WIELDING_SLOT, type GearSlot } from "./data/gear.js";
+import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
 import {
@@ -59,12 +68,19 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import {
+  feedFurnaceRefusal,
+  furnaceHere,
+  furnaceWorkRefusal,
+  lightFurnaceRefusal,
+  rekindleFurnaceRefusal,
+  reforgeRefusal,
+} from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import type {
   Action,
   Activity,
-  Backpack,
   CharacterSkills,
   Condition,
   ConditionContext,
@@ -87,6 +103,7 @@ export type RunView = Pick<
   | "tiles"
   | "character"
   | "campfires"
+  | "furnace"
   | "body"
   | "natureEnergy"
   | "hasNatureEnergy"
@@ -159,7 +176,7 @@ export type ActionPrice = {
   /** The nature energy it takes; 0 for an action that costs none. */
   natureEnergy: number;
   /**
-   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj”,
+   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj” and „Rozpal — piec”,
    * the uses of the pickaxe for „Odłup” in the main hand (D-953); absent for an action that takes none.
    */
   toolUse?: { item: ItemId; uses: number };
@@ -179,10 +196,10 @@ function extractionTool(): ItemId | undefined {
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
+ * lighting a campfire or a furnace use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Zapal”, „Opatrz”, „Ucisk” and „Rzuć” by one piece of it, „Napraw” by the piece the mark
+ * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and „Przekuj” by one piece of it, „Napraw” by the piece the mark
  * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
  * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
  * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
@@ -252,14 +269,20 @@ export function actionPrice(
           ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
+    case "lightFurnace":
+    case "rekindleFurnace":
+      pieces.push(FURNACE.light);
+      break;
     case "drop":
     case "lightItem":
     case "flintItem":
     case "feedCampfire":
+    case "feedFurnace":
     case "eat":
     case "tend":
     case "pressure":
     case "throwWeapon":
+    case "reforge":
       if (target !== undefined) pieces.push({ item: target, count: 1 });
       break;
     case "repair": {
@@ -410,6 +433,10 @@ function kindHolds(
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
       return campfireHere(run) === undefined;
+    case "furnaceLeftBelow":
+      return (run.furnace?.minutesLeft ?? 0) < condition.value;
+    case "awayFromFurnace":
+      return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
   }
@@ -482,9 +509,8 @@ export function walkTarget(
   run: RunView,
   resource: ResourceId,
 ): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestTile(
-    walkingTiles(run),
-    run.character.at,
+  return nearestByWalking(
+    run,
     (tile) => tile.revealed && (tile.stock[resource] ?? 0) > 0,
   );
 }
@@ -496,13 +522,30 @@ export function walkTarget(
 export function campfireTarget(
   run: RunView,
 ): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestTile(walkingTiles(run), run.character.at, (tile) =>
+  return nearestByWalking(run, (tile) =>
     run.campfires.some((campfire) => sameHex(campfire.at, tile.at)),
   );
 }
 
-function walkingTiles(run: RunView): Tile[] {
-  return run.tiles.map((tile) => ({
+/**
+ * The tile a walk to the furnace heads for, revealed or not: the player sees the furnace from the
+ * entry (D-993). Null on a map without one.
+ */
+export function furnaceTarget(
+  run: RunView,
+): { tile: Tile; minutes: number; next: Hex } | null {
+  return nearestByWalking(
+    run,
+    (tile) => run.furnace !== null && sameHex(run.furnace.at, tile.at),
+  );
+}
+
+/** The nearest tile of the map that `predicate` takes, by the minutes of walking to it. */
+function nearestByWalking(
+  run: RunView,
+  predicate: (tile: Tile) => boolean,
+): { tile: Tile; minutes: number; next: Hex } | null {
+  const tiles = run.tiles.map((tile) => ({
     ...tile,
     stepMinutes: actionMinutes(
       tile.stepMinutes,
@@ -510,17 +553,12 @@ function walkingTiles(run: RunView): Tile[] {
       run.character.skills,
     ),
   }));
+  return nearestTile(tiles, run.character.at, predicate);
 }
 
 /** The name of a resource on a map as the game writes it, in lower case: read from its row. */
 function resourceName(resource: ResourceId): string {
   return RESOURCES[resource].name;
-}
-
-/** „brakuje 1 × {item}” where the backpack holds no piece of `item`; null where it holds one. */
-function shortOfOne(backpack: Backpack, item: ItemId): string | null {
-  const need = { item, count: 1 };
-  return holds(backpack, need) ? null : lacking(backpack, need);
 }
 
 /**
@@ -637,6 +675,16 @@ function energyRefusal(run: RunView, action: Action): string | null {
     : null;
 }
 
+/**
+ * Why the furnace refuses the making of `item`, which lasts the minutes of its recipe; null for a
+ * thing made anywhere.
+ */
+function workplaceRefusal(run: RunView, item: ItemId): string | null {
+  const recipe = ITEMS[item].recipe!;
+  if (recipe.workplace === undefined) return null;
+  return furnaceWorkRefusal(run, recipe.minutes, "craft", item);
+}
+
 /** The refusal of an action by combat, the world or the backpack; null where none of them refuses. */
 function worldRefusal(run: RunView, action: Action): string | null {
   const backpack = run.character.backpack;
@@ -671,6 +719,29 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma ogniska";
       return target.minutes > 0 ? null : "już przy ognisku";
     }
+    case "walkToFurnace": {
+      const target = furnaceTarget(run);
+      if (target === null) return "nie ma tu pieca";
+      return target.minutes > 0 ? null : "już przy piecu";
+    }
+    case "lightFurnace":
+      return (
+        lightFurnaceRefusal(run) ??
+        (holds(backpack, FURNACE.light)
+          ? lackingTool(run.character, action)
+          : lacking(backpack, FURNACE.light))
+      );
+    case "feedFurnace":
+      return feedFurnaceRefusal(run) ?? shortOfOne(backpack, action.item);
+    case "rekindleFurnace":
+      return (
+        rekindleFurnaceRefusal(run) ??
+        (holds(backpack, FURNACE.light)
+          ? null
+          : lacking(backpack, FURNACE.light))
+      );
+    case "reforge":
+      return reforgeRefusal(run, action.item);
     case "gather":
     case "patrol":
       if (stockHere(run, action.resource) <= 0)
@@ -731,7 +802,10 @@ function worldRefusal(run: RunView, action: Action): string | null {
       const piece = ITEMS[action.item].recipe!.uses.find(
         (use) => !holds(backpack, use),
       );
-      return piece === undefined ? null : lacking(backpack, piece);
+      return (
+        workplaceRefusal(run, action.item) ??
+        (piece === undefined ? null : lacking(backpack, piece))
+      );
     }
     case "tend":
       if (run.body.health >= BALANCE.body.startHealth) return "zdrowie pełne";
@@ -773,18 +847,6 @@ export function actionFeasible(run: RunView, action: Action): boolean {
 }
 
 /**
- * The item a combat action uses: the target of an action that strikes, throws or heals by its target,
- * as „Uderz — {rzecz}”, „Rzuć — {broń}” and „Ucisk — {rzecz}” do; null for one that uses none.
- */
-export function combatItem(action: Action): ItemId | null {
-  const effect = (ACTIONS[action.kind] as ActionDef).combat;
-  if (!effect) return null;
-  if ("heals" in effect || "strikes" in effect || "throws" in effect)
-    return targetItem(action) ?? null;
-  return null;
-}
-
-/**
  * The damage an action of combat deals before the character's bought ranks: the damage the data give
  * the action, or, for a strike, the damage of the piece it strikes with where its weapon is kept piece
  * by piece, `piece` being the piece of the slot it strikes from, and the damage the data give the weapon
@@ -812,72 +874,6 @@ export function combatDamage(
     return piece.numbers.damage! * multiplier;
   }
   return null;
-}
-
-/**
- * The slots a combat action that uses an item takes its piece from, in their order: those of the place
- * its data name, the pockets for „Ucisk”, and otherwise the main hand, the one slot „Uderz — {rzecz}”
- * and „Rzuć — {broń}” take their weapon from (D-456, D-774).
- */
-function pieceSlots(kind: Action["kind"]): GearSlot[] {
-  const effect = (ACTIONS[kind] as ActionDef).combat;
-  if (effect && "place" in effect)
-    return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
-  return [WIELDING_SLOT];
-}
-
-/**
- * Where a combat action that uses an item takes its piece from (D-144, D-456, D-457): the first of its
- * slots that holds the item, with `refill` false; where none does, the first of them that is empty and
- * that the item fits (D-456), with `refill` true, where the backpack holds a piece of the item, which
- * the action takes into that slot before it acts, in the same turn; and null where neither is so, or
- * the action uses no item: no other slot gives the piece, and an item that fits none of its slots is
- * never taken into one.
- */
-export function combatPiece(
-  character: Pick<RunCharacter, "gear" | "backpack">,
-  action: Action,
-): { slot: GearSlot; refill: boolean } | null {
-  const item = combatItem(action);
-  if (item === null) return null;
-  const slots = pieceSlots(action.kind);
-  const held = slots.find((slot) => character.gear[slot] === item);
-  if (held !== undefined) return { slot: held, refill: false };
-  const empty = slots.find(
-    (slot) => character.gear[slot] === null && fitsSlot(item, slot),
-  );
-  if (empty !== undefined && character.backpack[item] > 0)
-    return { slot: empty, refill: true };
-  return null;
-}
-
-/** Whether an action of combat heals by its target, as „Ucisk — {rzecz}” does. */
-export function healsInCombat(kind: Action["kind"]): boolean {
-  const effect = (ACTIONS[kind] as ActionDef).combat;
-  return effect !== undefined && "heals" in effect;
-}
-
-/**
- * The reason a combat action that uses `item` finds no piece of it in its slots, beside the one of a
- * strike or a throw with another weapon in the hand: „kieszenie pełne” for a healing action from the pockets, of an
- * item that fits a pocket, where the backpack holds the item, since no pocket is empty or holds it
- * (D-380); „brakuje 1 × {rzecz}” otherwise, the item lacking in the backpack as well.
- */
-function missingInCombat(
-  character: Pick<RunCharacter, "backpack">,
-  action: Action,
-  item: ItemId,
-): string {
-  const fitsPocket = pieceSlots(action.kind).some((slot) =>
-    fitsSlot(item, slot),
-  );
-  if (
-    healsInCombat(action.kind) &&
-    fitsPocket &&
-    shortOfOne(character.backpack, item) === null
-  )
-    return "kieszenie pełne";
-  return `brakuje 1 × ${itemName(item)}`;
 }
 
 /**
@@ -911,25 +907,6 @@ function combatRefusal(
       missingInCombat(run.character, action, item)
     );
   return energyRefusal(run, action);
-}
-
-/**
- * Why a strike or a throw cannot start for what its slot holds: „w ręku: {rzecz}”, {rzecz} being the
- * item of that slot where it is not the weapon the action names, which it never swaps (D-144, D-774); null for
- * an action that neither strikes nor throws and for a slot that is empty. A state of the hand comes before the
- * lack of the weapon (D-380).
- */
-function otherInHand(
-  character: Pick<RunCharacter, "gear">,
-  action: Action,
-): string | null {
-  const effect = (ACTIONS[action.kind] as ActionDef).combat;
-  if (!effect || !("strikes" in effect || "throws" in effect)) return null;
-  const item = combatItem(action);
-  const held = pieceSlots(action.kind)
-    .map((slot) => character.gear[slot])
-    .find((piece): piece is ItemId => piece !== null && piece !== item);
-  return held === undefined ? null : `w ręku: ${itemName(held)}`;
 }
 
 /**

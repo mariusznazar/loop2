@@ -829,6 +829,7 @@ const JUDGED_USES = {
     "const maps = run ? [oneOf(run.mapId]] : Object.values(MAPS);",
   ],
   "balance/craftwork.mjs": [
+    "export function withinReachOfWork(item, mapId, maps = MAPS) {",
     "export function existsOnMap(item, mapId, archetype, maps = MAPS) {",
     "export function givenTo(mapId, archetype, maps = MAPS) {",
   ],

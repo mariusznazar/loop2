@@ -27,6 +27,10 @@ export type Revelation =
   | { kind: "craftedAny"; property: TargetProperty }
   /** The first campfire crafted. */
   | { kind: "campfireCrafted" }
+  /** The first game minute passed on a map whose data hold a furnace (D-998). */
+  | { kind: "furnaceEntered" }
+  /** The first finished lighting of a furnace, which takes it from cold to burning (D-998). */
+  | { kind: "furnaceLit" }
   /** The first finished „Zapal”, of a campfire or of an item: the spell lights a fire (D-121). */
   | { kind: "lit" }
   /**

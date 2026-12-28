@@ -37,7 +37,6 @@ import { closedOutings, type Goods } from "./closed-outings.js";
 import { completedUnderstanding } from "./completed-understanding.js";
 import type { ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
-import { CAMPFIRE } from "./data/campfire.js";
 import { HINTS, type HintId } from "./data/hints.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
@@ -64,6 +63,7 @@ import {
   SAVED_GAME_VERSION,
   savedGame,
 } from "./saved-game.js";
+import { DISCOVERABLE_ITEMS } from "./understanding.js";
 import type {
   Camp,
   CharacterId,
@@ -580,9 +580,11 @@ function discovered(
         found.read = false;
         continue;
       }
-      // The campfire is discovered as an item and stands in no catalogue of the data.
+      // The campfire and the furnace are discovered as items and stand in no catalogue of the items.
       const answer =
-        key === "items" && entry === CAMPFIRE.id
+        key === "items" &&
+        Object.hasOwn(DISCOVERABLE_ITEMS, entry) &&
+        !Object.hasOwn(ITEMS, entry)
           ? ({ kind: "today", id: entry } as const)
           : formerIdentifier(LIST_CATALOGUES[key], entry, source);
       if (answer.kind === "gone") {

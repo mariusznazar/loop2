@@ -23,12 +23,14 @@ const LAYERS = [
 ];
 const WEAPONS = "/sprites/held-weapons.png";
 const PICKAXE = "/sprites/held-pickaxe.png";
+const SWORD = "/sprites/held-sword.png";
 /** What a character's standing figures are drawn from: its layers and what its hand can wield. */
 const filesOf = (character) =>
   [
     ...LAYERS.map((layer) => `/sprites/${character}-${layer}.png`),
     WEAPONS,
     PICKAXE,
+    SWORD,
   ].sort();
 
 const answered = () => new Promise((resolve) => setImmediate(resolve));
@@ -74,7 +76,7 @@ function watchDrawing(window) {
     clearRect: (...box) => drawn.push(["clear", ...box]),
     drawImage(picture, sx, sy, sw, sh, x, y, width, height) {
       assert.equal(pen.imageSmoothingEnabled, false, "drawn unsmoothed");
-      const side = picture.href === WEAPONS ? 20 : 64;
+      const side = [WEAPONS, SWORD].includes(picture.href) ? 20 : 64;
       assert.deepEqual([sw, sh, width, height], [side, side, side, side]);
       // The left and top edges of the cell where it lands, and which way its bottom points.
       const [a, b, c, d, e, f] = matrix;
@@ -226,6 +228,19 @@ test("a weapon of the main hand is drawn in the near hand of each frame, under t
     drawn.length = 0;
     await figure.show({ ...MAGE, gear: { mainHand: "stick" } });
     assert.ok(drawn.some(([href, sx]) => href === WEAPONS && sx === 0));
+    // The sword comes from a picture of its own, once in each frame.
+    drawn.length = 0;
+    await figure.show({ ...MAGE, gear: { mainHand: "sword" } });
+    assert.deepEqual(
+      drawn.filter(([href]) => href !== SWORD),
+      pass(STARTING),
+    );
+    assert.deepEqual(
+      drawn
+        .filter(([href]) => href === SWORD)
+        .map(([, , sy, x]) => [sy, Math.floor(x / 64)]),
+      [0, 1, 2, 3].map((frame) => [0, frame]),
+    );
     drawn.length = 0;
     await figure.show(MAGE);
     assert.deepEqual(drawn, pass(STARTING));
@@ -315,7 +330,9 @@ test("a figure turned into another archetype shows nothing of the one before whi
     // What the hand wields is the same picture for every archetype.
     assert.deepEqual(
       [...loader.asked].sort(),
-      filesOf("craftsman").filter((href) => ![WEAPONS, PICKAXE].includes(href)),
+      filesOf("craftsman").filter(
+        (href) => ![WEAPONS, PICKAXE, SWORD].includes(href),
+      ),
     );
     assert.ok(figure.host.querySelector("canvas") !== before, "a clear canvas");
     await loader.come();

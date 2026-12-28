@@ -2,6 +2,7 @@ import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { ICON_CREDITS, ICON_LICENCE, INTERFACE_ICONS } from "./credits.js";
 
@@ -52,13 +53,14 @@ function actionIcons(): WithIcon[] {
 
 /**
  * Everything the data gives an icon, in the section's order: the items (the resources among them),
- * then the campfire and the extinguished campfire, then the actions, then the creatures, then the
- * archetypes; and after them the icons of the interface, which stand for no thing of the data.
+ * then the campfire and the extinguished campfire, then the furnace, then the actions, then the
+ * creatures, then the archetypes; and after them the icons of the interface, which stand for no thing of the data.
  */
 const WITH_ICONS: readonly WithIcon[] = [
   ...Object.values(ITEMS),
   CAMPFIRE,
   CAMPFIRE.extinguished,
+  FURNACE,
   ...actionIcons(),
   ...Object.values(CREATURES),
   ...Object.values(ARCHETYPES),

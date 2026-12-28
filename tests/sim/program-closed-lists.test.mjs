@@ -33,9 +33,9 @@
 //   kind, with valid fields -- the kinds that take an item, `tend`, `pressure`, `equip` and
 //   `craft`, with the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the
 //   four enchantings, with the club and with the tunic, the
-//   verbs with a target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the
-//   berry, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
-//   the check lays on Las -- including twelve condition kinds on groups, is taken in as offered
+//   verbs with a target, `drop`, `lightItem`, `feedCampfire` and `feedFurnace` with the stick, `eat` with the
+//   berry, `reforge` with the sword, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
+//   the check lays on Las -- including fourteen condition kinds on groups, is taken in as offered
 //   (the control that shows refusal is no blanket refusal);
 // - a list of conditions with one connective (D-491) holds the conditions of the closed list in
 //   its places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of
@@ -134,6 +134,8 @@ const CONDITION_KINDS = [
   "opponentHealthBelow",
   "emptyPlace",
   "attackPossibleWithin",
+  "furnaceLeftBelow",
+  "awayFromFurnace",
 ];
 const ACTION_KINDS = [
   "explore",
@@ -179,6 +181,11 @@ const ACTION_KINDS = [
   "enchantWarmth",
   "chip",
   "split",
+  "walkToFurnace",
+  "lightFurnace",
+  "feedFurnace",
+  "rekindleFurnace",
+  "reforge",
 ];
 
 const ALWAYS = { kind: "always" };
@@ -207,6 +214,8 @@ const VALID = programWithRules([
   rule({ kind: "backpackRoomBelow", value: 1 }, { kind: "wander" }),
   rule({ kind: "campfireLeftBelow", value: 20 }, { kind: "wander" }),
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
+  rule({ kind: "furnaceLeftBelow", value: 20 }, { kind: "wander" }),
+  rule({ kind: "awayFromFurnace" }, { kind: "wander" }),
   rule(ALWAYS, { kind: "gather", resource: "moss" }),
   rule(ALWAYS, { kind: "patrol", resource: "berry" }),
   rule(ALWAYS, { kind: "chip", resource: "ore" }),
@@ -245,6 +254,11 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "enchantEmber", item: "club" }),
   rule(ALWAYS, { kind: "enchantFrost", item: "club" }),
   rule(ALWAYS, { kind: "enchantWarmth", item: "fiberTunic" }),
+  rule(ALWAYS, { kind: "walkToFurnace" }),
+  rule(ALWAYS, { kind: "lightFurnace" }),
+  rule(ALWAYS, { kind: "feedFurnace", item: "stick" }),
+  rule(ALWAYS, { kind: "rekindleFurnace" }),
+  rule(ALWAYS, { kind: "reforge", item: "sword" }),
 ]);
 
 // Kinds no data file lists: made-up kinds, letter-case variants, names every JavaScript object
@@ -398,7 +412,7 @@ function offers() {
 }
 
 /**
- * A program of twelve groups, each under a condition of one listed kind; the same program with a
+ * A program of fourteen groups, each under a condition of one listed kind; the same program with a
  * list of listed kinds under its fourth group, at the top and in a bracket; and the programs that
  * hold an unlisted kind in the condition of its fourth group instead, bare, in a list and in a
  * bracket.
@@ -417,10 +431,12 @@ function groupPrograms() {
     { kind: "opponentHealthBelow", value: 10 },
     { kind: "natureEnergyBelow", value: 30 },
     { kind: "backpackRoomBelow", value: 1 },
+    { kind: "furnaceLeftBelow", value: 20 },
+    { kind: "awayFromFurnace" },
   ];
   const valid = {
     tripPlan: { take: [], bring: [] },
-    nextGroupId: 13,
+    nextGroupId: 15,
     nextRuleId: 1,
     groups: conditions.map((condition, index) => ({
       id: index + 1,

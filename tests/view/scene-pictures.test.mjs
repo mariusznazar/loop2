@@ -7,7 +7,7 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 
 // The common set of D-552's pictures, written out: the creatures, the
-// props, both flames, the dust, the animals' poses and the pictures of the spells, the signs, the
+// props, both flames, the furnace, the dust, the animals' poses and the pictures of the spells, the signs, the
 // weapons and the pickaxe.
 const COMMON = [
   "wolf-idle",
@@ -32,6 +32,7 @@ const COMMON = [
   "ore",
   "fire",
   "fire-small",
+  "furnace",
   "dust",
   "wolf-poses",
   "bear-poses",
@@ -39,6 +40,7 @@ const COMMON = [
   "fight-spells",
   "fight-signs",
   "held-weapons",
+  "held-sword",
   "held-pickaxe",
 ].map((name) => `/sprites/${name}.png`);
 

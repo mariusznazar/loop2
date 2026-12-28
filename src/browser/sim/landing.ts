@@ -1,9 +1,10 @@
-// The effects of an action of the character on the campfire or the backpack when it ends, step 5 of
-// D-71. They change with each new item or action, apart from the order of the game minute in
+// The effects of an action of the character on the campfire, the furnace or the backpack when it
+// ends, step 5 of D-71. They change with each new item or action, apart from the order of the game minute in
 // `run.ts`, which reaches them only through `finishUse`.
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
@@ -21,6 +22,13 @@ import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
+import {
+  fedFurnace,
+  furnaceHere,
+  litFurnace,
+  reforged,
+  rekindledFurnace,
+} from "./furnace.js";
 import type {
   Action,
   Backpack,
@@ -32,6 +40,15 @@ import type {
 /** The backpack with `count` pieces of `item` taken out. */
 function without(backpack: Backpack, item: ItemId, count: number): Backpack {
   return { ...backpack, [item]: backpack[item] - count };
+}
+
+/** The character with `count` pieces of `item` taken out of its backpack. */
+function using(
+  character: RunCharacter,
+  item: ItemId,
+  count: number,
+): RunCharacter {
+  return { ...character, backpack: without(character.backpack, item, count) };
 }
 
 /**
@@ -79,8 +96,8 @@ function toolUsed(
 /**
  * The character and the flint's generator after a lighting takes its use (D-562): where a bought rank
  * of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's generator and,
- * when the draw falls under the chance, the use is not taken. Only a lighting with the flint draws, and
- * with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
+ * when the draw falls under the chance, the use is not taken. Only „Skrzesaj” draws, not „Rozpal —
+ * piec”, and with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
  */
 function flintUsed(
   character: RunCharacter,
@@ -132,7 +149,7 @@ export function brokenTool(
   );
 }
 
-/** What the end of an action of the character on the campfire or the backpack changes. */
+/** What the end of an action of the character on the campfire, the furnace or the backpack changes. */
 export type Landing = Pick<
   MapRun,
   | "character"
@@ -143,6 +160,7 @@ export type Landing = Pick<
   | "warmMeal"
   | "campfires"
   | "burningItems"
+  | "furnace"
   | "pieceRandom"
   | "flintRandom"
 >;
@@ -163,35 +181,25 @@ function mealEaten(
 }
 
 /**
- * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
- * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
- * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
- * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
- * included. Every bought rank and every level read here comes from `skills`, those of the map
- * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
- * counted as made here (D-136).
+ * The part of `landUse` for the campfire and for lighting a thing; the state as it is for every other
+ * action.
  */
-function landUse<T extends Landing>(
+function campfireUse<T extends Landing>(
   state: T,
   action: Action,
   skills: CharacterSkills,
-  asked: readonly ItemId[],
 ): T {
   const { character } = state;
   const at = character.at;
   const here = campfireHere(state);
   const backpack = character.backpack;
-  const using = (item: ItemId, count: number) => ({
-    ...character,
-    backpack: without(backpack, item, count),
-  });
   switch (action.kind) {
     case "craftCampfire": {
       const { item, count } = CAMPFIRE.craft;
       if (here || backpack[item] < count) return state;
       return {
         ...state,
-        character: using(item, count),
+        character: using(character, item, count),
         campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
       };
     }
@@ -204,7 +212,7 @@ function landUse<T extends Landing>(
           : campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
       const paid = flintUsed(
-        using(item, count),
+        using(character, item, count),
         action,
         skills,
         state.flintRandom,
@@ -230,7 +238,12 @@ function landUse<T extends Landing>(
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
-      const paid = flintUsed(using(item, 1), action, skills, state.flintRandom);
+      const paid = flintUsed(
+        using(character, item, 1),
+        action,
+        skills,
+        state.flintRandom,
+      );
       if (paid === null) return state;
       return {
         ...state,
@@ -247,7 +260,7 @@ function landUse<T extends Landing>(
       if (!here || !fuel || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? {
@@ -261,12 +274,75 @@ function landUse<T extends Landing>(
         ),
       };
     }
+    default:
+      return state;
+  }
+}
+
+/**
+ * The part of `landUse` for the furnace (D-994): the state as it is for every other action. No draw
+ * spares the flint here, as no branch of the flint acts at a furnace (D-560).
+ */
+function furnaceUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+): T {
+  const { character } = state;
+  switch (action.kind) {
+    case "lightFurnace": {
+      const { item, count } = FURNACE.light;
+      const furnace = litFurnace(state);
+      if (furnace === null || character.backpack[item] < count) return state;
+      const paid = flintUsed(
+        using(character, item, count),
+        action,
+        skills,
+        state.flintRandom,
+      );
+      if (paid === null) return state;
+      return { ...state, character: paid.character, furnace };
+    }
+    case "rekindleFurnace": {
+      const { item, count } = FURNACE.light;
+      const furnace = rekindledFurnace(state);
+      if (furnace === null || character.backpack[item] < count) return state;
+      return { ...state, character: using(character, item, count), furnace };
+    }
+    case "feedFurnace": {
+      const furnace = fedFurnace(state, action.item, skills);
+      if (furnace === null || character.backpack[action.item] < 1) return state;
+      return { ...state, character: using(character, action.item, 1), furnace };
+    }
+    default:
+      return state;
+  }
+}
+
+/**
+ * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
+ * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
+ * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
+ * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
+ * included. Every bought rank and every level read here comes from `skills`, those of the map
+ * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
+ * counted as made here (D-136).
+ */
+function landUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+  asked: readonly ItemId[],
+): T {
+  const { character } = state;
+  const backpack = character.backpack;
+  switch (action.kind) {
     case "eat": {
       const food = ITEMS[action.item].food;
       if (!food || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         body: eatenBody(
           state.body,
           food.satiety + skillBonus(skills, "nourishment", "eat"),
@@ -277,6 +353,9 @@ function landUse<T extends Landing>(
     case "craft": {
       const recipe = ITEMS[action.item].recipe;
       if (!recipe || recipe.uses.some((use) => backpack[use.item] < use.count))
+        return state;
+      // The minutes of the furnace are asked at the start alone: it may go out in this very minute.
+      if (recipe.workplace !== undefined && furnaceHere(state) === undefined)
         return state;
       const crafted = recipe.uses.reduce(
         (kept, use) => without(kept, use.item, use.count),
@@ -350,7 +429,7 @@ function landUse<T extends Landing>(
         return state;
       return {
         ...state,
-        character: using(action.item, 1),
+        character: using(character, action.item, 1),
         body: tendedBody(state.body, healingOf(skills, action.item)),
       };
     }
@@ -364,13 +443,21 @@ function landUse<T extends Landing>(
       const mended = greatRenewed(character);
       return mended === null ? state : { ...state, character: mended };
     }
+    case "reforge": {
+      const kept = reforged(state, action.item);
+      return kept === null ? state : { ...state, character: kept };
+    }
+    case "lightFurnace":
+    case "rekindleFurnace":
+    case "feedFurnace":
+      return furnaceUse(state, action, skills);
     default:
-      return state;
+      return campfireUse(state, action, skills);
   }
 }
 
 /**
- * The end of an action on the campfire or the backpack, as `landUse` gives it, with a spell's price
+ * The end of an action on the campfire, the furnace or the backpack, as `landUse` gives it, with a spell's price
  * in nature energy taken together with its pieces where its effect takes hold, and the counts of what
  * was made here lowered to the pieces left, whatever the action took (D-484). `asked` holds the items
  * the map of the map run asks to be made on it. Where the energy no

@@ -1,5 +1,6 @@
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -41,6 +42,12 @@ export type PictureTile = {
    * the campfire's icon (D-543).
    */
   archetype: PictureIconPlace | null;
+  /**
+   * The icon of the map's furnace on its tile, or null. It stands there also where the tile is not
+   * revealed, since the player sees the furnace from the entry (D-993), and it is the same burning or
+   * cold, never with its minutes (D-19).
+   */
+  furnace: PictureIconPlace | null;
   outline: "character" | "stepTarget" | null;
 };
 
@@ -82,8 +89,8 @@ export function iconPlaces(
 }
 
 /**
- * The terrain of the map run as plain data for drawing; pure, no DOM, no number of stock or of a
- * campfire's minutes. A burning stick is not drawn: it stands only in the list of revealed tiles.
+ * The terrain of the map run as plain data for drawing; pure, no DOM, no number of stock or of the
+ * minutes of a campfire or the furnace. A burning stick is not drawn: it stands only in the list of revealed tiles.
  */
 export function terrainPicture(
   state: GameState,
@@ -122,10 +129,14 @@ export function terrainPicture(
       tile.revealed && run.figure !== null && sameHex(run.figure.at, tile.at)
         ? run.figure
         : null;
+    // The furnace is seen from the entry, so its tile need not be revealed (D-993).
+    const furnaceHere =
+      run.furnace !== null && sameHex(run.furnace.at, tile.at);
     const places = iconPlaces(
       present.length +
         (campfireHere === undefined ? 0 : 1) +
-        (figureHere === null ? 0 : 1),
+        (figureHere === null ? 0 : 1) +
+        (furnaceHere ? 1 : 0),
       cx,
       cy,
       iconBox,
@@ -154,6 +165,10 @@ export function terrainPicture(
             href: `/icons/${ARCHETYPES[figureHere.archetype].icon}.svg`,
             ...places[present.length + (campfireHere === undefined ? 0 : 1)],
           };
+    // The furnace takes the last place, so the figure's icon keeps following the campfire's (D-543).
+    const furnace = furnaceHere
+      ? { href: `/icons/${FURNACE.icon}.svg`, ...places[places.length - 1] }
+      : null;
     const outline = sameHex(tile.at, run.character.at)
       ? "character"
       : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)
@@ -167,6 +182,7 @@ export function terrainPicture(
       icons,
       campfire,
       archetype,
+      furnace,
       outline,
     };
   });

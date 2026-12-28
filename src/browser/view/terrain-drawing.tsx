@@ -1,6 +1,6 @@
 /**
  * The drawing of the game map in React (D-19, D-70, D-41, D-125): the tiles of the map run with the
- * icons of the resources they hold, the campfire's icon, the outlines of the character and of the
+ * icons of the resources they hold, the campfire's icon, the furnace's icon, the outlines of the character and of the
  * step's target, and the line around the marked tile. It is a picture, not a control: no click
  * handling, hovering with a mouse and tapping with a finger its only interactions, and it writes no
  * number of stock on itself (invariant `terrain-drawing-numbers`) — the numbers stand in the line
@@ -69,8 +69,8 @@ function Icon({
 /**
  * The drawing: a tile for each tile of the map run, revealed ones with their icons (dimmed at a
  * stock of 0), the campfire's icon (never dimmed, burning or extinguished) and the icon of the
- * archetype whose figure stands there (D-543), then the outlines on
- * top of every tile, and last the line around the marked tile, so no neighbour or outline covers it;
+ * archetype whose figure stands there (D-543), and on the furnace's tile, revealed or not, the
+ * furnace's icon (D-19), then the outlines on top of every tile, and last the line around the marked tile, so no neighbour or outline covers it;
  * a marked tile not revealed gets no line.
  */
 export function TerrainDrawing({
@@ -122,6 +122,9 @@ export function TerrainDrawing({
             )}
             {tile.archetype === null ? null : (
               <Icon place={tile.archetype} className="icon" />
+            )}
+            {tile.furnace === null ? null : (
+              <Icon place={tile.furnace} className="icon" />
             )}
           </g>
         );

@@ -1,4 +1,5 @@
 import type { ActionId } from "./actions.js";
+import type { FURNACE } from "./furnace.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
@@ -118,6 +119,8 @@ export type ItemDef = {
     uses: readonly { item: ItemId; count: number }[];
     /** Game minutes one making takes. */
     minutes: number;
+    /** The place of work at which alone the making is done (D-994), absent where it is done anywhere. */
+    workplace?: typeof FURNACE.id;
   };
   /** Present for an item that can be used with „Opatrz”. */
   healing?: {
@@ -184,7 +187,8 @@ export type ItemDef = {
     from?: "backpack";
   };
   /**
-   * The name after „użycie”, which a tool whose use stands in a price holds (D-363).
+   * The genitive of the name. A tool whose use stands in a price holds it, to stand after „użycie”
+   * (D-363).
    */
   genitive?: string;
   /**
@@ -215,6 +219,13 @@ export type ItemDef = {
    */
   standsInFor?: ItemId;
   /**
+   * Present for a weapon that „Przekuj” turns back at the furnace: the pieces one reforging gives
+   * back (D-995).
+   */
+  reforge?: {
+    returns: { item: ItemId; count: number };
+  };
+  /**
    * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
    * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
    * carried out.
@@ -232,8 +243,8 @@ export type ItemDef = {
  * targets (D-144) and „Rzuć” those of them kept piece by piece (D-774), and `repair`, the mark of a
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
- * targets (D-561). `food`, `fuel`
- * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
+ * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995). `food`, `fuel`
+ * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
  * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
  * event of revelations.ts can name any of their items.
@@ -249,6 +260,7 @@ export type TargetProperty =
   | "repair"
   | "sharpen"
   | "patch"
+  | "reforge"
   | "food"
   | "fuel"
   | "lightable";
@@ -293,8 +305,10 @@ type ItemRow = Omit<
   | "patch"
   | "serves"
   | "standsInFor"
+  | "reforge"
 > & {
   standsInFor?: string;
+  reforge?: { returns: { item: string; count: number } };
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
     verb: string | readonly string[];
@@ -304,6 +318,7 @@ type ItemRow = Omit<
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
+    workplace?: string;
   };
   repair?: {
     uses: { item: string; count: number };
@@ -593,6 +608,37 @@ const ITEM_ROWS = {
       blows: { width: 6, bonus: 2 },
     },
   },
+  sword: {
+    name: "miecz",
+    gender: "masculine",
+    accusative: "miecz",
+    instrumental: "mieczem",
+    genitive: "miecza",
+    plural: { few: "miecze", many: "mieczy" },
+    icon: "broadsword",
+    iconTitle: "Broadsword icon",
+    description: "Ciężka i ostra broń do walki wręcz.",
+    revealedBy: { kind: "furnaceLit" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "ore", count: 6 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 40,
+      workplace: "furnace",
+    },
+    fits: "mainHand",
+    weapon: { damage: 18, blows: 40 },
+    enchantable: true,
+    // The widths and the bonuses of the draw, as those of the fang knife (D-472, D-18).
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+    // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-996).
+    reforge: { returns: { item: "ore", count: 3 } },
+  },
   fiberCap: {
     name: "czapka z włókna",
     gender: "feminine",
@@ -776,8 +822,12 @@ const ITEM_ROWS = {
       minutes: 10,
     },
     tool: { shortening: 0, uses: 20 },
-    // The one tool taken from the backpack (D-451), for both lightings whatever they light.
-    serves: { verb: ["flintCampfire", "flintItem"], from: "backpack" },
+    // The one tool taken from the backpack (D-451), for both lightings whatever they light and for
+    // the lighting of a furnace (D-560).
+    serves: {
+      verb: ["flintCampfire", "flintItem", "lightFurnace"],
+      from: "backpack",
+    },
     genitive: "krzesiwa",
     // The uses take the width and the bonus of the club's; the minutes draw nothing (D-472, D-18).
     drawn: {

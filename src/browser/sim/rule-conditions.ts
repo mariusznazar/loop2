@@ -57,6 +57,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   itemBelow: 0,
   backpackRoomBelow: 0,
   campfireLeftBelow: 0,
+  furnaceLeftBelow: 0,
   healthBelow: 0,
   opponentHealthBelow: 0,
   attackPossibleWithin: 0,

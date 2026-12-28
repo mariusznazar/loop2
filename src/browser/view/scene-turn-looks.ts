@@ -13,7 +13,7 @@ import type { ItemId } from "../sim/data/items.js";
 import { WIELDING_SLOT } from "../sim/data/gear.js";
 import { WORN_PLACES } from "../sim/data/worn-things.js";
 import type { TurnGear } from "../sim/combat.js";
-import { combatItem } from "../sim/program.js";
+import { combatItem } from "../sim/combat-pieces.js";
 import type {
   CombatCharacterAction,
   CombatCreatureAction,

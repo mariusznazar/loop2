@@ -3,6 +3,7 @@
 // It writes no marks and no texts, since the catch-up of an absence picks for every character, and it
 // changes nothing given.
 import { startingBody } from "./body.js";
+import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -120,6 +121,7 @@ export function campView(
       wear: character.wear,
     },
     campfires: [{ at: HERE, minutesLeft: store.campfireMinutes }],
+    furnace: null,
     body: { ...startingBody(), satiety: camp.satiety },
     natureEnergy: camp.natureEnergy,
     hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
@@ -128,7 +130,7 @@ export function campView(
     attackCooldownStart: 0,
     lastCombat: null,
     // The camp is on no map, so the view holds no map id; no condition of a camp program reads one.
-  } as Omit<RunView, "mapId"> as RunView;
+  } satisfies Omit<RunView, "mapId"> as RunView;
 }
 
 /** A shortage of an item: too few pieces held, or enough but for what the player leaves (D-1008). */
@@ -148,7 +150,7 @@ export function lackOf(
 
 /**
  * Why a rule that holds cannot start: the stop it would give, or "passed" where it is no stop of the
- * work, as a lighting of a fire that burns. Below 30 satiety the stop given is hunger whatever it
+ * work, as a lighting of a fire that burns or an action no camp program may hold. Below 30 satiety the stop given is hunger whatever it
  * holds, so a making is then only refused.
  */
 export type Refusal = CampStop | "passed" | null;
@@ -205,6 +207,8 @@ function refusalOf(
   hungry: boolean,
   action: Action,
 ): Refusal {
+  // The program check keeps such an action out of a camp program (D-992); one here yields to the next rule.
+  if (!programMayHold("camp", action)) return "passed";
   switch (action.kind) {
     case "eat":
       return lackOf(store, action.item, 1);

@@ -472,10 +472,13 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "slopeGully", text: "Otwarte: Zbocze — żleb →" },
     ],
   );
-  // Zbocze — żleb opens its rung and nothing else (their opensAfter in the maps' data, D-466).
+  // Zbocze — żleb opens its rung and then Zbocze — stary piec (their opensAfter in the maps' data, D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "slopeGully", completion: { minute: 240 } })),
-    [{ mapId: "slopeGully2", text: "Otwarte: Zbocze — żleb II →" }],
+    [
+      { mapId: "slopeGully2", text: "Otwarte: Zbocze — żleb II →" },
+      { mapId: "slopeFurnace", text: "Otwarte: Zbocze — stary piec →" },
+    ],
   );
   // Each order map opens its rung and nothing else (their opensAfter in the maps' data, D-466).
   for (const [mapId, rung, name] of [
@@ -494,7 +497,12 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     wayOnButtons(runOf({ mapId: "deadZone", completion: { minute: 600 } })),
     [{ mapId: "deadZone2", text: "Otwarte: Martwa strefa II →" }],
   );
-  for (const mapId of ["forestLair", "deadZone3", "slopeGully2"])
+  for (const mapId of [
+    "forestLair",
+    "deadZone3",
+    "slopeGully2",
+    "slopeFurnace",
+  ])
     assert.deepEqual(
       wayOnButtons(runOf({ mapId, completion: { minute: 600 } })),
       [],

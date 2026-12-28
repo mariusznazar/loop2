@@ -7,10 +7,12 @@ import {
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
+import { sameHex } from "../sim/hex.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
@@ -287,7 +289,7 @@ function wearsClothing(worn: Worn): boolean {
 /** What of a map run the explanation of temperature reads for what warms the character. */
 export type WarmedRun = Pick<
   MapRun,
-  "mapId" | "minute" | "character" | "wrap" | "warmMeal"
+  "mapId" | "minute" | "character" | "wrap" | "warmMeal" | "furnace"
 >;
 
 /**
@@ -316,12 +318,25 @@ function mealSentence(worn: Worn, meal: WarmMeal | null): string {
 }
 
 /**
+ * The furnace's part of the sentence of what warms, beside the campfire's; empty where the
+ * character of `run` does not stand on the tile of a furnace.
+ */
+function furnaceWords(run: WarmedRun | undefined): string {
+  const furnace = run?.furnace;
+  return furnace && sameHex(furnace.at, run.character.at)
+    ? `, ${FURNACE.name} o ${plain(FURNACE.warmth)} °C na minutę`
+    : "";
+}
+
+/**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
  * data and, for temperature, of the map's and of the clothing `character` wears, none by default: the
  * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
  * clothing the words say so. On a map that cools the body the fall counts the warm meal of `run`,
- * where it is given, and the words then tell the warmth of its enchanted clothing and the meal. For health, what lowers it and how fast, outside combat and in it, and
+ * where it is given, and the words then tell the warmth of its enchanted clothing and the meal, and,
+ * on the tile of a furnace, the furnace's warmth beside the campfire's. For health, what lowers it
+ * and how fast, outside combat and in it, and
  * how fast it comes back: the data's regain with the ranks bought in the `skills` of `character`,
  * none where it is given no skills (D-387). The skills count as given, so the caller leaves out those
  * the map of the run suppresses (D-120). Pure.
@@ -352,7 +367,7 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":

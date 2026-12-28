@@ -1,11 +1,11 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CONDITIONS } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { SolvingRequirement } from "../sim/solving.js";
 import { archetypeWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
@@ -79,10 +79,9 @@ export function pauseLabel(state: GameState): string | null {
   return state.paused ? "Wznów" : "Pauza";
 }
 
-/** The name of an item or of the campfire, with a capital first letter. */
+/** The name of an item, of the campfire or of the furnace, with a capital first letter. */
 function discoveredItemName(id: Understanding["items"][number]): string {
-  const name = id === CAMPFIRE.id ? CAMPFIRE.name : ITEMS[id].name;
-  return capitalized(name);
+  return capitalized(DISCOVERABLE_ITEMS[id].name);
 }
 
 /** A creature's name with a capital first letter. */
@@ -95,7 +94,7 @@ function discoveredCreatureName(
 
 /**
  * The text of the band of a discovery for what a game minute revealed: „Odkryto: ” and the labels
- * of the actions and the names of the items, the campfire's included, then „Poznano: ” and the words
+ * of the actions and the names of the items, the campfire's and the furnace's included, then „Poznano: ” and the words
  * of the archetypes met (D-122, D-345), then „ W regułach można teraz sprawdzić: ” and the
  * conditions, each by its name alone; a part with nothing revealed is left out, and each sentence is
  * closed by a full stop.

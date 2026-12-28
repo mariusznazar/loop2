@@ -3,6 +3,7 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { newGame } from "../../dist/browser/sim/game.js";
@@ -10,14 +11,14 @@ import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 
 /**
  * An Understanding that holds everything the data lists: every action, every condition, every
- * item, the campfire and every archetype. Read from the data, so it stays full as the data grows.
+ * item, the campfire, the furnace and every archetype. Read from the data, so it stays full as the data grows.
  */
 export function fullUnderstanding() {
   return {
     trees: Object.keys(SKILLS),
     actions: Object.keys(ACTIONS),
     conditions: Object.keys(CONDITIONS),
-    items: [...Object.keys(ITEMS), CAMPFIRE.id],
+    items: [...Object.keys(ITEMS), CAMPFIRE.id, FURNACE.id],
     creatures: Object.keys(CREATURES),
     archetypes: Object.keys(ARCHETYPES),
   };

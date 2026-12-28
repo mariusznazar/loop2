@@ -1,7 +1,7 @@
 // The full document of version 35 of the saved game state, copied whole and unchanged from `DOCUMENT`
-// of `tests/sim/saved-game-fixture.mjs` at commit `ee947987`, where version 35 was the current one,
-// before the version that follows it. It is read as a carried version (D-206, D-213). It keeps the
-// shape of its version whatever the current one becomes.
+// of `tests/sim/saved-game-fixture.mjs` at commit `0fb06f6e`, where version 35 was the current one,
+// before the furnace of a map run and version 36. It is read as a carried version (D-206, D-213). It
+// keeps the shape of its version whatever the current one becomes.
 
 export const DOCUMENT_OF_35 = {
   version: 35,

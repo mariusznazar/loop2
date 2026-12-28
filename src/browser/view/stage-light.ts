@@ -1,6 +1,6 @@
 /**
  * The light of the scene on the stage: the light of the hour of its map, by night that of the moon, the
- * light of the burning campfire, the shadows on the ground and the fog behind the clearing. Colours and
+ * light of the burning campfire and of the burning furnace, the shadows on the ground and the fog behind the clearing. Colours and
  * strengths come from the look (D-553); where the light comes from, how far it reaches and the kind of
  * shadow are geometry and stand here. A picture is flat, so the light changes the colours of its pixels
  * and never their places.
@@ -19,7 +19,12 @@ import type {
   WebGLProgramParametersWithUniforms,
   WebGLRenderer,
 } from "three";
-import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
+import {
+  SCENE,
+  SCENE_FIRE,
+  SCENE_FURNACE,
+  SCENE_PROPS,
+} from "../sim/data/scene.js";
 import { depthOfLine } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
@@ -43,22 +48,22 @@ const SUN_DISTANCE = 1000;
 const SHADOW = { width: 2048, height: 1024, radius: 2 };
 
 /**
- * The light of the fire hangs so far above it that the ground around takes it at a slant and the lit place
+ * The light of a fire, of the campfire or of the furnace, hangs so far above it that the ground around takes it at a slant and the lit place
  * has no hard middle. From `range` on there is none of it.
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
 
-/** The props and the fire where the scene puts them. */
-const PLACED = [SCENE_FIRE, ...Object.values(SCENE_PROPS)];
+/** The props, the fire and the furnace where the scene puts them. */
+const PLACED = [SCENE_FIRE, SCENE_FURNACE, ...Object.values(SCENE_PROPS)];
 
-/** The farthest line of the ground on which a prop or the fire stands. */
+/** The farthest line of the ground on which a prop, the fire or the furnace stands. */
 const FARTHEST_THING_LINE = Math.min(...PLACED.map(({ place }) => place.y));
 
-/** The nearest whole line of the ground behind every shadow of a prop or of the fire. */
+/** The nearest whole line of the ground behind every shadow of a prop, of the fire or of the furnace. */
 const LINE_BEHIND_SHADOWS = lineBehindShadows();
 
 export type StageLight = {
-  /** Sets the light of the fire for one instant. */
+  /** Sets the lights of the campfire and of the furnace for one instant. */
   show: (shown: SceneShown) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
@@ -182,39 +187,55 @@ function flameShare(
   return mark === "small-flame" ? firelight.smallShare : 0;
 }
 
-/** Puts the light and the fog into the scene; no fire burns until the first `show`. */
-export function addLight(
-  scene: Scene,
-  { look, landscape }: Pick<StageParts, "look" | "landscape">,
-): StageLight {
-  const { daylightAbove, firelight } = look;
-  // The ground throws the light of the sky back, so it comes from all sides alike.
-  const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
-  const sun = sunOf(look, landscape.layout);
-  const fire = new PointLight(
+/** The light of a fire at no strength, until a thing that burns is shown. */
+function fireLightOf({ firelight }: SceneLook): PointLight {
+  return new PointLight(
     firelight.colour,
     0,
     FIRE_LIGHT.range,
     FIRE_LIGHT.decay,
   );
+}
+
+/** Lights the light over the middle of the thing, at `share` of the look's full strength. */
+function lightOver(
+  light: PointLight,
+  { x, y, picture }: SceneThing,
+  share: number,
+  { firelight }: SceneLook,
+): void {
+  light.intensity =
+    share * firelight.strength * STRENGTH_LENGTH ** FIRE_LIGHT.decay;
+  light.position.copy(groundPlace(x + picture.width / 2, y).position);
+  light.position.y += FIRE_LIGHT.up;
+}
+
+/** Puts the light and the fog into the scene; no fire burns until the first `show`. */
+export function addLight(
+  scene: Scene,
+  { look, landscape }: Pick<StageParts, "look" | "landscape">,
+): StageLight {
+  const { daylightAbove } = look;
+  // The ground throws the light of the sky back, so it comes from all sides alike.
+  const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
+  const sun = sunOf(look, landscape.layout);
+  const fire = fireLightOf(look);
+  const furnace = fireLightOf(look);
   scene.fog = fogOf(look);
-  scene.add(new Group().add(sky, sun, sun.target, fire));
+  scene.add(new Group().add(sky, sun, sun.target, furnace, fire));
 
   return {
     show({ things }) {
-      // With no fire the light stays in the scene at no strength: taken out, it would make every shader
+      // With no fire a light stays in the scene at no strength: taken out, it would make every shader
       // compile anew at the moment a fire is lit.
       fire.intensity = 0;
+      furnace.intensity = 0;
       for (const thing of things) {
         // A figure of layers is no flame.
         if ("layers" in thing) continue;
         const share = flameShare(thing, look);
-        if (share === 0) continue;
-        fire.intensity =
-          share * firelight.strength * STRENGTH_LENGTH ** FIRE_LIGHT.decay;
-        const middle = thing.x + thing.picture.width / 2;
-        fire.position.copy(groundPlace(middle, thing.y).position);
-        fire.position.y += FIRE_LIGHT.up;
+        if (share > 0) lightOver(fire, thing, share, look);
+        if (thing.ownLight) lightOver(furnace, thing, 1, look);
       }
     },
     release() {

@@ -324,8 +324,13 @@ test("an action no camp program holds ends in nothing", () => {
     { kind: "drop", item: "stick" },
     { kind: "lightItem", item: "stick" },
     { kind: "craftCampfire" },
+    { kind: "lightFurnace" },
+    { kind: "rekindleFurnace" },
+    { kind: "feedFurnace", item: "stick" },
+    { kind: "reforge", item: "sword" },
+    craft("sword"),
   ]) {
-    const camp = campStore({ stick: 9 }, { fire: 1 });
+    const camp = campStore({ stick: 9, ore: 6, rope: 1 }, { fire: 1 });
     assertNothing(land(action, camp, { who }), camp, who, action, {}, null);
   }
 });

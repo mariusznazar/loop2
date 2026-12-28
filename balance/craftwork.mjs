@@ -1,6 +1,6 @@
 // The craftsman's things of the balance instrument (D-477): which things are the work of an archetype
-// other than a given one, on which maps they stand for the measured character (D-438, D-982), what a
-// list needs raw for them, their making from a stock, the enchanting of a worn one as a mage at the
+// other than a given one, on which maps they stand for the measured character (D-438, D-982,
+// D-1001), what a list needs raw for them, their making from a stock, the enchanting of a worn one as a mage at the
 // first level does it (D-794), and the stone a craftsman is given for its flint (D-438). Each thing is
 // read from the data: it is the work of another archetype where no skill of the given archetype grows
 // its making and a skill of another one does, and a craftsman's thing where some archetype cannot make
@@ -49,14 +49,30 @@ export function isCraftsmanThing(item) {
 }
 
 /**
+ * Whether the making of `item` is within reach of the map `mapId` (D-1001): a thing whose recipe names
+ * a place of work is made only for a map that stands, in the order of the rows of `maps`, after the
+ * first one that has that place; on that map the player is still to make it. Any other thing is within
+ * reach of every map.
+ */
+export function withinReachOfWork(item, mapId, maps = MAPS) {
+  const place = ITEMS[item].recipe?.workplace;
+  if (place === undefined) return true;
+  const order = Object.keys(maps);
+  const first = order.findIndex((id) => maps[id][place] !== undefined);
+  return first !== -1 && order.indexOf(mapId) > first;
+}
+
+/**
  * Whether `item` stands on the map `mapId` for a character of `archetype` (D-438). A thing of ore stands
  * on no map whose data say that such things do not count there, whoever measures it (D-982). A thing of another
  * archetype stands only on a map that follows the meeting map in the order of the rows of `maps`, the
- * map whose own row places the figure of the archetype that makes the thing; any other thing stands on
- * every map.
+ * map whose own row places the figure of the archetype that makes the thing; a thing made at a place of
+ * work stands only where `withinReachOfWork` says so, whoever measures it (D-1001); any other thing
+ * stands on every map.
  */
 export function existsOnMap(item, mapId, archetype, maps = MAPS) {
   if (leavesOutOre(maps[mapId]) && isOfOre(item)) return false;
+  if (!withinReachOfWork(item, mapId, maps)) return false;
   if (!isWorkOfAnother(item, archetype)) return true;
   const maker = makerOf(item, archetype);
   const order = Object.keys(maps);

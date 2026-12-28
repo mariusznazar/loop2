@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { runOnce } from "../../balance/engine.mjs";
 import { trace } from "../../balance/trace.mjs";
@@ -116,4 +117,52 @@ test("a trace names the item of an action that starts with an item as its target
     ),
     "a started verb with no item",
   );
+});
+
+test("the trace names the going out of the furnace of the map once", () => {
+  // The case puts a furnace on a map the craftsman measures, who alone can light it. Two sticks
+  // allow one lighting, so the furnace goes out once.
+  const lighting = program({
+    take: [
+      ["stick", 2],
+      ["flint", 1],
+    ],
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [always, { kind: "walkToFurnace" }],
+          [always, { kind: "lightFurnace" }],
+          [always, explore],
+        ],
+      },
+    ],
+  });
+  MAPS.forestGlade.furnace = { col: 2, row: 2 };
+  try {
+    const traced = trace({
+      mapId: "forestGlade",
+      program: lighting,
+      seed: 1,
+      chest: { stick: 2, flint: 1 },
+      capMinutes: 150,
+    });
+    assert.equal(
+      traced.lines.filter((line) => line.endsWith(":: furnace out")).length,
+      1,
+      traced.lines.join("\n"),
+    );
+    // The furnace is the only fire of this program.
+    assert.ok(traced.lines.some((line) => /furnace=[1-9]/.test(line)));
+    const measured = runOnce({
+      mapId: "forestGlade",
+      program: lighting,
+      seed: 1,
+      chest: { stick: 2, flint: 1 },
+      capMinutes: 150,
+    });
+    assert.notEqual(measured.firstFire, null);
+  } finally {
+    delete MAPS.forestGlade.furnace;
+  }
 });

@@ -348,4 +348,44 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 68, y: 50 }, right: { x: 296, y: 44 } },
   },
+  /** The old furnace: the slope climbs to the right behind a summit and stays bare there, so that the furnace stands alone before it (D-622); a bent pine marks the clearing's edge, rocks crowd the left. */
+  slope8: {
+    kind: "slope",
+    strips: [
+      { picture: PICTURES.riseHead, x: 168, y: 104, mirrored: false },
+      { picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false },
+    ],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 172,
+        near: 116,
+        far: 107,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 112,
+        near: 138,
+        far: 121,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 226,
+        near: 147,
+        far: 134,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.creeping, x: 186, y: 107, mirrored: false },
+      { picture: PICTURES.tooth, x: 106, y: 109, mirrored: false },
+      { picture: PICTURES.pine, x: 246, y: 112, mirrored: false },
+      { picture: PICTURES.ledges, x: 60, y: 112, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 106, y: 54 }, right: { x: 246, y: 74 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

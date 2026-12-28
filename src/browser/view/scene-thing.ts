@@ -35,7 +35,8 @@ export type SceneMark =
  * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
  * whether its picture has to be turned over for that. `mark` is set on a flame, dust, a spell and a sign
- * only.
+ * only. `ownLight` is set on a burning furnace only, which casts a light of its own (D-316) and is
+ * otherwise a solid thing as a prop is, so it carries no mark.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -47,6 +48,7 @@ export type SceneThing = {
   mirrored: boolean;
   grey: boolean;
   mark?: SceneMark;
+  ownLight?: true;
 };
 
 /**

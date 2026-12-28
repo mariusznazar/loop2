@@ -31,6 +31,7 @@ import {
 } from "../../dist/browser/sim/saved-game.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { DOCUMENTS } from "./saved-game-documents.mjs";
 import {
   DOCUMENT,
   editedAt,
@@ -71,6 +72,7 @@ const withCatalogItems = (counts) => ({
   stoneKnife: 0,
   spear: 0,
   fangKnife: 0,
+  sword: 0,
   fiberCap: 0,
   fiberTunic: 0,
   fiberLeggings: 0,
@@ -102,7 +104,8 @@ const withCarrierCount = (backpack) => ({
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
-// saved game state of the current version exists anywhere.
+// saved game state of the current version exists anywhere. The furnace of their map runs is null, as their
+// maps place none (D-993); `saved-game-documents.mjs` holds the document with a furnace.
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
 function tile(col, row, q, revealed, stock) {
@@ -281,6 +284,16 @@ test("a document of the current version loads into the state it describes", () =
   });
 });
 
+test("a document of the current version with the furnaces of its map runs loads with them", () => {
+  // invariant: save-version
+  const document =
+    DOCUMENTS["a run by the furnace of its map and a loop by one"];
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
+  });
+});
+
 test("the current version is the one the document of the current version is written with", () => {
   assert.equal(SAVED_GAME_VERSION, DOCUMENT.version);
 });
@@ -295,8 +308,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 36 is the current version since the raise, so 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22,
-  // 21, 20, 19 and 14 are other ones.
+  // D-206: 37 is the current version since the raise, so 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23,
+  // 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 36 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 35 }), {
     ok: false,
     reason: "version",
@@ -769,10 +786,10 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 36 is the current version, so 35 and the earlier ones stand in for another one.
+  // D-206: 37 is the current version, so 36 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -882,6 +899,22 @@ const DOCUMENT_OF_VERSION = {
   },
   32: {
     version: 32,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  33: {
+    version: 33,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  34: {
+    version: 34,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  35: {
+    version: 35,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  36: {
+    version: 36,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -1123,6 +1156,28 @@ const CRAFTED = {
     delete document.game.run.tiles[3].stock,
   "a rule's action missing": (document) =>
     delete document.game.run.copy.program.groups[0].rules[1].action,
+  "the furnace of the map run missing": (document) =>
+    delete document.game.run.furnace,
+  "the furnace of an earning loop's map run missing": (document) =>
+    delete olaLoop(document).run.furnace,
+  // The maps of these documents place no furnace, so their map runs hold null and nothing else (D-993).
+  "a furnace on a map without one": (document) =>
+    (document.game.run.furnace = {
+      at: { q: 1, r: 1 },
+      minutesLeft: 0,
+      emberMinutesLeft: 0,
+    }),
+  "a furnace of an earning loop on a map without one": (document) =>
+    (olaLoop(document).run.furnace = {
+      at: { q: 1, r: 1 },
+      minutesLeft: 0,
+      emberMinutesLeft: 0,
+    }),
+  "the furnace as a list": (document) => (document.game.run.furnace = []),
+  "the furnace as false": (document) => (document.game.run.furnace = false),
+  "the furnace as 0": (document) => (document.game.run.furnace = 0),
+  "the furnace as an empty object": (document) =>
+    (document.game.run.furnace = {}),
   // Keys exactly: none added.
   "a key beside the version and the game": (document) =>
     (document.savedAtMs = 1760000000000),
@@ -1279,10 +1334,10 @@ const CRAFTED = {
     (document.game.run.tiles[2].stock = { gold: 3 }),
   "an item absent from the backpack's items": (document) => {
     delete document.game.run.character.backpack.fiber;
-    document.game.run.character.backpack.sword = 0;
+    document.game.run.character.backpack.sabre = 0;
   },
   "an item absent from the data in the Understanding": (document) =>
-    document.game.understanding.items.push("sword"),
+    document.game.understanding.items.push("sabre"),
   "an item named twice in the Understanding": (document) =>
     document.game.understanding.items.push("stick"),
   "the Understanding without „Zawsze”": (document) =>
@@ -1536,7 +1591,7 @@ const CRAFTED = {
       count: 1,
     }),
   "an item absent from the data on a trip list": (document) =>
-    (document.game.programs[1].program.tripPlan.bring[0].item = "sword"),
+    (document.game.programs[1].program.tripPlan.bring[0].item = "sabre"),
   "a trip count of 0": (document) =>
     (document.game.programs[1].program.tripPlan.take[0].count = 0),
   "the map run without its frozen bring plan": (document) =>
@@ -1859,7 +1914,7 @@ const CRAFTED = {
   "an item twice among what it entered with": (document) =>
     document.game.run.enteredWith.push({ item: "stick", count: 1 }),
   "an item absent from the data among what it entered with": (document) =>
-    (document.game.run.enteredWith[0].item = "sword"),
+    (document.game.run.enteredWith[0].item = "sabre"),
   "an entry of what it entered with of count 0": (document) =>
     (document.game.run.enteredWith[0].count = 0),
   "an entry of what it entered with of a fractional count": (document) =>
@@ -1895,7 +1950,7 @@ const CRAFTED = {
     (olaLoop(document).run.enteredWith = []),
   // The chest, by item.
   "an item absent from the data in the chest": (document) =>
-    (document.game.team.chest.pieces.sword = 1),
+    (document.game.team.chest.pieces.sabre = 1),
   "a count of the chest below 0": (document) =>
     (document.game.team.chest.pieces.berry = -1),
   "a chest with an own __proto__": (document) =>
@@ -2299,7 +2354,7 @@ const CRAFTED = {
   // Its chest: items of the data, each a non-zero safe integer.
   "a line's chest of none": (document) => (openLine(document).chest = null),
   "a line's chest of an item absent from the data": (document) =>
-    (openLine(document).chest.sword = 1),
+    (openLine(document).chest.sabre = 1),
   "a line's chest of a key every object inherits": (document) =>
     (openLine(document).chest = JSON.parse('{"toString":1}')),
   "a line's chest by the key __proto__": (document) =>
@@ -2448,7 +2503,7 @@ Object.assign(CRAFTED, {
   ) => (document.game.run.character.backpack.bandage = 2 ** 53),
   "the map run's backpack with the bandage and an item the data lack": (
     document,
-  ) => (document.game.run.character.backpack.sword = 0),
+  ) => (document.game.run.character.backpack.sabre = 0),
   "a tile whose stock names the bandage": (document) =>
     (document.game.run.tiles[2].stock = { bandage: 1 }),
   "a tile whose stock names the bandage beside a resource": (document) =>
@@ -2595,7 +2650,7 @@ const NOT_A_GEAR = {
     (gear.mainHand = "rope"),
   "a stone, which fits no slot, in a pocket": (gear) =>
     (gear.pocket1 = "stone"),
-  "an item the data lack": (gear) => (gear.mainHand = "sword"),
+  "an item the data lack": (gear) => (gear.mainHand = "sabre"),
   "the key every object inherits as an item": (gear) =>
     (gear.mainHand = "toString"),
   "an empty item": (gear) => (gear.mainHand = ""),
@@ -2734,7 +2789,7 @@ Object.assign(CRAFTED, {
   "a combat result's backpack without an item of the data": (document) =>
     delete fought(document).backpack.bandage,
   "a combat result's backpack with an item the data lack": (document) =>
-    (fought(document).backpack.sword = 0),
+    (fought(document).backpack.sabre = 0),
   "a combat result's backpack as a list": (document) =>
     (fought(document).backpack = [3, 2, 1, 0, 0]),
   // The mark of a refill: a truth value at each action of the character, true only where the
@@ -2776,7 +2831,7 @@ Object.assign(CRAFTED, {
   "a turn of „Załóż” with an item the data lack": (document) =>
     (fought(document).exchanges[1].characterAction.action = {
       kind: "equip",
-      item: "sword",
+      item: "sabre",
     }),
   "a turn of „Załóż” with an item that fits no place of the gear": (document) =>
     (fought(document).exchanges[1].characterAction.action = {
@@ -3062,7 +3117,7 @@ Object.assign(CRAFTED, {
   "a turn of „Ucisk” with an item the data lack": (document) =>
     (fought(document).exchanges[3].characterAction.action = {
       kind: "pressure",
-      item: "sword",
+      item: "sabre",
     }),
   "a turn of „Ucisk” with a field beyond its kind and item": (document) =>
     (fought(document).exchanges[3].characterAction.action = {
@@ -3134,7 +3189,7 @@ const NOT_COUNTS = {
   "the rope, which is no weapon, beside the stick": (wear) => (wear.rope = 0),
   "the bandage, which is no weapon, beside the stick": (wear) =>
     (wear.bandage = 0),
-  "an item the data lack beside the stick": (wear) => (wear.sword = 0),
+  "an item the data lack beside the stick": (wear) => (wear.sabre = 0),
   "the club, kept piece by piece, beside the stick with no blow lost": (wear) =>
     (wear.club = 0),
   "the club, kept piece by piece, beside the stick with a count the piece could hold":
@@ -3406,7 +3461,7 @@ const VERBS = [
 const COMBAT_ONLY = ["pressure", "strike"];
 
 const NOT_ITEMS = {
-  "an identifier the data lack": "sword",
+  "an identifier the data lack": "sabre",
   "the key every object inherits": "toString",
   "the key constructor": "constructor",
   "an empty identifier": "",
@@ -3568,6 +3623,22 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   for (const [name, change] of Object.entries(CRAFTED))
     assertRefused(name, changed(change), "shape");
+});
+
+// invariant: save-version
+test("a furnace in the map run of an earning loop of a document with no manual map run is refused as shape", () => {
+  for (const furnace of [
+    { at: { q: 0, r: 0 }, minutesLeft: 0, emberMinutesLeft: 0 },
+    0,
+    {},
+  ])
+    assertRefused(
+      `the furnace ${JSON.stringify(furnace)}`,
+      changed((document) => {
+        document.game.loops[1].run.furnace = furnace;
+      }, HEADQUARTERS),
+      "shape",
+    );
 });
 
 // invariant: save-version

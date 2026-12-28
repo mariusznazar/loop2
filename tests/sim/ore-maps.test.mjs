@@ -67,14 +67,15 @@ test("Zbocze — żleb II is Zbocze — żleb with nine pieces of ore, opened by
   });
 });
 
-test("Zbocze — żleb and its rung stand right after the last order map and before Las — matecznik", () => {
+test("Zbocze — żleb and its rung stand right after the last order map, before Zbocze — stary piec and Las — matecznik", () => {
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("slopeGully");
   assert.ok(at >= 0, "precondition: the map stands in the data");
-  assert.deepEqual(ids.slice(at - 1, at + 3), [
+  assert.deepEqual(ids.slice(at - 1, at + 4), [
     "forestWolfTrail2",
     "slopeGully",
     "slopeGully2",
+    "slopeFurnace",
     "forestLair",
   ]);
 });

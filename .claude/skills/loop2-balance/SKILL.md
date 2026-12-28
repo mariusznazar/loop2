@@ -59,6 +59,8 @@ names a map of another archetype, with a sentence that names the map.
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
   two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
   `slopeGully2` (Zbocze — żleb II);
+  the map with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which Zbocze — żleb
+  opens);
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
@@ -120,8 +122,8 @@ names a map of another archetype, with a sentence that names the map.
 
 An overlay is a JSON file that changes the game's data in memory for the time of one measurement,
 and leaves the game's data files untouched. Its keys name tables of the game's data: `MAPS`,
-`BALANCE`, `ITEMS`, `CAMPFIRE`, `CREATURES`, `SKILLS`, `BRANCHES`, `ACTIONS` and `TRAITS`. Its
-values merge into the table deeply: a number changes in place, and a new key of `MAPS` adds a map.
+`BALANCE`, `ITEMS`, `CAMPFIRE`, `FURNACE`, `CREATURES`, `SKILLS`, `BRANCHES`, `ACTIONS` and
+`TRAITS`. Its values merge into the table deeply: a number changes in place, and a new key of `MAPS` adds a map.
 A `description` text is allowed and is not laid.
 
 `balance/overlays/example.json` is an example: it adds the made-up map `sampleMap`, named „Mapa
@@ -147,7 +149,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (59 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (60 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -262,7 +264,9 @@ written or needed for (D-427). A new reference program gets its line in both in 
 part fails for a program with no line. In `progression` the program counts for its archetype alone, on
 that map and on every map after it in the order of the data, so a program written for a later map never
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
-counts every program of the archetype.
+counts every program of the archetype. The reference program written for „Zbocze — stary piec” is
+`slopeFurnaceSword`, of the craftsman: he goes in with the pickaxe, stones to sharpen it, the rope of
+the sword, sticks and berries, keeps the furnace burning and makes the sword at it.
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -307,13 +311,15 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   aims at its ingredients by the recipes, down to things of another make, and after the stock runs the
   instrument makes the thing from them, before it puts the gear on, with the numbers of the middle of
   its kind, with no branch and no chance. A stock short of an ingredient gives no thing, and the slot
-  stays empty. A craftsman's character gets its things so on every map, from the stock and, for a
-  flint, his one stone. The mage gets them only on the maps that stand after the craftsman's meeting map
-  in the order of the maps' data: on that map and before it the instrument neither gathers for the thing
+  stays empty. A craftsman's character gets its things so on every map, save a thing made at a
+  place of work (below), from the stock and, for a flint, his one stone. The mage gets them only on
+  the maps that stand after the craftsman's meeting map in the order of the maps' data: on that map and before it the instrument neither gathers for the thing
   nor makes it for him, and its slot and its entry of „Zabierz” stay empty (D-438). The comparison of a
   map of the mage with its opener takes the opener's stock, so it goes without the things where the
-  opener is the meeting map or stands before it. `balance/craftwork.mjs` reads from the data which items
-  these are and which map is the meeting map.
+  opener is the meeting map or stands before it. A thing made at a place of work, as the sword at the
+  furnace, is made from the stock, for either archetype, only on the maps that stand after the first
+  map with that place, today „Zbocze — stary piec” (D-1001). `balance/craftwork.mjs` reads from the
+  data which items these are and which map is the meeting map.
 - **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
   `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
   measures it: every material taken by extraction alone and every thing made from one, directly or
@@ -335,7 +341,8 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
   program names, made from the chest and enchanted where it names an enchantment and the chest holds a
-  fang; a mage's candidate only where its map stands after the meeting map.
+  fang; a mage's candidate only where its map stands after the meeting map, and a thing made at a place
+  of work, for either archetype, only where its map stands after the first map with that place (D-1001).
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -372,8 +379,13 @@ the sticks and berries of its supplier keep alive.
 **The ore of the mage's stock.** In a measurement with the mage a list that names a material taken by
 extraction alone, or a thing made of one, is brought out in two parts (D-956): the materials, from the
 maps before the measured one that are measured with another archetype, lay them and can be solved,
-with a character of that archetype, and the rest from the mage's sources. Such a map is fed only by a
-supplier that the same archetype alone measures. The stock keeps of the first part those materials
+with a character of that archetype, and the rest from the mage's sources. Each run of such a map for
+the ore starts anew with the stock brought out for it in its own measurement, where that stock was
+complete and came from a map that its archetype can solve; the bound of stock runs holds the runs for
+the ore alone, the runs of the first part are counted as those times one more than the runs that stock
+took, and the sentence under the first table says how many of them went into the supplies. Only where its
+own stock was not complete is such a map run as the other candidates are, and fed, if at all, only by
+a supplier that the same archetype alone measures. The stock keeps of the first part those materials
 alone, up to the count the list asks; it is complete where both parts are, its runs are the sum of
 both, and the sentence under the first table names the maps of both. A known limit: where a map of
 the mage is a candidate in a later map's stock and its best program takes a thing of ore, its stock
@@ -411,7 +423,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 39 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 40 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -815,7 +827,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 39 maps and 59 programs, so expect more. `progression` over every map of that set, on
+game now has 40 maps and 60 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

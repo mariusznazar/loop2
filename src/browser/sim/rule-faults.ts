@@ -3,12 +3,12 @@
 // found here, only where the lacking item can come by gathering alone. It holds no words.
 import {
   actionPrice,
-  combatPiece,
   judgeProgram,
   joinedConditionHolds,
   type RunView,
 } from "./program.js";
 import { newGear } from "./character.js";
+import { combatPiece } from "./combat-pieces.js";
 import { attackContext } from "./combat.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CREATURES } from "./data/creatures.js";
@@ -199,8 +199,14 @@ function putsIn(action: Action, item: ItemId): boolean {
   switch (def.addsToBackpack) {
     case "makes":
       return targetItem(action) === item;
-    case "returns":
-      return def.returns?.item === item;
+    case "returns": {
+      // The action's own row gives the item back, or the row of the thing it targets.
+      const target = targetItem(action);
+      return (
+        def.returns?.item === item ||
+        (target !== undefined && ITEMS[target].reforge?.returns.item === item)
+      );
+    }
     case "brings":
       return "resource" in action && action.resource === item;
     default:

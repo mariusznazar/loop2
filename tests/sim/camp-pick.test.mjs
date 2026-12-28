@@ -349,6 +349,21 @@ test("a making needs a fire, every ingredient and room for its result", () => {
   );
 });
 
+// Catches a sword begun at the camp, which has no furnace, or a stop told for a rule that never can start.
+test("the making of a thing that needs a furnace gives way to the next rule and stops nothing", () => {
+  const rope = craft("rope");
+  const pieces = { ore: 6, rope: 1, fiber: 3 };
+  const camp = campStore(pieces, { fire: 100 });
+  assert.deepEqual(pick(doing(craft("sword"), rope), camp), starts(rope, 10));
+  assert.equal(pick(doing(craft("sword")), camp), null);
+  assert.equal(pick(doing(craft("sword")), campStore(pieces)), null);
+  // The reason told is that of the next rule.
+  assert.deepEqual(
+    pick(doing(craft("sword"), rope), campStore({ ore: 6 }, { fire: 100 })),
+    MISSING("fiber"),
+  );
+});
+
 // Catches work going on below 30 satiety or at an extinguished campfire.
 test("below 30 satiety and at an extinguished campfire only the work that brings food and fire back starts", () => {
   // decision: D-1004 "Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire."

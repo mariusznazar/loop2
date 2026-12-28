@@ -412,6 +412,16 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       x: 1620,
       y: 124,
     },
+    {
+      id: "slopeFurnace",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 1760,
+      y: 72,
+    },
   ]);
 });
 

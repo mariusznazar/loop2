@@ -99,7 +99,10 @@ const PICTURE_LABELS = { steady: "spokojny", flash: "błysk" } as const;
 /** The images of a movement, of which the data give at least one. */
 const nonEmpty = (images: ClipImage[]) => images as [ClipImage, ...ClipImage[]];
 
-function clipCell(label: string, clip: TimedMovement<ClipImage>): ClipCell {
+export function clipCell(
+  label: string,
+  clip: TimedMovement<ClipImage>,
+): ClipCell {
   const hrefs = new Set(
     clip.images.flatMap(({ sprites }) => sprites.map((s) => s.picture.href)),
   );

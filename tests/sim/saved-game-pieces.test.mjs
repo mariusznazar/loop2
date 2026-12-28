@@ -280,10 +280,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 36);
+  assert.equal(SAVED_GAME_VERSION, 37);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    32, 33, 34, 35,
+    32, 33, 34, 35, 36,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -330,7 +330,7 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (piece.kind = "stick"),
     "a piece of the bandage, which the data count in pieces": (piece) =>
       (piece.kind = "bandage"),
-    "a piece of a kind the data lack": (piece) => (piece.kind = "sword"),
+    "a piece of a kind the data lack": (piece) => (piece.kind = "sabre"),
     "a piece of the kind every object inherits": (piece) =>
       (piece.kind = "toString"),
     "a piece of no kind": (piece) => (piece.kind = null),

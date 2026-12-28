@@ -125,6 +125,14 @@ const TIERS = {
     ["splitting", 4],
     ["richVein", 6],
   ],
+  // decision: D-496 "„Praca przy piecu” holds „Wprawne kucie” 1, „Oszczędny ogień” 1, „Żar pod popiołem” 3, „Hartowanie” 4 and „Przekucie” 5, in the same data."
+  furnaceWork: [
+    ["deftForging", 1],
+    ["thriftyFire", 1],
+    ["embersUnderAsh", 3],
+    ["tempering", 4],
+    ["reforging", 5],
+  ],
   wrapSpell: [
     ["longerWrap", 1],
     ["cheaperWrap", 2],

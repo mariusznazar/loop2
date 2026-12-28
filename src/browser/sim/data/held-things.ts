@@ -1,7 +1,7 @@
 /**
  * The things a hand can hold (D-711), by their identifiers, apart from the figures that hold them.
- * The weapons share one sheet, two cells for each, and the pickaxe has its own; the things of the actions outside a fight, of which
- * „Ucisk” takes two, stand in `things-doings.ts`.
+ * The weapons share one sheet, two cells for each, save the sword, which has its own as the pickaxe has;
+ * the things of the actions outside a fight, of which „Ucisk” takes two, stand in `things-doings.ts`.
  */
 import type { CellPixel, HeldThing, Things } from "./figures.js";
 import type { ScenePicture } from "./scene.js";
@@ -39,6 +39,18 @@ const HELD_PICKAXE: HeldThing = {
   slanted: { cell: 1, grip: { x: 5, y: 5 } },
 };
 
+/** The sword, whose blade is too long for the grip of the other weapons, so it is held by its hilt (D-540). */
+const HELD_SWORD: HeldThing = {
+  picture: {
+    file: "held-sword.png",
+    width: 20,
+    height: 20,
+    frames: 2,
+  },
+  straight: { cell: 0, grip: { x: 9, y: 3 } },
+  slanted: { cell: 1, grip: { x: 4, y: 3 } },
+};
+
 /**
  * The weapons, which the hand that strikes holds between the blows too, and the pickaxe, which is in
  * that hand as a weapon is, though it is none (D-540).
@@ -49,6 +61,7 @@ export const WEAPON_THINGS: Things = {
   stoneKnife: weapon(4, { x: 9, y: 7 }, { x: 7, y: 7 }),
   spear: weapon(6, { x: 9, y: 10 }, { x: 7, y: 7 }),
   fangKnife: weapon(8, { x: 8, y: 7 }, { x: 7, y: 7 }),
+  sword: HELD_SWORD,
   pickaxe: HELD_PICKAXE,
 };
 

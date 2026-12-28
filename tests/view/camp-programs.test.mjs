@@ -32,6 +32,7 @@ import {
   pickProgram,
 } from "../../dist/browser/sim/programs.js";
 import { suggestedBy } from "../../dist/browser/view/action-suggestion.js";
+import { switchItems } from "../../dist/browser/view/program-editor.js";
 import {
   createProgramPanel,
   nextShown,
@@ -137,6 +138,42 @@ test("the picks of a camp program hold the closed lists of the camp alone, in th
       labels.includes("Zapas"),
     ),
     "a map program keeps its own name of the stock",
+  );
+});
+
+// Breaks: the sword, made at a furnace alone, offered by the pick of targets, by „+ reguła” or by a
+// suggestion of a camp program.
+test("no pick, „+ reguła” or suggestion of a camp program offers a thing that needs a furnace", () => {
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  const state = knowing();
+  const needsNone = (item) => !ITEMS[item].recipe.workplace;
+  const offered = (kind) =>
+    actionTargetStep(state, { kind: "craft", item: "rope" }, kind).cells.map(
+      ({ value }) => value,
+    );
+  assert.ok(offered("map").includes("sword"), "precondition: a map offers it");
+  assert.deepEqual(offered("camp"), offered("map").filter(needsNone));
+  assert.deepEqual(
+    switchItems(state, "craft", "camp"),
+    switchItems(state, "craft").filter(needsNone),
+  );
+  assert.equal(
+    suggestedBy(state, { kind: "itemBelow", item: "sword", value: 1 }, "camp")
+      ?.write,
+    undefined,
+  );
+  const onlySword = {
+    ...state,
+    understanding: completeUnderstanding({
+      actions: ["craft"],
+      conditions: ["always"],
+      items: ["sword"],
+    }),
+  };
+  assert.equal(addedRuleAction(onlySword, "camp"), null);
+  assert.deepEqual(
+    read(actionPickGroups(onlySword, { kind: "eat" }, "camp")).Wytwarzanie,
+    ["(Wytwórz)"],
   );
 });
 
@@ -311,6 +348,24 @@ test("a rule of a camp program is written from the lists of the camp, with the n
       0,
       "no note of the backpack of the map run",
     );
+  });
+});
+
+// Breaks: the rule panel of a camp program drawing the targets of a map, the sword among them.
+test("the targets of „Wytwórz” in the rule panel of a camp program hold no sword", async () => {
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  await withPage(async (page) => {
+    const camp = await campPanel(page, knowing());
+    await press(buttonNamed(camp.root, "+ reguła"));
+    await press(camp.root.querySelector(".rule-panel-action-row > .button"));
+    await press(buttonNamed(camp.root, "Wytwarzanie"));
+    await press(camp.root.querySelector(".rule-panel-action-open .pick-cell"));
+    assert.equal(camp.rules()[1].action.kind, "craft", "precondition");
+    const cells = [
+      ...camp.root.querySelectorAll(".rule-panel-action-open .pick-cell"),
+    ].map((cell) => cell.textContent);
+    assert.ok(cells.some((cell) => cell.startsWith("Sznur")));
+    assert.ok(!cells.some((cell) => cell.startsWith("Miecz")));
   });
 });
 

@@ -12,6 +12,7 @@ const SOURCES = {
   craft: "makes",
   equip: "putsBack",
   dismantleCampfire: "returns",
+  reforge: "returns",
   summon: "brings",
 };
 

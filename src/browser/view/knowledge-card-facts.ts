@@ -13,6 +13,7 @@ import { countedName } from "./counted-name.js";
 import {
   campfireBaseValues,
   campfireOrigins,
+  furnaceBaseValues,
   itemBaseValues,
   itemOrigins,
 } from "./knowledge-facts.js";
@@ -90,6 +91,11 @@ export function campfireFacts(): CardFacts {
     facts: [...campfireOrigins().map(factOf), factOf(campfireBaseValues())],
     closingSentence: false,
   };
+}
+
+/** The facts of the furnace: its base values alone, since it is made of nothing. No closing sentence. Pure. */
+export function furnaceFacts(): CardFacts {
+  return { facts: [factOf(furnaceBaseValues())], closingSentence: false };
 }
 
 /**

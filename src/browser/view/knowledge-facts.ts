@@ -1,16 +1,20 @@
 /**
- * The facts the screen Wiedza writes under the description of an item and of the campfire (D-416,
- * D-487): where each comes from and its base values, both computed from the game's data and never
- * from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is a
- * resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the pieces of its recipe where it has one, and from a beaten attack of
- * each creature whose loot holds it; the campfire from „Wytwórz — ognisko” with its price. The names
- * of actions, items and creatures in these lines come from the data whether or not the player has
- * discovered them (D-487). The base values are the numbers the data hold for the thing that the player
- * feels in the game, before any practice and skill. Pure; nothing runs when the module is imported.
+ * The facts the screen Wiedza writes under the description of an item, of the campfire and of the
+ * furnace (D-416, D-487): where each comes from and its base values, both computed from the game's data
+ * and never from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is
+ * a resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the
+ * pieces of its recipe where it has one, and from a beaten attack of each creature whose loot holds it;
+ * a recipe that names the furnace says that the thing is made at a burning one (D-994). The campfire
+ * comes from „Wytwórz — ognisko” with its price; the furnace stands on its map and is made of nothing,
+ * so it has base values alone. The names of actions, items and creatures in these lines come from the
+ * data whether or not the player has discovered them (D-487). The base values are the numbers the data
+ * hold for the thing that the player feels in the game, before any practice and skill. Pure; nothing
+ * runs when the module is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
+import { CAMPFIRE, type CampfireDef } from "../sim/data/campfire.js";
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/program.js";
@@ -73,8 +77,11 @@ export function itemOrigins(id: ItemId): string[] {
     lines.push(`${ORIGIN_LEAD}${verbs} z kafelków mapy`);
   }
   const price = priceText(actionPrice("craft", {}, id));
-  if (ITEMS[id].recipe !== undefined && price !== null)
-    lines.push(`${ORIGIN_LEAD}${ACTIONS.craft.label} (${price})`);
+  const { recipe }: ItemDef = ITEMS[id];
+  if (recipe !== undefined && price !== null) {
+    const place = recipe.workplace === "furnace" ? " przy płonącym piecu" : "";
+    lines.push(`${ORIGIN_LEAD}${ACTIONS.craft.label} (${price})${place}`);
+  }
   const creatures = (Object.values(CREATURES) as CreatureDef[]).filter(
     (creature) => creature.loot.some((entry) => entry.item === id),
   );
@@ -175,18 +182,35 @@ export function itemBaseValues(id: ItemId): string | null {
 }
 
 /**
- * The base values of the campfire: the minutes a lit campfire burns, how much it warms the character
- * on its tile and the pieces its lighting uses up, each a number its row holds, and the minutes of
- * its making, which the row of „Wytwórz — ognisko” holds, as an item with a recipe shows its own. Pure.
+ * The base values of a fire of the map, the campfire or the furnace: the minutes it burns once lit, how
+ * much it warms the character on its tile and the pieces its lighting uses up, each a number its row
+ * holds.
+ */
+function fireParts(
+  fire: Pick<CampfireDef, "burnMinutes" | "warmth" | "light">,
+): string[] {
+  const { item, count } = fire.light;
+  const { name, plural } = ITEMS[item];
+  return [
+    `pali się ${withUnit(fire.burnMinutes, "min")}`,
+    `grzeje ${withUnit(plain(fire.warmth), "°C")} na minutę na swoim kafelku`,
+    `zapalenie zużywa ${counted(count, { one: name, ...plural })}`,
+  ];
+}
+
+/**
+ * The base values of the campfire: those of its burning and the minutes of its making, which the row of
+ * „Wytwórz — ognisko” holds, as an item with a recipe shows its own. Pure.
  */
 export function campfireBaseValues(): string {
-  const { item, count } = CAMPFIRE.light;
-  const { name, plural } = ITEMS[item];
   const parts = [
-    `pali się ${withUnit(CAMPFIRE.burnMinutes, "min")}`,
-    `grzeje ${withUnit(plain(CAMPFIRE.warmth), "°C")} na minutę na swoim kafelku`,
-    `zapalenie zużywa ${counted(count, { one: name, ...plural })}`,
+    ...fireParts(CAMPFIRE),
     `wytwarzanie ${withUnit(ACTIONS.craftCampfire.minutes, "min")}`,
   ];
   return `${BASE_VALUES_LEAD}${parts.join(" · ")}`;
+}
+
+/** The base values of the furnace: those of its burning, since no one makes it. Pure. */
+export function furnaceBaseValues(): string {
+  return `${BASE_VALUES_LEAD}${fireParts(FURNACE).join(" · ")}`;
 }

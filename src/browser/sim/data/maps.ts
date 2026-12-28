@@ -8,6 +8,7 @@ import type {
   MapRow,
 } from "./map-defs.js";
 import { ITEMS, type ItemId } from "./items.js";
+import { FURNACE_ROWS } from "./map-rows-furnace.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
 
@@ -205,6 +206,15 @@ function checkAsked(id: string, { solving }: MapDef): void {
     );
 }
 
+/** Refuses a map whose furnace stands on no tile of it (D-993). */
+function checkFurnace(id: string, { furnace, width, height }: MapDef): void {
+  if (furnace === undefined) return;
+  const within = (place: number, size: number) =>
+    Number.isInteger(place) && place >= 0 && place < size;
+  if (!within(furnace.col, width) || !within(furnace.row, height))
+    throw new Error(`the furnace of the map ${id} does not lie on it`);
+}
+
 /**
  * The maps of the data from their rows, in the rows' order (D-466). A row that is a whole map stands
  * as it is; a rung's row is composed with the map that opens it, which must stand before it in the
@@ -239,6 +249,7 @@ export function composeMaps<T extends Record<string, MapRow>>(
   return Object.fromEntries(
     [...composed].map(([id, { map }]) => {
       checkAsked(id, map);
+      checkFurnace(id, map);
       return [id, map];
     }),
   ) as { [Id in keyof T]: MapDef };
@@ -659,6 +670,8 @@ export const ROWS = {
   ...ORDER_ROWS,
   // The maps that ask for ore extracted on them.
   ...ORE_ROWS,
+  // The maps with a furnace; Zbocze — żleb opens the first of them (D-466).
+  ...FURNACE_ROWS,
   forestLair: {
     name: "Las — matecznik",
     region: "Las",

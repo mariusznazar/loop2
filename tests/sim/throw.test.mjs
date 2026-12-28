@@ -105,7 +105,7 @@ test("a thrown stone knife takes three times its damage from the bear and is gon
   assert.deepEqual(result.practice, { oneHandedCombat: 1 });
 });
 
-test("each of the four made weapons can be thrown and the stick cannot", () => {
+test("each made weapon of wood, stone and fang can be thrown and the stick cannot", () => {
   const lost = ["club", "stoneKnife", "fangKnife", "spear"].map((kind) => {
     const result = fight("bear", rules(throwing(kind)), { hand: piece(kind) });
     return 70 - result.creatureHealth;
@@ -117,6 +117,7 @@ test("each of the four made weapons can be thrown and the stick cannot", () => {
     "fangKnife",
     "spear",
     "stoneKnife",
+    "sword",
   ]);
   assert.throws(
     () => checkProgram(rules(throwing("stick")), null),

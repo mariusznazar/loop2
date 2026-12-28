@@ -1818,6 +1818,17 @@ export const forestWolfTrailKnives = knivesCamp(5);
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /**
+ * The fight of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one in
+ * place of the tool.
+ */
+const TOOL_FIGHT = [
+  [always, strike],
+  // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
+  [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
+  [always, kick],
+];
+
+/**
  * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
  * of it: he goes in with the pickaxe in his hand and `whet`, what he sharpens it with. While that lasts he
  * sharpens the pickaxe as soon as it has borne what one sharpening gives back, before it can break; with
@@ -1839,12 +1850,7 @@ const oreCamp = (count, whet) =>
     ],
     material: [[itemBelow("ore", count), "ore"]],
     takes: chip,
-    fight: [
-      [always, strike],
-      // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
-      [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
-      [always, kick],
-    ],
+    fight: TOOL_FIGHT,
   });
 
 /**
@@ -1855,6 +1861,117 @@ export const slopeGullyOre = oreCamp(8, [["stone", 6]]);
 
 /** For „Zbocze — żleb II”, which asks for nine, with the list of „Zbocze — żleb”. */
 export const slopeGullyNineOre = oreCamp(9, [["stone", 6]]);
+
+const walkToFurnace = { kind: "walkToFurnace" };
+const awayFromFurnace = { kind: "awayFromFurnace" };
+const furnaceLeftBelow = (value) => ({ kind: "furnaceLeftBelow", value });
+const lightFurnace = { kind: "lightFurnace" };
+const feedFurnace = { kind: "feedFurnace", item: "stick" };
+
+/** The rules that look for sticks while `lacks` holds: on the tile, on the nearest known one, else further on. */
+const sticksWhile = (lacks) =>
+  [gather("stick"), walkTo("stick"), explore, wander].map((action) => [
+    lacks,
+    action,
+  ]);
+
+/**
+ * For „Zbocze — stary piec”, which asks for a sword made at its furnace: he goes in with the pickaxe,
+ * stones to sharpen it with and the rope of the sword. He keeps the furnace burning, since lighting it
+ * only when cold or when the ore is there solves fewer map runs, and keeps enough sticks to light it. He
+ * extracts the six pieces of ore before he gathers stock, sharpening the pickaxe as soon as it has borne
+ * what one sharpening gives back, and makes the sword once the furnace burns long enough for the work.
+ */
+export const slopeFurnaceSword = program({
+  take: [
+    ["flint", 1],
+    ["stone", 4],
+    ["rope", 1],
+    ["stick", 8],
+    ["berry", 6],
+  ],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
+    { name: "Walka", rules: TOOL_FIGHT },
+    {
+      name: "Miejsce w plecaku",
+      rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36),
+      rules: [
+        [all(awayFromFurnace, itemAtLeast("stick", 2)), walkToFurnace],
+        [all(furnaceLeftBelow(1), itemAtLeast("stick", 2)), lightFurnace],
+        [all(furnaceLeftBelow(11), itemAtLeast("stick", 1)), feedFurnace],
+        ...sticksWhile(all(furnaceLeftBelow(11), itemBelow("stick", 3))),
+        [awayFromFurnace, walkToFurnace],
+      ],
+    },
+    {
+      name: "Głód",
+      when: all(satietyBelow(40), itemBelow("berry", 1)),
+      rules: [gather("berry"), walkTo("berry"), explore, wander].map(
+        (action) => [always, action],
+      ),
+    },
+    {
+      name: "Jagody",
+      when: all(satietyBelow(70), itemBelow("berry", 3)),
+      rules: [[always, gather("berry")]],
+    },
+    {
+      name: "Piec",
+      when: all(furnaceLeftBelow(11), itemAtLeast("stick", 3)),
+      rules: [
+        [awayFromFurnace, walkToFurnace],
+        [furnaceLeftBelow(1), lightFurnace],
+        [always, feedFurnace],
+      ],
+    },
+    {
+      name: "Miecz",
+      when: all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
+      rules: [
+        ...sticksWhile(all(furnaceLeftBelow(40), itemBelow("stick", 2))),
+        [awayFromFurnace, walkToFurnace],
+        [furnaceLeftBelow(1), lightFurnace],
+        [furnaceLeftBelow(40), feedFurnace],
+        [always, craft("sword")],
+      ],
+    },
+    {
+      name: "Ruda",
+      when: all(itemBelow("sword", 1), itemBelow("ore", 6)),
+      rules: [
+        [itemAtLeast("pickaxe", 1), equip("pickaxe")],
+        [always, sharpen("pickaxe")],
+        [always, chip("ore")],
+        [itemBelow("stick", 3), walkTo("stick")],
+        [itemBelow("berry", 1), walkTo("berry")],
+        [always, walkTo("ore")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 4), gather("stick")],
+        [itemBelow("berry", 3), gather("berry")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 4), walkTo("stick")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [all(itemBelow("sword", 1), itemBelow("ore", 6)), wander],
+        [any(itemBelow("stick", 4), itemBelow("berry", 3)), wander],
+        [awayFromFurnace, walkToFurnace],
+      ],
+    },
+  ],
+});
 
 /**
  * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
@@ -1991,6 +2108,7 @@ export const REFERENCE_PROGRAMS = {
   forestWolfTrailSixKnives,
   slopeGullyOre,
   slopeGullyNineOre,
+  slopeFurnaceSword,
   deadZoneSevenBandages,
   deadZoneTenBandages,
 };
@@ -2060,6 +2178,7 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestWolfTrailSixKnives: "forestWolfTrail2",
   slopeGullyOre: "slopeGully",
   slopeGullyNineOre: "slopeGully2",
+  slopeFurnaceSword: "slopeFurnace",
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
 };
@@ -2126,6 +2245,7 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestWolfTrailSixKnives: "craftsman",
   slopeGullyOre: "craftsman",
   slopeGullyNineOre: "craftsman",
+  slopeFurnaceSword: "craftsman",
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
 };
@@ -2194,6 +2314,16 @@ export const REFERENCE_PROGRAM_NEEDS = {
   slopeGullyNineOre: {
     branches: ["keenEye", "quickMeal", "quickFlint"],
     gear: ["pickaxe", "hideCarrier"],
+  },
+  slopeFurnaceSword: {
+    branches: ["keenEye", "quickMeal", "quickFlint"],
+    gear: [
+      "pickaxe",
+      "hideCarrier",
+      "leatherTunic",
+      "fiberCap",
+      "fiberLeggings",
+    ],
   },
   deadZoneSevenBandages: {
     branches: ["strongerStrike", "quickMeal"],

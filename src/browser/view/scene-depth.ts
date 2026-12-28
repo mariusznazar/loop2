@@ -1,7 +1,7 @@
 /**
  * The one place of far scale of the scene (D-349): the camera, the size and place of every element of a
- * landscape's layout and the pattern of the ground. Props, the campfire and figures do not pass through
- * it. Pure; nothing runs when the module is imported.
+ * landscape's layout and the pattern of the ground. Props, the furnace, the campfire and figures do not
+ * pass through it. Pure; nothing runs when the module is imported.
  */
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";

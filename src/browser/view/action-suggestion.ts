@@ -20,7 +20,7 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { itemTargets, takesItem } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { programTakesAction } from "../sim/camp-programs.js";
+import { programMayHold } from "../sim/camp-programs.js";
 import type {
   Action,
   Condition,
@@ -80,8 +80,8 @@ export function suggestedBy(
   if (thing !== null)
     for (const kind of suggestion.writes ?? []) {
       const action = actionOn(kind, thing);
-      if (action === null || !programTakesAction(programKind, kind)) continue;
-      return mayBePicked(state, action)
+      if (action === null || !programMayHold(programKind, action)) continue;
+      return mayBePicked(state, action, programKind)
         ? { write: action }
         : { open: (ACTIONS[kind] as ActionDef).group };
     }
@@ -187,7 +187,7 @@ export function useActionSuggestion() {
     setHeld({ ...before, suggesting: false, group: null });
     if (field !== "action" || before.thing === null) return changed;
     const started = actionOn(value as ActionKind, before.thing);
-    return started !== null && mayBePicked(state, started)
+    return started !== null && mayBePicked(state, started, programKind)
       ? withAction(program, groupId, index, started)
       : changed;
   }

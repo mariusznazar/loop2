@@ -23,6 +23,7 @@ import {
   DOWN_AHEAD,
   DOWN_BEHIND,
   HANGS,
+  SWORD_AT_SIDE,
   UP_AHEAD,
   UP_BEHIND,
 } from "./ready-hands.js";
@@ -36,7 +37,6 @@ const DOWN: Arm = { drawing: "straight" };
 const LOW: Arm = { drawing: "slanted" };
 const LEVEL: Arm = { drawing: "straight", turns: 1 };
 const HIGH: Arm = { drawing: "slanted", turns: 1 };
-const UP: Arm = { drawing: "straight", turns: 2 };
 const BEHIND_HIGH: Arm = { drawing: "slanted", turns: 2 };
 const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
@@ -108,7 +108,7 @@ const STRIKES: DescribedMovement = {
       beats: 2,
       things: { near: UP_BEHIND },
     }),
-    fighting("upright", "level", { near: UP, far: LOW }, KNEE_UP, {
+    fighting("upright", "level", { near: BEHIND_HIGH, far: LOW }, KNEE_UP, {
       shift: shift(8, 4),
       things: { near: UP_BEHIND },
     }),
@@ -151,9 +151,11 @@ const KICKS: DescribedMovement = {
     fighting("upright", "level", { near: DOWN, far: DOWN }, KNEE_UP, {
       shift: shift(6, 2),
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -180,9 +182,11 @@ const DODGES: DescribedMovement = {
     fighting("leaning", "level", { near: DOWN, far: LOW }, ASTRIDE, {
       shift: shift(-7),
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -207,6 +211,7 @@ const SPARKS: DescribedMovement = {
     }),
     fighting("upright", "level", { near: DOWN, far: LOW }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -237,6 +242,7 @@ const GUSTS: DescribedMovement = {
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -280,6 +286,7 @@ const WHIRLS: DescribedMovement = {
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -305,6 +312,7 @@ const HURLS_FIRE: DescribedMovement = {
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -318,16 +326,18 @@ const HURLS_FIRE: DescribedMovement = {
 const FREEZES: DescribedMovement = {
   kind: "described",
   images: [
-    fighting("upright", "level", { near: HIGH, far: DOWN }, KNEE_UP, {
+    fighting("upright", "level", { near: LEVEL, far: DOWN }, KNEE_UP, {
       weapon: DOWN_AHEAD,
+      own: { sword: UP_AHEAD },
     }),
     fighting("stooped", "bowed", { near: DOWN, far: BEHIND_LEVEL }, KNEELING, {
       beats: 6,
       weapon: { ...AHEAD, shift: shift(1, 1) },
-      own: { pickaxe: { ...UP_BEHIND, shift: shift(1, 1) } },
+      own: { sword: AHEAD, pickaxe: { ...UP_BEHIND, shift: shift(1, 1) } },
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -367,11 +377,11 @@ const PRESSES: DescribedMovement = {
   holds: { near: null },
 };
 
-/** A blow taken: thrown back with the arms flung up and the chin in the air. */
+/** A blow taken: thrown back with the far arm flung up and the chin in the air. */
 const TAKES_HIT: DescribedMovement = {
   kind: "described",
   images: [
-    fighting("upright", "raised", { near: HIGH, far: HIGH }, ASTRIDE, {
+    fighting("upright", "raised", { near: LEVEL, far: HIGH }, ASTRIDE, {
       beats: 2,
       shift: shift(-5, 2),
       weapon: UP_AHEAD,
@@ -380,14 +390,19 @@ const TAKES_HIT: DescribedMovement = {
       beats: 4,
       shift: shift(-7),
       weapon: DOWN_BEHIND,
-      own: { pickaxe: { ...DOWN_BEHIND, shift: shift(0, 2) } },
+      own: {
+        sword: { ...DOWN_BEHIND, shift: shift(0, 1) },
+        pickaxe: { ...DOWN_BEHIND, shift: shift(0, 2) },
+      },
     }),
     fighting("leaning", "bowed", { near: DOWN, far: DOWN }, STANDING, {
       shift: shift(-3),
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -404,14 +419,17 @@ const HOLDS_OFF: DescribedMovement = {
     fighting("leaning", "bowed", { near: LEVEL, far: LEVEL }, CROUCHED, {
       beats: 3,
       weapon: DOWN_AHEAD,
+      own: { sword: UP_AHEAD },
     }),
     fighting("leaning", "bowed", { near: LEVEL, far: LEVEL }, CROUCHED, {
       beats: 4,
       shift: shift(-3),
       weapon: DOWN_AHEAD,
+      own: { sword: UP_AHEAD },
     }),
     fighting("upright", "level", { near: DOWN, far: DOWN }, STANDING, {
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     }),
   ],
   beatMs: 50,
@@ -427,10 +445,12 @@ const STANDS_READY: DescribedMovement = {
   images: [
     fighting("leaning", "level", { near: WAIST, far: LOW }, ASTRIDE, {
       weapon: DOWN_AHEAD,
+      own: { sword: UP_AHEAD },
     }),
     fighting("leaning", "level", { near: WAIST, far: WAIST }, ASTRIDE, {
       shift: shift(1),
       weapon: DOWN_AHEAD,
+      own: { sword: UP_AHEAD },
     }),
   ],
   beatMs: 400,

@@ -57,6 +57,7 @@ function targetOf(step, value) {
 
 test("the conditions stand in four named groups, in the order of the data", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups:"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const groups = conditionPickGroups(newKnowingGame(), { kind: "always" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -82,6 +83,8 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "hereBelow",
     "campfireLeftBelow",
     "awayFromCampfire",
+    "furnaceLeftBelow",
+    "awayFromFurnace",
   ]);
   assert.deepEqual(valuesOf(groups, "other"), [
     "always",
@@ -104,6 +107,7 @@ test("the group of the held condition is the one shown", () => {
 
 test("the actions stand in seven named groups, in the order of the data", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups:"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const groups = actionPickGroups(newKnowingGame(), { kind: "explore" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -122,6 +126,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "wander",
     "walkTo",
     "walkToCampfire",
+    "walkToFurnace",
   ]);
   assert.deepEqual(valuesOf(groups, "gather"), [
     "gather",
@@ -137,6 +142,9 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "flintCampfire",
     "flintItem",
     "feedCampfire",
+    "lightFurnace",
+    "feedFurnace",
+    "rekindleFurnace",
     "dismantleCampfire",
   ]);
   assert.deepEqual(valuesOf(groups, "combat"), [
@@ -159,6 +167,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "repair",
     "sharpen",
     "patch",
+    "reforge",
   ]);
   assert.deepEqual(valuesOf(groups, "spells"), [
     "wrap",
@@ -240,7 +249,7 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
 });
 
 test("in a map run a target of „Skrzesaj — {rzecz}” taken from the backpack is noted with the pieces held", () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk”, „Wytwórz” and „Przekuj” count as neither."
   // „Skrzesaj” is the craftsman's skill, so the run's character is a craftsman (D-289, D-560).
   const team = createCharacter(
     withEdgeSolved(newKnowingGame()),
@@ -421,7 +430,7 @@ test("„Naostrz” and „Załataj” stand greyed with the branch's reason unt
 });
 
 test("the note under a target of „Skrzesaj — {rzecz}” reads the backpack, and „Naostrz” and „Załataj” targets carry no note", () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk”, „Wytwórz” and „Przekuj” count as neither."
   const empty = actionTargetStep(craftsmanRun(), {
     kind: "flintItem",
     item: "stick",
@@ -449,6 +458,13 @@ test("the note under a target of „Skrzesaj — {rzecz}” reads the backpack, 
     targetOf(
       actionTargetStep(held, { kind: "patch", item: "fiberTunic" }),
       "fiberTunic",
+    ).note,
+    null,
+  );
+  assert.equal(
+    targetOf(
+      actionTargetStep(craftsmanRun(), { kind: "reforge", item: "sword" }),
+      "sword",
     ).note,
     null,
   );

@@ -50,6 +50,7 @@ const WEARABLE = [
   "stoneKnife",
   "spear",
   "fangKnife",
+  "sword",
   "fiberCap",
   "fiberTunic",
   "fiberLeggings",

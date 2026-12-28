@@ -20,12 +20,12 @@ import {
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { combatPiece } from "../../dist/browser/sim/combat-pieces.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import {
   actionPrice,
   actionRefusal,
   chooseActivity,
-  combatPiece,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";

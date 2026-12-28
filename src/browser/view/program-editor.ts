@@ -12,6 +12,7 @@ import {
   goneRuleReason,
   isGonePart,
 } from "../sim/gone-parts.js";
+import { programMayHold } from "../sim/camp-programs.js";
 import { numberedGroup } from "../sim/numbered-group.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
 import { freeName, sameData } from "../sim/programs.js";
@@ -24,6 +25,7 @@ import type {
   Program,
   ProgramRule,
   RuleGroup,
+  ProgramKind,
 } from "../sim/types.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
@@ -358,11 +360,17 @@ export function withAction(
  * The items an action with an item target takes on its switch, in the data's order: those the pick
  * shows open, the first of which the switch writes (D-289); where every target stands greyed, the
  * items the Understanding holds, as before. Outside a map run the pick greys none, so this is
- * `offeredItems`. Pure.
+ * `offeredItems`. A camp program takes none it may not hold (D-996). Pure.
  */
-export function switchItems(state: GameState, kind: ActionKind): ItemId[] {
-  const offered = offeredItems(state);
-  if (!takesItem(kind)) return offered;
+export function switchItems(
+  state: GameState,
+  kind: ActionKind,
+  programKind: ProgramKind = "map",
+): ItemId[] {
+  if (!takesItem(kind)) return offeredItems(state);
+  const offered = offeredItems(state).filter((item) =>
+    programMayHold(programKind, { kind, item }),
+  );
   const open = offered.filter((item) => !targetGreyed(state, { kind, item }));
   return open.length > 0 ? open : offered;
 }

@@ -155,6 +155,7 @@ test("each map's data name its region, and the region stands in the list of regi
     forestWolfTrail2: "Las",
     slopeGully: "Zbocze",
     slopeGully2: "Zbocze",
+    slopeFurnace: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -174,6 +175,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map"
   // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
+  // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
     "forestEdge",
@@ -206,6 +208,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestWolfTrail2",
     "slopeGully",
     "slopeGully2",
+    "slopeFurnace",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -223,7 +226,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -260,8 +263,9 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "forestWolfTrail",
     "slopeGully",
   ]);
-  assert.deepEqual(openedBy("slopeGully"), ["slopeGully2"]);
+  assert.deepEqual(openedBy("slopeGully"), ["slopeGully2", "slopeFurnace"]);
   assert.deepEqual(openedBy("slopeGully2"), []);
+  assert.deepEqual(openedBy("slopeFurnace"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",
@@ -834,6 +838,115 @@ test("the actions the branches open carry their groups, labels, status texts and
   );
 });
 
+test("the actions of the furnace carry their groups, labels, status texts, times, targets, icons and reveals", () => {
+  // decision: D-998 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
+  // The words, the groups, the times and the icons written out from the task (D-290). „Rozdmuchaj —
+  // piec” and „Przekuj” come with their tree, „Praca przy piecu” (D-998).
+  const read = (id) => {
+    const { question, itemTargets, ...row } = withoutPinnedWords(ACTIONS[id]);
+    return { ...row, question, itemTargets };
+  };
+  assert.deepEqual(read("walkToFurnace"), {
+    label: "Idź — piec",
+    question: undefined,
+    group: "move",
+    status: "Idzie do pieca",
+    minutes: null,
+    addsToBackpack: "none",
+    itemTargets: undefined,
+    revealedBy: { kind: "furnaceEntered" },
+    icon: "direction-sign",
+    iconTitle: "Direction sign icon",
+  });
+  assert.deepEqual(read("lightFurnace"), {
+    label: "Rozpal — piec",
+    question: undefined,
+    group: "fire",
+    status: "Rozpala piec",
+    minutes: 5,
+    addsToBackpack: "none",
+    itemTargets: undefined,
+    revealedBy: { kind: "furnaceEntered" },
+    icon: "sparkles",
+    iconTitle: "Sparkles icon",
+  });
+  assert.deepEqual(read("feedFurnace"), {
+    label: "Dołóż do pieca",
+    question: "Co dołożyć?",
+    group: "fire",
+    status: "Dokłada do pieca",
+    minutes: 5,
+    addsToBackpack: "none",
+    itemTargets: { property: "fuel" },
+    revealedBy: { kind: "furnaceLit" },
+    icon: "logging",
+    iconTitle: "Logging icon",
+  });
+  assert.deepEqual(read("rekindleFurnace"), {
+    label: "Rozdmuchaj — piec",
+    question: undefined,
+    group: "fire",
+    status: "Rozdmuchuje piec",
+    minutes: 5,
+    addsToBackpack: "none",
+    itemTargets: undefined,
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+  });
+  assert.deepEqual(read("reforge"), {
+    label: "Przekuj",
+    question: "Co przekuć?",
+    group: "crafting",
+    status: "Przekuwa",
+    minutes: 20,
+    addsToBackpack: "returns",
+    itemTargets: { property: "reforge" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
+    icon: "claw-hammer",
+    iconTitle: "Claw hammer icon",
+  });
+});
+
+test("the sword alone is reforged, into 3 pieces of ore", () => {
+  const reforged = Object.entries(ITEMS)
+    .filter(([, row]) => row.reforge !== undefined)
+    .map(([id, row]) => [id, row.reforge]);
+  assert.deepEqual(reforged, [
+    ["sword", { returns: { item: "ore", count: 3 } }],
+  ]);
+});
+
+test("the conditions of the furnace take the directions, the unit and the range of those of the campfire", () => {
+  // The unit, the range and the step written out from the campfire's two conditions (D-376).
+  assert.deepEqual(withoutPinnedWords(CONDITIONS.furnaceLeftBelow), {
+    label: "Czas palenia pieca",
+    directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },
+    group: "terrain",
+    target: "none",
+    place: 6,
+    revealedBy: { kind: "furnaceEntered" },
+    unit: "min",
+    defaultValue: 20,
+    min: 0,
+    max: 120,
+    step: 1,
+  });
+  assert.deepEqual(withoutPinnedWords(CONDITIONS.awayFromFurnace), {
+    label: "Piec tutaj",
+    directions: {
+      plain: "nie ma",
+      opposite: "jest",
+      first: "opposite",
+      joint: ":",
+    },
+    group: "terrain",
+    target: "none",
+    place: 7,
+    revealedBy: { kind: "furnaceEntered" },
+  });
+});
+
 test("the condition „Czas do możliwej napaści” takes its minutes from 1 to 240 in steps of 1, starting at 40, in the unit min", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name:"
@@ -980,6 +1093,7 @@ test("each action names its group and each condition its group in the pick", () 
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
@@ -988,6 +1102,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["wander", "move"],
       ["walkTo", "move"],
       ["walkToCampfire", "move"],
+      ["walkToFurnace", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
       ["chip", "gather"],
@@ -999,6 +1114,9 @@ test("each action names its group and each condition its group in the pick", () 
       ["flintCampfire", "fire"],
       ["flintItem", "fire"],
       ["feedCampfire", "fire"],
+      ["lightFurnace", "fire"],
+      ["feedFurnace", "fire"],
+      ["rekindleFurnace", "fire"],
       ["dismantleCampfire", "fire"],
       ["eat", "food"],
       ["strike", "combat"],
@@ -1018,6 +1136,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["repair", "crafting"],
       ["sharpen", "crafting"],
       ["patch", "crafting"],
+      ["reforge", "crafting"],
       ["wrap", "spells"],
       ["sense", "spells"],
       ["summon", "spells"],
@@ -1040,6 +1159,8 @@ test("each action names its group and each condition its group in the pick", () 
     hereBelow: "terrain",
     campfireLeftBelow: "terrain",
     awayFromCampfire: "terrain",
+    furnaceLeftBelow: "terrain",
+    awayFromFurnace: "terrain",
     emptyPlace: "body",
     opponentHealthBelow: "other",
     attackPossibleWithin: "other",
@@ -1082,6 +1203,8 @@ test("each condition carries its name, the words of its two directions and its g
       "jest",
       "opposite",
     ],
+    furnaceLeftBelow: ["Czas palenia pieca", "terrain", ...below],
+    awayFromFurnace: ["Piec tutaj", "terrain", "nie ma", "jest", "opposite"],
     opponentHealthBelow: ["Zdrowie przeciwnika", "other", ...below],
     attackPossibleWithin: ["Czas do możliwej napaści", "other", ...below],
   };
@@ -1127,6 +1250,8 @@ test("each condition suggests the action it writes or the group it opens in each
     healthBelow: { plain: "combat" },
     opponentHealthBelow: { plain: "combat", opposite: "combat" },
     awayFromCampfire: { plain: "fire", opposite: "fire" },
+    furnaceLeftBelow: { plain: "fire" },
+    awayFromFurnace: { plain: "fire", opposite: "fire" },
     emptyPlace: { plain: "combat" },
     attackPossibleWithin: { plain: "combat" },
   };
@@ -1315,6 +1440,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",
@@ -1803,6 +1929,7 @@ test("every item of a resource takes its words from the resource, and every item
         "stoneKnife",
         "spear",
         "fangKnife",
+        "sword",
         "fiberCap",
         "fiberTunic",
         "fiberLeggings",
@@ -1866,6 +1993,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       stoneKnife: ["masculine", "kamienny nóż", "kamiennym nożem"],
       spear: ["feminine", "włócznię", "włócznią"],
       fangKnife: ["masculine", "nóż z kła", "nożem z kła"],
+      sword: ["masculine", "miecz", "mieczem"],
       fiberCap: ["feminine", "czapkę z włókna", "czapką z włókna"],
       fiberTunic: ["masculine", "kaftan z włókna", "kaftanem z włókna"],
       fiberLeggings: ["plural", "nogawice z włókna", "nogawicami z włókna"],
@@ -1909,6 +2037,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       stoneKnife: "mainHand",
       spear: "mainHand",
       fangKnife: "mainHand",
+      sword: "mainHand",
       bandage: "pocket",
       poultice: "pocket",
       fiberCap: "head",
@@ -2048,6 +2177,16 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
       [
+        "Praca przy piecu",
+        [
+          { action: "lightFurnace" },
+          { action: "feedFurnace" },
+          { action: "craft", item: "sword" },
+          { action: "rekindleFurnace" },
+          { action: "reforge", item: "sword" },
+        ],
+      ],
+      [
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
       ],
@@ -2085,6 +2224,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "wander",
     "walkTo",
     "walkToCampfire",
+    "walkToFurnace",
     "drop",
     "equip",
   ]);
@@ -2139,6 +2279,7 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
       "clothingCrafting",
       "fireStriking",
       "extraction",
+      "furnaceWork",
     ],
   );
 });
@@ -2165,7 +2306,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 22);
+  assert.equal(Object.keys(SKILLS).length, 23);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -2409,6 +2550,22 @@ const ROWS = [
     items: ["whetstone"],
   },
   {
+    // D-998: the first game minute on a map with a furnace brings the way to it, its lighting and its
+    // two conditions.
+    event: { kind: "furnaceEntered" },
+    actions: ["walkToFurnace", "lightFurnace"],
+    conditions: ["furnaceLeftBelow", "awayFromFurnace"],
+    items: [],
+  },
+  {
+    // D-998: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
+    // piec” and „Przekuj” come with their tree, not with this event.
+    event: { kind: "furnaceLit" },
+    actions: ["feedFurnace"],
+    conditions: [],
+    items: ["sword"],
+  },
+  {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
     event: { kind: "crafted", item: "bandage" },
     actions: ["tend"],
@@ -2448,6 +2605,13 @@ const ROWS = [
     actions: [],
     conditions: [],
     items: ["bearFur", "furTunic"],
+  },
+  {
+    // D-998: the actions of the branches of the tree of the furnace come with the tree.
+    event: { kind: "treeDiscovered", skill: "furnaceWork" },
+    actions: ["rekindleFurnace", "reforge"],
+    conditions: [],
+    items: [],
   },
   {
     // D-195: the action is discovered with its tree.
@@ -2593,6 +2757,7 @@ const ROWS = [
 ];
 
 test("each revealing event reveals exactly the actions, conditions and items of its row", () => {
+  // decision: D-998 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
   // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
@@ -2700,6 +2865,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",

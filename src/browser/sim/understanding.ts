@@ -6,6 +6,7 @@ import {
   type ArchetypeId,
 } from "./data/archetypes.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import { FURNACE } from "./data/furnace.js";
 import {
   CONDITIONS,
   revelationsOf,
@@ -49,6 +50,16 @@ import type {
   ProgramRule,
   Understanding,
 } from "./types.js";
+
+/**
+ * What the Understanding records as items, each under its identifier: the items of the data, and the
+ * campfire and the furnace, which are no items of the backpack.
+ */
+export const DISCOVERABLE_ITEMS = {
+  ...ITEMS,
+  [CAMPFIRE.id]: CAMPFIRE,
+  [FURNACE.id]: FURNACE,
+};
 
 /**
  * The subset of an Understanding that a character can use in a program, with the predispositions it
@@ -738,11 +749,9 @@ function newlyRevealed(
     (item) =>
       !understanding.items.includes(item) && revealing(ITEMS[item].revealedBy),
   );
-  if (
-    !understanding.items.includes(CAMPFIRE.id) &&
-    revealing(CAMPFIRE.revealedBy)
-  )
-    items.push(CAMPFIRE.id);
+  for (const thing of [CAMPFIRE, FURNACE])
+    if (!understanding.items.includes(thing.id) && revealing(thing.revealedBy))
+      items.push(thing.id);
   const archetypes = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
     (id) =>
       !understanding.archetypes.includes(id) &&

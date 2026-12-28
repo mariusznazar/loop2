@@ -12,6 +12,7 @@ import type { ResourceId } from "../sim/data/resources.js";
 import {
   SCENE_FIRE,
   SCENE_FROST,
+  SCENE_FURNACE,
   SCENE_GLOWS,
   SCENE_MAGES,
   SCENE_PROPS,
@@ -21,6 +22,7 @@ import type {
   SceneMageMotions,
   ScenePicture,
 } from "../sim/data/scene.js";
+import { furnaceHere } from "../sim/furnace.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
@@ -72,6 +74,11 @@ export type SceneDrawing = {
    * fire's sprite is the full flame's, or the smaller flame's in the last minutes of its burning.
    */
   fire: (ScenePlacedSprite & { burning: boolean }) | null;
+  /**
+   * The furnace of the map while the character stands on its tile, its sprite of two frames, the cold
+   * one and the burning one; null elsewhere and on a map without one (D-316).
+   */
+  furnace: (ScenePlacedSprite & { burning: boolean }) | null;
   /**
    * The creature that attacks: standing beside the mage through the minutes of the combat, and where
    * the combat ended with the mage's death or the map run was solved in it; null where none stands
@@ -226,6 +233,15 @@ function fireOf(
   };
 }
 
+/** The furnace on the character's tile, burning while it has minutes left; embers look cold (D-316). */
+function furnaceOf(
+  run: GameMapRun,
+): (ScenePlacedSprite & { burning: boolean }) | null {
+  const furnace = furnaceHere(run);
+  if (furnace === undefined) return null;
+  return { ...placedOf(SCENE_FURNACE), burning: furnace.minutesLeft > 0 };
+}
+
 /**
  * The warmth of the streak (D-620). A map whose condition asks for no streak has none. It is given with
  * four decimals, which is finer than a step of tone the eye tells apart.
@@ -319,6 +335,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
     },
     props,
     fire: fireOf(run),
+    furnace: furnaceOf(run),
     creature: creature === null ? null : drawnCreature(creature),
     met: metOf(state, run, standing),
     badge: badgeOf(state, run),

@@ -76,7 +76,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 export const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|furnace|current|activeCombat|lastCombat|minutesByAction))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -112,10 +112,12 @@ export const SKIPPED = [
     "game.run.figure",
     "game.run.campfires",
     "game.run.burningItems",
+    "game.run.furnace",
     "game.loops.*.run.tiles",
     "game.loops.*.run.figure",
     "game.loops.*.run.campfires",
     "game.loops.*.run.burningItems",
+    "game.loops.*.run.furnace",
   ),
   ...branches(
     "the running activity ends with the run",
