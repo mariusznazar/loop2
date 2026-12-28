@@ -6,4 +6,9 @@ export const CAMP = {
    * one character warm, which a map's burning times do not allow at the camp.
    */
   fuelFactor: 12,
+  /**
+   * Minutes of burning a lighting of the campfire of the camp gives it: 8 hours. Its own number, not
+   * the map's 60 times the factor, so that the lighting and the fuel do not read as one rule (D-998).
+   */
+  lightMinutes: 480,
 } as const;

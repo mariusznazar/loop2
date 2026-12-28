@@ -14,6 +14,11 @@ test("a stick burns 4 hours and firewood 8 hours in the campfire of the camp, wh
   assert.equal(ITEMS.firewood.fuel.burnMinutes * CAMP.fuelFactor, 480);
 });
 
+test("a lighting of the campfire of the camp gives it 8 hours of burning", () => {
+  // decision: D-998 "Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning."
+  assert.equal(CAMP.lightMinutes, 480);
+});
+
 test("„Zasil” at the camp says what the camp program does with the fuel, and on a map its own description", () => {
   assert.equal(
     programActionDef("camp", "feedCampfire").description,
