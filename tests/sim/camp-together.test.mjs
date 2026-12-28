@@ -1,5 +1,12 @@
 // The minutes of the camp and of the earning loops passed together (D-240, D-242, D-993): who meets
 // what at the chest and at the campfire, the open game against the catch-up, and the catch-up in parts.
+import {
+  campEntry,
+  campProgramsOf,
+  frozen,
+  rule,
+  under,
+} from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -19,7 +26,7 @@ import {
   startLoop,
 } from "../../dist/browser/sim/loop.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
-import { programFromRules, programWithRules } from "./program-fixture.mjs";
+import { programFromRules } from "./program-fixture.mjs";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
 const MIN = 60_000;
@@ -27,7 +34,6 @@ const MIN = 60_000;
 const S = 1_760_000_800_000;
 const FAR = S + 100_000 * MIN;
 
-const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
 const LIGHT = { kind: "lightCampfire" };
 const FEED = { kind: "feedCampfire", item: "stick" };
@@ -36,12 +42,6 @@ const craft = (item) => ({ kind: "craft", item });
 const ROPE = craft("rope");
 const NO_FIBER = { kind: "missing", item: "fiber" };
 
-const rule = (action, condition = ALWAYS) => ({ condition, action });
-const under = (action, minutes, minutesLeft) => ({
-  action,
-  minutes,
-  minutesLeft,
-});
 const trip = (take, bring) => ({
   ...programFromRules(),
   tripPlan: { take, bring },
@@ -69,31 +69,21 @@ function game(
       ]),
     ),
   });
-  const programs = [...state.programs];
-  const campPrograms = {};
+  const camp = campProgramsOf(people);
+  const programs = [...state.programs, ...camp.programs];
+  const { campPrograms } = camp;
   const characters = {};
   for (const [index, person] of people.entries()) {
-    const { rules, satiety = 100, natureEnergy = 100, current = null } = person;
+    const { satiety, natureEnergy, current = null } = person;
     const id = index + 1;
-    if (rules) {
-      programs.push({
-        id: 20 + id,
-        name: `Obóz ${id}`,
-        kind: "camp",
-        program: programWithRules(rules),
-        contentRevision: 1,
-      });
-      campPrograms[id] = 20 + id;
-    }
-    characters[id] = {
+    characters[id] = campEntry({
       satiety,
       natureEnergy,
       seed: id,
       pieceRandom: 11 * id,
       flintRandom: 13 * id,
       current,
-      stop: null,
-    };
+    });
   }
   state = {
     ...state,
@@ -594,17 +584,6 @@ test("closing the report closes the part of the earning loops and that of the ca
 // Catches a write into the state given where an earning loop's end meets the camp.
 test("passing the minutes of the camp and the earning loops writes to nothing given", () => {
   // invariant: simulation-inputs
-  const frozen = (value) => {
-    if (
-      typeof value === "object" &&
-      value !== null &&
-      !Object.isFrozen(value)
-    ) {
-      Object.freeze(value);
-      Object.values(value).forEach(frozen);
-    }
-    return value;
-  };
   const state = frozen(crowd());
   assert.doesNotThrow(() => passLoops(state, S, S + 300 * MIN));
   const caught = frozen(catchUp(state, S + 300 * MIN).state);

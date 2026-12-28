@@ -1,5 +1,13 @@
 // What a character at the camp starts next, and why its work stops where nothing starts (D-995,
 // D-998, D-999, D-560).
+import {
+  ALWAYS,
+  campCharacter,
+  campEntry,
+  campStore,
+  flint,
+  frozen,
+} from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -8,12 +16,9 @@ import {
   campProgramFor,
 } from "../../dist/browser/sim/camp-pick.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
-import { createCharacter } from "../../dist/browser/sim/game.js";
-import { newSkills } from "../../dist/browser/sim/skills.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 import { programWithRules } from "./program-fixture.mjs";
 
-const ALWAYS = { kind: "always" };
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const LIGHT = { kind: "lightCampfire" };
 const STRIKE = { kind: "flintCampfire" };
@@ -26,44 +31,6 @@ const LEAVE = (item) => ({ kind: "leave", item });
 const MISSING = (item) => ({ kind: "missing", item });
 const FULL = { kind: "full" };
 
-/** A character of a new game, of the archetype `archetypeId`, with the bought `ranks`. */
-function character(archetypeId = "elementalMage", ranks = {}) {
-  const [first] = createCharacter(newKnowingGame(), "Ala", archetypeId).state
-    .team.characters;
-  const skills = newSkills(ARCHETYPES[archetypeId].predispositions);
-  for (const [skill, bought] of Object.entries(ranks))
-    skills[skill] = { practice: 0, ranks: bought };
-  return { ...first, skills };
-}
-
-const flint = (shortening = 0) => ({
-  kind: "flint",
-  numbers: { shortening, uses: 20 },
-  wear: 0,
-});
-
-/** The camp's part of a pick: the chest holding `pieces`, an extinguished campfire unless `fire`. */
-function store(pieces, { fire = 0, leave = {}, chestPieces = [] } = {}) {
-  return {
-    chest: { pieces },
-    chestPieces,
-    campfireMinutes: fire,
-    leaveAtLeast: leave,
-  };
-}
-
-function entry({ satiety = 100, natureEnergy = 100 } = {}) {
-  return {
-    satiety,
-    natureEnergy,
-    seed: 1,
-    pieceRandom: 1,
-    flintRandom: 1,
-    current: null,
-    stop: null,
-  };
-}
-
 /** One group under „Zawsze” with a rule under „Zawsze” for each action, in the order given. */
 const doing = (...actions) =>
   programWithRules(actions.map((action) => ({ condition: ALWAYS, action })));
@@ -71,9 +38,9 @@ const doing = (...actions) =>
 function pick(
   program,
   camp,
-  { who = character(), satiety, natureEnergy } = {},
+  { who = campCharacter(), satiety, natureEnergy } = {},
 ) {
-  return campPick(camp, who, entry({ satiety, natureEnergy }), program);
+  return campPick(camp, who, campEntry({ satiety, natureEnergy }), program);
 }
 
 const starts = (action, minutes) => ({ action, minutes });
@@ -96,7 +63,7 @@ const actionsOf = (program) =>
 
 // Catches a suggested program taken for one with none assigned, and a map program carried out.
 test("a character with no camp program assigned has none", () => {
-  const who = character();
+  const who = campCharacter();
   const game = assigned(doing(EAT_BERRY), who);
   assert.equal(campProgramFor({ ...game, campPrograms: {} }, who), null);
   assert.equal(
@@ -108,12 +75,12 @@ test("a character with no camp program assigned has none", () => {
 // Catches the program given uncut, and a cut through the wrong archetype or Understanding.
 test("the camp program is cut to what the character can do and the player knows", () => {
   const program = doing(EAT_BERRY, LIGHT, STRIKE, craft("rope"));
-  const mage = character("elementalMage");
+  const mage = campCharacter("elementalMage");
   assert.deepEqual(actionsOf(campProgramFor(assigned(program, mage), mage)), [
     EAT_BERRY,
     LIGHT,
   ]);
-  const craftsman = character("craftsman");
+  const craftsman = campCharacter("craftsman");
   assert.deepEqual(
     actionsOf(campProgramFor(assigned(program, craftsman), craftsman)),
     [EAT_BERRY, STRIKE, craft("rope")],
@@ -133,7 +100,7 @@ test("the camp program is cut to what the character can do and the player knows"
 test("„Zasil” stays for a character whose archetype lacks the skill of the campfire", () => {
   // decision: D-560 "Every character may feed that campfire, the practice going to one that has the skill „Wytwarzanie ogniska”."
   const program = doing(FEED, craft("firewood"), EAT_BERRY);
-  const who = character("craftsman");
+  const who = campCharacter("craftsman");
   const { predispositions } = ARCHETYPES.craftsman;
   ARCHETYPES.craftsman.predispositions = predispositions.filter(
     (skill) => skill !== "campfireCrafting",
@@ -177,7 +144,7 @@ test("the first rule in order whose conditions hold and that can start is picked
     ],
   };
   assert.deepEqual(
-    pick(program, store({ berry: 1, fiber: 3 }, { fire: 10 })),
+    pick(program, campStore({ berry: 1, fiber: 3 }, { fire: 10 })),
     starts(EAT_BERRY, 5),
   );
 });
@@ -187,7 +154,7 @@ test("conditions read the whole chest, the campfire of the camp and the satiety 
   const holding = (condition, options = {}) =>
     pick(
       programWithRules([{ condition, action: EAT_BERRY }]),
-      store({ berry: 4 }, { fire: 7, leave: { berry: 3 } }),
+      campStore({ berry: 4 }, { fire: 7, leave: { berry: 3 } }),
       options,
     );
   const eats = starts(EAT_BERRY, 5);
@@ -204,7 +171,7 @@ test("conditions read the whole chest, the campfire of the camp and the satiety 
     [{ kind: "natureEnergyBelow", value: 40 }, { natureEnergy: 40 }, null],
     [
       { kind: "natureEnergyBelow", value: 41 },
-      { who: character("craftsman"), natureEnergy: 40 },
+      { who: campCharacter("craftsman"), natureEnergy: 40 },
       null,
     ],
   ])
@@ -217,7 +184,7 @@ test("conditions read the whole chest, the campfire of the camp and the satiety 
 
 // Catches a gone part read as holding, or carried out.
 test("a gone part never holds and a gone action is never started", () => {
-  const camp = store({ berry: 1 });
+  const camp = campStore({ berry: 1 });
   const gone = { gone: "Dawne" };
   assert.equal(
     pick(programWithRules([{ condition: gone, action: EAT_BERRY }]), camp),
@@ -245,7 +212,7 @@ test("an action takes its pieces only while the chest keeps what the player leav
   ];
   for (const [pieces, leave, expected] of rows)
     assert.deepEqual(
-      pick(program, store(pieces, { fire: 10, leave })),
+      pick(program, campStore(pieces, { fire: 10, leave })),
       expected,
       JSON.stringify([pieces, leave]),
     );
@@ -253,9 +220,9 @@ test("an action takes its pieces only while the chest keeps what the player leav
 
 // Catches the flint taken for a tool the setting does not bind.
 test("a flint counts as a piece: from the last ones the player leaves not one use is taken", () => {
-  const who = character("craftsman");
+  const who = campCharacter("craftsman");
   const camp = (count, leave) =>
-    store(
+    campStore(
       { stick: 2, flint: count },
       { leave: { flint: leave }, chestPieces: [flint(), flint()] },
     );
@@ -268,26 +235,32 @@ test("a flint counts as a piece: from the last ones the player leaves not one us
 test("a lighting is started only at an extinguished campfire and with all it takes", () => {
   // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
   // decision: D-998 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1000)."
-  const craftsman = character("craftsman");
+  const craftsman = campCharacter("craftsman");
   const two = { stick: 2 };
-  const withFlint = store({ stick: 2, flint: 1 }, { chestPieces: [flint()] });
-  assert.deepEqual(pick(doing(LIGHT), store(two)), starts(LIGHT, 5));
-  assert.equal(pick(doing(LIGHT), store(two, { fire: 1 })), null);
+  const withFlint = campStore(
+    { stick: 2, flint: 1 },
+    { chestPieces: [flint()] },
+  );
+  assert.deepEqual(pick(doing(LIGHT), campStore(two)), starts(LIGHT, 5));
+  assert.equal(pick(doing(LIGHT), campStore(two, { fire: 1 })), null);
   assert.deepEqual(
-    pick(doing(LIGHT, EAT_BERRY), store({ stick: 2, berry: 1 }, { fire: 1 })),
+    pick(
+      doing(LIGHT, EAT_BERRY),
+      campStore({ stick: 2, berry: 1 }, { fire: 1 }),
+    ),
     starts(EAT_BERRY, 5),
   );
-  assert.deepEqual(pick(doing(LIGHT), store({ stick: 1 })), FIRE(false));
+  assert.deepEqual(pick(doing(LIGHT), campStore({ stick: 1 })), FIRE(false));
   assert.deepEqual(
-    pick(doing(LIGHT), store(two), { natureEnergy: 10 }),
+    pick(doing(LIGHT), campStore(two), { natureEnergy: 10 }),
     starts(LIGHT, 5),
   );
   assert.deepEqual(
-    pick(doing(LIGHT), store(two), { natureEnergy: 9 }),
+    pick(doing(LIGHT), campStore(two), { natureEnergy: 9 }),
     FIRE(true),
   );
   assert.deepEqual(
-    pick(doing(LIGHT), store({}), { natureEnergy: 9 }),
+    pick(doing(LIGHT), campStore({}), { natureEnergy: 9 }),
     FIRE(false),
   );
   assert.deepEqual(
@@ -295,11 +268,11 @@ test("a lighting is started only at an extinguished campfire and with all it tak
     starts(STRIKE, 5),
   );
   assert.deepEqual(
-    pick(doing(STRIKE), store(two), { who: craftsman }),
+    pick(doing(STRIKE), campStore(two), { who: craftsman }),
     FIRE(false),
   );
   assert.deepEqual(
-    pick(doing(STRIKE), store({ flint: 1 }, { chestPieces: [flint()] }), {
+    pick(doing(STRIKE), campStore({ flint: 1 }, { chestPieces: [flint()] }), {
       who: craftsman,
     }),
     FIRE(false),
@@ -308,11 +281,13 @@ test("a lighting is started only at an extinguished campfire and with all it tak
 
 // Catches the sticks asked of a lighting that uses none.
 test("a lighting that a branch frees of sticks starts whatever the player leaves of them", () => {
-  const mage = character("elementalMage", { flameSpell: { cleanFlame: 1 } });
-  const craftsman = character("craftsman", {
+  const mage = campCharacter("elementalMage", {
+    flameSpell: { cleanFlame: 1 },
+  });
+  const craftsman = campCharacter("craftsman", {
     fireStriking: { dryTinder: 1 },
   });
-  const camp = store(
+  const camp = campStore(
     { stick: 1, flint: 1 },
     { leave: { stick: 5 }, chestPieces: [flint()] },
   );
@@ -326,11 +301,14 @@ test("a lighting that a branch frees of sticks starts whatever the player leaves
 // Catches fuel put into a fire that does not burn.
 test("„Zasil” takes one piece and only into a burning campfire", () => {
   assert.deepEqual(
-    pick(doing(FEED), store({ stick: 1 }, { fire: 1 })),
+    pick(doing(FEED), campStore({ stick: 1 }, { fire: 1 })),
     starts(FEED, 5),
   );
-  assert.deepEqual(pick(doing(FEED), store({ stick: 1 })), FIRE(false));
-  assert.deepEqual(pick(doing(FEED), store({}, { fire: 1 })), MISSING("stick"));
+  assert.deepEqual(pick(doing(FEED), campStore({ stick: 1 })), FIRE(false));
+  assert.deepEqual(
+    pick(doing(FEED), campStore({}, { fire: 1 })),
+    MISSING("stick"),
+  );
 });
 
 // Catches the room read before the ingredients are taken off, or without the result.
@@ -339,22 +317,31 @@ test("a making needs a fire, every ingredient and room for its result", () => {
   const rope = craft("rope");
   const program = doing(rope);
   const fire = { fire: 1 };
-  assert.deepEqual(pick(program, store({ fiber: 3 }, fire)), starts(rope, 10));
-  assert.deepEqual(pick(program, store({ fiber: 3 })), FIRE(false));
-  assert.deepEqual(pick(program, store({ fiber: 2 }, fire)), MISSING("fiber"));
-  // 62 pieces less 3 and the rope fill the 60 places; 63 leave no room.
   assert.deepEqual(
-    pick(program, store({ fiber: 3, stone: 59 }, fire)),
+    pick(program, campStore({ fiber: 3 }, fire)),
     starts(rope, 10),
   );
-  assert.deepEqual(pick(program, store({ fiber: 3, stone: 60 }, fire)), FULL);
+  assert.deepEqual(pick(program, campStore({ fiber: 3 })), FIRE(false));
+  assert.deepEqual(
+    pick(program, campStore({ fiber: 2 }, fire)),
+    MISSING("fiber"),
+  );
+  // 62 pieces less 3 and the rope fill the 60 places; 63 leave no room.
+  assert.deepEqual(
+    pick(program, campStore({ fiber: 3, stone: 59 }, fire)),
+    starts(rope, 10),
+  );
+  assert.deepEqual(
+    pick(program, campStore({ fiber: 3, stone: 60 }, fire)),
+    FULL,
+  );
   // Every ingredient of a club is checked, not the first alone.
   assert.deepEqual(
-    pick(doing(craft("club")), store({ stick: 9 }, fire)),
+    pick(doing(craft("club")), campStore({ stick: 9 }, fire)),
     MISSING("stone"),
   );
   assert.deepEqual(
-    pick(doing(craft("club")), store({ stone: 1 }, fire)),
+    pick(doing(craft("club")), campStore({ stone: 1 }, fire)),
     MISSING("stick"),
   );
 });
@@ -363,8 +350,8 @@ test("a making needs a fire, every ingredient and room for its result", () => {
 test("below 30 satiety and at an extinguished campfire only the work that brings food and fire back starts", () => {
   // decision: D-995 "Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire."
   const pieces = { fiber: 3, stick: 2, berry: 1 };
-  const burning = store(pieces, { fire: 1 });
-  const out = store(pieces);
+  const burning = campStore(pieces, { fire: 1 });
+  const out = campStore(pieces);
   const rope = craft("rope");
   const hungry = { satiety: 29 };
   assert.deepEqual(
@@ -392,14 +379,14 @@ test("where nothing starts for no other cause than a burning fire, or no rule ho
     condition: { kind: "satietyBelow", value: 1 },
     action: EAT_BERRY,
   };
-  assert.equal(pick(programWithRules([never]), store({})), null);
+  assert.equal(pick(programWithRules([never]), campStore({})), null);
   assert.equal(
-    pick(programWithRules([never]), store({}), { satiety: 10 }),
+    pick(programWithRules([never]), campStore({}), { satiety: 10 }),
     null,
   );
-  assert.equal(pick(doing(), store({}), { satiety: 10 }), null);
+  assert.equal(pick(doing(), campStore({}), { satiety: 10 }), null);
   assert.equal(
-    pick(doing(LIGHT, STRIKE), store({}, { fire: 1 }), { satiety: 10 }),
+    pick(doing(LIGHT, STRIKE), campStore({}, { fire: 1 }), { satiety: 10 }),
     null,
   );
 });
@@ -409,16 +396,20 @@ test("a hungry character's stop says whether its program eats and whether the ch
   // decision: D-995 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
   const at = { satiety: 10 };
   assert.deepEqual(
-    pick(doing(FEED), store({ berry: 1 }), at),
+    pick(doing(FEED), campStore({ berry: 1 }), at),
     HUNGER("noRule"),
   );
   assert.deepEqual(
-    pick(doing(EAT_BERRY), store({ mushroom: 5 }), at),
+    pick(doing(EAT_BERRY), campStore({ mushroom: 5 }), at),
     HUNGER("noFood"),
   );
   // Berries left in the chest give hunger, not „zostaw co najmniej”.
   assert.deepEqual(
-    pick(doing(EAT_BERRY), store({ berry: 2 }, { leave: { berry: 2 } }), at),
+    pick(
+      doing(EAT_BERRY),
+      campStore({ berry: 2 }, { leave: { berry: 2 } }),
+      at,
+    ),
     HUNGER("noFood"),
   );
   // One of the foods the program names is enough for the chest to hold its food.
@@ -430,13 +421,13 @@ test("a hungry character's stop says whether its program eats and whether the ch
     { condition: { kind: "satietyBelow", value: 5 }, action: EAT_BERRY },
     { condition: ALWAYS, action: FEED },
   ]);
-  assert.deepEqual(pick(two, store({ berry: 1 }), at), HUNGER("other"));
+  assert.deepEqual(pick(two, campStore({ berry: 1 }), at), HUNGER("other"));
   // The chest holds the berry the rule names, but its condition does not hold.
   const later = programWithRules([
     { condition: { kind: "satietyBelow", value: 5 }, action: EAT_BERRY },
     { condition: ALWAYS, action: FEED },
   ]);
-  assert.deepEqual(pick(later, store({ berry: 1 }), at), HUNGER("other"));
+  assert.deepEqual(pick(later, campStore({ berry: 1 }), at), HUNGER("other"));
 });
 
 // Catches two reasons named in the wrong order, whatever the order of the rules.
@@ -448,50 +439,50 @@ test("of several reasons the first of hunger, fire, the player's setting, a full
   const leave = { fire: 1, leave: { berry: 1 } };
   const rows = [
     // Hunger before fire, the setting, the full chest and a lack.
-    [doing(LIGHT), store({}), 10, HUNGER("noRule")],
-    [doing(dried, FEED), store({ berry: 3 }, leave), 10, HUNGER("noRule")],
-    [doing(rope), store(full, { fire: 1 }), 10, HUNGER("noRule")],
+    [doing(LIGHT), campStore({}), 10, HUNGER("noRule")],
+    [doing(dried, FEED), campStore({ berry: 3 }, leave), 10, HUNGER("noRule")],
+    [doing(rope), campStore(full, { fire: 1 }), 10, HUNGER("noRule")],
     // Fire before the setting, a full chest and a lack.
     [
       doing(EAT_BERRY, FEED),
-      store({ berry: 1, stick: 1 }, { leave: { berry: 1 } }),
+      campStore({ berry: 1, stick: 1 }, { leave: { berry: 1 } }),
       100,
       FIRE(false),
     ],
-    [doing(EAT_BERRY, rope), store(full), 100, FIRE(false)],
+    [doing(EAT_BERRY, rope), campStore(full), 100, FIRE(false)],
     // The setting before a full chest and a lack.
     [
       doing(rope, dried),
-      store({ ...full, berry: 3 }, leave),
+      campStore({ ...full, berry: 3 }, leave),
       100,
       LEAVE("berry"),
     ],
-    [doing(rope, dried), store({ berry: 3 }, leave), 100, LEAVE("berry")],
+    [doing(rope, dried), campStore({ berry: 3 }, leave), 100, LEAVE("berry")],
     // A full chest before a lack.
-    [doing(FEED, rope), store(full, { fire: 1 }), 100, FULL],
+    [doing(FEED, rope), campStore(full, { fire: 1 }), 100, FULL],
     // Within one making too.
     [
       doing(club),
-      store({ stick: 1 }, { fire: 1, leave: { stick: 1 } }),
+      campStore({ stick: 1 }, { fire: 1, leave: { stick: 1 } }),
       100,
       LEAVE("stick"),
     ],
-    [doing(club), store({ stone: 70 }, { fire: 1 }), 100, FULL],
+    [doing(club), campStore({ stone: 70 }, { fire: 1 }), 100, FULL],
     // The order of the rules does not move the order of the reasons.
     [
       doing(FEED, EAT_BERRY),
-      store({ berry: 1, stick: 1 }, { leave: { berry: 1 } }),
+      campStore({ berry: 1, stick: 1 }, { leave: { berry: 1 } }),
       100,
       FIRE(false),
     ],
     [
       doing(dried, rope),
-      store({ ...full, berry: 3 }, leave),
+      campStore({ ...full, berry: 3 }, leave),
       100,
       LEAVE("berry"),
     ],
     // Of two reasons of one rank, that of the earlier rule.
-    [doing(rope, dried), store({}, { fire: 1 }), 100, MISSING("fiber")],
+    [doing(rope, dried), campStore({}, { fire: 1 }), 100, MISSING("fiber")],
   ];
   for (const [index, [program, camp, satiety, expected]] of rows.entries())
     assert.deepEqual(
@@ -503,7 +494,7 @@ test("of several reasons the first of hunger, fire, the player's setting, a full
 
 // Catches the energy lost behind a later lighting, or behind a feeding.
 test("a lighting that lacks only nature energy is named beside the extinguished fire", () => {
-  const camp = store({ stick: 2 });
+  const camp = campStore({ stick: 2 });
   const low = { natureEnergy: 0 };
   assert.deepEqual(pick(doing(LIGHT, STRIKE), camp, low), FIRE(true));
   assert.deepEqual(pick(doing(STRIKE, LIGHT), camp, low), FIRE(true));
@@ -512,14 +503,17 @@ test("a lighting that lacks only nature energy is named beside the extinguished 
 
 // Catches minutes read without the skills or the tool of the chest.
 test("the minutes are those of the action with the character's branches and the tool of the chest", () => {
-  const eater = character("elementalMage", { eating: { quickMeal: 1 } });
+  const eater = campCharacter("elementalMage", { eating: { quickMeal: 1 } });
   assert.deepEqual(
-    pick(doing(EAT_BERRY), store({ berry: 1 }), { who: eater }),
+    pick(doing(EAT_BERRY), campStore({ berry: 1 }), { who: eater }),
     starts(EAT_BERRY, 4),
   );
-  const striker = store({ stick: 2, flint: 1 }, { chestPieces: [flint(2)] });
+  const striker = campStore(
+    { stick: 2, flint: 1 },
+    { chestPieces: [flint({ shortening: 2 })] },
+  );
   assert.deepEqual(
-    pick(doing(STRIKE), striker, { who: character("craftsman") }),
+    pick(doing(STRIKE), striker, { who: campCharacter("craftsman") }),
     starts(STRIKE, 3),
   );
 });
@@ -543,29 +537,22 @@ test("a character with no camp program eats below 30 satiety the food the chest 
   ];
   for (const [pieces, leave, expected] of rows)
     assert.deepEqual(
-      pick(null, store(pieces, { leave }), at),
+      pick(null, campStore(pieces, { leave }), at),
       expected,
       JSON.stringify([pieces, leave]),
     );
-  assert.equal(pick(null, store({ berry: 1 }), { satiety: 30 }), null);
+  assert.equal(pick(null, campStore({ berry: 1 }), { satiety: 30 }), null);
 });
 
 // Catches a pick that writes into what it is given.
 test("the pick changes nothing given", () => {
-  const frozen = (value) => {
-    if (typeof value === "object" && value !== null) {
-      Object.values(value).forEach(frozen);
-      Object.freeze(value);
-    }
-    return value;
-  };
-  const who = frozen(character("craftsman"));
+  const who = frozen(campCharacter("craftsman"));
   const camp = frozen(
-    store({ stick: 2, flint: 1 }, { chestPieces: [flint()] }),
+    campStore({ stick: 2, flint: 1 }, { chestPieces: [flint()] }),
   );
   const program = frozen(doing(STRIKE));
   assert.deepEqual(
-    campPick(camp, who, frozen(entry()), program),
+    campPick(camp, who, frozen(campEntry()), program),
     starts(STRIKE, 5),
   );
 });
@@ -605,7 +592,7 @@ test("the reads are every number the pick compares satiety, nature energy and th
         [...new Set(numbers)].sort((a, b) => a - b),
       ]),
     );
-  const cheaper = character("elementalMage", {
+  const cheaper = campCharacter("elementalMage", {
     flameSpell: { cheaperFlame: 1 },
   });
   assert.deepEqual(sorted(campPickReads(program, cheaper)), {

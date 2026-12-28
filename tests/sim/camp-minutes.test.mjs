@@ -1,5 +1,12 @@
 // One game minute of the camp: the campfire, the body, the action under way, the next one, and what
 // of it the report of an absence counts (D-995, D-998).
+import {
+  campEntry,
+  campProgramsOf,
+  frozen,
+  rule,
+  under,
+} from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -11,9 +18,7 @@ import {
 import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
-import { programWithRules } from "./program-fixture.mjs";
 
-const ALWAYS = { kind: "always" };
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const LIGHT = { kind: "lightCampfire" };
 const FEED = { kind: "feedCampfire", item: "stick" };
@@ -23,8 +28,6 @@ const ROPE = craft("rope");
 const MISSING = (item) => ({ kind: "missing", item });
 const FIRE = (noEnergy) => ({ kind: "fire", noEnergy });
 const HUNGER = (cause) => ({ kind: "hunger", cause });
-
-const rule = (action, condition = ALWAYS) => ({ condition, action });
 
 /**
  * A game whose team is `people` in their order, numbered from 1, each with an archetype, the rules of
@@ -38,32 +41,13 @@ function game(
   let state = newKnowingGame();
   for (const [index, { archetype = "craftsman" }] of people.entries())
     state = createCharacter(state, `Postać ${index + 1}`, archetype).state;
-  const programs = [];
-  const campPrograms = {};
+  const { programs, campPrograms } = campProgramsOf(people);
   const characters = {};
-  for (const [index, { rules, ...entry }] of people.entries()) {
-    const id = state.team.characters[index].id;
-    if (rules) {
-      programs.push({
-        id: 20 + index,
-        name: `Obóz ${index + 1}`,
-        kind: "camp",
-        program: programWithRules(rules),
-        contentRevision: 1,
-      });
-      campPrograms[id] = 20 + index;
-    }
-    characters[id] = {
-      satiety: 100,
-      natureEnergy: 100,
-      seed: 7,
-      pieceRandom: 11,
-      flintRandom: 13,
-      current: null,
-      stop: null,
-      ...entry,
-    };
-    delete characters[id].archetype;
+  for (const [index, person] of people.entries()) {
+    const entry = { ...person };
+    delete entry.rules;
+    delete entry.archetype;
+    characters[state.team.characters[index].id] = campEntry(entry);
   }
   return {
     ...state,
@@ -93,11 +77,6 @@ function passed(state, minutes, counted = true) {
 
 const campOf = (state, index = 0) =>
   state.camp.characters[state.team.characters[index].id];
-const under = (action, minutes, minutesLeft) => ({
-  action,
-  minutes,
-  minutesLeft,
-});
 
 // Catches a fall at another rate, one multiplied over a span or one that goes below 0.
 test("satiety falls at the camp by 0.6 a minute, not below 0", () => {
@@ -578,17 +557,6 @@ test("a pass changes only the character whose minute it is", () => {
 // Catches a write into the state given or into a frame already handed out.
 test("no state and no frame given is changed", () => {
   // invariant: simulation-inputs
-  const frozen = (value) => {
-    if (
-      typeof value === "object" &&
-      value !== null &&
-      !Object.isFrozen(value)
-    ) {
-      Object.freeze(value);
-      Object.values(value).forEach(frozen);
-    }
-    return value;
-  };
   const maker = { rules: [rule(ROPE)] };
   const state = frozen(
     game([maker, maker], { pieces: { fiber: 3 }, fire: 30 }),
