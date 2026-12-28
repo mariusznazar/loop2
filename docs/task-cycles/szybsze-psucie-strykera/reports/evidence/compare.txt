@@ -1,0 +1,4 @@
+mutants 90 90 same set True
+old {'NoCoverage': 1, 'Killed': 81, 'Survived': 7, 'RuntimeError': 1}
+new {'NoCoverage': 1, 'Killed': 81, 'Survived': 7, 'RuntimeError': 1}
+different status 0
