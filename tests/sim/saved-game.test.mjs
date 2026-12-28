@@ -101,7 +101,8 @@ const withCarrierCount = (backpack) => ({
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
-// saved game state of the current version exists anywhere.
+// saved game state of the current version exists anywhere. The furnace of their map runs is null, as no
+// map of the data places one (D-991).
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
 function tile(col, row, q, revealed, stock) {
@@ -294,8 +295,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 34 is the current version since the raise, so 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20,
-  // 19 and 14 are other ones.
+  // D-206: 35 is the current version since the raise, so 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21,
+  // 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 34 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 33 }), {
     ok: false,
     reason: "version",
@@ -768,10 +773,10 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 34 is the current version, so 33 and the earlier ones stand in for another one.
+  // D-206: 35 is the current version, so 34 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -881,6 +886,14 @@ const DOCUMENT_OF_VERSION = {
   },
   32: {
     version: 32,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  33: {
+    version: 33,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  34: {
+    version: 34,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -1122,6 +1135,25 @@ const CRAFTED = {
     delete document.game.run.tiles[3].stock,
   "a rule's action missing": (document) =>
     delete document.game.run.copy.program.groups[0].rules[1].action,
+  "the furnace of the map run missing": (document) =>
+    delete document.game.run.furnace,
+  "the furnace of an earning loop's map run missing": (document) =>
+    delete olaLoop(document).run.furnace,
+  // No map of the data places a furnace, so a map run holds null and nothing else (D-991).
+  "a furnace on a map without one": (document) =>
+    (document.game.run.furnace = {
+      at: { q: 1, r: 1 },
+      minutesLeft: 0,
+      emberMinutesLeft: 0,
+    }),
+  "a furnace of an earning loop on a map without one": (document) =>
+    (olaLoop(document).run.furnace = {
+      at: { q: 1, r: 1 },
+      minutesLeft: 0,
+      emberMinutesLeft: 0,
+    }),
+  "the furnace as a list": (document) => (document.game.run.furnace = []),
+  "the furnace as false": (document) => (document.game.run.furnace = false),
   // Keys exactly: none added.
   "a key beside the version and the game": (document) =>
     (document.savedAtMs = 1760000000000),
