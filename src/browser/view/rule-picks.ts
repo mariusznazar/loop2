@@ -46,6 +46,7 @@ import {
   CAMP_ACTION_KINDS,
   conditionGroupLabel,
   programConditionDef,
+  programMayHold,
   programTakesAction,
   programTakesCondition,
 } from "../sim/camp-programs.js";
@@ -107,14 +108,15 @@ const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
 /**
  * The actions that take their targets from the backpack, whose notes say how many pieces it holds
- * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk”, „Wytwórz” and the four
- * „Zaklnij” take none of the notes.
+ * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk”, „Wytwórz”, „Przekuj”
+ * and the four „Zaklnij” take none of the notes.
  */
 const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "drop",
   "lightItem",
   "flintItem",
   "feedCampfire",
+  "feedFurnace",
   "eat",
   "tend",
   "equip",
@@ -230,6 +232,7 @@ function closedConditionReason(state: GameState, kind: ConditionKind): string {
 function actionCells(
   state: GameState,
   held: Action | GonePart,
+  programKind: ProgramKind,
 ): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
   // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
@@ -253,7 +256,7 @@ function actionCells(
       // „robi to {archetyp}” stands before every other reason of the cell (D-289).
       const reason =
         archetypeCellReason(state, kind) ??
-        ownCellReason(state, kind, closed, resources);
+        ownCellReason(state, programKind, kind, closed, resources);
       return {
         value: kind,
         label: actionCellLabel(state, kind),
@@ -274,12 +277,24 @@ function namesOnMap(
   return targetableResources(kind, ids).length > 0;
 }
 
+/** The known targets of an action of `kind` that a program of `programKind` may hold. */
+function heldTargets(
+  state: GameState,
+  programKind: ProgramKind,
+  kind: ActionKind,
+): ItemId[] {
+  return knownTargets(state, kind).filter((item) =>
+    programMayHold(programKind, { kind, item } as Action),
+  );
+}
+
 /**
  * The reason of an action's cell that is not „robi to {archetyp}”: a branch not bought, a target the
  * map or the Understanding lacks, a suppressed skill (D-289). Null where none of them holds.
  */
 function ownCellReason(
   state: GameState,
+  programKind: ProgramKind,
   kind: ActionKind,
   closed: boolean,
   resources: readonly KnownResource[],
@@ -289,7 +304,7 @@ function ownCellReason(
     return branchReason(state);
   if (takesResource(kind) && !namesOnMap(kind, resources))
     return PICK_REASONS.noTarget;
-  if (takesItem(kind) && knownTargets(state, kind).length === 0)
+  if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)
     return PICK_REASONS.noTarget;
   if (closed && suppressedActionOn(kind, state.run?.mapId))
     return PICK_REASONS.suppressedOnMap;
@@ -408,10 +423,14 @@ export function conditionTargetPick(
 function actionTargetPick(
   state: GameState,
   held: Action | GonePart,
+  programKind: ProgramKind,
 ): PickCell<ItemId>[] | null {
   if (isGonePart(held)) return null;
   if (namesResource(held)) return resourcePick(state, held.kind, held.resource);
-  return namesItem(held) ? itemTargetPick(state, held) : null;
+  if (!namesItem(held)) return null;
+  return itemTargetPick(state, held).filter((cell) =>
+    programMayHold(programKind, { ...held, item: cell.value }),
+  );
 }
 
 /**
@@ -470,7 +489,7 @@ export function actionPickGroups(
   held: Action | GonePart,
   programKind: ProgramKind = "map",
 ): RulePickGroup<ActionKind, ActionGroupId>[] {
-  const cells = actionCells(state, held).filter((cell) =>
+  const cells = actionCells(state, held, programKind).filter((cell) =>
     programTakesAction(programKind, cell.value),
   );
   const ids = (Object.keys(ACTION_GROUPS) as ActionGroupId[]).filter((id) =>
@@ -501,12 +520,13 @@ export function actionPickGroups(
 export function actionTargetStep(
   state: GameState,
   held: Action | GonePart,
+  programKind: ProgramKind = "map",
 ): TargetStep {
   // A gone action has no target to pick: it stands in its place with no second step (D-547).
   if (isGonePart(held))
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   const def: ActionDef = ACTIONS[held.kind];
-  const targets = actionTargetPick(state, held);
+  const targets = actionTargetPick(state, held, programKind);
   if (targets === null || def.question === undefined)
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   return {
@@ -526,9 +546,18 @@ export function actionTargetStep(
  * Whether the player could pick `action` with its target now: neither its cell nor the cell of its
  * target stands greyed (D-289). Pure.
  */
-export function mayBePicked(state: GameState, action: Action): boolean {
-  const cell = actionCells(state, action).find((each) => each.chosen);
-  const target = actionTargetPick(state, action)?.find((each) => each.chosen);
+export function mayBePicked(
+  state: GameState,
+  action: Action,
+  programKind: ProgramKind = "map",
+): boolean {
+  if (!programMayHold(programKind, action)) return false;
+  const cell = actionCells(state, action, programKind).find(
+    (each) => each.chosen,
+  );
+  const target = actionTargetPick(state, action, programKind)?.find(
+    (each) => each.chosen,
+  );
   return cell?.greyed === false && target?.greyed !== true;
 }
 
@@ -544,9 +573,11 @@ export function addedRuleAction(
   if (programKind === "map") return { kind: "explore" };
   for (const kind of CAMP_ACTION_KINDS) {
     const actions: Action[] = takesItem(kind)
-      ? knownTargets(state, kind).map((item) => ({ kind, item }))
+      ? heldTargets(state, programKind, kind).map((item) => ({ kind, item }))
       : [{ kind }];
-    const open = actions.find((action) => mayBePicked(state, action));
+    const open = actions.find((action) =>
+      mayBePicked(state, action, programKind),
+    );
     if (open !== undefined) return open;
   }
   return null;

@@ -22,7 +22,13 @@ import {
 } from "../../balance/character.mjs";
 import { runOnce } from "../../balance/engine.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
-import { program, slopeGullyOre } from "../sim/reference-programs.mjs";
+import { programRow, renderProgression } from "../../balance/progression.mjs";
+import {
+  REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_NEEDS,
+  program,
+  slopeGullyOre,
+} from "../sim/reference-programs.mjs";
 
 // The craftsman's things of the balance instrument (D-477, D-982): the work of another archetype than
 // the mage, the maps where it exists for the measured character, its raw ingredients, its making from
@@ -422,6 +428,79 @@ test("a craftsman holds no practice of a skill it lacks, and the mage is still r
     [...ARCHETYPES.craftsman.predispositions].sort(),
   );
   assert.throws(() => skillsFor(idle, practice), /weaponCrafting/);
+});
+
+/**
+ * Runs `work` with trial maps laid behind those of the data, and restores the data: `trialAfter`, with no
+ * furnace, and `trialSecond`, a second map with one. Both count things of ore.
+ */
+function withTrialMaps(work) {
+  MAPS.trialAfter = { ...MAPS.slopeRidge, name: "Próbna za piecem" };
+  MAPS.trialSecond = { ...MAPS.slopeFurnace, name: "Próbna z piecem" };
+  try {
+    work();
+  } finally {
+    delete MAPS.trialAfter;
+    delete MAPS.trialSecond;
+  }
+}
+
+// Catches the sword made on the first map with a furnace or before it, not made after it, or a rule
+// that holds for one archetype alone.
+// decision: D-1001 "The instrument makes a thing whose recipe names the furnace from the stock (D-477), for a program of the mage and of the craftsman alike, only on a measured map that stands in the order of the game maps' data after the first map whose data place a furnace."
+test("a sword is made from the stock only on the maps after the first map with a furnace", () => {
+  withTrialMaps(() => {
+    for (const archetype of [MAGE, CRAFTSMAN]) {
+      const startsWith = (mapId) =>
+        startOn(mapId, archetype, [], ["sword"], { ore: 6, rope: 1 });
+      for (const mapId of ["forest", "slopeGully", "slopeFurnace"]) {
+        const start = startsWith(mapId);
+        assert.deepEqual(worn(start), [], `${archetype} on ${mapId}`);
+        assert.equal(start.chest.sword ?? 0, 0);
+        assert.equal(start.chest.ore, 6);
+      }
+      for (const mapId of ["trialAfter", "trialSecond"]) {
+        const start = startsWith(mapId);
+        assert.deepEqual(worn(start), ["sword"], `${archetype} on ${mapId}`);
+        assert.equal(start.chest.ore, 0);
+      }
+    }
+  });
+});
+
+// Catches a report that says nothing of the sword it left out, or one that says it where it is made.
+// decision: D-1001 "On that map and on every map before it the thing is not made, and the report says that it cannot be."
+test("the report says that a sword a program names cannot be made on the first map with a furnace or before it", () => {
+  REFERENCE_PROGRAMS.trialSword = program({ take: [["sword", 1]], groups: [] });
+  REFERENCE_PROGRAM_NEEDS.trialSword = { gear: ["sword"] };
+  const reportOn = (mapId) =>
+    renderProgression({
+      seeds: [1],
+      maps: [],
+      rows: [
+        programRow(
+          { mapId, programId: "trialSword", labels: { trialSword: "Próbny" } },
+          { runs: 0, complete: true, chest: {}, chestPieces: [] },
+          [],
+        ).row,
+      ],
+    });
+  try {
+    withTrialMaps(() => {
+      for (const mapId of ["forest", "slopeFurnace"])
+        assert.match(
+          reportOn(mapId),
+          new RegExp(
+            `^Cannot be made.*${MAPS[mapId].name}, Próbny: miecz\\.$`,
+            "m",
+          ),
+        );
+      assert.doesNotMatch(reportOn("trialAfter"), /Cannot be made/);
+    });
+  } finally {
+    delete REFERENCE_PROGRAMS.trialSword;
+    delete REFERENCE_PROGRAM_NEEDS.trialSword;
+  }
 });
 
 /**

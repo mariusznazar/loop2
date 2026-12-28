@@ -48,6 +48,12 @@ export function lacking(
   return `brakuje ${need.count - backpack[need.item]} × ${itemName(need.item)}`;
 }
 
+/** „brakuje 1 × {item}” where the backpack holds no piece of `item`; null where it holds one. */
+export function shortOfOne(backpack: Backpack, item: ItemId): string | null {
+  const need = { item, count: 1 };
+  return holds(backpack, need) ? null : lacking(backpack, need);
+}
+
 /**
  * The backpack's cap, its height: the character's carrying capacity, raised by the pieces the item
  * worn on „Plecy” carries, where one is worn (D-64).

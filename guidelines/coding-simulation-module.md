@@ -37,6 +37,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/carried-trees.ts` | copy | — |
 | `src/browser/sim/character.ts` | copy | — |
 | `src/browser/sim/closed-outings.ts` | copy | — |
+| `src/browser/sim/combat-pieces.ts` | copy | — |
 | `src/browser/sim/combat-spells.ts` | copy | — |
 | `src/browser/sim/combat.ts` | copy | — |
 | `src/browser/sim/completed-understanding.ts` | copy | — |
@@ -47,6 +48,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/fault-marks.ts` | copy | — |
 | `src/browser/sim/first-rule.ts` | copy | — |
 | `src/browser/sim/former-names-lookup.ts` | copy | — |
+| `src/browser/sim/furnace.ts` | copy | — |
 | `src/browser/sim/game.ts` | exemplar | D-35 |
 | `src/browser/sim/gathering.ts` | copy | — |
 | `src/browser/sim/gear-places.ts` | copy | — |

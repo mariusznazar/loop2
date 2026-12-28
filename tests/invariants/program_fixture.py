@@ -22,7 +22,7 @@ def program_from_rules(rules):
 
 # Source text of a JavaScript function for the Node drivers of invariant tests to embed. It gives
 # a new game whose Understanding holds everything the built data modules next to `game.js` list:
-# every action, condition, item, creature and skill tree, and the campfire, and whose first map,
+# every action, condition, item, creature and skill tree, the campfire and the furnace, and whose first map,
 # Skraj lasu (`forestEdge`), is solved, so that Las, which it opens, can be sent to. It reads the
 # data, so it stays full as the data grows. Pass the module `game.js` was imported as and its path.
 KNOWING_GAME_JS = """
@@ -35,6 +35,7 @@ async function newKnowingGame(game, gamePath) {
   const { CAMPFIRE } = await data('campfire.js');
   const { CONDITIONS } = await data('conditions.js');
   const { CREATURES } = await data('creatures.js');
+  const { FURNACE } = await data('furnace.js');
   const { ITEMS } = await data('items.js');
   const { SKILLS } = await data('skills.js');
   return {
@@ -43,7 +44,7 @@ async function newKnowingGame(game, gamePath) {
     understanding: {
       actions: Object.keys(ACTIONS),
       conditions: Object.keys(CONDITIONS),
-      items: [...Object.keys(ITEMS), CAMPFIRE.id],
+      items: [...Object.keys(ITEMS), CAMPFIRE.id, FURNACE.id],
       creatures: Object.keys(CREATURES),
       trees: Object.keys(SKILLS),
       archetypes: Object.keys(ARCHETYPES),

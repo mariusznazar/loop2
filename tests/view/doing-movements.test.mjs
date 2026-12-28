@@ -67,9 +67,10 @@ test("„Wyrzuć” and „Załóż” show whole within the second they take at
   );
 });
 
-test("„Wędruj”, „Idź” and „Idź — ognisko” walk in one movement on the way and on in place at the edge", () => {
+test("„Wędruj”, „Idź” and both walks to a fire go in one movement on the way and on in place at the edge", () => {
   // decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts"
-  for (const kind of ["wander", "walkTo", "walkToCampfire"])
+  // decision: D-720 "„Idź — piec” is shown as „Idź — ognisko” is."
+  for (const kind of ["wander", "walkTo", "walkToCampfire", "walkToFurnace"])
     assert.equal(
       chosen(kind, null, "way").movement,
       chosen(kind).movement,
@@ -79,7 +80,7 @@ test("„Wędruj”, „Idź” and „Idź — ognisko” walk in one movement 
 
 test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop in the hands", () => {
   // decision: D-720 "At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with no prop in its hands"
-  for (const kind of ["walkTo", "walkToCampfire"])
+  for (const kind of ["walkTo", "walkToCampfire", "walkToFurnace"])
     for (const phase of ["way", "place"]) {
       const { movement, held } = chosen(kind, null, phase);
       assert.equal(movement, MOVEMENTS.run, `${kind}, ${phase}`);

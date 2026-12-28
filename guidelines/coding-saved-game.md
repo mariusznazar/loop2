@@ -103,7 +103,7 @@ passa nie mniejsza od bieżącej i nie większa od minuty, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
-trzyma to samo Zrozumienie — a dokument, którego pola tak się nie
+trzyma to samo Zrozumienie, żar pieca tylko w piecu, który się nie pali — a dokument, którego pola tak się nie
 zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
@@ -176,7 +176,9 @@ i warunków, umiejętności postaci, gałęzi (każdą pod umiejętnością, do 
 drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; cel czynności
 w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
 symulacja czyta jego własność; tempo z zamkniętej
-listy i liczbę pól planszy każdej mapy, za którymi idzie symulacja; przedmiot
+listy, liczbę pól planszy każdej mapy i kafelek jej pieca, za którymi idzie
+symulacja, więc przebieg mapy ma `furnace` równe `null` dokładnie na mapie,
+której dane nie stawiają pieca (D-993); przedmiot
 w miejscu wyposażenia, do którego pasuje, bo symulacja czyta przedmiot miejsca
 jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
 egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,

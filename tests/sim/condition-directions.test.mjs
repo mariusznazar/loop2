@@ -203,6 +203,39 @@ test("„Ognisko tutaj” holds „nie ma” with no campfire on the tile and �
   }
 });
 
+test("„Czas palenia pieca” holds below its minutes one way and from them up the other", () => {
+  bothDirections(
+    { kind: "furnaceLeftBelow", value: 30 },
+    around30((minutesLeft) =>
+      handMade({
+        furnace: { at: entrance, minutesLeft, emberMinutesLeft: 0 },
+      }),
+    ),
+  );
+});
+
+test("„Piec tutaj” holds „nie ma” away from the furnace and „jest” on its tile", () => {
+  const away = { kind: "awayFromFurnace" };
+  const [near] = neighbours(handMade().tiles, entrance);
+  const at = (place, minutesLeft) =>
+    handMade({
+      furnace: { at: place, minutesLeft, emberMinutesLeft: 0 },
+    });
+  for (const [name, run, absent] of [
+    ["a map without a furnace", handMade(), true],
+    ["a furnace on a neighbouring tile", at(near.at, 30), true],
+    ["a burning furnace here", at(entrance, 30), false],
+    ["a cold furnace here", at(entrance, 0), false],
+  ]) {
+    assert.equal(conditionHolds(run, away), absent, `„nie ma”, ${name}`);
+    assert.equal(
+      conditionHolds(run, opposite(away)),
+      !absent,
+      `„jest”, ${name}`,
+    );
+  }
+});
+
 test("„Miejsce wyposażenia zajęte — Kieszeń” holds only with all three pockets taken", () => {
   // decision: D-459 "In the direction „zajęte” the condition is the exact opposite: „Miejsce wyposażenia zajęte — {miejsce}” holds only when every slot of the place it names is taken, so „Miejsce wyposażenia zajęte — Kieszeń” holds when all three pockets are full."
   const empty = { kind: "emptyPlace", place: "pocket" };

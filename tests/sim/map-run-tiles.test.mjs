@@ -206,6 +206,11 @@ const MAP_RESOURCES = {
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
   ],
+  slopeFurnace: [
+    { id: "ore", stock: 3 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+  ],
   forestLair: [
     { id: "stick", stock: 12 },
     { id: "berry", stock: 8 },

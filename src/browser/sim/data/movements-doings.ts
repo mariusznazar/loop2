@@ -27,6 +27,7 @@ import {
   DOWN_BEHIND,
   HANGS,
   RISES,
+  SWORD_AT_SIDE,
   UP_AHEAD,
   UP_BEHIND,
 } from "./ready-hands.js";
@@ -117,8 +118,12 @@ const EXPLORES: DescribedMovement = {
   holds: { near: "spyglass" },
 };
 
-/** Level ahead a pixel farther than the weapons, so that the wide head clears the face. */
-const PICKAXE_AT_SIDE: MovementImage["own"] = {
+/**
+ * Level ahead: the sword gripped right behind its guard, the pickaxe a pixel farther than the weapons, so
+ * that the wide head clears the face.
+ */
+const OWN_AT_SIDE: MovementImage["own"] = {
+  ...SWORD_AT_SIDE,
   pickaxe: { ...AHEAD, shift: { forward: 3, up: 0 } },
 };
 
@@ -134,7 +139,7 @@ const WANDERS: DescribedMovement = {
       {
         far: DOWN_AHEAD,
       },
-      { weapon: AT_SIDE, own: PICKAXE_AT_SIDE },
+      { weapon: AT_SIDE, own: OWN_AT_SIDE },
     ),
     image(
       "upright",
@@ -144,7 +149,7 @@ const WANDERS: DescribedMovement = {
       {
         far: HANGS,
       },
-      { weapon: AT_SIDE, own: PICKAXE_AT_SIDE },
+      { weapon: AT_SIDE, own: OWN_AT_SIDE },
     ),
     image(
       "upright",
@@ -154,7 +159,10 @@ const WANDERS: DescribedMovement = {
       { far: HANGS },
       {
         weapon: { ...DOWN_AHEAD, shift: { forward: 1, up: 0 } },
-        own: { pickaxe: { ...DOWN_AHEAD, shift: { forward: 1, up: 1 } } },
+        own: {
+          sword: AHEAD,
+          pickaxe: { ...DOWN_AHEAD, shift: { forward: 1, up: 1 } },
+        },
       },
     ),
     image(
@@ -165,7 +173,7 @@ const WANDERS: DescribedMovement = {
       {
         far: HANGS,
       },
-      { weapon: AT_SIDE, own: PICKAXE_AT_SIDE },
+      { weapon: AT_SIDE, own: OWN_AT_SIDE },
     ),
   ],
   beatMs: 320,
@@ -798,11 +806,15 @@ export const DOING_PLAYS = {
   wander: { movements: "wander" },
   walkTo: { movements: { way: "run", place: "run" } },
   walkToCampfire: { movements: { way: "run", place: "run" } },
+  walkToFurnace: { movements: { way: "run", place: "run" } },
   drop: { movements: "emptySack" },
   craftCampfire: { movements: "layHearth" },
   lightCampfire: { movements: "lightHearth" },
   flintCampfire: { movements: "strikeOverHearth" },
   feedCampfire: { movements: "feedFire" },
+  lightFurnace: { movements: "strikeOverHearth" },
+  feedFurnace: { movements: "feedFire" },
+  rekindleFurnace: { movements: "feedFire" },
   lightItem: { movements: "lightBranch" },
   flintItem: { movements: "strikeOnBranch" },
   eat: { movements: "eat" },
@@ -812,6 +824,7 @@ export const DOING_PLAYS = {
   },
   equip: { movements: "putOn" },
   craft: { movements: "hammer" },
+  reforge: { movements: "hammer" },
   repair: { movements: "bindHandle" },
   sharpen: {
     movements: "sharpen",

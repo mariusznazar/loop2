@@ -7,6 +7,7 @@ import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   SCENE,
   SCENE_FIRE,
+  SCENE_FURNACE,
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
@@ -20,7 +21,7 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
-import { FIGURES, filledAt } from "./layout-rules.mjs";
+import { FIGURES, filledAt, landscapeFaults } from "./layout-rules.mjs";
 import { decodePng } from "./png-pixels.mjs";
 
 // The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
@@ -107,6 +108,78 @@ test("no two props touch, also of resources no map holds together, and none touc
         `${name} over the waiting mage`,
       );
   });
+});
+
+test("the place of the furnace meets no prop's nor the campfire's, and lies in the frame clear of the frost", () => {
+  // decision: D-622 "The layout of a map whose data place a furnace also keeps clear the place where the scene draws it, which lies over no prop and not over the campfire"
+  const furnace = boxOf(SCENE_FURNACE);
+  for (const [name, spot] of [...props, ["fire", SCENE_FIRE]])
+    assert.ok(!overlap(furnace, boxOf(spot)), `the furnace over ${name}`);
+  assert.ok(furnace.left >= FROST && furnace.right <= SCENE.width - FROST);
+  assert.ok(furnace.bottom <= MAGE_LINE);
+});
+
+test("the data of the furnace give the size of a frame of its file, which holds it cold and burning", () => {
+  const { picture } = SCENE_FURNACE;
+  const { width, height } = decodePng(picture.file);
+  assert.deepEqual(
+    [picture.width * 2, picture.height, picture.frames],
+    [width, height, 2],
+  );
+});
+
+test("a character at the furnace reaches it and is whole in the frame", () => {
+  const { picture, mageAt, mageFaces } = SCENE_FURNACE;
+  const box = boxOf(SCENE_FURNACE);
+  const figure = figureAt(mageAt, mageFaces);
+  const between =
+    mageFaces === "right" ? box.left - figure.right : figure.left - box.right;
+  assert.ok(between <= 0, `${between} px short of it`);
+  assert.ok(-between < picture.width / 2, `${-between} px over it`);
+  assert.ok(figure.left >= 0 && figure.right <= SCENE.width);
+});
+
+/** The faults of the furnace's place in a layout with one rock standing with its foot at `x` and `line`. */
+function furnaceFaults(x, line, { furnace, part = "things", width = 4 }) {
+  const rock = { file: "rock.png", width, height: 4, frames: 1 };
+  const layout = {
+    kind: "crag",
+    strips: [],
+    marks: [],
+    things: [],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 60, y: 60 }, right: { x: 290, y: 60 } },
+    [part]: [
+      part === "walls"
+        ? { picture: rock, side: "right", y: line, mirrored: false }
+        : { picture: rock, x, y: line, mirrored: false },
+    ],
+  };
+  const map = { layout: "a", resources: [], ...(furnace && { furnace }) };
+  return landscapeFaults(
+    { crag: { pictures: {}, mayLeave: {} } },
+    { a: layout },
+    {
+      maps: { m: map },
+      pixelsOf: () => Array(4).fill(Array(width).fill([0, 0, 0, 255])),
+    },
+  ).filter(({ rule }) => rule === 8);
+}
+
+test("the layout of a map with a furnace keeps its place clear of what stands, and no other layout has to", () => {
+  // decision: D-622 "The layout of a map whose data place a furnace also keeps clear the place where the scene draws it"
+  const tile = { col: 0, row: 0 };
+  const { x, y } = SCENE_FURNACE.place;
+  const middle = x + SCENE_FURNACE.picture.width / 2;
+  const behind = y - 20;
+  assert.ok(furnaceFaults(middle, behind, { furnace: tile }).length > 0);
+  const wall = { furnace: tile, part: "walls" };
+  assert.ok(furnaceFaults(0, behind, { ...wall, width: 40 }).length > 0);
+  // A wall of four columns at the right edge stands beside the furnace.
+  assert.deepEqual(furnaceFaults(0, behind, wall), []);
+  assert.deepEqual(furnaceFaults(middle, behind, {}), []);
+  assert.deepEqual(furnaceFaults(60, behind, { furnace: tile }), []);
 });
 
 test("every prop stands between the line of the berry bush and the mage's line, clear of the frost at the sides", () => {

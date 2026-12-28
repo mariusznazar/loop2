@@ -33,10 +33,11 @@ function ratio(a, b) {
 const contrast = (a, b) => ratio(luminance(a), luminance(b));
 
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
-// fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25 and those of the two
-// maps of Zbocze — żleb on 2026-12-27, in screenshots of the built game at density 1, the clock held, at both
-// sizes of the scene, with the drawing of the frost taken out of the page so that the ground under it is
-// seen. For each map that can have frost and each state stands the
+// fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, those of the two
+// maps of Zbocze — żleb on 2026-12-27 and those of Zbocze — stary piec, with its furnace cold and burning,
+// on 2026-12-28, in screenshots of the built game at density 1, the clock held, at both sizes of the scene,
+// with the drawing of the frost taken out of the page so that the ground under it is seen. For each map
+// that can have frost and each state stands the
 // one colour, of every pixel within the outer 16 pixels of the scene, at which the better of the outline and
 // the fill is lowest: of the ground, the sky and whatever stands there, trunks, walls and props, with the
 // shadow, the fog, the falling snow or the dust, without a campfire and with one in full flame. At 37 °C the
@@ -79,6 +80,7 @@ const WORST_GROUND = {
   slopePass2: ["#8590a1", "#a08a8b", "#b3883d", "#6e8fd0"],
   slopeGully: ["#898ea9", "#a18990", "#b38840", "#7a8ec8"],
   slopeGully2: ["#ac8497", "#be7f79", "#be833b", "#878ac8"],
+  slopeFurnace: ["#8a8ea0", "#a28888", "#b3873d", "#758ecf"],
   forestWolfTrail: ["#9b8a9b", "#ae8585", "#b58740", "#768cd7"],
   forestWolfTrail2: ["#8a8f9e", "#9b8c88", "#b3883c", "#748ece"],
   forestLair: ["#928d9a", "#af8582", "#b5873c", "#7e8cca"],

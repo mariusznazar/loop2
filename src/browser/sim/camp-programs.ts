@@ -13,6 +13,7 @@ import {
   type ConditionDef,
   type ConditionGroupId,
 } from "./data/conditions.js";
+import { ITEMS } from "./data/items.js";
 import { numberedGroup } from "./numbered-group.js";
 import type {
   Action,
@@ -34,6 +35,22 @@ export function programTakesAction(
   kind: Action["kind"],
 ): boolean {
   return programKind === "map" || Object.hasOwn(CAMP_ACTIONS, kind);
+}
+
+/**
+ * Whether a program of `programKind` may hold `action` with what it names: the camp has no place of
+ * work, so a camp program makes nothing whose recipe asks for one (D-996).
+ */
+export function programMayHold(
+  programKind: ProgramKind,
+  action: Action,
+): boolean {
+  if (!programTakesAction(programKind, action.kind)) return false;
+  return (
+    programKind === "map" ||
+    action.kind !== "craft" ||
+    ITEMS[action.item].recipe?.workplace === undefined
+  );
 }
 
 /** Whether a program of `programKind` may hold a condition of `kind`. */
@@ -134,7 +151,7 @@ export function fitsCamp(program: Program): boolean {
         group.rules.every(
           ({ condition, action }) =>
             conditionFitsCamp(condition) &&
-            ("gone" in action || programTakesAction("camp", action.kind)),
+            ("gone" in action || programMayHold("camp", action)),
         ),
     )
   );

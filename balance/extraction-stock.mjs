@@ -3,9 +3,11 @@
 // and the rest, each is brought out by the stock function of its own (`balance/stock.mjs`, D-477), and the
 // two stocks are joined. The maps that lay such a material are measured with another archetype than the
 // mage and give the mage that material alone (D-438, D-982), so they are kept apart from the candidates
-// of the rest, and what else their runs bring is dropped here. The materials are read from the marks of
-// the data. Nothing here writes a file, reads the clock or draws a number, and the values given are not
-// changed.
+// of the rest, and what else their runs bring is dropped here. Such a map may let nobody chip with an
+// empty chest, so each run of it for the ore starts anew with its supplies, the stock its own measurement
+// brought out for it, and the runs those took are counted before each run (D-956). The materials are read
+// from the marks of the data. Nothing here writes a file, reads the clock or draws a number, and the
+// values given are not changed.
 
 import {
   ARCHETYPES,
@@ -14,7 +16,14 @@ import {
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { countingOn } from "./counted-programs.mjs";
-import { stockSteps, stocksFor } from "./stock.mjs";
+import {
+  MAX_STOCK_RUNS,
+  bestAttempt,
+  countedHere,
+  holdsList,
+  stockSteps,
+  stocksFor,
+} from "./stock.mjs";
 
 /** Whether `item` is a material taken by extraction alone (D-953). */
 function isExtracted(item) {
@@ -39,15 +48,29 @@ function laysAnyOf(mapId, list) {
 }
 
 /**
+ * The supplies the runs of a candidate for the ore start with (D-956): the `list` its own measurement
+ * brought out for its best program, which is the fill target of the `feed` that measurement gives it,
+ * and the `runs` that took; undefined where that stock was not complete or took no run. `before` holds
+ * the summaries of the maps.
+ */
+function suppliesOf({ mapId, feed }, before) {
+  const { stockComplete, manualRuns } = before.find(
+    (map) => map.mapId === mapId,
+  );
+  if (!stockComplete || feed === null) return undefined;
+  return { list: feed.target, runs: manualRuns };
+}
+
+/**
  * The candidates of the extracted part of the lists `takes` for the measurement of `mapId` with the mage
  * (D-956), for each other archetype: the maps before it measured with that archetype that lay a material
  * of the lists and can be solved, each fed by the supplier of its own measurement where that one is
- * measured with the same archetype alone, and else by none. The maps before are measured for it only
- * where one of them lays such a material, so that a measurement that needs no ore counts nothing more;
- * and an archetype for which some map has no program that counts among `programIds` gives
- * none, as where the caller names a part of the programs. `characters` is what `charactersOf` gives;
- * `takenBefore` gives a promise of what a measurement takes from the maps before it, and `candidatesOf`
- * the candidates of that.
+ * measured with the same archetype alone, and else by none, and each with its `supplies`, as `suppliesOf`
+ * gives them. The maps before are measured for it only where one of them lays such a material, so that a
+ * measurement that needs no ore counts nothing more; and an archetype for which some map has no program
+ * that counts among `programIds` gives none, as where the caller names a part of the programs.
+ * `characters` is what `charactersOf` gives; `takenBefore` gives a promise of what a measurement takes
+ * from the maps before it, and `candidatesOf` the candidates of that.
  */
 export async function extractionSourcesOf({
   mapId,
@@ -80,11 +103,13 @@ export async function extractionSourcesOf({
       return [];
     const mayFeed = (feed) =>
       feed !== null && isOwn(feed) && !byMage.includes(feed.mapId);
-    return candidatesOf(await takenBefore(mapId, archetype))
+    const taken = await takenBefore(mapId, archetype);
+    return candidatesOf(taken)
       .filter((each) => isOwn(each) && laysAnyOf(each.mapId, materials))
       .map((each) => ({
         ...each,
         feed: mayFeed(each.feed) ? each.feed : null,
+        supplies: suppliesOf(each, taken.before),
       }));
   });
   return (await Promise.all(found)).flat();
@@ -124,6 +149,108 @@ function splitStocks(input, extractionSources) {
   };
 }
 
+/**
+ * What the runs of `candidate` for the ore are given of its supplies: all of the list but the pieces of
+ * a material taken by extraction that its program carries in as they are, for those could come back out
+ * and stand in the stock as ore the runs brought (D-956).
+ */
+function givenSupplies({ program, supplies }) {
+  const carriedIn = (item) =>
+    program.tripPlan.take
+      .filter((entry) => entry.item === item)
+      .reduce((sum, { count }) => sum + count, 0);
+  return supplies.list
+    .map(({ item, count }) => ({
+      item,
+      count: isExtracted(item) ? count - carriedIn(item) : count,
+    }))
+    .filter(({ count }) => count > 0);
+}
+
+/**
+ * The chunk of the runs of `candidate` for the ore of `take`, each started with its supplies. It is a fed
+ * attempt with nothing to fill, since such an attempt alone makes the craftsman's things its program
+ * names before each run. No supplier runs in it: the fill target is empty, and the entry asks for no
+ * item beside the own ones, so that no closing fill follows. The feed names the candidate's own map and,
+ * as the list that is brought out, the ore alone.
+ */
+function suppliedChunk(
+  candidate,
+  take,
+  { practice, gear = {}, maxRuns = MAX_STOCK_RUNS },
+) {
+  const { mapId, archetype, program, given = [] } = candidate;
+  const bringing = { ...program, tripPlan: { ...program.tripPlan, take } };
+  return {
+    name: "fedAttempts",
+    args: {
+      practice: candidate.practice ?? practice,
+      gear,
+      maxRuns,
+      candidate: {
+        ...candidate,
+        given: [...given, ...givenSupplies(candidate)],
+        feed: { mapId, archetype, program: bringing, target: [] },
+      },
+      entries: [{ take: [], ownItems: take }],
+    },
+  };
+}
+
+/**
+ * The stock of `take` that an attempt counted by `suppliedChunk` gives: its `runs` are those for the ore
+ * and, before each of them, those the supplies took, which stand apart as `supplyRuns` too (D-956).
+ */
+function suppliedStock(
+  { runs, chest, chestPieces, mapId },
+  { supplies },
+  take,
+) {
+  const supplyRuns = runs * supplies.runs;
+  return {
+    runs: runs + supplyRuns,
+    supplyRuns,
+    complete: holdsList(chest, take),
+    chest,
+    chestPieces,
+    mapId,
+  };
+}
+
+/**
+ * The steps of the stocks of an extracted part, as `stockSteps` gives those of any list: a candidate with
+ * no supplies is run as there, one with supplies by the runs that start with them, and the stock is the
+ * best of both, the runs of the supplies counted.
+ */
+function* extractedSteps({ candidates, ...input }) {
+  const { takes } = input;
+  const supplied = candidates.filter(({ supplies }) => supplies !== undefined);
+  const others = candidates.filter(({ supplies }) => supplies === undefined);
+  if (supplied.length === 0) return yield* stockSteps({ candidates, ...input });
+  const stocks =
+    others.length === 0
+      ? null
+      : yield* stockSteps({ candidates: others, ...input });
+  const attempts = yield supplied.flatMap((candidate) =>
+    takes.map((take) => suppliedChunk(candidate, take, input)),
+  );
+  return takes.map((take, at) =>
+    bestAttempt(
+      [
+        ...(stocks === null ? [] : [stocks[at]]),
+        ...supplied.map((candidate, order) =>
+          suppliedStock(
+            attempts[order * takes.length + at][0],
+            candidate,
+            take,
+          ),
+        ),
+      ],
+      take,
+    ),
+  );
+}
+
 /** The first `count` of the `pieces` of the kind `item`. */
 function firstPieces(pieces, { item, count }) {
   return pieces.filter(({ kind }) => kind === item).slice(0, count);
@@ -143,7 +270,7 @@ function originOf({ mapId, feederMapId = null }) {
 /**
  * One stock of the stock `rest` and the stock `extracted` of the list `take`: of the second the materials
  * of the list alone, up to its counts. The maps the stock names stay those of the rest, and `parts` says
- * where each part came from.
+ * where each part came from and, where the ore came with supplies, the `supplyRuns` among the runs.
  */
 function joinedStock(take, rest, extracted) {
   const chest = { ...rest.chest };
@@ -160,7 +287,15 @@ function joinedStock(take, rest, extracted) {
       ...rest.chestPieces,
       ...take.flatMap((entry) => firstPieces(extracted.chestPieces, entry)),
     ],
-    parts: { extracted: originOf(extracted), rest: originOf(rest) },
+    parts: {
+      extracted: {
+        ...originOf(extracted),
+        ...(extracted.supplyRuns !== undefined && {
+          supplyRuns: extracted.supplyRuns,
+        }),
+      },
+      rest: originOf(rest),
+    },
   };
 }
 
@@ -193,16 +328,15 @@ export function partedStocks({ extractionSources, ...input }) {
   return joinStocks(
     parts,
     stocksFor(parts.rest),
-    parts.extractions.map((each) => stocksFor(each.input)),
+    parts.extractions.map((each) => countedHere(extractedSteps(each.input))),
   );
 }
 
 /**
- * What `stocksFor` gives for `input`, each chunk counted by `countChunk`: each batch of chunks that
- * `stockSteps` asks for, side by side, its results handed back in their order.
+ * What `countedHere` gives for `steps`, each chunk counted by `countChunk`: each batch of chunks that the
+ * steps ask for, side by side, its results handed back in their order.
  */
-async function stocksBy(input, countChunk) {
-  const steps = stockSteps(input);
+async function stocksBy(steps, countChunk) {
   let step = steps.next();
   while (!step.done)
     step = steps.next(
@@ -220,9 +354,10 @@ export async function partedStocksBy(
 ) {
   const parts = splitStocks(input, extractionSources);
   const [rest, ...extracted] = await Promise.all(
-    [parts.rest, ...parts.extractions.map((each) => each.input)].map((part) =>
-      stocksBy(part, countChunk),
-    ),
+    [
+      stockSteps(parts.rest),
+      ...parts.extractions.map((each) => extractedSteps(each.input)),
+    ].map((steps) => stocksBy(steps, countChunk)),
   );
   return joinStocks(parts, rest, extracted);
 }

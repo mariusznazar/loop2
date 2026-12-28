@@ -15,8 +15,8 @@ export type ActionMinutes =
 
 /**
  * How an action adds an item to the backpack (see `ActionDef.addsToBackpack`): a gathering, a making,
- * the putting back of the piece a gear place held, the giving back of what a thing was made of, the
- * bringing of an item from another tile, or none of them.
+ * the putting back of the piece a gear place held, the giving back of material from a thing taken
+ * apart, the bringing of an item from another tile, or none of them.
  */
 export type BackpackSource =
   "gathers" | "makes" | "putsBack" | "returns" | "brings" | "none";
@@ -70,7 +70,8 @@ export type ActionDef = {
   /**
    * How the action adds an item to the backpack: `gathers` takes pieces from the character's tile,
    * `makes` makes its item target, `putsBack` puts back the piece that lay in the place of its target,
-   * `returns` puts in the pieces of the field `returns`, `brings` brings its resource target from a tile,
+   * `returns` puts in the pieces of the field `returns`, or for „Przekuj” those of the property
+   * `reforge` of its item target, `brings` brings its resource target from a tile,
    * and `none` is every other action. Required, so a new kind says it here.
    */
   addsToBackpack: BackpackSource;
@@ -221,6 +222,17 @@ export const ACTIONS = {
     icon: "direction-sign",
     iconTitle: "Direction sign icon",
     description: "Idzie do najbliższego ogniska.",
+  },
+  walkToFurnace: {
+    label: "Idź — piec",
+    group: "move",
+    status: "Idzie do pieca",
+    minutes: null,
+    addsToBackpack: "none",
+    revealedBy: { kind: "furnaceEntered" },
+    icon: "direction-sign",
+    iconTitle: "Direction sign icon",
+    description: "Idzie do pieca na mapie.",
   },
   gather: {
     label: "Zbierz",
@@ -376,6 +388,46 @@ export const ACTIONS = {
     iconTitle: "Logging icon",
     description:
       "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
+  },
+  // The actions of the furnace beside those of the campfire they resemble (D-290). „Dołóż do pieca”
+  // takes the targets of the items that are fuel, as „Zasil” does, and takes its minutes.
+  lightFurnace: {
+    label: "Rozpal — piec",
+    group: "fire",
+    status: "Rozpala piec",
+    minutes: 5,
+    addsToBackpack: "none",
+    revealedBy: { kind: "furnaceEntered" },
+    icon: "sparkles",
+    iconTitle: "Sparkles icon",
+    description:
+      "Rozpala krzesiwem piec na kafelku postaci; gałęzie „Krzesania ognia” i „Wytwarzania ogniska” przy nim nie działają.",
+  },
+  feedFurnace: {
+    label: "Dołóż do pieca",
+    question: "Co dołożyć?",
+    group: "fire",
+    status: "Dokłada do pieca",
+    minutes: 5,
+    addsToBackpack: "none",
+    itemTargets: { property: "fuel" },
+    revealedBy: { kind: "furnaceLit" },
+    icon: "logging",
+    iconTitle: "Logging icon",
+    description:
+      "Dokłada do płonącego pieca paliwo, które przedłuża jego palenie; gałęzie „Krzesania ognia” i „Wytwarzania ogniska” przy nim nie działają.",
+  },
+  rekindleFurnace: {
+    label: "Rozdmuchaj — piec",
+    group: "fire",
+    status: "Rozdmuchuje piec",
+    minutes: 5,
+    addsToBackpack: "none",
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+    description:
+      "Rozpala bez krzesiwa piec, który po wygaśnięciu trzyma jeszcze żar.",
   },
   // „Rozbierz — ognisko”, which the branch „Rozbiórka” opens, takes a campfire that does not burn
   // apart and gives some of its sticks back (D-68).
@@ -665,6 +717,21 @@ export const ACTIONS = {
     icon: "sewing-needle",
     iconTitle: "Sewing needle icon",
     description: "Łata noszone ubranie, oddając mu część zużycia.",
+  },
+  // „Przekuj” takes the targets of the items whose row holds what reforging gives back.
+  reforge: {
+    label: "Przekuj",
+    question: "Co przekuć?",
+    group: "crafting",
+    status: "Przekuwa",
+    minutes: 20,
+    addsToBackpack: "returns",
+    itemTargets: { property: "reforge" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
+    icon: "claw-hammer",
+    iconTitle: "Claw hammer icon",
+    description:
+      "Przy płonącym piecu przekuwa mocno zużytą broń z plecaka z powrotem w materiał, a jej zaklęcie przepada.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // any resource of the maps, and „Odnów” the targets of the mark of repair, as „Napraw” does.

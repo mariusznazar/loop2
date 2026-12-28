@@ -7,12 +7,16 @@ export const MINUTES_BY_ACTION = {
   wander: 30,
   walkTo: 20,
   walkToCampfire: 6,
+  walkToFurnace: 0,
   gather: 42,
   patrol: 0,
   craftCampfire: 20,
   lightCampfire: 5,
   lightItem: 0,
   feedCampfire: 5,
+  lightFurnace: 0,
+  feedFurnace: 0,
+  rekindleFurnace: 0,
   eat: 5,
   tend: 10,
   equip: 4,
@@ -28,6 +32,7 @@ export const MINUTES_BY_ACTION = {
   flintItem: 0,
   sharpen: 0,
   patch: 0,
+  reforge: 0,
   dismantleCampfire: 0,
   summon: 0,
   greatRenewal: 0,
@@ -63,10 +68,14 @@ export const SEEN = {
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has, a camp program and the two assignments of a character of version
- * 35 included. Every change of the shape raises the version (D-206).
+ * 35 included, but the furnace of a map run, which `saved-game-documents.mjs` fills. Version 36 is raised
+ * once, for the furnace of a map and what comes with it, the furnace of a map run first, and until the
+ * change that raises it reaches a server no saved game outside that change holds it, so until then this
+ * document may be rewritten under it without a further raise; from then on every change of the shape
+ * raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 35,
+  version: 36,
   game: {
     programs: [
       {
@@ -859,6 +868,7 @@ export const DOCUMENT = {
           stoneKnife: 0,
           spear: 0,
           fangKnife: 0,
+          sword: 0,
           fiberCap: 0,
           fiberTunic: 0,
           fiberLeggings: 0,
@@ -919,6 +929,7 @@ export const DOCUMENT = {
       hasNatureEnergy: true,
       figure: { archetype: "craftsman", at: { q: 1, r: 1 } },
       campfires: [{ at: { q: 1, r: 1 }, minutesLeft: 41 }],
+      furnace: null,
       burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
         activity: {
@@ -1093,6 +1104,7 @@ export const DOCUMENT = {
             stoneKnife: 0,
             spear: 0,
             fangKnife: 0,
+            sword: 0,
             fiberCap: 0,
             fiberTunic: 0,
             fiberLeggings: 0,
@@ -1340,12 +1352,16 @@ export const DOCUMENT = {
         wander: 30,
         walkTo: 20,
         walkToCampfire: 6,
+        walkToFurnace: 0,
         gather: 42,
         patrol: 0,
         craftCampfire: 20,
         lightCampfire: 5,
         lightItem: 0,
         feedCampfire: 5,
+        lightFurnace: 0,
+        feedFurnace: 0,
+        rekindleFurnace: 0,
         eat: 5,
         tend: 10,
         equip: 4,
@@ -1361,6 +1377,7 @@ export const DOCUMENT = {
         flintItem: 0,
         sharpen: 0,
         patch: 0,
+        reforge: 0,
         dismantleCampfire: 0,
         summon: 0,
         greatRenewal: 0,
@@ -1672,6 +1689,7 @@ export const DOCUMENT = {
               stoneKnife: 0,
               spear: 0,
               fangKnife: 0,
+              sword: 0,
               fiberCap: 0,
               fiberTunic: 0,
               fiberLeggings: 0,
@@ -1725,6 +1743,7 @@ export const DOCUMENT = {
           hasNatureEnergy: true,
           figure: null,
           campfires: [],
+          furnace: null,
           burningItems: [],
           current: {
             activity: {
@@ -1814,6 +1833,7 @@ export const DOCUMENT = {
                 stoneKnife: 0,
                 spear: 0,
                 fangKnife: 0,
+                sword: 0,
                 fiberCap: 0,
                 fiberTunic: 0,
                 fiberLeggings: 0,
@@ -1917,7 +1937,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 35,
+  version: 36,
   game: {
     programs: [
       {
@@ -2260,6 +2280,7 @@ export const HEADQUARTERS = {
               stoneKnife: 0,
               spear: 0,
               fangKnife: 0,
+              sword: 0,
               fiberCap: 0,
               fiberTunic: 0,
               fiberLeggings: 0,
@@ -2308,6 +2329,7 @@ export const HEADQUARTERS = {
           hasNatureEnergy: false,
           figure: null,
           campfires: [],
+          furnace: null,
           burningItems: [],
           current: null,
           activeCombat: {

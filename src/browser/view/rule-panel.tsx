@@ -54,6 +54,7 @@ import type {
   JoinedCondition,
   Program,
   ProgramRule,
+  ProgramKind,
 } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -162,6 +163,7 @@ function changedProgram(
   target: RuleTarget,
   field: RuleField,
   value: string,
+  programKind: ProgramKind,
 ): Program | null {
   const { groupId, index, row, condition, action } = target;
   switch (field) {
@@ -215,7 +217,7 @@ function changedProgram(
             index,
             value as Action["kind"],
             offeredResources(state),
-            switchItems(state, value as Action["kind"]),
+            switchItems(state, value as Action["kind"], programKind),
           );
     case "actionTarget":
       if (index === null) return null;
@@ -570,6 +572,7 @@ export function RulePanelView({
       { groupId, index, row, condition: single, action },
       field,
       value,
+      programKind,
     );
     const next = suggestion.after(
       { key: opened.openKey, justAdded, state, groupId, index, row },

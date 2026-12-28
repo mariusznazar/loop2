@@ -606,7 +606,7 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, with 
   assert.ok(Object.hasOwn(ACTIONS, "repair"), "the data hold „Napraw”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "crafting"),
-    ["craft", "repair", "sharpen", "patch"],
+    ["craft", "repair", "sharpen", "patch", "reforge"],
   );
   const repair = ACTIONS.repair;
   assert.equal(repair.label, "Napraw");

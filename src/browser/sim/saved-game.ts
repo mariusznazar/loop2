@@ -1,7 +1,6 @@
 import { ACTIONS } from "./data/actions.js";
 import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
-import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
@@ -43,7 +42,7 @@ import {
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import { newUnderstanding } from "./understanding.js";
+import { DISCOVERABLE_ITEMS, newUnderstanding } from "./understanding.js";
 import { countedWeaponItems } from "./wear.js";
 import type {
   Action,
@@ -55,7 +54,6 @@ import type {
   Body,
   BurningItem,
   Campfire,
-  CampfireId,
   Character,
   CharacterId,
   CharacterSkills,
@@ -74,6 +72,7 @@ import type {
   DeathCause,
   DeathSettlement,
   EarningLoop,
+  Furnace,
   GameMapRun,
   GameState,
   Gear,
@@ -118,7 +117,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 35;
+export const SAVED_GAME_VERSION = 36;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -394,12 +393,7 @@ const MOVES: Partial<Record<Action["kind"], true>> = {
   wander: true,
   walkTo: true,
   walkToCampfire: true,
-};
-
-/** What the Understanding records as items: the items of the data and the campfire. */
-const DISCOVERABLE_ITEMS: Record<ItemId | CampfireId, unknown> = {
-  ...ITEMS,
-  [CAMPFIRE.id]: CAMPFIRE,
+  walkToFurnace: true,
 };
 
 const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -1466,7 +1460,7 @@ function completionSettlement(
   };
 }
 
-/** The keys of a `MapRun`, exactly those of the map run of an earning loop. */
+/** The keys of a `MapRun`, as of the map run of an earning loop. */
 const MAP_RUN_KEYS = [
   "practice",
   "mapId",
@@ -1483,6 +1477,7 @@ const MAP_RUN_KEYS = [
   "warmMeal",
   "campfires",
   "burningItems",
+  "furnace",
   "current",
   "activeCombat",
   "lastCombat",
@@ -1545,6 +1540,25 @@ function madeHereCounts(
     counts[item] = made;
   }
   return counts;
+}
+
+/**
+ * The furnace of a map run: none exactly on a map whose data place none (D-993), else one on the
+ * tile the data give it, with embers only while it does not burn. How long the embers last is a
+ * number of the data, so no upper bound is compared (D-386).
+ */
+function furnace(value: unknown, map: MapDef): Furnace | null {
+  if (!map.furnace) {
+    if (value !== null) refuse();
+    return null;
+  }
+  const read = fields(value, ["at", "minutesLeft", "emberMinutesLeft"]);
+  const at = hex(read.at);
+  if (!sameHex(at, offsetToAxial(map.furnace.col, map.furnace.row))) refuse();
+  const minutesLeft = count(read.minutesLeft);
+  const emberMinutesLeft = count(read.emberMinutesLeft);
+  if (minutesLeft > 0 && emberMinutesLeft > 0) refuse();
+  return { at, minutesLeft, emberMinutesLeft };
 }
 
 /**
@@ -1659,6 +1673,7 @@ function plainMapRun(
     warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
+    furnace: furnace(read.furnace, MAPS[mapId]),
     current,
     activeCombat,
     lastCombat:

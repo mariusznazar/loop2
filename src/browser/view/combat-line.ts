@@ -9,7 +9,7 @@ import {
 } from "../sim/data/gear.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import type { Gender } from "../sim/data/resources.js";
-import { combatItem } from "../sim/program.js";
+import { combatItem } from "../sim/combat-pieces.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";

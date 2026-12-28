@@ -526,6 +526,7 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
       "stoneKnife",
       "spear",
       "fangKnife",
+      "sword",
       "mace",
     ]);
     const program = programFromRules({ condition: ALWAYS, action: mace });
@@ -556,8 +557,16 @@ test("the program check accepts the strike with a weapon of the data and refuses
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
   ]);
-  for (const item of ["stick", "club", "stoneKnife", "spear", "fangKnife"]) {
+  for (const item of [
+    "stick",
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+    "sword",
+  ]) {
     const accepted = checkProgram(
       programFromRules({
         condition: ALWAYS,
@@ -576,7 +585,7 @@ test("the program check accepts the strike with a weapon of the data and refuses
     { kind: "strike", item: "stone" },
     { kind: "strike", item: "bandage" },
     { kind: "strike", item: "berry" },
-    { kind: "strike", item: "sword" },
+    { kind: "strike", item: "sabre" },
     { kind: "strike", item: 7 },
     // The kind that stood for the stick alone is off the closed list.
     { kind: "strikeWithStick" },

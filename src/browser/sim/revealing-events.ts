@@ -103,7 +103,8 @@ function craftingsOfAny(item: ItemId): Revelation[] {
  * The revealing events that happened in a game minute, read from the map run before the minute and
  * after it up to the pick, and from the events of that minute: the chill from the body after its
  * step; a full backpack from the map run after the minute, as the chill is, though not in the minute
- * of a death; a finished exploration from its revealed tile and the items that tile holds; a landing
+ * of a death; a furnace of the map from the map run after the minute, and its lighting from the
+ * furnace before and after it (D-998); a finished exploration from its revealed tile and the items that tile holds; a landing
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); either of the two
  * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering,
  * a „Przywołaj”, an „Odłup” or a „Rozłup” from the pieces that entered the backpack; a crafting from the campfire put on the
@@ -125,6 +126,11 @@ export function happened(
     found.push({ kind: "chilled" });
   if (after.death) return found;
   if (backpackIsFull(after)) found.push({ kind: "backpackFull" });
+  // A map run holds a furnace exactly on a map whose data hold one, and only a finished lighting
+  // takes it from cold to burning.
+  if (after.furnace) found.push({ kind: "furnaceEntered" });
+  if (before.furnace?.minutesLeft === 0 && after.furnace!.minutesLeft > 0)
+    found.push({ kind: "furnaceLit" });
 
   const attacked = eventOf(events, "attacked");
   if (attacked)

@@ -1,4 +1,5 @@
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
@@ -8,7 +9,7 @@ import type { GameState, MapRun, Tile } from "../sim/types.js";
 
 /** Shown in a cell for a resource the tile does not have. */
 const ABSENT = "—";
-/** Between the texts of the campfire and the burning items of one row. */
+/** Between the texts of the furnace, the campfire and the burning items of one row. */
 const SEPARATOR = " · ";
 
 export type TileListColumn = {
@@ -27,7 +28,8 @@ export type TileListRow = {
   /** The tile's stock per column, „—” where the tile lacks the resource. */
   cells: string[];
   /**
-   * The state of the tile's campfire, then of each item burning on it, in the map run's order:
+   * The state of the map's furnace on its tile, „piec — płonie, zostało 12 min” or „piec — zimny”,
+   * then of the tile's campfire, then of each item burning on it, in the map run's order:
    * „ognisko — płonie, zostało 42 min”, „ognisko — wygasłe”, „patyk — płonie, zostało 2 min”,
    * names from the data (D-18; the campfire's text is D-70's, a burning item's D-385). Empty where
    * nothing stands there.
@@ -40,8 +42,16 @@ export type TileList = { columns: TileListColumn[]; rows: TileListRow[] };
 const burningText = (name: string, minutesLeft: number): string =>
   `${name} — płonie, zostało ${minutesLeft} min`;
 
-/** The texts of the campfire and the burning items standing on `tile`. */
+/** The texts of the furnace, the campfire and the burning items standing on `tile`. */
 function fireOn(run: MapRun, tile: Tile): string[] {
+  const furnaces =
+    run.furnace !== null && sameHex(run.furnace.at, tile.at)
+      ? [
+          run.furnace.minutesLeft > 0
+            ? burningText(FURNACE.name, run.furnace.minutesLeft)
+            : `${FURNACE.name} — zimny`,
+        ]
+      : [];
   const campfires = run.campfires
     .filter((campfire) => sameHex(campfire.at, tile.at))
     .map((campfire) =>
@@ -54,7 +64,7 @@ function fireOn(run: MapRun, tile: Tile): string[] {
     .map((burning) =>
       burningText(ITEMS[burning.item].name, burning.minutesLeft),
     );
-  return [...campfires, ...items];
+  return [...furnaces, ...campfires, ...items];
 }
 
 /**

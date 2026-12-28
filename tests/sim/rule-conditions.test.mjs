@@ -183,6 +183,11 @@ test("a „Wędruj” above covers a rule whose condition implies its own", asyn
     },
     { name: "the same part without a number", above: AWAY, under: AWAY },
     {
+      name: "the same direction of „Piec tutaj”",
+      above: { kind: "awayFromFurnace" },
+      under: { kind: "awayFromFurnace" },
+    },
+    {
       name: "the same place of the gear",
       above: { kind: "emptyPlace", place: "pocket" },
       under: { kind: "emptyPlace", place: "pocket" },
@@ -314,7 +319,7 @@ test("„Czas do możliwej napaści poniżej” is covered by the same condition
   assert.equal(faultOf(under(10), 2, {}, OPENED), null);
 });
 
-// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej 0”."
+// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Przekuj — miecz”, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej 0”."
 test("a number nothing is below switches the rule off, so there is no answer", async (t) => {
   const offs = [
     stockBelow(0),
@@ -324,6 +329,7 @@ test("a number nothing is below switches the rule off, so there is no answer", a
     below("healthBelow", 0),
     below("opponentHealthBelow", 0),
     below("campfireLeftBelow", 0),
+    below("furnaceLeftBelow", 0),
   ];
   for (const off of offs)
     await t.test(off.kind, () => {

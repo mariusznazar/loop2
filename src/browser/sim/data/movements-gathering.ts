@@ -11,7 +11,7 @@ import type {
   PlayRow,
   WeaponPose,
 } from "./movements.js";
-import { BACK } from "./ready-hands.js";
+import { AHEAD, BACK } from "./ready-hands.js";
 import type { ResourceId } from "./resources.js";
 
 /** Sticks: the near hand takes them from the ground and lays them on the far arm. */
@@ -246,8 +246,12 @@ const WEAPON_AHEAD: WeaponPose = {
   shift: { forward: 1, up: -1 },
 };
 
-/** Ahead from the knee the wide head would reach into the ground, so the pickaxe points back. */
-const PICKAXE_BACK: MovementImage["own"] = {
+/**
+ * The sword points ahead too, gripped right behind its guard. Ahead from the knee the wide head would reach
+ * into the ground, so the pickaxe points back.
+ */
+const OWN_ON_KNEE: MovementImage["own"] = {
+  sword: { ...AHEAD, shift: { forward: 0, up: -1 } },
   pickaxe: { ...BACK, shift: { forward: -3, up: 2 } },
 };
 
@@ -260,7 +264,7 @@ const TWISTS_UP = {
     ...CROUCHED,
   },
   weapon: WEAPON_AHEAD,
-  own: PICKAXE_BACK,
+  own: OWN_ON_KNEE,
 } as const satisfies MovementImage;
 
 const TWISTS_DOWN = {
@@ -273,7 +277,7 @@ const TWISTS_DOWN = {
     ...CROUCHED,
   },
   weapon: WEAPON_AHEAD,
-  own: PICKAXE_BACK,
+  own: OWN_ON_KNEE,
 } as const satisfies MovementImage;
 
 /** A mushroom: twisted out by the far hand in a crouch that does not rise, the near one on the knee. */

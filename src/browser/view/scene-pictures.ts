@@ -8,6 +8,7 @@ import {
   SCENE_CREATURES,
   SCENE_DUST,
   SCENE_FIRE,
+  SCENE_FURNACE,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
@@ -37,6 +38,7 @@ const SHEET_PICTURES: readonly ScenePicture[] = [
   ...Object.values(SCENE_PROPS).map((prop) => prop.picture),
   SCENE_FIRE.picture,
   SCENE_FIRE.low.picture,
+  SCENE_FURNACE.picture,
   SCENE_DUST,
 ];
 

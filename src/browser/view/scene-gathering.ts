@@ -47,8 +47,9 @@ export function propSide(
  * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484; mending
  * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
  * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well; the
- * four „Zaklnij”, each of which takes a wolf's fang; and taking a campfire apart, „Rozbierz — ognisko”,
- * D-367, which puts sticks into it).
+ * four „Zaklnij”, each of which takes a wolf's fang; taking a campfire apart, „Rozbierz — ognisko”,
+ * D-367, which puts sticks into it; lighting, feeding and rekindling the furnace; and „Przekuj”, which
+ * takes a weapon and puts ore into it).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
@@ -66,6 +67,10 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
   "sharpen",
   "patch",
   "dismantleCampfire",
+  "lightFurnace",
+  "feedFurnace",
+  "rekindleFurnace",
+  "reforge",
   "enchantFlame",
   "enchantEmber",
   "enchantFrost",

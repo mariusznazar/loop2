@@ -309,7 +309,7 @@ test("of the pieces of a recipe the first the program does not gather enough of 
   });
 });
 
-// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
+// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Przekuj — miecz”, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
 test("a threshold is silent where the item can come another way", async (t) => {
   const program = oneGroup(gather(4), campfire());
   await t.test("the chest gives as many as needed", () => {
@@ -472,6 +472,25 @@ test("a threshold is in sight once no rule gathers the item and only those piece
       assert.equal(inSight(torch, 3, runWith({ stick: 3, moss: 1 })), false);
       assert.equal(inSight(torch, 3, runWith({ stick: 3, moss: 3 })), true);
     });
+  });
+});
+
+test("a threshold of a thing of the furnace is in sight only where the furnace would let it be made", () => {
+  const program = oneGroup(gather(4), rule(ALWAYS, craft("sword")));
+  const recipe = {
+    uses: [{ item: "stick", count: 6 }],
+    minutes: 40,
+    workplace: "furnace",
+  };
+  const atFurnace = (minutesLeft) => {
+    const run = runWith({ stick: 4 });
+    const { at } = run.character;
+    return { ...run, furnace: { at, minutesLeft, emberMinutesLeft: 0 } };
+  };
+  withData(ITEMS.sword, "recipe", recipe, () => {
+    assert.equal(inSight(program, 2, atFurnace(40)), true);
+    assert.equal(inSight(program, 2, atFurnace(39)), false);
+    assert.equal(inSight(program, 2, atFurnace(0)), false);
   });
 });
 

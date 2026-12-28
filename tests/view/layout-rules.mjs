@@ -4,6 +4,7 @@ import {
   SCENE,
   SCENE_FIGHT,
   SCENE_FIRE,
+  SCENE_FURNACE,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import {
@@ -51,6 +52,13 @@ const PLACES = Object.entries(SCENE_PROPS).map(([resource, spot]) => ({
   ...placed(spot),
 }));
 const FIRE = placed(SCENE_FIRE);
+/** Where the scene draws the furnace. */
+const FURNACE_PLACE = {
+  left: SCENE_FURNACE.place.x,
+  right: SCENE_FURNACE.place.x + SCENE_FURNACE.picture.width,
+  top: SCENE_FURNACE.place.y - SCENE_FURNACE.picture.height,
+  bottom: SCENE_FURNACE.place.y,
+};
 
 /** A figure's columns in its frame where it faces left, and its width. */
 const FIGURE = { left: 19, width: 25 };
@@ -198,6 +206,17 @@ function roomFaults({ things, walls, strips }, exception) {
       `the exception lists ${exception.placesLeft} places left, its columns leave ${left}`,
     );
   return faults;
+}
+
+/**
+ * What stands over the place of the furnace, in the layout of a map that has one. A far strip is left
+ * out: it is the backdrop at the horizon, drawn behind everything that stands, and the slope behind
+ * Zbocze reaches below the top of the furnace from edge to edge.
+ */
+function furnaceFaults({ things, walls }) {
+  return [...things, ...walls]
+    .filter((standing) => columnsInside(standing, FURNACE_PLACE).length > 0)
+    .map(({ name }) => `${name} stands over the place of the furnace`);
 }
 
 /** `resources` are those the map of the layout holds, so those whose props stand in its scene. */
@@ -353,7 +372,8 @@ function pictureFaults(layout, kind) {
 /**
  * What a layout of the kind breaks, each fault with the number of its rule: 1 the room for props, 2 the
  * order of what stands, 3 the paths of the specks, 4 the sources of plaques, 5 whole things, 6 things in
- * sight, 7 the pictures of its own kind. `exception` is the layout's entry in the list of exceptions,
+ * sight, 7 the pictures of its own kind, 8 the place of the furnace. `furnace` says that the map of the
+ * layout has one. `exception` is the layout's entry in the list of exceptions,
  * `resources` are those its map holds, every one of the data where it is left out, and `pixelsOf` gives
  * the rows of pixels of a picture by its file.
  */
@@ -363,6 +383,7 @@ export function layoutFaults(
   {
     exception,
     resources = Object.keys(SCENE_PROPS),
+    furnace = false,
     pixelsOf = spritePixels,
   } = {},
 ) {
@@ -384,15 +405,19 @@ export function layoutFaults(
       wholeFaults(standing, layout, kind, farScale),
       sightFaults(standing, layout.groundEnd),
       pictureFaults(layout, kind),
+      furnace ? furnaceFaults(standing) : [],
     ].flatMap((texts, at) =>
       texts.map((text) => ({ rule: at + 1, farScale, text })),
     );
   });
 }
 
+const mapsOf = (of, maps) =>
+  Object.values(maps).filter(({ layout }) => layout === of);
+
 /** The resources of the maps shown in the layout; undefined where no map names it. */
 function resourcesOf(of, maps) {
-  const shown = Object.values(maps).filter(({ layout }) => layout === of);
+  const shown = mapsOf(of, maps);
   if (shown.length === 0) return undefined;
   return shown.flatMap(({ resources }) => resources.map(({ id }) => id));
 }
@@ -410,6 +435,7 @@ export function landscapeFaults(
     layoutFaults(layout, kinds[layout.kind], {
       exception: exceptions[of],
       resources: resourcesOf(of, maps),
+      furnace: mapsOf(of, maps).some(({ furnace }) => furnace !== undefined),
       pixelsOf,
     }).map((fault) => ({ of, ...fault })),
   );

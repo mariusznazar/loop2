@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { itemTargets } from "../../dist/browser/sim/action-targets.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { judgeOnSeeds } from "../../dist/browser/sim/judging.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { programActionDef } from "../../dist/browser/sim/camp-programs.js";
@@ -226,6 +228,47 @@ test("a camp program takes each action and condition of the camp and refuses eve
     );
 });
 
+// Breaks: a thing made at a place of work alone, such as the sword, taken by a camp program, which
+// has no such place.
+test("a camp program makes every thing that needs no furnace and refuses each that needs one", () => {
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  const state = team();
+  const made = itemTargets("craft");
+  const atPlace = made.filter((item) => ITEMS[item].recipe.workplace);
+  assert.ok(atPlace.includes("sword"), "precondition: the sword needs one");
+  for (const item of made) {
+    const action = { kind: "craft", item };
+    if (atPlace.includes(item))
+      assert.throws(() => written(state, ALWAYS, action), /camp program/, item);
+    else
+      assert.deepEqual(
+        written(state, ALWAYS, action).programs[1].program.groups[0].rules[0]
+          .action,
+        action,
+      );
+  }
+});
+
+test("the reader keeps the making of a sword in a camp program as a gone part, and in a map program as it is", () => {
+  // decision: D-992 "The reader of D-206 keeps such an element in its place as one that does not work in this version (D-547), under its name, though it works in a map program."
+  const rule = {
+    id: 1,
+    condition: ALWAYS,
+    action: { kind: "craft", item: "sword" },
+  };
+  const { state } = rescued((game) => {
+    for (const at of [0, 1]) {
+      game.programs[at].program.nextRuleId = 2;
+      game.programs[at].program.groups[0].rules = [rule];
+    }
+  });
+  const [onMap, atCamp] = state.programs
+    .slice(0, 2)
+    .map((saved) => saved.program.groups[0].rules[0].action);
+  assert.deepEqual(onMap, rule.action);
+  assert.ok(atCamp.gone, "a gone part under its name");
+});
+
 test("an action or a condition of a map is refused in every rule group of a camp program", () => {
   // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
   const state = team();
@@ -445,7 +488,7 @@ test("the kind of a program and both assignments stand in the save and come back
     saveTimeMs: T0,
   };
   const document = JSON.parse(JSON.stringify(savedGame(state)));
-  assert.equal(document.version, 35);
+  assert.equal(document.version, 36);
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);
   assert.deepEqual(rowsOf(loaded.state), rowsOf(state));

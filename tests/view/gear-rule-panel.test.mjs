@@ -196,6 +196,7 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       "Kamienny nóż",
       "Włócznia",
       "Nóż z kła",
+      "Miecz",
       "Czapka z włókna",
       "Kaftan z włókna",
       "Nogawice z włókna",

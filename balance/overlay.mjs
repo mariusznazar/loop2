@@ -9,6 +9,7 @@ import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { CAMPFIRE } from "../dist/browser/sim/data/campfire.js";
 import { CREATURES } from "../dist/browser/sim/data/creatures.js";
+import { FURNACE } from "../dist/browser/sim/data/furnace.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -20,6 +21,7 @@ export const OVERLAY_TABLES = {
   BALANCE,
   ITEMS,
   CAMPFIRE,
+  FURNACE,
   CREATURES,
   SKILLS,
   BRANCHES,

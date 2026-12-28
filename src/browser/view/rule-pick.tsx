@@ -520,7 +520,7 @@ export function ActionPickView({
   const programKind = useProgramKind();
   const groups = actionPickGroups(state, action, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
-  const step = actionTargetStep(state, action);
+  const step = actionTargetStep(state, action, programKind);
   return (
     <div className="rule-panel-action-open" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <p className="rule-panel-step">
