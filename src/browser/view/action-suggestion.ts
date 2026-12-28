@@ -21,6 +21,7 @@ import type { ResourceId } from "../sim/data/resources.js";
 import { itemTargets, takesItem } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { programMayHold } from "../sim/camp-programs.js";
+import { allowedResources } from "../sim/program-check.js";
 import type {
   Action,
   Condition,
@@ -53,8 +54,9 @@ function thingOf(condition: Condition): ItemId | null {
 function actionOn(kind: ActionKind, thing: ItemId): Action | null {
   if (takesItem(kind))
     return itemTargets(kind).includes(thing) ? { kind, item: thing } : null;
-  if (!takesResource(kind)) return null;
-  // An item that is no resource of a map is among the targets of no kind the data narrow.
+  // A thing that lies on no map is a target of no action on the map (D-289), whether or not the data
+  // narrow the targets of the kind.
+  if (!takesResource(kind) || !allowedResources(null).has(thing)) return null;
   const [resource] = targetableResources(kind, [thing as ResourceId]);
   return resource === undefined ? null : { kind, resource };
 }
