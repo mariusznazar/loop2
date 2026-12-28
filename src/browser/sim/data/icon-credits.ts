@@ -7,6 +7,16 @@ export const CHANGES = "zmienione (bez tła, jasny kolor)";
  * of resources out of the view.
  */
 export const CONTENT_ICON_CREDITS = {
+  broadsword: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/broadsword.html",
+    changes: CHANGES,
+  },
+  furnace: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/furnace.html",
+    changes: CHANGES,
+  },
   ore: {
     author: "Faithtoken",
     sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",

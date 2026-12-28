@@ -16,6 +16,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
+import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { SCENE_KINDS } from "../../dist/browser/sim/data/scene-landscape.js";
 import { CreditsSection } from "../../dist/browser/view/credits-section.js";
@@ -171,6 +172,8 @@ const TITLES = {
   fern: "Fern icon",
   flax: "Flax icon",
   campfire: "Campfire icon",
+  furnace: "Furnace icon",
+  broadsword: "Broadsword icon",
   binoculars: "Binoculars icon",
   hiking: "Hiking icon",
   "direction-sign": "Direction sign icon",
@@ -251,7 +254,7 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
- * the catalog's six, then the loot of the beaten creatures, the three weapons, the five pieces of
+ * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
  * clothing, the shield, the hatchet and the flint, and last the item of „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
  */
@@ -276,6 +279,7 @@ const ITEM_ICONS = [
   { name: "kamienny nóż", icon: "plain-dagger" },
   { name: "włócznia", icon: "stone-spear" },
   { name: "nóż z kła", icon: "bone-knife" },
+  { name: "miecz", icon: "broadsword" },
   { name: "czapka z włókna", icon: "winter-hat" },
   { name: "kaftan z włókna", icon: "poncho" },
   { name: "nogawice z włókna", icon: "trousers" },
@@ -289,12 +293,12 @@ const ITEM_ICONS = [
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
-/** Where the lines of the section after the items' stand: the two campfires' and the actions'. */
+/** Where the lines of the section after the items' stand: the two campfires', the furnace's and the actions'. */
 const CAMPFIRE_AT = ITEM_ICONS.length;
-const ACTIONS_AT = CAMPFIRE_AT + 2;
+const ACTIONS_AT = CAMPFIRE_AT + 3;
 
 /**
- * The icons of the actions, one line each in the section, after the campfire's: named by the actions
+ * The icons of the actions, one line each in the section, after the furnace's: named by the actions
  * that show the icon, in the order of the data (actions.ts); „Ucisk” and „Opatrz” bring the roll of
  * bandage, and „Wytwórz” joins „Wytwórz — ognisko”, whose icon it shares.
  */
@@ -363,12 +367,13 @@ const INTERFACE_ICONS = [
 
 /**
  * Every icon the section credits, in its order: the items, the campfire, the extinguished campfire, the
- * actions, the creatures, the archetypes, then the icons of the interface.
+ * furnace, the actions, the creatures, the archetypes, then the icons of the interface.
  */
 const NAMED = [
   ...ITEM_ICONS,
   CAMPFIRE,
   CAMPFIRE.extinguished,
+  FURNACE,
   ...ACTION_ICONS,
   ...CREATURE_ICONS,
   ...ARCHETYPE_ICONS,
@@ -397,6 +402,18 @@ test("the section credits the extinguished campfire's icon, by Delapouite, right
   assert.match(
     linksOf(items[CAMPFIRE_AT + 1])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/wood-pile\.html"/,
+  );
+});
+
+test("the section credits the furnace's icon, by Delapouite, right after the extinguished campfire's", () => {
+  const items = itemsOf(sectionMarkup());
+  assert.equal(
+    textOfMarkup(items[CAMPFIRE_AT + 2]),
+    "piec: „Furnace icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[CAMPFIRE_AT + 2])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/furnace\.html"/,
   );
 });
 
@@ -489,7 +506,7 @@ test("the data names the icons of ore, pickaxe and whetstone, the titles of the 
     assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
 });
 
-test("the section credits the actions' icons after the two campfires', one line each, in the order of the data", () => {
+test("the section credits the actions' icons after the campfires' and the furnace's, one line each, in the order of the data", () => {
   const items = itemsOf(sectionMarkup());
   assert.deepEqual(
     items
