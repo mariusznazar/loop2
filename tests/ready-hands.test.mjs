@@ -13,10 +13,11 @@ import { joinFigure } from "../scripts/mage-sprites.mjs";
 import { faceInFrame, faults, OUTFITS } from "./view/figure-pixels.mjs";
 
 const CHARACTERS = Object.keys(ARCHETYPES);
-/** What the main hand can hold and shows: the weapons, and the pickaxe, which is none (D-953). */
+/** What the main hand can hold and shows: the weapons, and the pickaxes, which are none (D-953). */
 const WIELDED = [
   ...Object.keys(ITEMS).filter((id) => ITEMS[id].weapon),
   "pickaxe",
+  "ironPickaxe",
 ];
 const SOURCES = { elementalMage: "mage", craftsman: "craftsman" };
 

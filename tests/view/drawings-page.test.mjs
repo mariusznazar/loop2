@@ -585,6 +585,7 @@ test("the choices of the outfit and of the weapon list those of the data and dre
         "nóż z kła",
         "miecz",
         "kilof",
+        "żelazny kilof",
       ],
     );
     assert.deepEqual(

@@ -23,6 +23,7 @@ const LAYERS = [
 ];
 const WEAPONS = "/sprites/held-weapons.png";
 const PICKAXE = "/sprites/held-pickaxe.png";
+const IRON_PICKAXE = "/sprites/held-iron-pickaxe.png";
 const SWORD = "/sprites/held-sword.png";
 /** What a character's standing figures are drawn from: its layers and what its hand can wield. */
 const filesOf = (character) =>
@@ -30,6 +31,7 @@ const filesOf = (character) =>
     ...LAYERS.map((layer) => `/sprites/${character}-${layer}.png`),
     WEAPONS,
     PICKAXE,
+    IRON_PICKAXE,
     SWORD,
   ].sort();
 
@@ -331,7 +333,7 @@ test("a figure turned into another archetype shows nothing of the one before whi
     assert.deepEqual(
       [...loader.asked].sort(),
       filesOf("craftsman").filter(
-        (href) => ![WEAPONS, PICKAXE, SWORD].includes(href),
+        (href) => ![WEAPONS, PICKAXE, IRON_PICKAXE, SWORD].includes(href),
       ),
     );
     assert.ok(figure.host.querySelector("canvas") !== before, "a clear canvas");

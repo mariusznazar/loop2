@@ -133,10 +133,21 @@ function askedOf(
     }
     asked.things.set(arm, inHand(thing, pose));
   }
-  const pose = (weapon && own?.[weapon.id]) ?? shared;
+  const pose = (weapon && ownPose(own, weapon)) ?? shared;
   if (weapon !== undefined && pose && figure.parts.nearArm !== null)
     asked.things.set("nearArm", inHand(weapon.thing, pose));
   return asked;
+}
+
+/**
+ * The pose an image or a ready frame gives the wielded weapon alone: by its own name, or by the name
+ * of the thing it is posed as.
+ */
+export function ownPose<Pose>(
+  own: Readonly<Partial<Record<ThingId, Pose>>> | undefined,
+  { id, thing }: { id: ThingId; thing: HeldThing },
+): Pose | undefined {
+  return own?.[id] ?? (thing.posedAs ? own?.[thing.posedAs] : undefined);
 }
 
 /**

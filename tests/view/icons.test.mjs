@@ -872,6 +872,7 @@ const PACK_OF_SPRITE = {
   "held-hatchet.png": OWN_DRAWING,
   "held-hearth-ring.png": OWN_DRAWING,
   "held-hearth-stone.png": OWN_DRAWING,
+  "held-iron-pickaxe.png": OWN_DRAWING,
   "held-light-hoop.png": OWN_DRAWING,
   "held-light-orb.png": OWN_DRAWING,
   "held-light-ribbon.png": OWN_DRAWING,

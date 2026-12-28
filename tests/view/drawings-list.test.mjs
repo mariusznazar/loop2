@@ -341,6 +341,7 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "nóż z kła",
     "miecz",
     "kilof",
+    "żelazny kilof",
   ]);
   assert.equal(labels("spells").length, 10);
   assert.deepEqual(labels("spells").slice(0, 2), [
@@ -926,7 +927,14 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", "held-pickaxe", "held-sword", "held-weapons", ...layers]
+      [
+        "rod",
+        "held-iron-pickaxe",
+        "held-pickaxe",
+        "held-sword",
+        "held-weapons",
+        ...layers,
+      ]
         .map((name) => `/sprites/${name}.png`)
         .sort(),
     );
@@ -1055,6 +1063,7 @@ test("the ready motions of a character are figures of layers, and load every lay
       .cells[0].loads.map((load) => load.href)
       .sort(),
     [
+      "held-iron-pickaxe",
       "held-pickaxe",
       "held-sword",
       "held-weapons",

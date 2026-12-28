@@ -42,6 +42,7 @@ const COMMON = [
   "held-weapons",
   "held-sword",
   "held-pickaxe",
+  "held-iron-pickaxe",
 ].map((name) => `/sprites/${name}.png`);
 
 // The layers the game's data give each character: the body, the starting clothes and each thing worn.

@@ -78,6 +78,8 @@ export type HeldThing = {
   straight: ThingCell;
   /** Points half way between down and forward, or shows the other state. */
   slanted: ThingCell;
+  /** The thing whose own poses this one takes where it has none, as one drawn alike does. */
+  posedAs?: ThingId;
 };
 
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
