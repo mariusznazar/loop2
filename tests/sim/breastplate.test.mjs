@@ -1,4 +1,4 @@
-// What the worn breastplate, „napierśnik”, does in a map run (D-1012): it takes 2 off each blow of a
+// What the worn breastplate, „napierśnik”, does in a map run (D-1016): it takes 2 off each blow of a
 // creature after any waiting reduction and after the shield, never brings to 0 a blow that would take
 // at least 1 without it, wears by the blows that reach it and not by the minutes, breaks with an event
 // (D-481), warms by 10 percent of the cooling (D-58) and takes no enchanting and no mending. Every
@@ -75,7 +75,7 @@ const blows = (result, count) =>
     .map((exchange) => exchange.creatureAction.damage);
 
 test("a wolf's blow of 7 deals 5 with a breastplate, and 3 with a shield of 2 beside it", () => {
-  // decision: D-1012 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
+  // decision: D-1016 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
   assert.deepEqual(blows(fight({ torso: breastplate() }), 1), [5]);
   assert.deepEqual(
     blows(fight({ torso: breastplate(), secondHand: shield() }), 1),
@@ -84,13 +84,13 @@ test("a wolf's blow of 7 deals 5 with a breastplate, and 3 with a shield of 2 be
 });
 
 test("the breastplate leaves a blow of 2 after a dodge at 1 and not at 0", () => {
-  // decision: D-1012 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
+  // decision: D-1016 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
   // The first strike meets no dodge: 7 - 2 = 5. The dodge sets 5, so the next is 7 - 5 = 2, then 1.
   assert.deepEqual(blows(fight({ torso: breastplate() }, DODGE), 2), [5, 1]);
 });
 
 test("the breastplate leaves a blow of 1 at 1, and a blow the shield brought to 0 at 0", () => {
-  // decision: D-1012 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
+  // decision: D-1016 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
   // The dodge of 6 from „Zwinny odskok” leaves 1 of the second strike; the shield of 2 takes all of it.
   const skills = { dodging: { practice: 15, ranks: { agileDodge: 1 } } };
   assert.deepEqual(
@@ -124,7 +124,7 @@ test("the cut of „Kopnij w łapę” comes after the breastplate and leaves at
 });
 
 test("the breastplate wears one blow at each blow that reaches it, one the shield takes whole included", () => {
-  // decision: D-1012 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
+  // decision: D-1016 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
   // Six bites, and the wolf's seventh turn is its dodge, which no blow reaches.
   assert.deepEqual(
     fight({ torso: breastplate() }).gearPieces.torso,
@@ -214,7 +214,7 @@ test("a breastplate takes 10 percent of the cooling, added to the other clothing
 });
 
 test("the minutes of a map run slow the cooling under a breastplate and take no blow from it", () => {
-  // decision: D-1012 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
+  // decision: D-1016 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
   // Las cools a bare body by 0.024 a minute, of which the breastplate takes a tenth.
   let run = wearing({ torso: breastplate() });
   run = stepMinute(run, forest, IDLE).run;
@@ -238,7 +238,7 @@ test("„Wielka odnowa” mends the weapon in the hand and leaves the breastplat
 });
 
 test("„Zaklnij ciepłem”, „Załataj” and „Napraw” do not take a breastplate", () => {
-  // decision: D-1012 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
+  // decision: D-1016 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
   for (const kind of ["enchantWarmth", "patch", "repair"])
     assert.throws(
       () => checkProgram(rules({ kind, item: "breastplate" }), null),

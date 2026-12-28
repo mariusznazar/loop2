@@ -161,7 +161,7 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 /**
  * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
  * pending reduction, then the waiting „płomyk” (D-791), then the shield's reduction, then the armour's
- * (`throughArmour`, D-1012) and last the cut of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored
+ * (`throughArmour`, D-1016) and last the cut of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored
  * at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
  * the shield and the armour one blow more worn where the blow reached them with damage above 0 after
  * the pending reduction (D-481), `broken` naming the armour that blow broke, and one blow of Otulina

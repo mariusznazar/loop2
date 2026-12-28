@@ -1,7 +1,7 @@
 // What the gear of a character does in a map run by being worn, with no action of the character:
 // clothing and armour take a share of the cooling of the body away (D-58), clothing wears by the game
 // minutes it is worn (D-481), and a shield and armour take damage off the blows of a creature and wear
-// by them (D-144, D-1012). A warm meal takes its share of the same cooling under the same cap, so it
+// by them (D-144, D-1016). A warm meal takes its share of the same cooling under the same cap, so it
 // stands here with the minutes it lasts. Each function reads what it is given and changes nothing
 // passed to it.
 import { gearSlots, newGear, newGearPieces } from "./character.js";
@@ -112,7 +112,7 @@ export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
 }
 
 /**
- * What a blow of `damage` still takes past the armour worn (D-1012): less the reductions of its
+ * What a blow of `damage` still takes past the armour worn (D-1016): less the reductions of its
  * pieces, but at least 1 of a blow that would take at least 1 without them.
  */
 export function throughArmour(
@@ -130,7 +130,7 @@ export function throughArmour(
 /**
  * The character after a blow of a creature reached the armour it wears: each piece one blow more worn,
  * one whose blows that reaches gone from its slot and the game, and `broken` naming the items of those
- * (D-481, D-1012). The very character where it wears none. The character passed is not changed.
+ * (D-481, D-1016). The very character where it wears none. The character passed is not changed.
  */
 export function armourBlow<C extends Worn>(
   character: C,
