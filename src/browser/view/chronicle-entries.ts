@@ -410,12 +410,12 @@ export function eventEntry(
         text: `${capitalized(FURNACE.name)} wygasł`,
         role: "text",
       };
-    // A lantern burns down by itself, so its end is told with the fires that go out (D-344, D-1012).
+    // A burning piece burns down by itself, so its end is told with the fires that go out (D-344, D-1012).
     case "lanternWentOut":
       return {
         kind: "world",
         minute: event.minute,
-        text: `${capitalized(ITEMS.lantern.name)} zgasła`,
+        text: `${burningPieceName()} zgasła`,
         role: "text",
       };
     case "characterDied":
@@ -448,6 +448,15 @@ export function eventEntry(
     default:
       return null;
   }
+}
+
+/**
+ * The name of the kept piece that burns down by the minute, read from the row whose mark of a lamp
+ * stands in the data (D-1012), capitalised as the chronicle writes it. Empty where no row has the mark.
+ */
+function burningPieceName(): string {
+  const row = Object.values(ITEMS).find((item) => item.lamp !== undefined);
+  return capitalized(row?.name ?? "");
 }
 
 /**
