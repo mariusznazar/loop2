@@ -357,8 +357,9 @@ const ARCHETYPE_ICONS = [
 
 /**
  * The icons of the interface, which stand for no thing of the game's data, one line each after the
- * archetypes': the magnifying glass of the search field of the catalog of maps, the padlock of a map
- * not open yet on the strip of its region (D-149), and the bust of a map with somebody not met (D-331).
+ * archetypes': the magnifying glass of the search fields of the catalog of maps and of a pick of a
+ * thing, the padlock of a map not open yet on the strip of its region (D-149), and the bust of a map
+ * with somebody not met (D-331).
  */
 const INTERFACE_ICONS = [
   { name: "szukanie mapy, zasobu albo rzeczy", icon: "magnifying-glass" },

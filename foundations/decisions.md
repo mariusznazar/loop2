@@ -11767,8 +11767,8 @@ himself, the pick shows the kind of the thing the rule then holds.
 - **Relations:** derives from D-288 · derives from D-1016
 - **Verification:** No invariant and no test checks that the pick of actions and the pick of a thing
   hold no row of recent picks. An agent compares a change with that part:
-  - complies: the pick of actions of a game with every action discovered standing whole without
-    scrolling, with no field above its cells
+  - complies: the pick of actions of a game with every action discovered holding the names of its
+    groups and their cells, with no row „ostatnio” above them
   - violates: a row „ostatnio” above the grid of targets
 - **Origin:** none
 
