@@ -1,4 +1,4 @@
-// The lantern the mage makes (D-1012): its price with the nature energy, the refusal and the end of
+// The lantern the mage makes (D-1016): its price with the nature energy, the refusal and the end of
 // „Wytwórz”, the piece it gives and the skill its making grows (D-479). Every number below is written
 // out by hand: 6 sticks, 2 fibres, 10 game minutes, 40 nature energy and 360 minutes of the lantern.
 import assert from "node:assert/strict";
@@ -74,7 +74,7 @@ function madeAfter(run) {
 }
 
 test("the price of the lantern is 6 sticks, 2 fibres and 40 nature energy, and no branch changes it or its 10 minutes", () => {
-  // decision: D-1012 "The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has minutes left."
+  // decision: D-1016 "The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has minutes left."
   for (const skills of [
     { practice: {}, ranks: {} },
     { practice: {}, ...RANKS },
@@ -139,7 +139,7 @@ test("a lantern is drawn with no step of chance and no bonus of a maker's level"
 });
 
 test("the craftsman and the cook read „robi to mag” at the making of the lantern, and the mage does not", () => {
-  // decision: D-479 "The making of the lantern (D-1012) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
+  // decision: D-479 "The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
   const reasonOf = (archetype) => {
     let state = withEdgeSolved({
       ...newGame(),
@@ -172,7 +172,7 @@ test("the craftsman and the cook read „robi to mag” at the making of the lan
 });
 
 test("the meeting of the cook reveals the lantern", () => {
-  // decision: D-1013 "The meeting of the cook (D-541) brings the lantern (D-1012)"
+  // decision: D-1017 "The meeting of the cook (D-541) brings the lantern (D-1016)"
   const run = at();
   const { understanding } = newKnowingGame();
   const unknown = {

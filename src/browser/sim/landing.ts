@@ -452,7 +452,7 @@ function landUse<T extends Landing>(
 
 /**
  * The end of an action on the campfire, the furnace or the backpack, as `landUse` gives it, with the price
- * in nature energy of a spell or of a making (D-1012) taken together with its pieces where its effect takes hold, and the counts of what
+ * in nature energy of a spell or of a making (D-1016) taken together with its pieces where its effect takes hold, and the counts of what
  * was made here lowered to the pieces left, whatever the action took (D-484). `asked` holds the items
  * the map of the map run asks to be made on it. Where the energy no
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid:

@@ -1,4 +1,4 @@
-// The words of a lantern (D-467, D-344, D-1012): its name and details in the chest, where each lantern
+// The words of a lantern (D-467, D-344, D-1016): its name and details in the chest, where each lantern
 // has a tile of its own, the minutes it has left in them, the facts of its page in Wiedza with its
 // minutes and its price, and the entry of the chronicle when a lantern of the backpack goes out. The
 // pieces and the data are written out by hand, so each case states the words it expects (D-73).
@@ -12,7 +12,7 @@ import {
   itemOrigins,
 } from "../../dist/browser/view/knowledge-facts.js";
 
-/** A lantern of the chest or of the backpack with `minutes` left out of its 360 (D-1012). */
+/** A lantern of the chest or of the backpack with `minutes` left out of its 360 (D-1016). */
 const lantern = (wear) => ({
   kind: "lantern",
   numbers: { minutes: 360 },
@@ -38,7 +38,7 @@ test("a lantern that has burned all its minutes reads 0 left, never a negative c
 
 test("the chest gives each lantern a tile of its own, named with its minutes", () => {
   // Each lantern has a tile of its own, named with its minutes (D-467).
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const tiles = chestTiles({ pieces: {} }, [lantern(0), lantern(60)]);
   assert.deepEqual(
     tiles.map(({ label, title, count }) => ({ label, title, count })),
@@ -50,8 +50,8 @@ test("the chest gives each lantern a tile of its own, named with its minutes", (
 });
 
 test("the page of the lantern in Wiedza says its minutes among its facts", () => {
-  // The page of the lantern in Wiedza states its minutes among its facts (D-1012).
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // The page of the lantern in Wiedza states its minutes among its facts (D-1016).
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   assert.match(itemBaseValues("lantern"), /pali się 360\u00a0min/);
 });
 
@@ -66,7 +66,7 @@ test("the page of the lantern in Wiedza holds its price of 40 energii natury", (
 });
 
 test("a lantern of the backpack that goes out is an entry of the kind „Świat”: „Latarenka zgasła”, in text", () => {
-  // decision: D-344 "„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1012)."
+  // decision: D-344 "„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1016)."
   assert.deepEqual(
     eventEntry({ kind: "lanternWentOut", minute: 61 }, null),
     { kind: "world", minute: 61, text: "Latarenka zgasła", role: "text" },

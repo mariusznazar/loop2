@@ -123,7 +123,7 @@ export type ItemDef = {
     /** The place of work at which alone the making is done (D-994), absent where it is done anywhere. */
     workplace?: typeof FURNACE.id;
     /**
-     * The nature energy one making takes beside its pieces (D-1012), as a spell takes its price;
+     * The nature energy one making takes beside its pieces (D-1016), as a spell takes its price;
      * absent where it takes none.
      */
     natureEnergy?: number;
@@ -183,7 +183,7 @@ export type ItemDef = {
   };
   /**
    * Present for a lamp kept piece by piece that is no tool (D-469): the minutes one piece of it
-   * starts with, which the wear of the piece reaches when it is gone (D-1012).
+   * starts with, which the wear of the piece reaches when it is gone (D-1016).
    */
   lamp?: {
     minutes: number;
@@ -854,7 +854,7 @@ const ITEM_ROWS = {
       uses: { width: 6, bonus: 2 },
     },
   },
-  // The lantern of the mage (D-1012): no tool and no mark of repair, and its minutes are fixed
+  // The lantern of the mage (D-1016): no tool and no mark of repair, and its minutes are fixed
   // (D-469, D-471).
   lantern: {
     name: "latarenka",
@@ -875,7 +875,7 @@ const ITEM_ROWS = {
       minutes: 10,
       natureEnergy: 40,
     },
-    // A starting value, which a change of data tunes (D-1012, D-18).
+    // A starting value, which a change of data tunes (D-1016, D-18).
     lamp: { minutes: 360 },
     drawn: { minutes: "fixed" },
   },

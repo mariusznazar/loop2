@@ -362,7 +362,7 @@ const AXE = {
 // Catches a tool kept piece by piece drawn from the numbers of another kind, or with its uses taken for
 // its minutes, so that its wear breaks it at the wrong number of uses.
 test("a tool kept piece by piece is drawn with its two numbers from its row, and its uses are the wear it breaks at", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1012)."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1016)."
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
   assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");

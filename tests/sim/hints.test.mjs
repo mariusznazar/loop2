@@ -470,7 +470,7 @@ test("the animation of the pick holds its five marks and the text of its button"
 test("the campfire step has a second place at the editing of a rule at crafting, lighting or feeding the campfire, with the flint and the lantern lighting too, and no other hint has one", () => {
   // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   // „Skrzesaj — ognisko” lights the campfire too (D-560), so the step stands at it as at „Zapal — ognisko”;
-  // the lighting with the lantern stands beside the other lightings (D-1013).
+  // the lighting with the lantern stands beside the other lightings (D-1017).
   assert.deepEqual(HINTS.campfire.secondPlace, {
     kind: "ruleEditing",
     element: "ruleActionPick",

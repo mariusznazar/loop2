@@ -135,7 +135,7 @@ function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   return Math.max(0, price - cheaper);
 }
 
-/** The nature energy the making of `item` takes, from its recipe; no branch changes it (D-1012). */
+/** The nature energy the making of `item` takes, from its recipe; no branch changes it (D-1016). */
 function makingEnergy(item: ItemId): number {
   return ITEMS[item].recipe?.natureEnergy ?? 0;
 }
@@ -222,7 +222,7 @@ function extractionTool(): ItemId | undefined {
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1012),
+ * lighting a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1016),
  * and that of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces and energy of its target, „Wyrzuć”, „Zjedz”,

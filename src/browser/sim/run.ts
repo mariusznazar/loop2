@@ -112,7 +112,7 @@ export type GameEvent =
    * that activity and before a death (D-340, D-481).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
-  /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1012). */
+  /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1016). */
   | { kind: "lanternWentOut"; minute: number }
   | { kind: "tileRevealed"; minute: number; at: Hex }
   | { kind: "moved"; minute: number; from: Hex; to: Hex }

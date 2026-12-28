@@ -153,7 +153,7 @@ function gearParts(row: ItemDef): string[] {
     }
     parts.push(`wytrzymuje ${counted(row.tool.uses, USES)}`);
   }
-  // A lantern burns the minutes its row gives, each one a fact of the item (D-1012).
+  // A lantern burns the minutes its row gives, each one a fact of the item (D-1016).
   if (row.lamp !== undefined)
     parts.push(`pali się ${withUnit(row.lamp.minutes, "min")}`);
   if (row.repair !== undefined)

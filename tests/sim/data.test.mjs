@@ -1635,7 +1635,7 @@ test("every kind kept piece by piece draws each number of its row from an interv
     clothing: ["insulation", "minutes"],
     shield: ["reduction", "blows"],
     tool: ["shortening", "uses"],
-    // The lantern's minutes are a starting value that no draw changes (D-1012, D-469).
+    // The lantern's minutes are a starting value that no draw changes (D-1016, D-469).
     lamp: ["minutes"],
   };
   for (const [id, item] of Object.entries(ITEMS)) {
@@ -2761,7 +2761,7 @@ const ROWS = [
     items: [],
   },
   {
-    // D-1013: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”.
+    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”.
     event: { kind: "met", archetype: "cook" },
     actions: ["lanternCampfire"],
     conditions: [],

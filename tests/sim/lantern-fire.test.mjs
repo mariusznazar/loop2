@@ -1,5 +1,5 @@
 // „Rozpal latarenką — ognisko”, the lighting of a campfire with the lantern of the mage, on a map
-// (D-560, D-1013, D-380, D-290, D-120). Every number below is written out by hand: the lighting lasts
+// (D-560, D-1017, D-380, D-290, D-120). Every number below is written out by hand: the lighting lasts
 // 5 game minutes and takes 2 sticks, a campfire burns 60 minutes, a lantern holds 360.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -144,7 +144,7 @@ test("its end lights the campfire for 60 minutes, takes the 2 sticks and nothing
 });
 
 test("a lantern gone during the lighting does not break it off", () => {
-  // decision: D-560 "It needs a lantern (D-1012) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off"
+  // decision: D-560 "It needs a lantern (D-1016) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off"
   const lit = step(endingNext(at({ pieces: [] }))).run;
   assert.equal(lit.campfires[0].minutesLeft, 60);
   assert.equal(lit.character.backpack.stick, 0);
@@ -153,7 +153,7 @@ test("a lantern gone during the lighting does not break it off", () => {
 // Catches a lighting an attack interrupts that takes its sticks all the same: the attack of Las —
 // głębiej comes in the next minute, past the cooldown of its attacker.
 test("an attack that interrupts it takes no sticks and lights nothing", () => {
-  // decision: D-560 "It needs a lantern (D-1012) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off, and a lighting an attack interrupts takes no sticks."
+  // decision: D-560 "It needs a lantern (D-1016) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off, and a lighting an attack interrupts takes no sticks."
   const start = endingNext({ ...at(), minute: 200 });
   // This generator state draws 0.0074537..., below the map's 0.01 chance of an attack in a minute.
   let run = {
@@ -170,7 +170,7 @@ test("an attack that interrupts it takes no sticks and lights nothing", () => {
 });
 
 test("its first finish reveals „Zasil” and not the condition „Energia natury”, and one that lights nothing reveals nothing", () => {
-  // decision: D-1013 "The first finished „Rozpal latarenką — ognisko” brings „Zasil” and not the condition „Energia natury”, as the first finished „Skrzesaj” does (D-121)."
+  // decision: D-1017 "The first finished „Rozpal latarenką — ognisko” brings „Zasil” and not the condition „Energia natury”, as the first finished „Skrzesaj” does (D-121)."
   const found = (start) => {
     const before = endingNext(start);
     const { run, events } = step(before);
@@ -183,7 +183,7 @@ test("its first finish reveals „Zasil” and not the condition „Energia natu
 });
 
 test("the meeting of the cook reveals the action", () => {
-  // decision: D-1013 "The meeting of the cook (D-541) brings the lantern (D-1012) and „Rozpal latarenką — ognisko”."
+  // decision: D-1017 "The meeting of the cook (D-541) brings the lantern (D-1016) and „Rozpal latarenką — ognisko”."
   const run = at();
   const { understanding } = newKnowingGame();
   const unknown = {

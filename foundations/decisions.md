@@ -7590,7 +7590,7 @@ The lighting with a flint is two actions of the group „Ogień” (D-290), „S
 
 Both are carried out outside combat, on the tile of the character, and last 5 game minutes, less what the branches of the tree (D-562) and the flint (D-469) take off. Each uses up the pieces that „Zapal” with the same target uses up and one use of the flint; the pieces and the use leave together when the lighting finishes, and a lighting an attack interrupts takes neither. With no flint in the backpack neither is carried out.
 
-„Rozpal latarenką — ognisko”, an action of the group „Ogień” too, is open to every archetype with no nature energy that has the skill it grows, while the craftsman alone strikes the flint. It is carried out outside combat on a campfire on the tile of the character, lasts 5 game minutes, uses up 2 sticks, which leave when the lighting finishes, and grows „Wytwarzanie ogniska”, no branch of which changes its time or its sticks. It needs a lantern (D-1012) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off, and a lighting an attack interrupts takes no sticks.
+„Rozpal latarenką — ognisko”, an action of the group „Ogień” too, is open to every archetype with no nature energy that has the skill it grows, while the craftsman alone strikes the flint. It is carried out outside combat on a campfire on the tile of the character, lasts 5 game minutes, uses up 2 sticks, which leave when the lighting finishes, and grows „Wytwarzanie ogniska”, no branch of which changes its time or its sticks. It needs a lantern (D-1016) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off, and a lighting an attack interrupts takes no sticks.
 
 „Rozpal — piec” (D-994) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”. No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479).
 
@@ -7607,7 +7607,7 @@ The campfire of the camp is lit only by a character that has a skill of lighting
 *Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire. A furnace is lit by the craftsman as its campfire is, with the same flint, while the work at it has branches of its own. At the camp a character has no backpack, so the flint comes from the chest, and the lighting stays the work of the one that knows it, while anyone can put wood on a fire that burns for all. The lantern is the fire the mage makes for the others, so every archetype with no nature energy lights with it, and it keeps its worth once the craftsman is met, since the flint stays the work of the craftsman. Its lighting grows the skill of the campfire, which the mage has too, so what keeps it from the mage is the nature energy of its archetype (D-120). Who uses the lantern and who the flint, and what the lighting with the lantern lights and grows, is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* the craftsman lighting no fire, its maps warm or its clothing warming it — on the mage's cold maps the craftsman does not survive; the campfire and its lighting open to every archetype with no flint — the archetypes do not differ in survival, and the mage loses what „Płomyk” gives it; the lighting growing „Wytwarzanie narzędzi” — no new tree, but each lighting raises the practice of making tools, so lighting fires makes better hatchets and flints; the lighting growing „Wytwarzanie ogniska” — the mage has that skill, so a mage with a flint would light with no energy, and a ban of its own would be needed; „Zapal — ognisko” and „Zapal” themselves, paid with the flint by a character with no energy — what lighting grows changes, and the programs of the two archetypes light alike; for the campfire of the camp, every character lighting it with sticks and no tool — the flint means nothing at the camp; for the lighting of a furnace: the branches of „Krzesanie ognia” acting on it — the tree of the furnace then means less; for the rest of it, what was weighed is unknown; for the lantern: the cook striking the flint as well — once the craftsman is met, the lantern is no longer needed; the same action lighting a stick and a torch too — the lantern was meant for campfires alone; a new tree for the lighting with the lantern — its branches have to be devised.
 
-### D-1012 — What does the mage's lantern give, and what uses it up?
+### D-1016 — What does the mage's lantern give, and what uses it up?
 
 The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has minutes left. It starts with 360 minutes, of which each game minute of a map run that carries it takes one.
 
@@ -8582,7 +8582,7 @@ The making of the pickaxe and of the whetstone and the sharpening of the pickaxe
 
 Everything done at a furnace — the lighting, the feeding, the making of the sword and the actions the branches of its tree open — grows „Praca przy piecu” alone, a skill among the predispositions of the craftsman and not of the mage (D-995), so the making of the sword, though it is a weapon, does not grow „Wytwarzanie broni”. The use of the sword in a fight grows „Walka bronią jednoręczną”, as that of every weapon does.
 
-The making of the lantern (D-1012) grows „Rzucanie czaru Płomyk”, so the mage alone makes it.
+The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -9102,7 +9102,7 @@ A piece that „Przywołaj” brings (D-775) brings into the Understanding what 
 
 The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”. The sword is such a weapon too.
 
-What extraction, a furnace and the cook bring, D-958, D-998 and D-1013 give.
+What extraction, a furnace and the cook bring, D-958, D-998 and D-1017 give.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -9512,9 +9512,9 @@ The first game minute passed on a map whose data place a furnace brings the furn
 *Rationale:* The furnace is seen from the entry (D-993), so what it takes to go there and light it comes with the entry, while feeding a fire and making a thing at it come once it burns, as „Zasil” comes with the first fire.
 *Rejected:* unknown
 
-### D-1013 — What does the meeting of the cook bring into the Understanding?
+### D-1017 — What does the meeting of the cook bring into the Understanding?
 
-The meeting of the cook (D-541) brings the lantern (D-1012) and „Rozpal latarenką — ognisko”. The first finished „Rozpal latarenką — ognisko” brings „Zasil” and not the condition „Energia natury”, as the first finished „Skrzesaj” does (D-121).
+The meeting of the cook (D-541) brings the lantern (D-1016) and „Rozpal latarenką — ognisko”. The first finished „Rozpal latarenką — ognisko” brings „Zasil” and not the condition „Energia natury”, as the first finished „Skrzesaj” does (D-121).
 
 - **Scope:** simulation
 - **Based on:** none
@@ -13828,7 +13828,7 @@ entries of a death and of „Ognisko wygasło” in `text`.
 
 „Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-994).
 
-„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1012).
+„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1016).
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -15544,7 +15544,7 @@ Which items are counted and which are kept piece by piece, where the numbers of 
 
 The game's data say of each kind of item whether it is counted or kept piece by piece. A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords; a counted item, such as a stick or a berry, is a count of pieces alike, beside which a map run on a map that asks for pieces of that item made there, or of that material extracted there, keeps how many of them were made or extracted there (D-136). Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted.
 
-The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1012). The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955).
+The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1016). The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955).
 
 The flint is a tool kept piece by piece as the hatchet is: its making grows „Wytwarzanie narzędzi”, and its data give the uses it withstands and the minutes by which it shortens both „Skrzesaj” (D-560), „Skrzesaj — ognisko” with no item as its target included. Those minutes are 0 in the data, with no width and no bonus of a level, so that a branch alone raises them (D-562), and a „Skrzesaj” reads them from the flint of the backpack it takes.
 

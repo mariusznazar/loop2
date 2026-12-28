@@ -152,7 +152,7 @@ export type ActionDef = {
 };
 
 /**
- * The name of the nature energy that a spell costs, or a making whose recipe names it (D-1012), in the
+ * The name of the nature energy that a spell costs, or a making whose recipe names it (D-1016), in the
  * forms its count takes in a price: „1 energia
  * natury”, „2 energie natury”, „10 energii natury”. The form after 2 to 4 (and 22 to 24, not 12 to
  * 14) is `few`, after 0, 5 and more `many`.

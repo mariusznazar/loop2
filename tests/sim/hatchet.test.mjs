@@ -51,7 +51,7 @@ function drawn(name, skills) {
 // Catches a toporek laid with the mark of binding, the mark of repair, or the numbers of a weapon.
 test("the toporek is a tool kept piece by piece with the numbers of a tool, and no weapon, clothing or shield", () => {
   // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1012)."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1016)."
   // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
   assert.equal(ITEMS.stoneHatchet.keeping, "piece-by-piece");
   assert.equal(keptPieceByPiece("stoneHatchet"), true);

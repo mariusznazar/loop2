@@ -1,5 +1,5 @@
 // A lantern in the backpack of a map run burns a minute with each game minute, and goes out at its
-// last (D-1012). The numbers are written out by hand: a lantern holds 360 minutes.
+// last (D-1016). The numbers are written out by hand: a lantern holds 360 minutes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -43,7 +43,7 @@ const kinds = (events) => events.map((event) => event.kind);
 const wears = (run) => run.character.backpackPieces.map((piece) => piece.wear);
 
 test("each lantern of the backpack loses a minute, and the one at its last leaves it with its own event", () => {
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const run = at([lantern(359), lantern(), lantern(359)]);
   const before = structuredClone(run);
   const after = step(run);
@@ -61,7 +61,7 @@ test("each lantern of the backpack loses a minute, and the one at its last leave
 });
 
 test("a lantern of 360 minutes is there after 359 game minutes and gone after the 360th", () => {
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   let run = at([lantern()]);
   // The body is kept as it started, or cold and hunger would end the map run first.
   const { body } = run;
@@ -72,7 +72,7 @@ test("a lantern of 360 minutes is there after 359 game minutes and gone after th
 });
 
 test("it burns in the minutes of a fight, the last one included", () => {
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const fighting = {
     ...at([lantern(359), lantern(10)]),
     current: null,
@@ -88,7 +88,7 @@ test("it burns in the minutes of a fight, the last one included", () => {
 });
 
 test("it burns in the game minute in which the character dies", () => {
-  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
+  // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const run = at([lantern(10)]);
   const dying = {
     ...run,

@@ -95,7 +95,7 @@ test("the craftsman's own things are no work of another archetype for the crafts
   assert.equal(isWorkOfAnother("stoneHatchet", "craftsman"), false);
 });
 
-// decision: D-479 "The making of the lantern (D-1012) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
+// decision: D-479 "The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
 test("the lantern is the work of the mage alone", () => {
   assert.equal(isWorkOfAnother("lantern", MAGE), false);
   assert.equal(isWorkOfAnother("lantern", CRAFTSMAN), true);

@@ -1,4 +1,4 @@
-// How a lantern burns down (D-1012): in the backpack of a map run with the time of the map, whoever
+// How a lantern burns down (D-1016): in the backpack of a map run with the time of the map, whoever
 // carries it, and at the camp by a set part for each lighting with it.
 import { ITEMS } from "./data/items.js";
 import type { Piece } from "./pieces.js";

@@ -1,5 +1,5 @@
 // The nature energy of a making at the camp: a lantern, whose recipe names 40, is begun only with that
-// energy and takes it with its pieces at the end, its lack being a stop of its own (D-1004, D-1012).
+// energy and takes it with its pieces at the end, its lack being a stop of its own (D-1004, D-1016).
 import {
   campCharacter,
   campEntry,

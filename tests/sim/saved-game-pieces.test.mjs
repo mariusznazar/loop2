@@ -957,7 +957,7 @@ test("a toporek with the numbers of another kind, a number outside its bounds or
       assertRefused(`${at}: ${name}`, withToporekAt(at, piece), "shape");
 });
 
-/** A lantern with the minutes it holds and those it has burnt (D-1012). */
+/** A lantern with the minutes it holds and those it has burnt (D-1016). */
 const lantern = (minutes, wear) => ({
   kind: "lantern",
   numbers: { minutes },

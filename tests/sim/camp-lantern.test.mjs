@@ -1,6 +1,6 @@
 // „Rozpal latarenką — ognisko” at the camp: its place in the lists of a camp program, who carries
 // it out, what it takes from the chest at its end and when it gives nothing (D-474, D-560, D-992,
-// D-1004, D-1007, D-1012).
+// D-1004, D-1007, D-1016).
 import {
   campCharacter,
   campEntry,
@@ -124,7 +124,7 @@ test("a lack of the sticks or of the lantern stops the work with the stop of the
 
 // Catches the wrong lantern burnt, other minutes, the sticks not taken, or the fire of a map.
 test("a lighting takes 2 sticks and 60 minutes of the lantern that came first", () => {
-  // decision: D-1012 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
+  // decision: D-1016 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
   // decision: D-474 "The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first"
   const store = frozen(chestOf(3, [lantern(10), lantern()]));
   const result = land(store);
@@ -137,7 +137,7 @@ test("a lighting takes 2 sticks and 60 minutes of the lantern that came first", 
 
 // Catches a lantern that stays with no minutes, goes a minute too soon, or takes another with it.
 test("a lantern with 60 minutes left or fewer is gone after the lighting", () => {
-  // decision: D-1012 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
+  // decision: D-1016 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
   for (const [wear, pieces, chest] of [
     [299, [lantern(359), lantern()], { lantern: 2 }],
     [300, [lantern()], { lantern: 1 }],
@@ -167,7 +167,7 @@ test("a lighting that lacks the lantern or the sticks at its end takes nothing",
 
 // Catches minutes taken from a lantern for lying in the chest.
 test("a lantern loses nothing lying in the chest while the fire burns", () => {
-  // decision: D-1012 "Lying in the chest it loses none"
+  // decision: D-1016 "Lying in the chest it loses none"
   const state = cookAtCamp({ sticks: 0, fire: 100 });
   const passed = passLoops(state, S, S + 30 * 60_000).state;
   assert.deepEqual(passed.team.chestPieces, [lantern()]);
