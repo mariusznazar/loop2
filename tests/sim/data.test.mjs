@@ -156,6 +156,8 @@ test("each map's data name its region, and the region stands in the list of regi
     slopeGully: "Zbocze",
     slopeGully2: "Zbocze",
     slopeFurnace: "Zbocze",
+    slopeLong: "Zbocze",
+    slopeForge: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -209,6 +211,8 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
+    "slopeLong",
+    "slopeForge",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -226,7 +230,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -265,7 +269,9 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   ]);
   assert.deepEqual(openedBy("slopeGully"), ["slopeGully2", "slopeFurnace"]);
   assert.deepEqual(openedBy("slopeGully2"), []);
-  assert.deepEqual(openedBy("slopeFurnace"), []);
+  assert.deepEqual(openedBy("slopeFurnace"), ["slopeLong", "slopeForge"]);
+  assert.deepEqual(openedBy("slopeLong"), []);
+  assert.deepEqual(openedBy("slopeForge"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",

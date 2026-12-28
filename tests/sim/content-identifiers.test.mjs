@@ -84,6 +84,8 @@ const ENTRIES = [
   { kind: "map", id: "slopeGully", name: "Zbocze — żleb" },
   { kind: "map", id: "slopeGully2", name: "Zbocze — żleb II" },
   { kind: "map", id: "slopeFurnace", name: "Zbocze — stary piec" },
+  { kind: "map", id: "slopeLong", name: "Zbocze — długi stok" },
+  { kind: "map", id: "slopeForge", name: "Zbocze — kuźnia pod granią" },
   { kind: "map", id: "forestLair", name: "Las — matecznik" },
   { kind: "map", id: "forestRavine", name: "Las — jar" },
   { kind: "map", id: "deadZone", name: "Martwa strefa" },
