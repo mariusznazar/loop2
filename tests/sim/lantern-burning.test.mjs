@@ -88,6 +88,7 @@ test("it burns in the minutes of a fight, the last one included", () => {
 });
 
 test("it burns in the game minute in which the character dies", () => {
+  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const run = at([lantern(10)]);
   const dying = {
     ...run,
