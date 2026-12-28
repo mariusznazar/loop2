@@ -19,6 +19,23 @@ const CATCHING_UP_TEXT = "Przeliczam zdarzenia";
 /** The events of the keyboard, which no handler of the page hears while the notice stands. */
 const KEYS = ["keydown", "keypress", "keyup"] as const;
 
+/**
+ * The keys with which the browser itself moves the focus or the page under the notice. The others keep
+ * what the browser does with them, such as a reload of the page.
+ */
+const MOVING_KEYS: ReadonlySet<string> = new Set([
+  "Tab",
+  " ",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+]);
+
 export type CatchingUpOptions = {
   /** Called as the notice goes, where the element that held the focus before it is gone or there was none. */
   onFocusLost(): void;
@@ -63,8 +80,8 @@ function holdPage(
   }
   function stopKey(event: KeyboardEvent): void {
     event.stopImmediatePropagation();
-    // The other keys keep what the browser does with them, such as a reload of the page.
-    if (event.key === "Tab") event.preventDefault();
+    const chord = event.ctrlKey || event.altKey || event.metaKey;
+    if (!chord && MOVING_KEYS.has(event.key)) event.preventDefault();
   }
   // Heard before `holdOutOfReach`, which stops the event.
   window.addEventListener("focusin", hearFocus, true);

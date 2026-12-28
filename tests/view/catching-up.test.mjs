@@ -351,6 +351,29 @@ test("under the notice no click and no key reaches the page, and after it they d
   });
 });
 
+// Catches a page that scrolls under the notice at a press of the space bar, and a page that cannot be
+// reloaded or left while a long catch-up goes on.
+test("under the notice a key does not scroll the page or move the focus, and the browser's own shortcuts stay", async () => {
+  await onCatchingPage(async ({ root, finish }) => {
+    const { KeyboardEvent } = root.ownerDocument.defaultView;
+    const passes = (key, modifiers = {}) =>
+      noticeOf(root).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key,
+          bubbles: true,
+          cancelable: true,
+          ...modifiers,
+        }),
+      );
+    for (const key of ["Tab", " ", "ArrowDown", "PageDown", "End"])
+      assert.equal(passes(key), false, key);
+    assert.equal(passes("F5"), true);
+    assert.equal(passes("Tab", { ctrlKey: true }), true);
+    assert.equal(passes("ArrowLeft", { altKey: true }), true);
+    await finish();
+  });
+});
+
 test("the notice holds the focus and gives it back to what the page gave it to last", async () => {
   await onCatchingPage(async ({ root, outside, finish }) => {
     const document = root.ownerDocument;
