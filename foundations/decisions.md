@@ -6232,14 +6232,14 @@ map sets.
 The region a map belongs to stands in the map's data, and the catalog of the screen Mapy groups the
 maps by it (D-325).
 
-A map's data may hold one furnace and its tile too (D-993).
+A map's data may hold one furnace and its tile too (D-993). The data of a map with a furnace may give a distance from it nearer than which no ore lies.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22
-- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, or that a map's data may hold one furnace with its tile. An agent compares a change with that part:
-  - complies: a new game map added as a row of the game maps' data, with the wolf and its chance per game minute among its attackers; the tile of a furnace written in the row of its map
-  - violates: the wolf's chance per game minute of attacking written as a number in the code of attacks; the tile of a furnace drawn by the map run or written in the code of the map run
+- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, that a map's data may hold one furnace with its tile, or the distance of ore from a furnace. An agent compares a change with that part:
+  - complies: a new game map added as a row of the game maps' data, with the wolf and its chance per game minute among its attackers; the tile of a furnace written in the row of its map; on a map whose data keep ore 3 tiles from its furnace, no map run laying ore 2 tiles from it
+  - violates: the wolf's chance per game minute of attacking written as a number in the code of attacks; the tile of a furnace drawn by the map run or written in the code of the map run; the distance of ore from a furnace written in the code of the map run
 - **Origin:** none
 
 *Rationale:* six neighbours at an equal distance make a move always mean the same. A resource that
@@ -6258,7 +6258,7 @@ map. A furnace is the one standing thing a map places itself, so it is a field o
 game map — exploring loses its sense after the first map run; square tiles — four directions make a
 diagonal two moves, eight give it for free, so the map is smaller than it looks; the presence of a
 resource without a stock — cheaper, but tests nothing, since it is the mechanic of running out that
-is at stake; for the furnace in a map's data: a list of standing things in place of one furnace — no map has a second kind; for the rest of it, what was weighed is unknown.
+is at stake; for the furnace in a map's data: a list of standing things in place of one furnace — no map has a second kind; for the rest of it, what was weighed is unknown; for the distance of ore from a furnace, what was weighed is unknown.
 
 ### D-55 — How many manual map runs go on at a time?
 
@@ -7585,16 +7585,18 @@ Each finished „Odłup”, a hit or a miss, takes 10 uses from the pickaxe of t
 
 The pickaxe is a tool kept piece by piece (D-469), made of two stones, one stick and one rope in 40 game minutes, with 30 uses in the data, which chance, the level of its maker and „Wytrzymałe narzędzia” change as they change those of a hatchet. It shortens no action, so its data give no such number. It is held in the main hand and is no weapon (D-456), and neither extraction takes one from the backpack (D-457).
 
+The iron pickaxe, „żelazny kilof”, takes ore and is sharpened (D-561) as the pickaxe does, and in that work differs from it only in withstanding more uses.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-22 · derives from D-193 · derives from D-469
-- **Verification:** No invariant and no test checks that neither „Odłup” nor „Rozłup” is an action of a turn of a fight. An agent compares a change with that part:
-  - complies: a rule of „Odłup — Ruda” not carried out while the character fights
-  - violates: „Odłup” carried out as a turn of a fight
+- **Verification:** No invariant and no test checks that neither „Odłup” nor „Rozłup” is an action of a turn of a fight, or how the iron pickaxe takes ore and is sharpened. An agent compares a change with that part:
+  - complies: a rule of „Odłup — Ruda” not carried out while the character fights; „Odłup” with an iron pickaxe lasting and hitting as with a pickaxe
+  - violates: „Odłup” carried out as a turn of a fight; an iron pickaxe hitting more often than a pickaxe
 - **Origin:** none
 
 *Rationale:* A material the craftsman alone can take gives it a work of its own on a map, and a tool that wears at every attempt makes the program decide when to sharpen it. One hand holds one pickaxe, so one pickaxe enters a map run and the player chooses between it and a weapon. The numbers stand at the material, so a harder rock is a row of data and the action stays one, and the mark is those numbers themselves, so no second sign can disagree with them. A miss changes the state only by the wear it takes, so it is no action ending in effect and adds no practice. A generator of its own keeps an extraction from moving the draws of gathering. Accepted with it: taking a club from the backpack costs a turn of the fight, and a character that brings no weapon loses more often, by about 8 map runs in 100 in the product's own trial, whose record is not open to a reader of the repository.
-*Rejected:* the pickaxe in a pocket of the belt, at most one — the screen Postać gets a ban on a second pickaxe though three hatchets may go into the pockets, and the choice between a pickaxe and a weapon is gone; pickaxes in the pockets, up to three — sharpening is hardly ever needed: in the product's own trial, whose record is not open to a reader of the repository, three pickaxes with no sharpening solved 41 map runs in 100; for the place of the numbers, the generator of the hit, the practice of a miss and the price of the pickaxe, what was weighed is unknown.
+*Rejected:* the pickaxe in a pocket of the belt, at most one — the screen Postać gets a ban on a second pickaxe though three hatchets may go into the pockets, and the choice between a pickaxe and a weapon is gone; pickaxes in the pockets, up to three — sharpening is hardly ever needed: in the product's own trial, whose record is not open to a reader of the repository, three pickaxes with no sharpening solved 41 map runs in 100; for the place of the numbers, the generator of the hit, the practice of a miss and the price of the pickaxe, what was weighed is unknown; for the work of the iron pickaxe, what was weighed is unknown.
 
 ### D-994 — How is a furnace lit and kept, and what does work at it ask for?
 
@@ -8902,14 +8904,18 @@ A furnace that goes out keeps embers for 60 game minutes, which warm nothing and
 
 „Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes, at a burning furnace with enough minutes left for the work (D-994). It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore. The ore counts as brought in and never as extracted there (D-136).
 
+„Wprawne kucie”, „Hartowanie” and „Przekucie” act on every thing made at the furnace as they act on the sword, and no branch of „Wytwarzanie narzędzi” or of „Wytwarzanie ubrań” acts at the making of one.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-473 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-994
-- **Verification:** No invariant and no test checks that these numbers stand in the data of the character skills.
+- **Relations:** derives from D-18 · derives from D-473 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-994 · narrows D-562
+- **Verification:** No invariant and no test checks that these numbers stand in the data of the character skills, or which branches act on a thing of the furnace other than the sword. An agent compares a change with that part:
+  - complies: „Hartowanie” adding its 5 to the uses of an iron pickaxe made at the furnace, „Wytrzymałe narzędzia” adding none
+  - violates: an iron pickaxe made with 5 uses more by a rank of „Wytrzymałe narzędzia”
 - **Origin:** none
 
 *Rationale:* The tree costs 14 points and its levels give 9, so a craftsman chooses (D-493). „Żar pod popiołem” and „Przekucie” are no numbers (D-770): with the first a program can go for ore and come back, with the second it can carry worn swords to the furnace, and since nobody buys the whole tree, the choice between the two means something. A half of the ore comes back, so a sword is no store of ore without a loss. Accepted with it: two new actions to show, and on a map that keeps swords out a worn one brought in on the gear can be turned into ore.
-*Rejected:* „Przekucie” alone or „Żar pod popiołem” alone — one action less to show, but no choice between two branches that change a program; „Przekucie” taking on maps with a furnace only swords made in the same map run — it takes the sense out of the branch; for the numbers, for which sword is taken and for the ore counted as brought in, what was weighed is unknown
+*Rejected:* „Przekucie” alone or „Żar pod popiołem” alone — one action less to show, but no choice between two branches that change a program; „Przekucie” taking on maps with a furnace only swords made in the same map run — it takes the sense out of the branch; for the numbers, for which sword is taken and for the ore counted as brought in, what was weighed is unknown; for the branches that act on every thing of the furnace: „Wprawne kucie” alone — the tree then serves mainly the sword.
 
 ## Discovery and the Understanding
 
@@ -14846,16 +14852,18 @@ Each run of such a map for the ore starts anew with the stock brought out for th
 
 On a map with ore, a program that sharpens the pickaxe solves a larger share of the map runs than the same program without sharpening, and than a program that makes new pickaxes instead and takes as many places of the backpack, for a craftsman with no branch of „Wydobycie” and for one with „Rozłupanie” on both sides too. It also solves a larger share than without sharpening with each branch of „Wydobycie” bought alone and in full, and with „Bogata żyła” and „Wytrzymałe narzędzia” in full together.
 
+All of this holds with the iron pickaxe as with the pickaxe, and no map with ore takes an iron pickaxe from the chest into a map run on it (D-187).
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-562 · derives from D-953 · derives from D-954 · derives from D-955
+- **Relations:** derives from D-187 · derives from D-562 · derives from D-953 · derives from D-954 · derives from D-955
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
   - complies: a new map with ore on which the program that sharpens solves more map runs than the program without sharpening and than the program that makes new pickaxes in its place; a set of several branches of „Wydobycie” together, other than „Bogata żyła” with „Wytrzymałe narzędzia”, that does without sharpening
-  - violates: a map with ore on which a program making new pickaxes in as many places of the backpack solves as many map runs as the one that sharpens; a change of the pickaxe's price or uses after which the program making new pickaxes solves as many map runs as the one that sharpens
+  - violates: a map with ore on which a program making new pickaxes in as many places of the backpack solves as many map runs as the one that sharpens; a change of the pickaxe's price or uses after which the program making new pickaxes solves as many map runs as the one that sharpens; a map with ore on which the program with an iron pickaxe solves as many map runs without sharpening as with it; a map with ore that takes an iron pickaxe from the chest
 - **Origin:** none
 
 *Rationale:* A map with ore on which sharpening gives nothing would leave the tree of tools and the whetstone without a use there. In the product's own simulation on „Zbocze — żleb” and „Zbocze — żleb II”, whose record is not open to a reader of the repository, with the same seeds, a character built as for their measurement and a pickaxe of a maker of the fourth level, the program that sharpens solved 41 to 48 map runs of 100, the one without sharpening none, save with „Bogata żyła”, where it solved 32 at most, and the one making new pickaxes 36 at most. The time of making a pickaxe is what keeps sharpening ahead of new pickaxes: on a trial map with stone lying on it, at half that time new pickaxes came within 2 map runs of 100. Accepted with it: a character that puts several other strong branches together may do without sharpening.
-*Rejected:* „Zbocze — żleb” and its rung as the only maps with ore — extraction would ask for one thing, and the main decision would fall at home, not on the map; „Oko do narzędzi”, a condition that a tool has fewer than N uses left — it changes little, since the game does not let a tool be sharpened before it is worn enough; „Czucie ostrza”, a sharp pickaxe hitting more often and a dull one less — it also needs a change of the rule that refuses an early sharpening, and the player has one more number to follow.
+*Rejected:* „Zbocze — żleb” and its rung as the only maps with ore — extraction would ask for one thing, and the main decision would fall at home, not on the map; „Oko do narzędzi”, a condition that a tool has fewer than N uses left — it changes little, since the game does not let a tool be sharpened before it is worn enough; „Czucie ostrza”, a sharp pickaxe hitting more often and a dull one less — it also needs a change of the rule that refuses an early sharpening, and the player has one more number to follow; for the iron pickaxe: the rule holding for the pickaxe alone, with an iron pickaxe of 80 uses — with „Bogata żyła” sharpening is no longer needed.
 
 ### D-1001 — On which maps does the balance instrument make a thing of the furnace?
 
@@ -15306,6 +15314,9 @@ The break of a piece of clothing gives one event of the simulation and one entry
 (D-340). The break of a shield gives no event of the simulation and no entry of the chronicle, and the
 record of a turn of an encounter holds nothing of it.
 
+The break of the breastplate, „napierśnik”, gives one event of the simulation and one entry of the
+chronicle, as the break of a piece of clothing does.
+
 The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making.
 
 „Wielka odnowa” takes back blows that a shield has borne, as D-773 gives.
@@ -15314,13 +15325,13 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
 - **Based on:** none
 - **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
 - **Verification:** No invariant and no test checks the carry of a shield's wear through a map run,
-  the chronicle at the break of a shield, or the item of „Plecy” worn through the game minutes of map
-  runs. An agent compares a change with that part:
+  the chronicle at the break of a shield, the item of „Plecy” worn through the game minutes of map
+  runs, or what the break of a breastplate gives. An agent compares a change with that part:
   - complies: the item of „Plecy” raising the backpack by the same pieces after many map runs as when
-    it was made
+    it was made; a breastplate breaking with an entry of the chronicle
   - violates: a shield that enters its next map run with the blows it took set back to nothing; an
     entry of the chronicle at the break of a shield; an item of „Plecy” that wears with the minutes it
-    is worn
+    is worn; a breastplate that breaks with no entry of the chronicle
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by
@@ -15342,7 +15353,24 @@ shield wearing as much in a map run with no fight as in one with five wolves; of
 undo; the item of „Plecy” wearing by time as clothing does, with a raise drawn at its making — a new
 rule for an item that breaks while the backpack holds more than it then has room for; for the break of a piece of clothing: an entry only where it lowers the counter of an order — two
 behaviours for the player to remember; no entry, as at a shield — nothing gives a reason for that
-silence; for the mending of a shield, the ways weighed stand in D-773.
+silence; for the mending of a shield, the ways weighed stand in D-773; for the break of the
+breastplate: no entry, as at a shield — the player learns of it only from the screen Postać or from
+the counter of an order.
+
+### D-1002 — How does the breastplate protect, warm and wear?
+
+The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it. It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58). Neither chance nor its maker changes its protection, and the mage does not enchant it.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-58 · derives from D-144 · derives from D-481
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+  - complies: a wolf's bite lowered by the shield and then by the breastplate, the breastplate bearing one blow and no minute of wear
+  - violates: a breastplate that wears out on a map with no creature; „Zaklnij ciepłem” offered for a breastplate; a breastplate alone that leaves a blow of damage 1 at 0
+- **Origin:** none
+
+*Rationale:* the breastplate protects in a fight and warms weakly, so a character chooses between warmth and protection; it wears by what it does, at blows.
+*Rejected:* a breastplate that the mage can enchant with warmth — the choice between warmth and protection weakens; a breastplate that is clothing, wearing by the minutes it is worn and patchable — it wears out also where nothing attacks.
 
 ## Items kept piece by piece
 
