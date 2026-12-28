@@ -9,7 +9,7 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
-import { ITEMS } from "../sim/data/items.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import {
   BRANCHES,
   SKILLS,
@@ -18,13 +18,14 @@ import {
   type SkillId,
 } from "../sim/data/skills.js";
 import type { KnowledgeSeen, Understanding } from "../sim/types.js";
+import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
 import type { CardThing } from "./knowledge-card.js";
 
 /**
  * One thing of the Understanding: what keys it in its list, its icon file and its name from the data, and
- * the thing itself for its card, which the list it comes from decides (an action, an item, the campfire or a
+ * the thing itself for its card, which the list it comes from decides (an action, an item, the campfire, the furnace or a
  * creature).
  */
 export type KnownThing = {
@@ -105,23 +106,20 @@ function actionThings(list: Understanding["actions"]): KnownThing[] {
   }));
 }
 
-/** The items of the Understanding as things, the campfire among them, in the order of the list. Pure. */
+/** The card of an item of the Understanding: the campfire and the furnace are kinds of their own. */
+function itemCardThing(id: Understanding["items"][number]): CardThing {
+  if (id === CAMPFIRE.id || id === FURNACE.id) return { kind: id };
+  return { kind: "item", id };
+}
+
+/** The items of the Understanding as things, the campfire and the furnace among them, in the order of the list. Pure. */
 function itemThings(list: Understanding["items"]): KnownThing[] {
-  return list.map((id) =>
-    id === CAMPFIRE.id
-      ? {
-          key: id,
-          icon: CAMPFIRE.icon,
-          name: CAMPFIRE.name,
-          thing: { kind: "campfire" },
-        }
-      : {
-          key: id,
-          icon: ITEMS[id].icon,
-          name: ITEMS[id].name,
-          thing: { kind: "item", id },
-        },
-  );
+  return list.map((id) => ({
+    key: id,
+    icon: DISCOVERABLE_ITEMS[id].icon,
+    name: DISCOVERABLE_ITEMS[id].name,
+    thing: itemCardThing(id),
+  }));
 }
 
 /** The creatures of the Understanding as things, in the order of the list. Pure. */

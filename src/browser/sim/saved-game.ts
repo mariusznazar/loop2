@@ -1,7 +1,6 @@
 import { ACTIONS } from "./data/actions.js";
 import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
-import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
@@ -43,7 +42,7 @@ import {
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import { newUnderstanding } from "./understanding.js";
+import { DISCOVERABLE_ITEMS, newUnderstanding } from "./understanding.js";
 import { countedWeaponItems } from "./wear.js";
 import type {
   Action,
@@ -55,7 +54,6 @@ import type {
   Body,
   BurningItem,
   Campfire,
-  CampfireId,
   Character,
   CharacterId,
   CharacterSkills,
@@ -393,12 +391,6 @@ const MOVES: Partial<Record<Action["kind"], true>> = {
   wander: true,
   walkTo: true,
   walkToCampfire: true,
-};
-
-/** What the Understanding records as items: the items of the data and the campfire. */
-const DISCOVERABLE_ITEMS: Record<ItemId | CampfireId, unknown> = {
-  ...ITEMS,
-  [CAMPFIRE.id]: CAMPFIRE,
 };
 
 const ITEM_IDS = Object.keys(ITEMS) as ItemId[];

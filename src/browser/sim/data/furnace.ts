@@ -1,4 +1,5 @@
 import type { ItemId } from "./items.js";
+import type { Revelation } from "./revelations.js";
 
 export type FurnaceDef = {
   /**
@@ -13,6 +14,8 @@ export type FurnaceDef = {
    * that another field of the data holds (D-487).
    */
   description: string;
+  /** The event that reveals the furnace to the player. */
+  revealedBy: Revelation;
   /** What lighting it uses up. */
   light: { item: ItemId; count: number };
   /** Minutes a lit furnace burns. */
@@ -32,6 +35,7 @@ export const FURNACE = {
   name: "piec",
   description:
     "Piec, w którym z rudy powstają rzeczy i który rozpalony grzeje postać na swoim kafelku.",
+  revealedBy: { kind: "furnaceEntered" },
   light: { item: "stick", count: 2 },
   burnMinutes: 60,
   warmth: 0.5,

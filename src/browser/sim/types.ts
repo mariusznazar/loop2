@@ -1,6 +1,7 @@
 import type { ArchetypeId } from "./data/archetypes.js";
 import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
+import type { FURNACE } from "./data/furnace.js";
 import type { ConnectiveId } from "./data/conditions.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
@@ -365,6 +366,9 @@ export type LastCombat = ActiveCombat & { result: CombatResult | null };
 /** What the Understanding records of the campfire: it is discoverable, yet no item of the backpack. */
 export type CampfireId = typeof CAMPFIRE.id;
 
+/** What the Understanding records of a furnace: it is discoverable, yet no item of the backpack. */
+export type FurnaceId = typeof FURNACE.id;
+
 /**
  * What the player has discovered, by data identifiers; one for the whole game and every character.
  * A repertoire, the subset of it that a character can use, holds the same lists and the
@@ -374,7 +378,7 @@ export type Understanding = {
   trees: SkillId[];
   actions: Action["kind"][];
   conditions: Condition["kind"][];
-  items: (ItemId | CampfireId)[];
+  items: (ItemId | CampfireId | FurnaceId)[];
   creatures: CreatureId[];
   /** The archetypes the player knows, and so may create a character of (D-541). */
   archetypes: ArchetypeId[];

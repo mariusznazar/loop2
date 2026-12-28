@@ -5,14 +5,13 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES as CREATURE_DATA } from "../sim/data/creatures.js";
-import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { SCENE_MOMENTS } from "../sim/data/scene.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import type { SceneLayout } from "../sim/data/scene-landscape.js";
 import type { GameEvent } from "../sim/run.js";
+import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { GameMapRun, GameState, Understanding } from "../sim/types.js";
 import { mapLandscape } from "./map-landscape.js";
 import type { ScenePoint, SceneStanding } from "./scene-sprite.js";
@@ -43,7 +42,7 @@ export function iconHref(icon: string): string {
 }
 
 /**
- * The plaques of what a discovery revealed: the icon of each action, each item, the campfire's
+ * The plaques of what a discovery revealed: the icon of each action, each item, the campfire's and the furnace's
  * included, each creature and each archetype that the data gives one, each icon once however many
  * things share it.
  * What has no icon in the data, a condition or a skill tree, has no plaque; the band over the program
@@ -57,9 +56,7 @@ function plaquesOf(
 ): ScenePlaque[] {
   const icons = new Set([
     ...discovery.actions.map((kind) => iconHref(ACTIONS[kind].icon)),
-    ...discovery.items.map((id) =>
-      iconHref(id === CAMPFIRE.id ? CAMPFIRE.icon : ITEMS[id].icon),
-    ),
+    ...discovery.items.map((id) => iconHref(DISCOVERABLE_ITEMS[id].icon)),
     ...discovery.creatures.map((id) => iconHref(CREATURE_DATA[id].icon)),
     ...discovery.archetypes.map((id) => iconHref(ARCHETYPES[id].icon)),
   ]);

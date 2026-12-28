@@ -8,6 +8,7 @@
 import { ACTIONS, type ActionId } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapId } from "../sim/data/maps.js";
 import { capitalized } from "./capitalized.js";
@@ -21,11 +22,12 @@ import {
 import { BASE_NUMBERS_SENTENCE } from "./knowledge-facts.js";
 import { ThingDetails } from "./item-details.js";
 
-/** The thing a card shows: an action, an item, the campfire or a creature, by its identifier in the data. */
+/** The thing a card shows: an action, an item, the campfire, the furnace or a creature, by its identifier in the data. */
 export type CardThing =
   | { kind: "action"; id: ActionId }
   | { kind: "item"; id: ItemId }
   | { kind: "campfire" }
+  | { kind: "furnace" }
   | { kind: "creature"; id: CreatureId };
 
 export type KnowledgeCardProps = {
@@ -73,6 +75,13 @@ function cardValues(
         name: capitalized(CAMPFIRE.name),
         description: CAMPFIRE.description,
         facts: campfireFacts(),
+      };
+    case "furnace":
+      return {
+        icon: FURNACE.icon,
+        name: capitalized(FURNACE.name),
+        description: FURNACE.description,
+        facts: { facts: [], closingSentence: false },
       };
     case "creature": {
       const row = CREATURES[thing.id];
