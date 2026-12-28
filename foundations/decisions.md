@@ -6307,17 +6307,19 @@ In the step of the body outside combat a warm meal slows the cooling with the wo
 Worn clothing enchanted with „ciepło” (D-58) warms the body in the step of the body, in which a minute of Otulina passes, and warms nothing in the minutes of combat, though they count among the minutes of its warmth.
 
 A burning furnace (D-994) keeps this order as a campfire does: it warms in the step of the body, loses a minute where burning does, in combat too, and one lit in a game minute warms from the next. Its embers, 60 minutes from the moment it goes out, lose a minute in that same step in every game minute in which it does not burn.
+A lantern in the backpack of a map run (D-1016) loses its minute in every game minute, those of
+combat and that of death included, before the ending action takes effect.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175
+- **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175 · derives from D-1016
 - **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, the place of the warmth of a furnace in the step of the body, or that a furnace lit in a game minute warms from the next. An agent compares a change with that part:
   - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in the same step; a furnace lit in minute 5 warming from minute 6 and losing a minute in each minute of a fight
   - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not wear in the minute in which the step of the body ends the run in death; embers that stand still through a fight or lose a minute while the furnace burns
 - **Origin:** none
 
-*Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot. The furnace is a fire as the campfire is, so it keeps the campfire's place in the order, and its embers pass with the time of the map.
-*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown; for the place of a furnace and its embers, what was weighed is unknown.
+*Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot. The furnace is a fire as the campfire is, so it keeps the campfire's place in the order, and its embers pass with the time of the map. A lantern burns by itself and by no action of the character, so it passes with the time of the map as worn clothing does, in the minute of death too, and one made in a game minute burns from the next.
+*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown; for the place of a furnace and its embers, what was weighed is unknown; for the place of the minute of a lantern, what was weighed is unknown.
 
 ### D-129 — How long does the pace the player picks stay?
 
@@ -7373,18 +7375,9 @@ The backpack's cap counts the pieces of all items together, and its height is th
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: the backpack's cap counting the pieces of all items together — in
-  gathering, „Obchód” included, in what a map run takes in and in „Plecak 7/15” under the scene —
-  and standing, with nothing worn on „Plecy”, at the character's carrying capacity, also where it
-  is other than 15; a new character's carrying capacity of 15; the height raised by the item worn
-  on „Plecy” by the pieces its data give — in the backpack's cap, in what a send, the first map run
-  of an earning loop and a judging take in, in what a completion brings out, in what a beaten
-  attack leaves and in the height that the warning
-  of a cut trip plan reads on the page of a map and beside „Restart” — with carrying capacity left
-  as it is, and nothing raised by that item while it lies in the backpack. For a gathering and the
-  badges of the backpack under the scene with that item worn and for the character skill trees having
-  no branch that raises carrying capacity, an agent compares a change with the part no invariant
-  and no test holds:
+- **Verification:** No invariant and no test checks a gathering or the badges of the backpack under
+  the scene with that item worn, or that the character skill trees have no branch that raises
+  carrying capacity. An agent compares a change with that part:
   - complies: a branch of the gathering tree that shortens a gathering, carrying capacity staying
     15; a character wearing the item of „Plecy” gathering until its backpack holds its carrying
     capacity and the pieces that item adds
@@ -7602,9 +7595,9 @@ The campfire of the camp is lit only by a character that has a skill of lighting
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-1004 · narrows D-119 · narrows D-120 · narrows D-193 · narrows D-451 · narrows D-469 · narrows D-561
-- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights on a map with the flint and which with nature energy, that making and feeding a campfire on a map stay open to every archetype with its skill, or the lighting with a lantern. An agent compares a change with that part:
-  - complies: a mage lighting its campfire with nature energy while a flint lies in its backpack; a craftsman lighting a campfire with a lantern, which goes out before the lighting ends and does not break it off
-  - violates: a craftsman refused „Zasil” because its archetype has no nature energy; a mage lighting with a lantern; a cook striking a flint
+- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights on a map with the flint and which with nature energy, that making and feeding a campfire on a map stay open to every archetype with its skill, or that the lighting with a lantern is carried out outside combat. An agent compares a change with that part:
+  - complies: a mage lighting its campfire with nature energy while a flint lies in its backpack
+  - violates: a craftsman refused „Zasil” because its archetype has no nature energy; a cook striking a flint; a cook lighting with a lantern in a fight
 - **Origin:** none
 
 *Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire. A furnace is lit by the craftsman as its campfire is, with the same flint, while the work at it has branches of its own. At the camp a character has no backpack, so the flint comes from the chest, and the lighting stays the work of the one that knows it, while anyone can put wood on a fire that burns for all. The lantern is the fire the mage makes for the others, so every archetype with no nature energy lights with it, and it keeps its worth once the craftsman is met, since the flint stays the work of the craftsman. Its lighting grows the skill of the campfire, which the mage has too, so what keeps it from the mage is the nature energy of its archetype (D-120). Who uses the lantern and who the flint, and what the lighting with the lantern lights and grows, is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7619,9 +7612,8 @@ Lying in the chest it loses none, and each lighting of the common campfire of th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-469 · derives from D-560
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a lantern in the backpack of a mage losing a minute in each game minute, those of a fight included; a lantern of 40 minutes in the chest lighting the campfire of the camp once more and then gone
-  - violates: a lantern losing minutes only in the backpack of a character that can light with it; a lantern losing minutes in the chest overnight
+- **Verification:** No invariant and no test checks that these numbers are a start and no
+  requirement of the game.
 - **Origin:** none
 
 *Rationale:* the lantern is the fire of the mage in the hands of a character that has none, so it costs the mage nature energy, 40 at the start, and it wears, or that character would have its fire for free and for ever. On a map its minutes pass in every backpack, so the player learns one rule with no exception, and at the camp each lighting takes a set part of it, so a night in which nobody lights costs nothing. The author of the game chose that the lantern wears at the camp and by how much; the 40 of nature energy and the minutes passing in every backpack are answers of the agent that advises him, given in his name, which he has not confirmed.
@@ -7774,18 +7766,7 @@ After an encounter that „Podmuch” ended in flight the next attack may come o
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-24 · derives from D-140
-- **Verification:** tests: the chance 0.01 and the cooldown of 180 minutes of Las — głębiej in its
-  data; the first eligible minute 181 after the start of the map run and E+181 after an encounter
-  ending in E; an eligible minute trying its attack inside a longer action and after the effect of
-  an action ending in it, a minute of death or completion trying none; an action still running lost
-  on an attack and a finished one keeping its effect; the attack generator seeded by the map run,
-  advanced by the eligible trials alone and left as it stands by the cooldown, combat, death and
-  completion, so that two programs on one seed meet their first attack in the same minute;
-  „Wytwórz” and „Opatrz” taking what they use out of the backpack when they end, together with
-  their effect: an attack before the end of either leaving the pieces in the backpack and giving
-  nothing, and an attack in the minute in which either ends coming after its effect; on a map with a
-  cooldown of 180 minutes an encounter ended by „Podmuch” in minute E leaving the first eligible
-  minute E+91 and not E+90, the flight beating no attack.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Independent trials make a difference of programs a difference of behaviour rather than luck; the full cooldown makes its boundary explicit, at the cost of delaying the next chance until the following minute. An action that takes its pieces when it ends, as every action of the game does, costs only the time when an attack interrupts it. Accepted with it: making a thing on a map with a wolf risks time and not the pieces, though the player cannot choose the moment of an attack, which is random. After a flight the cooldown is half the map's, as in the predecessor game's design of the spell, and the comparison is the strict one that the full cooldown uses.
@@ -8590,9 +8571,9 @@ The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the ma
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows, or which the making of the lantern grows. An agent compares a change with that part:
-  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; a mage that made a lantern gaining practice of „Rzucanie czaru Płomyk”
-  - violates: a strike of the sword adding practice to „Praca przy piecu”; a lantern that a cook or a craftsman can make
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The lantern holds the flame of the mage, and „Płomyk” is among the predispositions of the mage alone, so no ban is needed for the others; that too is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -9063,10 +9044,10 @@ The game's data may keep an action for archetypes with no nature energy, as they
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119 · narrows D-119
-- **Verification:** No invariant and no test checks „żar” and „szron” on a map that suppresses „Zaklinanie przedmiotów”, or an action kept for archetypes with no nature energy. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks „żar” and „szron” on a map that suppresses „Zaklinanie przedmiotów”. An agent compares a change with that part:
   - complies: a craftsman's club with „szron” taking no turn of a creature on a map that suppresses
-    „Zaklinanie przedmiotów”, and taking one on Las after it; a craftsman picking „Rozpal latarenką — ognisko”, which the mage sees greyed with „robi to kucharz”
-  - violates: such a club taking a turn there in the hands of a craftsman; a mage whose program lights with a lantern because it has „Wytwarzanie ogniska”
+    „Zaklinanie przedmiotów”, and taking one on Las after it
+  - violates: such a club taking a turn there in the hands of a craftsman
 - **Origin:** none
 
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
@@ -9432,9 +9413,7 @@ The band of that discovery reads „Poznano: {archetyp}” (D-122).
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-122
-- **Verification:** tests: the Understanding of a new game holding the mage alone of the archetypes; the craftsman entering it in the minute in which the tile of its figure is revealed in a manual map run, by „Eksploruj”, by „Eksploruj” with „Zwiad” from a neighbouring tile and by „Wyczuj”, and not before; the map run stopped at that discovery, its band reading „Poznano: rzemieślnik.”; a character created of the craftsman once the Understanding holds it and refused before. An agent compares a change with the part no test holds:
-  - complies: a further archetype met through the data of a map that place its figure, with no change of the code that reads the discovery; the craftsman free to pick for every later character of the account, whichever character met it
-  - violates: an archetype that enters the Understanding at the completion of a map or with the entry on it; the craftsman met in a map run of an earning loop or in a judging, which discover nothing (D-249); an archetype offered at the creation of a character that the Understanding does not hold
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* archetypes are met on the maps of the ladder: from the meeting the player gets to know the archetype and may create and grow characters of it. The meeting happens on the map, found by exploring as an item is, so that the player meets someone there and does not only get a reward at the end of a map. Every reveal of the tile counts, whatever made it, as a revealed tile gives its items whatever revealed it (D-25, D-198); were „Eksploruj” alone to count, a tile revealed by a spell would leave the archetype unmet to the end of the map run, since a revealed tile is not explored again.
@@ -9447,9 +9426,7 @@ An archetype whose work is the thing a wall asks for is met on a map that stands
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-541
-- **Verification:** tests: the figure of the craftsman placed by the data of Zbocze, whose row stands before that of Zbocze — grań, and by those of no other map. An agent compares a change with the part no test holds:
-  - complies: the craftsman moved from Zbocze to „Las — głębiej”, whose row stands before that of Zbocze — grań too; a rung of Zbocze that takes the rest of its map from Zbocze and leaves its figure out
-  - violates: the craftsman met on Zbocze — grań, on the rung after it or at the end of the mage's way; a new archetype whose work a wall asks for, met on a map whose row stands after that wall
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a wall that asks for the work of another archetype gets its answer from the cooperation of the archetypes, so the player meets that archetype before standing before the wall; the craftsman is met before Zbocze — grań, which asks for „kaftan ze skóry”. One rule for every archetype keeps the question from coming back with the hunter and the farmer.
@@ -9522,9 +9499,7 @@ The meeting of the cook (D-541) brings the lantern (D-1016) and „Rozpal latare
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-541
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the revealed tile of the cook on „Las — głębiej” bringing the cook, the lantern and „Rozpal latarenką — ognisko” in one game minute
-  - violates: „Rozpal latarenką — ognisko” brought by the first lantern made; the first lighting with a lantern bringing „Energia natury”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* work at the camp discovers nothing (D-1006), and lanterns are made there too, so the meeting itself brings the lighting, and not the first lantern made, as the first flint does. A character that has lit a fire has to know how to feed it, while a condition on nature energy would never hold for one that has none. What the meeting brings is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -9902,9 +9877,7 @@ At a furnace the reasons of the furnace stand first, and „nie ma tu pieca” b
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-994 · derives from D-995
-- **Verification:** No invariant and no test checks the order of the reasons of „Rozpal latarenką — ognisko”. An agent compares a change with that part:
-  - complies: a cook with no sticks and no lantern beside a campfire that does not burn reading the lack of the sticks
-  - violates: that cook reading „brakuje 1 × latarenka” first
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Miejsce wyposażenia puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place. At a furnace the player reads first what is wrong with the fire, which decides whether the work can be done at all, and then what the backpack lacks. The lantern stands in its lighting where the flint stands in „Skrzesaj”, so its lack stands in the same place.
@@ -9987,9 +9960,7 @@ The load of a saved game state refuses, whole, a document with a camp program th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks the place of „Rozpal latarenką — ognisko” on the list. An agent compares a change with that part:
-  - complies: „Rozpal latarenką — ognisko” standing in the pick of a camp program right after „Skrzesaj — ognisko” once it is discovered
-  - violates: a camp program with „Rozpal latarenką — ognisko” refused by the program check
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint.
@@ -11184,9 +11155,7 @@ Lighting the campfire with a lantern is work that brings the fire back too, and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · narrows D-23 · narrows D-60
-- **Verification:** No invariant and no test checks the lighting with a lantern, or the nature energy of a making. An agent compares a change with that part:
-  - complies: the work of a mage whose program makes lanterns standing with „brak energii natury” beside a burning campfire, and going on once the energy has come back
-  - violates: such a mage told „ognisko zgasło, brak energii natury” while the campfire burns; a making that lacks the energy as it ends taking the sticks
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player gives the camp work for food and warmth, a fair trade. It makes what the characters bring from the maps matter every day, while a player who was away loses time and not a character. The work that brings fire back goes on, so the camp raises itself where the materials lie there. A character that has a camp program eats by it, as on a map, so the player chooses who eats what, and one with none still eats, so that taking the program away saves no food. Ingredients that leave at the end cost nothing where a making is broken off, and an action that hunger does not break off loses none of its time. Accepted with it: a character without a program starts to eat from the chest with no word of the player, and one whose program names no food in the chest stands hungry beside it. A making that lacks nature energy says so in words of its own, since the campfire may be burning beside it.
@@ -11752,9 +11721,9 @@ The pick of an action sets the actions in seven named groups: Ruch — „Eksplo
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the place of „Rozpal latarenką — ognisko”. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Rozpal latarenką — ognisko” between „Skrzesaj” and „Zasil”
-  - violates: two columns of cells at a page area 360 px wide; „Rozpal latarenką — ognisko” in Czary
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -13892,9 +13861,7 @@ entries of a death and of „Ognisko wygasło” in `text`.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39
-- **Verification:** No invariant and no test checks the entry of a lantern that goes out. An agent compares a change with that part:
-  - complies: „Latarenka zgasła” shown by the filter of „Świat”, in `text`, at the game minute in which a lantern of the backpack runs out
-  - violates: „Latarenka pękła”, as a flint that breaks; „Latarenka zgasła” at a lantern used up at the camp
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a chronicle with no entry of a campfire going out is worse than loop's, which had one,
@@ -14213,9 +14180,9 @@ At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, �
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-953
-- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a food other than the berry, or „Rozpal latarenką — ognisko”. An agent compares a change with that part:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Rozpal latarenką — ognisko” taking the cook to the place of the campfire
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; a cook lighting with a lantern where it stood
+- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry. An agent compares a change with that part:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
@@ -15295,9 +15262,9 @@ Two actions at a furnace take a piece from the backpack as well: „Rozpal — p
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469 · derives from D-955
-- **Verification:** No invariant and no test checks „Odnów” and „Wielka odnowa” at a piece of the chest, the pieces the two actions at a furnace take, or the lantern of the backpack. An agent compares a change with that part:
-  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club; „Przekuj — miecz” taking the worn sword of the backpack while a more worn one stands in the main hand; „Rozpal latarenką — ognisko” starting with a lantern in the backpack
-  - violates: „Odnów — Tłuk” renewing a club of the chest; „Wielka odnowa” mending a club of the chest; „Przekuj — miecz” taking the sword of the main hand; a lantern asked for in a pocket of the belt
+- **Verification:** No invariant and no test checks „Odnów” and „Wielka odnowa” at a piece of the chest, or the pieces the two actions at a furnace take. An agent compares a change with that part:
+  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club; „Przekuj — miecz” taking the worn sword of the backpack while a more worn one stands in the main hand
+  - violates: „Odnów — Tłuk” renewing a club of the chest; „Wielka odnowa” mending a club of the chest; „Przekuj — miecz” taking the sword of the main hand
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece. A flint is what the character carries and uses up, and a lighting is no act of a fight that needs a thing at hand, so the flint takes no pocket from a bandage or a hatchet; accepted with it: its wear is read in the chest of Siedziba and not in the backpack of a map run. The whetstone, as the flint, is carried and used up outside a fight, so it takes no place on the gear. The flint serves a furnace from where it lies for a campfire, and a sword turned into ore is one the character has put aside, so the one it fights with stays in its hand. The lantern is carried as the flint is, so it is used from where it lies.
@@ -15547,8 +15514,8 @@ A lantern gives „Latarenka — {n}/360 min” where a flint gives its uses, an
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-145 · derives from D-461 · derives from D-471 · derives from D-475 · derives from D-120 · derives from D-791
-- **Verification:** No invariant and no test checks the width of the badges of the gear of a map run, the lines of the wear on the screen Postać in the phone layout, a flint giving no wear in the backpack of a map run, or the words of a lantern. An agent compares a change with that part:
-  - complies: the badge of the main hand in the gear of a map run with a club in it giving that club's damage beside its wear as one number and standing within a page area 360 px wide; on the screen Postać the lines of the wear under the tiles of the gear in the phone layout; a lantern that has burned 60 minutes reading „Latarenka — 300/360 min” in the name and the details of its tile in the chest
+- **Verification:** No invariant and no test checks the width of the badges of the gear of a map run, the lines of the wear on the screen Postać in the phone layout, a flint giving no wear in the backpack of a map run, or the backpack of a map run giving the number of lanterns alone. An agent compares a change with that part:
+  - complies: the badge of the main hand in the gear of a map run with a club in it giving that club's damage beside its wear as one number and standing within a page area 360 px wide; on the screen Postać the lines of the wear under the tiles of the gear in the phone layout
   - violates: the same badge crossing its frame or scrolling the page to the side at a page area 360 px wide; the lines of the wear beside the tiles in the phone layout, the screen scrolling to the side; the wear of a flint or the minutes of a lantern in the badge of the backpack; an enchantment shown by a sign on the tile of the piece; „ciepło” giving the minutes left of the map run's warmth
 - **Origin:** none
 
@@ -15625,7 +15592,7 @@ The lantern is kept piece by piece too and is no tool, and the data mark it neit
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-136
-- **Verification:** No invariant and no test checks the lantern among the kinds kept piece by piece. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that the lantern is kept piece by piece and is no tool, or that the data mark it neither for repair nor for binding, sharpening or patching. An agent compares a change with that part:
   - complies: two lanterns of the chest holding 360 and 120 minutes, each its own
   - violates: a lantern counted in pieces; a lantern that the data give uses, as a tool; „Naostrz” giving a lantern minutes back
 - **Origin:** none
@@ -15665,9 +15632,9 @@ A piece may also carry an enchantment (D-791), which is drawn at no making and n
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-470
-- **Verification:** No invariant and no test checks the blows a shield has taken staying with it as it is taken off into the chest, the uses of a hatchet that a gathering does not take, that no making draws an enchantment, or the minutes of a lantern. An agent compares a change with that part:
-  - complies: the blows a shield has taken counted at that shield, which keeps them as it is taken off into the chest; a gathering with two hatchets in the pockets adding a use to the one it takes and none to the other; a mage of the fourth level making a lantern of 360 minutes, as one of the first does
-  - violates: a shield taken off into the chest with the blows it took set back to nothing; a count of the uses of hatchets held by the character for their kind; an enchantment drawn as a club is made; a step of the generator taken as a lantern is made
+- **Verification:** No invariant and no test checks the blows a shield has taken staying with it as it is taken off into the chest, the uses of a hatchet that a gathering does not take, or that no making draws an enchantment. An agent compares a change with that part:
+  - complies: the blows a shield has taken counted at that shield, which keeps them as it is taken off into the chest; a gathering with two hatchets in the pockets adding a use to the one it takes and none to the other
+  - violates: a shield taken off into the chest with the blows it took set back to nothing; a count of the uses of hatchets held by the character for their kind; an enchantment drawn as a club is made
 - **Origin:** none
 
 *Rationale:* Every number the data give a kind kept piece by piece is the piece's, so two pieces of a kind differ in all of them and not in one, and the wear, the blows a piece has borne, is its own as its blows to bear are. Accepted with it: two numbers and the wear stand at a piece on the screen; every number the data give a kind kept piece by piece later is a number of the piece too; the spread of both numbers moves the result of a fight with the club more than the spread of one would; cheap to undo. The minutes of a lantern are the same in every new one, so its maker and chance have nothing to give it.
@@ -15947,7 +15914,8 @@ A step or a window lies over the screen (D-40) and moves nothing. While a step o
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** tests: the hints of the tutorial, their kinds, texts, places and moments standing in the game's data, and each part of a text standing in the role the data give it; the screens marking the elements of the steps of the first visits, and the moments of a discovery, of the campfire and of a chill; the window of the first map run with its text and its drawing of the loop; the steps of the first map run one after another, the step of the first rule only for a copy with no rule, writing „Zawsze → Eksploruj” into the copy and its program as D-123 writes its rule, the last step resuming the map run and steps skipped writing no rule; a hint counting as shown once it stood and not before, the steps of a screen together after the last of them or „Pomiń”, the game state holding which were shown; a hint brought back standing at the next visit of its screen, at the next map run the player starts or at the next occurrence of its moment, the step on the campfire also at a pick of crafting, lighting or feeding the campfire; a step and a window lying over the page and moving nothing; under a step of a first visit or a window no click, touch or focus reaching the page, save their own buttons and „Zamknij” of a sentence of a loss; a step of a later moment leaving the page in reach, the open menu „Konto” standing over its dimming, and closing with its button or with its moment. For the screens, which build on the data, and for what a text of the tutorial says, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks what a text of the tutorial says, or that the
+  screens take the words of a step from the game's data. An agent compares a change with that part:
   - complies: a step on Mapy that says to click a map to open its page; a change that adds a source of warmth correcting in the same change the step of the chill that says what warms
   - violates: the words of a step written in the code of a screen; a change that makes a sentence of the tutorial untrue and leaves it
 - **Origin:** none

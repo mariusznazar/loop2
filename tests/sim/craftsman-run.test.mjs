@@ -130,6 +130,7 @@ test("an earning loop of a craftsman never starts a rule of „Energia natury”
 });
 
 test("createCharacter takes the archetype it is given and refuses one the Understanding does not know", () => {
+  // decision: D-541 "From then on the player picks, when creating a character, any archetype the Understanding holds, for the whole account (D-52)."
   const [created] = createCharacter(newKnowingGame(), "Postać", "craftsman")
     .state.team.characters;
   assert.equal(created.archetypeId, "craftsman");

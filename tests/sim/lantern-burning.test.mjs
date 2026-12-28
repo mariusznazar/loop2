@@ -72,6 +72,7 @@ test("a lantern of 360 minutes is there after 359 game minutes and gone after th
 });
 
 test("it burns in the minutes of a fight, the last one included", () => {
+  // decision: D-71 "A lantern in the backpack of a map run (D-1016) loses its minute in every game minute, those of combat and that of death included, before the ending action takes effect."
   // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const fighting = {
     ...at([lantern(359), lantern(10)]),
@@ -88,6 +89,7 @@ test("it burns in the minutes of a fight, the last one included", () => {
 });
 
 test("it burns in the game minute in which the character dies", () => {
+  // decision: D-71 "A lantern in the backpack of a map run (D-1016) loses its minute in every game minute, those of combat and that of death included, before the ending action takes effect."
   // decision: D-1016 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const run = at([lantern(10)]);
   const dying = {
@@ -100,6 +102,7 @@ test("it burns in the game minute in which the character dies", () => {
 });
 
 test("a lantern made in the run burns from the minute after", () => {
+  // decision: D-71 "A lantern in the backpack of a map run (D-1016) loses its minute in every game minute, those of combat and that of death included, before the ending action takes effect."
   const run = at([], { stick: 6, fiber: 2 });
   const made = step({
     ...run,

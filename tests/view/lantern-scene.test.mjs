@@ -43,6 +43,7 @@ test("the lantern is held in a drawing of its own, straight and slanted", () => 
 
 // Catches the character left where it stood, far from the hearth it lights.
 test("„Rozpal latarenką” leads the character to the campfire, facing it", () => {
+  // decision: D-318 "So it does with „Rozpal latarenką — ognisko”."
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(sceneDrawing(doing(LIGHT)).mage.goal, {
     kind: "at",

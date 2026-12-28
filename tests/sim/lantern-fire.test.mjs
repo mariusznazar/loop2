@@ -119,6 +119,7 @@ test("it takes 2 sticks, no tool and no energy, and no branch of any tree change
 });
 
 test("it refuses for the campfire, its fire, the sticks and then the lantern", () => {
+  // decision: D-451 "Besides these, only „Rozpal latarenką — ognisko”, which needs a lantern there as it starts (D-560), and the two actions at a furnace below use such a piece of the backpack."
   // decision: D-380 "„Rozpal latarenką — ognisko” names its reasons in the order of „Skrzesaj — ognisko”, the lack of a lantern, „brakuje 1 × latarenka”, in the place of that of the flint."
   const nothing = { sticks: 0, pieces: [] };
   const reason = (state) => actionRefusal(at(state), LIGHT);

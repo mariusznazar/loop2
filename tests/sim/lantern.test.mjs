@@ -117,6 +117,7 @@ test("the making of a lantern lasts 10 game minutes", () => {
 });
 
 test("the end of the making takes the pieces and the energy together and gives a lantern of 360 minutes", () => {
+  // decision: D-479 "The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
   const run = at({ energy: 50 });
   const { run: after } = madeAfter(run);
   assert.equal(after.character.backpack.lantern, 1);

@@ -10,6 +10,7 @@ import { discoveryText } from "../../dist/browser/view/status-row.js";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
 
 test("a discovery of an archetype alone is the whole text „Poznano: rzemieślnik.”", () => {
+  // decision: D-541 "The band of that discovery reads „Poznano: {archetyp}” (D-122)."
   // decision: D-122 "At the discovery of an archetype (D-541) the band says „Poznano: {archetyp}.”"
   assert.equal(
     discoveryText(completeRevelation({ archetypes: ["craftsman"] })),
