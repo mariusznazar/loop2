@@ -91,8 +91,11 @@ export function campProgramFor(
 const HERE: Hex = { q: 0, r: 0 };
 const NOTHING_HELD = newBackpack();
 
-/** The camp as the conditions of a program read it: the chest for a backpack and one campfire. */
-function campView(
+/**
+ * The camp as the conditions of a program and the end of an action read it: the chest for a backpack
+ * and one campfire.
+ */
+export function campView(
   store: CampStore,
   character: Character,
   camp: CampCharacter,
@@ -128,7 +131,11 @@ function campView(
 type Lack = { kind: "leave" | "missing"; item: ItemId };
 
 /** Null where the camp may take `count` pieces and still leave what the player asked to leave. */
-function lackOf(store: CampStore, item: ItemId, count: number): Lack | null {
+export function lackOf(
+  store: CampStore,
+  item: ItemId,
+  count: number,
+): Lack | null {
   const held = store.chest.pieces[item] ?? 0;
   if (count === 0 || held - (store.leaveAtLeast[item] ?? 0) >= count)
     return null;
@@ -140,9 +147,9 @@ function lackOf(store: CampStore, item: ItemId, count: number): Lack | null {
  * work, as a lighting of a fire that burns. Below 30 satiety the stop given is hunger whatever it
  * holds, so a making is then only refused.
  */
-type Refusal = CampStop | "passed" | null;
+export type Refusal = CampStop | "passed" | null;
 
-function lightingRefusal(
+export function lightingRefusal(
   store: CampStore,
   character: Character,
   camp: CampCharacter,
@@ -169,6 +176,14 @@ function makingRefusal(
 ): Refusal {
   if (hungry) return { kind: "hunger", cause: "other" };
   if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
+  return materialsRefusal(store, item);
+}
+
+/**
+ * Why the chest does not give the making of `item` its ingredients or take its result: null where it
+ * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-995).
+ */
+export function materialsRefusal(store: CampStore, item: ItemId): Refusal {
   const { uses } = ITEMS[item].recipe!;
   const lacks = uses.map((use) => lackOf(store, use.item, use.count));
   const left = lacks.find((lack) => lack?.kind === "leave");
