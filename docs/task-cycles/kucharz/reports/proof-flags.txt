@@ -1,0 +1,60 @@
+forestOldAcceptance: --map forest --program forestOldAcceptance --seeds 1-500
+forestNaive: --map forestEdge --program forestNaive --seeds 1-500
+forestDecent: --map forestEdge --program forestDecent --seeds 1-500
+forestBest: --map forestEdge --program forestBest --seeds 1-500
+forestSettled: --map forest --program forestSettled --seeds 1-500
+forestLoopWithStock: --map forest --program forestLoopWithStock --seeds 1-500 --chest stick=8
+forestLoopWithStockV1: --map forest --program forestLoopWithStockV1 --seeds 1-500 --chest stick=8
+forestDeepNaive: --map forestDeep --program forestDeepNaive --seeds 1-500
+forestDeepDecent: --map forestDeep --program forestDeepDecent --seeds 1-500 --chest stick=12,berry=3
+forestDeepBest: --map forestDeep --program forestDeepBest --seeds 1-500 --chest stick=8,berry=7
+forestDeepBestNoStock: --map forestDeep --program forestDeepBestNoStock --seeds 1-500
+forestSettledPatrol: --map forest --program forestSettledPatrol --seeds 1-500 --ranks patrol=1
+forestDeepSettledPatrol: --map forestDeep --program forestDeepSettledPatrol --seeds 1-500 --ranks patrol=1 --chest stick=8,berry=7
+measureFireOnly: --map forest --program measureFireOnly --seeds 1-500
+measureFireOnlyWithSticks: --map forest --program measureFireOnlyWithSticks --seeds 1-500 --chest stick=8
+emptyProgram: --map forestEdge --program emptyProgram --seeds 1-500
+forestWorkingS6B3M3F3: --map forest --program forestWorkingS6B3M3F3 --seeds 1-500 --chest stick=8
+forestWorkingS5B3M6F0: --map forest --program forestWorkingS5B3M6F0 --seeds 1-500 --chest stick=8
+forestWorkingS5B3M6F0CampAtMoss: --map forest --program forestWorkingS5B3M6F0CampAtMoss --seeds 1-500 --chest stick=8
+forestWorkingS4B2M4F4: --map forest --program forestWorkingS4B2M4F4 --seeds 1-500 --chest stick=8
+deadZoneNoFire: --map deadZone --program deadZoneNoFire --seeds 1-500
+wastelandCleanFlame: --map wasteland --program wastelandCleanFlame --seeds 1-500 --ranks cleanFlame=1 --chest stick=6,berry=4
+forestSettledVariantExample: --map forest --program forestSettledVariantExample --seeds 1-500 --chest stick=8
+forestBandages: --map forestDeep --program forestBandages --seeds 1-500 --ranks pressure=1 --chest bandage=4,stick=8,berry=7
+slopeStoneKeeper: --map slope --program slopeStoneKeeper --seeds 1-500 --chest stick=8,berry=7
+ravineClub: --map forestRavine --program ravineClub --seeds 1-500 --chest club=2,berry=5
+forestSettledWrap: --map forestDeep --program forestSettledWrap --seeds 1-500
+forestDeepSparkBest: --map forestDeep --program forestDeepSparkBest --seeds 1-500 --chest stick=8,berry=7
+deadZoneClubAndBandages: --map deadZone --program deadZoneClubAndBandages --seeds 1-500 --ranks pressure=1 --chest club=2
+slopeToporekKeeper: --map slope --program slopeToporekKeeper --seeds 1-500 --chest stoneHatchet=1,stick=8,berry=4
+forestClearcutStay: --map forestClearcut --program forestClearcutStay --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7
+forestClearcutRoam: --map forestClearcut --program forestClearcutRoam --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7
+wastelandWrap: --map wasteland --program wastelandWrap --seeds 1-500 --ranks longerWrap=2,cheaperWrap=2 --chest berry=4
+wastelandDenFight: --map wastelandDen --program wastelandDenFight --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2
+wastelandDenGust: --map wastelandDen --program wastelandDenGust --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2
+forestClearcutMaker: --map forestClearcut --program forestClearcutMaker --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest berry=8,stick=2
+slopeStoneCarrier: --map slope --program slopeStoneCarrier --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear back=hideCarrier --chest berry=5,stick=2,bandage=3
+slopeRidgeFire: --map slopeRidge --program slopeRidgeFire --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest stick=2,berry=7
+slopeRidgeTunic: --map slopeRidge --program slopeRidgeTunic --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear torso=leatherTunic --chest stick=2,berry=7
+slopeRidgeWarmTunic: --map slopeRidge --program slopeRidgeWarmTunic --seeds 1-500 --ranks strongerSpark=3 --gear torso=leatherTunic --chest stick=2,berry=7
+forestLairClub: --map forestLair --program forestLairClub --seeds 1-500 --ranks secondSkin=1,strongerSpark=3,pressure=1 --gear mainHand=club,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest stone=1
+forestLairFlameClub: --map forestLair --program forestLairFlameClub --seeds 1-500 --ranks secondSkin=1,strongerSpark=3,pressure=1 --gear mainHand=club,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest stone=1
+forestClearcut2Bandages: --map forestClearcut2 --program forestClearcut2Bandages --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest berry=8,stick=1
+slopeBandages: --map slope2 --program slopeBandages --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear back=hideCarrier --chest berry=5,stick=2,bandage=3
+wastelandDenEmber: --map wastelandDen --program wastelandDenEmber --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2
+wastelandDenFrost: --map wastelandDen --program wastelandDenFrost --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2
+ravineFrostEmber: --map forestRavine --program ravineFrostEmber --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7
+slopeFlintCamp: --overlay .runs/craftsman-slope.json --map slope --program slopeFlintCamp --seeds 1-500 --chest stone=1,stick=9,berry=5
+forestGladeRopes: --map forestGlade --program forestGladeRopes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6
+slopeScreeHatchets: --map slopeScree --program slopeScreeHatchets --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,berry=6
+slopePassClothes: --map slopePass --program slopePassClothes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6
+forestWolfTrailKnives: --map forestWolfTrail --program forestWolfTrailKnives --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6
+forestGladeNineRopes: --map forestGlade2 --program forestGladeNineRopes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6
+slopeScreeFiveHatchets: --map slopeScree2 --program slopeScreeFiveHatchets --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,berry=6
+forestWolfTrailSixKnives: --map forestWolfTrail2 --program forestWolfTrailSixKnives --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6
+slopeGullyOre: --map slopeGully --program slopeGullyOre --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier --chest flint=1,stone=6,rope=1,stick=8,berry=4
+slopeGullyNineOre: --map slopeGully2 --program slopeGullyNineOre --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier --chest flint=1,stone=6,rope=1,stick=8,berry=4
+slopeFurnaceSword: --map slopeFurnace --program slopeFurnaceSword --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings --chest flint=1,stone=4,rope=1,stick=8,berry=6
+deadZoneSevenBandages: --map deadZone --program deadZoneSevenBandages --seeds 1-500 --ranks strongerStrike=4,quickMeal=3,pressure=1 --gear mainHand=club,secondHand=hideShield,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest berry=7,stick=3
+deadZoneTenBandages: --map deadZone --program deadZoneTenBandages --seeds 1-500 --ranks strongerStrike=4,quickMeal=3,pressure=1 --gear mainHand=club,secondHand=hideShield,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest berry=7,stick=3

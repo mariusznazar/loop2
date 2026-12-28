@@ -1,0 +1,183 @@
+heavy: start after 0 s
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/lantern-words.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ a lantern reads „Latarenka — {n}/360 min” from the minutes it has left (1.7179ms)
+✖ the numbers of a lantern give its minutes alone, with no damage and no shortening (0.31ms)
+✖ a lantern that has burned all its minutes reads 0 left, never a negative count (0.2115ms)
+✖ the chest gives each lantern a tile of its own, named with its minutes (1.8048ms)
+✖ the page of the lantern in Wiedza says its minutes among its facts (0.8203ms)
+✔ the page of the lantern in Wiedza holds its price of 40 energii natury (1.3348ms)
+✖ a lantern of the backpack that goes out is an entry of the kind „Świat”: „Latarenka zgasła”, in text (0.5705ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.6325
+
+✖ failing tests:
+
+test at tests\view\lantern-words.test.mjs:22:1
+✖ a lantern reads „Latarenka — {n}/360 min” from the minutes it has left (1.7179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Latarenka — 360/360 ciosów, undefined obrażeń'
+  - 'Latarenka — 360/360 min'
+                         ^
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Latarenka — 360/360 ciosów, undefined obrażeń',
+    expected: 'Latarenka — 360/360 min',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\lantern-words.test.mjs:28:1
+✖ the numbers of a lantern give its minutes alone, with no damage and no shortening (0.31ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '300/360 ciosów, undefined obrażeń'
+  - '300/360 min'
+             ^
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:30:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '300/360 ciosów, undefined obrażeń',
+    expected: '300/360 min',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\lantern-words.test.mjs:33:1
+✖ a lantern that has burned all its minutes reads 0 left, never a negative count (0.2115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Latarenka — 0/360 ciosów, undefined obrażeń'
+  - 'Latarenka — 0/360 min'
+                       ^
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:35:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Latarenka — 0/360 ciosów, undefined obrażeń',
+    expected: 'Latarenka — 0/360 min',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\lantern-words.test.mjs:38:1
+✖ the chest gives each lantern a tile of its own, named with its minutes (1.8048ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        count: null,
+  +     label: 'Latarenka — 360/360 ciosów, undefined obrażeń',
+  +     title: 'Latarenka — 360/360 ciosów, undefined obrażeń'
+  -     label: 'Latarenka — 360/360 min',
+  -     title: 'Latarenka — 360/360 min'
+      },
+      {
+        count: null,
+  +     label: 'Latarenka — 300/360 ciosów, undefined obrażeń',
+  +     title: 'Latarenka — 300/360 ciosów, undefined obrażeń'
+  -     label: 'Latarenka — 300/360 min',
+  -     title: 'Latarenka — 300/360 min'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { label: 'Latarenka — 360/360 ciosów, undefined obrażeń', title: 'Latarenka — 360/360 ciosów, undefined obrażeń', count: null }, { label: 'Latarenka — 300/360 ciosów, undefined obrażeń', title: 'Latarenka — 300/360 ciosów, undefined obrażeń', count: null } ],
+    expected: [ { label: 'Latarenka — 360/360 min', title: 'Latarenka — 360/360 min', count: null }, { label: 'Latarenka — 300/360 min', title: 'Latarenka — 300/360 min', count: null } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\lantern-words.test.mjs:50:1
+✖ the page of the lantern in Wiedza says its minutes among its facts (0.8203ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /pali się 360\u00a0min/. Input:
+  
+  'Bazowo, bez wprawy i umiejętności: wytwarzanie 10 min'
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Bazowo, bez wprawy i umiejętności: wytwarzanie 10 min',
+    expected: /pali się 360\u00a0min/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\view\lantern-words.test.mjs:64:1
+✖ a lantern of the backpack that goes out is an entry of the kind „Świat”: „Latarenka zgasła”, in text (0.5705ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   kind: 'world',
+  -   minute: 61,
+  -   role: 'text',
+  -   text: 'Latarenka zgasła'
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/view/lantern-words.test.mjs:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'world', minute: 61, text: 'Latarenka zgasła', role: 'text' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+EXIT 1

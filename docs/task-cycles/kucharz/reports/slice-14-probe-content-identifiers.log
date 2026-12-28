@@ -1,0 +1,49 @@
+heavy: start after 0 s
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/content-identifiers.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ the TypeScript files of src/browser outside the data name no content (859.9298ms)
+✔ tripwire: every data entry is written out (1.362ms)
+✔ control: the tripwire fails on an entry not written out (1.1414ms)
+✔ control: the scan flags a view file naming an item (5.1598ms)
+✔ control: the scan flags an archetype's word in a view file, lower case or with a capital first letter (0.8344ms)
+✔ control: the scan flags named content, not comments, compounds or other files (200.2871ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1223.9695
+
+✖ failing tests:
+
+test at tests\sim\content-identifiers.test.mjs:246:1
+✖ the TypeScript files of src/browser outside the data name no content (859.9298ms)
+  AssertionError [ERR_ASSERTION]: a file outside the data names content by its identifier or name
+  + actual - expected
+  
+  + [
+  +   'src/browser/sim/camp-landing.ts names the item lantern by its identifier "lantern"',
+  +   'src/browser/sim/run.ts names the item lantern by its identifier "lantern"'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tests/sim/content-identifiers.test.mjs:256:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/browser/sim/camp-landing.ts names the item lantern by its identifier "lantern"', 'src/browser/sim/run.ts names the item lantern by its identifier "lantern"' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

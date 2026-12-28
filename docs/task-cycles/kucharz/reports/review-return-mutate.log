@@ -1,0 +1,25 @@
+heavy: start after 0 s
+== control: exit 0, ok 67, not ok 0
+== new game knows no archetype: exit 1, ok 20, not ok 13
+    a map run of Las ? g??biej begun without the cook carries the figure on the tile it enters on, whichever tile the seed draws
+    ?Eksploruj? on the entrance of Las ? g??biej brings the cook in the minute it reveals the tile, though the map is solved, and not before
+    a loaded save of a player who solved Las ? g??biej and does not know the cook meets him in the next manual run of that map
+    a map run of Las ? g??biej after the craftsman is met still carries the cook, whom the player does not know yet
+    a map run of Zbocze begun without the craftsman carries the figure on the tile it enters on, whichever tile the seed draws
+    ?Eksploruj? on the entrance brings the craftsman in the minute it reveals the tile and not before, and the map run keeps the figure after it
+    ?Eksploruj? with ?Zwiad? from a tile beside the entrance brings the craftsman
+    ?Wyczuj? that reveals the tile of the figure brings the craftsman, from the tile itself and from beside it
+    a map run begun with the craftsman known carries no figure and meets nobody, a restart of the map run of the meeting among them
+    a map run ended before the meeting leaves the craftsman unmet, and the next one carries the figure
+    a saved map run with the figure meets the craftsman after the load
+    a map run of an earning loop on Zbocze carries no figure and meets nobody
+    the judging of a program on Zbocze meets nobody
+== new game knows the cook too: exit 0, ok 33, not ok 0
+== lantern stands still in a fight: exit 1, ok 7, not ok 1
+    it burns in the minutes of a fight, the last one included
+== lantern stands still at death: exit 1, ok 7, not ok 1
+    it burns in the game minute in which the character dies
+== lantern burns after the action lands: exit 1, ok 5, not ok 3
+    each lantern of the backpack loses a minute, and the one at its last leaves it with its own event
+    a lantern of 360 minutes is there after 359 game minutes and gone after the 360th
+    a lantern made in the run burns from the minute after
