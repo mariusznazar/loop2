@@ -5,6 +5,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
@@ -35,6 +36,7 @@ const TABLES = {
   BALANCE,
   ITEMS,
   CAMPFIRE,
+  FURNACE,
   CREATURES,
   SKILLS,
   BRANCHES,
@@ -122,6 +124,43 @@ test("the restore leaves every table deep-equal to what it was, and removes a ma
     assert.deepEqual(table, before[name], `table ${name} after the restore`);
   }
   assert.equal(Object.hasOwn(MAPS, "madeUpMap"), false);
+});
+
+test("a changed number of the furnace reaches the map runs of the engine, and the restore brings the game's own number back", () => {
+  const options = {
+    mapId: "slopeFurnace",
+    program: program({
+      take: [
+        ["stick", 2],
+        ["flint", 1],
+      ],
+      groups: [
+        {
+          name: "x",
+          rules: [
+            [{ kind: "awayFromFurnace" }, { kind: "walkToFurnace" }],
+            [{ kind: "furnaceLeftBelow", value: 1 }, { kind: "lightFurnace" }],
+          ],
+        },
+      ],
+    }),
+    seed: 1,
+    archetype: "craftsman",
+    chest: { stick: 2, flint: 1 },
+    capMinutes: 40,
+  };
+  const before = FURNACE.burnMinutes;
+  assert.ok(runOnce(options).minutesBy.lightFurnace > 0, "precondition: lit");
+
+  // Without sticks enough for the light the furnace stays cold.
+  const restore = applyOverlay({ FURNACE: { light: { count: 3 } } });
+  try {
+    assert.equal(runOnce(options).minutesBy.lightFurnace ?? 0, 0);
+  } finally {
+    restore();
+  }
+  assert.equal(FURNACE.light.count, 2);
+  assert.equal(FURNACE.burnMinutes, before);
 });
 
 test("an overlay naming a table the instrument does not change is refused, and nothing of it is laid", () => {
