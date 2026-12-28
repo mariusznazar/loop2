@@ -20,6 +20,7 @@ const LAYERS = [
   "fiber-leggings",
   "hide-shield",
   "hide-carrier",
+  "breastplate",
 ];
 const WEAPONS = "/sprites/held-weapons.png";
 const PICKAXE = "/sprites/held-pickaxe.png";

@@ -59,6 +59,7 @@ const GAME_LAYERS = ["mage", "craftsman"].flatMap((character) =>
     "fiber-leggings",
     "hide-shield",
     "hide-carrier",
+    "breastplate",
   ].map((layer) => `/sprites/${character}-${layer}`),
 );
 

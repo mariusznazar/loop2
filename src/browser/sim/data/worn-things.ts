@@ -99,6 +99,7 @@ function layersOf(
       fiberLeggings: layer("fiber-leggings"),
       hideShield: layer("hide-shield"),
       hideCarrier: layer("hide-carrier"),
+      breastplate: layer("breastplate"),
     },
   };
 }
