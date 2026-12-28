@@ -717,6 +717,12 @@ StrykerJS 10.0.0 limits its initial test run to 5 minutes unless its configurati
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § dryRunTimeoutMinutes — "Default: 5" · § dryRunTimeoutMinutes — "Use this option to configure an absolute timeout for the initial test run."; read 2026-12-24 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.run — "for (const testFile of testFiles) {" · § TapTestRunner.run — "const { testResult, coverage } = await this.runFile( testFile, testOptions, );"; read 2026-12-24
 
+## stryker-mutant-first-failure
+
+The TAP runner of StrykerJS 10.0.0 tries a mutant with its test files one after another and, unless `disableBail` is set, runs no further file after the first that fails.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.run — "for (const testFile of testFiles) {" · § TapTestRunner.run — "if ( testResult.status !== TestStatus.Success && !testOptions.disableBail ) { break; }"; read 2026-12-28
+
 ## stryker-test-file-patterns
 
 The TAP runner of StrykerJS 10.0.0 takes the entries of `tap.testFiles` as glob patterns and runs the files that match them.
