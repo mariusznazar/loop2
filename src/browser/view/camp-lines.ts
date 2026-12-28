@@ -1,0 +1,57 @@
+/**
+ * The texts of what a character at the camp does or why its work stops (D-447, D-995), read from its
+ * entry in the camp. Pure; nothing runs when the module is imported.
+ */
+import { ITEMS } from "../sim/data/items.js";
+import { campProgramOf } from "../sim/programs.js";
+import type { Camp, CampStop, CharacterId, GameState } from "../sim/types.js";
+import { actionSentence } from "./rule-sentence.js";
+
+/** Why the work stands. The number to leave is the setting of now, which may be gone by now. */
+export function campStopText(
+  stop: CampStop,
+  leaveAtLeast: Camp["leaveAtLeast"],
+): string {
+  switch (stop.kind) {
+    case "hunger":
+      if (stop.cause === "noRule") return "głód, program nie ma reguły Zjedz";
+      return stop.cause === "noFood" ? "brak jedzenia" : "głód";
+    case "fire":
+      return stop.noEnergy
+        ? "ognisko zgasło, brak energii natury"
+        : "ognisko zgasło";
+    case "leave": {
+      const count = leaveAtLeast[stop.item];
+      const number = count === undefined ? "" : ` ${count}`;
+      return `zostaw co najmniej${number}: ${ITEMS[stop.item].name}`;
+    }
+    case "full":
+      return "skrzynka pełna";
+    case "missing":
+      return `brakuje: ${ITEMS[stop.item].name}`;
+  }
+}
+
+/**
+ * „W obozie”, followed by the action under way or by why the work stands; alone where the character
+ * does neither. A making is named by the things it makes, as „suszone jagody”.
+ */
+export function campLine(state: GameState, characterId: CharacterId): string {
+  const { current, stop } = state.camp.characters[characterId] ?? {};
+  if (current) {
+    const { action } = current;
+    const doing =
+      action.kind === "craft"
+        ? ITEMS[action.item].plural.few
+        : actionSentence(action);
+    return `W obozie · robi: ${doing}`;
+  }
+  if (!stop) return "W obozie";
+  // With no camp program there is no work to stand: the character is just hungry (D-995).
+  const hungryAlone =
+    stop.kind === "hunger" &&
+    stop.cause === "noFood" &&
+    campProgramOf(state, characterId) === undefined;
+  if (hungryAlone) return "W obozie · głód";
+  return `W obozie · praca stoi: ${campStopText(stop, state.camp.leaveAtLeast)}`;
+}

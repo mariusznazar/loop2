@@ -24,8 +24,8 @@
  * `update(props)`, `focus()`, `enter()`, `leave()` and `dispose()`. The page calls them from an event
  * handler or the continuation of an answer, never from render or an effect. The screen performs nothing
  * itself: its acts go to the page through `controls`, which turns them into the simulation's calls.
- * The texts come from the pure functions of `team-lines.ts`, `character-status.ts` and
- * `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
+ * The texts come from the pure functions of `team-lines.ts`, `character-status.ts`, which takes the
+ * line of a character at the camp from `camp-lines.ts`, and `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
  * is imported.
  *
  * Each entering of Siedziba opens „Drużyna”: the entry tells the screen of an entering with `enter()`,
@@ -48,7 +48,7 @@ import {
   reportChestFull,
   reportSummary,
 } from "./away-report.js";
-import { statusLine } from "./character-status.js";
+import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { Camp } from "./camp.js";
 import { ChestGrid } from "./chest-grid.js";
@@ -415,6 +415,11 @@ type Drawn = {
   runCharacter: CharacterId | null;
   /** The line its card shows of that map run, with its minute and its end (D-447), or null. */
   runLine: string | null;
+  /**
+   * The lines of the characters at the camp. The camp's state changes every game minute, these only
+   * where a card says something else (D-447).
+   */
+  campLines: string;
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
@@ -429,6 +434,11 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     runCharacter: state.run?.character.id ?? null,
     runLine:
       state.run === null ? null : statusLine(state, state.run.character.id),
+    campLines: JSON.stringify(
+      state.team.characters
+        .filter(({ id }) => inCamp(state, id))
+        .map(({ id }) => statusLine(state, id)),
+    ),
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
     awayReport: state.awayReport,
@@ -436,12 +446,26 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
   };
 }
 
+/**
+ * Whether two teams hold the same: every minute of the camp makes a new team of the same characters
+ * and chest.
+ */
+function sameTeam(one: Team, other: Team): boolean {
+  return (Object.keys(one) as (keyof Team)[]).every((key) =>
+    key === "characters"
+      ? one.characters.length === other.characters.length &&
+        one.characters.every((own, index) => own === other.characters[index])
+      : one[key] === other[key],
+  );
+}
+
 function sameDrawn(one: Drawn, other: Drawn): boolean {
   return (
-    one.team === other.team &&
+    sameTeam(one.team, other.team) &&
     one.archetypes === other.archetypes &&
     one.runCharacter === other.runCharacter &&
     one.runLine === other.runLine &&
+    one.campLines === other.campLines &&
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
@@ -455,9 +479,10 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the plaque of the resurrection, nor the line of the manual map run its card shows, draws
- * nothing, so a reading of the clock within a game minute costs the screen nothing. The element takes focus when the page gives it, and stands outside the keyboard's
- * order otherwise.
+ * nor the plaque of the resurrection, nor a line a card shows of the manual map run or of the camp,
+ * draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
+ * the screen nothing. The element takes focus when the page gives it, and stands outside the
+ * keyboard's order otherwise.
  */
 export function createHeadquarters(options: HeadquartersOptions): Headquarters {
   const element = document.createElement("div");

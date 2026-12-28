@@ -19,6 +19,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/app.ts` | copy | — |
 | `src/browser/view/away-report.ts` | copy | — |
 | `src/browser/view/body-row.ts` | copy | — |
+| `src/browser/view/camp-lines.ts` | copy | — |
 | `src/browser/view/camp-picture.ts` | copy | — |
 | `src/browser/view/camp.tsx` | copy | — |
 | `src/browser/view/catching-up.tsx` | copy | — |

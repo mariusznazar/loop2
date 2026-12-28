@@ -20,6 +20,7 @@ import {
 } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { passLoops } from "../../dist/browser/sim/loop.js";
 import {
   createHeadquarters,
   createSession,
@@ -2879,6 +2880,40 @@ test("an update that changes nothing the screen shows draws nothing, so it needs
     // A new state object of the same team, earning loops, report and moment: only a map run would differ.
     screen.update(propsOf({ ...state, paused: !state.paused }, NOW + 1));
     screen.update(propsOf(state, NOW + 2));
+  });
+});
+
+// Catches a screen drawn again at every minute of the camp, which changes its state and no line a card
+// shows, and a card not drawn anew where the line of its character changes.
+test("a minute at the camp that changes satiety alone draws nothing, and a changed line of the camp is drawn", async () => {
+  await withPage(async (page) => {
+    const state = passLoops(teamOf(2), NOW, NOW + 60_000).state;
+    const { screen } = await mount(page, propsOf(state));
+    const next = passLoops(state, NOW, NOW + 60_000).state;
+    assert.ok(
+      next.camp.characters[1].satiety < state.camp.characters[1].satiety,
+      "precondition: the minute lowers satiety",
+    );
+    assert.notEqual(next.team, state.team, "precondition: a new team object");
+    // Outside act, so React reports a drawing.
+    screen.update(propsOf(next, NOW + 1));
+
+    const stop = { kind: "fire", noEnergy: false };
+    const standing = {
+      ...next,
+      camp: {
+        ...next.camp,
+        characters: {
+          ...next.camp.characters,
+          1: { ...next.camp.characters[1], stop },
+        },
+      },
+    };
+    await inAct(() => screen.update(propsOf(standing)));
+    assert.equal(
+      text(rowOf(page.root, "Ala"), ".team-member-state"),
+      "W obozie · praca stoi: ognisko zgasło",
+    );
   });
 });
 
