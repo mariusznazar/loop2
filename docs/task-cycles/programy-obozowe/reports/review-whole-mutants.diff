@@ -1,0 +1,33 @@
+diff --git a/src/browser/sim/programs.ts b/src/browser/sim/programs.ts
+index bf19e1c9..c07aa72f 100644
+--- a/src/browser/sim/programs.ts
++++ b/src/browser/sim/programs.ts
+@@ -468,6 +468,7 @@ export function pickProgram(
+   programId: ProgramId,
+ ): GameResult {
+   requireCharacter(state, characterId, "pickProgram");
++  if (state.loops[characterId]) throw new Error("in a loop");
+   requireProgramOfKind(state, programId, "map", "pickProgram");
+   return {
+     state: {
+@@ -488,6 +489,7 @@ export function pickCampProgram(
+   programId: ProgramId | null,
+ ): GameResult {
+   requireCharacter(state, characterId, "pickCampProgram");
++  if (state.loops[characterId]) throw new Error("in a loop");
+   const campPrograms = { ...state.campPrograms };
+   if (programId === null) delete campPrograms[characterId];
+   else {
+diff --git a/src/browser/view/program-panel.tsx b/src/browser/view/program-panel.tsx
+index 73d70510..f7a2ff07 100644
+--- a/src/browser/view/program-panel.tsx
++++ b/src/browser/view/program-panel.tsx
+@@ -224,7 +224,7 @@ export function nextShown(
+ ): ShownProgram {
+   const first: ShownProgram = {
+     kind: "saved",
+-    programId: programsOfKind(state.programs, "map")[0].id,
++    programId: state.programs[0].id,
+   };
+   if (
+     state.run &&

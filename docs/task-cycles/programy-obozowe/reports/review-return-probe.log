@@ -1,0 +1,23 @@
+heavy: start after 0 s
+17 ['tests/sim/camp-programs.test.mjs', 'tests/sim/fault-marks-kept.test.mjs', 'tests/sim/made-here-leaves.test.mjs', 'tests/sim/reset-scope.test.mjs', 'tests/view/page-reset-scope.test.mjs', 'tests/view/standing-still.test.mjs', 'tests/view/start-anew-window.test.mjs', 'tests/view/page-restore.test.mjs', 'tests/sim/camp-programs.test.mjs', 'tests/sim/carried-decisions.test.mjs', 'tests/sim/carried-save.test.mjs', 'tests/sim/carried-versions.test.mjs', 'tests/sim/carried-outings.test.mjs', 'tests/sim/saved-game-made-here.test.mjs', 'tests/view/carried-notice.test.mjs', 'tests/view/page-carried-save.test.mjs', 'tests/view/page-reset-scope.test.mjs']
+## Z baseline files ok/pass: ['243'] fail: 0 317 s
+
+## A characters reset drops copy files ok/pass: ['88'] fail: 0 7 s
+
+## B reset assigns kept program files ok/pass: ['88'] fail: 0 8 s
+
+## C carry assigns kept program files ok/pass: ['155'] fail: 4 39 s
+not ok 102 - no value a document can hold, at any place of it, throws out of the carrying, and the load takes each game it gives
+not ok 105 - the document of version 34 is carried with every program a map program, and the strict load refuses it as of another version
+not ok 106 - the program picked for a character stands before the one it used last, which stands where no pick was
+not ok 146 - the numbers at their edge are carried with no exception and pass the last gate
+## D carry drops copy after death files ok/pass: ['159'] fail: 0 263 s
+
+## E notice drops kept name files ok/pass: ['22'] fail: 2 7 s
+not ok 9 - the program kept from the copy of a run is named in its own sentence
+not ok 10 - a full notice gives its sentences in the order of D-96
+## F reset sentence drops kept name files ok/pass: ['22'] fail: 2 7 s
+not ok 19 - a reset that keeps the copy of the closed map run as a program names that program
+not ok 20 - a reset of „Mapy” names what does not fit in the chest, apart from the sentence about the previous game
+## G ready rule cannot be deleted files ok/pass: ['19'] fail: 1 1 s
+not ok 2 - a new camp program holds „Grupa 1” under „Zawsze” with the ready rule and no trip plan
