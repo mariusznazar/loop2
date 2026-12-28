@@ -183,6 +183,7 @@ test("before the confirmation the window says what vanishes, and the lines for t
 
 // Catches a warning of a loss that does not happen, and one that promises a chest the reset never fills.
 test("the lines for the copy and the chest follow whether the run ends and whether the backpack goes with the characters", async () => {
+  // decision: D-546 "A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes."
   // decision: D-402 "„Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty map program, the map run and the loops going on with their copies."
   await withPage(async ({ document: doc }) => {
     const view = await drawn(doc, { copyUnsaved: true });
@@ -201,6 +202,12 @@ test("the lines for the copy and the chest follow whether the run ends and wheth
     await tick(boxNamed(view.host, "Postacie"));
     assert.ok(text().includes(copyGoes), "Postacie ends the run");
     await tick(boxNamed(view.host, "Programy"));
+    assert.ok(
+      text().includes(
+        "Niezapisane zmiany z wyprawy zostaną zachowane jako osobny program.",
+      ),
+      "Postacie without Programy keeps the unsaved changes",
+    );
     await tick(boxNamed(view.host, "Mapy"));
     assert.ok(
       !text().includes(overflow),

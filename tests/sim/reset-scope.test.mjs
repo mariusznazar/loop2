@@ -195,6 +195,7 @@ test("Programy alone leaves one empty program under the next number and the run 
 
 // decision: D-173 "A map run that the game closes at the carrying of a saved game state (D-206) or at a reset (D-402) asks no such question: what becomes of the unsaved changes of its copy, D-546 gives."
 test("the unsaved changes of a closed run's copy are kept as a program at the end of the list, unless the programs go too", () => {
+  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character"
   // decision: D-546 "A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes."
   const state = outings();
   const copy = state.run.copy;
@@ -208,15 +209,25 @@ test("the unsaved changes of a closed run's copy are kept as a program at the en
       },
     },
   };
-  const kept = resetByScope(edited, only("maps"), T1);
-  assert.equal(kept.keptName, "Program (z wyprawy)");
-  assert.deepEqual(
-    kept.state.programs.map((saved) => saved.name),
-    ["Program", "Program (z wyprawy)"],
-  );
-  assert.deepEqual(kept.state.programs[1].program, edited.run.copy.program);
-  assert.equal(kept.state.run, null);
-  loads(kept.state);
+  for (const field of ["maps", "characters"]) {
+    const kept = resetByScope(edited, only(field), T1);
+    assert.equal(kept.keptName, "Program (z wyprawy)", field);
+    assert.deepEqual(
+      kept.state.programs.map((saved) => saved.name),
+      ["Program", "Program (z wyprawy)"],
+      field,
+    );
+    const [, program] = kept.state.programs;
+    assert.deepEqual(program.program, edited.run.copy.program, field);
+    // Program 1 stays assigned to both characters while they stand, and the kept one to none.
+    assert.deepEqual(
+      [kept.state.mapPrograms, kept.state.campPrograms],
+      [field === "maps" ? { 1: 1, 2: 1 } : {}, {}],
+      field,
+    );
+    assert.equal(kept.state.run, null, field);
+    loads(kept.state);
+  }
 
   const dropped = resetByScope(edited, only("maps", "programs"), T1);
   assert.equal(dropped.keptName, null);
