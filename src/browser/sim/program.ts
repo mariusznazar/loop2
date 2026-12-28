@@ -198,7 +198,7 @@ function extractionTool(): ItemId | undefined {
  * lighting a campfire or a furnace use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk” and „Rzuć” by one piece of it, „Napraw” by the piece the mark
+ * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and „Przekuj” by one piece of it, „Napraw” by the piece the mark
  * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
  * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
  * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
@@ -281,6 +281,7 @@ export function actionPrice(
     case "tend":
     case "pressure":
     case "throwWeapon":
+    case "reforge":
       if (target !== undefined) pieces.push({ item: target, count: 1 });
       break;
     case "repair": {

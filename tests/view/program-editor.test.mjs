@@ -100,7 +100,7 @@ const THREE = {
   nextGroupId: 2,
   nextRuleId: 4,
 };
-/** The actions on the campfire and the backpack, in the order of the pick. */
+/** The actions on the campfire, the furnace and the backpack, in the order of the pick. */
 const CAMPFIRE_AND_BACKPACK = [
   "craftCampfire",
   "lightCampfire",
@@ -108,6 +108,9 @@ const CAMPFIRE_AND_BACKPACK = [
   "flintCampfire",
   "flintItem",
   "feedCampfire",
+  "lightFurnace",
+  "feedFurnace",
+  "rekindleFurnace",
   "dismantleCampfire",
   "eat",
 ];
@@ -857,6 +860,8 @@ test("every program the editor builds passes setProgram, before sending and duri
     "healthBelow",
     "opponentHealthBelow",
     "awayFromCampfire",
+    "furnaceLeftBelow",
+    "awayFromFurnace",
     "emptyPlace",
     "attackPossibleWithin",
   ]);
@@ -865,6 +870,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "wander",
     "walkTo",
     "walkToCampfire",
+    "walkToFurnace",
     "gather",
     "patrol",
     "chip",
@@ -888,6 +894,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "repair",
     "sharpen",
     "patch",
+    "reforge",
     "wrap",
     "sense",
     "summon",
@@ -1157,6 +1164,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const sections = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.deepEqual(
     sections.map((section) => [
@@ -1164,7 +1172,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
       section.cells.map((cell) => cell.label),
     ]),
     [
-      ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
+      ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko", "Idź — piec"]],
       ["Zbieranie", ["Zbierz", "Obchód", "Odłup", "Rozłup", "Wyrzuć"]],
       [
         "Ogień",
@@ -1175,6 +1183,9 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
           "Skrzesaj",
           "Zasil",
+          "Rozpal — piec (2 patyki, 1 użycie krzesiwa)",
+          "Dołóż do pieca",
+          "Rozdmuchaj — piec (2 patyki)",
           "Rozbierz — ognisko",
         ],
       ],
@@ -1197,7 +1208,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Załóż",
         ],
       ],
-      ["Wytwarzanie", ["Wytwórz", "Napraw", "Naostrz", "Załataj"]],
+      ["Wytwarzanie", ["Wytwórz", "Napraw", "Naostrz", "Załataj", "Przekuj"]],
       [
         "Czary",
         [
@@ -1236,6 +1247,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const groups = conditionPickGroups(newKnowingGame(), ALWAYS);
   assert.deepEqual(
     groups.map((group) => [group.label, group.cells.map((cell) => cell.label)]),
@@ -1251,7 +1263,16 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
         ],
       ],
       ["Plecak", ["Zapas", "Wolne miejsca w plecaku"]],
-      ["Teren", ["Tu leży", "Czas palenia ogniska", "Ognisko tutaj"]],
+      [
+        "Teren",
+        [
+          "Tu leży",
+          "Czas palenia ogniska",
+          "Ognisko tutaj",
+          "Czas palenia pieca",
+          "Piec tutaj",
+        ],
+      ],
       ["Inne", ["Zawsze", "Zdrowie przeciwnika", "Czas do możliwej napaści"]],
     ],
   );

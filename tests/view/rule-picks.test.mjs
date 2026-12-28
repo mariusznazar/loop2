@@ -57,6 +57,7 @@ function targetOf(step, value) {
 
 test("the conditions stand in four named groups, in the order of the data", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups:"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const groups = conditionPickGroups(newKnowingGame(), { kind: "always" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -82,6 +83,8 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "hereBelow",
     "campfireLeftBelow",
     "awayFromCampfire",
+    "furnaceLeftBelow",
+    "awayFromFurnace",
   ]);
   assert.deepEqual(valuesOf(groups, "other"), [
     "always",
@@ -104,6 +107,7 @@ test("the group of the held condition is the one shown", () => {
 
 test("the actions stand in seven named groups, in the order of the data", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups:"
+  // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   const groups = actionPickGroups(newKnowingGame(), { kind: "explore" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -122,6 +126,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "wander",
     "walkTo",
     "walkToCampfire",
+    "walkToFurnace",
   ]);
   assert.deepEqual(valuesOf(groups, "gather"), [
     "gather",
@@ -137,6 +142,9 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "flintCampfire",
     "flintItem",
     "feedCampfire",
+    "lightFurnace",
+    "feedFurnace",
+    "rekindleFurnace",
     "dismantleCampfire",
   ]);
   assert.deepEqual(valuesOf(groups, "combat"), [
@@ -159,6 +167,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "repair",
     "sharpen",
     "patch",
+    "reforge",
   ]);
   assert.deepEqual(valuesOf(groups, "spells"), [
     "wrap",

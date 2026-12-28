@@ -100,6 +100,7 @@ const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "lightItem",
   "flintItem",
   "feedCampfire",
+  "feedFurnace",
   "eat",
   "tend",
   "equip",
