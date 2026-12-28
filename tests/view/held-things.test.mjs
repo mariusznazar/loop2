@@ -29,6 +29,17 @@ test("the pickaxe has its row among the held things, in two drawings of its own"
   assert.notEqual(straight.cell, slanted.cell);
 });
 
+// Catches a sword put into the shared sheet of the weapons, or held in one drawing at every angle.
+test("the sword has two drawings of its own, a straight and a slanted one", () => {
+  // decision: D-540 "The sword is held in the hand by its hilt, with a grip and an angle of its own in every movement that shows it, so that it never looks as if it hung in front of the figure."
+  const { picture, straight, slanted } = THINGS.sword ?? {};
+  assert.deepEqual(
+    [picture?.file, picture?.width, picture?.height, picture?.frames],
+    ["held-sword.png", 20, 20, 2],
+  );
+  assert.notEqual(straight.cell, slanted.cell);
+});
+
 test("both drawings of every held thing lie inside its sheet, gripped at a filled pixel", () => {
   const rows = Object.entries(THINGS);
   assert.ok(rows.length > 0);

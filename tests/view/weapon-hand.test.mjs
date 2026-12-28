@@ -9,6 +9,7 @@ import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { THINGS } from "../../dist/browser/sim/data/held-things.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
+import { READY_HANDS } from "../../dist/browser/sim/data/ready-hands.js";
 import {
   CHARACTER_FIGURE,
   SCENE_MAGES,
@@ -47,6 +48,7 @@ function imageOf(character, movement, image, gear, held = {}) {
   const arm = layers[indexOf("nearArm")];
   return {
     layers,
+    head: layers[indexOf("head")],
     hand: handPoint(arm, cellOf("nearArm").points.hand),
     face: faceOf(character, drawing, layers[indexOf("head")]),
   };
@@ -91,6 +93,83 @@ test("a craftsman with a pickaxe in the main hand holds its thing while he stand
     false,
   ).map(({ picture }) => picture.file);
   assert.ok(files.includes("held-pickaxe.png"), files.join(", "));
+});
+
+/** The leather of the hilt of the sword, a colour that nothing else of its drawing has. */
+const HILT = "110,72,44";
+
+/** Whether the hand lies on the hilt of the sword among the layers, or at most a pixel aside. */
+function heldByHilt(layers, hand) {
+  const sword = layers.find(({ picture }) => picture === THINGS.sword?.picture);
+  if (sword === undefined) return false;
+  return [...filled(sword)]
+    .filter(([, colour]) => colour === HILT)
+    .map(([place]) => place.split(",").map(Number))
+    .some(([x, y]) => Math.abs(x - hand.x) <= 1 && Math.abs(y - hand.y) <= 1);
+}
+
+/** Whether some of the hand, a pixel around its point, shows beside a head drawn over it. */
+function handShows({ layers, head, hand }) {
+  const sword = layers.findIndex(
+    ({ picture }) => picture === THINGS.sword.picture,
+  );
+  if (layers.indexOf(head) < sword) return true;
+  const hidden = filled(head);
+  return [-1, 0, 1].some((right) =>
+    [-1, 0, 1].some(
+      (down) => !hidden.has(`${hand.x + right},${hand.y + down}`),
+    ),
+  );
+}
+
+// Catches a sword that the main hand holds and the scene does not draw, and a pose of a ready frame that
+// moves the hand along the weapon on to the blade.
+for (const character of CHARACTERS)
+  test(`the ${character} holds the sword by its hilt in every ready frame, standing first`, () => {
+    // decision: D-540 "The sword is held in the hand by its hilt, with a grip and an angle of its own in every movement that shows it, so that it never looks as if it hung in front of the figure."
+    const dress = dressOf(character, { mainHand: "sword" });
+    const { idle } = SCENE_MAGES[character];
+    const files = readyFrame(dress, idle.first, false).map(
+      ({ picture }) => picture.file,
+    );
+    assert.ok(files.includes("held-sword.png"), files.join(", "));
+    const off = READY_HANDS[character].flatMap((hand, column) =>
+      heldByHilt(readyFrame(dress, column, false), hand) ? [] : [column],
+    );
+    assert.deepEqual(off, []);
+  });
+
+// Catches a hand off the hilt, and one hidden behind the head, over which the blade would grow out of a hat.
+test("the hand lies on the hilt of the sword in every image of a movement that shows it, a blow and a throw too", () => {
+  // decision: D-540 "The sword is held in the hand by its hilt, with a grip and an angle of its own in every movement that shows it, so that it never looks as if it hung in front of the figure."
+  const off = [];
+  const look = (character, id, index, picture) => {
+    if (!heldByHilt(picture.layers, picture.hand) || !handShows(picture))
+      off.push(`${id} ${index}, ${character}`);
+  };
+  for (const character of CHARACTERS) {
+    for (const [id, movement] of FREE)
+      movement.images.forEach((image, index) =>
+        look(
+          character,
+          id,
+          index,
+          imageOf(character, movement, image, { mainHand: "sword" }),
+        ),
+      );
+    for (const id of ["strike", "throwWeapon"])
+      MOVEMENTS[id].images.forEach((image, index) => {
+        if (image.things?.near === undefined) return;
+        const held = { near: "sword" };
+        look(
+          character,
+          id,
+          index,
+          imageOf(character, MOVEMENTS[id], image, null, held),
+        );
+      });
+  }
+  assert.deepEqual(off, []);
 });
 
 for (const character of CHARACTERS)

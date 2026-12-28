@@ -23,6 +23,7 @@ import {
   DOWN_AHEAD,
   DOWN_BEHIND,
   HANGS,
+  SWORD_AT_SIDE,
   UP_AHEAD,
 } from "./ready-hands.js";
 
@@ -295,7 +296,10 @@ const KICKS_PAW: DescribedMovement = {
       shift: { forward: 13, up: 0 },
       order: LEG_FREE,
       weapon: DOWN_BEHIND,
-      own: { pickaxe: { ...DOWN_BEHIND, shift: { forward: 0, up: 2 } } },
+      own: {
+        sword: { ...DOWN_BEHIND, shift: { forward: 0, up: 1 } },
+        pickaxe: { ...DOWN_BEHIND, shift: { forward: 0, up: 2 } },
+      },
     },
     {
       parts: {
@@ -320,6 +324,7 @@ const KICKS_PAW: DescribedMovement = {
       },
       order: FACE_FREE,
       weapon: AT_SIDE,
+      own: SWORD_AT_SIDE,
     },
   ],
   beatMs: 50,
