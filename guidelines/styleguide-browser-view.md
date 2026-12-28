@@ -128,14 +128,16 @@ Postać i wspólnego ludzika, który układa pasek klatek w procentach pola, nie
 wpisują żadnej długości obrazka, a arkusz ekranu Mapy — żadnej długości obrazu
 krainy (D-349, D-389, D-445, D-272).
 
-Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać i na
-jej kafelku w karcie „Wyślij na wyprawę” tego wyjątku nie ma: pole obrazka,
-rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie
-w polu, które pokazuje część klatki w skali ułamkowej, są tokenami
+Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać, na
+jej kafelku w karcie „Wyślij na wyprawę” i na jej przycisku w przełączniku
+ekranu Mapy tego wyjątku nie ma: pole obrazka, rozmiar, w jakim rysowany jest
+pasek klatek stania, i jego przesunięcie w polu, które pokazuje część klatki
+w skali ułamkowej, są tokenami
 `src/browser/tokens.css`, a czyta je arkusz części,
 `src/browser/character-portrait.css` (D-446, D-272). Na kafelku pole ma 40 px,
 pasek 240 × 60 px, a przesunięcie −10 px i −20 px, jak rysuje je makieta
-(D-272).
+(D-272). Na przycisku przełącznika pole ma 28 px, pasek 168 × 42 px,
+a przesunięcie −7 px i −14 px, czyli kafelek w skali 0,7.
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy
 pliku: nazwy plików warstw, ich klatkę i klatki stania bierze z danych gry
 i ich nie zmienia (D-446, D-272, D-43).
@@ -1168,25 +1170,27 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Mapy
 
-- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
+- **Decision:** D-1013 · D-1014 · D-1015 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
 - **Invariant:** none
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
 
-Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; karta w `src/browser/view/send-card.tsx`; obrazek postaci na jej kafelku (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
+Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; przełącznik postaci w `src/browser/view/maps-who.tsx`; karta w `src/browser/view/send-card.tsx`; obrazek postaci na jej kafelku (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Pole szukania stoi obok tytułu „Mapy”, w wąskim wierszu pod nim, z napisem i podpowiedzią „Szukaj mapy albo zasobu” i lupą maską w `text-label` po lewej w ramce, przed tekstem pola. Powód: ikona maską bierze kolor tekstu obok (D-27, D-43).
 - Szukanie pomija wielkość liter i spacje na brzegach i nie zrównuje polskich liter („ł” nie znajduje „l”); bez wyniku w miejscu list stoi „Nic nie pasuje do „{zapytanie}”.” w `text-secondary`. Powód: D-325 szuka fragmentu nazwy dosłownie, a komunikat to notatka (D-40).
 - Liczniki zakładek: „{n} czeka” w `accent` pod „Krainy”, póki mapa czeka, inaczej nic; „lista po zasobach” w `text-label` pod „Co daje”; „{m} z {n}” w `text-label` pod „Postęp”, rozwiązane na wszystkie z danych. Powód: `accent` zaprasza do działania (D-499), pozostałe nie.
-- Licznik krainy w `text-secondary`: w komputerze „{m} z {n} rozwiązanych” w rozmiarze treści, w telefonie „{m} z {n}” w rozmiarze podpisu; n to wszystkie mapy krainy. Powód: tak rysuje makieta.
+- Licznik krainy w `text-secondary`: w komputerze „{m} z {n} rozwiązanych” w rozmiarze treści, w telefonie „{m} z {n}” w rozmiarze podpisu; n to wszystkie mapy krainy. Przy wybranej postaci przed liczbą stoi „{imię}: ”, także w liczniku „Postęp” nad listą, który czyta się wtedy „{imię}: {m} z {n} poznanych”. Powód: tak rysuje makieta, a mniejsza liczba mówi, czyja jest (D-325).
 - Strzałki po prawej nagłówka krainy, tylko w komputerze: wspólne przyciski `square` „‹” i „›”, nazwane „W lewo” i „W prawo”, nieaktywne na końcu pasa. Powód: w telefonie pas przewija się przeciągnięciem (D-331, D-396).
 - Zanik pasa stoi przy lewej krawędzi pasa przewiniętego od początku i przy prawej, gdy za nią coś stoi; „jeszcze {n} →” liczy kółka, kłódki też, ze środkiem za prawą krawędzią, a przy zerze go nie ma. Powód: za krawędzią stoją kółka (D-331), a kłódka jest kółkiem.
 - Pas ma 200 px (telefon 180 px), góra strony mapy 180 px (120 px); większy obraz jest ucięty i wyśrodkowany w pionie, a dłuższy pas powtarza obraz w bok. Powód: wymiary poza D-43; obraz bez rozciągania i skali ułamkowej (D-389).
 - Kółka stoją co 140 px (telefon 96 px), skrajne 80 px (56 px) od końców ścieżki. Powód: geometria rysunku, którą D-43 zwalnia.
 - Kółko z nazwą to jeden odnośnik do `#/mapy/{map}`; ikona mapy, która czeka, to ikona pierwszego napastnika z danych mapy. Powód: jedna mapa to jeden cel klawiatury i czytnika (D-281, D-332).
-- Czytnik czyta kółko na pasie i kółko stanu w listach jako „Rozwiązana” albo „Otwarta”, nie jako „✓” albo „●”. Powód: znak jest obrazkiem (D-134).
+- Czytnik czyta kółko na pasie i kółko stanu w listach jako „Rozwiązana”, „Rozwiązana przez kogoś innego” albo „Otwarta” (na pasie „Czeka”), nie jako „✓”, „●” albo „○”. Powód: znak jest obrazkiem (D-134, D-1014).
+- Przełącznik postaci to wspólne przyciski wybrane w grupie, w rzędzie, który się zawija, z obrazkiem przed imieniem; wybrany ma ramkę `selected` podwójnej grubości, jak wybrany kafelek postaci, a w telefonie odstępy i boki przycisków są węższe. Powód: tak rysuje makieta, a przycisk trzyma cel dotyku (D-396).
+- Zmiana wyboru nie przenosi fokusu: zostaje na wciśniętym przycisku. Powód: reguła Focus does not fall to the page.
 - Kłódka nie jest odnośnikiem ani przyciskiem i nie stoi w kolejności klawiatury. Powód: nie otwiera strony (D-149).
 - Kółko, którego szukanie nie znajduje, rysuje ramkę, ikonę i podpis kolorem z D-331 zmieszanym z `panel` w udziale z pliku tokenów, nie przezroczystością. Powód: przezroczystość zeszłaby poniżej progów D-42.
 - Przyciemnienie pasa samych kłódek i obrazu kafelka postaci, której nie da się wybrać, ocenia się okiem. Powód: D-42 nie daje obrazowi progu.

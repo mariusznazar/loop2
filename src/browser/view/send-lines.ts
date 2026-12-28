@@ -35,8 +35,9 @@ export function takesPick(state: GameState, characterId: CharacterId): boolean {
 }
 
 /**
- * The character the card opens with: the first character of the team, in the order of D-54, that takes a
- * pick, or null where none does. Pure.
+ * The character the card opens with where the whole team is picked over the maps (with a character picked
+ * there, `card-pick.ts`): the first character of the team, in the order of D-54, that takes a pick, or null
+ * where none does. Pure.
  */
 export function firstPick(state: GameState): CharacterId | null {
   const first = state.team.characters.find((character) =>

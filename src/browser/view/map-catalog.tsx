@@ -1,8 +1,8 @@
 /**
  * The catalog of the maps under `#/mapy`, in React (D-325, D-331, D-134, D-149, D-276): the title „Mapy”
  * with the search field and its magnifying glass beside it, under them the bar of tabs `ReactTabBar` with
- * „Krainy”, „Co daje” and „Postęp”, each with its counter under its name, and under the bar what the tab
- * holds. „Krainy” holds the strips of the regions (`region-strips.tsx`), in which the search dims the
+ * „Krainy”, „Co daje” and „Postęp”, each with its counter under its name, under the bar the switch of the
+ * character whose solving the maps show (`maps-who.tsx`, D-1013), and under it what the tab holds. „Krainy” holds the strips of the regions (`region-strips.tsx`), in which the search dims the
  * circle of each open map it does not find; „Co daje” and „Postęp” are the lists of the pure lines of
  * `catalog-lines.ts`, which keep only the rows the search finds. A row is a link to `#/mapy/{map}` with
  * the state circle at its left, the name, under it the facts of the map and in „Co daje” under them the
@@ -32,11 +32,15 @@ import { ReactTabBar } from "./controls/react-tab-bar.js";
 import type { Tab } from "./controls/react-tab-bar.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { SEARCH_ICON } from "./credits.js";
+import { MapsWho } from "./maps-who.js";
+import type { MapsWhoProps } from "./maps-who.js";
 import { phoneLayout } from "./over-screen.js";
 import { RegionStrips } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
 import { stripLines } from "./strip-lines.js";
 import type { StripLayout } from "./strip-lines.js";
+import { PRACTICE_WORDS, SOLVED_BY_OTHER_WORDS } from "./viewer-lines.js";
+import type { Viewer } from "./viewer-lines.js";
 
 /** The three tabs of the catalog, in the order the screen shows them (D-325). */
 export type CatalogTab = "krainy" | "coDaje" | "postep";
@@ -56,6 +60,11 @@ export type MapCatalogProps = {
   onQuery: (query: string) => void;
   /** The record of D-440 for a map, or null; the catalog asks at each draw, so a new record shows at once. */
   recordOf: (mapId: MapId) => number | null;
+  /**
+   * The switch over the content of the tabs, with the team and the character picked in it (D-1013); left out,
+   * the catalog is the team's and draws no switch.
+   */
+  who?: MapsWhoProps;
 };
 
 /** An icon of the icon directory drawn as a mask in the colour of the text beside it (D-43). */
@@ -75,15 +84,24 @@ function IconMask({
   );
 }
 
-/** The state circle of a map: filled where the map is solved, empty where it is open (D-331). */
-function StateCircle({ solved }: { solved: boolean }) {
+/**
+ * The state circle of a map: filled where the map is solved, empty where it is open, and empty in the
+ * colour of a solved one where somebody else than the picked character solved it (D-1014).
+ */
+function StateCircle({ row }: { row: CatalogMapRow }) {
+  const [state, sign, words] =
+    row.byOther !== undefined
+      ? ["other", "○", SOLVED_BY_OTHER_WORDS]
+      : row.solved
+        ? ["solved", "●", "Rozwiązana"]
+        : ["", "○", "Otwarta"];
   return (
     <span
-      className={solved ? "maps-catalog-state solved" : "maps-catalog-state"}
+      className={`maps-catalog-state ${state}`.trim()}
       role="img"
-      aria-label={solved ? "Rozwiązana" : "Otwarta"}
+      aria-label={words}
     >
-      {solved ? "●" : "○"}
+      {sign}
     </span>
   );
 }
@@ -133,9 +151,17 @@ function MapRowItem({
         className="maps-list-item maps-catalog-row"
         href={screenAddress({ kind: "map", mapId: row.id })}
       >
-        <StateCircle solved={row.solved} />
+        <StateCircle row={row} />
         <span className="maps-catalog-main">
-          <span className="maps-catalog-name">{row.name}</span>{" "}
+          <span className="maps-catalog-name">
+            {row.name}
+            {row.byOther?.practice ? (
+              <>
+                {" "}
+                <span className="maps-catalog-practice">{PRACTICE_WORDS}</span>
+              </>
+            ) : null}
+          </span>{" "}
           <Facts facts={row.facts} />
           {numbers}
         </span>
@@ -249,13 +275,16 @@ function ListTab({
   tab,
   query,
   recordOf,
+  viewer,
 }: Pick<MapCatalogProps, "solvedMaps" | "query" | "recordOf"> & {
   tab: "coDaje" | "postep";
+  viewer: Viewer | null;
 }) {
   const lines = catalogLines({
     solvedMaps,
     query,
     view: tab,
+    viewer,
     recordOf,
   });
   return (
@@ -287,8 +316,11 @@ export function MapCatalog({
   onTab,
   onQuery,
   recordOf,
+  who,
 }: MapCatalogProps) {
   const layout = useStripLayout();
+  const viewer =
+    who?.characters.find((character) => character.id === who.viewerId) ?? null;
   return (
     <div className="maps-catalog">
       <div className="maps-catalog-top">
@@ -313,6 +345,7 @@ export function MapCatalog({
         chosen={tab}
         onPick={onTab}
       />
+      {who === undefined ? null : <MapsWho {...who} />}
       <div className="maps-catalog-body">
         {tab === "krainy" ? (
           <RegionStrips
@@ -320,6 +353,7 @@ export function MapCatalog({
             archetypes={archetypes}
             layout={layout}
             query={query}
+            viewer={viewer}
           />
         ) : (
           <ListTab
@@ -327,6 +361,7 @@ export function MapCatalog({
             tab={tab}
             query={query}
             recordOf={recordOf}
+            viewer={viewer}
           />
         )}
       </div>

@@ -381,9 +381,9 @@ export const SCENE_MOMENTS = {
 };
 
 /**
- * The prop of each resource, one of its own (D-720). The scene shows those of the map's resources, and
- * every one has a place that no other takes, also of resources no map holds together today, so that a
- * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the ore, the
+ * The prop of each resource, one of its own (D-720). The scene shows those of the resources that lie on
+ * the character's tile (D-316), and every one has a place that no other takes, also of resources no map
+ * holds together today, so that a new map is a change of data alone (D-18). From the left they are the fibre, the moss, the ore, the
  * sticks and the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands

@@ -23,6 +23,7 @@ import type {
   ScenePicture,
 } from "../sim/data/scene.js";
 import { furnaceHere } from "../sim/furnace.js";
+import { stockHere } from "../sim/program.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
@@ -67,7 +68,10 @@ export type SceneDrawing = {
     /** The real milliseconds left to the end of the doing at the pace of the state; 0 without one. */
     leftMs: number;
   };
-  /** The props of the resources the map holds, always, each with the resource it shows. */
+  /**
+   * The props of the resources that lie on the character's tile, none on an unrevealed one, each with the
+   * resource it shows (D-316).
+   */
   props: (ScenePlacedSprite & { resource: ResourceId })[];
   /**
    * The campfire on the character's tile, burning or extinguished; null where none stands. A burning
@@ -314,10 +318,9 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   );
   if (character === undefined)
     throw new Error("the character of the map run is not in the team");
-  const props = MAPS[run.mapId].resources.map(({ id }) => ({
-    resource: id,
-    ...placedOf(SCENE_PROPS[id]),
-  }));
+  const props = MAPS[run.mapId].resources
+    .filter(({ id }) => stockHere(run, id) > 0)
+    .map(({ id }) => ({ resource: id, ...placedOf(SCENE_PROPS[id]) }));
   const standing = standingOf(state, run);
   const creature = creatureOf(run);
   const doing = doingOf(run);

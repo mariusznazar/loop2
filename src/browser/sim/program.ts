@@ -402,7 +402,7 @@ function revealedHere(run: RunView): boolean {
 }
 
 /** The stock of a resource on the character's tile; an unrevealed tile counts as empty. */
-function stockHere(run: RunView, resource: ResourceId): number {
+export function stockHere(run: RunView, resource: ResourceId): number {
   const here = tileAt(run.tiles, run.character.at);
   if (!here || !here.revealed) return 0;
   return here.stock[resource] ?? 0;

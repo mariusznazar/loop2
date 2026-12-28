@@ -219,6 +219,24 @@ test("a destructive button has its text in danger at rest, a plain one in text, 
   });
 });
 
+test("a button with a picture draws the picture before its text, and the text stays its name", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls"
+  await withPage(async ({ document }) => {
+    const button = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Kuba",
+          picture: createElement("span", { "aria-hidden": "true" }),
+        }),
+      ),
+    );
+    assert.equal(button.firstElementChild.getAttribute("aria-hidden"), "true");
+    assert.equal(button.firstChild, button.firstElementChild);
+    assert.equal(button.textContent, "Kuba");
+  });
+});
+
 test("a button selected in its group carries the class selected and aria-pressed true, and one not selected aria-pressed false", async () => {
   await withPage(async ({ document }) => {
     const selected = drawnElement(

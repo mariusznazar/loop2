@@ -19,6 +19,7 @@ import {
   doing,
   fileOf,
   image,
+  onTile,
   sent,
   waiting,
   withRun,
@@ -805,6 +806,78 @@ test("a place told to be outside while its screen was hidden is drawn at once at
   assert.equal(bench.asked(), 1);
   bench.scroll(false);
   assert.equal(bench.asked(), 0);
+});
+
+// --- the props that come and go --------------------------------------------------------------------
+
+const holding = (stock) => onTile(doing(EXPLORE), stock);
+/** The opacity of the sticks in the scene, 1 for a full picture; null where they do not show. */
+const sticksIn = (shown) => {
+  const sticks = shown.things.find((thing) => fileOf(thing) === "sticks.png");
+  return sticks === undefined ? null : (sticks.opacity ?? 1);
+};
+
+/** A scene in sight whose sticks came 150 ms ago, so that they are half way. */
+async function sticksComing() {
+  const bench = await standing(holding({}));
+  bench.host.read(holding({ stick: 1 }), []);
+  bench.frame(150);
+  // Precondition: the change is half way.
+  assert.equal(sticksIn(bench.drawn().at(-1)), 0.5);
+  return bench;
+}
+
+test("the player's pause holds a prop on its way however long it lasts, and it goes on from there", async () => {
+  // decision: D-1012 "A prop appears from transparent to full and vanishes the other way over 300 ms at every pace"
+  const bench = await sticksComing();
+  bench.host.read(paused(holding({ stick: 1 })), []);
+  assert.equal(bench.asked(), 0);
+  bench.pass(60_000);
+  bench.resize(336, 152);
+  assert.equal(sticksIn(bench.drawn().at(-1)), 0.5);
+  bench.host.read(holding({ stick: 1 }), []);
+  bench.frame(75);
+  assert.equal(sticksIn(bench.drawn().at(-1)), 0.75);
+});
+
+for (const [name, put] of Object.entries({ ...OUT_OF_SIGHT, ...HIDDEN }))
+  test(`the props of a scene ${name} stand at once as the game state says on the return`, async () => {
+    // decision: D-1012 "At the start of a map run, after „Restart”, after a load"
+    const half = await sticksComing();
+    put(half, true);
+    put(half, false);
+    assert.equal(sticksIn(only(half)), 1);
+
+    const gone = await sticksComing();
+    put(gone, true);
+    gone.host.read(holding({}), []);
+    put(gone, false);
+    assert.equal(sticksIn(only(gone)), null);
+  });
+
+test("the first reading after a return to the tab, which brings the time it was hidden, changes the props at once, and the next one evenly", async () => {
+  // decision: D-1012 "At the start of a map run, after „Restart”, after a load"
+  const bench = await standing(holding({}));
+  bench.tab.set(false);
+  bench.pass(60_000);
+  bench.tab.set(true);
+  bench.host.read(holding({ stick: 1 }), []);
+  assert.equal(sticksIn(bench.drawn().at(-1)), 1);
+  bench.pass(200);
+  bench.host.read(holding({}), []);
+  bench.frame(150);
+  assert.equal(sticksIn(bench.drawn().at(-1)), 0.5);
+});
+
+test("the props that change while the pictures of the map are on their way stand at once when it is drawn", async () => {
+  // decision: D-1012 "At the start of a map run, after „Restart”, after a load"
+  const bench = setUp();
+  bench.host.enter();
+  bench.host.attach(emptyPlace());
+  bench.host.read(holding({}), []);
+  bench.host.read(holding({ stick: 1 }), []);
+  await bench.arrive();
+  assert.equal(sticksIn(only(bench)), 1);
 });
 
 // --- reduced motion --------------------------------------------------------------------------------

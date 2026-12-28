@@ -46,6 +46,7 @@ import {
 } from "./scene-movement.js";
 import type { Doing, MovementData } from "./scene-movement.js";
 import type { SceneDrawing, SceneMet } from "./scene-picture.js";
+import { propThings } from "./scene-props.js";
 import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
 import {
@@ -209,11 +210,6 @@ function easeIn(share: number): number {
   }
   const u = (low + high) / 2;
   return 3 * (1 - u) * u ** 2 + u ** 3;
-}
-
-/** The props, which always stand. */
-function propThings(drawing: SceneDrawing): SceneThing[] {
-  return drawing.props.map((prop) => thingOf(prop));
 }
 
 /**
@@ -688,7 +684,7 @@ export function sceneAt(
   const fight = turns?.things ?? standingCreature(drawing, memory, instant);
   return {
     things: [
-      ...propThings(drawing),
+      ...propThings(memory.props, instant),
       ...furnaceThings(drawing),
       ...fireThings(drawing, instant),
       ...fight,
