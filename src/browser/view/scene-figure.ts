@@ -99,6 +99,8 @@ const quarterTurns = (turns: number) => (((turns % 4) + 4) % 4) as QuarterTurns;
 /**
  * The drawings an image asks for. The weapon the character wields goes into the near hand in the image
  * that says how it lies there, which one of a hand that holds or works at a thing never does (D-540).
+ * Where a movement holds the thing the wielded one is posed as, the hand shows the wielded one: the
+ * movements of the work of a tool name the pickaxe, and the character works with the one it has (D-953).
  */
 function askedOf(
   figure: Figure,
@@ -126,7 +128,7 @@ function askedOf(
     const pose = poses?.[hand];
     if (id === undefined || pose === undefined || figure.parts[arm] === null)
       continue;
-    const thing = things[id];
+    const thing = weapon?.thing.posedAs === id ? weapon.thing : things[id];
     if (thing === undefined) {
       asked.lacked.push({ thing: id });
       continue;

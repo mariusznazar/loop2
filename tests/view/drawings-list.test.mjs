@@ -391,6 +391,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Napraw",
       "Naostrz",
       "Naostrz · kilof",
+      "Naostrz · żelazny kilof",
       "Odłup, Rozłup",
       "Załataj",
       "Otul, Zaklnij płomykiem, Zaklnij żarem, Zaklnij szronem, Zaklnij ciepłem",

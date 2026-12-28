@@ -828,7 +828,10 @@ export const DOING_PLAYS = {
   repair: { movements: "bindHandle" },
   sharpen: {
     movements: "sharpen",
-    targets: { pickaxe: { things: { near: "pickaxe" } } },
+    targets: {
+      pickaxe: { things: { near: "pickaxe" } },
+      ironPickaxe: { things: { near: "ironPickaxe" } },
+    },
   },
   chip: { movements: "pick", turnsToProp: true },
   split: { movements: "pick", turnsToProp: true },
