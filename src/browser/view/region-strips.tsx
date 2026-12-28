@@ -58,7 +58,7 @@ export type RegionStripsProps = {
   layout: StripLayout;
   /** The text typed in the search; a circle of an open map it does not find stands dimmed. */
   query: string;
-  /** The character picked over the maps, or null or left out for the whole team (D-325, D-331). */
+  /** The character picked over the maps, or null or left out for the whole team (D-1014). */
   viewer?: Viewer | null;
 };
 
@@ -88,7 +88,7 @@ export function regionPictureStyle(region: RegionName): CSSProperties {
 export type StripPlaces = {
   read(key: string): number | undefined;
   write(key: string, left: number): void;
-  /** Forgets every place, so each strip drawn after it opens anew (D-331). */
+  /** Forgets every place, so each strip drawn after it opens anew (D-1014). */
   clear(): void;
 };
 
@@ -500,7 +500,7 @@ export function RegionStrips({
     >
       {regions.map((strip, place) => (
         <Region
-          // A strip of another pick is a new one, which opens anew (D-331).
+          // A strip of another pick is a new one, which opens anew (D-1014).
           key={`${layout}:${strip.region}:${viewer?.id ?? "team"}`}
           owner={viewer === null ? "" : `${viewer.name}: `}
           first={place === 0}

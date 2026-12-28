@@ -43,7 +43,7 @@ export type CatalogMapRow = {
   solved: boolean;
   /**
    * Set where a character is picked and the map is solved but not by it, with whether „da wprawę” stands
-   * beside the name (D-325).
+   * beside the name (D-1014).
    */
   byOther?: { practice: boolean };
   /** Icon names of the creatures that attack on the map, in the data's order; empty where none does. */
@@ -88,7 +88,7 @@ export type CatalogInput = {
   /** The text typed in the search, as the player typed it. */
   query: string;
   view: CatalogView;
-  /** The character picked over the maps, or null or left out for the whole team (D-325). */
+  /** The character picked over the maps, or null or left out for the whole team (D-1013). */
   viewer?: Viewer | null;
   /**
    * The record of D-440 the browser remembers for a map, or null where none stands; asked only for a map

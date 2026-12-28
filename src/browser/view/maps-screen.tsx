@@ -320,7 +320,7 @@ function MapsView({
   // each tab, finds the strips where the player left them (D-331).
   const stripPlaces = useStripPlaces();
   // And the character picked over the maps, or null for the whole team, which the screen opens with
-  // (D-325). Each change of it opens every strip anew (D-331).
+  // (D-325). Each change of it opens every strip anew (D-1014).
   const [viewerId, setViewerId] = useState<CharacterId | null>(null);
   const shownViewer =
     state.team.characters.length < 2 ||

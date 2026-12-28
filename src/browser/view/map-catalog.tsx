@@ -61,7 +61,7 @@ export type MapCatalogProps = {
   /** The record of D-440 for a map, or null; the catalog asks at each draw, so a new record shows at once. */
   recordOf: (mapId: MapId) => number | null;
   /**
-   * The switch over the content of the tabs, with the team and the character picked in it (D-325); left out,
+   * The switch over the content of the tabs, with the team and the character picked in it (D-1013); left out,
    * the catalog is the team's and draws no switch.
    */
   who?: MapsWhoProps;
@@ -86,7 +86,7 @@ function IconMask({
 
 /**
  * The state circle of a map: filled where the map is solved, empty where it is open, and empty in the
- * colour of a solved one where somebody else than the picked character solved it (D-325).
+ * colour of a solved one where somebody else than the picked character solved it (D-1014).
  */
 function StateCircle({ row }: { row: CatalogMapRow }) {
   const [state, sign, words] =

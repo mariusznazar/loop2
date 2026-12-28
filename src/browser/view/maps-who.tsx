@@ -1,5 +1,5 @@
 /**
- * The switch over the content of the tabs of the screen Mapy, in React (D-325): „Cała drużyna” and each
+ * The switch over the content of the tabs of the screen Mapy, in React (D-1013): „Cała drużyna” and each
  * character of the team with its picture and name, in the order of D-54, built of the shared button
  * selected in its group (D-44, D-40). It stands from the second character of the team. The pick is the
  * screen's: the switch only draws it and says which button was pressed. Nothing here runs when the module

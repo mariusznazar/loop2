@@ -42,7 +42,7 @@ export type StripCircle = {
   condition: string | null;
   /**
    * Set on an „other” circle alone: whether „da wprawę” stands under the name, the picked character being
-   * able to solve the map (D-331).
+   * able to solve the map (D-1014).
    */
   practice?: boolean;
   /** Whether the open map carries a figure the player has not met; a padlock says nothing of it (D-331). */
@@ -131,7 +131,7 @@ function circleOf(
 }
 
 /**
- * The map a strip opens at (D-331). With a character picked, the first open map it has not completed and
+ * The map a strip opens at (D-331, D-1014). With a character picked, the first open map it has not completed and
  * can solve; where none stands, and with none picked, the first that waits, else the last solved, else
  * the first.
  */

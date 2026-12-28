@@ -100,7 +100,7 @@
 
 /*
  * The switch of the character whose solving the maps show, under the bar of tabs and over the content of the
- * tab (D-325): the shared button selected in its group, in a row that wraps. The picture stands before the
+ * tab (D-1013): the shared button selected in its group, in a row that wraps. The picture stands before the
  * name, and the selected button draws its frame twice, as the mockup of the switch draws it. A name typed
  * with no space breaks inside its button.
  */
@@ -131,10 +131,14 @@
   min-width: 0;
 }
 
-/* The counter of the view and the sentence where nothing fits the search: a summary and a note, `text-secondary`. */
+/*
+ * The counter of the view and the sentence where nothing fits the search: a summary and a note, `text-secondary`.
+ * The counter may open with a character's name (D-325), which breaks in its row.
+ */
 .maps-catalog-counter,
 .maps-catalog-none {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
@@ -188,7 +192,10 @@
   color: var(--text-secondary);
 }
 
+/* It may hold a character's name (D-325), which breaks in the row of the heading. */
 .maps-catalog-region-count {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-body);
   color: var(--text-secondary);
@@ -237,7 +244,7 @@
   color: var(--positive);
 }
 
-/* „da wprawę” beside the name of a map in a list, in `accent`, where the game leads the player's eye (D-325, D-499). */
+/* „da wprawę” beside the name of a map in a list, in `accent`, where the game leads the player's eye (D-1014, D-499). */
 .maps-catalog-practice {
   margin-left: var(--space-xs);
   font-size: var(--font-size-label);
@@ -1274,7 +1281,7 @@
   color: var(--positive);
 }
 
-/* A map somebody else than the picked character solved: the frame of a solved one, dashed, and a grey „✓” (D-331). */
+/* A map somebody else than the picked character solved: the frame of a solved one, dashed, and a grey „✓” (D-1014). */
 .region-circle.other .region-disc {
   border-style: dashed;
   border-color: var(--positive);

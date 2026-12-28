@@ -128,14 +128,16 @@ Postać i wspólnego ludzika, który układa pasek klatek w procentach pola, nie
 wpisują żadnej długości obrazka, a arkusz ekranu Mapy — żadnej długości obrazu
 krainy (D-349, D-389, D-445, D-272).
 
-Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać i na
-jej kafelku w karcie „Wyślij na wyprawę” tego wyjątku nie ma: pole obrazka,
-rozmiar, w jakim rysowany jest pasek klatek stania, i jego przesunięcie
-w polu, które pokazuje część klatki w skali ułamkowej, są tokenami
+Obrazek postaci na jej karcie w Siedzibie, w karcie nagłówka ekranu Postać, na
+jej kafelku w karcie „Wyślij na wyprawę” i na jej przycisku w przełączniku
+ekranu Mapy tego wyjątku nie ma: pole obrazka, rozmiar, w jakim rysowany jest
+pasek klatek stania, i jego przesunięcie w polu, które pokazuje część klatki
+w skali ułamkowej, są tokenami
 `src/browser/tokens.css`, a czyta je arkusz części,
 `src/browser/character-portrait.css` (D-446, D-272). Na kafelku pole ma 40 px,
 pasek 240 × 60 px, a przesunięcie −10 px i −20 px, jak rysuje je makieta
-(D-272).
+(D-272). Na przycisku przełącznika pole ma 28 px, pasek 168 × 42 px,
+a przesunięcie −7 px i −14 px, czyli kafelek w skali 0,7.
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy
 pliku: nazwy plików warstw, ich klatkę i klatki stania bierze z danych gry
 i ich nie zmienia (D-446, D-272, D-43).
