@@ -1,13 +1,15 @@
-// The carried versions: one full document each of versions 24 to 34 carried into a new game,
+// The carried versions: one full document each of versions 24 to 35 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 34 in `carried-document-30.mjs`, `carried-document-31.mjs`,
-// `carried-document-32.mjs`, `carried-document-33.mjs` and `carried-document-34.mjs`.
+// versions 30 to 35 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs` and
+// `carried-document-35.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { campCharacterOf } from "../../dist/browser/sim/camp-state.js";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -36,6 +38,7 @@ import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
 import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
+import { DOCUMENT_OF_35 } from "./carried-document-35.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -163,6 +166,25 @@ test("the document of version 34 is carried with every program a map program, an
   // Character 2 had program 3 picked; character 1 used last a program deleted since.
   assert.deepEqual(state.mapPrograms, { 2: 3 });
   assert.deepEqual(state.campPrograms, {});
+});
+
+test("the document of version 35 is carried with its camp programs, its campfire extinguished and every character full, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_35)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_35);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(state.campPrograms, { 2: 5 });
+  assert.equal(state.programs.find(({ id }) => id === 5).kind, "camp");
+  assert.equal(state.camp.campfireMinutes, 0);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
+  for (const { id } of state.team.characters) {
+    const { satiety, natureEnergy } = campCharacterOf(state, id);
+    assert.deepEqual([satiety, natureEnergy], [100, 100], `character ${id}`);
+  }
 });
 
 test("the program picked for a character stands before the one it used last, which stands where no pick was", () => {
