@@ -7362,7 +7362,7 @@ A character enters every map run with full satiety, body temperature and health,
 
 ### D-1001 — With what satiety and nature energy does a character come back to the camp?
 
-A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run. Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with.
+A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run. Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with. A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -7371,7 +7371,7 @@ A character comes back from a manual map run that is closed as completed, by „
 - **Origin:** none
 
 *Rationale:* what a map run costs in food and nature energy is paid at the camp, so a trip to a map is no meal. A map run that was not completed leaves the character as it set out.
-*Rejected:* every character coming back with full satiety — a free meal.
+*Rejected:* every character coming back with full satiety — a free meal; for a game carried from a saved game state with no camp, what was weighed is unknown.
 
 ## Gathering, campfire and backpack
 
