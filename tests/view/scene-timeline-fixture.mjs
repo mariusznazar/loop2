@@ -23,13 +23,13 @@ import {
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
 
-/** A new game with one character sent into its map, going on. */
-export function sent() {
+/** A new game with one character sent into its map, going on, its program one rule of the action. */
+export function sent(action = { kind: "explore" }) {
   const program = setProgram(
     withEdgeSolved(newKnowingGame()),
     programFromRules({
       condition: { kind: "always" },
-      action: { kind: "explore" },
+      action,
     }),
   ).state;
   const { state } = send(
@@ -44,6 +44,18 @@ export const withRun = (state, patch) => ({
   ...state,
   run: { ...state.run, ...patch },
 });
+
+/** The state whose character's tile holds just this stock; unrevealed where `revealed` is false. */
+export function onTile(state, stock, revealed = true) {
+  const { at } = state.run.character;
+  return withRun(state, {
+    tiles: state.run.tiles.map((tile) =>
+      tile.at.q === at.q && tile.at.r === at.r
+        ? { ...tile, stock, revealed }
+        : tile,
+    ),
+  });
+}
 
 /** The state with the activity from minute 0 to minute 10. */
 export const during = (activity, patch = {}) =>

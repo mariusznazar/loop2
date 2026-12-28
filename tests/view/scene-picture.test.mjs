@@ -57,6 +57,7 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import { onTile } from "./scene-timeline-fixture.mjs";
 
 const SPRITES = fileURLToPath(
   new URL("../../assets/sprites/", import.meta.url),
@@ -352,20 +353,10 @@ test("the frame of the scene is 336 × 152 pixels", () => {
   assert.equal(SCENE.height, 152);
 });
 
-test("the props stand always, also on a tile holding none of them, each at its place", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
-  const state = sent();
-  const ownTile = state.run.tiles.find(
-    (tile) =>
-      tile.at.q === state.run.character.at.q &&
-      tile.at.r === state.run.character.at.r,
-  );
-  const bare = withRun(state, {
-    tiles: state.run.tiles.map((tile) =>
-      tile === ownTile ? { ...tile, stock: {} } : tile,
-    ),
-  });
-  assert.deepEqual(sceneDrawing(bare).props, [
+test("a tile that holds four resources has their four props, each at its place", () => {
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
+  const state = onTile(sent(), { stick: 1, berry: 1, moss: 1, fiber: 1 });
+  assert.deepEqual(sceneDrawing(state).props, [
     {
       resource: "stick",
       href: "/sprites/sticks.png",
@@ -406,9 +397,13 @@ test("the props stand always, also on a tile holding none of them, each at its p
 });
 
 test("the props stand the same whatever the mage is doing", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
-  const idle = sceneDrawing(withRun(sent(), { current: null })).props;
-  assert.deepEqual(sceneDrawing(doing({ kind: "explore" })).props, idle);
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
+  const stock = { stick: 2, moss: 1 };
+  const idle = onTile(withRun(sent(), { current: null }), stock);
+  const exploring = onTile(doing({ kind: "explore" }), stock);
+  const { props } = sceneDrawing(exploring);
+  assert.equal(props.length, 2);
+  assert.deepEqual(props, sceneDrawing(idle).props);
 });
 
 test("the mage's place at each prop is the one the data give", () => {
@@ -422,7 +417,7 @@ test("the mage's place at each prop is the one the data give", () => {
 });
 
 test("no campfire on the character's tile: no fire, though a campfire stands elsewhere", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   const state = sent();
   const elsewhere = withRun(state, {
     campfires: [{ at: { q: 99, r: 99 }, minutesLeft: 5 }],
@@ -432,7 +427,7 @@ test("no campfire on the character's tile: no fire, though a campfire stands els
 });
 
 test("a burning campfire on the character's tile is drawn with its frames, at its place", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   const state = withRun(sent(), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
   });
@@ -448,7 +443,7 @@ test("a burning campfire on the character's tile is drawn with its frames, at it
 });
 
 test("an extinguished campfire on the character's tile is drawn in the same picture, not burning", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   const state = withRun(sent(), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 0 }],
   });
@@ -1102,7 +1097,7 @@ const burningWith = (minutesLeft) =>
 // the ones with 20 or fewer left), one an extinguished fire takes, and a burning fire left with the
 // full flame.
 test("a burning fire draws the smaller flame with 20 minutes of burning left or fewer, and the full flame with more", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   // decision: D-373 "A burning campfire in the scene shows its full flame"
   // decision: D-373 "An extinguished campfire stays as D-316 gives it"
   const FULL = "/sprites/fire.png";

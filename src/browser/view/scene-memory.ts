@@ -2,7 +2,7 @@
  * What the scene of a map run keeps from one reading to the next, and its advance from one reading to
  * the next (D-04, D-316, D-317, D-322): how it shows the mage, when its doing
  * began, the events of the last simulation call it has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
- * effect and the run off of a met archetype it shows, the warmth of the streak and the moment in which time stands still; and, where the
+ * effect and the run off of a met archetype it shows, the props that come and go, the warmth of the streak and the moment in which time stands still; and, where the
  * reading brings the turns of the fight under way, the plan of that fight, the place it is fought at and
  * the move of the view (D-532, D-831, D-835). All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
@@ -35,6 +35,8 @@ import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
 import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
 import { sceneDrawing, warmthShown } from "./scene-picture.js";
 import type { SceneDrawing, WarmthShown } from "./scene-picture.js";
+import { propsAfter, propsSettled } from "./scene-props.js";
+import type { PropKept } from "./scene-props.js";
 import { roundBegins, roundGoesOn } from "./scene-round.js";
 import type { SceneRound } from "./scene-round.js";
 import type { SceneStanding } from "./scene-sprite.js";
@@ -101,7 +103,7 @@ export type FightKept = {
  * prop, from which `shown` follows, null while it goes on none;
  * the events of the last simulation call it has seen, so that it tells new ones; the game state of its
  * previous reading; the effect of a gathering's end, the creature's effect and the run off of a met
- * archetype it shows; the warmth of the
+ * archetype it shows; the props that stand, come and go; the warmth of the
  * streak, null until it draws a map run; the moment in which time stands still that it shows; the fight
  * it keeps, null without one; the last plan of a fight it has dropped, whose flashes count in the limit
  * of the next one (D-317); and the move of its view, null until a reading with a map run.
@@ -115,6 +117,7 @@ export type SceneMemory = {
   effects: Effects<SceneEffect>;
   creatureEffects: Effects<SceneCreatureEffect>;
   figureEffects: Effects<MetFigureOut>;
+  props: readonly PropKept[];
   warmth: WarmthKept | null;
   moment: MomentShown | null;
   fight: FightKept | null;
@@ -155,6 +158,7 @@ export function firstMemory(
     effects: { shown: null, start: 0 },
     creatureEffects: { shown: null, start: 0 },
     figureEffects: { shown: null, start: 0 },
+    props: [],
     warmth: null,
     moment: null,
     fight: null,
@@ -495,6 +499,21 @@ function warmthAfter(
   return { ...next, start };
 }
 
+/**
+ * The props after a reading: at once as the drawing gives them where the scene is `placed` and where time
+ * stops at a discovery, a death or a completion, and otherwise as `propsAfter` gives (D-1012).
+ */
+function readingProps(
+  { props }: SceneMemory,
+  { drawing, times }: Reading,
+  placed: boolean,
+): readonly PropKept[] {
+  if (drawing === null) return props.length === 0 ? props : [];
+  const { standing } = drawing;
+  const stopped = standing !== "going" && standing !== "paused";
+  return propsAfter(props, drawing.props, times, placed || stopped);
+}
+
 /** The fight under way at a reading, as the turns given with it tell; null where none is. */
 function combatUnderWay({
   state,
@@ -698,6 +717,7 @@ export function advanceMemory(
   const shown = mageMoved(stood, placed || goesOn, reading, reached);
   const doing = doingAfter(memory, reading, shown);
   const round = roundAfter(memory, goesOn, reading, shown, doing);
+  const props = readingProps(memory, reading, placed);
   const warmth = warmthAfter(memory.warmth, reading);
   const moment = momentAfter(memory.moment, reading);
   const { fight, pastPlan, view } = fightPartsAfter(memory, reading, shown);
@@ -710,6 +730,7 @@ export function advanceMemory(
     effects === memory.effects &&
     creatureEffects === memory.creatureEffects &&
     figureEffects === memory.figureEffects &&
+    props === memory.props &&
     warmth === memory.warmth &&
     moment === memory.moment &&
     fight === memory.fight &&
@@ -726,6 +747,7 @@ export function advanceMemory(
         effects,
         creatureEffects,
         figureEffects,
+        props,
         warmth,
         moment,
         fight,
@@ -759,10 +781,17 @@ export function warmthReturned(
     : memory;
 }
 
+/** The memory with its props standing as last read, none of them coming or going any more (D-1012). */
+export function propsStand(memory: SceneMemory): SceneMemory {
+  const props = propsSettled(memory.props);
+  return props === memory.props ? memory : { ...memory, props };
+}
+
 /**
  * The memory after everything that runs ends at once, as for a scene hidden or a change to reduced
  * motion (D-367): the mage stands at its walk's place, the effects are gone, so that a scene shown again
- * does not play one that is overdue (D-317), the warmth is at its goal and the moment on its last image.
+ * does not play one that is overdue (D-317), the props stand as last read, the warmth is at its goal and
+ * the moment on its last image.
  * The fight kept and the view are gone, so the next reading takes them as after a return to the screen;
  * the flashes of its plan still count.
  */
@@ -778,6 +807,7 @@ export function runsEnded(memory: SceneMemory): SceneMemory {
     figureEffects !== ended.figureEffects
   )
     ended = { ...ended, effects, creatureEffects, figureEffects };
+  ended = propsStand(ended);
   if (ended.warmth !== null) ended = warmthReturned(ended, ended.warmth.serial);
   if (ended.moment?.playing) ended = momentSettled(ended, ended.moment);
   if (ended.fight !== null || ended.view !== null) {
