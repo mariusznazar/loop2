@@ -475,6 +475,25 @@ test("a threshold is in sight once no rule gathers the item and only those piece
   });
 });
 
+test("a threshold of a thing of the furnace is in sight only where the furnace would let it be made", () => {
+  const program = oneGroup(gather(4), rule(ALWAYS, craft("sword")));
+  const recipe = {
+    uses: [{ item: "stick", count: 6 }],
+    minutes: 40,
+    workplace: "furnace",
+  };
+  const atFurnace = (minutesLeft) => {
+    const run = runWith({ stick: 4 });
+    const { at } = run.character;
+    return { ...run, furnace: { at, minutesLeft, emberMinutesLeft: 0 } };
+  };
+  withData(ITEMS.sword, "recipe", recipe, () => {
+    assert.equal(inSight(program, 2, atFurnace(40)), true);
+    assert.equal(inSight(program, 2, atFurnace(39)), false);
+    assert.equal(inSight(program, 2, atFurnace(0)), false);
+  });
+});
+
 test("in the minutes of an attack a threshold is judged as a turn of combat", () => {
   const program = oneGroup(
     gather(4),

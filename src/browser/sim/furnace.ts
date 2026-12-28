@@ -33,6 +33,22 @@ export function feedFurnaceRefusal(run: AtFurnace): string | null {
 }
 
 /**
+ * Why a work of `minutes` at the furnace cannot start (D-992, D-380): the reasons of a feeding, and
+ * then a furnace with fewer minutes left than the work lasts. A work that ends in the very minute the
+ * furnace goes out is done.
+ */
+export function furnaceWorkRefusal(
+  run: AtFurnace,
+  minutes: number,
+): string | null {
+  const refusal = feedFurnaceRefusal(run);
+  if (refusal !== null) return refusal;
+  return furnaceHere(run)!.minutesLeft < minutes
+    ? "piec zgaśnie za wcześnie"
+    : null;
+}
+
+/**
  * The furnace a finished „Rozpal — piec” leaves: burning, with no embers beside the fire. Null where
  * it cannot be lit.
  */

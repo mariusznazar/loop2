@@ -22,7 +22,7 @@ import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
-import { fedFurnace, litFurnace } from "./furnace.js";
+import { fedFurnace, furnaceHere, litFurnace } from "./furnace.js";
 import type {
   Action,
   Backpack,
@@ -341,6 +341,9 @@ function landUse<T extends Landing>(
     case "craft": {
       const recipe = ITEMS[action.item].recipe;
       if (!recipe || recipe.uses.some((use) => backpack[use.item] < use.count))
+        return state;
+      // The minutes of the furnace are asked at the start alone: it may go out in this very minute.
+      if (recipe.workplace !== undefined && furnaceHere(state) === undefined)
         return state;
       const crafted = recipe.uses.reduce(
         (kept, use) => without(kept, use.item, use.count),

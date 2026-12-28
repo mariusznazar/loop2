@@ -71,6 +71,7 @@ import { enchantRefusal } from "./enchanting.js";
 import {
   feedFurnaceRefusal,
   furnaceHere,
+  furnaceWorkRefusal,
   lightFurnaceRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
@@ -665,6 +666,20 @@ function energyRefusal(run: RunView, action: Action): string | null {
     : null;
 }
 
+/**
+ * Why the furnace refuses the making of `item`, whose recipe `minutes` the character's branches and
+ * tool shorten as they shorten the action; null for a thing made anywhere.
+ */
+function workplaceRefusal(run: RunView, item: ItemId): string | null {
+  const recipe = ITEMS[item].recipe!;
+  if (recipe.workplace === undefined) return null;
+  const skills = skillsOn(run.character.skills, run.mapId);
+  return furnaceWorkRefusal(
+    run,
+    actionMinutes(recipe.minutes, "craft", skills, item, run.character),
+  );
+}
+
 /** The refusal of an action by combat, the world or the backpack; null where none of them refuses. */
 function worldRefusal(run: RunView, action: Action): string | null {
   const backpack = run.character.backpack;
@@ -777,7 +792,10 @@ function worldRefusal(run: RunView, action: Action): string | null {
       const piece = ITEMS[action.item].recipe!.uses.find(
         (use) => !holds(backpack, use),
       );
-      return piece === undefined ? null : lacking(backpack, piece);
+      return (
+        workplaceRefusal(run, action.item) ??
+        (piece === undefined ? null : lacking(backpack, piece))
+      );
     }
     case "tend":
       if (run.body.health >= BALANCE.body.startHealth) return "zdrowie pełne";
