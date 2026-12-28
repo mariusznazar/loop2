@@ -138,6 +138,42 @@ test("the player's pause keeps a change as it is seen, and it goes on afterwards
   assert.deepEqual(propsOf(scene.at(1225)), { "sticks.png": 0.75 });
 });
 
+test("the campfire and the furnace come and go at once, while a prop beside them is on its way", () => {
+  // decision: D-1012 "A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes at half of it, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once."
+  const { at } = sent().run.character;
+  const burning = {
+    campfires: [{ at, minutesLeft: 42 }],
+    furnace: { at, minutesLeft: 5, emberMinutesLeft: 0 },
+  };
+  const cold = {
+    campfires: [{ at, minutesLeft: 0 }],
+    furnace: { at, minutesLeft: 0, emberMinutesLeft: 0 },
+  };
+  // What stands with its opacity, none told for a whole one; the character is the one figure of layers.
+  const standing = (shown) =>
+    shown.things
+      .filter((thing) => !("layers" in thing))
+      .map((thing) => [fileOf(thing), thing.opacity]);
+  for (const [name, fires] of Object.entries({ burning, cold })) {
+    const bare = holding({});
+    const full = withRun(holding({ stick: 1 }), fires);
+    const scene = sceneOf(bare).read(1000, full);
+    const both = [
+      ["furnace.png", undefined],
+      ["fire.png", undefined],
+    ];
+    assert.deepEqual(standing(scene.at(1000)), both, name);
+    assert.deepEqual(
+      standing(scene.at(1075)),
+      [["sticks.png", 0.25], ...both],
+      name,
+    );
+    scene.read(2000, bare);
+    assert.deepEqual(standing(scene.at(2000)), [["sticks.png", undefined]]);
+    assert.deepEqual(standing(scene.at(2075)), [["sticks.png", 0.75]], name);
+  }
+});
+
 // --- at once ---------------------------------------------------------------------------------------
 
 test("the props stand at once at a first draw and after „Restart”, with nothing left of those before", () => {
