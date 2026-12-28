@@ -1,5 +1,5 @@
 /**
- * The kinds of the items, in the order the pick of a thing in the rule panel names them (D-1016),
+ * The kinds of the items, in the order the pick of a thing in the rule panel names them (D-1018),
  * each with its name for the player. Each row of `ITEMS` names one.
  */
 export const ITEM_GROUPS = {

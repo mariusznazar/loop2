@@ -64,7 +64,7 @@ export type ItemDef = {
    * number and no origin that another field of the data holds (D-487).
    */
   description: string;
-  /** The one kind of thing it is, under which the rule panel's pick of a thing sets it (D-1016). */
+  /** The one kind of thing it is, under which the rule panel's pick of a thing sets it (D-1018). */
   group: ItemGroupId;
   /** The event that reveals the item to the player. */
   revealedBy: Revelation;

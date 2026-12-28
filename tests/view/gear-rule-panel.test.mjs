@@ -191,7 +191,7 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
     assert.equal(cells()[0].getAttribute("aria-pressed"), "true");
     // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
     // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
-    // place, kind by kind (D-1016), in the order of the data within a kind: the weapons, the pocket
+    // place, kind by kind (D-1018), in the order of the data within a kind: the weapons, the pocket
     // items, then the clothing and the shield, the hatchet, a pocket item too, and the item of „Plecy”,
     // the last row of the data (D-456, D-458).
     const names = [];

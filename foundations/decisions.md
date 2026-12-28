@@ -11764,7 +11764,7 @@ himself, the pick shows the kind of the thing the rule then holds.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-288 · derives from D-1016
+- **Relations:** derives from D-288 · derives from D-1018
 - **Verification:** No invariant and no test checks that the pick of actions and the pick of a thing
   hold no row of recent picks. An agent compares a change with that part:
   - complies: the pick of actions of a game with every action discovered holding the names of its
@@ -12106,7 +12106,7 @@ A condition writes into a rule just added (D-988) only „Zbierz”, „Odłup�
 *Rationale:* The player compares the price of a furnace with that of a campfire in the same words and the same place, and the price names every piece the work uses up.
 *Rejected:* unknown
 
-### D-1016 — How does the pick of a thing in the rule panel group the things?
+### D-1018 — How does the pick of a thing in the rule panel group the things?
 
 Where an action or a condition of a rule takes a thing as its target and the pick shows more than
 eight things, the greyed ones counted, the pick sets them in named groups by kind, such as food,

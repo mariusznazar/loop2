@@ -1,4 +1,4 @@
-// The pick of a thing in the editing of a rule (D-1016, D-299) on jsdom through
+// The pick of a thing in the editing of a rule (D-1018, D-299) on jsdom through
 // tests/view/page-document.mjs (D-264): the field of the search, the names of the kinds, the things of
 // one kind, and what the typed text keeps. The expected names are written out by hand from the data of
 // the items. The look, the columns and the touch targets are the browser check's (D-88).
@@ -127,7 +127,7 @@ const TARGET = "Cel czynności";
 // Breaks: a pick that stands as one long list, names of kinds in another order, another kind than that
 // of the held thing shown on open, or a field that takes the cursor by itself.
 test("the pick of more than eight things holds a search field, the names of the kinds in a row and the things of the kind of the held thing", async () => {
-  // decision: D-1016 "The names of the kinds stand in a row with the things of one kind under them, and when the pick opens, the kind of the thing the rule holds is shown."
+  // decision: D-1018 "The names of the kinds stand in a row with the things of one kind under them, and when the pick opens, the kind of the thing the rule holds is shown."
   // decision: D-299 "The pick of a thing in the rule panel holds a search field where it shows more than eight things, the greyed ones counted, and none where it shows eight or fewer"
   await withPage(async (page) => {
     const at = await panel(page, stockOf("stick"), EXPLORE);
@@ -156,7 +156,7 @@ test("the pick of more than eight things holds a search field, the names of the 
 
 // Breaks: a name of a kind that changes the rule, or that does not change the things shown.
 test("a click on the name of a kind shows its things and changes no rule", async () => {
-  // decision: D-1016 "The names of the kinds stand in a row with the things of one kind under them"
+  // decision: D-1018 "The names of the kinds stand in a row with the things of one kind under them"
   await withPage(async (page) => {
     const at = await panel(page, stockOf("stick"), EXPLORE);
     await at.openCondition();
@@ -309,7 +309,7 @@ test("after a change of the kind of the condition or of the action the field is 
 // Breaks: a field or a kind of a deleted or moved away condition carried over to the pick of the one
 // that takes its place in the list.
 test("when another condition comes under the open pick, the field is empty and the kind of its thing is shown", async () => {
-  // decision: D-1016 "The names of the kinds stand in a row with the things of one kind under them, and when the pick opens, the kind of the thing the rule holds is shown"
+  // decision: D-1018 "The names of the kinds stand in a row with the things of one kind under them, and when the pick opens, the kind of the thing the rule holds is shown"
   const two = {
     connective: "all",
     parts: [stockOf("berry"), stockOf("spear")],
@@ -358,7 +358,7 @@ test("a deletion of another row of the list keeps the typed text", async () => {
 // things the typed text keeps.
 test("the field and the kinds stand over more than eight things, the greyed ones counted, and over no fewer", async () => {
   // decision: D-299 "The pick of a thing in the rule panel holds a search field where it shows more than eight things, the greyed ones counted, and none where it shows eight or fewer"
-  // decision: D-1016 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
+  // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   const eight = [
     "stick",
     "berry",

@@ -1,5 +1,5 @@
 // What a case of another part of the rule panel does with the pick of a thing that shows one kind at a
-// time (D-1016): show the kind of a thing before it presses or reads its cell, or walk every kind. A
+// time (D-1018): show the kind of a thing before it presses or reads its cell, or walk every kind. A
 // pick of a thing that stands as one list is left as it is.
 import { press } from "./page-document.mjs";
 import { ITEM_GROUPS } from "../../dist/browser/sim/data/item-groups.js";

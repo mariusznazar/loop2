@@ -1569,7 +1569,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
 // Catches an item set under another kind than the task's table gives it. A thing added later is not
 // listed here; the type of a row asks a kind of it.
 test("each item stands under its one kind", () => {
-  // decision: D-1016 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
+  // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   for (const [group, label, ids] of [
     ["food", "Jedzenie", "berry driedBerry mushroom"],
     ["healing", "Leczenie", "bandage poultice"],

@@ -1,5 +1,5 @@
 /**
- * The pick of a thing an action or a condition of a rule takes as its target (D-1016, D-299): a pick
+ * The pick of a thing an action or a condition of a rule takes as its target (D-1018, D-299): a pick
  * of more than eight things stands under a search field and the names of the kinds, one kind at a
  * time; a shorter one is one list. Nothing runs when the module is imported.
  */
@@ -11,7 +11,7 @@ import { GroupPills, PickGrid, type Describe } from "./pick-grid.js";
 import type { RulePickCell } from "./rule-picks.js";
 import { SearchField } from "./search-field.js";
 
-/** The most things a pick shows as one list, the greyed ones counted (D-1016). */
+/** The most things a pick shows as one list, the greyed ones counted (D-1018). */
 const PLAIN_PICK_SIZE = 8;
 
 const groupOf = (cell: RulePickCell<string>): ItemGroupId =>
