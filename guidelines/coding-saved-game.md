@@ -170,8 +170,7 @@ w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
 symulacja czyta jego własność; tempo z zamkniętej
 listy, liczbę pól planszy każdej mapy i kafelek jej pieca, za którymi idzie
 symulacja, więc przebieg mapy ma `furnace` równe `null` dokładnie na mapie,
-której dane nie stawiają pieca (D-991); minut żaru pieca jest najwyżej tyle,
-ile piec trzyma żar (D-993); przedmiot
+której dane nie stawiają pieca (D-991); przedmiot
 w miejscu wyposażenia, do którego pasuje, bo symulacja czyta przedmiot miejsca
 jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
 egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,

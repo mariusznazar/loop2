@@ -5,7 +5,6 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
-import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
@@ -1525,8 +1524,8 @@ function madeHereCounts(
 
 /**
  * The furnace of a map run: none exactly on a map whose data place none (D-991), else one on the
- * tile the data give it, with embers only while it does not burn and no longer than a furnace keeps
- * them (D-993).
+ * tile the data give it, with embers only while it does not burn. How long the embers last is a
+ * number of the data, so no upper bound is compared (D-386).
  */
 function furnace(value: unknown, map: MapDef): Furnace | null {
   if (!map.furnace) {
@@ -1538,7 +1537,7 @@ function furnace(value: unknown, map: MapDef): Furnace | null {
   if (!sameHex(at, offsetToAxial(map.furnace.col, map.furnace.row))) refuse();
   const minutesLeft = count(read.minutesLeft);
   const emberMinutesLeft = count(read.emberMinutesLeft);
-  if (emberMinutesLeft > (minutesLeft > 0 ? 0 : FURNACE.emberMinutes)) refuse();
+  if (minutesLeft > 0 && emberMinutesLeft > 0) refuse();
   return { at, minutesLeft, emberMinutesLeft };
 }
 
