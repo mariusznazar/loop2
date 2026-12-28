@@ -117,7 +117,7 @@ test("the initial test run takes as many test files at once as the configuration
 });
 
 test("a run gives each change the outcome and the tests, in their order, that the runner of the package gives", (t) => {
-  // decision: D-94 "The initial test run takes several test files at once"
+  // decision: D-94 "Each mutant is tried with its test files in the order the TAP runner of the tool lists them"
   // The first file and the last take longest, so whichever way the files are listed, they end in
   // another order than they start in.
   const slow = `if (${IN_INITIAL_RUN}) await wait(800);`;
