@@ -1093,6 +1093,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 test("each action names its group and each condition its group in the pick", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
+  // decision: D-290 "„Rozpal latarenką — ognisko” stands right after both „Skrzesaj” in Ogień."
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
@@ -1114,6 +1115,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["lightItem", "fire"],
       ["flintCampfire", "fire"],
       ["flintItem", "fire"],
+      ["lanternCampfire", "fire"],
       ["feedCampfire", "fire"],
       ["lightFurnace", "fire"],
       ["feedFurnace", "fire"],
@@ -1450,6 +1452,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "ore",
     "pickaxe",
     "whetstone",
@@ -1632,6 +1635,8 @@ test("every kind kept piece by piece draws each number of its row from an interv
     clothing: ["insulation", "minutes"],
     shield: ["reduction", "blows"],
     tool: ["shortening", "uses"],
+    // The lantern's minutes are a starting value that no draw changes (D-1012, D-469).
+    lamp: ["minutes"],
   };
   for (const [id, item] of Object.entries(ITEMS)) {
     if (item.keeping === "counted") {
@@ -1939,6 +1944,7 @@ test("every item of a resource takes its words from the resource, and every item
         "hideShield",
         "stoneHatchet",
         "flint",
+        "lantern",
         "hideCarrier",
         "pickaxe",
         "whetstone",
@@ -2003,6 +2009,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       hideShield: ["feminine", "tarczę ze skóry", "tarczą ze skóry"],
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
       flint: ["neuter", "krzesiwo", "krzesiwem"],
+      lantern: ["feminine", "latarenkę", "latarenką"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
       ore: ["feminine", "rudę", "rudą"],
       pickaxe: ["masculine", "kilof", "kilofem"],
@@ -2108,6 +2115,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craftCampfire" },
           { action: "feedCampfire" },
           { action: "dismantleCampfire" },
+          { action: "lanternCampfire" },
           { action: "craft", item: "firewood" },
           { action: "craft", item: "torch" },
         ],
@@ -2189,7 +2197,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       [
         "Rzucanie czaru Płomyk",
-        [{ action: "lightCampfire" }, { action: "lightItem" }],
+        [
+          { action: "lightCampfire" },
+          { action: "lightItem" },
+          { action: "craft", item: "lantern" },
+        ],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
       ["Rzucanie czaru Iskra", [{ action: "spark" }]],
@@ -2748,6 +2760,13 @@ const ROWS = [
     conditions: [],
     items: [],
   },
+  {
+    // D-1013: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”.
+    event: { kind: "met", archetype: "cook" },
+    actions: ["lanternCampfire"],
+    conditions: [],
+    items: ["lantern"],
+  },
   ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
     // Each item with the revealed tile that holds it; the tile of ore brings „Odłup” too.
     event: { kind: "tileHolds", item },
@@ -2875,6 +2894,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "ore",
     "pickaxe",
     "whetstone",
