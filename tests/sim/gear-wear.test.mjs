@@ -533,7 +533,7 @@ test("„Załóż” uses nothing up and costs no nature energy, so it has no pr
   });
 });
 
-test("the targets of „Załóż” are the items whose row names a place of the gear, today the sixteen the data give, and follow the rows", () => {
+test("the targets of „Załóż” are the items whose row names a place of the gear, today the seventeen the data give, and follow the rows", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
