@@ -8,9 +8,9 @@ import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
+import { equipped } from "./equipping.js";
 import {
   campfireLightCount,
-  equipped,
   flintLightCount,
   natureEnergyCost,
 } from "./program.js";

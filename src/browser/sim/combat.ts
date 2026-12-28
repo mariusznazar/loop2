@@ -24,9 +24,9 @@ import {
   chooseCombatRule,
   combatDamage,
   conditionHolds,
-  equipped,
   type RunView,
 } from "./program.js";
+import { equipped } from "./equipping.js";
 import { putOn } from "./pieces.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
 import { skillsOn } from "./understanding.js";
