@@ -248,7 +248,7 @@ const groupCount = (program) => program.groups.length;
 // D-180. Catches the section missing
 // from Programy, standing under the rules or above the name, and standing on the screen of a map run.
 test("Programy holds the trip plan between the program's name and its rules; the screen of a map run holds none", async () => {
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   // decision: D-307 "Where both lists of the trip plan are empty, its folded line on Programy reads „Plan wyprawy: pusty”"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule(), "programs");
@@ -297,8 +297,8 @@ test("Programy holds the trip plan between the program's name and its rules; the
 // section carried from one program to the next with its folding.
 test("an edit of the trip plan on Programy goes to the program shown, and another program's section stands folded", async () => {
   // decision: D-179 "The trip plan is a field of the program"
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
-  // decision: D-182 "The program of a new game and a newly created program have both trip lists empty"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty"
   // decision: D-307 "Where both lists of the trip plan are empty, its folded line on Programy reads „Plan wyprawy: pusty”"
   await withPage(async (page) => {
     const game = await wiredPanel(
@@ -674,7 +674,7 @@ test("a switch of the character after the copy's group was folded shows the new 
 // D-164, D-294. A restart carries on the copy of its map run, so the folds of that copy stay. Catches a
 // memory of the copy cleared at every start of a map run, the restart included.
 test("a restart keeps the folds of the copy it carries on", async () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included"
   // decision: D-294 "Which rule groups are folded lasts in the page's memory while the player moves between screens"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule(), "run", createFolding());
@@ -695,8 +695,8 @@ test("a restart keeps the folds of the copy it carries on", async () => {
 // D-166, D-167. Catches a list missing its program or the last
 // program left deletable.
 test("a new game's panel lists „Program”, shows it, and „Usuń” is disabled", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
-  // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
+  // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new map program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
+  // decision: D-167 "The last map program stays on the list, „Usuń” leaving it in place"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   await withPage(async (page) => {
     const game = await wiredPanel(page);
@@ -714,7 +714,7 @@ test("a new game's panel lists „Program”, shows it, and „Usuń” is disab
 // D-167, D-169: „Nowy program” shows the new program. Catches the panel staying on
 // the old program and an editor edit landing in a program other than the one shown.
 test("„Nowy program” shows „Program 2”, makes „Usuń” active, and the editor edits program 2", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
+  // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new map program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   // decision: D-304 "The button that adds a rule group reads „+ grupa” and stands under the rule groups, in the notation of „+ reguła”, at the foot of the list."
   await withPage(async (page) => {
@@ -808,7 +808,7 @@ test("the name field leaves without saving at „Zmień nazwę” again and at a
 // Catches the panel left on a deleted program and the last program deleted.
 test("„Usuń” of the shown program shows the first program of the list, and is disabled with one left", async () => {
   // decision: D-384 "Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list"
-  // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
+  // decision: D-167 "The last map program stays on the list, „Usuń” leaving it in place"
   await withPage(async (page) => {
     const game = await wiredPanel(page);
     await click(actionButton(game.root, "Nowy program"));
@@ -841,7 +841,7 @@ test("„Usuń” of the shown program shows the first program of the list, and 
 // the list, rename or delete offered for the copy, counts beside a saved program during a map run,
 // a pick changing the game state, and an edit reaching the wrong program.
 test("during a map run the copy stands first and is shown with counts; a saved program picked shows none and takes its own edits", async () => {
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list"
   // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
   // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
@@ -1045,7 +1045,7 @@ test("the drag of a whole row of a saved program edits that program and carries 
 // D-212, a loaded map run's copy open to editing. Catches a
 // game built on a state with a map run showing a saved program instead of the copy.
 test("a panel whose first state holds a map run shows the copy, as after a load", async () => {
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list"
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
@@ -1062,7 +1062,7 @@ test("a panel whose first state holds a map run shows the copy, as after a load"
 // program, dropping the counts or putting them beside another program.
 test("„Restart” and a death show the copy with counts; „Zakończ” shows the copy's program with them", async () => {
   // decision: D-93 "Before the game's first manual map run the rules show no counts; after a manual map run ends in death or in a completion its counts remain beside the copy's rules, and after „Zakończ” beside the rules of the program the copy belongs to"
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list"
   // decision: D-173 "„Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and leaves the map run as it was"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule());
@@ -1353,7 +1353,7 @@ test("a copy with no unsaved changes whose program was changed reads the short l
 // D-171, D-169. Catches an empty or wrong first value of the field, a
 // refused name saved, and the panel leaving the copy or keeping the old program number.
 test("„Zapisz jako nowy program” offers the first free name, refuses a taken one, and the copy then belongs to the new program", async () => {
-  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last"
+  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the map program assigned to the character"
   // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length"
   await withPage(async (page) => {
     const game = await editedCopyGame(page);
@@ -1447,7 +1447,7 @@ test("Zapisz of the name field is the small main button of its form, for „Zmie
 // D-171, D-169. Catches the suggestion ignoring the names taken, the field staying
 // open after the copy lost its changes, and the same action not leaving the field.
 test("„Zapisz jako nowy program” suggests „Program 3” beside „Program 2”, and its field leaves at the same action again", async () => {
-  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last"
+  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the map program assigned to the character"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
@@ -1613,7 +1613,7 @@ function runOnSecondProgram() {
 // second time as a saved program, a mark of unsaved changes missing or left after the discard, and
 // a pick of the top position that does not bring back the copy with its changes.
 test("the list holds the program the character plays at its top, once, marked while it has unsaved changes", async () => {
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list"
   await withPage(async (page) => {
     const game = await wiredPanel(page, runOnSecondProgram());
     const list = programList(game.root);
@@ -1657,7 +1657,7 @@ test("a program deleted during a map run stays at the top of the list under the 
 // D-384, D-166. Catches „Usuń” of the program shown opening the program the character plays as a
 // saved one, which has no position on the list, and the focus lost with the „Usuń” that goes.
 test("„Usuń” of the program shown, where the first of the list is the one the character plays, shows it at the top position with its unsaved changes", async () => {
-  // decision: D-384 "On the screen of a map run, where that first program is the one the copy belongs to, the panel shows the copy"
+  // decision: D-384 "On the screen of a map run, where that program is the one the copy belongs to, the panel shows the copy"
   // decision: D-166 "The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program"
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
@@ -1753,7 +1753,7 @@ const WAITING = [
 // the copy's buttons still standing, the sentence missing, and an edit reaching the copy.
 for (const [stage, shape] of WAITING) {
   test(`Programy beside a map run ${stage} shows the saved program, with the sentence above the editor and no list, copy or switch`, async () => {
-    // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
+    // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone"
     // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
     await withPage(async (page) => {
       const started = send(gameWithRule(), SENT, REAL_MS).state;
@@ -1793,7 +1793,7 @@ for (const [stage, shape] of WAITING) {
 
 // Catches the sentence standing with no map run to name, and standing on after „Zakończ”.
 test("the sentence stands only while the game state holds a map run: not before a send, gone after „Zakończ”", async () => {
-  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
+  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule(), "programs");
     assert.deepEqual(runNotes(game.root), []);
@@ -1807,7 +1807,7 @@ test("the sentence stands only while the game state holds a map run: not before 
 // Catches the panel of a map run's screen losing the copy's section, or taking the sentence of
 // Programy: the sentence belongs to the other screen, where the copy is not shown.
 test("the panel of a map run's screen holds the sentence of Programy nowhere", async () => {
-  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
+  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithTwoPrograms());

@@ -1,5 +1,7 @@
 import { noFaults, rejudgedFaults } from "./fault-marks.js";
 import type { GameResult } from "./game.js";
+import { newCampProgram } from "./camp-programs.js";
+import { CAMP_PROGRAM_NAME } from "./data/camp-programs.js";
 import { checkProgram } from "./program-check.js";
 import { numberedGroup } from "./numbered-group.js";
 import type { GameEvent } from "./run.js";
@@ -12,6 +14,7 @@ import type {
   Program,
   ProgramId,
   ProgramCopy,
+  ProgramKind,
   ProgramNameCheck,
   SavedProgram,
 } from "./types.js";
@@ -84,30 +87,56 @@ export function programById(
     : programs.find((saved) => saved.id === id);
 }
 
+/** The programs of one kind, in the order of the list. */
+export function programsOfKind(
+  programs: readonly SavedProgram[],
+  kind: ProgramKind,
+): SavedProgram[] {
+  return programs.filter((saved) => saved.kind === kind);
+}
+
+/** The map program of the list numbered `id`, or undefined where none is or the number is a camp program's. */
+export function mapProgramById(
+  programs: readonly SavedProgram[],
+  id: ProgramId | null | undefined,
+): SavedProgram | undefined {
+  return programById(programsOfKind(programs, "map"), id);
+}
+
 /**
- * The program a character with no pick and no program used last goes with (D-170): the program
- * with which a character last entered a map while it is on the list, or else the first of the list.
+ * The program suggested to a character with no map program assigned (D-170): the program
+ * with which a character last entered a map while it is on the list, or else the first map program of
+ * the list.
  */
 export function teamProgram(state: GameState): SavedProgram {
   return (
-    programById(state.programs, state.lastEnteredProgram) ?? state.programs[0]
+    mapProgramById(state.programs, state.lastEnteredProgram) ??
+    programsOfKind(state.programs, "map")[0]
   );
 }
 
 /**
- * The program a character enters a map with when the send names none (D-170): the first still on
- * the list of the program picked for that character in the card „Wyślij na wyprawę” of the page of
- * a map, the character's program used last, the program with which a character last entered a map
- * and the first program of the list.
+ * The map program of a character, with which it enters a map when the send names none (D-170): the one
+ * assigned to it while it is on the list, or else the suggested one.
  */
 export function rowProgram(
   state: GameState,
   characterId: CharacterId,
 ): SavedProgram {
   return (
-    programById(state.programs, state.pickedPrograms[characterId]) ??
-    programById(state.programs, state.lastUsedPrograms[characterId]) ??
+    mapProgramById(state.programs, state.mapPrograms[characterId]) ??
     teamProgram(state)
+  );
+}
+
+/** The camp program assigned to a character, or undefined where it has none, such as after its deletion. */
+export function campProgramOf(
+  state: GameState,
+  characterId: CharacterId,
+): SavedProgram | undefined {
+  return programById(
+    programsOfKind(state.programs, "camp"),
+    state.campPrograms[characterId],
   );
 }
 
@@ -166,14 +195,20 @@ export function programName(
   return taken ? { ok: false, reason: "taken" } : { ok: true, name };
 }
 
-/** „Program n” for the smallest n from 2 that no program's name takes, letter case ignored. */
+/**
+ * The name of a new program, on a list where no program has it, letter case ignored: „Program n” for
+ * the smallest free n from 2, and of a camp program „Obóz”, else „Obóz n” for the same n.
+ */
 export function suggestedProgramName(
   programs: readonly SavedProgram[],
+  kind: ProgramKind = "map",
 ): string {
   const taken = new Set(programs.map((saved) => saved.name.toLowerCase()));
+  const base = kind === "camp" ? CAMP_PROGRAM_NAME : FIRST_PROGRAM_NAME;
+  if (kind === "camp" && !taken.has(base.toLowerCase())) return base;
   let n = 2;
-  while (taken.has(`program ${n}`)) n += 1;
-  return `Program ${n}`;
+  while (taken.has(`${base} ${n}`.toLowerCase())) n += 1;
+  return `${base} ${n}`;
 }
 
 function requireProgram(
@@ -189,12 +224,31 @@ function requireProgram(
   return saved;
 }
 
+/** `requireProgram`, and throws on a program of the other kind too. */
+function requireProgramOfKind(
+  state: GameState,
+  programId: ProgramId,
+  kind: ProgramKind,
+  operation: string,
+): SavedProgram {
+  const saved = requireProgram(state, programId, operation);
+  if (saved.kind !== kind)
+    throw new Error(
+      `${operation}: program ${String(programId)} is no ${kind} program`,
+    );
+  return saved;
+}
+
 /**
- * Creates a program with the suggested name, the next program number and one empty rule group
- * „Grupa 1” under „Zawsze”, at the end of the list. The caller finds its number as the last
+ * Creates a program of `kind` with the suggested name and the next program number at the end of the
+ * list: a map program with one empty rule group „Grupa 1” under „Zawsze”, a camp program with the
+ * content `newCampProgram` gives. The caller finds its number as the last
  * program of the new list, or as the previous `nextProgramId`.
  */
-export function createProgram(state: GameState): GameResult {
+export function createProgram(
+  state: GameState,
+  kind: ProgramKind = "map",
+): GameResult {
   return {
     state: {
       ...state,
@@ -202,8 +256,12 @@ export function createProgram(state: GameState): GameResult {
         ...state.programs,
         {
           id: state.nextProgramId,
-          name: suggestedProgramName(state.programs),
-          program: emptyProgram(),
+          name: suggestedProgramName(state.programs, kind),
+          kind,
+          program:
+            kind === "camp"
+              ? newCampProgram(state.understanding)
+              : emptyProgram(),
           contentRevision: 0,
         },
       ],
@@ -227,7 +285,7 @@ export function freeName(taken: ReadonlySet<string>, name: string): string {
 }
 
 /**
- * Appends programs to the end of the list, in order, each with the next program number
+ * Appends map programs to the end of the list, in order, each with the next program number
  * (`nextProgramId` rises by their count, D-165). Each name is numbered against the list including
  * the programs appended before it (D-169). Nothing else of the state changes. Its caller is
  * `keepCopy` in `kept-copy.ts`, which appends the one program a closed map run's copy becomes.
@@ -243,7 +301,13 @@ export function appendPrograms<
   for (const { name, program } of read) {
     const named = freeName(taken, name);
     taken.add(named.toLowerCase());
-    appended.push({ id, name: named, program, contentRevision: 0 });
+    appended.push({
+      id,
+      name: named,
+      kind: "map",
+      program,
+      contentRevision: 0,
+    });
     id += 1;
   }
   return {
@@ -255,7 +319,7 @@ export function appendPrograms<
 
 /**
  * „Kopiuj” (D-167): appends to the end of the list a new program holding the saved content of the
- * program numbered `programId`, with the next program number (D-165) and the content revision 0
+ * program numbered `programId` and its kind, with the next program number (D-165) and the content revision 0
  * (D-442), named as `freeName` gives it against the list (D-169), so the program it makes from „Las”
  * is „Las (2)” and the one it makes from „Las (2)” is „Las (2) (2)”. The two programs share no record that an
  * act on one changes. The caller finds the new program's number as the previous `nextProgramId`. Throws on
@@ -277,6 +341,7 @@ export function copyProgram(
         {
           id: state.nextProgramId,
           name: freeName(taken, copied.name),
+          kind: copied.kind,
           program: copied.program,
           contentRevision: 0,
         },
@@ -311,9 +376,17 @@ export function renameProgram(
   };
 }
 
+/** Whether `saved` is the only map program of the list, which cannot be deleted (D-167). */
+export function isLastMapProgram(
+  programs: readonly SavedProgram[],
+  saved: SavedProgram,
+): boolean {
+  return saved.kind === "map" && programsOfKind(programs, "map").length === 1;
+}
+
 /**
- * Deletes the program numbered `programId`; throws on a program not on the list and while the list
- * holds one program. Where the map run's copy belongs to it, the copy's number becomes none and the
+ * Deletes the program numbered `programId`; throws on a program not on the list and on the last map
+ * program; the last camp program goes as any other. Where the map run's copy belongs to it, the copy's number becomes none and the
  * copy keeps the name the program had; where the counts stand beside it after „Zakończ”, they are
  * cleared, and the entries of the faults with them. Records that name it find no program from then on.
  */
@@ -322,8 +395,8 @@ export function deleteProgram(
   programId: ProgramId,
 ): GameResult {
   const deleted = requireProgram(state, programId, "deleteProgram");
-  if (state.programs.length === 1)
-    throw new Error("deleteProgram: the last program of the list stays");
+  if (isLastMapProgram(state.programs, deleted))
+    throw new Error("deleteProgram: the last map program of the list stays");
   const run = state.run;
   const copyLosesProgram = run !== null && run.copy.programId === programId;
   const countsLoseProgram = state.countsProgram === programId;
@@ -350,7 +423,7 @@ export function deleteProgram(
 
 /**
  * Replaces the content of the program numbered `programId`, checked against the resources of every
- * map; throws on a program not on the list and on a program outside the closed lists. Where the
+ * map; throws on a program not on the list and on a program outside the closed lists of its kind. Where the
  * counts stand beside that program after „Zakończ”, they are reconciled with the new content. It
  * never changes the map run, its copy, its streak, its beaten attacks or its counts during one.
  */
@@ -360,7 +433,7 @@ export function editProgram(
   program: Program,
 ): GameResult {
   const edited = requireProgram(state, programId, "editProgram");
-  const checked = checkProgram(program, null, edited.program);
+  const checked = checkProgram(program, null, edited.program, edited.kind);
   return {
     state: rejudgedFaults({
       ...state,
@@ -373,28 +446,55 @@ export function editProgram(
   };
 }
 
+function requireCharacter(
+  state: GameState,
+  characterId: CharacterId,
+  operation: string,
+): void {
+  if (!state.team.characters.some((listed) => listed.id === characterId))
+    throw new Error(
+      `${operation}: no character ${String(characterId)} in the team`,
+    );
+}
+
 /**
- * Picks the program a character enters a map with, in the card „Wyślij na wyprawę” of the page of a
- * map (D-170), kept until that character is sent; throws on a character not in the team and on a
- * program not on the list.
+ * Assigns a map program to a character, on the screen Postać or in the card „Wyślij na wyprawę” of the
+ * page of a map (D-170). A map run or an earning loop going on keeps its own copy. Throws on a character
+ * not in the team, on a program not on the list and on a camp program.
  */
 export function pickProgram(
   state: GameState,
   characterId: CharacterId,
   programId: ProgramId,
 ): GameResult {
-  if (!state.team.characters.some((listed) => listed.id === characterId))
-    throw new Error(
-      `pickProgram: no character ${String(characterId)} in the team`,
-    );
-  requireProgram(state, programId, "pickProgram");
+  requireCharacter(state, characterId, "pickProgram");
+  requireProgramOfKind(state, programId, "map", "pickProgram");
   return {
     state: {
       ...state,
-      pickedPrograms: { ...state.pickedPrograms, [characterId]: programId },
+      mapPrograms: { ...state.mapPrograms, [characterId]: programId },
     },
     events: [],
   };
+}
+
+/**
+ * Assigns a camp program to a character, or none where `programId` is null (D-170). Throws on a
+ * character not in the team, on a program not on the list and on a map program.
+ */
+export function pickCampProgram(
+  state: GameState,
+  characterId: CharacterId,
+  programId: ProgramId | null,
+): GameResult {
+  requireCharacter(state, characterId, "pickCampProgram");
+  const campPrograms = { ...state.campPrograms };
+  if (programId === null) delete campPrograms[characterId];
+  else {
+    requireProgramOfKind(state, programId, "camp", "pickCampProgram");
+    campPrograms[characterId] = programId;
+  }
+  return { state: { ...state, campPrograms }, events: [] };
 }
 
 /** The counts of a copy that has not yet fired: every rule of `program` at zero. */
@@ -519,7 +619,7 @@ export function saveCopyIntoProgram(state: GameState): GameResult {
 /**
  * Saves the map run's copy as a new program named by `programName` for `text`, at the end of the
  * list with the next program number and the copy's content. The copy takes the new program's number
- * and its base becomes the copy; the character's program used last becomes the new program. The
+ * and its base becomes the copy; the character's map program becomes the new program. The
  * copy's content, the streak, the beaten attacks and the counts stay, and this is no switch.
  * Allowed also in a map run ended in death or a completion and with the copy's program gone. Throws
  * without a map run, without unsaved changes and on a refused name.
@@ -545,12 +645,13 @@ export function saveCopyAsNewProgram(
         {
           id,
           name: checked.name,
+          kind: "map",
           program: run.copy.program,
           contentRevision: 0,
         },
       ],
       nextProgramId: id + 1,
-      lastUsedPrograms: { ...state.lastUsedPrograms, [run.character.id]: id },
+      mapPrograms: { ...state.mapPrograms, [run.character.id]: id },
       run: {
         ...run,
         copy: {
@@ -585,11 +686,11 @@ export function discardCopyChanges(state: GameState): GameResult {
  * Switches the character of the map run to the program numbered `programId`: the map run gets a
  * fresh copy record of that program, the streak and the beaten attacks become 0, nothing made
  * there counts any more (D-131), every count of the new copy's rules starts from zero and the
- * character's program used last becomes it. The seed, the minute, the map, the body, the backpack
+ * character's map program becomes it. The seed, the minute, the map, the body, the backpack
  * with its pieces, the action in progress and the pause, a pause at a discovery included, stay. The
  * entries of the faults of rules go, and a contradiction of the new copy begins one. A streak above zero is reported as its loss, at the map
  * run's minute. Throws without a map run, with a map run ended in death or
- * a completion, on a program not on the list and on the program the copy belongs to.
+ * a completion, on a program not on the list, on a camp program and on the program the copy belongs to.
  */
 export function switchProgram(
   state: GameState,
@@ -597,7 +698,7 @@ export function switchProgram(
 ): GameResult {
   const run = requireMapRun(state, "switchProgram");
   if (mapRunEnded(run)) throw new Error("switchProgram: the map run has ended");
-  const chosen = requireProgram(state, programId, "switchProgram");
+  const chosen = requireProgramOfKind(state, programId, "map", "switchProgram");
   if (run.copy.programId === programId)
     throw new Error("switchProgram: the copy already belongs to that program");
   return {
@@ -605,10 +706,7 @@ export function switchProgram(
       ...state,
       ruleCounts: zeroCounts(chosen.program),
       ruleFaults: noFaults(),
-      lastUsedPrograms: {
-        ...state.lastUsedPrograms,
-        [run.character.id]: chosen.id,
-      },
+      mapPrograms: { ...state.mapPrograms, [run.character.id]: chosen.id },
       run: {
         ...nothingCounted(run),
         copy: {

@@ -51,8 +51,20 @@ function twoPrograms(records = {}, game = withEdgeSolved(newKnowingGame())) {
   return {
     ...team.state,
     programs: [
-      { id: 1, name: "Program", program: EXPLORING, contentRevision: 0 },
-      { id: 3, name: "Las", program: WANDER_FIRST, contentRevision: 0 },
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: EXPLORING,
+        contentRevision: 0,
+      },
+      {
+        id: 3,
+        name: "Las",
+        kind: "map",
+        program: WANDER_FIRST,
+        contentRevision: 0,
+      },
     ],
     nextProgramId: 4,
     ...records,
@@ -64,18 +76,18 @@ test("a new game holds program 1, „Program”, with the empty rule group „Gr
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   const state = newGame();
   assert.deepEqual(state.programs, [
-    { id: 1, name: "Program", program: EMPTY, contentRevision: 0 },
+    { id: 1, name: "Program", kind: "map", program: EMPTY, contentRevision: 0 },
   ]);
   assert.equal(state.nextProgramId, 2);
-  assert.deepEqual(state.pickedPrograms, {});
-  assert.deepEqual(state.lastUsedPrograms, {});
+  assert.deepEqual(state.mapPrograms, {});
+  assert.deepEqual(state.campPrograms, {});
   assert.equal(state.lastEnteredProgram, null);
   assert.equal(state.countsProgram, null);
 });
 
 // D-164: an edit during a map run goes into the copy; the program it was taken from stays.
 test("an edit during a map run leaves program 1 as it was while the map run carries out the edited copy", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   // Exploration lasts 20 minutes from minute 0, so the next rule is picked at minute 20.
   let state = advanceMinutes(sent(), 5).state;
@@ -96,13 +108,13 @@ test("an edit during a map run leaves program 1 as it was while the map run carr
 });
 
 // D-164, D-170: a send takes a copy of the program passed and records it for the character.
-test("a send with a program number carries out a copy of that program, whose base is its content, makes it the character's program used last and the one entered with last, and clears the character's pick", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+test("a send with a program number carries out a copy of that program, whose base is its content, makes it the character's map program and the one entered with last, and leaves the other characters' programs", () => {
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
-  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the program a character used last, the program picked for a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
+  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the map program and the camp program assigned to a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
   // decision: D-93 "The count starts from zero at the start of each manual map run, a map run restart included, at a switch of the character to another program, and when the program rule's condition or action changes; it survives reordering the rule, moving it to another rule group, changing its group's condition or name, and a save of the copy"
-  const state = twoPrograms({ pickedPrograms: { 1: 1, 2: 1 } });
+  const state = twoPrograms({ mapPrograms: { 1: 1, 2: 1 } });
   const { run, ...records } = send(
     state,
     { mapId: MAP_ID, characterId: 1, programId: 3 },
@@ -115,8 +127,7 @@ test("a send with a program number carries out a copy of that program, whose bas
     base: WANDER_FIRST,
   });
   assert.deepEqual(run.current.activity.action, { kind: "wander" });
-  assert.deepEqual(records.pickedPrograms, { 2: 1 });
-  assert.deepEqual(records.lastUsedPrograms, { 1: 3 });
+  assert.deepEqual(records.mapPrograms, { 1: 3, 2: 1 });
   assert.equal(records.lastEnteredProgram, 3);
   assert.deepEqual(records.programs, state.programs);
   assert.deepEqual(records.ruleCounts, { 1: 1, 2: 0 });
@@ -136,38 +147,23 @@ test("a send refuses a program number not on the list, a deleted program's inclu
 });
 
 // D-170: the program a headquarters row stands on, which a send without a number takes.
-test("a send without a program number takes the first still on the list of the row's pick, the character's program used last, the program entered with last and the first program", () => {
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
+test("a send without a program number takes the first still on the list of the map program assigned to the character, the program entered with last and the first program", () => {
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
   const variants = [
     ["no record", {}, 1],
     ["entered with last", { lastEnteredProgram: 3 }, 3],
     ["entered with last, deleted", { lastEnteredProgram: 2 }, 1],
     [
-      "used last before entered with last",
-      { lastUsedPrograms: { 1: 3 }, lastEnteredProgram: 1 },
+      "assigned before entered with last",
+      { mapPrograms: { 1: 3 }, lastEnteredProgram: 1 },
       3,
     ],
+    ["assigned, deleted", { mapPrograms: { 1: 2 }, lastEnteredProgram: 3 }, 3],
     [
-      "used last, deleted",
-      { lastUsedPrograms: { 1: 2 }, lastEnteredProgram: 3 },
-      3,
-    ],
-    [
-      "another character's program used last",
-      { lastUsedPrograms: { 2: 3 }, lastEnteredProgram: 1 },
+      "assigned to another character",
+      { mapPrograms: { 2: 3 }, lastEnteredProgram: 1 },
       1,
     ],
-    [
-      "the pick before used last",
-      { pickedPrograms: { 1: 1 }, lastUsedPrograms: { 1: 3 } },
-      1,
-    ],
-    [
-      "the pick, deleted",
-      { pickedPrograms: { 1: 2 }, lastUsedPrograms: { 1: 3 } },
-      3,
-    ],
-    ["another character's pick", { pickedPrograms: { 2: 3 } }, 1],
   ];
   for (const [label, records, expected] of variants) {
     const result = send(
@@ -182,7 +178,7 @@ test("a send without a program number takes the first still on the list of the r
 
 // D-164: „Restart” goes on with the copy of the map run it replaces, unsaved changes included.
 test("Restart carries on the copy of the map run it replaces, its unsaved change included, with every count from zero and the programs as they were", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
   // decision: D-93 "The count starts from zero at the start of each manual map run, a map run restart included, at a switch of the character to another program, and when the program rule's condition or action changes; it survives reordering the rule, moving it to another rule group, changing its group's condition or name, and a save of the copy"
   const edited = setProgram(
@@ -201,7 +197,7 @@ test("Restart carries on the copy of the map run it replaces, its unsaved change
 // D-93: after „Zakończ” the counts stand beside the copy's program.
 test("Zakończ keeps a count beside a rule of the copy's program whose condition and action are the copy's, and 0 beside one whose content differs", () => {
   // decision: D-93 "Before the game's first manual map run the rules show no counts; after a manual map run ends in death or in a completion its counts remain beside the copy's rules, and after „Zakończ” beside the rules of the program the copy belongs to"
-  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the program a character used last, the program picked for a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
+  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the map program and the camp program assigned to a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
   const explorer = programFromRules(
     rule(ALWAYS, { kind: "explore" }),
     rule(ALWAYS, { kind: "wander" }),
@@ -245,8 +241,14 @@ test("the first chill writes „Zawsze → Eksploruj” into the copy, its base 
   const state = {
     ...twoPrograms({}, withEdgeSolved(newGame())),
     programs: [
-      { id: 1, name: "Program", program: EMPTY, contentRevision: 0 },
-      { id: 3, name: "Las", program: EMPTY, contentRevision: 0 },
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: EMPTY,
+        contentRevision: 0,
+      },
+      { id: 3, name: "Las", kind: "map", program: EMPTY, contentRevision: 0 },
     ],
   };
   const running = send(
@@ -268,9 +270,9 @@ test("the first chill writes „Zawsze → Eksploruj” into the copy, its base 
     base: written,
   });
   assert.deepEqual(chilled.programs, [
-    { id: 1, name: "Program", program: EMPTY, contentRevision: 0 },
+    { id: 1, name: "Program", kind: "map", program: EMPTY, contentRevision: 0 },
     // The rule the first chill wrote changed its content: one rise, and none for the other program.
-    { id: 3, name: "Las", program: written, contentRevision: 1 },
+    { id: 3, name: "Las", kind: "map", program: written, contentRevision: 1 },
   ]);
 });
 

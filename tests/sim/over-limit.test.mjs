@@ -122,7 +122,13 @@ function playedState() {
     ...state,
     programs: [
       { ...state.programs[0], program: GATHERING },
-      { id: 2, name: "Wynoszenie", program: BRINGING, contentRevision: 0 },
+      {
+        id: 2,
+        name: "Wynoszenie",
+        kind: "map",
+        program: BRINGING,
+        contentRevision: 0,
+      },
     ],
     nextProgramId: 3,
     team: {

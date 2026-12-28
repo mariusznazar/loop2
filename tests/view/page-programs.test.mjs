@@ -58,8 +58,8 @@ const groupsOf = (sent, id) =>
 // of Programy beside a waiting map run, and the sentence standing on the screen of the map run.
 test("Siedziba holds no program panel; Programy holds the list and a panel with the sentence; Przejście holds the select list with the program played first and no sentence", async () => {
   // decision: D-166 "The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there"
-  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await reloadedAt(held, "#/programy", pausedRun());

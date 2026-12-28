@@ -25,7 +25,13 @@ the character's death or the player stopping it.
 ## program
 
 A program is the written behaviour by which a character acts, made of ordered rule groups whose
-program rules are ordered within each group, and holding a trip plan.
+program rules are ordered within each group, and holding a trip plan unless it is a camp program.
+
+- **Not:** none
+
+## camp program
+
+A camp program is the program by which a character works at the camp, holding no trip plan, as opposed to a map program, by which a character acts in a map run or an earning loop.
 
 - **Not:** none
 

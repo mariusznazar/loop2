@@ -147,14 +147,15 @@ test("the full document of the current version, carried, keeps the characters an
       [1, "Program", 0],
       [3, "Las nocą", 0],
       [4, "Trzy czasowniki", 0],
-      [5, "Program 2 (z wyprawy)", 0],
+      [5, "Obóz", 0],
+      [6, "Program 2 (z wyprawy)", 0],
     ],
   );
   assert.deepEqual(
     state.programs[1].program,
     DOCUMENT.game.programs[1].program,
   );
-  assert.equal(state.nextProgramId, 6);
+  assert.equal(state.nextProgramId, 7);
   assert.equal(state.run, null);
   assert.deepEqual(state.loops, {});
   // The loop's waiting 12 and 30 and the 2 of its run going on; the manual run pays nothing.
@@ -359,11 +360,11 @@ test("a death or a completion already settled spends and returns no use of the r
 
 test("a last used program and a counter above the numbers in use are kept, and a manual run alone tells of its end", () => {
   const home = fromHome((game) => {
-    game.lastUsedPrograms = { 1: 1 };
+    game.mapPrograms = { 1: 1 };
     game.nextCharacterId = 9;
     game.nextProgramId = 12;
   }).state;
-  assert.deepEqual(home.lastUsedPrograms, { 1: 1 });
+  assert.deepEqual(home.mapPrograms, { 1: 1 });
   assert.equal(home.nextCharacterId, 9);
   assert.equal(home.nextProgramId, 12);
   const manual = fromRun((game) => {
@@ -903,12 +904,12 @@ test("a map a character completed is opened, and a gone map is one loss, whichev
 
 test("a choice stays where it names a carried character and a carried program, and else goes in silence", () => {
   const { state, report } = fromHome((game) => {
-    game.pickedPrograms = { 1: 1, 7: 1 };
-    game.lastUsedPrograms = { 1: 9, "01": 1 };
+    game.mapPrograms = { 1: 1, 7: 1, "01": 1 };
+    game.campPrograms = { 1: 9 };
     game.lastEnteredProgram = 1;
   });
-  assert.deepEqual(state.pickedPrograms, { 1: 1 });
-  assert.deepEqual(state.lastUsedPrograms, {});
+  assert.deepEqual(state.mapPrograms, { 1: 1 });
+  assert.deepEqual(state.campPrograms, {});
   assert.equal(state.lastEnteredProgram, 1);
   assert.deepEqual(report.lost, []);
 });
@@ -946,7 +947,7 @@ test("the losses stand in the notice's order, equal ones added up with their cou
       game.team.chest.pieces = { oldClub: 5, oldNut: 0 };
       game.solvedMaps = ["oldMarsh"];
       game.understanding.creatures = ["oldFox"];
-      game.programs.push({ id: 2, name: "Zepsuty", program: 5 });
+      game.programs.push({ id: 2, name: "Zepsuty", kind: "map", program: 5 });
       game.team.resurrectionUsesSpent = "x";
       game.loops = 5;
     }),

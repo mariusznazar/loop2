@@ -6,7 +6,7 @@ import { MAPS, type MapId } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
 import { movedToBackpack } from "./pieces.js";
-import { programById } from "./programs.js";
+import { mapProgramById } from "./programs.js";
 import { newMapRun, stepMinute } from "./run.js";
 import { mapRunEnded } from "./run-end.js";
 import { sendTake } from "./trip.js";
@@ -54,8 +54,8 @@ function fightDamage(run: MapRun): number {
  * and which no run changes (D-145). It is no map run of the character: nothing leaves the chest, nothing is
  * paid, no death is settled, nothing is discovered and no rule is written, and no seed is drawn. The
  * character may be in an earning loop or in the manual map run; neither is touched. Throws an Error
- * on a map the data lacks or the player may not enter yet, a character the team lacks and a program
- * not on the list, as `send` does. Each seed's most health taken from the map's creature in one fight is
+ * on a map the data lacks or the player may not enter yet, a character the team lacks and a number
+ * that is no map program's of the list, as `send` does. Each seed's most health taken from the map's creature in one fight is
  * read from the map run's state as the minutes pass (D-440). Inputs stay unchanged.
  */
 export function judgeOnSeeds(
@@ -74,10 +74,10 @@ export function judgeOnSeeds(
     throw new Error(
       `judgeOnSeeds: no character ${String(characterId)} in the team`,
     );
-  const chosen = programById(state.programs, programId);
+  const chosen = mapProgramById(state.programs, programId);
   if (!chosen)
     throw new Error(
-      `judgeOnSeeds: no program ${String(programId)} on the list`,
+      `judgeOnSeeds: no map program ${String(programId)} on the list`,
     );
   const map = MAPS[mapId];
   const equipment = sendTake(

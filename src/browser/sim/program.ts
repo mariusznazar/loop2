@@ -11,10 +11,10 @@ import {
 } from "./character.js";
 import { itemTargets, takesItem } from "./action-targets.js";
 import { attackPossibleWithin } from "./attack-cooldown.js";
+import { programConditionDef } from "./camp-programs.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
-import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { GEAR_SLOTS, WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
@@ -74,6 +74,7 @@ import type {
   JoinedCondition,
   MapRun,
   Program,
+  ProgramKind,
   ProgramRule,
   RuleId,
   RunCharacter,
@@ -309,11 +310,15 @@ export type ConditionNumber = {
   step: number;
 };
 
-/** The number a kind of condition takes; null for a kind that takes none. */
+/**
+ * The number a kind of condition takes in a program of `programKind`, whose range may be another at
+ * the camp; null for a kind that takes none.
+ */
 export function conditionNumber(
   kind: Condition["kind"],
+  programKind: ProgramKind = "map",
 ): ConditionNumber | null {
-  const def: ConditionDef = CONDITIONS[kind];
+  const def = programConditionDef(programKind, kind);
   const { defaultValue, min, max, step } = def;
   if (
     defaultValue === undefined ||

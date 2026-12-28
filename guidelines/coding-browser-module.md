@@ -22,6 +22,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/camp-picture.ts` | copy | — |
 | `src/browser/view/camp.tsx` | copy | — |
 | `src/browser/view/character-entry.ts` | copy | — |
+| `src/browser/view/character-programs.tsx` | copy | — |
 | `src/browser/view/character-screen.tsx` | copy | — |
 | `src/browser/view/character-skills.ts` | copy | — |
 | `src/browser/view/chronicle-entries.ts` | copy | — |
@@ -67,6 +68,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/previous-save-lines.ts` | copy | — |
 | `src/browser/view/program-editor.ts` | copy | — |
 | `src/browser/view/program-head.tsx` | copy | — |
+| `src/browser/view/program-kind.ts` | copy | — |
 | `src/browser/view/program-list.tsx` | copy | — |
 | `src/browser/view/program-panel-acts.ts` | copy | — |
 | `src/browser/view/program-panel-parts.ts` | copy | — |
@@ -317,7 +319,7 @@ jest na nim: wpis Postaci w `character-entry.ts` ma życie `while-shown` i klucz
 postaci, więc rejestr buduje ekran przy wejściu, buduje go od nowa, gdy adres wskazuje inną
 postać, i zdejmuje przy wyjściu. Ekran nie istnieje, gdy gracz jest na innym ekranie.
 
-Granicą jest `createCharacterScreen({ onBuy, onTakeBack, onStop, onPutOn, onTakeOff, props })`. Zwraca `element` do
+Granicą jest `createCharacterScreen({ onBuy, onTakeBack, onStop, onPutOn, onTakeOff, onPickProgram, onPickCampProgram, props })`. Zwraca `element` do
 umieszczenia na stronie, `update(props)`, `focus()` i `dispose()`; pierwsze rysowanie jest
 synchroniczne, więc ekran stoi w elemencie, zanim granica zwróci wynik. Rejestr woła
 `update` przez wpis, z nowym stanem gry, gdy stan się zmienił (`drawResult` wpisu), oraz przy
@@ -326,9 +328,10 @@ odczytu w `nowMs`. Nigdy nie woła go z rysowania ani z Efektu.
 
 Ekran nie wykonuje działań sam: kupno gałęzi, cofnięcie jej stopnia i zatrzymanie pętli
 wychodzą przez `onBuy`, `onTakeBack` i `onStop`, założenie przedmiotu na miejsce i zdjęcie go
-przez `onPutOn` i `onTakeOff` (D-461), a wpis zamienia je na działania magazynu
+przez `onPutOn` i `onTakeOff` (D-461), a przypisanie programu na mapę i programu
+w obozie przez `onPickProgram` i `onPickCampProgram` (D-170), a wpis zamienia je na działania magazynu
 stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
-czasu, zatrzymanie przez `act`, który przed działaniem
+czasu, zatrzymanie i przypisanie programu przez `act`, który przed działaniem
 czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
 symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy przejście ręczne trwa, oba są
 wyłączone, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony

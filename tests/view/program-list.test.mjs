@@ -16,10 +16,10 @@ const PROGRAM = newGame().programs[0].program;
 
 /** The player's programs: „Program” with number 1 and „Las nocą” with number 3, a gap between. */
 const TWO = [
-  { id: 1, name: "Program", program: PROGRAM },
-  { id: 3, name: "Las nocą", program: PROGRAM },
+  { id: 1, name: "Program", kind: "map", program: PROGRAM },
+  { id: 3, name: "Las nocą", kind: "map", program: PROGRAM },
 ];
-const ONE = [{ id: 1, name: "Program", program: PROGRAM }];
+const ONE = [{ id: 1, name: "Program", kind: "map", program: PROGRAM }];
 
 const propsOf = (programs, chosenId = 3) => ({ programs, chosenId });
 
@@ -92,7 +92,7 @@ test("only the chosen program is marked with aria-current, and none is marked wi
 test("Usuń is inactive while the list holds one program and active beside two (D-167)", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
   // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od nowa” (D-402), in the window it opens too, and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
+  // decision: D-167 "The last map program stays on the list, „Usuń” leaving it in place"
   await withPage(async (page) => {
     await mount(page, propsOf(ONE, 1));
     const remove = buttonNamed(page.root, "Usuń");
@@ -109,7 +109,7 @@ test("Usuń is inactive while the list holds one program and active beside two (
 });
 
 test("Usuń hands the chosen program's number to the page, and Nowy program hands it the act", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
+  // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new map program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     await press(buttonNamed(page.root, "Usuń"));
@@ -122,7 +122,7 @@ test("Usuń hands the chosen program's number to the page, and Nowy program hand
 // as a plain button, handing the page another program than the chosen one or nothing, and acting where no
 // program is chosen.
 test("„Kopiuj” stands between „Nowy program” and „Zmień nazwę” as a plain button, hands the chosen program's number to the page, and is inactive with none chosen", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”"
+  // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”"
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     const copy = buttonNamed(page.root, "Kopiuj");

@@ -1,9 +1,9 @@
 // The advice of a common condition (D-810): the sentence of each place, from the words of the game's data
 // (D-482), with its number of rules and its condition filled in. Pure; nothing here draws.
 import type { HintAdvice } from "../sim/data/hints.js";
-import type { SharedCondition } from "../sim/shared-condition.js";
 import { countedName } from "./counted-name.js";
 import { conditionSentence } from "./rule-sentence.js";
+import type { ProgramAdvice } from "./tutorial-shared.js";
 
 /** What the data hold of the advice: its texts and the words its number of rules takes. */
 export type AdviceWords = Pick<
@@ -19,7 +19,7 @@ const CONDITION_PLACEHOLDER = "{warunek}";
  * filled in. The condition stands as the row of a rule writes it (`rule-sentence.ts`).
  */
 export function sharedConditionAdvice(
-  shared: Pick<SharedCondition, "place" | "count" | "condition">,
+  shared: Pick<ProgramAdvice, "place" | "count" | "condition" | "programKind">,
   words: AdviceWords,
 ): string {
   const { place, count } = shared;
@@ -32,5 +32,5 @@ export function sharedConditionAdvice(
   }
   return text
     .split(CONDITION_PLACEHOLDER)
-    .join(conditionSentence(shared.condition));
+    .join(conditionSentence(shared.condition, shared.programKind));
 }

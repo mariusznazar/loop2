@@ -522,7 +522,7 @@ test("„Zapisz” of a copy whose program was deleted saves it as a new program
       ],
     );
     assert.deepEqual(saved.programs[1].program, RENAMED_PROGRAM);
-    assert.equal(saved.lastUsedPrograms[1], 3);
+    assert.equal(saved.mapPrograms[1], 3);
     assert.equal(shownScreen(root), "character");
     await inAct(() => address.follow("#/programy"));
     const current = byClass(root, "program-list-item").find(
@@ -545,7 +545,12 @@ test("„Zapisz” of a copy whose program was deleted saves it as a new program
       ...base,
       programs: [
         ...base.programs,
-        { id: 7, name: "program 2", program: base.programs[0].program },
+        {
+          id: 7,
+          name: "program 2",
+          kind: "map",
+          program: base.programs[0].program,
+        },
       ],
       nextProgramId: 8,
     };

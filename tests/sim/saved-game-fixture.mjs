@@ -62,19 +62,17 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 34 is raised once, for the changes of the conditions of
- * program rules, the key `opposite` of the second direction first, and until the change that raises it
- * reaches a server no saved game outside that change holds it, so until then this document may be
- * rewritten under it without a further raise; from then on every change of the shape raises the
- * version (D-206).
+ * optional branch the game state has, a camp program and the two assignments of a character of version
+ * 35 included. Every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 34,
+  version: 35,
   game: {
     programs: [
       {
         id: 1,
         name: "Program",
+        kind: "map",
         program: {
           groups: [
             {
@@ -99,6 +97,7 @@ export const DOCUMENT = {
       {
         id: 3,
         name: "Las nocą",
+        kind: "map",
         program: {
           groups: [
             {
@@ -204,6 +203,7 @@ export const DOCUMENT = {
       {
         id: 4,
         name: "Trzy czasowniki",
+        kind: "map",
         program: {
           groups: [
             {
@@ -275,10 +275,51 @@ export const DOCUMENT = {
         },
         contentRevision: 1,
       },
+      {
+        id: 5,
+        name: "Obóz",
+        kind: "camp",
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Grupa 1",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: { kind: "satietyBelow", value: 30 },
+                  action: { kind: "eat", item: "berry" },
+                },
+                {
+                  id: 2,
+                  condition: {
+                    connective: "all",
+                    parts: [
+                      {
+                        kind: "itemBelow",
+                        item: "firewood",
+                        value: 60,
+                        opposite: true,
+                      },
+                      { kind: "campfireLeftBelow", value: 1440 },
+                    ],
+                  },
+                  action: { kind: "feedCampfire", item: "firewood" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 3,
+          tripPlan: { take: [], bring: [] },
+        },
+        contentRevision: 2,
+      },
     ],
-    nextProgramId: 5,
-    pickedPrograms: { 2: 3 },
-    lastUsedPrograms: { 1: 2 },
+    nextProgramId: 6,
+    mapPrograms: { 1: 2, 2: 3 },
+    campPrograms: { 2: 5 },
     lastEnteredProgram: 2,
     understanding: {
       trees: [
@@ -1876,12 +1917,13 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 34,
+  version: 35,
   game: {
     programs: [
       {
         id: 1,
         name: "Program",
+        kind: "map",
         program: {
           groups: [
             {
@@ -1905,8 +1947,8 @@ export const HEADQUARTERS = {
       },
     ],
     nextProgramId: 2,
-    pickedPrograms: {},
-    lastUsedPrograms: { 1: 1 },
+    mapPrograms: { 1: 1 },
+    campPrograms: {},
     lastEnteredProgram: 1,
     understanding: {
       trees: [],

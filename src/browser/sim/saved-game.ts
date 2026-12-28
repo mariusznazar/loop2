@@ -89,6 +89,7 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  ProgramKind,
   KeptRuleFault,
   RuleFaultReason,
   RuleFaults,
@@ -117,7 +118,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 34;
+export const SAVED_GAME_VERSION = 35;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -300,11 +301,12 @@ const RESOURCES_OF_ANY_MAP = allowedResources(null);
  * A program the program check admits as it stands, its conditions read as stored, by type and
  * identifier and not against today's range, step and fitting of the data (D-213), with its trip
  * counts safe integers from 1 up (D-181) and no key besides those the check builds. A well-formed
- * gone part (D-547) is admitted here and nowhere else in the document.
+ * gone part (D-547) is admitted here and nowhere else in the document. A camp program holds nothing
+ * outside the camp's closed lists and an empty trip plan.
  */
-function program(value: unknown): Program {
+function program(value: unknown, kind: ProgramKind = "map"): Program {
   try {
-    const checked = checkStoredProgram(value);
+    const checked = checkStoredProgram(value, kind);
     matches(value, checked);
     return checked;
   } catch (error) {
@@ -583,61 +585,86 @@ function hex(value: unknown): Hex {
  */
 type Records = {
   nextProgramId: ProgramId;
-  listed: ReadonlySet<ProgramId>;
+  /** The kind of each program of the list. */
+  listed: ReadonlyMap<ProgramId, ProgramKind>;
   characters: ReadonlyMap<CharacterId, Character>;
   trees: readonly SkillId[];
   /** The maps solved, read before the map run: the mark of a run and its completion rest on them. */
   solved: readonly MapId[];
 };
 
-/** A program number the game gave, the number of a deleted program included (D-165). */
-function givenProgram(value: unknown, records: Records): ProgramId {
+/**
+ * A program number the game gave, the number of a deleted program included (D-165); one of the list
+ * is that of a program of `kind`.
+ */
+function givenProgram(
+  value: unknown,
+  records: Records,
+  kind: ProgramKind,
+): ProgramId {
   const id = identity(value);
   if (id >= records.nextProgramId) refuse();
+  if ((records.listed.get(id) ?? kind) !== kind) refuse();
   return id;
 }
 
-function listedProgram(value: unknown, records: Records): ProgramId {
+/** The number of a map program on the list. */
+function listedMapProgram(value: unknown, records: Records): ProgramId {
   const id = identity(value);
-  if (!records.listed.has(id)) refuse();
+  if (records.listed.get(id) !== "map") refuse();
   return id;
 }
 
-/** Programs by the character of the team they stand for. */
+/** Programs of `kind` by the character of the team they stand for. */
 function programsByCharacter(
   value: unknown,
   records: Records,
+  kind: ProgramKind,
 ): Partial<Record<CharacterId, ProgramId>> {
   const byCharacter: Partial<Record<CharacterId, ProgramId>> = {};
   for (const [key, id] of entries(value)) {
     const character = identityKey(key);
     if (!records.characters.has(character)) refuse();
-    byCharacter[character] = givenProgram(id, records);
+    byCharacter[character] = givenProgram(id, records, kind);
   }
   return byCharacter;
 }
 
-/** The player's list of programs: never empty, numbers and names each once, letter case aside. */
+/** The kinds a program of the list has. */
+const PROGRAM_KINDS = { map: true, camp: true } as const satisfies Record<
+  ProgramKind,
+  true
+>;
+
+/** The player's list of programs: at least one a map program, numbers and names each once, letter case aside. */
 function programList(value: unknown, nextProgramId: ProgramId): SavedProgram[] {
   const ids = new Set<ProgramId>();
   const names = new Set<string>();
   const programs = list(value).map((item): SavedProgram => {
-    const read = fields(item, ["id", "name", "program", "contentRevision"]);
+    const read = fields(item, [
+      "id",
+      "name",
+      "kind",
+      "program",
+      "contentRevision",
+    ]);
     const id = identity(read.id);
     const named = givenName(read.name);
     const folded = named.toLowerCase();
     if (id >= nextProgramId || ids.has(id) || names.has(folded)) refuse();
     ids.add(id);
     names.add(folded);
+    const kind = oneOf(read.kind, PROGRAM_KINDS);
     return {
       id,
       name: named,
-      program: program(read.program),
+      kind,
+      program: program(read.program, kind),
       // Compared with nothing at the load: the count only rises from 0 (D-442, D-386).
       contentRevision: count(read.contentRevision),
     };
   });
-  if (programs.length === 0) refuse();
+  if (!programs.some((saved) => saved.kind === "map")) refuse();
   return programs;
 }
 
@@ -1312,7 +1339,7 @@ function completion(value: unknown, minute: number): Completion {
   return { minute };
 }
 
-/** The copy: its program on the list, or none with the name the deleted program had (D-168). */
+/** The copy: its map program on the list, or none with the name the deleted program had (D-168). */
 function copy(value: unknown, records: Records): ProgramCopy {
   const read = fields(value, ["program", "programId", "deletedName", "base"]);
   const content = program(read.program);
@@ -1327,7 +1354,7 @@ function copy(value: unknown, records: Records): ProgramCopy {
   if (read.deletedName !== null) refuse();
   return {
     program: content,
-    programId: listedProgram(read.programId, records),
+    programId: listedMapProgram(read.programId, records),
     deletedName: null,
     base,
   };
@@ -1870,8 +1897,8 @@ function awayReport(value: unknown, records: Records): AwayReportLine[] {
 const GAME_KEYS = [
   "programs",
   "nextProgramId",
-  "pickedPrograms",
-  "lastUsedPrograms",
+  "mapPrograms",
+  "campPrograms",
   "lastEnteredProgram",
   "understanding",
   "knowledgeSeen",
@@ -1961,7 +1988,7 @@ function game(value: unknown): GameState {
   const records: Records = {
     solved: solvedMaps,
     nextProgramId,
-    listed: new Set(programs.map((saved) => saved.id)),
+    listed: new Map(programs.map((saved) => [saved.id, saved.kind])),
     characters: new Map(
       theTeam.characters.map((character) => [character.id, character]),
     ),
@@ -1973,7 +2000,7 @@ function game(value: unknown): GameState {
   const countsProgram =
     read.countsProgram === null
       ? null
-      : listedProgram(read.countsProgram, records);
+      : listedMapProgram(read.countsProgram, records);
   if (run && countsProgram !== null) refuse();
   const counted =
     run?.copy.program ??
@@ -2017,12 +2044,12 @@ function game(value: unknown): GameState {
   return {
     programs,
     nextProgramId,
-    pickedPrograms: programsByCharacter(read.pickedPrograms, records),
-    lastUsedPrograms: programsByCharacter(read.lastUsedPrograms, records),
+    mapPrograms: programsByCharacter(read.mapPrograms, records, "map"),
+    campPrograms: programsByCharacter(read.campPrograms, records, "camp"),
     lastEnteredProgram:
       read.lastEnteredProgram === null
         ? null
-        : givenProgram(read.lastEnteredProgram, records),
+        : givenProgram(read.lastEnteredProgram, records, "map"),
     understanding: known,
     knowledgeSeen: knowledgeSeen(read.knowledgeSeen, known),
     ruleCounts: counts,

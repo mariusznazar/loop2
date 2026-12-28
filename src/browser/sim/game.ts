@@ -45,6 +45,7 @@ import {
   FIRST_PROGRAM_NAME,
   programById,
   reconcileCounts,
+  mapProgramById,
   rowProgram,
   teamProgram,
   withCopyProgram,
@@ -264,13 +265,14 @@ export function newGame(madeAtMs = 0): GameState {
       {
         id: 1,
         name: FIRST_PROGRAM_NAME,
+        kind: "map",
         program: emptyProgram(),
         contentRevision: 0,
       },
     ],
     nextProgramId: 2,
-    pickedPrograms: {},
-    lastUsedPrograms: {},
+    mapPrograms: {},
+    campPrograms: {},
     lastEnteredProgram: null,
     understanding: newUnderstanding(),
     knowledgeSeen: understandingCounts(newUnderstanding()),
@@ -391,10 +393,10 @@ export function createCharacter(
 /**
  * Sends a character of the team to a map with the program `programId`, or without one with the
  * program `rowProgram` gives that character (D-170). The new map run starts at minute 0, seeded from
- * the last seed and real time. That program becomes the character's last used and the last entered
- * one, and the character's pick and its entry of `stoppedLoops` are cleared. Throws while a map run
+ * the last seed and real time. That program becomes the character's map program and the last entered
+ * one, and the character's entry of `stoppedLoops` is cleared. Throws while a map run
  * is in progress, so one map run goes on at a time, for a character in an earning loop, and on a
- * program number not on the list.
+ * number that is no map program's of the list.
  */
 export function send(
   state: GameState,
@@ -419,21 +421,18 @@ export function send(
   const chosen =
     programId === undefined
       ? rowProgram(state, characterId)
-      : programById(state.programs, programId);
+      : mapProgramById(state.programs, programId);
   if (!chosen)
-    throw new Error(`send: no program ${String(programId)} on the list`);
+    throw new Error(`send: no map program ${String(programId)} on the list`);
   const seed = mixSeed(state.lastSeed, realMs);
-  const pickedPrograms = { ...state.pickedPrograms };
-  delete pickedPrograms[characterId];
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
   return startRun(
     {
       ...state,
       lastSeed: seed,
-      pickedPrograms,
       stoppedLoops,
-      lastUsedPrograms: { ...state.lastUsedPrograms, [characterId]: chosen.id },
+      mapPrograms: { ...state.mapPrograms, [characterId]: chosen.id },
       lastEnteredProgram: chosen.id,
     },
     mapId,

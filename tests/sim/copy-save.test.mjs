@@ -83,6 +83,7 @@ function record(state) {
     saved: state.programs.map((entry) => ({
       id: entry.id,
       name: entry.name,
+      kind: "map",
       program: entry.program,
     })),
   });

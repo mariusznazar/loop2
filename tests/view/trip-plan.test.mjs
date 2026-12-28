@@ -70,7 +70,7 @@ const click = (element) =>
   });
 
 test("an empty trip plan folds to the line „Plan wyprawy: pusty” with no icon and no list", async () => {
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   // decision: D-307 "Where both lists of the trip plan are empty, its folded line on Programy reads „Plan wyprawy: pusty”"
   await withPage(async ({ document }) => {
     const { root } = await draw(document, withTrip([], []));
@@ -90,7 +90,7 @@ test("an empty trip plan folds to the line „Plan wyprawy: pusty” with no ico
 
 test("a folded line shows each position's item icon and count, with Zabierz and Wynieś, and no list", async () => {
   // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   await withPage(async ({ document }) => {
     const { root } = await draw(
       document,
@@ -138,7 +138,7 @@ test("a folded line shows each position's item icon and count, with Zabierz and 
 });
 
 test("a click on the line unfolds the lists, and a second click folds them again", async () => {
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   // decision: D-180 "Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list"
   await withPage(async ({ document }) => {
     const { root } = await draw(
@@ -199,7 +199,7 @@ test("the row of the section starts with the collapser, then the section heading
 });
 
 test("the line of icons stands while folded alone, „Zabierz” and „Wynieś” are group headings, and the select lists are the lower ones", async () => {
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   await withPage(async ({ document }) => {
     const { root } = await draw(
       document,

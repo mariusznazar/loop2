@@ -3,6 +3,7 @@ import {
   resourceTargets,
   type ItemAction,
 } from "./action-targets.js";
+import { fitsCamp } from "./camp-programs.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
@@ -24,6 +25,7 @@ import type {
   JoinedCondition,
   MapRun,
   Program,
+  ProgramKind,
   ProgramRule,
   TripEntry,
 } from "./types.js";
@@ -135,11 +137,15 @@ function checkPlace(value: unknown): GearPlace {
 const STEP_TOLERANCE = 1e-9;
 
 /**
- * The number of a condition of `kind`: a finite number from the kind's minimum to its maximum, on
- * its step counted from the minimum, held as the decimal of that step.
+ * The number of a condition of `kind` in a program of `programKind`: a finite number from the kind's
+ * minimum to its maximum, on its step counted from the minimum, held as the decimal of that step.
  */
-function checkNumber(kind: Condition["kind"], value: unknown): number {
-  const number = conditionNumber(kind);
+function checkNumber(
+  kind: Condition["kind"],
+  value: unknown,
+  programKind: ProgramKind,
+): number {
+  const number = conditionNumber(kind, programKind);
   if (!number)
     throw new ProgramCheckError(
       `program: condition kind ${kind} takes no number`,
@@ -248,6 +254,7 @@ function heldResources(program: Program | null): Map<unknown, Set<string>> {
 function editorReading(
   allowed: ReadonlySet<string>,
   previous: Program | null,
+  programKind: ProgramKind = "map",
 ): ConditionReading {
   const stored = storedReading(allowed);
   const held = heldConditions(previous);
@@ -263,7 +270,9 @@ function editorReading(
       return named === undefined ? allowed : new Set([...allowed, ...named]);
     },
     number: (kind, value) =>
-      kept(kind, value) ? stored.number(kind, value) : checkNumber(kind, value),
+      kept(kind, value)
+        ? stored.number(kind, value)
+        : checkNumber(kind, value, programKind),
     place: (value) =>
       kept("emptyPlace", value) ? stored.place(value) : checkPlace(value),
   };
@@ -609,7 +618,19 @@ function refuseAddedGoneParts(
 }
 
 /**
- * A copy of the program built from the closed list; throws on anything outside it. `previous`, the
+ * Throws where a camp program holds what only a map program may: an action or a condition outside the
+ * camp's closed lists, or a trip plan with a thing in it.
+ */
+function refuseOutsideKind(program: Program, programKind: ProgramKind): void {
+  if (programKind === "camp" && !fitsCamp(program))
+    throw new ProgramCheckError(
+      "program: a camp program holds a part of a map program alone",
+    );
+}
+
+/**
+ * A copy of the program built from the closed list; throws on anything outside it, and in a program
+ * of the kind `programKind` on what that kind does not take. `previous`, the
  * program an edit replaces, lets the conditions the edit left as they were stand as stored, and
  * gives the resources the map of the run lacks and the gone parts the edit may keep.
  */
@@ -617,21 +638,29 @@ export function checkProgram(
   value: unknown,
   run: MapRun | null,
   previous: Program | null = null,
+  programKind: ProgramKind = "map",
 ): Program {
   const checked = checkProgramBy(
     value,
-    editorReading(allowedResources(run), previous),
+    editorReading(allowedResources(run), previous, programKind),
   );
+  refuseOutsideKind(checked, programKind);
   refuseAddedGoneParts(checked, previous);
   return checked;
 }
 
 /**
  * A program of a saved game state, read as `checkProgram` reads one without a map run, but every
- * condition read as stored (D-213) and every well-formed gone part taken as it stands.
+ * condition read as stored (D-213) and every well-formed gone part taken as it stands. A camp program
+ * with a part outside the lists of the camp is refused, though the data hold that part (D-992).
  */
-export function checkStoredProgram(value: unknown): Program {
-  return checkProgramBy(value, storedReading(allowedResources(null)));
+export function checkStoredProgram(
+  value: unknown,
+  programKind: ProgramKind = "map",
+): Program {
+  const checked = checkProgramBy(value, storedReading(allowedResources(null)));
+  refuseOutsideKind(checked, programKind);
+  return checked;
 }
 
 /** A copy of the program built from the closed list, read by `reading`. */

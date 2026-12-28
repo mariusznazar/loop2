@@ -64,8 +64,20 @@ function withOthers(state) {
     ...state,
     programs: [
       state.programs[0],
-      { id: 3, name: "Wędrówka", program: WANDERING, contentRevision: 0 },
-      { id: 4, name: "Las", program: EXPLORING, contentRevision: 0 },
+      {
+        id: 3,
+        name: "Wędrówka",
+        kind: "map",
+        program: WANDERING,
+        contentRevision: 0,
+      },
+      {
+        id: 4,
+        name: "Las",
+        kind: "map",
+        program: EXPLORING,
+        contentRevision: 0,
+      },
     ],
     nextProgramId: 5,
   };
@@ -211,7 +223,7 @@ test("„Zapisz w programie” is refused without a map run, without unsaved cha
 });
 
 test("„Zapisz jako nowy program” adds the copy's content at the end of the list under the next number, and the copy belongs to it", () => {
-  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last"
+  // decision: D-171 "„Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the map program assigned to the character"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   const before = withOthers(editedAndRunning());
@@ -219,6 +231,7 @@ test("„Zapisz jako nowy program” adds the copy's content at the end of the l
   assert.deepEqual(state.programs.at(-1), {
     id: 5,
     name: "Nocna",
+    kind: "map",
     program: EXPLORING_THEN_WANDERING,
     contentRevision: 0,
   });
@@ -233,7 +246,7 @@ test("„Zapisz jako nowy program” adds the copy's content at the end of the l
   assert.deepEqual(state.run.copy.program, EXPLORING_THEN_WANDERING);
   assert.deepEqual(state.run.copy.base, EXPLORING_THEN_WANDERING);
   assert.equal(copyHasUnsavedChanges(state), false);
-  assert.equal(state.lastUsedPrograms[1], 5);
+  assert.equal(state.mapPrograms[1], 5);
 });
 
 // invariant: copy-save
@@ -328,11 +341,11 @@ test("„Porzuć zmiany” is refused without a map run, without unsaved changes
 });
 
 test("a switch gives the map run a fresh copy of the other program, with the streak, the beaten attacks and the counts at zero", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
   // decision: D-93 "The count starts from zero at the start of each manual map run, a map run restart included, at a switch of the character to another program, and when the program rule's condition or action changes; it survives reordering the rule, moving it to another rule group, changing its group's condition or name, and a save of the copy"
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
   // decision: D-341 "A loss of the streak gives an entry of the chronicle only where a streak above zero falls to zero"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
   // decision: D-348 "The browser view describes an act of the player on the copy"
@@ -348,7 +361,7 @@ test("a switch gives the map run a fresh copy of the other program, with the str
   assert.equal(state.run.streak, 0);
   assert.equal(state.run.defeatedAttacks, 0);
   assert.deepEqual(state.ruleCounts, { 1: 0 });
-  assert.equal(state.lastUsedPrograms[1], 3);
+  assert.equal(state.mapPrograms[1], 3);
   // D-341: a switch that sets a streak above zero to zero returns the loss of the streak, at the
   // map run's minute, as its one event.
   assert.deepEqual(events, [
@@ -365,7 +378,7 @@ test("a switch to a program of the same rules zeroes the streak as well", () => 
 });
 
 test("a switch leaves the seed, the minute, the map, the body, the backpack and the action in progress, and the state around the map run", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   const before = withOthers(editedAndRunning());
   const { state } = switchProgram(before, 3);
   const apart = (run) => ({
@@ -379,7 +392,7 @@ test("a switch leaves the seed, the minute, the map, the body, the backpack and 
     ...game,
     run: null,
     ruleCounts: null,
-    lastUsedPrograms: null,
+    mapPrograms: null,
   });
   assert.deepEqual(around(state), around(before));
 });
@@ -398,7 +411,7 @@ test("a switch leaves the pause as it stands, a pause at a discovery included", 
 });
 
 test("a switch is refused without a map run, after death, for a program not on the list and for the program of the copy", () => {
-  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
+  // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
   const running = withOthers(editedAndRunning());
   assert.throws(() => switchProgram(newGame(), 1), /no map run/);
   assert.throws(() => switchProgram(died(running), 3), /ended/);

@@ -5,7 +5,12 @@ import {
   sharedConditions,
   type SharedCondition,
 } from "../sim/shared-condition.js";
-import type { GroupId, Program } from "../sim/types.js";
+import type { GroupId, Program, ProgramKind } from "../sim/types.js";
+
+/** The advice of a group, with the kind of the program it stands in, whose words name its condition. */
+export type ProgramAdvice = SharedCondition & {
+  readonly programKind?: ProgramKind;
+};
 
 /**
  * What a program panel reports about the advice: the advice of the group it shows now, or null where the
@@ -15,14 +20,14 @@ import type { GroupId, Program } from "../sim/types.js";
  */
 export type SharedReport = {
   readonly owner: string;
-  readonly advice: SharedCondition | null;
+  readonly advice: ProgramAdvice | null;
   readonly closed?: boolean;
 };
 
 /** The advice held, and the panel that reported it. */
 export type SharedHeld = {
   readonly owner: string;
-  readonly advice: SharedCondition;
+  readonly advice: ProgramAdvice;
 };
 
 /**
@@ -42,8 +47,8 @@ export function nextShared(
 
 /** Whether two advices say the same, so that the step that shows one shows the other. */
 export function sameAdvice(
-  one: SharedCondition | undefined,
-  other: SharedCondition | undefined,
+  one: ProgramAdvice | undefined,
+  other: ProgramAdvice | undefined,
 ): boolean {
   return JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
 }
@@ -51,16 +56,19 @@ export function sameAdvice(
 /**
  * The advice a panel shows for `program`: that of the first group, from the top, which is not folded; where
  * every group that fits is folded, that of the first one, so that the advice holds while the step waits for
- * the group to unfold (D-525). Null where no group fits.
+ * the group to unfold (D-525). Null where no group fits. A camp program gives its kind with it.
  */
 export function advisedGroup(
   program: Program,
   folded: readonly GroupId[],
-): SharedCondition | null {
+  programKind: ProgramKind = "map",
+): ProgramAdvice | null {
   const fitting = sharedConditions(program);
-  return (
+  const advice =
     fitting.find((shared) => !folded.includes(shared.groupId)) ??
     fitting[0] ??
-    null
-  );
+    null;
+  return advice === null || programKind === "map"
+    ? advice
+    : { ...advice, programKind };
 }

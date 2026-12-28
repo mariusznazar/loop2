@@ -43,6 +43,7 @@ const listed = (...names) =>
   names.map((name, index) => ({
     id: index + 1,
     name,
+    kind: "map",
     program: EMPTY,
     contentRevision: 0,
   }));
@@ -56,9 +57,21 @@ function team(extra = {}) {
   return {
     ...made,
     programs: [
-      { id: 1, name: "Program", program: EXPLORING, contentRevision: 0 },
-      { id: 3, name: "Las", program: WANDERING, contentRevision: 0 },
-      { id: 4, name: "Noc", program: EMPTY, contentRevision: 0 },
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: EXPLORING,
+        contentRevision: 0,
+      },
+      {
+        id: 3,
+        name: "Las",
+        kind: "map",
+        program: WANDERING,
+        contentRevision: 0,
+      },
+      { id: 4, name: "Noc", kind: "map", program: EMPTY, contentRevision: 0 },
     ],
     nextProgramId: 5,
     ...extra,
@@ -93,13 +106,14 @@ test("a second created program is named „Program 2” and takes the number 2",
 });
 
 test("a created program holds the empty group „Grupa 1” under „Zawsze”, at the end, and takes the next number", () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
+  // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new map program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”."
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   const { state, events } = createProgram(team());
   assert.deepEqual(state.programs.at(-1), {
     id: 5,
     name: "Program 2",
+    kind: "map",
     program: EMPTY,
     contentRevision: 0,
   });
@@ -202,7 +216,7 @@ test("a rename throws on an empty name, a taken name and a program not on the li
 });
 
 test("a deletion removes the program, and is refused for the last one and for a program not on the list", () => {
-  // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
+  // decision: D-167 "The last map program stays on the list, „Usuń” leaving it in place"
   const { state } = deleteProgram(team(), 3);
   assert.deepEqual(
     state.programs.map(({ id }) => id),
@@ -210,9 +224,9 @@ test("a deletion removes the program, and is refused for the last one and for a 
   );
   assert.equal(state.nextProgramId, 5);
   assert.throws(() => deleteProgram(team(), 2), /no program 2/);
-  assert.throws(() => deleteProgram(newGame(), 1), /last program/);
+  assert.throws(() => deleteProgram(newGame(), 1), /last map program/);
   const one = deleteProgram(deleteProgram(team(), 3).state, 4).state;
-  assert.throws(() => deleteProgram(one, 1), /last program/);
+  assert.throws(() => deleteProgram(one, 1), /last map program/);
 });
 
 test("deleting the copy's program leaves the copy on its content, its number none and its name kept", () => {
@@ -275,6 +289,7 @@ test("an edit replaces the content of the program numbered, the others stay", ()
   assert.deepEqual(state.programs[1], {
     id: 3,
     name: "Las",
+    kind: "map",
     program: EXPLORING,
     contentRevision: 1,
   });
@@ -310,7 +325,7 @@ test("an edit reconciles the counts only where they stand beside the program edi
     ...base,
     programs: [
       base.programs[0],
-      { id: 3, name: "Las", program: two, contentRevision: 0 },
+      { id: 3, name: "Las", kind: "map", program: two, contentRevision: 0 },
       base.programs[2],
     ],
   };
@@ -351,7 +366,7 @@ test("the list operations run in a map run and outside one alike", () => {
       renameProgram(state, 4, "Dzień").state.programs[2].name,
       "Dzień",
     );
-    assert.equal(pickProgram(state, 2, 4).state.pickedPrograms[2], 4);
+    assert.equal(pickProgram(state, 2, 4).state.mapPrograms[2], 4);
     assert.equal(deleteProgram(state, 4).state.programs.length, 2);
   }
 });
@@ -369,75 +384,52 @@ test("the operations change nothing passed to them", () => {
 });
 
 test("a pick names a character of the team and a program of the list", () => {
-  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the program a character used last, the program picked for a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
+  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the map program and the camp program assigned to a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
   const { state, events } = pickProgram(team(), 2, 3);
-  assert.deepEqual(state.pickedPrograms, { 2: 3 });
+  assert.deepEqual(state.mapPrograms, { 2: 3 });
   assert.deepEqual(events, []);
   assert.throws(() => pickProgram(team(), 3, 1), /no character 3/);
   assert.throws(() => pickProgram(team(), 1, 2), /no program 2/);
 });
 
-// The row's program (D-170): the pick, the program used last, the program entered with
-// last, the first of the list, each passed over once its program is deleted. It is read as the
-// program a send without a number sends with.
+// The map program of a character (D-170): the one assigned to it, then the program entered with last,
+// then the first of the list, each passed over once its program is deleted. It is read as the program a
+// send without a number sends with.
 const sentProgramOf = (state, characterId) =>
   send(state, { mapId: MAP_ID, characterId }, REAL_MS).state.run.copy.programId;
 
-test("a row's program is the pick, then the program used last, then the one entered with last, then the first", () => {
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
-  const records = {
-    pickedPrograms: { 1: 4 },
-    lastUsedPrograms: { 1: 3 },
-    lastEnteredProgram: 3,
-  };
+test("a character's map program is the one assigned, then the one entered with last, then the first", () => {
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
+  const records = { mapPrograms: { 1: 4 }, lastEnteredProgram: 3 };
   assert.equal(sentProgramOf(team(records), 1), 4);
-  assert.equal(sentProgramOf(team({ ...records, pickedPrograms: {} }), 1), 3);
-  assert.equal(
-    sentProgramOf(
-      team({ ...records, pickedPrograms: {}, lastUsedPrograms: {} }),
-      1,
-    ),
-    3,
-  );
+  assert.equal(sentProgramOf(team({ ...records, mapPrograms: {} }), 1), 3);
   assert.equal(sentProgramOf(team(), 1), 1);
 });
 
-test("a row's program passes over each record once its program is deleted", () => {
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
-  const all = team({
-    pickedPrograms: { 1: 4 },
-    lastUsedPrograms: { 1: 3 },
-    lastEnteredProgram: 1,
-  });
+test("a character's map program passes over each record once its program is deleted", () => {
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
+  const all = team({ mapPrograms: { 1: 4 }, lastEnteredProgram: 3 });
   assert.equal(sentProgramOf(deleteProgram(all, 4).state, 1), 3);
   assert.equal(
     sentProgramOf(deleteProgram(deleteProgram(all, 4).state, 3).state, 1),
     1,
   );
-  const enteredGone = team({ lastEnteredProgram: 3 });
-  assert.equal(sentProgramOf(deleteProgram(enteredGone, 3).state, 2), 1);
-  const usedGone = team({
-    lastEnteredProgram: 4,
-    lastUsedPrograms: { 1: 3 },
-  });
-  assert.equal(sentProgramOf(deleteProgram(usedGone, 3).state, 1), 4);
 });
 
-test("a pick is kept through the creation of another character and cleared by the send", () => {
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
+test("an assignment is kept through the creation of another character and by the send", () => {
+  // decision: D-170 "The map program of a character becomes also the one with which it starts a manual map run or an earning loop, the one it is switched to during a map run and the one its copy is saved as"
   const picked = pickProgram(team(), 1, 4).state;
   const another = createCharacter(picked, "Celina").state;
-  assert.deepEqual(another.pickedPrograms, { 1: 4 });
+  assert.deepEqual(another.mapPrograms, { 1: 4 });
   const sent = send(another, { mapId: MAP_ID, characterId: 1 }, REAL_MS).state;
   assert.equal(sent.run.copy.programId, 4);
-  assert.deepEqual(sent.pickedPrograms, {});
-  assert.equal(sent.lastUsedPrograms[1], 4);
+  assert.deepEqual(sent.mapPrograms, { 1: 4 });
   assert.equal(sent.lastEnteredProgram, 4);
 });
 
-test("a pick on one row leaves the other rows' programs", () => {
-  // decision: D-170 "The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list"
-  const picked = pickProgram(team({ lastUsedPrograms: { 2: 3 } }), 1, 4).state;
+test("an assignment of one character leaves the other characters' programs", () => {
+  // decision: D-170 "A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list"
+  const picked = pickProgram(team({ mapPrograms: { 2: 3 } }), 1, 4).state;
   assert.equal(sentProgramOf(picked, 2), 3);
 });
 
@@ -523,7 +515,13 @@ test("an append changes nothing of the game state but the programs and the count
     ...before,
     programs: [
       ...before.programs,
-      { id: 5, name: "Las (2)", program: EXPLORING, contentRevision: 0 },
+      {
+        id: 5,
+        name: "Las (2)",
+        kind: "map",
+        program: EXPLORING,
+        contentRevision: 0,
+      },
     ],
     nextProgramId: 6,
   });
@@ -578,9 +576,21 @@ test("„Kopiuj” appends at the end of the list a program with the saved conte
   const before = pickProgram(
     team({
       programs: [
-        { id: 1, name: "Program", program: EXPLORING, contentRevision: 0 },
-        { id: 3, name: "Las", program: WANDERING, contentRevision: 4 },
-        { id: 4, name: "Noc", program: EMPTY, contentRevision: 0 },
+        {
+          id: 1,
+          name: "Program",
+          kind: "map",
+          program: EXPLORING,
+          contentRevision: 0,
+        },
+        {
+          id: 3,
+          name: "Las",
+          kind: "map",
+          program: WANDERING,
+          contentRevision: 4,
+        },
+        { id: 4, name: "Noc", kind: "map", program: EMPTY, contentRevision: 0 },
       ],
     }),
     2,
@@ -591,7 +601,13 @@ test("„Kopiuj” appends at the end of the list a program with the saved conte
     ...before,
     programs: [
       ...before.programs,
-      { id: 5, name: "Las (2)", program: WANDERING, contentRevision: 0 },
+      {
+        id: 5,
+        name: "Las (2)",
+        kind: "map",
+        program: WANDERING,
+        contentRevision: 0,
+      },
     ],
     nextProgramId: 6,
   });
@@ -623,12 +639,14 @@ test("the program „Kopiuj” makes and the program it copies are apart: an edi
   const original = {
     id: 3,
     name: "Las",
+    kind: "map",
     program: wandering(),
     contentRevision: 0,
   };
   const made = {
     id: 5,
     name: "Las (2)",
+    kind: "map",
     program: wandering(),
     contentRevision: 0,
   };
@@ -636,8 +654,20 @@ test("the program „Kopiuj” makes and the program it copies are apart: an edi
     copyProgram(
       team({
         programs: [
-          { id: 1, name: "Program", program: EMPTY, contentRevision: 0 },
-          { id: 3, name: "Las", program: wandering(), contentRevision: 0 },
+          {
+            id: 1,
+            name: "Program",
+            kind: "map",
+            program: EMPTY,
+            contentRevision: 0,
+          },
+          {
+            id: 3,
+            name: "Las",
+            kind: "map",
+            program: wandering(),
+            contentRevision: 0,
+          },
         ],
       }),
       3,

@@ -267,8 +267,12 @@ export function readNumberField(
   return { value, commit: value !== previous };
 }
 
-/** „Dodaj regułę”: append „Zawsze → Eksploruj” to the named group with a fresh identity. */
-export function addRule(program: Program, groupId: GroupId): Program | null {
+/** „+ reguła”: append „Zawsze” with `action`, „Eksploruj” unless told, to the named group with a fresh identity. */
+export function addRule(
+  program: Program,
+  groupId: GroupId,
+  action: Action = { kind: "explore" },
+): Program | null {
   const group = program.groups.find((each) => each.id === groupId);
   if (!group) return null;
   return {
@@ -277,7 +281,7 @@ export function addRule(program: Program, groupId: GroupId): Program | null {
       {
         id: program.nextRuleId,
         condition: { kind: "always" },
-        action: { kind: "explore" },
+        action,
       },
     ]),
     nextRuleId: program.nextRuleId + 1,
