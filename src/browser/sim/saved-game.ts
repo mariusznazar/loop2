@@ -121,7 +121,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 37;
+export const SAVED_GAME_VERSION = 38;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1931,8 +1931,10 @@ const CAMP_STOPS: {
     const read = fields(value, ["kind", "noEnergy"]);
     return { kind: "fire", noEnergy: flag(read.noEnergy) };
   },
-  // The saved game of this version holds no such stop.
-  energy: () => refuse(),
+  energy: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "energy" };
+  },
   leave: (value) => itemStop(value, "leave"),
   full: (value) => {
     fields(value, ["kind"]);
