@@ -902,6 +902,17 @@ test("a map a character completed is opened, and a gone map is one loss, whichev
   assert.deepEqual(report.lost, [{ kind: "map", name: "oldMarsh", count: 1 }]);
 });
 
+test("an entry of the opened maps that is no text leaves the readable maps and names the part of the maps as unreadable", () => {
+  const { state, report } = fromHome((game) => {
+    game.solvedMaps = ["forestEdge", 7];
+  });
+  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest"]);
+  assert.ok(
+    lossesOf(report, "part").some((loss) => loss.name === "Mapy"),
+    "the maps are named as unreadable",
+  );
+});
+
 test("a choice stays where it names a carried character and a carried program, and else goes in silence", () => {
   const { state, report } = fromHome((game) => {
     game.mapPrograms = { 1: 1, 7: 1, "01": 1 };
