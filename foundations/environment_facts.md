@@ -1479,6 +1479,18 @@ Unless its option `proseWrap`, whose default is `preserve`, is `never`, Prettier
 
 - **Source:** https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/language-markdown/print/table.js § printTable — “if (options.proseWrap !== "never") {” · “return [breakParent, alignedTable];” · “const spaces = columnMaxWidths[columnIndex] - width;” · “return `${" ".repeat(before)}${text}${" ".repeat(after)}`;” · https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/common/common-options.evaluate.js § options, proseWrap — “default: "preserve",”; read 2026-12-26
 
+## game-icons-furnace-title
+
+The page of Delapouite's icon `furnace` on game-icons.net names the icon "Furnace icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/furnace.html (archived: https://web.archive.org/web/20251113152247/https://game-icons.net/1x1/delapouite/furnace.html, 2025-11-13) § heading — "Furnace icon"; read 2026-12-28
+
+## game-icons-broadsword-title
+
+The page of Lorc's icon `broadsword` on game-icons.net names the icon "Broadsword icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/broadsword.html (archived: https://web.archive.org/web/20260523162829/https://game-icons.net/1x1/lorc/broadsword.html, 2026-05-23) § heading — "Broadsword icon"; read 2026-12-28
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

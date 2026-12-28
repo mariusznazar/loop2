@@ -309,7 +309,7 @@ test("of the pieces of a recipe the first the program does not gather enough of 
   });
 });
 
-// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
+// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Przekuj — miecz”, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
 test("a threshold is silent where the item can come another way", async (t) => {
   const program = oneGroup(gather(4), campfire());
   await t.test("the chest gives as many as needed", () => {

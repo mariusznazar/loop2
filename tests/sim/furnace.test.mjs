@@ -53,6 +53,8 @@ test("a map run holds the furnace of its map cold on its tile, and none on a map
 });
 
 test("a burning furnace warms its tile, goes out and leaves 60 minutes of embers that run down and warm nothing", () => {
+  // decision: D-58 "A burning furnace warms the character on its tile by 0.5 °C in each game minute outside combat, together with a campfire that burns there, and its embers warm nothing (D-993)."
+  // decision: D-993 "A furnace that goes out keeps embers for 60 game minutes, which warm nothing and are 0 minutes of burning."
   const one = after(burning(2), 1);
   close(one.body.temperature, 5.476);
   assert.equal(one.furnace.minutesLeft, 1);

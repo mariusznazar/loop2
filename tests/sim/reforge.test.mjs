@@ -196,6 +196,7 @@ test("the ore of a sword does not count as extracted on the map", () => {
 });
 
 test("a rule asking for ore that „Przekuj” gives back has no fault of its threshold", () => {
+  // decision: D-305 "Where the game is not certain it shows no mark"
   const chip = {
     condition: { kind: "itemBelow", item: "ore", value: 2 },
     action: { kind: "chip", resource: "ore" },

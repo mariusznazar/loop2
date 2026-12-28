@@ -622,7 +622,7 @@ npm test -- tests/view/scene-landscape.test.mjs
 npm test -- tests/sim/map-landscapes.test.mjs
 ```
 
-The still picture has no light, weather, props or campfire, so judge those on a frame of the running
+The still picture has no light, weather, props, campfire or furnace, so judge those on a frame of the running
 game (the second check). A change of a colour under the frost needs a new measure of the frost in
 `tests/view/scene-frost-contrast.test.mjs`.
 

@@ -4658,7 +4658,7 @@ The last sentence of the notice of such a game, standing only where a program of
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-96 · derives from D-206 · derives from D-479 · derives from D-548
-- **Verification:** tests: the lost skill named once for each mage that had practice in it, on the character, at its loop or both, and for none without; the sentence of the programs last, naming in the order of the list every program with a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”, and no such sentence for a document of the current version. For the practice of the lost skill going to no other character, which no test holds, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the practice of the lost skill goes to no other character. An agent compares a change with that part:
   - complies: a carried game whose craftsmen hold the practice their document gives them and no more
   - violates: the practice of the lost skill given to a craftsman
 - **Origin:** none
@@ -4963,11 +4963,7 @@ narrower layout is the phone layout (D-396).
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280
-- **Verification:** tests: the world, the program and the tabs of the screen of a map run, and the
-  list of programs and the program editor of Programy, each an area of its own; the rule panel
-  offering the action „Zbierz” as one cell and its target in a field after it; the team of Siedziba
-  in the tab „Drużyna” beside the tab „Skrzynka”, the content of one tab shown at a time. An agent
-  compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that a narrower layout can rearrange the areas, or that a further section of Siedziba takes a tab of its own. An agent compares a change with that part:
   - complies: the phone layout placing the header of the screen of a map run, its scene with „Teraz / Potem” and its body row above the tabs „Program”, „Kronika” and „Plecak”; on the page of a map,
     what the map is and the card „Wyślij na wyprawę” each an area of its own; a further section of
     Siedziba, such as its buildings, standing as a third tab
@@ -5158,7 +5154,7 @@ The counters of the screen decline by the number, as in loop: „1 drzewo”, �
 
 The steps of „Szybki posiłek” and „Wprawne krzesanie” write „do ” before each value above 0, as the screen Postać does (D-199).
 
-The furnace stands among the items, as the campfire does.
+The furnace stands among the items with base values alone.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -5435,9 +5431,9 @@ In the browser view `character` means that here is the character and here it is 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: an outline on the character's tile and, only while a move runs, an outline on the target of the move, told apart from the first; the revealed tiles holding the icons of what lies there and a tile not revealed none; a hovered revealed tile and its row of the list marking each other, with a line around the tile, and a hovered tile not revealed, which has no row, drawing no line and marking no row; the icon of a stock of 0 dimmed by `depleted`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the target of the current move drawn as a thin dashed line in `character`; the line around a hovered revealed tile drawn in `link-highlight`, the tile's own colour unchanged;
-  - violates: the target of the current move drawn in a colour of its own; a hovered tile filled with another colour.
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks what line or colour the stylesheet gives the outlines, the line around a marked tile and the tiles, or what `tile-edge` and `focus` mean. An agent compares a change with that part:
+  - complies: the target of the current move drawn as a thin dashed line in `character`; the line around a hovered revealed tile drawn in `link-highlight`, the tile's own colour unchanged
+  - violates: the target of the current move drawn in a colour of its own; a hovered tile filled with another colour
 - **Origin:** none
 
 *Rationale:* The character's place and the target of its current move are one figure, the character and where it goes, so one role carries both, with one meaning, and the drawing tells them apart by shape. The tiles keep the grid of loop: unknown tiles dark and empty, known ones lighter with the icons of their resources, an icon dimmed at a stock of zero. Known tiles are grey with light icons, which keeps the outline of the character readable on them. A dimmed icon has no contrast threshold, because the number zero stands in the list beside the tile, and the ring of the focus differs from the frame of a chosen button.
@@ -5961,7 +5957,7 @@ As a line or a frame that is no text, `accent` stands under the chosen tab and u
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the bar in `accent` at the left of the heading of each section, with its size and its colour in `text-strong`, on the screen Mapy, in the region headers of the lists „Co daje” and „Postęp” of the catalog of maps and in the parts of the page of a map, and in the section „Plan wyprawy”; „{k} pkt do wydania” under the name of the tab „Umiejętności” in `accent` while points wait; the item tile whose details stand open framed in `accent`; every block over the screen of the shared part, the details of an item, its sheet, the explanation of the plaque of the resurrection and the window „Autorzy grafiki” among them, on `panel` framed in `accent`, through the real stylesheet; the dot of the option chosen in the round mark of a pick cell in the look of a tile in `accent`, and the tile of a thing of Wiedza whose card stands open framed in `accent`, and the step of the tutorial on `panel` framed in `accent`, each through the real stylesheet. For the window of the tutorial framed in `accent`, the small heading of a window of the tutorial and the chip beside a heading, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the window of the tutorial framed in `accent`, the small heading of a window of the tutorial or the chip beside a heading. An agent compares a change with that part:
   - complies: „Kup” with its text and its frame in `accent`; the main button filled with `accent`, its text in `on-accent`; the line under the chosen tab and under the current item of the menu bar in `accent`; the window of the tutorial framed in `accent`; the small heading „Nowe · Umiejętności” of the window of the first skills in `accent`; the tile of a thing of Wiedza framed in `accent` while its card stands open; the dot beside the name of a tab of Wiedza in `discovery` while something new waits in it; the tile of the character picked in the card „Wyślij na wyprawę” framed in `selected`, the dot of its round mark in `accent`
   - violates: the chosen cell of a picker framed in `accent`; the dot of the round mark of a pick cell in the look of a tile in `selected`; the heading of a screen or of a section, or a note, written in `accent`; the small heading of a window of the tutorial in `text-label`, as that of a step stands; an entry of the chronicle in `accent`; the plaque „nowe” in `accent`; a button of the switch of the pace filled with `accent`; a button or the frame of a block over the screen in `discovery`
 - **Origin:** none
@@ -6098,7 +6094,7 @@ The page draws with the scene's own code, so a variant of a drawing looks on it 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: application-build-drawings · drawings-server-access. tests: the page's own command building the page and writing nothing else of the repository; every picture file the scene loads, and an entry added to a table of the data the page reads, standing on the page's list; each cell of the page drawn through the stage the page is given. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: application-build-drawings · drawings-server-access. No invariant and no test checks that a new landscape or a new state of a thing drawn from pictures the page already shows is put on the page, that the command hands the page the stage that draws the scene of a map run, or that a copy reaches the lab only at the word of the human. An agent compares a change with that part:
   - complies: a new landscape or a new state of a thing, drawn from pictures the page already shows, also put on the page; the command handing the page the stage that draws the scene of a map run; a change of the page that copies nothing to the lab
   - violates: a new landscape or a new state of a thing, drawn from pictures the page already shows, left off the page; a simpler stage written for the page alone and handed to it in place of the scene's; an agent putting a copy of the page on the lab that the human neither asked for nor consented to
 - **Origin:** none
@@ -6416,15 +6412,7 @@ opens another, „Otwarte: {mapa} →” in the window, the way to the map it op
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: no game minute passing after a completion for that map run, by span or
-  by real time; „Teraz” reading the map's completion text in `positive`; the clock in the header
-  standing at the game minute of the completion with no „ (pauza)”; the end-of-run window opening by
-  itself at a completion over the header and the areas of the screen, titled by the map's
-  completion text in `positive`; the scene's light standing in full gold; „Pauza” and the switch of
-  the pace gone and „Restart” and „Zakończ” standing, a restart starting game minute zero on the
-  same seed; „Otwarte: {mapa} →” in the window after a completion of a map that opens another, and
-  only then, leading to the page of the map it opened. For the menu bar and the scene after „✕”, an
-  agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the window leaves the menu bar uncovered, or that the scene stays in full gold after „✕”. An agent compares a change with that part:
   - complies: the menu bar standing above the window after a completion; „✕” uncovering the scene
     still in full gold
   - violates: the window covering the menu bar; the scene after „✕” left in the warmth of the required streak
@@ -6642,13 +6630,7 @@ Las is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1, an amb
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-24 · derives from D-136
-- **Verification:** tests: Las a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1 on
-  every seed, an ambient temperature of 25 °C, a step of 5 game minutes and the requirement of a
-  streak of 480; Las — głębiej a grid of 5 × 5 tiles with its entrance drawn from the seed, 7 °C, a
-  step of 5 game minutes, the resources of Las and the wolf with a chance of 0.01 and a cooldown of
-  180, open once Las is solved, and solved at a streak of 540 with two beaten attacks and not at
-  540 with one; the density, the stock per tile and the renewal of sticks, berries, moss and fiber;
-  these numbers held in the data of the maps.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the numbers of Las are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them (D-82). Las — głębiej takes the resources and the step of Las; its larger grid, its air of 7 °C, also a number of the old game's data, under which a body lasts 33 game minutes before it is chilled, against 83 on Las, its streak and its two beaten attacks are what set it apart as the third map (D-136), and its wolf's chance and cooldown are D-142's. Accepted with it: the balance of the numbers of Las was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning the numbers of either map later is a change of this decision as well as of data and tests (D-18).
@@ -6661,8 +6643,7 @@ A new game opens the map Skraj lasu, and solving it opens Las.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-149
-- **Verification:** invariants: first-map-stock · first-map-balance. tests: a new game opening
-  Skraj lasu alone, and the solving of Skraj lasu opening Las, which a send then reaches.
+- **Verification:** invariants: first-map-stock · first-map-balance.
 - **Origin:** none
 
 *Rationale:* on Las the tile a character enters decides more than the program can make up for, so a loss on the first map has to mean a fault in the program. Measured by an agent with programs an agent wrote, over 300 seeds: a program of seven rules solves Las on 107 seeds, and on 280 of them on Las whose sticks and berries alone are made denser; on Las about four map runs in ten of a good program are lost through no fault of the player, and about one player in five loses the gains in the first day of the earning loop, while on that denser Las none of 60 simulated earning loops of 14 days lost the gains. The measurement did not check whether the next map then seems too hard. The predecessor game, loop, opens on a tutorial map of the same name with resources on every tile, since its first map run is a tutorial and may not depend on where the character landed. Las becomes the second step. Accepted with it: an easier start and one more map than the game had.
@@ -6820,8 +6801,8 @@ Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze �
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
-- **Verification:** No invariant and no test checks the place of Zbocze — stary piec, or of a map or a rung that a later change adds. An agent compares a change with that part:
-  - complies: a new map that Las — głębiej opens standing after Zbocze III, the last of the line of rungs that grows from Zbocze, the last map that Las — głębiej opens, and before Las — matecznik; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie; Zbocze — stary piec standing between Zbocze — żleb II and Las — matecznik
+- **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds. An agent compares a change with that part:
+  - complies: a new map that Las — głębiej opens standing after Zbocze III, the last of the line of rungs that grows from Zbocze, the last map that Las — głębiej opens, and before Las — matecznik; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie
   - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
 
@@ -6850,9 +6831,9 @@ A furnace stands on one fixed tile of its map, which the map's data give, the sa
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-26
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Idź — piec” carried out in the first game minute of a map run with only the entrance in sight; the tile of the furnace explored as any other, bringing its ore into the list of revealed tiles
-  - violates: a furnace on a tile drawn by the map run; „Idź — piec” refused until the tile of the furnace is revealed; the ore under a furnace shown from the entry
+- **Verification:** No invariant and no test checks that a furnace stands on one fixed tile, the same in every map run, or that its tile is revealed as any other. An agent compares a change with that part:
+  - complies: the tile of the furnace explored as any other, bringing its ore into the list of revealed tiles
+  - violates: a furnace on a tile drawn by the map run
 - **Origin:** none
 
 *Rationale:* What is to be interesting is the walk between the ore and the furnace, and not the search for the furnace. Accepted with it: a map with a furnace leaves less to discover.
@@ -6865,9 +6846,9 @@ A map with a furnace asks in its solving condition for a time of survival too, a
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-991
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a map with a furnace whose solving condition asks for a streak of 240 and one sword made there
-  - violates: a map with a furnace solved in the minute the sword is made, whatever the streak
+- **Verification:** No invariant and no test checks what a map with a furnace that a later change adds asks for. An agent compares a change with that part:
+  - complies: a new map with a furnace whose solving condition asks for a streak beside the thing made at it
+  - violates: such a map solved in the minute its thing is made, whatever the streak
 - **Origin:** none
 
 *Rationale:* The program then has to care for warmth and food as on the maps with orders. Accepted with it: where the things take long to make, the time may add nothing, which a measurement shows. It is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7009,9 +6990,9 @@ A burning furnace warms the character on its tile by 0.5 °C in each game minute
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-992
-- **Verification:** No invariant and no test checks the warmth of a furnace, alone or with a campfire, or a meal eaten at one. An agent compares a change with that part:
-  - complies: a character on the tile of a burning furnace and a burning campfire warmed by 1.0 °C a game minute before its cooling; food eaten at a burning furnace with no campfire there giving no warm meal
-  - violates: embers that warm the character; a furnace that adds nothing beside a burning campfire; „Ciepły posiłek” working at a furnace
+- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. An agent compares a change with that part:
+  - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does
+  - violates: a furnace warming the character in a game minute of combat
 - **Origin:** none
 
 *Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. A warm meal slows the cooling as clothing does and does not warm, so it stands under the cap of clothing and apart from Otulina, and a body never almost stops cooling by the two together. Accepted with it: by a reckoning a good program with this branch alone, with fire and no clothing, can pass all five maps of Pustkowie, where the fire has still to be lit and berries found; no measurement of the maps sees it, so play shows whether they stay hard, and where they do not, the time of the meal is the first number to change. The warmth of enchanted clothing equals that of Otulina and lasts for the first part of a map run alone, so on every cold map the character still needs fire. A furnace is a fire, so a program may plan its warmth, while the meal stays a gain of the campfire.
@@ -7332,20 +7313,7 @@ That cooling is the one of a body with no warm meal either (D-58).
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-58 · derives from D-60 · derives from D-472
-- **Verification:** tests: the body's start and caps of 37.0 °C, 100 satiety and 100 health, its
-  cooling by 0.002 °C for each degree of its map's air below 37.0 on Las and on Las — głębiej, its
-  fall of 0.6 satiety, its thresholds of chill and hunger, its losses of 0.35 health each and its
-  regaining of 0.05, each bought rank of „Szybkie gojenie” adding 0.05 to it, the regaining stopping
-  at full health with the ranks bought and standing still in a minute of combat whatever they are; a
-  gathering's 10 game minutes and chance of 0.7; the game minutes, sticks and minutes of burning of
-  making, lighting and feeding a campfire and of lighting a stick, the warmth of a burning campfire
-  and of a burning stick, and the game minutes, berry and satiety of eating a berry; „Zbierz — Patyk”
-  with a hatchet in a pocket, the third included, lasting its minutes less those of the hatchet, in
-  the game and in the time the program editor shows, while „Obchód — Patyk” and the gathering of
-  another resource last their own; the lowest end of the interval from which a maker of the first
-  level draws the minutes of a hatchet being at least 1 minute. For the chance and the pieces of a
-  gathering with a hatchet and for the effects of „Wprawne oko” and „Pełna garść” on it, which no
-  test holds, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the chance and the pieces of a gathering with a hatchet, or the effects of „Wprawne oko” and „Pełna garść” on it. An agent compares a change with that part:
   - complies: „Zbierz — Patyk” with a hatchet in a pocket succeeding with the chance 0.7 and, with „Pełna garść” bought, bringing the two pieces it brings with no hatchet
   - violates: a hatchet raising the chance of a gathering or its pieces
 - **Origin:** none
@@ -7370,18 +7338,7 @@ the nature energy of ordinary lighting.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-175 · derives from D-443
-- **Verification:** invariants: nature-energy-range. tests: „Zapal — ognisko” and „Zapal — Patyk” as
-  the actions of the spell Płomyk, each priced at its sticks and 10 nature energy; the sticks and
-  the nature energy leaving together when the lighting finishes, neither while it goes on, nor where
-  the lighting takes no hold or an attack interrupts it; with „Czysty płomień”, „Zapal — ognisko”
-  feasible with no sticks, consuming none and costing the nature energy of ordinary lighting; a thing
-  to light other than the stick, laid in a test, a target of „Zapal” in the data and in the check of
-  a program, priced at one piece of it and 10 nature energy, the two leaving at the end of its
-  lighting, and nothing leaving at that end where the backpack holds no piece of it then. For the
-  lightings being ordinary actions carried out outside combat and for the lighting of a thing to
-  light other than the stick keeping its piece and the nature energy while it goes on and where an
-  attack interrupts it, which no test holds yet, an agent compares a change with the part no
-  invariant and no test holds:
+- **Verification:** invariants: nature-energy-range. No invariant and no test checks that the lightings are ordinary actions carried out outside combat, or that a lighting of a thing to light other than the stick keeps its piece and the nature energy while it goes on and where an attack interrupts it. An agent compares a change with that part:
   - complies: „Zapal — ognisko” and „Zapal — Patyk” started by a program rule outside combat, as any
     ordinary action of the character, and never as the action of a combat turn;
   - violates: „Zapal — Patyk” carried out as a combat action.
@@ -7598,7 +7555,7 @@ Every item of the game has a row in the items' data, which holds its properties 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-443
-- **Verification:** tests: the gender, the accusative and the instrumental of the name of each item; the item of each resource taking its description and the words of its name from the resource's row. For the rest, an agent compares a change with the decision:
+- **Verification:** No invariant and no test checks the plural forms, the icon or the title of the icon of an item, which items have a row among the resources, or which item gathering a resource gives. An agent compares a change with that part:
   - complies: an item no game map holds, such as the bandage, standing as a row of the items' data with words of its own and with no row among the resources; the item of a resource taking its name, gender, accusative, instrumental, plural forms, icon and icon title from the resource's row
   - violates: an item no game map holds written among the resources of the data; the words of an item that is a resource written again in its item row; a resource whose gathering gives pieces of an item of another identifier
 - **Origin:** none
@@ -7636,9 +7593,9 @@ Both are carried out outside combat, on the tile of the character, and last 5 ga
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-63 · derives from D-119 · derives from D-191
-- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights with the flint and which with nature energy, that making and feeding a campfire stay open to every archetype with its skill, or „Rozpal — piec”. An agent compares a change with that part:
-  - complies: a mage lighting its campfire with nature energy while a flint lies in its backpack; a character with „Sucha hubka” and „Oszczędne krzesanie” in full paying 2 sticks and one use of the flint for „Rozpal — piec”
-  - violates: a craftsman refused „Zasil” because its archetype has no nature energy; „Rozpal — piec” carried out with no flint, or shortened by „Wprawne krzesanie”
+- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights with the flint and which with nature energy, or that making and feeding a campfire stay open to every archetype with its skill. An agent compares a change with that part:
+  - complies: a mage lighting its campfire with nature energy while a flint lies in its backpack
+  - violates: a craftsman refused „Zasil” because its archetype has no nature energy
 - **Origin:** none
 
 *Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire. A furnace is lit by the craftsman as its campfire is, with the same flint, while the work at it has branches of its own.
@@ -7680,9 +7637,9 @@ The condition „Czas palenia pieca” reads from any tile the minutes of burnin
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-376 · derives from D-560 · derives from D-991
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a sword of 40 minutes begun with 40 minutes of burning left and finished in the minute the furnace goes out; a stick adding 20 minutes to a furnace for a character with „Oszczędne dorzucanie” in full
-  - violates: a furnace that burns from the entry; a sword begun with 39 minutes left; ore turned into iron before the sword; „Sucha hubka” lighting a furnace with no sticks
+- **Verification:** No invariant and no test checks that no iron is made of the ore first, that a furnace that has burnt out can be lit again, what the descriptions of „Rozpal — piec” and „Dołóż do pieca” tell, or that the numbers stand in the data. An agent compares a change with that part:
+  - complies: the sword's recipe naming ore and no iron; the description of „Dołóż do pieca” saying that „Oszczędne dorzucanie” does nothing at a furnace
+  - violates: ore turned into iron before the sword; a furnace that has burnt out refusing a new lighting
 - **Origin:** none
 
 *Rationale:* The program decides how much to gather before the lighting and how much to make in one burning, which a furnace that is always ready would not ask. The fuels and the minutes are those of the campfire, so the player learns one rule of fire. Accepted with it: a character with grown trees of fire gains nothing from them here, which the descriptions have to say.
@@ -7872,8 +7829,8 @@ What an enchanted weapon adds, D-791 gives.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774 · derives from D-994
-- **Verification:** No invariant and no test checks the strike of the stone knife, the spear, the fang knife and the sword in a fight and their breaking, a creature's dodge, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
-  - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5 off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first bite of the next; „Uderz — Włócznia” dealing the damage of the spear piece in the main hand, and „Uderz — Miecz” that of the sword piece
+- **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, a creature's dodge, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
+  - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5 off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first bite of the next; „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter lowering the first bite of the next; „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch
 - **Origin:** none
 
@@ -8028,17 +7985,7 @@ An attacking creature appears in the encounter's text and in the scene, and the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-144
-- **Verification:** tests: „Uderz — Patyk” and „Uderz — Tłuk” growing „Walka bronią jednoręczną”,
-  one practice for each strike dealt, „Kopnij” growing „Kopanie” and „Odskocz” growing „Unik przed
-  ciosem”, each of these skills among the elemental mage's predispositions; „Ucisk — {rzecz}” with
-  every target of healing growing „Opatrywanie małych ran”, the skill that „Wytwórz — Opatrunek” and
-  „Opatrz — Opatrunek” grow too, and that skill among the elemental mage's predispositions; „Iskra”
-  growing „Rzucanie czaru Iskra” and „Podmuch” and „Zawierucha” both „Rzucanie czaru Podmuch”, one
-  practice for each spell carried out, and the trees „Rzucanie czaru Iskra” and „Rzucanie czaru
-  Podmuch” among the elemental mage's predispositions; „Żar” growing „Rzucanie czaru Żar” and
-  „Szron” „Rzucanie czaru Szron”, one practice for each spell carried out, both trees among those
-  predispositions; „Kopnij w łapę” growing „Kopanie” and „Rzuć” growing „Walka bronią jednoręczną”,
-  one practice each.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it. „Iskra”, „Podmuch” and „Zawierucha” are spells, so each grows the tree of its spell, and „Zawierucha”, the action that the branch of the tree of „Podmuch” opens, grows that tree as „Ucisk — {rzecz}” grows the tree of the branch that opens it, so that the spells are open to the mage through its predispositions too (D-120). Accepted with it: „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch”, which costs 20.
@@ -8179,8 +8126,8 @@ The weapon flies from the main hand, and into an empty main hand it comes from t
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-120 · derives from D-144 · derives from D-443 · derives from D-457 · derives from D-471 · derives from D-474
-- **Verification:** No invariant and no test checks the place of the multiplier, or a throw of the sword. An agent compares a change with that part:
-  - complies: the three read from the data of the action; „Rzuć — Miecz” dealing three times the damage of the sword thrown, the sword then lost
+- **Verification:** No invariant and no test checks the place of the multiplier. An agent compares a change with that part:
+  - complies: the three read from the data of the action
   - violates: the three written into the code of the simulation; „Rzuć” refused to a sword in the main hand
 - **Origin:** none
 
@@ -8410,7 +8357,7 @@ A condition that a branch of a tree opens enters the Understanding with the tree
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-122
-- **Verification:** tests: the tree of a character skill entering the Understanding in the game minute that discovers the first action it grows, the gathering tree together with „Obchód”, and the tree of Eksploracja, whose first action the Understanding holds from the start, with the first finished exploration, in the simulation and in the data of the trees and actions; a tree whose first action is a pair of verb and item entering with the pair whose verb and item the Understanding holds after the minute, one of them new in it, and by neither the verb nor the item alone; the band of a discovery naming each tree beside the actions and items, followed by the sentence of the conditions; a tree standing in a carried game whose Understanding held the action it grows; the condition that a branch opens entering with its tree, and the band naming it. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that a carried game shows no band of a discovery for a tree it adds. An agent compares a change with that part:
   - violates: the band of a discovery shown for a tree a carrying added
 - **Origin:** none
 
@@ -8634,9 +8581,9 @@ Everything done at a furnace — the lighting, the feeding, the making of the sw
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953
-- **Verification:** No invariant and no test checks which skill grows by what is done at a furnace. An agent compares a change with that part:
-  - complies: a finished „Wytwórz — miecz” adding practice to „Praca przy piecu” and to no other skill
-  - violates: „Rozpal — piec” adding practice to „Krzesanie ognia”; the making of the sword adding practice to „Wytwarzanie broni”
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8768,9 +8715,7 @@ Each of the seven branches of D-772 stands in the tier of level 4 of its skill: 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-494 · derives from D-954
-- **Verification:** No invariant and no test checks the tiers of the branches of „Praca przy piecu”. An agent compares a change with that part:
-  - complies: „Przekucie” refused at level 4 of „Praca przy piecu” with 3 points to spend, and bought at level 5
-  - violates: „Żar pod popiołem” bought at level 1
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow. In „Praca przy piecu” the two branches that change a program, „Żar pod popiołem” and „Przekucie”, stand above the first tier too.
@@ -8842,9 +8787,9 @@ Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-473 · derives from D-479
-- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, or „Ostra krawędź”, on the sword included. An agent compares a change with that part:
-  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not; a sword of a maker with „Ostra krawędź” with the damage it has without it
-  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data; „Ostra krawędź” adding damage to a sword
+- **Verification:** No invariant and no test checks „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, or „Ostra krawędź” on the weapons it raises. An agent compares a change with that part:
+  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not
+  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” are those of the old loop game's data, with their effects and prices, preliminary numbers, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone. „Mocne wiązanie” acts on weapons alone and „Naprawa” repairs weapons, so both stand in the tree of weapons, and „Sprawne ręce” stands in each tree of making, so that every specialist makes the things of its kind sooner. Each of the four trees has a branch with no number, „Naprawa”, „Ostrzenie”, „Łatanie” and „Sucha hubka”, which costs 3 as „Obchód” does and after which a program can be written otherwise and not only better. The numerical branches take their targets from the data, so an item that a later change brings gets them by a row of data with no change of the branches in the code. The branches that raise a number of a piece act at its making, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever uses it, and the player sees a rank bought only in the next piece made (D-473). „Wprawne krzesanie” shortens the lighting with a flint as „Szybka ręka” shortens the mage's, and „Sucha hubka” spares the sticks of the campfire as „Czysty płomień” does (D-63). Accepted with it: three branches „Sprawne ręce” with one effect take the place of branches that would tell specialists apart; no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone; no measurement of the maps sees these numbers, so play shows whether they are too generous or too mean. The pickaxe is a tool of the same tree, so the branch that makes tools last acts on it and one branch sharpens both tools, while the whetstone keeps its number, which that branch would make almost five times as large. The sword has its branches in the tree of the furnace, so that tree means something beside that of weapons.
@@ -9007,9 +8952,7 @@ A furnace that goes out keeps embers for 60 game minutes, which warm nothing and
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-473 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-992
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a craftsman lighting again without a flint, 59 minutes after the furnace went out, with „Rozdmuchaj — piec”; of three swords in the backpack the second, the first worn by half, turned into 3 ores
-  - violates: „Oszczędny ogień” adding minutes to a campfire or to the lighting of a furnace; embers warming the character; a sword worn by 19 of its 40 blows turned into ore; the ore of a sword counted toward ore extracted on the map
+- **Verification:** No invariant and no test checks that these numbers stand in the data of the character skills.
 - **Origin:** none
 
 *Rationale:* The tree costs 14 points and its levels give 9, so a craftsman chooses (D-493). „Żar pod popiołem” and „Przekucie” are no numbers (D-770): with the first a program can go for ore and come back, with the second it can carry worn swords to the furnace, and since nobody buys the whole tree, the choice between the two means something. A half of the ore comes back, so a sword is no store of ore without a loss. Accepted with it: two new actions to show, and on a map that keeps swords out a worn one brought in on the gear can be turned into ore.
@@ -9028,9 +8971,9 @@ discovered, game time stops by itself. The one exception is the carrying of a sa
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery, or that the first entry onto a map with a furnace reveals. An agent compares a change with that part:
-  - complies: the first game minute passed on a map with a furnace bringing the furnace into the Understanding, on the entrance tile and with nothing explored
-  - violates: a load of a saved game state of the current version adding a discovery to its Understanding; the furnace discovered only once its tile is revealed
+- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
+  - complies: a save of the current version loaded with the Understanding it holds
+  - violates: a load of a saved game state of the current version adding a discovery to its Understanding
 - **Origin:** none
 
 *Rationale:* discovery is written into how the game works rather than into text; the tuning screen
@@ -9461,8 +9404,8 @@ The furnace holds such a description in its own row too, and its lighting, its m
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-953
-- **Verification:** No invariant and no test checks the words of a description, or what is said of the furnace. An agent compares a change with that part:
-  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe; the 2 sticks and the 60 minutes of a lighting of the furnace read from its data
+- **Verification:** No invariant and no test checks the words of a description, or that the furnace holds one. An agent compares a change with that part:
+  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
   - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
@@ -9540,9 +9483,7 @@ The first game minute passed on a map whose data place a furnace brings the furn
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-195 · derives from D-991
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a mage that enters a map with a furnace bringing the furnace and the tree „Praca przy piecu” in the first game minute, the map run stopping there once
-  - violates: the sword brought by the first ore; „Dołóż do pieca” brought by the entry; the tree brought only once its first branch is bought
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The furnace is seen from the entry (D-991), so what it takes to go there and light it comes with the entry, while feeding a fire and making a thing at it come once it burns, as „Zasil” comes with the first fire.
@@ -9891,10 +9832,8 @@ Where there is nothing to ask about, both directions of a condition are false: t
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-23 · derives from D-175 · derives from D-213
-- **Verification:** No invariant and no test checks the number field of the rule panel taking the
-  range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, the number either
-  of the two starts with in the program editor, or the numbers of „Czas palenia pieca”. An agent compares a change with that part:
-  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places; „Czas palenia pieca poniżej 20” holding on a map with no furnace
+- **Verification:** No invariant and no test checks the number field of the rule panel taking the range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, the number either of the two starts with in the program editor, or the range, the step and the first number of „Czas palenia pieca”. An agent compares a change with that part:
+  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places
   - violates: a number field that takes 51 places; „Czas palenia pieca” taking 121 minutes
 - **Origin:** none
 
@@ -9922,9 +9861,7 @@ At a furnace the reasons of the furnace stand first, and „nie ma tu pieca” b
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-992 · derives from D-993
-- **Verification:** No invariant and no test checks the order of the reasons at a furnace. An agent compares a change with that part:
-  - complies: „Wytwórz — miecz” with no ore on the tile of a cold furnace refused with „piec jest zimny”
-  - violates: „Wytwórz — miecz” refused with „brakuje 6 × ruda” on a tile with no furnace; „Rozpal — piec” at a burning furnace refused for the lack of the flint
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Miejsce wyposażenia puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place. At a furnace the player reads first what is wrong with the fire, which decides whether the work can be done at all, and then what the backpack lacks.
@@ -11321,15 +11258,7 @@ The cell „Wytwórz” of the pick of actions shows no time, since the recipe o
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-443
-- **Verification:** tests: the time of one execution — the minutes of the data, „tura” for an
-  action of combat, the step of the map for a movement during a map run and nothing for a movement
-  outside one — computed, shown in a rule's row, beside the cells of the actions in the rule panel
-  and beside the value of its field of the action; for „Wytwórz” and „Opatrz” with an item as the
-  target, the cell „Wytwórz” of the pick of actions showing no time and the cell „Opatrz” its own,
-  the closed field of either showing the time of one carrying out beside it, and each target of
-  „Wytwórz” in the pick of its target showing the time its recipe gives beside its price, those of
-  „Opatrz” and of a resource showing none; for „Zjedz”, its cell of the pick of actions showing no
-  time and each food in the pick of its target showing the minutes its row gives.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
@@ -11523,7 +11452,7 @@ this rule's do, always wins, which is said of no rule that can start in combat; 
 najmniej” or the action asks for more pieces of an item than the character has or can gather, every
 rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”. Where
 the game is not certain it shows no mark: where the missing pieces may come otherwise than by
-gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or
+gathering, from crafting, „Przekuj — miecz”, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or
 the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered
 or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej
 0”. A rule that has started in this map run with its present condition and action gets no mark, nor
@@ -11744,9 +11673,9 @@ The pick of an action sets the actions in seven named groups: Ruch — „Eksplo
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the places of the actions and the conditions of a furnace. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Rozdmuchaj — piec” before „Rozbierz — ognisko”, which stays last in Ogień
-  - violates: two columns of cells at a page area 360 px wide; „Rozpal — piec” in Wytwarzanie
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -12132,9 +12061,7 @@ A condition writes into a rule just added (D-988) only „Zbierz”, „Odłup�
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-363 · derives from D-992 · derives from D-993 · derives from D-994
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Rozpal — piec (2 patyki, 1 użycie krzesiwa)” in a map run of a character with „Sucha hubka”
-  - violates: „Rozpal — piec” with no price at its cell; „Dołóż do pieca” showing a price at its cell of the pick of actions, before a fuel is chosen
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player compares the price of a furnace with that of a campfire in the same words and the same place, and the price names every piece the work uses up.
@@ -12152,11 +12079,7 @@ screen Postać of that character. „Otwarte: {mapa} →” of the end-of-run wi
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” on the page of a
-  map sending the character picked there; no control of sending on Siedziba; „Zakończ” of the
-  header and of the end-of-run window, with and without the question about unsaved changes,
-  opening the screen Postać of the character of the map run; „Otwarte: {mapa} →” standing only
-  after a completion of a map that opens another and opening the page of that map.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character goes out from the page that says what the map asks, where the
@@ -12572,9 +12495,9 @@ On the page of a map whose data place a furnace the section „Teren” (D-327) 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-986 · derives from D-991
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the page of Zbocze — stary piec naming the furnace in „Teren” before the first entry onto the map
-  - violates: „Ktoś tu jest” on the page of a map that has a furnace and no figure; a line „piec: brak” in „Teren” of Las
+- **Verification:** No invariant and no test checks that neither the page of a map with a furnace nor the catalog gives it the sign „Ktoś tu jest”. An agent compares a change with that part:
+  - complies: the page of Zbocze — stary piec and its circle in the catalog with no „Ktoś tu jest”
+  - violates: „Ktoś tu jest” on the page of a map that has a furnace and no figure
 - **Origin:** none
 
 *Rationale:* The player reads before the send that the map has a fire to keep and a place to work at, as it reads its grid and its step, while „Ktoś tu jest” promises somebody to meet.
@@ -12598,9 +12521,9 @@ From the entry on the drawing shows the icon of the map's furnace on its tile, a
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-991
-- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, what the player does on the drawing other than a click, or the furnace on the drawing. An agent compares a change with that part:
-  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off; the icon of the furnace on a tile not revealed that holds ore, with no icon of the ore
-  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere; the furnace drawn only once its tile is revealed; its minutes of burning written on the drawing
+- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
+  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
+  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
 - **Origin:** none
 
 *Rationale:* the player writes the condition that fewer than N of a resource lie on the
@@ -13276,7 +13199,7 @@ at one scale — pixels always even, the depth weaker than in the trial; no comi
 
 When a manual map run ends in a character's death or a completion, the end-of-run window opens of itself over the screen of the map run, covering it with its header but not the menu bar nor the row of warnings under it, and under „Koniec przejścia” it answers in this order what happened, what it cost or gave, why and what next: the cause as a title — after a death „{archetyp} zamarzł”, „{archetyp} umarł z głodu” or „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it, after a completion the completion text of the map from its data, such as „Las rozwiązany”, in the role `positive` — with the longest streak the map run reached against the map's condition as „najdłuższa passa 116/480” with its bar in the form of the bar of the header (D-135, D-133), the discovery of that game minute where there is one (D-122), the line of what the end gave or cost (D-185, D-216), the sections of why and the buttons of what next.
 
-Each section of why stands only where it has content: „Ostatnie minuty” only after a death, the four last entries of the chronicle other than the paragraph of the last encounter, ending with the entry of the death, each with its game minute as in the chronicle; the paragraph of the last encounter, in the words of the chronicle, in a section of its own (D-147); „Nie zadziałały ani razu”, the rules of the copy with the counter „Wykonano 0×” (D-93), each with its number, such as „2.2”, and the sentence of its row; „Na co poszedł czas”, one bar with a legend and percentages, with a piece of its own for each action of at least 8 % of the time, at most five, the rest in „reszta”, where „Idź”, „Idź — ognisko” and „Wędruj” join as „W drodze”, waiting stands as „Czeka” and combat as „Walka”; and „Wyprawa i teren”, with the lines „weszła z …” or „pustym plecakiem”, „odsłonięto {n} z {m} kafelków” and „w drodze {n} min”, and no line „odłożyła”. The bar „Na co poszedł czas” has its track in `highlight` and its pieces in `text`, a role of the kind text, though they are no text.
+Each section of why stands only where it has content: „Ostatnie minuty” only after a death, the four last entries of the chronicle other than the paragraph of the last encounter, ending with the entry of the death, each with its game minute as in the chronicle; the paragraph of the last encounter, in the words of the chronicle, in a section of its own (D-147); „Nie zadziałały ani razu”, the rules of the copy with the counter „Wykonano 0×” (D-93), each with its number, such as „2.2”, and the sentence of its row; „Na co poszedł czas”, one bar with a legend and percentages, with a piece of its own for each action of at least 8 % of the time, at most five, the rest in „reszta”, where „Idź”, „Idź — ognisko”, „Idź — piec” and „Wędruj” join as „W drodze”, waiting stands as „Czeka” and combat as „Walka”; and „Wyprawa i teren”, with the lines „weszła z …” or „pustym plecakiem”, „odsłonięto {n} z {m} kafelków” and „w drodze {n} min”, and no line „odłożyła”. The bar „Na co poszedł czas” has its track in `highlight` and its pieces in `text`, a role of the kind text, though they are no text.
 
 The window scrolls in itself while its buttons — „Restart” with the warnings of D-188, „Zakończ” and, after a completion of a map that opens another, „Otwarte: {mapa} →” (D-132) — stay fixed at its bottom, where in the phone layout three or more „Otwarte: {mapa} →” scroll in a box of their own, with „Restart” and „Zakończ” outside it; „✕” in the window and the key Escape pressed in it (D-370) close it and uncover the screen of the map run, whose header then holds „Koniec przejścia”, which opens it again, and the window opens again at every entry on the screen of an ended map run, after leaving by the menu bar and after a reload too.
 
@@ -13512,12 +13435,12 @@ The zones of the scale in `chill-zone` and `safe-zone` have a contrast ratio of 
 
 ### D-512 — Which role do the icons of the drawing of the game map take?
 
-The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them.
+The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-991), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-41 · narrows D-40
-- **Verification:** tests: the icons of the drawing of the game map in `text-strong`, through the real stylesheet, so that an icon drawn in `text` fails it.
+- **Verification:** No invariant and no test checks the colour of the furnace's icon.
 - **Origin:** none
 
 *Rationale:* An icon drawn as a mask takes the colour of the text beside it, and D-43 gives the icon with no text beside it `text-strong`, which the action has in the row of a rule and the icon has in the badge over the mage's head (D-320), so every icon with no text beside it looks alike; this decision names what that makes of the icons of the drawing, a role of the kind text at something that is no text. Accepted with it: a role of the kind text stands at something that is no text, and `tile-revealed` is a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it.
@@ -13830,9 +13753,7 @@ entries of a death and of „Ognisko wygasło” in `text`.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39
-- **Verification:** No invariant and no test checks the entry „Piec wygasł”. An agent compares a change with that part:
-  - complies: a furnace whose last minute of burning passes in a fight giving one entry „Piec wygasł” in that game minute, under the filter „Świat”
-  - violates: „Piec wygasł” in `danger`; „Ognisko wygasło” written when a furnace goes out; an entry when the embers pass
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a chronicle with no entry of a campfire going out is worse than loop's, which had one,
@@ -13886,11 +13807,9 @@ The running out of the burning minutes of the furnace of the map (D-992) is such
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-147 · derives from D-341 · derives from D-342 · derives from D-344
-- **Verification:** No invariant and no test checks that the events stay out of the game state and the hint of a move out of the simulation, or the event of a furnace that goes out. An agent compares a change with that part:
-  - complies: the game state and the save holding no loss of the streak, no campfire gone out and no furnace gone out;
-    the hint of a move handed to the chronicle alone
-  - violates: a field of the game state, and with it of the save, holding the losses of the streak;
-    the hint of a move passed to a function of the simulation; the chronicle telling that a furnace went out from a comparison of two readings
+- **Verification:** No invariant and no test checks that the events stay out of the game state and the hint of a move out of the simulation. An agent compares a change with that part:
+  - complies: the game state and the save holding no loss of the streak, no campfire gone out and no furnace gone out; the hint of a move handed to the chronicle alone
+  - violates: a field of the game state, and with it of the save, holding the losses of the streak; the hint of a move passed to a function of the simulation
 - **Origin:** none
 
 *Rationale:* when the choice was open, the simulation returned no event of a loss of the streak, of
@@ -14014,9 +13933,9 @@ The scene shows the furnace of the map only while the character stands on its ti
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-18 · derives from D-271 · derives from D-830 · narrows D-720
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks that the scene holds no state of the game, where its pictures come from, the value of the grey of an extinguished campfire, the look of its motion, or the furnace in the scene. An agent compares a change with that part:
-  - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action; a burning furnace and an extinguished campfire side by side on one tile, each in its own picture
-  - violates: the picture of a resource named in the code of the browser view; the picture or the file of the wolf named in the code of the browser view; a movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace outside a fight; the place where the mage stands kept in the game state; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere; the furnace drawn while the character stands on another tile; embers drawn as a burning furnace
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks that the scene holds no state of the game, where its pictures come from, the value of the grey of an extinguished campfire, or the look of its motion. An agent compares a change with that part:
+  - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
+  - violates: the picture of a resource named in the code of the browser view; the picture or the file of the wolf named in the code of the browser view; a movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace outside a fight; the place where the mage stands kept in the game state; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
 - **Origin:** none
 
 *Rationale:* a landscape with depth, a light that falls on things and movements put together from parts
@@ -14155,9 +14074,9 @@ At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, �
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-953
-- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a food other than the berry, or where the character goes for the actions of a furnace. An agent compares a change with that part:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Wytwórz — miecz” taking the craftsman to the furnace and „Wytwórz — Tłuk” leaving it where it stands
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; „Rozpal — piec” taking the craftsman to the place of the campfire
+- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry. An agent compares a change with that part:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
@@ -14226,13 +14145,7 @@ The fill of the bar, in `positive`, a role of the kind text, though it is no tex
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-291 · derives from D-316 · derives from D-349 · narrows D-39
-- **Verification:** invariants: design-token-contrast. tests: the badge over the mage's head, walking with it, holding the icon of the
-  current action, the one of its rule's row, as a mask, and the progress bar of that
-  action, its fill as long as the progress and a new action's bar starting empty; the badge standing
-  at a pause and at a discovery; no badge while the character waits and in combat; the words of the
-  action and its target beside the icon, „Zbierz · patyk” and „Eksploruj” alone, in `text-strong`
-  at one size, and the bar's fill in `positive` on a track in `highlight`; the bar jumping at the
-  readings of the clock under the system's setting for reduced motion; no badge while the camera goes back from a fight. For the background of the badge, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the background of the badge. An agent compares a change with that part:
   - complies: the mage gathering a stick with the badge on `panel` over its head
   - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
 - **Origin:** none
@@ -14469,9 +14382,9 @@ The sword is held in the hand by its hilt, with a grip and an angle of its own i
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, that the starting clothes take no slot and give no warmth, or how the sword looks in the hand. An agent compares a change with that part:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene; a mage that walks with its hand on the hilt of the sword, the blade off its face and off the ground
-  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth; a sword whose blade or middle lies on the hand, or that parts from the hand in a movement
+- **Verification:** No invariant and no test checks that what the decisions give the mage as a figure holds for the figure of every archetype, that the starting clothes take no slot and give no warmth, or how the sword looks in the hand beyond that its hilt lies in a hand that shows. An agent compares a change with that part:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in its own frames of standing; the sheets of a new archetype named in the data, with no change of the code of the scene; a mage walking with the blade of the sword off its face and off the ground
+  - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view; starting clothes that give warmth; a sword drawn across the face of the figure while its hand stays on the hilt
 - **Origin:** none
 
 *Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. The figure wears what the character has on, so that a player sees what it wears without reading; in a fight the clothes follow the turn shown, since the gear of the run changes only once the fight is resolved, and „Załóż” would otherwise end with nothing seen. A hand holds one thing at a time, and the tool in it tells the action; the gear card still says that the character has the weapon. Accepted with it: through a long gathering the weapon is not seen. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype. The pickaxe stands in the place of a weapon, so the player sees which of the two the character holds. A long blade in a grip made for a shorter weapon looks as if it hung before the figure, so the sword has poses of its own.
@@ -14584,9 +14497,9 @@ The layout of a map whose data place a furnace also keeps clear the place where 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349
-- **Verification:** No invariant and no test checks how a layout comes about and what its things look like, or that the layout of a map with a furnace keeps its place clear. An agent compares a change with that part:
-  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces; a layout of a map with no furnace that sets a rock where a furnace would stand
-  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather; a tree of the layout of Zbocze — stary piec standing over the furnace
+- **Verification:** No invariant and no test checks how a layout comes about and what its things look like, or that a far strip may reach into the furnace's place. An agent compares a change with that part:
+  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces
+  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
 *Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there.
@@ -14671,9 +14584,9 @@ At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, �
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710 · derives from D-953 · derives from D-318
-- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, the beat at a faster pace of an action outside a fight other than a gathering, or where the character works at a furnace. An agent compares a change with that part:
-  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”
-  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×; „Wytwórz — miecz” shown away from the furnace
+- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, or the beat at a faster pace of an action outside a fight other than a gathering. An agent compares a change with that part:
+  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug
+  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×
 - **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the movements that may repeat and for the step of „Idź” and „Idź — ognisko”
 
 *Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. The human wants the character to go to the very thing it gathers and a few different movements for variety, not a different one for every thing, so outside a fight movements and held things may repeat. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and actions outside a fight that the picture alone does not tell apart, such as the four of enchanting (D-792), which show what „Otul” shows. The place and the pickaxe tell extraction from other work, so its movement may be one the figure already has. At a furnace the place tells the work, so its movement may be one the figure already has.
@@ -15027,9 +14940,9 @@ Each run of such a map for the ore starts anew with the stock brought out for th
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-477 · derives from D-953 · derives from D-982
-- **Verification:** No invariant and no test checks that the runs of the supplier of a map with ore are never fed, or with what a run for the ore starts and how the runs for its supplies are counted. An agent compares a change with that part:
-  - complies: the supplier of a map with ore bringing out from its own chest, no map feeding it; six ores brought in one run on supplies that took 29 runs reported as 30 runs, 29 of them for the supplies
-  - violates: a run of that supplier fed by a map before it; a stick of the supplies standing in the stock of the mage; the runs for the supplies left out of the report
+- **Verification:** No invariant and no test checks that the runs of the supplier of a map with ore are never fed. An agent compares a change with that part:
+  - complies: the supplier of a map with ore bringing out from its own chest, no map feeding it
+  - violates: a run of that supplier fed by a map before it
 - **Origin:** none
 
 *Rationale:* D-438 lets ore alone of a map of the craftsman count for the mage, so what else its runs bring stays out, or the maps of the mage would measure easier. A map with ore that lays no stone gives a craftsman with an empty chest no pickaxe and so no ore, which is why such a map needs a supplier. The ore comes from runs that are played, so the measurement shows that it can be had. Accepted with it: a map of the mage whose best program takes a thing of ore gives its stock without that thing to the maps after it. The supplies of the map's own measurement let its runs begin with a pickaxe, as a player's craftsman goes there, also where the mage measures the supplier: in the product's own trial on the seeds 1 to 100, whose record is not open to a reader of the repository, „Zbocze — żleb” so gave 2 and 6 ores in 1 run and 12 ores in 6. The runs for the supplies are counted, so the report does not make the ore look cheaper than it is. The supplies are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -15057,9 +14970,9 @@ The instrument makes a thing whose recipe names the furnace from the stock (D-47
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-994 · narrows D-477
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a program of the mage that names a sword getting one on a map after Zbocze — stary piec, and on Las a line of the report that the sword cannot be made
-  - violates: a sword made from the stock on Zbocze — stary piec or on a map before it; the word for the sword in the code of the instrument
+- **Verification:** No invariant and no test checks that the instrument reads the place of work from the recipe and the order from the data, naming neither the thing nor the map. An agent compares a change with that part:
+  - complies: a second thing with a furnace in its recipe made under the same rule with no change of the instrument's code
+  - violates: the word for the sword in the code of the instrument
 - **Origin:** none
 
 *Rationale:* A player can have a sword only from a map with a furnace, so a map before the first of them measured with one would count on a thing nobody could bring there, and on that first map a sword made for the character would take the place of the work it asks for.
@@ -15554,9 +15467,7 @@ The data mark for binding (D-562) only a weapon kept piece by piece. They mark f
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-136
-- **Verification:** No invariant and no test checks that the sword is kept piece by piece or carries none of these marks. An agent compares a change with that part:
-  - complies: two swords of one maker with a damage and blows of their own each
-  - violates: a sword counted in pieces; the sword marked for binding or for a repair with rope
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, and a tool differs likewise in what it gives and in how long it lasts, while loot is a material of making and food, fuel and poultices are a stock that is used up. A weapon the data mark for binding is kept piece by piece, since „Mocne wiązanie” adds its blows to a piece at its making (D-473), so a weapon counted in pieces would carry the mark and get nothing from the branch. The flint is made and worn out as the hatchet is, so a better maker makes a better flint, and it takes the numbers of a tool rather than a kind of numbers of its own. Accepted with it: a craftsman who lights much makes no better flints by it. A pickaxe made by a better maker lasts longer, so two of them differ as two hatchets do, and the whetstone has to remember how often it has sharpened. A number that acts on nothing would only stand in the words the player reads, so a tool that shortens no action has none. The sword is made and mended by no rope and no stone, so it carries none of the marks.
@@ -15878,9 +15789,7 @@ The sword, „miecz”, is a weapon kept piece by piece (D-469) that either arch
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-456 · derives from D-469 · derives from D-472 · derives from D-479 · derives from D-774 · derives from D-792 · derives from D-992 · derives from D-562
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a mage striking with a sword it enchanted with „płomyk”; „Rzuć — Miecz” dealing three times the damage of its piece; „Wielka odnowa” giving back blows of a sword
-  - violates: a sword made at a campfire or away from a furnace; „Ostra krawędź” adding damage to a sword; „Napraw — Miecz” offered as a target
+- **Verification:** No invariant and no test checks that these numbers are starting values in the data.
 - **Origin:** none
 
 *Rationale:* The sword gives the mage something of the ore, which the whetstone does not, and the craftsman a reason to come back for ore. What improves a sword stands in the tree of the furnace (D-993), so that tree means something beside „Wytwarzanie broni”. The widths and the bonuses are those of the fang knife. Accepted with it: a sword may make older maps of the mage easier.

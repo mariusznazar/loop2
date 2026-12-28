@@ -226,6 +226,7 @@ test("the price of each action of the furnace names what it uses, whatever the b
 
 test("a campfire is made on the tile of a burning furnace, and „Ciepły posiłek” does not work at the furnace", () => {
   // decision: D-992 "A campfire can be made, lit and fed on the tile of a furnace."
+  // decision: D-58 "„Ciepły posiłek” works at a burning campfire alone and not at a furnace."
   const run = at({ sticks: 6, minutesLeft: 30 });
   assert.equal(
     actionRefusal(

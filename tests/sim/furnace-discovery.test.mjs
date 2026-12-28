@@ -42,6 +42,7 @@ const discoveries = (events) =>
 
 test("the first minute on a map with a furnace brings the furnace into the Understanding and stops the time once", () => {
   // decision: D-996 "The first game minute passed on a map whose data place a furnace brings the furnace"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   withFurnaceOnLas(() => {
     const first = advanceMinutes(entered(), 10);
     assert.equal(first.state.run.minute, 1);

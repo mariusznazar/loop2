@@ -46,6 +46,7 @@ test("a furnace that goes out writes one line of the kind Świat", () => {
 
 test("a furnace that goes out in a minute of an encounter writes its line too", () => {
   // Breaks: the minutes of combat pass the world without the event of the furnace.
+  // decision: D-348 "The running out of the burning minutes of the furnace of the map (D-992) is such an event of the simulation too."
   const run = {
     ...started(1),
     current: null,

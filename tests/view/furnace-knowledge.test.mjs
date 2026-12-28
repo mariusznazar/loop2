@@ -21,6 +21,7 @@ const joined = (text) => text.replaceAll("_", "\u00a0");
 // 0.5 degrees a minute), or with a „Skąd”: the furnace is made of nothing.
 // decision: D-487 "The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-992)."
 test("the card of the furnace shows the minutes it burns, how much it warms and what its lighting uses up", async () => {
+  // decision: D-416 "The furnace stands among the items with base values alone."
   await withPage(async ({ document }) => {
     const host = document.createElement("div");
     document.body.append(host);
@@ -60,6 +61,7 @@ test("a sword is told to be made at a burning furnace, and a rope is not", () =>
 
 // Catches the walk to the furnace left out of „W drodze”, in the bar of time and in the line of the trip.
 test("the minutes of the walk to the furnace count as the way, „W drodze”", () => {
+  // decision: D-368 "Each section of why stands only where it has content"
   const run = {
     enteredWith: [],
     tiles: [],

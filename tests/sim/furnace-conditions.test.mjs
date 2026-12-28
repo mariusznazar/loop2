@@ -37,6 +37,7 @@ const beside = neighbours(standing(withFurnace, furnaceAt).tiles, furnaceAt)[0]
   .at;
 
 test("„Czas palenia pieca” reads the minutes left of the furnace from any tile", () => {
+  // decision: D-992 "The condition „Czas palenia pieca” reads from any tile the minutes of burning the furnace of the map has left"
   for (const at of [furnaceAt, beside, offsetToAxial(0, 3)]) {
     const run = withMinutes(standing(withFurnace, at), 30, 0);
     const where = JSON.stringify(at);
@@ -54,6 +55,7 @@ test("„Czas palenia pieca” reads the minutes left of the furnace from any ti
 });
 
 test("„Czas palenia pieca” reads 0 for a cold furnace, for embers and for a map without one", () => {
+  // decision: D-376 "„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”, and a furnace that does not burn, or a map with none, is 0 minutes of burning for it (D-992)."
   for (const [name, run] of [
     ["a cold furnace", standing(withFurnace, furnaceAt)],
     ["embers", withMinutes(standing(withFurnace, furnaceAt), 0, 60)],
@@ -73,6 +75,7 @@ test("„Czas palenia pieca” reads 0 for a cold furnace, for embers and for a 
 });
 
 test("„Piec tutaj” reads the tile of the character, whether the furnace burns or not", () => {
+  // decision: D-992 "„Piec tutaj” reads whether the furnace stands on the tile of the character."
   const away = { kind: "awayFromFurnace" };
   const cold = standing(withFurnace, furnaceAt);
   assert.deepEqual(holds(cold, away), [false, true]);

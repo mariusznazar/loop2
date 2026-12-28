@@ -129,6 +129,8 @@ test("„Wprawne kucie” shortens the work, and the furnace needs the shortened
 });
 
 test("no branch of „Wytwarzanie broni” changes the sword or its work", () => {
+  // decision: D-562 "No branch of this tree does anything to the sword"
+  // decision: D-994 "„Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it."
   const skills = fullTree("weaponMaking");
   assertRefused(at({ minutesLeft: 39, skills }), "piec zgaśnie za wcześnie");
   const made = forged(at({ minutesLeft: 40, skills }));

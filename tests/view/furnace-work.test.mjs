@@ -61,6 +61,7 @@ test("the making of a thing that needs no furnace leaves the craftsman where it 
 
 test("„Idź — piec” takes the craftsman to the right edge in the ordinary step, empty-handed", () => {
   // decision: D-720 "„Idź — piec” is shown as „Idź — ognisko” is."
+  // decision: D-318 "At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, „Przekuj” and the making of a thing of the furnace it goes to the furnace, and with „Idź — piec” to the right edge of the scene."
   assert.deepEqual(
     goalOf({ kind: "walkToFurnace" }),
     goalOf({ kind: "walkToCampfire" }),

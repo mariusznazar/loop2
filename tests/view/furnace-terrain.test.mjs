@@ -65,6 +65,7 @@ const AT = { q: 0, r: 0 };
 
 test("the furnace's icon stands on its tile not revealed, with no resource shown there, and on no other tile", () => {
   // decision: D-19 "From the entry on the drawing shows the icon of the map's furnace on its tile, also where that tile is not revealed, with none of the tile's resources and with no minutes of burning"
+  // decision: D-991 "The furnace alone is seen so: its tile is revealed as any other, may hold resources and shows none of them until then."
   const [own, other] = terrainPicture(withFurnace({}), 10).tiles;
   assert.equal(own.revealed, false);
   assert.deepEqual(own.icons, []);
@@ -121,6 +122,7 @@ test("the drawn component puts the furnace's icon in the group of its tile", () 
 });
 
 test("the row of the furnace's tile says whether it burns, before the campfire's text", () => {
+  // decision: D-19 "Those stand in the row of its tile in the list of revealed tiles (D-991)."
   const campfires = [{ at: AT, minutesLeft: 42 }];
   const rows = (given) =>
     tileList(withFurnace({ revealed: true, ...given })).rows;
