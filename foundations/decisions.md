@@ -11754,25 +11754,33 @@ the target where the action has one — „Idź — patyk” and „Zbierz — p
 
 ### D-299 — Does the pick of the rule panel hold a search or a row of recent picks?
 
-The pick of the rule panel holds no search field and no row of recent picks.
+The pick of a thing in the rule panel holds a search field where it shows more than eight things,
+the greyed ones counted, and none where it shows eight or fewer; the picks of an action and of a
+condition hold none, and no pick of the rule panel holds a row of recent picks.
+
+The search looks only at the names of the things, over all kinds of that pick, and does not
+distinguish Polish letters from plain ones, „ł” from „l” among them; when the player deletes the text
+himself, the pick shows the kind of the thing the rule then holds.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-288
-- **Verification:** tests: no field to type in and no row „ostatnio” in the rule panel open on the
-  pick of conditions. For the picks of actions and of targets, an agent compares a change with the
-  part no invariant and no test holds:
+- **Relations:** derives from D-288 · derives from D-1016
+- **Verification:** No invariant and no test checks that the pick of actions and the pick of a thing
+  hold no row of recent picks. An agent compares a change with that part:
   - complies: the pick of actions of a game with every action discovered standing whole without
     scrolling, with no field above its cells
-  - violates: a search field above the cells of the actions; a row „ostatnio” above the grid of
-    targets
+  - violates: a row „ostatnio” above the grid of targets
 - **Origin:** none
 
-*Rationale:* when this was settled every cell of the pick fitted without scrolling, so neither a
-search nor a row of recent picks would have spared the player anything. Accepted with it: should the
-game's content outgrow the pick, both may be called for again.
-*Rejected:* a search field — it takes the keyboard from the grid; a row of recent picks — three
-cells above the grid.
+*Rationale:* the things of the game have outgrown a pick seen whole at once, so a search finds one
+faster than reading, while the actions and the conditions stand in short groups (D-290).
+*Rejected:* no search field at all — the player reads through dozens of things; a row of recent picks
+— three cells above the grid; Polish letters taken for plain ones in the
+rule panel alone and not on the screen Mapy — the two search fields work differently; no search
+that takes a plain letter for a Polish one — who writes without Polish letters is told that nothing
+fits; for what the search reads and over which things, what was weighed is unknown; after the player
+deletes the text, the kind viewed before the search — the thing picked from the results can go out of
+sight.
 
 ### D-302 — What does the rule panel of the copy say of the streak?
 
@@ -12098,6 +12106,30 @@ A condition writes into a rule just added (D-988) only „Zbierz”, „Odłup�
 *Rationale:* The player compares the price of a furnace with that of a campfire in the same words and the same place, and the price names every piece the work uses up.
 *Rejected:* unknown
 
+### D-1016 — How does the pick of a thing in the rule panel group the things?
+
+Where an action or a condition of a rule takes a thing as its target and the pick shows more than
+eight things, the greyed ones counted, the pick sets them in named groups by kind, such as food,
+weapons, tools and clothing; a shorter pick stands as one list. Each thing made keeps a rule
+„Wytwórz” of its own. The names of the kinds stand in a row with the things of one kind under them,
+and when the pick opens, the kind of the thing the rule holds is shown.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-288
+- **Verification:** No invariant and no test checks that each thing made keeps a rule „Wytwórz” of
+  its own.
+- **Origin:** none
+
+*Rationale:* the things to make grow in number with every project, and one long list hides the one the
+player seeks. Accepted with it: a long program stays long.
+*Rejected:* one rule that keeps a stock of a list of things — it trivialises the programs, does not
+serve every case, and „Wytwórz” would have to stay beside it; all kinds at once, each under its
+heading — on the phone layout the panel of „Wytwórz” is about 2850 px high, against about 1470 px with
+one kind shown and 2550 px with one list, as the product's own people measured on a drawing of the
+screen, whose record is not open to a reader of the repository; the kinds and the search at every pick
+— they stand over a pick of three things.
+
 ## Screen Mapy and Siedziba
 
 What the screen Mapy shows of maps and characters, and what Siedziba shows and in what order, from the picture band at its top to the tiles of its chest.
@@ -12132,7 +12164,7 @@ Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the ti
 
 A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back. A map whose data name a creature for the record shows the number of D-440 in its row. It shows that number on its page too.
 
-The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed. Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, while the label under it may fade further.
+The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed. Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, while the label under it may fade further.
 
 The tab picked and the text typed live while the screen Mapy stands, under either of its addresses, and the screen opens on „Krainy” with no text typed. A click or tap on a circle opens the page of its map at the top of the window, with the picture of the region and the name of the map in sight, and „← Mapy” brings „Krainy” back scrolled vertically to where the player left it while the screen Mapy stands, while entering the screen Mapy from another screen opens it at the top.
 
@@ -12148,7 +12180,7 @@ The screen opens with „Cała drużyna” picked, and the pick of the switch li
 
 *Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. The counters of a picked character say whose they are, so that the smaller number does not look like lost progress. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
 The card „Wyślij na wyprawę” holds the judging of a program too, so the player learns where a program loses on the page where the character is sent from, before risking it.
-*Rejected:* a list of the maps on the left, with bigger rows, and the card of the picked map on the right, with who goes, the program and „Wejdź” in a bar right under its picture — the nearest to the list on which a new player did not see at a glance where the maps were; the maps as tiles with a picture, grouped by region, each opening the page of its map — no cost to the product known; a map of the regions with the short description of the picked map and the card „Wyślij na wyprawę” beside it, the whole description behind „Pełny opis mapy” — what the map asks stands one click away from the place the character is sent from; a map not yet opened shown with its name and an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the page of the map, and it gives a comparison of two programs that nothing asks for; a row of „Co daje” with the line of the short demand alone, as in „Postęp” — the player who looks for a map by a resource cannot compare the maps of its group by how much of it they give and how fast it comes back; a row of „Co daje” with the numbers of its resource alone, with no short demand — no cost to the product known; a circle the search does not find inactive while the text stands, its frame and its icon in `text-disabled` — it loses the colours and the click D-331 gives it; that circle dimmed by an opacity the maker picks — its amber falls below the 4.5:1 of D-42, and below the 3:1 of non-text contrast when dimmed further; the window left where it stood when a circle opens the page of its map — the page opens in its middle, its picture with the name and the state of the map above the window; „Krainy” opening at its top after every „← Mapy” — a player who looks at the maps of a region far down one after another scrolls down again after each return; the counters and the bar counting the whole team while a character is picked — the bar shows another thing than the circles under it; for the screen opening with „Cała drużyna” picked, unknown.
+*Rejected:* a list of the maps on the left, with bigger rows, and the card of the picked map on the right, with who goes, the program and „Wejdź” in a bar right under its picture — the nearest to the list on which a new player did not see at a glance where the maps were; the maps as tiles with a picture, grouped by region, each opening the page of its map — no cost to the product known; a map of the regions with the short description of the picked map and the card „Wyślij na wyprawę” beside it, the whole description behind „Pełny opis mapy” — what the map asks stands one click away from the place the character is sent from; a map not yet opened shown with its name and an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the page of the map, and it gives a comparison of two programs that nothing asks for; a row of „Co daje” with the line of the short demand alone, as in „Postęp” — the player who looks for a map by a resource cannot compare the maps of its group by how much of it they give and how fast it comes back; a row of „Co daje” with the numbers of its resource alone, with no short demand — no cost to the product known; a circle the search does not find inactive while the text stands, its frame and its icon in `text-disabled` — it loses the colours and the click D-331 gives it; that circle dimmed by an opacity the maker picks — its amber falls below the 4.5:1 of D-42, and below the 3:1 of non-text contrast when dimmed further; the window left where it stood when a circle opens the page of its map — the page opens in its middle, its picture with the name and the state of the map above the window; „Krainy” opening at its top after every „← Mapy” — a player who looks at the maps of a region far down one after another scrolls down again after each return; the counters and the bar counting the whole team while a character is picked — the bar shows another thing than the circles under it; for the screen opening with „Cała drużyna” picked, unknown; Polish letters taken for plain ones in the rule panel alone and not on the screen Mapy — the two search fields work differently; the search of the screen Mapy telling Polish letters from plain ones — who writes without Polish letters is told that nothing fits.
 
 ### D-326 — What does the game say before an earning loop that earns nothing?
 
