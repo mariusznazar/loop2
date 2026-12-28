@@ -231,3 +231,35 @@ test("Siedziba draws the line and the sentence anew where the camp's report chan
   await inAct(() => screen.dispose());
   root.remove();
 });
+
+// Catches a number to leave left out of what makes Siedziba draw anew: the report stays the same
+// while the words of its stop change.
+test("Siedziba draws the line anew where the number to leave changes under the same report", async () => {
+  const root = globalThis.document.createElement("div");
+  globalThis.document.body.append(root);
+  const state = game();
+  const report = [
+    campLineOf(1, { stops: [stood({ kind: "leave", item: "berry" }, 30)] }),
+  ];
+  const propsOf = (leaveAtLeast) => ({
+    state: { ...state, camp: { ...state.camp, report, leaveAtLeast } },
+    nowMs: 0,
+  });
+  let screen = null;
+  await inAct(() => {
+    screen = createHeadquarters({ controls: {}, props: propsOf({ berry: 6 }) });
+    root.append(screen.element);
+  });
+  const line = () => root.querySelector(".away-report-line").textContent;
+  assert.equal(
+    line(),
+    "W obozie: praca stała 30 min: zostaw co najmniej 6: jagoda",
+  );
+  await inAct(() => screen.update(propsOf({ berry: 4 })));
+  assert.equal(
+    line(),
+    "W obozie: praca stała 30 min: zostaw co najmniej 4: jagoda",
+  );
+  await inAct(() => screen.dispose());
+  root.remove();
+});
