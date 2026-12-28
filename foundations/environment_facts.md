@@ -1497,6 +1497,18 @@ The page of Lorc's icon `broadsword` on game-icons.net names the icon "Broadswor
 
 - **Source:** https://game-icons.net/1x1/lorc/broadsword.html (archived: https://web.archive.org/web/20260523162829/https://game-icons.net/1x1/lorc/broadsword.html, 2026-05-23) § heading — "Broadsword icon"; read 2026-12-28
 
+## game-icons-chef-toque-title
+
+The page of Delapouite's icon `chef-toque` on game-icons.net names the icon "Chef toque icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/chef-toque.html (archived: https://web.archive.org/web/20250716012933/https://game-icons.net/1x1/delapouite/chef-toque.html, 2025-07-16) § heading — "Chef toque icon"; read 2026-12-28
+
+## game-icons-lantern-flame-title
+
+The page of Lorc's icon `lantern-flame` on game-icons.net names the icon "Lantern flame icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/lantern-flame.html (archived: https://web.archive.org/web/20260924202634/https://game-icons.net/1x1/lorc/lantern-flame.html, 2026-09-24) § heading — "Lantern flame icon"; read 2026-12-28
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
