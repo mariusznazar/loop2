@@ -44,7 +44,7 @@ export function StandingFigure({
     const element = canvas.current;
     if (loaded === null || element === null) return;
     const dress = dressOf(archetypeId, gear);
-    // The weapons share one file, so a weapon is told by its identifier.
+    // Weapons may share a picture file, so a weapon is told by its identifier, not by its file.
     const drawn = [
       ...dress.layers.map(({ pictures }) => pictures.frames.file),
       ...(dress.weapon ? [dress.weapon.id] : []),

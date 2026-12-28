@@ -339,6 +339,7 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "kamienny nóż",
     "włócznia",
     "nóż z kła",
+    "miecz",
     "kilof",
   ]);
   assert.equal(labels("spells").length, 10);
@@ -400,6 +401,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Uderz · kamienny nóż",
       "Uderz · włócznia",
       "Uderz · nóż z kła",
+      "Uderz · miecz",
       "Kopnij",
       "Odskocz",
       "Iskra",
@@ -421,6 +423,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Rzuć · kamienny nóż",
       "Rzuć · włócznia",
       "Rzuć · nóż z kła",
+      "Rzuć · miecz",
       "Kopnij w łapę",
     ],
   );
@@ -790,6 +793,23 @@ test("the crop of a group grows for a drawing that does not fit with 8 pixels ar
   assert.deepEqual(cropOf(400, 200), { x: 0, y: 0, width: 336, height: 152 });
 });
 
+test("the furnace is on the list cold and burning, each a frame of its file at its place in the scene", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
+  const furnace = groupOf(drawingsList(GAME_DRAWINGS, []), "things", "furnace");
+  assert.equal(furnace.label, "piec");
+  assert.deepEqual(
+    furnace.rows.map((row) => {
+      const [{ drawing, loads }] = row.cells;
+      const [{ frame, x, y }] = drawing.clip.images[0].sprites;
+      return [row.label, loads.map(({ href }) => href), frame, x, y];
+    }),
+    [
+      ["zimny", ["/sprites/furnace.png"], 0, 283, 132],
+      ["płonie", ["/sprites/furnace.png"], 1, 283, 132],
+    ],
+  );
+});
+
 test("every picture the scene loads is on the list", () => {
   // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const shown = new Set(
@@ -905,7 +925,7 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", "held-pickaxe", "held-weapons", ...layers]
+      ["rod", "held-pickaxe", "held-sword", "held-weapons", ...layers]
         .map((name) => `/sprites/${name}.png`)
         .sort(),
     );
@@ -1035,6 +1055,7 @@ test("the ready motions of a character are figures of layers, and load every lay
       .sort(),
     [
       "held-pickaxe",
+      "held-sword",
       "held-weapons",
       ...LAYERS.map((name) => `mage-${name}`),
     ].map((name) => `/sprites/${name}.png`),

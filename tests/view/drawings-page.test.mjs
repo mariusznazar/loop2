@@ -583,6 +583,7 @@ test("the choices of the outfit and of the weapon list those of the data and dre
         "kamienny nóż",
         "włócznia",
         "nóż z kła",
+        "miecz",
         "kilof",
       ],
     );
@@ -637,5 +638,12 @@ test("the choices of the outfit and of the weapon list those of the data and dre
       assert.ok(shown(label).has("held-weapons.png"), label);
     assert.ok(shown("postój").has("mage-fiber-tunic.png"));
     assert.ok(!shown("Wyrzuć").has("held-weapons.png"));
+
+    // The sword is drawn from a picture of its own.
+    await choose(weapons, "miecz");
+    for (const label of ["postój", "bieg", "śmierć", "Wędruj"]) {
+      assert.ok(shown(label).has("held-sword.png"), label);
+      assert.ok(!shown(label).has("held-weapons.png"), label);
+    }
     assert.equal(lastCopies(browser).size, drawn);
   }));

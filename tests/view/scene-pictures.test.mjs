@@ -39,6 +39,7 @@ const COMMON = [
   "fight-spells",
   "fight-signs",
   "held-weapons",
+  "held-sword",
   "held-pickaxe",
 ].map((name) => `/sprites/${name}.png`);
 
