@@ -2,7 +2,14 @@
  * Where an action leads the character in the scene of a map run. Pure; nothing runs when the module
  * is imported.
  */
-import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
+import { FURNACE } from "../sim/data/furnace.js";
+import { ITEMS } from "../sim/data/items.js";
+import {
+  SCENE,
+  SCENE_FIRE,
+  SCENE_FURNACE,
+  SCENE_PROPS,
+} from "../sim/data/scene.js";
 import type { ScenePropPlace } from "../sim/data/scene.js";
 import type { GameMapRun } from "../sim/types.js";
 
@@ -29,6 +36,11 @@ function at(x: number, faces?: ScenePropPlace["mageFaces"]): MageGoal {
     : { kind: "at", place, faces };
 }
 
+/** The place where the furnace is worked at (D-720). */
+function atFurnace(): MageGoal {
+  return at(SCENE_FURNACE.mageAt, SCENE_FURNACE.mageFaces);
+}
+
 /**
  * Where the mage goes at the current activity; in combat and after an end it stays, and so it does for
  * a kind of action none of the cases names, until the scene gives it a place of its own.
@@ -52,10 +64,21 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "feedCampfire":
     case "dismantleCampfire":
       return at(SCENE_FIRE.mageAt, SCENE_FIRE.mageFaces);
+    case "lightFurnace":
+    case "feedFurnace":
+    case "rekindleFurnace":
+    case "reforge":
+      return atFurnace();
+    case "craft":
+      // A thing whose recipe asks for no furnace is made where the mage stands.
+      return ITEMS[action.item].recipe?.workplace === FURNACE.id
+        ? atFurnace()
+        : STAYS;
     case "explore":
     case "wander":
     case "walkTo":
     case "walkToCampfire":
+    case "walkToFurnace":
       return at(SCENE.rightEdgeX, SCENE.rightEdgeFaces);
     default:
       return STAYS;

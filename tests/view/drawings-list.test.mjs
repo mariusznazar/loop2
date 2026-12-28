@@ -378,15 +378,15 @@ test("the names of the present data label the groups and their motions", () => {
       "Wyrzuć",
       "Wytwórz — ognisko",
       "Zapal — ognisko",
-      "Skrzesaj — ognisko",
-      "Zasil",
+      "Skrzesaj — ognisko, Rozpal — piec",
+      "Zasil, Dołóż do pieca, Rozdmuchaj — piec",
       "Zapal",
       "Skrzesaj",
       "Zjedz",
       "Opatrz",
       "Opatrz · okład z ziół",
       "Załóż",
-      "Wytwórz",
+      "Wytwórz, Przekuj",
       "Napraw",
       "Naostrz",
       "Naostrz · kilof",
@@ -800,12 +800,12 @@ test("the furnace is on the list cold and burning, each a frame of its file at i
   assert.deepEqual(
     furnace.rows.map((row) => {
       const [{ drawing, loads }] = row.cells;
-      const [{ frame, x, y }] = drawing.clip.images[0].sprites;
-      return [row.label, loads.map(({ href }) => href), frame, x, y];
+      const [{ frame, x, y, ownLight }] = drawing.clip.images[0].sprites;
+      return [row.label, loads.map(({ href }) => href), frame, x, y, ownLight];
     }),
     [
-      ["zimny", ["/sprites/furnace.png"], 0, 283, 132],
-      ["płonie", ["/sprites/furnace.png"], 1, 283, 132],
+      ["zimny", ["/sprites/furnace.png"], 0, 283, 132, undefined],
+      ["płonie", ["/sprites/furnace.png"], 1, 283, 132, true],
     ],
   );
 });

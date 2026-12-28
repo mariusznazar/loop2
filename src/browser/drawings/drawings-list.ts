@@ -576,6 +576,8 @@ function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
       y,
       faces: "right" as const,
       mirrored: false,
+      // The second frame is the burning one, which casts its light here as in the game (D-600).
+      ...(frame === 1 && { ownLight: true as const }),
     };
     const cell = clipCell(PRESENT_LABEL, {
       images: [{ sprites: [sprite] }],
