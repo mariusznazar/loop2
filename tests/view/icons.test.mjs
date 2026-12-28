@@ -192,6 +192,7 @@ const TITLES = {
   "first-aid-kit": "First aid kit icon",
   cultist: "Cultist icon",
   anvil: "Anvil icon",
+  "chef-toque": "Chef toque icon",
   "magnifying-glass": "Magnifying glass icon",
   padlock: "Padlock icon",
   gloves: "Gloves icon",
@@ -352,6 +353,7 @@ const CREATURE_ICONS = [
 /** The icon of the archetypes, one line after the creatures' (archetypes.ts). */
 const ARCHETYPE_ICONS = [
   { name: "Mag żywiołów", icon: "cultist" },
+  { name: "Kucharz", icon: "chef-toque" },
   { name: "Rzemieślnik", icon: "anvil" },
 ];
 
@@ -571,7 +573,7 @@ test("the fox's data names the icon file fox-head.svg and its title on game-icon
   assert.ok(existsSync(`${ICONS}fox-head.svg`));
 });
 
-test("the section credits the archetypes' icons, the mage's cultist and the craftsman's anvil, both by Lorc, after the creatures' and before the icons of the interface", () => {
+test("the section credits the archetypes' icons, the mage's cultist, the cook's chef toque and the craftsman's anvil, after the creatures' and before the icons of the interface", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
   const items = itemsOf(sectionMarkup());
@@ -586,13 +588,21 @@ test("the section credits the archetypes' icons, the mage's cultist and the craf
   );
   assert.equal(
     textOfMarkup(items[at + 1]),
-    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "Kucharz: „Chef toque icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
   );
   assert.match(
     linksOf(items[at + 1])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/chef-toque\.html"/,
+  );
+  assert.equal(
+    textOfMarkup(items[at + 2]),
+    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[at + 2])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/anvil\.html"/,
   );
-  assert.match(textOfMarkup(items[at + 2]), /^szukanie mapy albo zasobu: /);
+  assert.match(textOfMarkup(items[at + 3]), /^szukanie mapy albo zasobu: /);
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {

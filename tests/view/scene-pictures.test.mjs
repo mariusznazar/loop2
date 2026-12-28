@@ -45,7 +45,7 @@ const COMMON = [
 ].map((name) => `/sprites/${name}.png`);
 
 // The layers the game's data give each character: the body, the starting clothes and each thing worn.
-const GAME_LAYERS = ["mage", "craftsman"].flatMap((character) =>
+const GAME_LAYERS = ["mage", "cook", "craftsman"].flatMap((character) =>
   [
     "body",
     "start-head",
@@ -100,7 +100,10 @@ const GAME_SET = [
   ...readdirSync(SPRITES)
     .filter(
       (name) =>
-        name.startsWith("held-") && !COMMON.includes(`/sprites/${name}`),
+        name.startsWith("held-") &&
+        !COMMON.includes(`/sprites/${name}`) &&
+        // The cook's lantern is drawn, but no thing of the data holds it yet, so the scene does not load it.
+        name !== "held-lantern.png",
     )
     .map((name) => `/sprites/${name}`),
 ];
