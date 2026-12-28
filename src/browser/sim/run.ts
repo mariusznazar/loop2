@@ -107,8 +107,9 @@ export type GameEvent =
   /**
    * A piece broke: the toporek a gathering wore out, the flint a striking did, the whetstone a
    * sharpening did or the tool an extraction wore out or split with, after the activity that ends in
-   * that minute (D-145, D-561, D-953, D-955), or a piece of clothing worn through its minutes, after
-   * that activity and before a death (D-340, D-481).
+   * that minute (D-145, D-561, D-953, D-955), a piece of clothing worn through its minutes, after
+   * that activity and before a death (D-340, D-481), or armour broken by a blow, after the turn of
+   * combat that broke it (D-481, D-1012).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
@@ -599,7 +600,7 @@ function summonedHere(
 
 /**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
- * Otulina or warm clothing, its cooling slowed by the clothing worn and a warm meal, D-58, D-481),
+ * Otulina or warm clothing, its cooling slowed by the clothing and armour worn and a warm meal, D-58, D-481),
  * then the world, then the finish of the current activity where it ends in this minute. Where the
  * character dies the step stops there: nothing else moves and no rule is picked. Combat minutes skip
  * the body and the ordinary action, advancing only the world and the streak. `finishMinute` must
@@ -789,7 +790,7 @@ export function finishMinute(
   let picks = stepped.picks;
   const fought: { gearAfterTurns?: TurnGear[] } = {};
   if (combat && run.minute >= combat.resolveMinute) {
-    const { result, gearAfterTurns } = resolveTurns(
+    const { result, gearAfterTurns, brokenInTurns } = resolveTurns(
       run,
       combat.creatureId,
       program,
@@ -818,11 +819,14 @@ export function finishMinute(
         run.defeatedAttacks + (result.outcome === "creatureDefeated" ? 1 : 0),
     };
     events.push(
-      ...result.exchanges.map((exchange): GameEvent => ({
-        kind: "combatExchange",
-        minute: run.minute,
-        exchange,
-      })),
+      ...result.exchanges.flatMap((exchange, turn): GameEvent[] => [
+        { kind: "combatExchange", minute: run.minute, exchange },
+        ...brokenInTurns[turn].map((item): GameEvent => ({
+          kind: "pieceBroke",
+          minute: run.minute,
+          item,
+        })),
+      ]),
     );
     events.push({
       kind: "combatEnded",

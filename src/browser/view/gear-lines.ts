@@ -81,7 +81,7 @@ function enchantmentWords({ enchantment }: Piece): string {
  * The numbers of a piece kept piece by piece in the words of its kind, without its name (D-467, D-471): of a
  * weapon „16/22 ciosów, 14 obrażeń”, {d} its damage; of a piece of clothing „{n}/{limit} min, −{p} % chłodu”,
  * {p} its insulation; of a shield „{n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a
- * blow; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens, and of a tool that
+ * blow; of armour, which does both, the words of a shield and then „, −{p} % chłodu”; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens, and of a tool that
  * shortens nothing „24/30 użyć”, with no minutes (D-467). {limit} is the piece's own blows, minutes or
  * uses (`wearLimit`) and {n} that limit less its wear. Pure.
  */
@@ -95,10 +95,12 @@ function kindNumbers(piece: Piece): string {
       ? `${left} użyć, ${shortening} min szybciej`
       : `${left} użyć`;
   }
-  if (row.clothing !== undefined)
-    return `${left} min, −${piece.numbers.insulation!} % chłodu`;
-  if (row.shield !== undefined)
-    return `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
+  const cooling = `−${piece.numbers.insulation!} % chłodu`;
+  if (row.clothing !== undefined) return `${left} min, ${cooling}`;
+  if (row.shield !== undefined || row.armour !== undefined) {
+    const guard = `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
+    return row.armour === undefined ? guard : `${guard}, ${cooling}`;
+  }
   return `${left} ciosów, ${damageCount(piece.numbers.damage!)}`;
 }
 

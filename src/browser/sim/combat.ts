@@ -14,6 +14,7 @@ import {
 } from "./combat-spells.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
+import type { ItemId } from "./data/items.js";
 import {
   CREATURES,
   type CreatureAction,
@@ -47,7 +48,12 @@ import type {
   WeaponPower,
 } from "./types.js";
 import { isWeapon, struck } from "./wear.js";
-import { shieldBlow, shieldReduction } from "./worn.js";
+import {
+  armourBlow,
+  shieldBlow,
+  shieldReduction,
+  throughArmour,
+} from "./worn.js";
 
 /**
  * The context the program is judged in during the minutes of an attack, as a turn of combat takes it,
@@ -154,10 +160,11 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 
 /**
  * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
- * pending reduction, then the waiting „płomyk” (D-791), then the shield's reduction and last the cut
- * of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored at zero, one practice of the dodge where
- * a reduction of „Odskocz” took some of it (D-144, D-193), the shield one blow more worn where the
- * blow reached it with damage above 0 after the pending reduction (D-481), and one blow of Otulina
+ * pending reduction, then the waiting „płomyk” (D-791), then the shield's reduction, then the armour's
+ * (`throughArmour`, D-1012) and last the cut of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored
+ * at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
+ * the shield and the armour one blow more worn where the blow reached them with damage above 0 after
+ * the pending reduction (D-481), `broken` naming the armour that blow broke, and one blow of Otulina
  * with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the reduction and
  * „płomyk” pending (D-144, D-791).
  */
@@ -165,7 +172,7 @@ function creatureAction(
   run: MapRun,
   fight: Fight,
   creatureId: CreatureId,
-): { fight: Fight; record: CombatCreatureAction } {
+): { fight: Fight; record: CombatCreatureAction; broken: ItemId[] } {
   const creature = CREATURES[creatureId];
   const action = chooseCreatureAction(
     viewOf(run, fight),
@@ -173,7 +180,8 @@ function creatureAction(
     fight.creatureHealth,
     fight.characterHealth,
   );
-  if (action.kind !== "strike") return { fight, record: { kind: "dodge" } };
+  if (action.kind !== "strike")
+    return { fight, record: { kind: "dodge" }, broken: [] };
   const afterDodge = Math.max(
     0,
     creature.strikeDamage - fight.pendingReduction,
@@ -181,19 +189,26 @@ function creatureAction(
   const damage = cutBlow(
     fight.lasting,
     creature.strikeDamage,
-    Math.max(
-      0,
-      afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
+    throughArmour(
+      fight.character,
+      Math.max(
+        0,
+        afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
+      ),
     ),
   );
   const characterHealth = Math.max(0, fight.characterHealth - damage);
   const dodged =
     fight.pendingDodge &&
     Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
+  const struckGear =
+    afterDodge > 0
+      ? armourBlow(shieldBlow(fight.character))
+      : { character: fight.character, broken: [] };
   return {
     fight: {
       ...fight,
-      character: afterDodge > 0 ? shieldBlow(fight.character) : fight.character,
+      character: struckGear.character,
       characterHealth,
       pendingReduction: 0,
       pendingDodge: false,
@@ -202,6 +217,7 @@ function creatureAction(
       practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
     record: { kind: "strike", damage, characterHealth },
+    broken: struckGear.broken,
   };
 }
 
@@ -226,14 +242,19 @@ function creatureTurn(
 ): {
   fight: Fight;
   record: CombatCreatureAction | null;
+  broken: ItemId[];
   effects: { creatureEffects?: CombatCreatureEffects };
 } {
   const started = startedTurn(fight);
   const acted =
     started.fight.creatureHealth === 0
-      ? { fight: started.fight, record: null }
+      ? { fight: started.fight, record: null, broken: [] }
       : started.lost
-        ? { fight: started.fight, record: { kind: "lost" as const } }
+        ? {
+            fight: started.fight,
+            record: { kind: "lost" as const },
+            broken: [],
+          }
         : creatureAction(run, started.fight, creatureId);
   const { effects } = started;
   if (effects === undefined) return { ...acted, effects: {} };
@@ -427,7 +448,7 @@ function turnGear(afterCreature: Fight, afterCharacter: Fight): TurnGear {
  * unless the creature's action killed it; or, where `characterFirst`, the character acts first and the
  * creature answers, unless the character's action beat it or fled by „Podmuch”, the turn then holding
  * no action of the creature. Where the fire beats the creature at the start of its turn, neither side
- * acts after it (D-140, D-146).
+ * acts after it (D-140, D-146). `broken` names the armour the creature's blow broke.
  */
 function combatTurn(
   run: MapRun,
@@ -435,7 +456,12 @@ function combatTurn(
   creatureId: CreatureId,
   program: Program,
   characterFirst: boolean,
-): { fight: Fight; exchange: CombatExchange; gear: TurnGear } {
+): {
+  fight: Fight;
+  exchange: CombatExchange;
+  gear: TurnGear;
+  broken: ItemId[];
+} {
   if (characterFirst) {
     const character = characterTurn(run, fight, program);
     if (outcomeOf(character.fight) !== "creatureDeparted")
@@ -443,6 +469,7 @@ function combatTurn(
         fight: character.fight,
         exchange: { creatureAction: null, characterAction: character.action },
         gear: turnGear(character.fight, character.fight),
+        broken: [],
       };
     const creature = creatureTurn(run, character.fight, creatureId);
     return {
@@ -453,6 +480,7 @@ function combatTurn(
         ...creature.effects,
       },
       gear: turnGear(creature.fight, character.fight),
+      broken: creature.broken,
     };
   }
   const creature = creatureTurn(run, fight, creatureId);
@@ -465,6 +493,7 @@ function combatTurn(
         ...creature.effects,
       },
       gear: turnGear(creature.fight, creature.fight),
+      broken: creature.broken,
     };
   const character = characterTurn(run, creature.fight, program);
   return {
@@ -475,6 +504,7 @@ function combatTurn(
       ...creature.effects,
     },
     gear: turnGear(creature.fight, character.fight),
+    broken: creature.broken,
   };
 }
 
@@ -489,14 +519,19 @@ function combatTurn(
  * with „Rozbłysk” acts first in every turn, and the result says so (D-140). The order and the turns
  * read the character's skills as the map of the map run lets them act (`skillsOn`, D-120).
  *
- * Beside the result it gives the gear each turn leaves, for the scene. That stays out of the result
- * and its records, which the saved game holds (D-481).
+ * Beside the result it gives the gear each turn leaves, for the scene, and the armour each turn broke,
+ * for the event of a broken piece. Both stay out of the result and its records, which the saved game
+ * holds (D-481).
  */
 export function resolveTurns(
   run: MapRun,
   creatureId: CreatureId,
   program: Program,
-): { result: CombatResult; gearAfterTurns: TurnGear[] } {
+): {
+  result: CombatResult;
+  gearAfterTurns: TurnGear[];
+  brokenInTurns: ItemId[][];
+} {
   // The turns read this map run; their result holds no skills, so the character keeps its own.
   const skills = skillsOn(run.character.skills, run.mapId);
   const acting: MapRun = { ...run, character: { ...run.character, skills } };
@@ -517,6 +552,7 @@ export function resolveTurns(
   };
   const exchanges: CombatExchange[] = [];
   const gearAfterTurns: TurnGear[] = [];
+  const brokenInTurns: ItemId[][] = [];
   const ruleStarts: Record<number, number> = {};
 
   for (
@@ -537,6 +573,7 @@ export function resolveTurns(
       ruleStarts[ruleId] = (ruleStarts[ruleId] ?? 0) + 1;
     exchanges.push(turnResult.exchange);
     gearAfterTurns.push(turnResult.gear);
+    brokenInTurns.push(turnResult.broken);
   }
 
   const { character } = fight;
@@ -556,7 +593,7 @@ export function resolveTurns(
     natureEnergy: fight.natureEnergy,
     wrap: fight.wrap && { ...fight.wrap },
   };
-  return { result, gearAfterTurns };
+  return { result, gearAfterTurns, brokenInTurns };
 }
 
 /** The result `resolveTurns` gives for the encounter, without the gear of its turns. */

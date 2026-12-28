@@ -259,7 +259,7 @@ test("the price of an enchanting is one fang and 40 nature energy, also with no 
       });
 });
 
-test("a program takes the four marked weapons and every piece of clothing as targets, and nothing else", () => {
+test("a program takes the five marked weapons and every piece of clothing as targets, and nothing else", () => {
   const takes = (kind, item) => {
     const program = always({ kind, item });
     assert.deepEqual(checkProgram(program, null), program);
@@ -270,7 +270,7 @@ test("a program takes the four marked weapons and every piece of clothing as tar
       ProgramCheckError,
     );
   for (const kind of ["enchantFlame", "enchantEmber", "enchantFrost"]) {
-    for (const item of ["club", "stoneKnife", "spear", "fangKnife"])
+    for (const item of ["club", "stoneKnife", "spear", "fangKnife", "sword"])
       takes(kind, item);
     for (const item of ["stick", "stoneHatchet", "fiberTunic", "hideShield"])
       refuses(kind, item);
