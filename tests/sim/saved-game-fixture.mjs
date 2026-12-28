@@ -68,14 +68,11 @@ export const SEEN = {
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has, a camp program and the two assignments of a character of version
- * 35 included, but the furnace of a map run, which `saved-game-documents.mjs` fills. Version 36 is raised
- * once, for the furnace of a map and what comes with it, the furnace of a map run first, and until the
- * change that raises it reaches a server no saved game outside that change holds it, so until then this
- * document may be rewritten under it without a further raise; from then on every change of the shape
- * raises the version (D-206).
+ * 35 included, but the furnace of a map run, which `saved-game-documents.mjs` fills. A change of the
+ * shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 36,
+  version: 37,
   game: {
     programs: [
       {
@@ -875,6 +872,7 @@ export const DOCUMENT = {
           leatherTunic: 0,
           furTunic: 0,
           hideShield: 0,
+          breastplate: 0,
           stone: 1,
           rope: 1,
           club: 1,
@@ -882,6 +880,7 @@ export const DOCUMENT = {
           flint: 0,
           ore: 0,
           pickaxe: 0,
+          ironPickaxe: 0,
           whetstone: 0,
           hideCarrier: 0,
         },
@@ -1111,6 +1110,7 @@ export const DOCUMENT = {
             leatherTunic: 0,
             furTunic: 0,
             hideShield: 0,
+            breastplate: 0,
             stone: 1,
             rope: 1,
             club: 1,
@@ -1118,6 +1118,7 @@ export const DOCUMENT = {
             flint: 0,
             ore: 0,
             pickaxe: 0,
+            ironPickaxe: 0,
             whetstone: 0,
             hideCarrier: 0,
           },
@@ -1696,6 +1697,7 @@ export const DOCUMENT = {
               leatherTunic: 0,
               furTunic: 0,
               hideShield: 0,
+              breastplate: 0,
               bandage: 0,
               stone: 0,
               rope: 1,
@@ -1704,6 +1706,7 @@ export const DOCUMENT = {
               flint: 0,
               ore: 0,
               pickaxe: 0,
+              ironPickaxe: 0,
               whetstone: 0,
               hideCarrier: 0,
             },
@@ -1840,6 +1843,7 @@ export const DOCUMENT = {
                 leatherTunic: 0,
                 furTunic: 0,
                 hideShield: 0,
+                breastplate: 0,
                 bandage: 0,
                 stone: 0,
                 rope: 1,
@@ -1848,6 +1852,7 @@ export const DOCUMENT = {
                 flint: 0,
                 ore: 0,
                 pickaxe: 0,
+                ironPickaxe: 0,
                 whetstone: 0,
                 hideCarrier: 0,
               },
@@ -1937,7 +1942,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 36,
+  version: 37,
   game: {
     programs: [
       {
@@ -2287,6 +2292,7 @@ export const HEADQUARTERS = {
               leatherTunic: 0,
               furTunic: 0,
               hideShield: 0,
+              breastplate: 0,
               bandage: 0,
               stone: 0,
               rope: 0,
@@ -2295,6 +2301,7 @@ export const HEADQUARTERS = {
               flint: 0,
               ore: 0,
               pickaxe: 0,
+              ironPickaxe: 0,
               whetstone: 0,
               hideCarrier: 0,
             },

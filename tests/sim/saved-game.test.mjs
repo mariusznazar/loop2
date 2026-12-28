@@ -53,9 +53,9 @@ import {
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield. A backpack of the saved game holds
- * every item of the data, so the counts of a backpack written out here gain these eighteen; the chest may
- * hold any subset of the items.
+ * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate. A backpack of
+ * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
+ * the chest may hold any subset of the items.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -78,6 +78,7 @@ const withCatalogItems = (counts) => ({
   leatherTunic: 0,
   furTunic: 0,
   hideShield: 0,
+  breastplate: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry” and of the things of extraction at none. */
@@ -86,6 +87,7 @@ const withCarrierCount = (backpack) => ({
   hideCarrier: 0,
   ore: 0,
   pickaxe: 0,
+  ironPickaxe: 0,
   whetstone: 0,
 });
 // The document of the current version is written out below as it stands, `DOCUMENT` with a manual
@@ -307,8 +309,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 36 is the current version since the raise, so 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21,
-  // 20, 19 and 14 are other ones.
+  // D-206: 37 is the current version since the raise, so 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23,
+  // 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 36 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 35 }), {
     ok: false,
     reason: "version",
@@ -789,10 +795,10 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 36 is the current version, so 35 and the earlier ones stand in for another one.
+  // D-206: 37 is the current version, so 36 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -914,6 +920,10 @@ const DOCUMENT_OF_VERSION = {
   },
   35: {
     version: 35,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  36: {
+    version: 36,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
