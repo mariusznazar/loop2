@@ -498,6 +498,13 @@
   color: var(--text-secondary);
 }
 
+/* The sentence under the pick of an archetype that the game does not yet play (archetype note in the data). */
+.team-add-note {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
 /*
  * The choice of the archetype in the open tile, where the Understanding holds more than one (D-52): one
  * cell of the shared pick for each archetype, in a row that breaks into lines where the tile is narrow, so
