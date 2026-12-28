@@ -174,6 +174,8 @@ const TITLES = {
   campfire: "Campfire icon",
   furnace: "Furnace icon",
   broadsword: "Broadsword icon",
+  breastplate: "Breastplate icon",
+  "war-pick": "War pick icon",
   binoculars: "Binoculars icon",
   hiking: "Hiking icon",
   "direction-sign": "Direction sign icon",
@@ -255,7 +257,7 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
- * clothing, the shield, the hatchet and the flint, and last the item of „Plecy”, in the order of the data (items.ts).
+ * clothing, the shield, the breastplate, the hatchet and the flint, and last the item of „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -286,10 +288,12 @@ const ITEM_ICONS = [
   { name: "kaftan ze skóry", icon: "leather-vest" },
   { name: "kaftan z futra", icon: "fur-shirt" },
   { name: "tarcza ze skóry", icon: "tribal-shield" },
+  { name: "napierśnik", icon: "breastplate" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
   { name: "ruda", icon: "ore" },
   { name: "kilof", icon: "pickaxe" },
+  { name: "żelazny kilof", icon: "war-pick" },
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 

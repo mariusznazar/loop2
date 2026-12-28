@@ -57,6 +57,7 @@ const WEARABLE = [
   "leatherTunic",
   "furTunic",
   "hideShield",
+  "breastplate",
   "stoneHatchet",
 ];
 const FROM_TILE = [
@@ -90,6 +91,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         ...WEARABLE,
         "flint",
         "pickaxe",
+        "ironPickaxe",
         "whetstone",
         "hideCarrier",
       ],
@@ -112,6 +114,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "poultice",
         ...WEARABLE,
         "pickaxe",
+        "ironPickaxe",
         "hideCarrier",
       ],
       crafting: [
