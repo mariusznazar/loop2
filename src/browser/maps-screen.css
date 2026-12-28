@@ -1,5 +1,5 @@
 /*
- * The stylesheet of the screen Mapy (D-421): the catalog with its title, search and tabs, the strips of the
+ * The stylesheet of the screen Mapy (D-421): the catalog with its title, search, tabs and switch of characters, the strips of the
  * regions, the lists of „Co daje” and „Postęp”, the page of a map and the card „Wyślij na wyprawę” with its
  * tiles. The screen has no columns of its own in styles.css: it stands in one column here. The page
  * links this sheet after styles.css, and it reads each value of appearance from the design tokens of
@@ -96,6 +96,31 @@
 .maps-catalog-tabs {
   --tab-padding-inline: var(--tab-padding-inline-maps);
   z-index: 1;
+}
+
+/*
+ * The switch of the character whose solving the maps show, under the bar of tabs and over the content of the
+ * tab (D-325): the shared button selected in its group, in a row that wraps. The picture stands before the
+ * name, and the selected button draws its frame twice, as the mockup of the switch draws it. A name typed
+ * with no space breaks inside its button.
+ */
+.maps-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.maps-who > .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  max-width: 100%;
+  padding: var(--space-2xs) var(--space-m);
+  overflow-wrap: anywhere;
+}
+
+.maps-who > .button.selected {
+  box-shadow: inset 0 0 0 var(--frame-width) var(--selected);
 }
 
 /* What the tab holds, in a column: the strips with a gap between them, or a counter, a sentence and the groups of a list. */
@@ -207,8 +232,17 @@
   color: var(--text-secondary);
 }
 
-.maps-catalog-state.solved {
+.maps-catalog-state.solved,
+.maps-catalog-state.other {
   color: var(--positive);
+}
+
+/* „da wprawę” beside the name of a map in a list, in `accent`, where the game leads the player's eye (D-325, D-499). */
+.maps-catalog-practice {
+  margin-left: var(--space-xs);
+  font-size: var(--font-size-label);
+  white-space: nowrap;
+  color: var(--accent);
 }
 
 .maps-catalog-main {
@@ -839,6 +873,15 @@
     min-height: var(--touch-target-min);
   }
 
+  .maps-who {
+    gap: var(--space-xs);
+  }
+
+  .maps-who > .button {
+    gap: var(--space-xs);
+    padding-inline: var(--space-s);
+  }
+
   .maps-back {
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
@@ -923,6 +966,7 @@
 
 .region-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-m);
   margin-bottom: var(--space-s);
@@ -948,6 +992,8 @@
  * in the heading of a region, and its smaller size in the phone layout).
  */
 .region-count {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-body);
   color: var(--text-secondary);
 }
@@ -1228,6 +1274,21 @@
   color: var(--positive);
 }
 
+/* A map somebody else than the picked character solved: the frame of a solved one, dashed, and a grey „✓” (D-331). */
+.region-circle.other .region-disc {
+  border-style: dashed;
+  border-color: var(--positive);
+  color: var(--text-secondary);
+}
+
+/* „da wprawę” under the name of such a map: a short label on the picture, in `accent` (D-272, D-499). */
+.region-practice {
+  font-size: var(--map-practice-size);
+  line-height: 1.2;
+  color: var(--accent);
+  text-shadow: var(--map-node-label-shadow);
+}
+
 .region-circle.waiting .region-disc {
   border-color: var(--accent);
   color: var(--accent);
@@ -1281,6 +1342,27 @@
   color: color-mix(
     in srgb,
     var(--positive) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+}
+
+.region-circle.dimmed.other .region-disc {
+  border-color: color-mix(
+    in srgb,
+    var(--positive) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+  color: color-mix(
+    in srgb,
+    var(--text-secondary) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+}
+
+.region-circle.dimmed .region-practice {
+  color: color-mix(
+    in srgb,
+    var(--accent) calc(var(--dimmed-circle-share) * 100%),
     var(--panel)
   );
 }

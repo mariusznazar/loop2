@@ -1,7 +1,8 @@
 /**
  * The strips of the regions in the tab „Krainy” of the screen Mapy, in React (D-325, D-331, D-149,
  * D-134, D-272): each region of the data in order with its name as the heading of a section, its
- * counter of the solved maps over all its maps and the bar of that share, and under them its strip,
+ * counter of the solved maps over all its maps and the bar of that share, both the picked character's
+ * where one is picked over the maps (D-325, D-1014), and under them its strip,
  * on which the maps of the region stand as circles on a dashed path over the picture of the region.
  * What stands on a strip, and where, comes from the pure functions of `strip-lines.ts`; this part
  * writes it. A solved or waiting circle is a link to the page of its map, with the name of the map
@@ -14,7 +15,7 @@
  * circles whose centre stands beyond the right edge. The circle of an open map with a figure the player
  * has not met carries a badge with a bust, and at each edge beyond which such a map stands a sign scrolls
  * to the nearest one and gives its circle the focus. A strip opens at the map the lines name, and,
- * while the screen stands, stays where the player left it in the places the screen gives it through
+ * while the screen stands and the pick over the maps does not change, stays where the player left it in the places the screen gives it through
  * `StripPlacesContext`. The first region of the data, with its heading and its strip, carries the mark the
  * first step of the tutorial lights up (D-521). The solved maps, the archetypes the player knows, the
  * layout and the text of the search come from the screen; the part holds only what a browser says of each scroll box. The part names no map,
@@ -43,6 +44,8 @@ import {
   somebodyBeyond,
   stripLines,
 } from "./strip-lines.js";
+import { PRACTICE_WORDS, SOLVED_BY_OTHER_WORDS } from "./viewer-lines.js";
+import type { Viewer } from "./viewer-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
 
@@ -55,6 +58,8 @@ export type RegionStripsProps = {
   layout: StripLayout;
   /** The text typed in the search; a circle of an open map it does not find stands dimmed. */
   query: string;
+  /** The character picked over the maps, or null or left out for the whole team (D-325, D-331). */
+  viewer?: Viewer | null;
 };
 
 /**
@@ -83,6 +88,8 @@ export function regionPictureStyle(region: RegionName): CSSProperties {
 export type StripPlaces = {
   read(key: string): number | undefined;
   write(key: string, left: number): void;
+  /** Forgets every place, so each strip drawn after it opens anew (D-331). */
+  clear(): void;
 };
 
 /** A store of the places of strips that lives as long as the component that holds it. */
@@ -92,6 +99,7 @@ export function useStripPlaces(): StripPlaces {
     return {
       read: (key) => held.get(key),
       write: (key, left) => void held.set(key, left),
+      clear: () => held.clear(),
     };
   });
   return places;
@@ -237,10 +245,17 @@ function foundBySearch(id: MapId, query: string): boolean {
   );
 }
 
+/** What a reader of the screen hears of each state of a circle that stands in no padlock. */
+const STATE_WORDS = {
+  solved: "Rozwiązana",
+  other: SOLVED_BY_OTHER_WORDS,
+  waiting: "Czeka",
+} as const;
+
 /** What stands in the circle of a solved or waiting map: „✓”, the icon of the attacker, or „●” (D-331). */
 function Disc({ circle }: { circle: StripCircle }) {
-  const solved = circle.state === "solved";
-  const state = solved ? "Rozwiązana" : "Czeka";
+  const solved = circle.state === "solved" || circle.state === "other";
+  const state = STATE_WORDS[circle.state as keyof typeof STATE_WORDS];
   return (
     <span
       className="region-disc"
@@ -289,6 +304,9 @@ function Circle({ circle, query }: { circle: StripCircle; query: string }) {
     >
       <Disc circle={circle} />
       <span className="region-label">{circle.name}</span>
+      {circle.practice ? (
+        <span className="region-practice">{PRACTICE_WORDS}</span>
+      ) : null}
     </a>
   );
 }
@@ -429,6 +447,7 @@ function Region({
   query,
   places,
   first,
+  owner,
 }: {
   strip: RegionStrip;
   layout: StripLayout;
@@ -436,8 +455,10 @@ function Region({
   places: StripPlaces;
   /** Whether this is the first region of the data, which the first step of the tutorial lights up (D-521). */
   first: boolean;
+  /** „Kuba: ” before the counter, which says whose it is, or empty for the whole team (D-325). */
+  owner: string;
 }) {
-  const counter = `${strip.solved} z ${strip.total}`;
+  const counter = `${owner}${strip.solved} z ${strip.total}`;
   const scroll = useStripScroll(strip, `${layout}:${strip.region}`, places);
   return (
     <section
@@ -468,8 +489,9 @@ export function RegionStrips({
   archetypes,
   layout,
   query,
+  viewer = null,
 }: RegionStripsProps) {
-  const { regions } = stripLines(solvedMaps, layout, archetypes);
+  const { regions } = stripLines(solvedMaps, layout, archetypes, viewer);
   const own = useStripPlaces();
   const places = useContext(StripPlacesContext) ?? own;
   return (
@@ -478,7 +500,9 @@ export function RegionStrips({
     >
       {regions.map((strip, place) => (
         <Region
-          key={`${layout}:${strip.region}`}
+          // A strip of another pick is a new one, which opens anew (D-331).
+          key={`${layout}:${strip.region}:${viewer?.id ?? "team"}`}
+          owner={viewer === null ? "" : `${viewer.name}: `}
           first={place === 0}
           strip={strip}
           layout={layout}
