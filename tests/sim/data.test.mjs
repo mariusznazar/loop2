@@ -841,7 +841,7 @@ test("the actions the branches open carry their groups, labels, status texts and
 test("the actions of the furnace carry their groups, labels, status texts, times, targets, icons and reveals", () => {
   // decision: D-996 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
   // The words, the groups, the times and the icons written out from the task (D-290). „Rozdmuchaj —
-  // piec” and „Przekuj” carry the event of the first lighting while no skill opens them.
+  // piec” and „Przekuj” come with their tree, „Praca przy piecu” (D-996).
   const read = (id) => {
     const { question, itemTargets, ...row } = withoutPinnedWords(ACTIONS[id]);
     return { ...row, question, itemTargets };
@@ -2559,7 +2559,7 @@ const ROWS = [
   },
   {
     // D-996: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
-    // piec” and „Przekuj” carry this event while no skill opens them.
+    // piec” and „Przekuj” come with their tree, not with this event.
     event: { kind: "furnaceLit" },
     actions: ["feedFurnace"],
     conditions: [],

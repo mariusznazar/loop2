@@ -226,20 +226,25 @@ test("the price of each action of the furnace names what it uses, whatever the b
   });
 });
 
-test("a campfire is made on the tile of a burning furnace, and „Ciepły posiłek” does not work at the furnace", () => {
+test("a campfire is made, lit and fed on the tile of a burning furnace, and „Ciepły posiłek” does not work at the furnace", () => {
   // decision: D-992 "A campfire can be made, lit and fed on the tile of a furnace."
   // decision: D-58 "„Ciepły posiłek” works at a burning campfire alone and not at a furnace."
-  const run = at({ sticks: 6, minutesLeft: 30 });
-  assert.equal(
-    actionRefusal(
-      {
-        ...run,
-        tiles: run.tiles.map((tile) => ({ ...tile, revealed: true })),
-      },
-      { kind: "craftCampfire" },
-    ),
-    null,
-  );
+  const run = at({ sticks: 9, minutesLeft: 40 });
+  const revealed = {
+    ...run,
+    tiles: run.tiles.map((tile) => ({ ...tile, revealed: true })),
+  };
+  const made = carriedOut(revealed, { kind: "craftCampfire" }).run;
+  assert.deepEqual(made.campfires, [{ at: furnaceAt, minutesLeft: 0 }]);
+  const mage = {
+    ...made,
+    character: { ...made.character, natureEnergy: 10 },
+  };
+  assert.equal(actionRefusal(mage, { kind: "lightCampfire" }), null);
+  const lit = carriedOut(made, { kind: "flintCampfire" }).run;
+  assert.deepEqual(lit.campfires, [{ at: furnaceAt, minutesLeft: 60 }]);
+  const tended = carriedOut(lit, { kind: "feedCampfire", item: "stick" }).run;
+  assert.deepEqual(tended.campfires, [{ at: furnaceAt, minutesLeft: 75 }]);
   const skills = {
     eating: { practice: 80, ranks: { warmMeal: 1 } },
   };
