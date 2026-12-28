@@ -49,6 +49,7 @@ const REGISTER = {
     "lightItem",
     "flintCampfire",
     "flintItem",
+    "lanternCampfire",
     "feedCampfire",
     "eat",
     "tend",

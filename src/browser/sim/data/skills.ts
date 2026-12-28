@@ -63,6 +63,8 @@ const skills = {
       { action: "craftCampfire" },
       { action: "feedCampfire" },
       { action: "dismantleCampfire" },
+      // „Rozpal latarenką”, which the mage's nature energy closes to it though it has the skill (D-560).
+      { action: "lanternCampfire" },
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],

@@ -9,11 +9,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
 import { equipped } from "./equipping.js";
-import {
-  campfireLightCount,
-  flintLightCount,
-  natureEnergyCost,
-} from "./program.js";
+import { campfireSticks, natureEnergyCost } from "./program.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
@@ -204,19 +200,17 @@ function campfireUse<T extends Landing>(
       };
     }
     case "lightCampfire":
-    case "flintCampfire": {
+    case "flintCampfire":
+    case "lanternCampfire": {
       const { item } = CAMPFIRE.light;
-      const count =
-        action.kind === "flintCampfire"
-          ? flintLightCount(skills)
-          : campfireLightCount(skills);
+      const count = campfireSticks(action.kind, skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
-      const paid = flintUsed(
-        using(character, item, count),
-        action,
-        skills,
-        state.flintRandom,
-      );
+      const sticksGone = using(character, item, count);
+      // „Rozpal latarenką” takes no use of a tool: its lantern is asked for as it starts alone (D-560).
+      const paid =
+        action.kind === "lanternCampfire"
+          ? { character: sticksGone, flintRandom: state.flintRandom }
+          : flintUsed(sticksGone, action, skills, state.flintRandom);
       if (paid === null) return state;
       return {
         ...state,
@@ -457,8 +451,8 @@ function landUse<T extends Landing>(
 }
 
 /**
- * The end of an action on the campfire, the furnace or the backpack, as `landUse` gives it, with a spell's price
- * in nature energy taken together with its pieces where its effect takes hold, and the counts of what
+ * The end of an action on the campfire, the furnace or the backpack, as `landUse` gives it, with the price
+ * in nature energy of a spell or of a making (D-1012) taken together with its pieces where its effect takes hold, and the counts of what
  * was made here lowered to the pieces left, whatever the action took (D-484). `asked` holds the items
  * the map of the map run asks to be made on it. Where the energy no
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid:

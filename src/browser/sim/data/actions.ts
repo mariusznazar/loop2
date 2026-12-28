@@ -113,6 +113,11 @@ export type ActionDef = {
    * skill the action grows too (D-120).
    */
   onlyWithoutNatureEnergy?: true;
+  /**
+   * Present for an action that asks for a piece of the item in the backpack as it starts, and takes
+   * nothing of it, neither then nor at its end (D-451, D-560).
+   */
+  needsInBackpack?: ItemId;
   /** The pieces of an item the action puts into the backpack when it ends (D-68). */
   returns?: { item: ItemId; count: number };
   /**
@@ -147,7 +152,8 @@ export type ActionDef = {
 };
 
 /**
- * The name of the nature energy a spell costs in the forms its count takes in a price: „1 energia
+ * The name of the nature energy that a spell costs, or a making whose recipe names it (D-1012), in the
+ * forms its count takes in a price: „1 energia
  * natury”, „2 energie natury”, „10 energii natury”. The form after 2 to 4 (and 22 to 24, not 12 to
  * 14) is `few`, after 0, 5 and more `many`.
  */
@@ -379,6 +385,21 @@ export const ACTIONS = {
     iconTitle: "Sparkles icon",
     description:
       "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
+  },
+  // The lighting with the lantern of the mage, for an archetype with no nature energy (D-560). It takes
+  // no use of a tool: the lantern is only asked for.
+  lanternCampfire: {
+    label: "Rozpal latarenką — ognisko",
+    group: "fire",
+    status: "Zapala ognisko",
+    minutes: 5,
+    addsToBackpack: "none",
+    revealedBy: { kind: "met", archetype: "cook" },
+    onlyWithoutNatureEnergy: true,
+    needsInBackpack: "lantern",
+    icon: "lantern-flame",
+    iconTitle: "Lantern flame icon",
+    description: "Zapala ognisko na kafelku postaci latarenką.",
   },
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {

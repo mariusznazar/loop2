@@ -106,6 +106,9 @@ export type Action =
   | { kind: "flintCampfire" }
   /** „Skrzesaj — {rzecz}”: lights a piece of the item with a use of the flint of the backpack (D-560). */
   | { kind: "flintItem"; item: ItemId }
+  /** „Rozpal latarenką — ognisko”: lights the campfire with no tool use, a lantern being asked for as it
+   * starts (D-560). */
+  | { kind: "lanternCampfire" }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
   | { kind: "lightFurnace" }

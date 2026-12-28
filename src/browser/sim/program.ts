@@ -177,6 +177,24 @@ export function flintLightCount(skills: CharacterSkills): number {
   return skillBonus(skills, "cleanFlint") > 0 ? 0 : CAMPFIRE.light.count;
 }
 
+/**
+ * The sticks a lighting of a campfire of the kind `kind` uses up. No branch changes those of „Rozpal
+ * latarenką” (D-560).
+ */
+export function campfireSticks(
+  kind: "lightCampfire" | "flintCampfire" | "lanternCampfire",
+  skills: CharacterSkills,
+): number {
+  switch (kind) {
+    case "lightCampfire":
+      return campfireLightCount(skills);
+    case "flintCampfire":
+      return flintLightCount(skills);
+    case "lanternCampfire":
+      return CAMPFIRE.light.count;
+  }
+}
+
 /** What carrying out an action takes from the backpack and from the nature energy. */
 export type ActionPrice = {
   /** The pieces it uses up, in the order they leave the backpack; none where it uses none. */
@@ -263,15 +281,11 @@ export function actionPrice(
       pieces.push(CAMPFIRE.craft);
       break;
     case "lightCampfire":
-      pieces.push({
-        item: CAMPFIRE.light.item,
-        count: campfireLightCount(skills),
-      });
-      break;
     case "flintCampfire":
+    case "lanternCampfire":
       pieces.push({
         item: CAMPFIRE.light.item,
-        count: flintLightCount(skills),
+        count: campfireSticks(kind, skills),
       });
       break;
     case "craft":
@@ -589,6 +603,20 @@ function lackingTool(
 }
 
 /**
+ * „brakuje 1 × {rzecz}” for an action that asks for a thing in the backpack as it starts and finds
+ * none (D-380); null otherwise.
+ */
+function lackingNeeded(
+  backpack: RunCharacter["backpack"],
+  kind: Action["kind"],
+): string | null {
+  const { needsInBackpack } = ACTIONS[kind] as ActionDef;
+  return needsInBackpack === undefined
+    ? null
+    : shortOfOne(backpack, needsInBackpack);
+}
+
+/**
  * Whether an unrevealed tile lies within `radius` steps of the character's tile, which counts as one
  * of them (D-25): where none does, „Wyczuj” has nothing to reveal.
  */
@@ -725,16 +753,15 @@ function worldRefusal(run: RunView, action: Action): string | null {
         ? null
         : lacking(backpack, CAMPFIRE.craft);
     case "lightCampfire":
-    case "flintCampfire": {
+    case "flintCampfire":
+    case "lanternCampfire": {
       const campfire = campfireHere(run);
       if (campfire === undefined) return "tu nie stoi ognisko";
       if (campfire.minutesLeft > 0) return "ognisko już płonie";
-      const count =
-        action.kind === "flintCampfire"
-          ? flintLightCount(run.character.skills)
-          : campfireLightCount(run.character.skills);
+      const count = campfireSticks(action.kind, run.character.skills);
       return holds(backpack, { item: CAMPFIRE.light.item, count })
-        ? lackingTool(run.character, action)
+        ? (lackingTool(run.character, action) ??
+            lackingNeeded(backpack, action.kind))
         : lacking(backpack, CAMPFIRE.light);
     }
     case "lightItem":

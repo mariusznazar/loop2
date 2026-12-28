@@ -188,6 +188,7 @@ function startActivity(
       case "lightItem":
       case "flintCampfire":
       case "flintItem":
+      case "lanternCampfire":
       case "feedCampfire":
       case "lightFurnace":
       case "feedFurnace":
