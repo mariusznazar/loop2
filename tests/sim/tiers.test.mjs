@@ -125,6 +125,11 @@ const TIERS = {
     ["splitting", 4],
     ["richVein", 6],
   ],
+  furnaceWork: [
+    ["deftForging", 1],
+    ["thriftyFire", 1],
+    ["tempering", 4],
+  ],
   wrapSpell: [
     ["longerWrap", 1],
     ["cheaperWrap", 2],

@@ -69,6 +69,8 @@ const archetypes = {
       "fireStriking",
       // The craftsman's alone (D-953).
       "extraction",
+      // The craftsman's alone (D-993).
+      "furnaceWork",
     ],
     revealedBy: { kind: "met", archetype: "craftsman" },
   },

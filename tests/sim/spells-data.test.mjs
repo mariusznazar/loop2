@@ -219,9 +219,9 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
   ];
   assert.deepEqual(ids.slice(-8, -1), spellTrees);
   assert.equal(ids.at(-1), "enchanting");
-  // The character skills of D-495, the trees of the craftsman „Krzesanie ognia” (D-560) and
-  // „Wydobycie” (D-953) among them.
-  assert.equal(ids.length, 22);
+  // The character skills of D-495, the trees of the craftsman „Krzesanie ognia” (D-560),
+  // „Wydobycie” (D-953) and „Praca przy piecu” (D-993) among them.
+  assert.equal(ids.length, 23);
   assert.deepEqual(
     spellTrees.map((id) => [SKILLS[id].name, SKILLS[id].thresholds]),
     [
@@ -494,7 +494,8 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
   // three of „Żar” and „Szron” that count damage or turns (D-581). The one of „Mocniejszy płomyk”,
   // which counts the damage it takes off (D-793).
   // The one of „Lekka ręka”, which counts the uses of the pickaxe (D-954).
-  assert.equal(withForms, 18, "the inflecting units of the data");
+  // The one of „Hartowanie”, which counts the blows of the sword (D-993).
+  assert.equal(withForms, 19, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

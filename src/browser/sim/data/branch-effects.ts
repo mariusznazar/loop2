@@ -31,6 +31,7 @@ export type BranchEffect =
         | "gatherChance"
         | "gatherAmount"
         | "fuel"
+        | "furnaceFuel"
         | "reduction"
         | "healing"
         | "healthRegain"

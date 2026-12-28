@@ -9,6 +9,7 @@ import {
   type UnitForms,
 } from "./branch-effects.js";
 import { BRANCHES_OF_EXTRACTION } from "./branches-of-extraction.js";
+import { BRANCHES_OF_FURNACE } from "./branches-of-furnace.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
 import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
 import { ENCHANTING_BRANCHES, ENCHANTING_SKILL } from "./enchanting.js";
@@ -159,6 +160,19 @@ const skills = {
   extraction: {
     name: "Wydobycie",
     grownBy: [{ action: "chip" }, { action: "split" }],
+    thresholds: [4, 10, 20, 32, 50, 72, 100, 132, 170],
+  },
+  // The craftsman's tree of the work at a furnace (D-993): everything done there grows it alone
+  // (D-479).
+  furnaceWork: {
+    name: "Praca przy piecu",
+    grownBy: [
+      { action: "lightFurnace" },
+      { action: "feedFurnace" },
+      { action: "craft", item: "sword" },
+      { action: "rekindleFurnace" },
+      { action: "reforge", item: "sword" },
+    ],
     thresholds: [4, 10, 20, 32, 50, 72, 100, 132, 170],
   },
   // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
@@ -529,6 +543,7 @@ export const BRANCHES = {
     effect: { kind: "cleanFlint" },
   },
   ...BRANCHES_OF_EXTRACTION,
+  ...BRANCHES_OF_FURNACE,
   // The branches of the spell trees after „Płomyk”, tree by tree in the order of the spells' data and within a tree
   // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the
   // effects give only the change per rank.

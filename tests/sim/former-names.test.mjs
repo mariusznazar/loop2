@@ -173,6 +173,7 @@ const REGISTER = {
     "frostSpell",
     "enchanting",
     "extraction",
+    "furnaceWork",
   ],
   branches: [
     "keenEye",
@@ -256,6 +257,9 @@ const REGISTER = {
     "lightHand",
     "splitting",
     "richVein",
+    "deftForging",
+    "thriftyFire",
+    "tempering",
   ],
   maps: [
     "forestEdge",

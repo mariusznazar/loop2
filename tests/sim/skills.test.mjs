@@ -859,21 +859,22 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
 });
 
-// Catches the three trees of making, the tree of fire-striking and the tree of extraction standing
-// anywhere but after the trees both archetypes hold and before the spell trees (D-379, D-479, D-560,
-// D-953), a tree that grows „Wytwórz” with another item than the one the data of the recipes give it,
+// Catches the three trees of making, the tree of fire-striking, the tree of extraction and the tree of
+// the furnace standing anywhere but after the trees both archetypes hold and before the spell trees
+// (D-379, D-479, D-560, D-953, D-993), a tree that grows „Wytwórz” with another item than the one the data of the recipes give it,
 // and a craftsman's tree that the mage holds.
-test("the five trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
+test("the six trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
   const keys = Object.keys(SKILLS);
   const at = keys.indexOf("weaponCrafting");
-  assert.deepEqual(keys.slice(at, at + 5), [
+  assert.deepEqual(keys.slice(at, at + 6), [
     "weaponCrafting",
     "toolCrafting",
     "clothingCrafting",
     "fireStriking",
     "extraction",
+    "furnaceWork",
   ]);
-  assert.equal(keys[at + 5], "flameSpell");
+  assert.equal(keys[at + 6], "flameSpell");
   assert.equal(SKILLS.weaponCrafting.name, "Wytwarzanie broni");
   assert.equal(SKILLS.toolCrafting.name, "Wytwarzanie narzędzi");
   assert.equal(SKILLS.clothingCrafting.name, "Wytwarzanie ubrań");

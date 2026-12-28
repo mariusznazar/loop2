@@ -423,7 +423,7 @@ export const ACTIONS = {
     status: "Rozdmuchuje piec",
     minutes: 5,
     addsToBackpack: "none",
-    revealedBy: { kind: "furnaceLit" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
     icon: "match-tip",
     iconTitle: "Match tip icon",
     description:
@@ -727,7 +727,7 @@ export const ACTIONS = {
     minutes: 20,
     addsToBackpack: "returns",
     itemTargets: { property: "reforge" },
-    revealedBy: { kind: "furnaceLit" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
     description:

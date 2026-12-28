@@ -4,7 +4,8 @@
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { sameHex } from "./hex.js";
-import type { Furnace, MapRun } from "./types.js";
+import { skillBonus } from "./skills.js";
+import type { CharacterSkills, Furnace, MapRun } from "./types.js";
 
 /** The part of a map run that says where the furnace and the character stand. */
 type AtFurnace = Pick<MapRun, "furnace" | "character">;
@@ -43,13 +44,18 @@ export function litFurnace(run: AtFurnace): Furnace | null {
 
 /**
  * The furnace a finished „Dołóż do pieca” of a piece of `item` leaves: the minutes of the piece
- * added with no upper bound, and no branch of the campfire acting on them. Null where it cannot be
- * fed with it.
+ * and those the ranks of „Oszczędny ogień” in `skills` give, added with no upper bound; no branch
+ * of the campfire acts on them. Null where it cannot be fed with it.
  */
-export function fedFurnace(run: AtFurnace, item: ItemId): Furnace | null {
+export function fedFurnace(
+  run: AtFurnace,
+  item: ItemId,
+  skills: CharacterSkills,
+): Furnace | null {
   const furnace = furnaceHere(run);
   const fuel = ITEMS[item].fuel;
   if (furnace === undefined || !fuel || feedFurnaceRefusal(run) !== null)
     return null;
-  return { ...furnace, minutesLeft: furnace.minutesLeft + fuel.burnMinutes };
+  const minutes = fuel.burnMinutes + skillBonus(skills, "furnaceFuel");
+  return { ...furnace, minutesLeft: furnace.minutesLeft + minutes };
 }

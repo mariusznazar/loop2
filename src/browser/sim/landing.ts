@@ -298,7 +298,7 @@ function furnaceUse<T extends Landing>(
       return { ...state, character: paid.character, furnace };
     }
     case "feedFurnace": {
-      const furnace = fedFurnace(state, action.item);
+      const furnace = fedFurnace(state, action.item, skills);
       if (furnace === null || character.backpack[action.item] < 1) return state;
       return { ...state, character: using(character, action.item, 1), furnace };
     }

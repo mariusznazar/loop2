@@ -886,7 +886,7 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     minutes: 5,
     addsToBackpack: "none",
     itemTargets: undefined,
-    revealedBy: { kind: "furnaceLit" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
     icon: "match-tip",
     iconTitle: "Match tip icon",
   });
@@ -898,7 +898,7 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     minutes: 20,
     addsToBackpack: "returns",
     itemTargets: { property: "reforge" },
-    revealedBy: { kind: "furnaceLit" },
+    revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
   });
@@ -2173,6 +2173,16 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
       [
+        "Praca przy piecu",
+        [
+          { action: "lightFurnace" },
+          { action: "feedFurnace" },
+          { action: "craft", item: "sword" },
+          { action: "rekindleFurnace" },
+          { action: "reforge", item: "sword" },
+        ],
+      ],
+      [
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
       ],
@@ -2212,11 +2222,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkToCampfire",
     "walkToFurnace",
     "drop",
-    "lightFurnace",
-    "feedFurnace",
-    "rekindleFurnace",
     "equip",
-    "reforge",
   ]);
 });
 
@@ -2269,6 +2275,7 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
       "clothingCrafting",
       "fireStriking",
       "extraction",
+      "furnaceWork",
     ],
   );
 });
@@ -2295,7 +2302,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 22);
+  assert.equal(Object.keys(SKILLS).length, 23);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -2550,7 +2557,7 @@ const ROWS = [
     // D-996: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
     // piec” and „Przekuj” carry this event while no skill opens them.
     event: { kind: "furnaceLit" },
-    actions: ["feedFurnace", "rekindleFurnace", "reforge"],
+    actions: ["feedFurnace"],
     conditions: [],
     items: ["sword"],
   },
@@ -2594,6 +2601,13 @@ const ROWS = [
     actions: [],
     conditions: [],
     items: ["bearFur", "furTunic"],
+  },
+  {
+    // D-996: the actions of the branches of the tree of the furnace come with the tree.
+    event: { kind: "treeDiscovered", skill: "furnaceWork" },
+    actions: ["rekindleFurnace", "reforge"],
+    conditions: [],
+    items: [],
   },
   {
     // D-195: the action is discovered with its tree.
