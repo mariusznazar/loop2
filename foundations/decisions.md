@@ -11077,29 +11077,29 @@ closes — one more piece of the game state.
 ### D-250 — What does a pause or an end screen hold?
 
 A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run,
-and the earning loops of other characters go on through them.
+and the earning loops of other characters and the work at the camp go on through them.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-21 · derives from D-122 · derives from D-239
-- **Verification:** tests: a paused manual map run standing as it is in the open game and in the
-  catch-up while another character's earning loop passes its game minutes. For the stop at a
-  discovery and the screen after the end, an agent compares a change with the part no test holds:
+- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-993
+- **Verification:** No invariant and no test checks a stop at a discovery or the screen after an
+  end. An agent compares a change with that part:
   - complies: a manual map run stopped at a discovery while another character's earning loop passes
-    its game minutes and ends a map run; the screen after a death standing while an earning loop
-    deposits into the chest
-  - violates: earning loops standing still while a manual map run waits at a discovery or while the
-    screen after its completion stays
+    its game minutes and ends a map run; the screen after a death standing while a character at the
+    camp ends a making
+  - violates: earning loops standing still while a manual map run waits at a discovery; the work at
+    the camp standing still while the screen after a completion stays
 - **Origin:** none
 
 *Rationale:* earning goes with the world's time (D-239), so looking at a manual map run or at its
-result does not hold up what the other characters earn. A manual map run and the earning loops pass
+result does not hold up what the other characters earn, nor what the camp does, whose time passes as
+that of an earning loop does (D-993). A manual map run and the earning loops pass
 apart, so a pause, a stop at a discovery and the screen after an end hold that one map run, and the
 words "time stands still" of the screens after an end speak of it. Before earning loops the game
 state held one pause for the whole game, and real time moved nothing while it was set, so without
 this decision a pause and the screens after an end would have held every earning loop.
 *Rejected:* the screen after an end stopping the earning loops of other characters — looking at the
-result holds up what they earn.
+result holds up what they earn. For the work at the camp going on through them: unknown.
 
 ### D-409 — Where does an act of the player that depends on time catch up the time?
 

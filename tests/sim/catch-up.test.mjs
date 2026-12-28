@@ -398,13 +398,16 @@ test("the open game passes no minute before a whole one: the very state, the clo
 test("the catch-up and the open game read neither the manual map run nor the pause, and leave them as they stand", () => {
   // decision: D-212 "No time that passed between the save and the load advances it, the computing of time away included"
   // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
-  // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters go on through them"
+  // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters and the work at the camp go on through them"
   const manual = send(game(), FOREST, S).state;
   // Ola has an earning loop beside Ala's manual map run, which sits paused one minute in.
   let state = startLoop(manual, { ...FOREST, characterId: 2 }, S).state;
   state = advanceMinutes(state, 1).state;
+  // Ela stays at the camp, where her satiety falls 0.6 a game minute.
+  state = createCharacter(state, "Ela").state;
   state = { ...state, paused: true, pace: 16 };
   state = withSaveTime(state, S);
+  const atCamp = (after) => after.camp.characters[3].satiety;
   const result = catchUp(state, S + 10 * MIN);
   assert.equal(result.state.loops[2].run.minute, 10);
   assert.equal(result.state.run, state.run);
@@ -412,10 +415,12 @@ test("the catch-up and the open game read neither the manual map run nor the pau
   assert.equal(result.state.pace, 16);
   assert.equal(result.state.discovery, state.discovery);
   assert.equal(result.state.realMsCarry, state.realMsCarry);
+  assert.equal(atCamp(result.state), 94);
   const live = passLoops(state, S, S + 10 * MIN);
   assert.equal(live.state.loops[2].run.minute, 10);
   assert.equal(live.state.run, state.run);
   assert.equal(live.state.paused, true);
+  assert.equal(atCamp(live.state), 94);
 });
 
 // invariant: catch-up-death-moment
