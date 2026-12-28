@@ -300,19 +300,20 @@ const ACTIONS_AT = CAMPFIRE_AT + 3;
 /**
  * The icons of the actions, one line each in the section, after the furnace's: named by the actions
  * that show the icon, in the order of the data (actions.ts); „Ucisk” and „Opatrz” bring the roll of
- * bandage, and „Wytwórz” joins „Wytwórz — ognisko”, whose icon it shares.
+ * bandage, and „Wytwórz” and „Przekuj” join „Wytwórz — ognisko”, whose icon they share, as the
+ * other actions at the furnace join the ones at the campfire.
  */
 const ACTION_ICONS = [
   { name: "Eksploruj", icon: "binoculars" },
   { name: "Wędruj", icon: "hiking" },
-  { name: "Idź, Idź — ognisko", icon: "direction-sign" },
+  { name: "Idź, Idź — ognisko, Idź — piec", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
   { name: "Odłup", icon: "edge-crack" },
   { name: "Wyrzuć", icon: "trash-can" },
-  { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
-  { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
-  { name: "Skrzesaj — ognisko, Skrzesaj", icon: "sparkles" },
-  { name: "Zasil", icon: "logging" },
+  { name: "Wytwórz — ognisko, Wytwórz, Przekuj", icon: "claw-hammer" },
+  { name: "Zapal — ognisko, Zapal, Rozdmuchaj — piec", icon: "match-tip" },
+  { name: "Skrzesaj — ognisko, Skrzesaj, Rozpal — piec", icon: "sparkles" },
+  { name: "Zasil, Dołóż do pieca", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
   { name: "Uderz", icon: "deadly-strike" },

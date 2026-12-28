@@ -51,6 +51,7 @@ const bearFight = (program, fields) =>
 test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40 minutes at a furnace and revealed by its first lighting", () => {
   // decision: D-994 "The sword, „miecz”, is a weapon kept piece by piece (D-469) that either archetype holds in the main hand (D-456), made of 6 ores and one rope in 40 game minutes at a burning furnace alone (D-992)."
   // decision: D-994 "Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”."
+  // decision: D-993 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes"
   const { description, ...row } = ITEMS.sword;
   assert.equal(typeof description, "string");
   assert.deepEqual(row, {
@@ -75,6 +76,7 @@ test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40
     fits: "mainHand",
     weapon: { damage: 18, blows: 40 },
     enchantable: true,
+    reforge: { returns: { item: "ore", count: 3 } },
     drawn: {
       damage: { width: 4, bonus: 1 },
       blows: { width: 6, bonus: 2 },
