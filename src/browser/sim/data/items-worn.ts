@@ -1,5 +1,5 @@
 /**
- * The rows of the clothing and of the shield. `ITEM_ROWS` in `items.ts` spreads them in their place,
+ * The rows of the clothing, of the shield and of the armour. `ITEM_ROWS` in `items.ts` spreads them in their place,
  * so their order there is the order of the items, and its `satisfies` covers them.
  */
 export const WORN_ITEMS = {
@@ -129,5 +129,36 @@ export const WORN_ITEMS = {
       reduction: { width: 2, bonus: 1 },
       blows: { width: 6, bonus: 2 },
     },
+  },
+  // Armour and no clothing: it wears at blows, not at minutes, and its protection is fixed (D-1002).
+  breastplate: {
+    name: "napierśnik",
+    gender: "masculine",
+    accusative: "napierśnik",
+    instrumental: "napierśnikiem",
+    genitive: "napierśnika",
+    plural: { few: "napierśniki", many: "napierśników" },
+    icon: "breastplate",
+    iconTitle: "Breastplate icon",
+    description:
+      "Żelazny napierśnik, który chroni przed ciosami i słabo grzeje.",
+    revealedBy: { kind: "furnaceLit" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "ore", count: 6 },
+        { item: "wolfHide", count: 2 },
+      ],
+      minutes: 40,
+      workplace: "furnace",
+    },
+    fits: "torso",
+    armour: { reduction: 2, insulation: 10, blows: 40 },
+    drawn: {
+      reduction: "fixed",
+      insulation: "fixed",
+      blows: { width: 6, bonus: 2 },
+    },
+    reforge: { returns: { item: "ore", count: 3 } },
   },
 } as const;

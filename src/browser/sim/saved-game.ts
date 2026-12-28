@@ -115,9 +115,10 @@ import type { Traits } from "./data/traits.js";
  * removed one changes those keys. It rises too where the keys stay and an old document still describes
  * a game the rules no longer make: a skill's tree enters the Understanding only with a pair discovered
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
- * tree of „Opatrywanie małych ran”.
+ * tree of „Opatrywanie małych ran”. The iron pickaxe and the breastplate are two more items of the
+ * data, so every `Backpack` holds two more keys.
  */
-export const SAVED_GAME_VERSION = 36;
+export const SAVED_GAME_VERSION = 37;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };

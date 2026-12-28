@@ -1497,6 +1497,18 @@ The page of Lorc's icon `broadsword` on game-icons.net names the icon "Broadswor
 
 - **Source:** https://game-icons.net/1x1/lorc/broadsword.html (archived: https://web.archive.org/web/20260523162829/https://game-icons.net/1x1/lorc/broadsword.html, 2026-05-23) § heading — "Broadsword icon"; read 2026-12-28
 
+## game-icons-breastplate-title
+
+The page of Lorc's icon `breastplate` on game-icons.net names the icon "Breastplate icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/breastplate.html (archived: https://web.archive.org/web/20261009034056/https://game-icons.net/1x1/lorc/breastplate.html, 2026-10-09) § heading — "Breastplate icon"; read 2026-12-28
+
+## game-icons-war-pick-title
+
+The page of Delapouite's icon `war-pick` on game-icons.net names the icon "War pick icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/war-pick.html (archived: https://web.archive.org/web/20260801161257/https://game-icons.net/1x1/delapouite/war-pick.html, 2026-08-01) § heading — "War pick icon"; read 2026-12-28
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

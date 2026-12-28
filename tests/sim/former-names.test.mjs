@@ -148,6 +148,8 @@ const REGISTER = {
     "ore",
     "pickaxe",
     "whetstone",
+    "ironPickaxe",
+    "breastplate",
   ],
   skills: [
     "exploration",
