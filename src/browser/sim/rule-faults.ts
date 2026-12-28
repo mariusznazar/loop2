@@ -199,8 +199,14 @@ function putsIn(action: Action, item: ItemId): boolean {
   switch (def.addsToBackpack) {
     case "makes":
       return targetItem(action) === item;
-    case "returns":
-      return def.returns?.item === item;
+    case "returns": {
+      // The action's own row gives the item back, or the row of the thing it targets.
+      const target = targetItem(action);
+      return (
+        def.returns?.item === item ||
+        (target !== undefined && ITEMS[target].reforge?.returns.item === item)
+      );
+    }
     case "brings":
       return "resource" in action && action.resource === item;
     default:

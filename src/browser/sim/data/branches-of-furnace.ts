@@ -47,4 +47,13 @@ export const BRANCHES_OF_FURNACE = {
     effect: { kind: "pieceNumber", number: "blows", amount: 5 },
     preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
   },
+  reforging: {
+    skill: "furnaceWork",
+    tier: 5,
+    name: "Przekucie",
+    description:
+      "Przekuwanie mocno zużytego miecza z plecaka z powrotem w rudę",
+    costs: [3],
+    effect: { kind: "action", action: "reforge" },
+  },
 } as const;

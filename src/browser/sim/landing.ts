@@ -26,6 +26,7 @@ import {
   fedFurnace,
   furnaceHere,
   litFurnace,
+  reforged,
   rekindledFurnace,
 } from "./furnace.js";
 import type {
@@ -441,6 +442,10 @@ function landUse<T extends Landing>(
     case "greatRenewal": {
       const mended = greatRenewed(character);
       return mended === null ? state : { ...state, character: mended };
+    }
+    case "reforge": {
+      const kept = reforged(state, action.item);
+      return kept === null ? state : { ...state, character: kept };
     }
     case "lightFurnace":
     case "rekindleFurnace":

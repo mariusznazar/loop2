@@ -1,11 +1,22 @@
 // The actions of the character on the furnace of the map (D-992): why the state of the furnace
 // refuses one and what the furnace is once it takes hold. What an action takes from the backpack is
-// paid where the other actions pay theirs, in `landing.ts`.
+// paid where the other actions pay theirs, in `landing.ts`; only „Przekuj” (D-993), which pays no
+// price and gives pieces back, says here what it leaves in the backpack.
+import { backpackRoom, shortOfOne } from "./character.js";
+import { ACTIONS } from "./data/actions.js";
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { sameHex } from "./hex.js";
-import { skillBonus } from "./skills.js";
-import type { CharacterSkills, Furnace, MapRun } from "./types.js";
+import { wearLimit, type Piece } from "./pieces.js";
+import { actionMinutes, skillBonus } from "./skills.js";
+import { skillsOn } from "./understanding.js";
+import type {
+  Action,
+  CharacterSkills,
+  Furnace,
+  MapRun,
+  RunCharacter,
+} from "./types.js";
 
 /** The part of a map run that says where the furnace and the character stand. */
 type AtFurnace = Pick<MapRun, "furnace" | "character">;
@@ -40,17 +51,22 @@ export function feedFurnaceRefusal(run: AtFurnace): string | null {
 }
 
 /**
- * Why a work of `minutes` at the furnace cannot start (D-992, D-380): the reasons of a feeding, and
- * then a furnace with fewer minutes left than the work lasts. A work that ends in the very minute the
+ * Why a work of `kind` on `item` at the furnace cannot start (D-992, D-380): the reasons of a feeding,
+ * and then a furnace with fewer minutes left than the work lasts, `minutes` shortened by the
+ * character's branches and tool as they shorten the action. A work that ends in the very minute the
  * furnace goes out is done.
  */
 export function furnaceWorkRefusal(
-  run: AtFurnace,
+  run: AtFurnace & Pick<MapRun, "mapId">,
   minutes: number,
+  kind: Action["kind"],
+  item: ItemId,
 ): string | null {
   const refusal = feedFurnaceRefusal(run);
   if (refusal !== null) return refusal;
-  return furnaceHere(run)!.minutesLeft < minutes
+  const skills = skillsOn(run.character.skills, run.mapId);
+  const lasting = actionMinutes(minutes, kind, skills, item, run.character);
+  return furnaceHere(run)!.minutesLeft < lasting
     ? "piec zgaśnie za wcześnie"
     : null;
 }
@@ -89,4 +105,84 @@ export function fedFurnace(
     return null;
   const minutes = fuel.burnMinutes + skillBonus(skills, "furnaceFuel");
   return { ...furnace, minutesLeft: furnace.minutesLeft + minutes };
+}
+
+/** What „Przekuj” reads of a character and changes in it. */
+type Reforging = Pick<
+  RunCharacter,
+  "traits" | "gear" | "backpack" | "backpackPieces"
+>;
+
+/** The blows a piece must have lost to be reforged: half of its blows, a half blow counted whole. */
+function blowsToReforge(piece: Piece): number {
+  return Math.ceil(wearLimit(piece) / 2);
+}
+
+/**
+ * The backpack and its pieces after „Przekuj” turned the first piece of `item` worn enough into what
+ * its row gives back, its enchantment gone with it (D-993). The main hand is never taken from. Null
+ * where no piece of the backpack is worn enough. The character passed is not changed.
+ */
+function turnedBack(
+  character: Reforging,
+  item: ItemId,
+): Pick<RunCharacter, "backpack" | "backpackPieces"> | null {
+  const at = character.backpackPieces.findIndex(
+    (piece) => piece.kind === item && piece.wear >= blowsToReforge(piece),
+  );
+  if (at < 0) return null;
+  const { returns } = ITEMS[item].reforge!;
+  const left = { ...character.backpack, [item]: character.backpack[item] - 1 };
+  return {
+    backpack: { ...left, [returns.item]: left[returns.item] + returns.count },
+    backpackPieces: character.backpackPieces.filter((_, index) => index !== at),
+  };
+}
+
+/**
+ * Why „Przekuj — {rzecz}” cannot take a piece of the backpack, the furnace aside (D-380): none there,
+ * none worn enough, told of the most worn one, or no room, counted with that piece gone, for all that
+ * comes back. Null where it can.
+ */
+function reforgePieceRefusal(
+  character: Reforging,
+  item: ItemId,
+): string | null {
+  const missing = shortOfOne(character.backpack, item);
+  if (missing !== null) return missing;
+  if (turnedBack(character, item) === null) {
+    const [worst] = character.backpackPieces
+      .filter((piece) => piece.kind === item)
+      .sort((left, right) => right.wear - left.wear);
+    return `za małe zużycie: ${worst.wear} z ${blowsToReforge(worst)} ciosów`;
+  }
+  const { count } = ITEMS[item].reforge!.returns;
+  const room = backpackRoom({
+    ...character,
+    backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
+  });
+  return room < count ? `za mało miejsca w plecaku: ${room} z ${count}` : null;
+}
+
+/** Why „Przekuj — {rzecz}” cannot start: the reasons of the furnace, then those of the piece. */
+export function reforgeRefusal(
+  run: AtFurnace & Pick<MapRun, "mapId">,
+  item: ItemId,
+): string | null {
+  return (
+    furnaceWorkRefusal(run, ACTIONS.reforge.minutes, "reforge", item) ??
+    reforgePieceRefusal(run.character, item)
+  );
+}
+
+/**
+ * The character a finished „Przekuj — {rzecz}” leaves. The minutes of the furnace are asked at the
+ * start alone, since it may go out in this very minute. Null where the character no longer stands at
+ * the furnace or the backpack no longer lets the work take hold.
+ */
+export function reforged(run: AtFurnace, item: ItemId): RunCharacter | null {
+  const { character } = run;
+  if (furnaceHere(run) === undefined) return null;
+  if (reforgePieceRefusal(character, item) !== null) return null;
+  return { ...character, ...turnedBack(character, item)! };
 }

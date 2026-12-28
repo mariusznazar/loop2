@@ -74,6 +74,7 @@ import {
   furnaceWorkRefusal,
   lightFurnaceRefusal,
   rekindleFurnaceRefusal,
+  reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
@@ -669,17 +670,13 @@ function energyRefusal(run: RunView, action: Action): string | null {
 }
 
 /**
- * Why the furnace refuses the making of `item`, whose recipe `minutes` the character's branches and
- * tool shorten as they shorten the action; null for a thing made anywhere.
+ * Why the furnace refuses the making of `item`, which lasts the minutes of its recipe; null for a
+ * thing made anywhere.
  */
 function workplaceRefusal(run: RunView, item: ItemId): string | null {
   const recipe = ITEMS[item].recipe!;
   if (recipe.workplace === undefined) return null;
-  const skills = skillsOn(run.character.skills, run.mapId);
-  return furnaceWorkRefusal(
-    run,
-    actionMinutes(recipe.minutes, "craft", skills, item, run.character),
-  );
+  return furnaceWorkRefusal(run, recipe.minutes, "craft", item);
 }
 
 /** The refusal of an action by combat, the world or the backpack; null where none of them refuses. */
@@ -737,9 +734,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
           ? null
           : lacking(backpack, FURNACE.light))
       );
-    // Does not start yet: it gives the reason that stands first at the furnace.
     case "reforge":
-      return "nie ma tu pieca";
+      return reforgeRefusal(run, action.item);
     case "gather":
     case "patrol":
       if (stockHere(run, action.resource) <= 0)

@@ -130,6 +130,7 @@ const TIERS = {
     ["thriftyFire", 1],
     ["embersUnderAsh", 3],
     ["tempering", 4],
+    ["reforging", 5],
   ],
   wrapSpell: [
     ["longerWrap", 1],

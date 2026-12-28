@@ -261,6 +261,7 @@ const REGISTER = {
     "thriftyFire",
     "tempering",
     "embersUnderAsh",
+    "reforging",
   ],
   maps: [
     "forestEdge",
