@@ -358,25 +358,30 @@ test("a negative save time catches up as arithmetic gives it", () => {
   assert.equal(result.state.loops[1].run.minute, 2);
 });
 
-test("with no earning loop, a save time of null or no whole minute the catch-up returns the very state and a clock set to the reading", () => {
+test("with a save time of null the catch-up returns the very state and a clock set to the reading", () => {
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
+  for (const state of [looping(), game()]) {
+    const never = { ...state, saveTimeMs: null };
+    const unsaved = catchUp(never, S + 50 * MIN);
+    assert.equal(unsaved.state, never);
+    assert.deepEqual(unsaved.events, []);
+    assert.equal(unsaved.clockMs, S + 50 * MIN);
+  }
+});
+
+test("with no earning loop the minutes pass at the camp, and the clock keeps the rest shorter than a minute", () => {
+  // decision: D-242 "The loop clock runs also while no character is in an earning loop."
   const fresh = withSaveTime(game(), S);
-  const noLoop = catchUp(fresh, S + 50 * MIN);
-  assert.equal(noLoop.state, fresh);
-  assert.deepEqual(noLoop.events, []);
-  assert.equal(noLoop.clockMs, S + 50 * MIN);
-  const looped = looping();
-  const never = { ...looped, saveTimeMs: null };
-  const unsaved = catchUp(never, S + 50 * MIN);
-  assert.equal(unsaved.state, never);
-  assert.equal(unsaved.clockMs, S + 50 * MIN);
-  const open = passLoops(fresh, S, S + 5 * MIN);
-  assert.equal(open.state, fresh);
-  assert.equal(
-    open.clockMs,
-    S + 5 * MIN,
-    "no earning loop: a first earning loop gets a whole first minute",
-  );
+  for (const passed of [
+    catchUp(fresh, S + 5 * MIN + 20_000),
+    passLoops(fresh, S, S + 5 * MIN + 20_000),
+  ]) {
+    assert.equal(passed.clockMs, S + 5 * MIN);
+    assert.deepEqual(passed.events, []);
+    // Five minutes of 0.6 off the full 100.
+    assert.equal(passed.state.camp.characters[1].satiety, 97);
+    assert.deepEqual(passed.state.awayReport, []);
+  }
 });
 
 test("the open game passes no minute before a whole one: the very state, the clock where it stood", () => {

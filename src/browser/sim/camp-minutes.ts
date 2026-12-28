@@ -34,13 +34,18 @@ type SeenByPick = Pick<CampStore, "chest" | "chestPieces"> & {
   campfireMinutes: number;
 };
 
+type CampWork = { program: Program | null; reads: CampPickReads };
+
 type CampMember = {
   character: Character;
   camp: CampCharacter;
   /** Whether a minute of this pass was its; one with none gets no entry written. */
   passed: boolean;
-  program: Program | null;
-  reads: CampPickReads;
+  /**
+   * Null before its first minute: cutting a program to a repertoire is dear, and a character in an
+   * earning loop, which each of its many ends changes, needs none.
+   */
+  work: CampWork | null;
   /** Null while an action is under way and before the first pick of the pass. */
   seen: SeenByPick | null;
 };
@@ -60,19 +65,33 @@ export function campFrame(state: GameState): CampFrame {
   return {
     state,
     store: { chest, chestPieces, campfireMinutes, leaveAtLeast },
-    members: characters.map((character) => {
-      const program = campProgramFor(state, character);
-      return {
-        character,
-        camp: campCharacterOf(state, character.id),
-        passed: false,
-        program,
-        reads: campPickReads(program, character),
-        seen: null,
-      };
-    }),
+    members: characters.map((character) => ({
+      character,
+      camp: campCharacterOf(state, character.id),
+      passed: false,
+      work: null,
+      seen: null,
+    })),
     report,
   };
+}
+
+/**
+ * The pass of `frame` going on over `state`, which something outside the camp, such as the end of an
+ * earning loop, made of `campFrameState(frame)` with the team in the same order.
+ */
+export function campFrameOver(frame: CampFrame, state: GameState): CampFrame {
+  const opened = campFrame(state);
+  const members = opened.members.map((member, index) => {
+    const before = frame.members[index];
+    return before.character === member.character ? before : member;
+  });
+  return { ...opened, members };
+}
+
+function campWorkOf(state: GameState, character: Character): CampWork {
+  const program = campProgramFor(state, character);
+  return { program, reads: campPickReads(program, character) };
 }
 
 /** The game state after the minutes passed on `frame`. */
@@ -159,8 +178,12 @@ function sameSeen(one: SeenByPick, other: SeenByPick): boolean {
  * only where its last pick could now give something else, since a pick each minute would make up a
  * long absence many times slower.
  */
-function pickedNext(store: CampStore, member: CampMember): CampMember {
-  const { character, camp, program, reads } = member;
+function pickedNext(
+  store: CampStore,
+  member: CampMember,
+  { program, reads }: CampWork,
+): CampMember {
+  const { character, camp } = member;
   const seen = seenByPick(store, camp, reads);
   if (member.seen !== null && sameSeen(member.seen, seen)) return member;
   const pick = campPick(store, character, camp, program);
@@ -258,8 +281,10 @@ export function campCharacterMinute(
 ): CampFrame {
   let { store, report } = frame;
   const given = frame.members[index];
+  const work = given.work ?? campWorkOf(frame.state, given.character);
   let member: CampMember = {
     ...given,
+    work,
     camp: livedMinute(given.character, given.camp),
     passed: true,
   };
@@ -271,8 +296,8 @@ export function campCharacterMinute(
     store = landed.store;
     member = { ...member, character: landed.character, camp: landed.camp };
   }
-  if (member.camp.current === null) member = pickedNext(store, member);
-  if (counted && member.program !== null)
+  if (member.camp.current === null) member = pickedNext(store, member, work);
+  if (counted && work.program !== null)
     report = withLine(report, member.character.id, (line) =>
       withMinute(line, member.camp, ended),
     );
