@@ -16,6 +16,7 @@ import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
 import { skillProgress } from "../../dist/browser/sim/skills.js";
 import { toolShortening } from "../../dist/browser/sim/tools.js";
 import { wornOnce } from "../../dist/browser/sim/wear.js";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 /** The generator states of 600 map runs of seeds 1 to 600, each at the start of its stream of pieces. */
 const STATES = Array.from({ length: 600 }, (_, index) =>
@@ -51,12 +52,6 @@ function drawn(name, skills) {
   return STATES.map(
     (state) => drawPiece("club", skills, state).piece.numbers[name],
   );
-}
-
-function deepFreeze(value) {
-  for (const inner of Object.values(value))
-    if (typeof inner === "object" && inner !== null) deepFreeze(inner);
-  return Object.freeze(value);
 }
 
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.

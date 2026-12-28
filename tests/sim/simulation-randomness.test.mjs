@@ -1,5 +1,6 @@
 // Invariant simulation-randomness: No file of the simulation draws a random number from any
-// source other than the generator seeded from the map run's state.
+// source other than a generator seeded from the map run's state or from the camp seed the game
+// state keeps for a character.
 //
 // The files of the simulation are the files under `src/browser/sim/` (the part `simulation`'s
 // source) and, for the run, the modules `npm run build` places under `dist/browser/sim/`.
@@ -27,7 +28,9 @@
 //   the gathering generator, included), a restart, an end and a second send, no map run going
 //   past game minute 240; then a second run, on Las — głębiej, whose wolf attacks within 250 game
 //   minutes of the map run, with a program that explores and kicks, through the attack and the
-//   combat to its end; no input may raise and no replaced function may be called, and the second
+//   combat to its end; then a third, beside whose map run another character works at the camp
+//   through `passLoops` of `loop.js`, lighting the campfire with a flint and making things kept
+//   piece by piece; no input may raise and no replaced function may be called, and the second
 //   run must have met the attack and the end of its combat;
 // - control: two sends with different real times give different wandering paths over the same
 //   200 game minutes, and a send repeated with the same real time gives the same path, so the
@@ -35,10 +38,12 @@
 //   gathering generator's state moves on as the character gathers, a send repeated with the same
 //   real time gives the same gatherings, piece by piece, and a send with another real time other
 //   ones; the generator of extraction of a map run starts alike at two sends with the same real
-//   time, and at a state none of the map run's other generators starts from.
+//   time, and at a state none of the map run's other generators starts from; the work at the camp
+//   draws the same again from the same camp seed and otherwise from another one, and a map run
+//   draws beside it what it draws without it.
 //
-// Does NOT cover: a home-made generator seeded from something other than the map run's state that
-// uses none of the names above and not the mulberry32 constant; randomness reached through names
+// Does NOT cover: a home-made generator seeded from something other than the map run's state or
+// a camp seed that uses none of the names above and not the mulberry32 constant; randomness reached through names
 // built at run time; the view.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -235,6 +240,69 @@ const WOLF_RUN = [
   ["advanceMinutes", 250],
 ];
 
+// The camp beside a map run: the second character of the team strikes the fire and makes clubs, one
+// real minute at the camp for each game minute of the map run of the first.
+const CAMP_MINUTES = 200;
+const MIN = 60_000;
+const CAMP_WORK = programWithRules([
+  rule(below("campfireLeftBelow", 1), { kind: "flintCampfire" }),
+  rule(ALWAYS, { kind: "craft", item: "club" }),
+]);
+
+/** `state` made at the moment given, its camp furnished for the work of the character 2. */
+function withCampWork(state, madeAtMs) {
+  return {
+    ...state,
+    madeAtMs,
+    programs: [
+      ...state.programs,
+      {
+        id: 90,
+        name: "Obóz",
+        kind: "camp",
+        program: CAMP_WORK,
+        contentRevision: 1,
+      },
+    ],
+    nextProgramId: 91,
+    campPrograms: { 2: 90 },
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) =>
+        character.id === 2
+          ? {
+              ...character,
+              skills: {
+                ...character.skills,
+                // The branch by which a lighting draws whether the flint's use is spared.
+                fireStriking: { practice: 0, ranks: { slowFlint: 2 } },
+              },
+            }
+          : character,
+      ),
+      chest: { pieces: { stick: 20, stone: 12, rope: 12, flint: 1 } },
+      chestPieces: [
+        { kind: "flint", numbers: { shortening: 0, uses: 20 }, wear: 0 },
+      ],
+    },
+  };
+}
+
+function campSteps(madeAtMs, campStep = "passCampMinute") {
+  return [
+    ["newGame"],
+    CREATE,
+    ["createCharacter", "Ola", "craftsman"],
+    ["setProgram", MIXED],
+    ["furnishCamp", madeAtMs],
+    ["send", SENT, T],
+    ...Array.from({ length: CAMP_MINUTES }, (_, minute) => [
+      ["advanceMinutes", 1],
+      [campStep, T + minute * MIN],
+    ]).flat(),
+  ];
+}
+
 function pathSteps(realMs, program = WANDER_ONLY) {
   return [
     ["newGame"],
@@ -400,11 +468,14 @@ async function loadSimulation() {
   for (const path of paths) await import(pathToFileURL(path).href);
   for (const path of paths)
     await import(`${pathToFileURL(path).href}?randomness`);
-  const game = await import(
-    pathToFileURL(join(BUILT_DIRECTORY, "game.js")).href
+  const [game, loop] = await Promise.all(
+    ["game.js", "loop.js"].map(
+      (name) => import(pathToFileURL(join(BUILT_DIRECTORY, name)).href),
+    ),
   );
   return {
     game,
+    loop,
     fixture,
     modules: paths.map((path) =>
       relative(BUILT_DIRECTORY, path).replaceAll("\\", "/"),
@@ -424,7 +495,7 @@ async function drive(steps) {
   };
   try {
     loaded ??= await loadSimulation();
-    const { game, fixture } = loaded;
+    const { game, loop, fixture } = loaded;
     result.modules = loaded.modules;
     let state;
     for (const [name, ...args] of steps) {
@@ -432,7 +503,11 @@ async function drive(steps) {
         state = fixture.withEdgeSolved(fixture.newKnowingGame());
       } else if (name === "solveMaps") {
         state = { ...state, solvedMaps: [...state.solvedMaps, ...args[0]] };
-      } else {
+      } else if (name === "furnishCamp") {
+        state = withCampWork(state, ...args);
+      } else if (name === "passCampMinute") {
+        state = loop.passLoops(state, args[0], args[0] + MIN).state;
+      } else if (name !== "skipCampMinute") {
         state = game[name](state, ...args).state;
       }
       const run = state.run;
@@ -451,6 +526,8 @@ async function drive(steps) {
             pieceRandom: run ? run.pieceRandom : null,
             attackRandom: run ? run.attackRandom : null,
             lastCombat: run ? run.lastCombat : null,
+            camp: state.camp.characters,
+            chestPieces: state.team.chestPieces,
           }),
         ),
       );
@@ -633,7 +710,7 @@ test("control: the flint's generator starts from the seed of its map run, at eac
 // stream of another kind of draw.
 test("control: two map runs of one seed start the generator of extraction alike, apart from the others", async () => {
   // invariant: simulation-randomness
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
   const startOf = async () => {
     const result = await drive(pathSteps(T));
     assertCleanRun(result);
@@ -653,4 +730,44 @@ test("control: two map runs of one seed start the generator of extraction alike,
   ];
   assert.ok(others.every(Number.isInteger), "precondition: the other states");
   assert.ok(!others.includes(first.extractionRandom));
+});
+
+test("the work at the camp calls no other source of random numbers, and its draws follow the camp seed", async () => {
+  // invariant: simulation-randomness
+  const first = await drive(campSteps(T));
+  const again = await drive(campSteps(T));
+  const other = await drive(campSteps(T_OTHER));
+  for (const result of [first, again, other]) assertCleanRun(result);
+  const last = (result) => result.records.at(-1);
+  const clubs = (result) =>
+    last(result).chestPieces.filter((piece) => piece.kind === "club");
+  assert.ok(clubs(first).length > 3, "precondition: clubs made at the camp");
+  const states = (key) =>
+    new Set(
+      first.records
+        .filter((record) => Object.hasOwn(record.camp, 2))
+        .map((record) => record.camp[2][key]),
+    );
+  assert.equal(states("flintRandom").size, 2, "one lighting draws once");
+  assert.ok(states("pieceRandom").size > 3, "each club draws");
+  assert.deepEqual(last(again), last(first));
+  assert.notDeepEqual(clubs(other), clubs(first));
+});
+
+// Catches a draw of the camp taken from a generator of the map run, or one that moves it.
+test("control: a map run draws beside the work at the camp what it draws without it", async () => {
+  // decision: D-22 "Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw, and moves no draw of a map run."
+  // invariant: simulation-randomness
+  const beside = await drive(campSteps(T));
+  const alone = await drive(campSteps(T, "skipCampMinute"));
+  for (const result of [beside, alone]) assertCleanRun(result);
+  const mapRun = (result) =>
+    result.records.map((record) => ({
+      ...record,
+      step: null,
+      camp: null,
+      chestPieces: null,
+    }));
+  assert.ok(mapRun(beside).at(-1).minute > 0, "precondition: a map run");
+  assert.deepEqual(mapRun(beside), mapRun(alone));
 });

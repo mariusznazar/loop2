@@ -16,9 +16,11 @@
  * (D-461), and they close where nothing equal is left. Where the tile that holds the focus goes with such a
  * change, the focus goes to the tab, not to the page.
  *
- * Under the content stand the controls that throw the thing out (`chest-discard.tsx`, D-983, D-984). After a
- * part of a counted item is thrown out the details stay and the field holds 1 again; after its last piece,
- * or a piece of a kind kept piece by piece, they close, even where an equal piece lies in the chest. Where
+ * Under the content stands „Zostaw co najmniej” of the kind (`chest-leave.tsx`, D-1008), one number for the
+ * pieces of the kind too, and under it the controls that throw the thing out (`chest-discard.tsx`, D-983,
+ * D-984). After a part of a counted item is thrown out the details stay and the field of those controls
+ * holds 1 again; after its last piece, or a piece of a kind kept piece by piece, they close, even where an
+ * equal piece lies in the chest. Where
  * the details close by a throwing out or by a change of the chest and leave the focus on the page, it goes
  * to the tile of their kind standing in the place of the one that opened them, or to the tab where none
  * does. Nothing runs when the module is imported.
@@ -32,9 +34,10 @@ import {
   type Piece,
 } from "../sim/pieces.js";
 import type { PieceChoice } from "../sim/gear.js";
-import type { Chest } from "../sim/types.js";
+import type { Camp, Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { CountedDiscard, PieceDiscard } from "./chest-discard.js";
+import { ChestLeave } from "./chest-leave.js";
 import { chestShare, chestTiles, type ChestTile } from "./chest-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ItemDetails } from "./item-details.js";
@@ -122,23 +125,30 @@ function ChestBar({ share }: { share: number }) {
 /**
  * The tab's content: the bar, then the grid of tiles or the note of an empty chest. `focusTab` gives the
  * focus to the chosen tab of the screen, where the tile that holds the focus goes. `onDiscardCounted` and
- * `onDiscardPiece` ask the page to throw things out of the chest.
+ * `onDiscardPiece` ask the page to throw things out of the chest, `onLeave` to set the number the camp
+ * leaves of a kind, which `leaveAtLeast` holds.
  */
 export function ChestGrid({
   chest,
   pieces,
+  leaveAtLeast,
   focusTab,
+  onLeave,
   onDiscardCounted,
   onDiscardPiece,
 }: {
   chest: Chest;
   pieces: readonly Piece[];
+  leaveAtLeast: Camp["leaveAtLeast"];
   focusTab: () => void;
+  onLeave: (item: ItemId, count: number) => void;
   onDiscardCounted: (item: ItemId, count: number) => void;
   onDiscardPiece: (chosen: PieceChoice) => void;
 }) {
   const [open, setOpen] = useState<Shown | null>(null);
   const [controls, setControls] = useState(() => freshControls(0));
+  /** Whether the message of a wrong entry stands under „Zostaw co najmniej”. */
+  const [leaveWrong, setLeaveWrong] = useState(false);
   /** The tile framed for the open details, kept for the drawing in which they close. */
   const framedTile = useRef<HTMLButtonElement | null>(null);
   const openTile = useRef<HTMLButtonElement>(null);
@@ -227,6 +237,7 @@ export function ChestGrid({
                     // A click on the open tile leaves the details and what their controls hold.
                     if (isOpen) return;
                     setText("1");
+                    setLeaveWrong(false);
                     setOpen({ item: tile.item, piece: tile.piece, place });
                   }}
                 />
@@ -249,6 +260,16 @@ export function ChestGrid({
             item={shown.item}
             piece={shown.piece}
             inChest={inChest(shown.item, chest, pieces)}
+          />
+          {/* Keyed by the kind, so no text typed for another kind stays in the field. */}
+          <ChestLeave
+            key={shown.item}
+            count={leaveAtLeast[shown.item] ?? 0}
+            wrong={leaveWrong}
+            onTake={(count) => {
+              onLeave(shown.item, count);
+            }}
+            onWrong={setLeaveWrong}
           />
           {chosen === null ? (
             <CountedDiscard

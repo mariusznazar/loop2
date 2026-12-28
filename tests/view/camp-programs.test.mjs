@@ -151,7 +151,13 @@ test("no pick, „+ reguła” or suggestion of a camp program offers a thing th
     actionTargetStep(state, { kind: "craft", item: "rope" }, kind).cells.map(
       ({ value }) => value,
     );
-  assert.ok(offered("map").includes("sword"), "precondition: a map offers it");
+  for (const item of ["sword", "breastplate", "ironPickaxe"]) {
+    assert.ok(
+      offered("map").includes(item),
+      `precondition: a map offers ${item}`,
+    );
+    assert.ok(!offered("camp").includes(item), item);
+  }
   assert.deepEqual(offered("camp"), offered("map").filter(needsNone));
   assert.deepEqual(
     switchItems(state, "craft", "camp"),
@@ -285,10 +291,10 @@ test("the advice of a common condition names the stock of a camp program as its 
 
 // --- the editor ------------------------------------------------------------------------------
 
-// Breaks: the sentence of a waiting map run above a camp program, a trip plan in its editor, the rule
-// read in the words of a map, and a map run that closes picks or changes prices of the camp.
-test("the editor of a camp program holds the sentence of the camp and no trip plan, also while a map run goes on", async () => {
-  // decision: D-166 "Above the editor of a camp program stands at all times, in place of that sentence, one that says that the characters do not work at the camp yet and that the program is to act after one of the next changes of the game."
+// Breaks: a sentence of the camp or of a waiting map run above a camp program, a trip plan in its editor,
+// the rule read in the words of a map, and a map run that closes picks or changes prices of the camp.
+test("the editor of a camp program holds no sentence above it and no trip plan, also while a map run goes on", async () => {
+  // decision: D-166 "No sentence stands above the editor of a camp program."
   // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty, and a camp program has no trip plan"
   for (const [state, note] of [
     [knowing(), undefined],
@@ -297,7 +303,12 @@ test("the editor of a camp program holds the sentence of the camp and no trip pl
     await withPage(async (page) => {
       const camp = await campPanel(page, state);
       assert.equal(text(camp.root, ".program-title"), "Obóz");
-      assert.equal(text(camp.root, ".program-run-note"), NOT_YET);
+      assert.equal(text(camp.root, ".program-run-note"), undefined);
+      assert.equal(
+        camp.root.textContent.includes(NOT_YET),
+        false,
+        "the sentence of the camp stands nowhere on the editor",
+      );
       assert.equal(camp.root.querySelector(".trip-plan"), null);
       assert.equal(
         text(camp.root, ".rule-condition"),
@@ -386,6 +397,7 @@ const optionsOf = (list) =>
   [...list.options].map((option) => option.textContent);
 
 test("„Nowy program obozowy” stands right after „Nowy program” once an action of the camp is discovered, and opens the new camp program with its mark", async () => {
+  // decision: D-166 "No sentence stands above the editor of a camp program."
   // decision: D-167 "The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992)"
   // decision: D-991 "Both kinds stand on one list in the order in which they were made, with the mark „obóz” beside the name of a camp program"
   const first = createCharacter(newGame(), "Ala").state;
@@ -425,7 +437,12 @@ test("„Nowy program obozowy” stands right after „Nowy program” once an a
       "Obóz 2 obóz",
     ]);
     assert.equal(text(screen, ".program-title"), "Obóz 2");
-    assert.equal(text(screen, ".program-run-note"), NOT_YET);
+    assert.equal(text(screen, ".program-run-note"), undefined);
+    assert.equal(
+      screen.textContent.includes(NOT_YET),
+      false,
+      "no sentence of the camp stands on the screen",
+    );
   });
 });
 
@@ -480,14 +497,15 @@ test("the lists of a map hold the map programs alone: „Program:” of a map ru
   });
 });
 
-// Breaks: a list missing from the card of the character or standing apart from its other, the sentence
-// missing, „bez programu” missing or not shown first, a pick that does not reach the game, and the list
-// of the card „Wyślij na wyprawę” showing another assignment.
+// Breaks: a list missing from the card of the character or standing apart from its other, a sentence
+// standing under a list, „bez programu” missing or not shown first, a pick that does not reach the game,
+// and the list of the card „Wyślij na wyprawę” showing another assignment.
 test("the header card of Postać ends with the lists of the two programs, and the map one is the list of the card of a sending", async () => {
+  // decision: D-446 "No sentence stands under either list."
   // decision: D-170 "A character has two programs assigned to it, a map program and a camp program (D-991), and the player assigns both on the screen Postać, on the select lists „Program na mapę” and „Program w obozie” of its header card (D-446)"
   // decision: D-170 "The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329)"
   // decision: D-170 "„Program w obozie” holds „bez programu” first, which stands there until the player picks a camp program and again once that program is deleted."
-  // decision: D-446 "At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout. Under the second stands the sentence that stands above the editor of a camp program (D-166)."
+  // decision: D-446 "At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout."
   await onPage(async ({ root }) => {
     const address = await reloadedAt(heldClient(), "#/postac/1", knowing());
     const card = byClass(root, "character-header")[0];
@@ -500,8 +518,9 @@ test("the header card of Postać ends with the lists of the two programs, and th
       ["Program na mapę", "Program w obozie"],
     );
     assert.equal(
-      programs.lastElementChild.lastElementChild.textContent,
-      NOT_YET,
+      card.textContent.includes(NOT_YET),
+      false,
+      "no sentence stands under the lists",
     );
     const lists = () => ({
       map: listLabelled(root, "Program na mapę: Ala"),

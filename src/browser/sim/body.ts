@@ -58,6 +58,11 @@ export function paidNatureEnergy(energy: number, cost: number): number {
   return decimal(energy - cost);
 }
 
+/** The satiety after its fall of one game minute, on a map and at the camp alike; not below 0. */
+export function satietyAfterMinute(satiety: number): number {
+  return Math.max(0, decimal(satiety - BALANCE.body.satietyLossPerMinute));
+}
+
 /** The body after eating a piece that gives `satiety`: satiety rises, not above the starting one. */
 export function eatenBody(body: Body, satiety: number): Body {
   return {
@@ -117,10 +122,7 @@ export function bodyMinute(
     rules.startTemperature,
     decimal(body.temperature + warmth - cooling),
   );
-  const satiety = Math.max(
-    0,
-    decimal(body.satiety - rules.satietyLossPerMinute),
-  );
+  const satiety = satietyAfterMinute(body.satiety);
   const chilled = temperature < rules.chilledBelow;
   const starving = satiety < rules.starvingBelow;
   const lostHealth = chilled || starving;

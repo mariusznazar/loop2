@@ -57,9 +57,10 @@ type PartProps = {
 };
 
 /**
- * What the character does, under its name (D-447, D-244, D-245): the dot „●” and the line — „W obozie”,
- * „Przejście: …” or the line of its earning loop — with „Zatrzymaj” under the line of an earning loop, and
- * the line of a stop under „W obozie” after a stop. The dot stands in `positive` while the character is not
+ * What the character does, under its name (D-447, D-244, D-245): the dot „●” and the line — the camp line
+ * of `campLine` for a character in the camp („W obozie”, followed by the action under way, the thing being
+ * made, the reason the work stands, or hunger alone), „Przejście: …” or the line of its earning loop — with
+ * „Zatrzymaj” under the line of an earning loop. The dot stands in `positive` while the character is not
  * in the camp, and hides from a reader of the screen, since the line names the state.
  */
 function CardStatus({

@@ -29,6 +29,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
+import { shortOfCompletion } from "./completion-fixture.mjs";
 
 /** One real minute in ms: 60 s × 1000. */
 const MIN = 60_000;
@@ -136,14 +138,7 @@ function changingRun(state, id, change) {
 function shortBy(state, id, minutes, backpack = {}, practice = {}) {
   const run = state.loops[id].run;
   return changingRun(state, id, {
-    body: { ...HEALTHY },
-    streak: 480 - minutes,
-    current: {
-      activity: { kind: "rule", ruleId: 1, action: EXPLORE },
-      startMinute: run.minute,
-      endMinute: run.minute + 1,
-      stepTo: null,
-    },
+    ...shortOfCompletion(minutes, run.minute),
     character: {
       ...run.character,
       backpack: { ...run.character.backpack, ...backpack },
@@ -358,25 +353,30 @@ test("a negative save time catches up as arithmetic gives it", () => {
   assert.equal(result.state.loops[1].run.minute, 2);
 });
 
-test("with no earning loop, a save time of null or no whole minute the catch-up returns the very state and a clock set to the reading", () => {
+test("with a save time of null the catch-up returns the very state and a clock set to the reading", () => {
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
+  for (const state of [looping(), game()]) {
+    const never = { ...state, saveTimeMs: null };
+    const unsaved = catchUp(never, S + 50 * MIN);
+    assert.equal(unsaved.state, never);
+    assert.deepEqual(unsaved.events, []);
+    assert.equal(unsaved.clockMs, S + 50 * MIN);
+  }
+});
+
+test("with no earning loop the minutes pass at the camp, and the clock keeps the rest shorter than a minute", () => {
+  // decision: D-242 "The loop clock runs also while no character is in an earning loop."
   const fresh = withSaveTime(game(), S);
-  const noLoop = catchUp(fresh, S + 50 * MIN);
-  assert.equal(noLoop.state, fresh);
-  assert.deepEqual(noLoop.events, []);
-  assert.equal(noLoop.clockMs, S + 50 * MIN);
-  const looped = looping();
-  const never = { ...looped, saveTimeMs: null };
-  const unsaved = catchUp(never, S + 50 * MIN);
-  assert.equal(unsaved.state, never);
-  assert.equal(unsaved.clockMs, S + 50 * MIN);
-  const open = passLoops(fresh, S, S + 5 * MIN);
-  assert.equal(open.state, fresh);
-  assert.equal(
-    open.clockMs,
-    S + 5 * MIN,
-    "no earning loop: a first earning loop gets a whole first minute",
-  );
+  for (const passed of [
+    catchUp(fresh, S + 5 * MIN + 20_000),
+    passLoops(fresh, S, S + 5 * MIN + 20_000),
+  ]) {
+    assert.equal(passed.clockMs, S + 5 * MIN);
+    assert.deepEqual(passed.events, []);
+    // Five minutes of 0.6 off the full 100.
+    assert.equal(passed.state.camp.characters[1].satiety, 97);
+    assert.deepEqual(passed.state.awayReport, []);
+  }
 });
 
 test("the open game passes no minute before a whole one: the very state, the clock where it stood", () => {
@@ -393,13 +393,16 @@ test("the open game passes no minute before a whole one: the very state, the clo
 test("the catch-up and the open game read neither the manual map run nor the pause, and leave them as they stand", () => {
   // decision: D-212 "No time that passed between the save and the load advances it, the computing of time away included"
   // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
-  // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters go on through them"
+  // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters and the work at the camp go on through them"
   const manual = send(game(), FOREST, S).state;
   // Ola has an earning loop beside Ala's manual map run, which sits paused one minute in.
   let state = startLoop(manual, { ...FOREST, characterId: 2 }, S).state;
   state = advanceMinutes(state, 1).state;
+  // Ela stays at the camp, where her satiety falls 0.6 a game minute.
+  state = createCharacter(state, "Ela").state;
   state = { ...state, paused: true, pace: 16 };
   state = withSaveTime(state, S);
+  const atCamp = (after) => after.camp.characters[3].satiety;
   const result = catchUp(state, S + 10 * MIN);
   assert.equal(result.state.loops[2].run.minute, 10);
   assert.equal(result.state.run, state.run);
@@ -407,10 +410,12 @@ test("the catch-up and the open game read neither the manual map run nor the pau
   assert.equal(result.state.pace, 16);
   assert.equal(result.state.discovery, state.discovery);
   assert.equal(result.state.realMsCarry, state.realMsCarry);
+  assert.equal(atCamp(result.state), 94);
   const live = passLoops(state, S, S + 10 * MIN);
   assert.equal(live.state.loops[2].run.minute, 10);
   assert.equal(live.state.run, state.run);
   assert.equal(live.state.paused, true);
+  assert.equal(atCamp(live.state), 94);
 });
 
 // invariant: catch-up-death-moment
@@ -641,7 +646,7 @@ test("the open game passes minute by minute, the characters in the team's order,
 // invariant: trip-transfer
 test("with room in the chest for one, the character that completes first in time gets it, and of two in one game minute the character earlier on the list, in the open game and the catch-up alike", () => {
   // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
-  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
+  // decision: D-240 "Each character finds in the chest and at the campfire of the camp what the game minutes before and the characters earlier on the list left there"
   // decision: D-242 "In the open game a reading passes its game minutes one after another, within each game minute the characters in the team's order, however many game minutes it brings; the death and the first completion of the manual map run that the reading brings are settled after those game minutes, at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   let base = looping({ moss: 57 });
@@ -675,7 +680,7 @@ test("with room in the chest for one, the character that completes first in time
 // invariant: trip-transfer
 test("in the catch-up a character takes from the chest what another brought in an earlier game minute, and nothing brought only later", () => {
   // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
-  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
+  // decision: D-240 "Each character finds in the chest and at the campfire of the camp what the game minutes before and the characters earlier on the list left there"
   const brings = withTrip(EMPTY, [], [entry("stick", 4)]);
   const takes = withTrip(EMPTY, [entry("stick", 2)], []);
   let state = shortBy(looping(), 1, 2);
@@ -785,7 +790,7 @@ test("characters that meet at the chest and at the resurrection end the catch-up
 test("each character's line holds its own change of the chest with no zero kept, and the practice stays at the earning loop", () => {
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-240 "Each character finds in the chest what the game minutes before and the characters earlier on the list left there"
+  // decision: D-240 "Each character finds in the chest and at the campfire of the camp what the game minutes before and the characters earlier on the list left there"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   // decision: D-246 "The practice waiting in a line is read from that character's earning loop whenever the report is drawn, so it always equals what „Odbierz” would pay at that moment, and after „Odbierz” it and the button are gone until the earning loop gathers more; the rest of the report lies in the game state, so it survives a reload, and a further return before „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning loop a death stopped opens it at any number of game minutes"
@@ -1021,14 +1026,6 @@ test("closing the report empties it and nothing else, and an empty report is the
 });
 
 /** Freezes a value and everything it holds, so a write to it throws in strict code. */
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
-
 // invariant: simulation-inputs
 // The pool of `tests/sim/simulation-inputs.test.mjs` holds no state with an earning loop, so the
 // functions of the earning loop are given such states here, frozen.
@@ -1048,7 +1045,7 @@ test("passLoops, catchUp and closeAwayReport write to nothing they are given, th
     fresh: looping(),
   })) {
     const before = JSON.parse(JSON.stringify(state));
-    deepFreeze(state);
+    frozen(state);
     for (const [label, call] of [
       ["passLoops", () => passLoops(state, S, S + 700 * MIN)],
       ["catchUp", () => catchUp(state, S + 700 * MIN)],

@@ -10,6 +10,7 @@ import {
 } from "../../dist/browser/sim/hex.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 // Every expected number below is worked out by hand from the numbers of D-387 and D-388: on Las the
 // body cools by 0.002 × (37 − 25) = 0.024 °C a minute; a burning campfire warms the character on
@@ -334,14 +335,6 @@ test("an exploring that ends in a minute of renewal reveals its tile and keeps t
 });
 
 /** The value frozen at every depth, so any write to it throws. */
-function deepFreeze(value) {
-  if (value && typeof value === "object") {
-    for (const inner of Object.values(value)) deepFreeze(inner);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 test("the one-minute step changes no campfire, burning item or tile passed to it", () => {
   const { withStick } = renewalTiles(handMade());
   const run = setStock(

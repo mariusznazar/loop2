@@ -4090,7 +4090,7 @@ files — lack the database engine's transactions and documented schema constrai
 A saved game state carries the version number of its shape, and the game loads whole only a saved
 game state whose version is the game's current one. A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96). The game discards a saved game state of any other version, or one whose version or whose game cannot be read, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), which an account with the previous-save privilege can restore (D-544).
 
-Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the pace and the counters of numbers. A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it, and a character is lost only where the data lack its archetype, its gear then going to the chest. In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one.
+Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the pace, the counters of numbers and, of the camp, the minutes its campfire still burns, how many pieces of each item it leaves in the chest and the satiety and nature energy of each character. A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it, and a character is lost only where the data lack its archetype, its gear then going to the chest. In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one.
 
 The version rises with every change of the shape, and also with a change that leaves the shape as it is but after which an older document describes a game the rules no longer make, in which something new would never come to the player.
 
@@ -4152,28 +4152,14 @@ as refused as too large (D-208).
 
 The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown. It saves at once as well after the carrying of a saved game state (D-206, D-213), a restore (D-544) and a reset of a part of the game (D-402). From the sending of the save that a reset or a restore makes of the present game until that act ends, the game stands still: the clock makes no reading, the game state takes no change, and no moment of saving counts, the 30-second rhythm, the hidden page and a retry of D-208 included.
 
+The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state.
+
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
-- **Relations:** derives from D-482
-- **Verification:** tests: the game state saved at once after each act of the player that changes it
-  — an edit of a program, of the copy and of a trip plan, the acts of the list of programs, creating
-  a character, sending one, „Puść w pętlę”, „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”,
-  „Zakończ”, „Zamknij” of the report, a pause, the one of leaving the screen of a map run included,
-  and a pace — and an act that changes nothing sending nothing; a manual map run that ends at a
-  reading, in a death included, saved at once, and a reading that changes the state without ending
-  one, and brings no hint to count as shown, sending nothing; a hint that comes to count as shown
-  saved at once, with one save request where a reading ends its moment, and carried by the save
-  where an act of the player ends it; one save for a catch-up whose result ended map runs of earning
-  loops; a save every 30 real seconds only while a manual map run passes, and one at the hidden
-  page; the 30-second rhythm and the hidden page sending nothing where nothing changed since the
-  save last sent and that save did not fail, a loaded paused game and a new save time included; one
-  save request in flight, a moment of saving during it sent once after its answer, except during the
-  save before a logout that goes on; each save handed to `fetch` with `keepalive`; a body of 65 536
-  bytes sent whole, and a larger one never sent and counted as refused as too large; the game state
-  sent once more at the hidden page and at a tick of the 30-second rhythm after a failed save with
-  nothing changed since, the rhythm sending at once and taking the place of the planned retry; a
-  minute, an act and a hidden page sending nothing while the game stands still for a swap of games.
-  An agent compares a change with the part no test holds:
+- **Relations:** derives from D-482 · derives from D-1004
+- **Verification:** No invariant and no test checks that a reading of the open game that ended map
+  runs of several earning loops brings one save, or that nothing waits for the last save at the closing
+  of a tab. An agent compares a change with that part:
   - complies: a reading of the clock whose result ended map runs of two earning loops followed by
     one save request; a tab closed while its last save is on its way, nothing holding the page open
     for the answer
@@ -4200,7 +4186,7 @@ the player changed it, so the hidden page and the rhythm send it again, and a ch
 failed has one more chance when the tab closes; the send goes at once as D-208 gives it and takes
 the place of the planned retry. A hint that counts as shown does not come back on any device
 (D-482), so the state that counts it is saved at once, also where the end of its moment and no act
-of the player brought it. Accepted with it: a save request that no act of the player caused. While a reset or a restore goes on the state held stays the state saved, so its next save stands on the revision the last one was given and no save of the former game makes a false conflict; where the act fails, the first reading passes the time that went by.
+of the player brought it. Accepted with it: a save request that no act of the player caused. While a reset or a restore goes on the state held stays the state saved, so its next save stands on the revision the last one was given and no save of the former game makes a false conflict; where the act fails, the first reading passes the time that went by. The work at the camp changes the game state in nearly every game minute, so it saves by a slow rhythm of its own; a tab lost between two of these saves loses nothing, since the catch-up computes the missing game minutes with the same result.
 *Rejected:* leaving the rule as it was, with the cost of a change lost at the closing of the tab
 before a retry succeeds written into this decision — one sentence and no change of the code, but a
 player at a short fault of the server loses the last change; saving only at the player's acts, a
@@ -4218,7 +4204,7 @@ map run passes instead of every 30 real seconds — the same as every 30 real se
 16× a request every less than 2 real seconds, up to 16 saves of about 9.8 KB each, about 157 KB
 together, in each half real minute at 16×, which is 480 game minutes, measured as D-208 measures a save, by the product's own
 measurement, whose record is not open to a reader of the repository, while closing the tab takes at
-most 30 game minutes at every pace; for the saves after a carrying, a restore and a reset of a part and for the game standing still, what was weighed is unknown.
+most 30 game minutes at every pace; for the saves after a carrying, a restore and a reset of a part and for the game standing still, what was weighed is unknown; for the save every 5 real minutes of the work at the camp, no cost to the product known.
 
 ### D-208 — What does the player see of saving the game state?
 
@@ -4561,6 +4547,19 @@ Where an error that no code of the game handled came first (D-323), a reset that
 
 *Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset.
 *Rejected:* the reset as a command of the operator, like the block — every reset is an SSH session and a `docker exec`; everything but the programs erased by a reset of its own — the window gives that choice as one of its scopes; a reset of the characters alone, the chest, the discoveries and the maps staying for good — one of the scopes of the window too; for the save before every reset, for the marked save of a reset of a part and for what each scope keeps, what was weighed is unknown; the revision continuing from that of the previous save after a reset — it closes the case of a card whose basis equals a revision the new game has reached, with one more read in the save write, but it changes D-209, which this decision keeps, couples two tables and calls for a sentence of its own.
+
+### D-1011 — What does a reset of the game do to the camp?
+
+Of the camp, „Skrzynka” of a reset (D-402) takes every „Zostaw co najmniej” (D-1008), „Postacie” the work of the characters there with its report (D-1009), and „Mapy” that report alone. The campfire of the camp burns on through every scope but „Wszystko”.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-402 · derives from D-1008 · derives from D-1009
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* each field takes of the camp what belongs to what it names: the number to leave goes with the chest, the work of a character with the character, and the report of an absence with the report on the loops. The campfire belongs to the team and to none of the fields.
+*Rejected:* unknown
 
 ### D-544 — How does an account with the privilege bring its previous save back?
 
@@ -5212,7 +5211,7 @@ The figure wears what the character has on its gear, as in the scene (D-540), an
 
 At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character: the character's picture, cut from the frames of its figure (D-445), beside it the character's name as the heading of the screen, under the name one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype, the archetype's name and what the character does (D-447), under that line the plaque of the resurrection (D-217), and at the right of the card, under the facts in the phone layout, the button of D-447. The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name. The same picture of the character stands at the left of its name and archetype on its card on Siedziba, with no icon of the archetype, which stands in the header card alone.
 
-At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout. Under the second stands the sentence that stands above the editor of a camp program (D-166).
+At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout. No sentence stands under either list.
 
 Under the header card stand the tabs „Wyposażenie”, with „{n} z {m} miejsc” under its name, {n} being the slots of the gear that hold something and {m} all its slots (D-461), and, from the first known tree, „Umiejętności” (D-199); each entering of the screen opens the tab „Wyposażenie”.
 
@@ -5221,19 +5220,21 @@ The picture of the character stands still, the same part of the first frame of s
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-217 · derives from D-218 · derives from D-445
-- **Verification:** No invariant and no test checks where the view takes the name of the icon file from, where the button stands in the phone layout and how the two select lists of programs stand to each other in either layout. An agent compares a change with that part:
-  - complies: the view reading the name of the icon file of an archetype from the archetype's data; the phone layout setting the button under the facts across the card; the two select lists in two columns of equal width in the computer layout and in one column in the phone layout
+- **Verification:** No invariant and no test checks where the view takes the name of the icon file from, where the button stands in the phone layout, and how the two select lists of programs stand to each other in either layout. An agent compares a change with that part:
+  - complies: the view reading the name of the icon file of an archetype from the archetype's data; the phone layout setting the button under the facts across the card; the two select lists in two columns of equal width in the computer layout and in one column in the phone layout; each of the two lists as the last thing of its column
   - violates: the name of the icon file of an archetype written in the code of the view; the two select lists one under the other in the computer layout, or side by side in the phone layout
 - **Origin:** none
 
 *Rationale:* the screen shows of the character what it showed before — its name, its generation, its archetype, what it does and its resurrection — in one card across its top, with its main action at the right, so that the player sees at once who the character is and where it goes next, in the order of the predecessor game, loop, with the sign of the archetype before the archetype's name, as loop has it. The picture is the figure the player already sees at the campfire of Siedziba, so that the card and the card on Siedziba are no text alone, as loop's screen and tile of a character have a picture beside the name; on Siedziba the picture alone signs the character, with no icon beside it, since a card of a narrow grid holds its name, its state and its button, and the picture tells one archetype from another once each has frames of its own. The picture stands at the scales of the mockups of the two screens, fractional ones, since it does not move and so does not shake, as a pixel picture at a fractional scale does in motion (D-349); it wears what the tiles show, so that the picture and the gear say the same; its pixels stand unequal, one or two pixels of a screen with no zoom on Siedziba and two or three in the header card. On the card on Siedziba the field of the picture stands on `panel` with a frame in `divider`, as the mockup of Siedziba draws it, and keeps that ground under the pointer, so the picture stands on one ground while the card around it takes `highlight`. The sign of the elemental mage is the icon `cultist`, the hooded figure loop gives that archetype, so the sign is the same on both sides of a comparison of the two screens, and the icon stands in the archetype's data, as the icons of items and creatures do. Under the card the gear and the skills each take a tab, as the sections of every screen with several of them do, so the gear gets the whole width and the rows of its wear stand beside the figure. The programs stand in the card and not under a tab, since they say what the character does, as the button of the card does, and not what it has. Accepted with it: the skills stand one click away on a screen that opens on the gear; the picture of the character stands twice on the screen, in the card and among the slots; while the game has one archetype, the picture and the sign tell no character from another; loop shows besides a renaming of the character and a note of the player about it, which this screen does not.
-*Rejected:* „Program w obozie” alone in the card — the two assignments of a character stand in two different places; no sign on the card of a character on Siedziba — beside loop's tile, which has a picture, the card of loop2 has none; renaming the character on the screen Postać — it changes D-52, which has the player type the name when creating the character, and brings a field to type with its rules, an empty name among them, and its tests; renaming and a note of the player about the character, as in loop — the cost of renaming, and the note is a new field of the game state, so the saved game states of before are lost, while the note changes nothing in the game; no icon, the name „Mag żywiołów” alone — beside loop's screen, which has a picture in that line, the line of loop2 is text alone; the icon of the archetype before the character's name on its card on Siedziba — the picture of the character stands in its place; the facts at the top of a narrow left area with the frame of the state and the link „Wybierz mapę →” under them and the skills in a wide right area — the link merged with everything around it and the screen held no order a new player found; the header card with the gear narrow and the skills wide side by side under it — no cost to the product known; a left column with the character and a frame of its state holding a sentence and a button „Wybierz mapę →” across it, the skills in a right column — no cost to the product known; a line „Udźwig: 15” — the number is the same at every character and no branch raises it (D-64), so it tells no character apart; the figure at the top of the screen beside the name in place of the middle of the slots, the tiles of the slots laid out in the shape of a figure under it — less of a game, the shape comes from the laying out of the tiles alone; the tiles in three captioned groups, „W rękach”, „Na sobie” and „Pod ręką” — it looks like a panel, not like a figure; the figure in the middle with a grid of the chest's items from which an item is dragged to its slot, a touch working too — two ways of handling to build and check in both layouts; the figure in the middle with a standing grid under it of the items that fit some slot, a touch on an item putting it on its place and a touch on a held slot taking it off — the player does not choose the slot, an item that fits several slots goes to the first free one, one touch by mistake takes an item off, and the grid grows with every item; the picture at whole scales in the fields of the mockups, 1 on Siedziba and 2 in the header card — the character smaller than on the mockups; both pictures at the scale 2, the same part of the frame in a field of about 85 px — the picture and the card on Siedziba and the picture in the header card of another size than on the mockups; for the layers and the gear of the picture of the character: unknown.
+*Rejected:* „Program w obozie” alone in the card — the two assignments of a character stand in two different places; no sign on the card of a character on Siedziba — beside loop's tile, which has a picture, the card of loop2 has none; renaming the character on the screen Postać — it changes D-52, which has the player type the name when creating the character, and brings a field to type with its rules, an empty name among them, and its tests; renaming and a note of the player about the character, as in loop — the cost of renaming, and the note is a new field of the game state, so the saved game states of before are lost, while the note changes nothing in the game; no icon, the name „Mag żywiołów” alone — beside loop's screen, which has a picture in that line, the line of loop2 is text alone; the icon of the archetype before the character's name on its card on Siedziba — the picture of the character stands in its place; the facts at the top of a narrow left area with the frame of the state and the link „Wybierz mapę →” under them and the skills in a wide right area — the link merged with everything around it and the screen held no order a new player found; the header card with the gear narrow and the skills wide side by side under it — no cost to the product known; a left column with the character and a frame of its state holding a sentence and a button „Wybierz mapę →” across it, the skills in a right column — no cost to the product known; a line „Udźwig: 15” — the number is the same at every character and no branch raises it (D-64), so it tells no character apart; the figure at the top of the screen beside the name in place of the middle of the slots, the tiles of the slots laid out in the shape of a figure under it — less of a game, the shape comes from the laying out of the tiles alone; the tiles in three captioned groups, „W rękach”, „Na sobie” and „Pod ręką” — it looks like a panel, not like a figure; the figure in the middle with a grid of the chest's items from which an item is dragged to its slot, a touch working too — two ways of handling to build and check in both layouts; the figure in the middle with a standing grid under it of the items that fit some slot, a touch on an item putting it on its place and a touch on a held slot taking it off — the player does not choose the slot, an item that fits several slots goes to the first free one, one touch by mistake takes an item off, and the grid grows with every item; the picture at whole scales in the fields of the mockups, 1 on Siedziba and 2 in the header card — the character smaller than on the mockups; both pictures at the scale 2, the same part of the frame in a field of about 85 px — the picture and the card on Siedziba and the picture in the header card of another size than on the mockups; for the layers and the gear of the picture of the character: unknown; for no sentence under the select lists of programs: unknown.
 
 ### D-447 — What does the screen Postać say of what the character does now?
 
-In the header card of the screen Postać (D-446), after the archetype's name, stands always one line in the role `text` that says what the character does: „W obozie” where the character is neither the character of a manual map run nor in an earning loop; „Przejście: {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, that line followed by „ · postać zginęła” or „ · mapa rozwiązana” once the map run has ended and waits for „Restart” or „Zakończ”, {m} being the minute the clock in the header of that map run writes; and the line of its earning loop (D-244) while it is in one, with „Zatrzymaj” at the right of the card. After a stop of its earning loop the line reads „W obozie” with the line of the stop under it (D-245). The card shows no current action of the character and holds no button but „Zatrzymaj”, „Wybierz mapę →” and the plaque of the resurrection (D-217).
+In the header card of the screen Postać (D-446), after the archetype's name, stands always one line in the role `text` that says what the character does: „W obozie”, with its work there after it, where the character is neither the character of a manual map run nor in an earning loop; „Przejście: {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, that line followed by „ · postać zginęła” or „ · mapa rozwiązana” once the map run has ended and waits for „Restart” or „Zakończ”, {m} being the minute the clock in the header of that map run writes; and the line of its earning loop (D-244) while it is in one, with „Zatrzymaj” at the right of the card. After a stop of its earning loop the line reads „W obozie” with the line of the stop under it (D-245). The card shows no current action of a character in a map run or an earning loop and holds no button but „Zatrzymaj”, „Wybierz mapę →” and the plaque of the resurrection (D-217).
 
-The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245).
+The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie” with its work there after it, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245).
+
+What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-1004), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither.
 
 While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, a link to the catalog of maps, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba, one on the card of each character at the camp; each leads to `#/mapy` (D-280). In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280).
 
@@ -5241,12 +5242,13 @@ While the character is at the camp, the main button of the screen Postać (D-274
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-244 · derives from D-245 · narrows D-39 · narrows D-274
-- **Verification:** No invariant and no test checks where the button of the header card stands in either layout.
+- **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274
+- **Verification:** No invariant and no test checks where the button of the header card stands in either
+  layout, or that after a stop of its earning loop the line says what the character does at the camp.
 - **Origin:** none
 
-*Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”.
-*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop on the screen Postać, the way back to the map run, a button that picks a map, as against the button to the catalogue of maps, and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do; the link „Wybierz mapę →” as the last line of a frame of the state under the facts, on the screen Postać alone — it merged with everything around it, so a new player did not see it; a frame of the state with a sentence of what follows from it and a button „Wybierz mapę →” across the frame — no cost to the product known; a link „Mapy →” at the top of the screen, beside „← Siedziba” and always there — it changes only D-280, but at a character in a map run or in an earning loop it leads to a screen from which the character cannot be sent; no sign of a running earning loop on the card of a character, the line of the earning loop telling it — beside loop, whose tile in an earning loop shows by its colour at once, the card of loop2 would not; the dot on the card on Siedziba alone, the header card of the screen Postać holding the line with no dot — no cost to the product known, less than the mockup, which draws the dot in the header card too; a pair of its own for the green frame of the card in the test of contrast — `positive` already keeps 4.5:1 on both colours the frame touches, so the pair would check nothing more.
+*Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. At the camp the line says besides what the character does or why its work stops, since the player looks there to see what to bring: food, fuel or room in the chest. Accepted with it: in a map run and in an earning loop the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”.
+*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop on the screen Postać, the way back to the map run, a button that picks a map, as against the button to the catalogue of maps, and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do; the link „Wybierz mapę →” as the last line of a frame of the state under the facts, on the screen Postać alone — it merged with everything around it, so a new player did not see it; a frame of the state with a sentence of what follows from it and a button „Wybierz mapę →” across the frame — no cost to the product known; a link „Mapy →” at the top of the screen, beside „← Siedziba” and always there — it changes only D-280, but at a character in a map run or in an earning loop it leads to a screen from which the character cannot be sent; no sign of a running earning loop on the card of a character, the line of the earning loop telling it — beside loop, whose tile in an earning loop shows by its colour at once, the card of loop2 would not; the dot on the card on Siedziba alone, the header card of the screen Postać holding the line with no dot — no cost to the product known, less than the mockup, which draws the dot in the header card too; a pair of its own for the green frame of the card in the test of contrast — `positive` already keeps 4.5:1 on both colours the frame touches, so the pair would check nothing more; for what stands after „W obozie”, no cost to the product known.
 
 ### D-531 — How does the game tell what is new on the screen Wiedza?
 
@@ -6175,13 +6177,15 @@ player could fast-forward a day and take the wage.
 
 ### D-22 — Where does the simulation's randomness come from?
 
-Every random draw of the simulation comes from generators seeded by the seed saved in the map run's
+Every random draw of a map run comes from generators seeded by the seed saved in the map run's
 state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among
 them — and the map run draws its map's layout at its start, before the first game minute, in a fixed
 order. A restart of a map run keeps its seed, any other map run outside an earning loop takes a new
 seed, and each map run of an earning loop takes its seed from a draw of the map run before it. The
 first map run of an earning loop, with none before it, takes a new seed, as a send of a character
 does.
+
+Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw, and moves no draw of a map run. The draw of the numbers of a piece made at the camp is a draw of that work.
 
 The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind.
 
@@ -6212,13 +6216,13 @@ fix the map's layout at the start of a map run happen in a fixed order, which is
 judging takes the same seeds each time, so its result changes with the program and the chest
 rather than with trying again (D-439). The numbers of a piece have a generator of their own, as
 every kind of draw has, so a piece made or won moves no draw of gathering, wandering or attacks, and
-the measure of a map on which no program makes a piece is not moved by the pieces.
+the measure of a map on which no program makes a piece is not moved by the pieces. The work at the camp belongs to no map run, so it has a seed of its own, kept with each character: the catch-up gives the course the open game would have given, and a map run of one seed stays the same whatever the camp did before it.
 *Rejected:* the browser's own random numbers in the simulation — repeatability goes, and with it the
 meaning of the count of firings a program rule shows; one generator for every kind of draw — two
 programs on one seed meet attacks in different game minutes, and splitting it once the maps are
 balanced means balancing them again; the next seed of an earning loop drawn from the generator of
 gathering, wandering or attacks as it stands at the map run's end — a draw of one kind in the
-generator of another, and a seed that depends on what the program did; the seed plus one — no draw.
+generator of another, and a seed that depends on what the program did; the seed plus one — no draw; the camp with no randomness — no cost to the product known; for the numbers of a piece made at the camp, what was weighed is unknown.
 
 ### D-24 — What is a game map made of?
 
@@ -7293,6 +7297,32 @@ That cooling is the one of a body with no warm meal either (D-58).
 *Rationale:* the numbers of the body, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). Cooling is counted for each degree the air lies below the body, so the cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
 *Rejected:* other numbers than those of the old loop game's data; a tree of „Ucisk” and „Wprawna dłoń” alone, with no branch that raises the regain of health — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, cheap to undo; a tree of „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, cheap to undo; a tool of crafting, such as a stone chisel that shortens „Wytwórz” of the weapons, tools and clothing — a new item with its recipe, icon and discovery, the floor of an action's duration widened since the chisel's minutes come on top of „Sprawne ręce” and the making of a rope can come down to it, an entry of the chronicle at a break outside combat, two ways to one saving, an advantage and a wear that the player feels rarely, and a measurement of the maps that sees the chisel only with a new reference program, cheap to undo; the stone knife of the catalog being also a tool that shortens „Zbierz” of fibre, herbs and mushrooms — the knife takes a third number and wears in two units at once, blows in combat and uses at gathering, to be shown as one number or two, the first tool is then a weapon and the choice of what to hold in the hand goes, of middling cost to undo; the hatchet raising the chance of the gathering in place of shortening it — the gain of a better hatchet is lost in chance and harder to see in one map run, cheap to undo; the hatchet shortening „Obchód — Patyk” by the same minutes too and losing a use at it — a second rule of the shortening with a test of its own, while 4 minutes of 40 change little, cheap to undo.
 
+### D-1005 — In what state of body does a character enter a map run?
+
+A character enters every map run with full satiety, body temperature and health, whatever its state at the camp was.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-387
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the difficulty of a map stays its own and does not hang on the state of the camp, so a map can be measured without the camp.
+*Rejected:* the state of the body carried from the camp into a map run — a hungry character would go weakened, but the difficulty of every map would hang on the state of the camp.
+
+### D-1010 — With what satiety and nature energy does a character come back to the camp?
+
+A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run. Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with. A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1004 · derives from D-1005
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* what a map run costs in food and nature energy is paid at the camp, so a trip to a map is no meal. A map run that was not completed leaves the character as it set out.
+*Rejected:* every character coming back with full satiety — a free meal; for a game carried from a saved game state with no camp, what was weighed is unknown.
+
 ## Gathering, campfire and backpack
 
 How a character gathers, what the backpack holds, and how a campfire is made, fed and shown.
@@ -7562,16 +7592,18 @@ Both are carried out outside combat, on the tile of the character, and last 5 ga
 
 „Rozpal — piec” (D-994) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”. No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479).
 
+The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack. Every character may feed that campfire, the practice going to one that has the skill „Wytwarzanie ogniska”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-63 · derives from D-119 · derives from D-191
-- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights with the flint and which with nature energy, or that making and feeding a campfire stay open to every archetype with its skill. An agent compares a change with that part:
+- **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-1004 · narrows D-119 · narrows D-120 · narrows D-193 · narrows D-451 · narrows D-469 · narrows D-561
+- **Verification:** invariants: craftsman-first-maps. No invariant and no test checks which archetype lights on a map with the flint and which with nature energy, or that making and feeding a campfire on a map stay open to every archetype with its skill. An agent compares a change with that part:
   - complies: a mage lighting its campfire with nature energy while a flint lies in its backpack
   - violates: a craftsman refused „Zasil” because its archetype has no nature energy
 - **Origin:** none
 
-*Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire. A furnace is lit by the craftsman as its campfire is, with the same flint, while the work at it has branches of its own.
-*Rejected:* the craftsman lighting no fire, its maps warm or its clothing warming it — on the mage's cold maps the craftsman does not survive; the campfire and its lighting open to every archetype with no flint — the archetypes do not differ in survival, and the mage loses what „Płomyk” gives it; the lighting growing „Wytwarzanie narzędzi” — no new tree, but each lighting raises the practice of making tools, so lighting fires makes better hatchets and flints; the lighting growing „Wytwarzanie ogniska” — the mage has that skill, so a mage with a flint would light with no energy, and a ban of its own would be needed; „Zapal — ognisko” and „Zapal” themselves, paid with the flint by a character with no energy — what lighting grows changes, and the programs of the two archetypes light alike; for the lighting of a furnace: the branches of „Krzesanie ognia” acting on it — the tree of the furnace then means less; for the rest of it, what was weighed is unknown.
+*Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire. A furnace is lit by the craftsman as its campfire is, with the same flint, while the work at it has branches of its own. At the camp a character has no backpack, so the flint comes from the chest, and the lighting stays the work of the one that knows it, while anyone can put wood on a fire that burns for all.
+*Rejected:* the craftsman lighting no fire, its maps warm or its clothing warming it — on the mage's cold maps the craftsman does not survive; the campfire and its lighting open to every archetype with no flint — the archetypes do not differ in survival, and the mage loses what „Płomyk” gives it; the lighting growing „Wytwarzanie narzędzi” — no new tree, but each lighting raises the practice of making tools, so lighting fires makes better hatchets and flints; the lighting growing „Wytwarzanie ogniska” — the mage has that skill, so a mage with a flint would light with no energy, and a ban of its own would be needed; „Zapal — ognisko” and „Zapal” themselves, paid with the flint by a character with no energy — what lighting grows changes, and the programs of the two archetypes light alike; for the campfire of the camp, every character lighting it with sticks and no tool — the flint means nothing at the camp; for the lighting of a furnace: the branches of „Krzesanie ognia” acting on it — the tree of the furnace then means less; for the rest of it, what was weighed is unknown.
 
 ### D-953 — How does the character take ore from the rock, and what does it cost?
 
@@ -9435,6 +9467,21 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 *Rationale:* The player learns an action where there is something to do it to, and a thing where its first material is in hand. The pickaxe comes with the stone, before any map with ore, since a map that lays no stone would otherwise tell the player on the spot that the pickaxe had to be made at home. Accepted with it: a player who gathered stone before the pickaxe entered the game gets it with the next stone gathered (D-548).
 *Rejected:* unknown
 
+### D-1006 — When does the player learn a recipe of a dish?
+
+Work at the camp discovers nothing.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** narrows D-118 · narrows D-121
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+  - complies: the first flint of the game made at the camp bringing neither „Skrzesaj” nor its tree into the Understanding
+  - violates: a making at the camp that reveals an action and stops game time
+- **Origin:** none
+
+*Rationale:* a discovery stays something the player is present at, as in an earning loop (D-249).
+*Rejected:* unknown
+
 ### D-998 — What does a furnace bring into the Understanding?
 
 The first game minute passed on a map whose data place a furnace brings the furnace, „Idź — piec”, „Rozpal — piec” and the conditions „Czas palenia pieca” and „Piec tutaj”, whichever character passes it, and with „Rozpal — piec” come its tree, „Praca przy piecu”, and the actions of the branches of that tree, „Rozdmuchaj — piec” and „Przekuj” (D-195). The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword.
@@ -9903,7 +9950,7 @@ The load of a saved game state refuses, whole, a document with a camp program th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks that the stock reads the chest and „Czas palenia ogniska” the campfire of the camp.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546).
@@ -9942,15 +9989,14 @@ Each program of the player carries a number the game gives it when the program i
 
 ### D-166 — Where does the player see the player's programs and pick the one to edit?
 
-The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone. Above the editor of a camp program stands at all times, in place of that sentence, one that says that the characters do not work at the camp yet and that the program is to act after one of the next changes of the game.
+The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone. No sentence stands above the editor of a camp program.
 
 On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list. The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program, whose saved content the player reads and changes on Programy.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks where the list and the editor stand on Programy. An
-  agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the list and the editor stand on Programy. An agent compares a change with that part:
   - complies: in the computer layout the list of programs in the left column of Programy and the
     program editor in the right one; in the phone layout the list of programs with the program
     editor under it
@@ -9959,7 +10005,7 @@ On the screen of a map run the program panel shows the copy, and its select list
 - **Origin:** none
 
 *Rationale:* the player writes a program outside a map run on a screen of its own, and during a map run one list reaches both the program the character plays and the other saved programs, that program first as what the map run carries out, and once: to the player it is the program the player picked, and two positions of one program would ask the player to tell them apart. An address on Programy always names a saved program. Accepted with it: a fix made on Programy reaches a waiting map run only if the player switches the character, which sets the streak to zero; a saved change of a program does not reach the copy of the map run going on, so editing a saved program touches neither the copy nor the streak nor the counters; and during a map run the player reads and changes the saved content of the program the character plays on Programy alone, and renames or deletes that program there alone. Programy keeps two columns, the list and the editor, and the editing of a rule takes the place of the list of rules in the editor (D-288), so the editor opens it in one way on both screens; Programy did not lack width when this was chosen (2026-11-08), so the editing takes the area of the editor there for the one way, not for width.
-*Rejected:* for the sentence above the editor of a camp program, no cost to the product known; a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; the copy on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor; on the screen of a map run, the program the character plays at its place in the order of the list, not at the top — the player looks for the program played in a long list, and a program deleted during a map run has no place in that order, so it would stand at the top all the same, as an exception; two positions for the program the character plays, the first under a name without the word „kopia”, such as „Las — w tym przejściu” — the player still sees one program twice and has to grasp the difference.
+*Rejected:* for no sentence above the editor of a camp program, what was weighed is unknown; a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; the copy on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor; on the screen of a map run, the program the character plays at its place in the order of the list, not at the top — the player looks for the program played in a long list, and a program deleted during a map run has no place in that order, so it would stand at the top all the same, as an exception; two positions for the program the character plays, the first under a name without the word „kopia”, such as „Las — w tym przejściu” — the player still sees one program twice and has to grasp the difference.
 
 ### D-167 — What can the player do with the list of programs?
 
@@ -10203,7 +10249,7 @@ A camp program enters no manual map run and no earning loop, is judged on no see
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks that a character works at the camp by its camp program.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a program of a map and one of the camp ask of different things and take different actions, so a program of one kind would do nothing useful in the place of the other. One list keeps all the player's programs in sight in one place, and the mark tells the two apart there. The kind stands from the start because the picks of the editor, the conditions' numbers and the trip plan rest on it; a program that changed its kind would keep parts it may not hold.
@@ -10558,25 +10604,27 @@ than the player's first completion establishes.
 
 The catch-up takes place when the player returns and advances the missed game minutes of all the
 characters together, one game minute after another, within each game minute the characters in the
-order of the player's list, as in the open game (D-242). Each character finds in the chest what the
-game minutes before and the characters earlier on the list left there. Of two deaths for the last
+order of the player's list, as in the open game (D-242). Each character finds in the chest and at
+the campfire of the camp what the game minutes before and the characters earlier on the list left there. Of two deaths for the last
 use of the resurrection the earlier in real time takes it, and in one game minute that of the
 character earlier on the list.
 
+A catch-up that takes longer than half a second shows „Przeliczam zdarzenia”, which then stands at least half a second. Until a catch-up ends, the game shows no result of it and takes no act of the player.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-07 · derives from D-22 · derives from D-242
+- **Relations:** derives from D-07 · derives from D-22 · derives from D-242 · derives from D-1004
 - **Verification:** invariants: catch-up-state.
 - **Origin:** none
 
 *Rationale:* nothing has to run while no browser is open, so the catch-up needs no server of its own.
-Characters meet at the chest and at the resurrection, one taking what another brought, so time away
+Characters meet at the chest, at the campfire of the camp and at the resurrection, one taking what another brought, so time away
 gives what the open game would have given. Accepted with it: the catch-up after a long absence takes
-longer to compute, and its time has to be measured.
+longer to compute, and its time has to be measured. A longer catch-up says what the player waits for, so that a page that stands still does not look broken, and the two half seconds keep the sentence from flashing at a short one. An act or a result taken in the middle of a catch-up would meet a game that is neither the one left nor the one of now, so the game waits for its end.
 *Rejected:* the simulation running on a server — there is nothing to compute while no browser is
 open; the characters taken one at a time, each to the end — a character would find in the chest what
 another brought there only later, and the last use of the resurrection would go to a character that
-died later than another.
+died later than another; for the sentence of a longer catch-up, no cost to the product known; for the game waiting for the end of a catch-up, what was weighed is unknown.
 
 ### D-241 — How does the game state hold earning loops?
 
@@ -10637,13 +10685,15 @@ at the reading, so that of two deaths for the account's last use of the resurrec
 
 The open game and the catch-up pass the game minutes of earning loops through one shared computation.
 
+The loop clock runs also while no character is in an earning loop.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239
+- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002
 - **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
   test checks that the first completion of the manual map run a reading brings is settled after the
-  game minutes of the earning loops, nor that the open game and the catch-up share one computation.
-  An agent compares a change with the first of these parts:
+  game minutes of the earning loops, or that the open game and the catch-up share one computation. An agent compares a change with the
+  first of these parts:
   - complies: a reading that passes game minutes of earning loops and brings the first completion of
     a map by the manual map run settling that completion after those game minutes, at the reading,
     so a death in those game minutes finds the uses of the resurrection as the completion had not yet returned one
@@ -10661,14 +10711,14 @@ time passed in as an argument (D-04) keeping the earning loop, the catch-up and 
 resurrection on one footing. Passing the open game minute by minute keeps
 `minute-span-split` true for every split, two earning loops reaching one chest included. One shared
 computation gives the open game and the catch-up the same result by its making, and a computer that
-slept catches up as fast as a player who returns.
+slept catches up as fast as a player who returns. The clock runs with no earning loop too, since the characters at the camp work by it (D-1002).
 *Rejected:* the elapsed measure of a manual map run for earning loops — it would need a claim about
 sleep; a carry of milliseconds in the game state — a new game state at each reading, against D-04
 and D-207; the clock's value in the game state, written at each whole game minute — it duplicates the
 save time and leaves two moments to say where absence starts; a fast
 computation for the catch-up after a load alone — two ways that have to give the same, held together
 by tests alone; the open game one character at a time in a reading of several game minutes — the
-split of a span would change who gets the chest, and `minute-span-split` would need an exception.
+split of a span would change who gets the chest, and `minute-span-split` would need an exception; for the clock running with no earning loop, no cost to the product known.
 
 ### D-243 — How does the player start an earning loop?
 
@@ -10800,8 +10850,8 @@ the rest of the report lies in the game state, so it survives a reload, and a fu
 „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning
 loop a death stopped opens it at any number of game minutes.
 
-While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each
-line of an earning loop a death stopped as a loop that stopped and every other line as a loop that
+While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines of earning loops, each
+line of an earning loop a death stopped as a loop that stopped and every other such line as a loop that
 went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.”
 in `warning` where the chest is full, and one button „Zamknij” that closes the whole report. The
 sentence reads „Bez ciebie {s} pętla stanęła, {k} chodziła bez przeszkód.” with each count declined
@@ -10937,14 +10987,12 @@ moment it was saved, written on its way to the document, and the game state the 
 stays the value it was. A game that came from no save holds none, and a game from a save holds the
 moment of that save.
 
+A document saved while a catch-up goes on (D-240) carries instead the save time the game came with, so that no missed game minute is lost.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-219
-- **Verification:** tests: each saved document, a retry and the document kept in the page's memory
-  included, carrying the moment of the reading of the browser's clock made for it, stamped on a copy
-  so that the game state the browser view holds stays the value it was; a document with no save time
-  refused; a new game holding no save time, and a game loaded from a save holding the moment of that
-  save.
+- **Relations:** derives from D-04 · derives from D-219 · derives from D-240
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the catch-up counts from this moment, and the renewal of a resurrection goes by the same
@@ -10998,29 +11046,29 @@ closes — one more piece of the game state.
 ### D-250 — What does a pause or an end screen hold?
 
 A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run,
-and the earning loops of other characters go on through them.
+and the earning loops of other characters and the work at the camp go on through them.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-21 · derives from D-122 · derives from D-239
-- **Verification:** tests: a paused manual map run standing as it is in the open game and in the
-  catch-up while another character's earning loop passes its game minutes. For the stop at a
-  discovery and the screen after the end, an agent compares a change with the part no test holds:
+- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-1002
+- **Verification:** No invariant and no test checks a stop at a discovery or the screen after an
+  end. An agent compares a change with that part:
   - complies: a manual map run stopped at a discovery while another character's earning loop passes
-    its game minutes and ends a map run; the screen after a death standing while an earning loop
-    deposits into the chest
-  - violates: earning loops standing still while a manual map run waits at a discovery or while the
-    screen after its completion stays
+    its game minutes and ends a map run; the screen after a death standing while a character at the
+    camp ends a making
+  - violates: earning loops standing still while a manual map run waits at a discovery; the work at
+    the camp standing still while the screen after a completion stays
 - **Origin:** none
 
 *Rationale:* earning goes with the world's time (D-239), so looking at a manual map run or at its
-result does not hold up what the other characters earn. A manual map run and the earning loops pass
+result does not hold up what the other characters earn, nor what the camp does, whose time passes as
+that of an earning loop does (D-1002). A manual map run and the earning loops pass
 apart, so a pause, a stop at a discovery and the screen after an end hold that one map run, and the
 words "time stands still" of the screens after an end speak of it. Before earning loops the game
 state held one pause for the whole game, and real time moved nothing while it was set, so without
 this decision a pause and the screens after an end would have held every earning loop.
 *Rejected:* the screen after an end stopping the earning loops of other characters — looking at the
-result holds up what they earn.
+result holds up what they earn. For the work at the camp going on through them: unknown.
 
 ### D-409 — Where does an act of the player that depends on time catch up the time?
 
@@ -11057,6 +11105,92 @@ A character runs an earning loop only on a map it has completed itself.
 with the practice of that first completion, and earns on it in a loop only after that.
 *Rejected:* an earning loop on every map the account has solved — a character could grow in earning
 loops alone, never solving a map itself.
+
+### D-1002 — How fast does time pass at the camp?
+
+At the camp one game minute passes in one real minute, as in an earning loop (D-239), also while the game is closed, and the pace the player picks for a manual map run does not reach it.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-239
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the camp and the earning loops feed each other, so they go by one clock.
+*Rejected:* unknown
+
+### D-1003 — Does work at the camp pay practice?
+
+An action that ends in effect at the camp adds its practice (D-193) to its character at once, with no completion of a map and nothing to collect.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-193
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* a character that works at the camp for the others is to grow by it. Accepted with it: a character can grow without going to a map, which the food that someone has to bring holds back; where it grows too fast, the practice of what grows at the camp is balanced anew.
+*Rejected:* practice from map runs and earning loops alone — a character that works at the camp would stand still.
+
+### D-1004 — What does a character at the camp do, and what stops its work?
+
+A character at the camp works by a camp program of its own, and its satiety falls there as on a map while it eats from the chest. Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire. No character dies at the camp.
+
+A character with a camp program eats by the rule of that program, and one with none eats by itself.
+
+The ingredients of a thing made at the camp leave the chest only when the making ends, and a making starts only where its result fits in the chest. Neither hunger nor an extinguished campfire breaks off an action under way: the character only starts no next one.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-991 · narrows D-23 · narrows D-60
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the player gives the camp work for food and warmth, a fair trade. It makes what the characters bring from the maps matter every day, while a player who was away loses time and not a character. The work that brings fire back goes on, so the camp raises itself where the materials lie there. A character that has a camp program eats by it, as on a map, so the player chooses who eats what, and one with none still eats, so that taking the program away saves no food. Ingredients that leave at the end cost nothing where a making is broken off, and an action that hunger does not break off loses none of its time. Accepted with it: a character without a program starts to eat from the chest with no word of the player, and one whose program names no food in the chest stands hungry beside it.
+*Rejected:* hunger falling much more slowly at the camp than on a map — feeding the camp asks for less; all work stopping until the player or a map run brings help — one bad night stops the camp until the player comes back; a character with no camp program that does not eat — it would pay to switch characters off; every character eating by itself, its program saying only what to do — the player does not choose who eats what; the ingredients leaving at the start of a making — a break either loses them or has to give them back; a making whose surplus is lost — the work uses up materials for nothing; for an action under way that hunger or an extinguished campfire does not break off, no cost to the product known.
+
+### D-1007 — How long does fuel burn in the campfire of the camp, and when does nature energy come back there?
+
+Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning.
+
+Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1009).
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-377 · derives from D-1004 · narrows D-379 · narrows D-387
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* one mage is to keep one character together with the fire. At the numbers of a map a fire kept all day takes 48 to 72 sticks, and at the numbers of the camp 6, fed or lit anew, while an earning loop on berries and sticks brought about 5 to 6 sticks a day beside the food of one character; that measurement, a new character on the first two maps with a chest empty at the start over 24 hours, is the product's own, and its record is not open to a reader of the repository. The threshold of nature energy is the one of a map, so the player learns one rule and sees to it that the mage eats earlier or has dried berries. Accepted with it: on fresh berries and with a rule that eats below 30 satiety the mage never reaches 60, so its energy runs out, which is why the lack is named.
+*Rejected:* fuel burning as on a map — the camp of a small team stands cold for most of the day; a stick burning 2 hours, 12 sticks a day — one mage does not keep one character; a lighting at the camp that costs no nature energy — the spell then costs the mage nothing; nature energy coming back from 30 satiety — it works by itself, but the threshold is another than on a map; for the 8 hours of a lighting, no cost to the product known.
+
+### D-1008 — What may work at the camp take from the chest?
+
+Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest. That number binds the camp alone, and map runs and earning loops take from the chest without it.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-50 · derives from D-1004
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* whoever comes first takes, which the player understands without a word, and a player who wants to keep something for the map runs sets it at the item, food included. Accepted with it: with nothing set, the camp can take what an earning loop was to take at its next sending.
+*Rejected:* the game leaving by itself what the lists „Zabierz” of the characters in earning loops name — the player does not see why a character starves beside berries.
+
+### D-1009 — What does the report after being away say of the work at the camp?
+
+Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”. A further return before „Zamknij” adds to that line, and the work of the open game does not enter it.
+
+Where the report holds lines of the camp alone, the sentence above the tabs of Siedziba reads „Obóz pracował bez ciebie.”, or „Praca w obozie stała.” where the work of each of those characters stood the whole time.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-1003 · derives from D-1004 · narrows D-246
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the line of the camp tells after a night what came of the work and what stopped it, at the character it was about. Its practice is already added (D-1003), so the line has nothing to take, and the sentence above the tabs goes on counting the loops, which ask for the player's hand.
+*Rejected:* the card of the character alone saying it — after a night the player does not know what came and why the work stopped; one line for the whole camp — it does not show which character stood; for the sentence of a report with lines of the camp alone, no cost to the product known.
 
 ## Program editor
 
@@ -12294,9 +12428,11 @@ Each tile is the item tile (D-44).
 
 The details of an item of the chest hold as well the controls that throw it out of the chest (D-983, D-984), which the card of the screen Wiedza, though its content is shared, does not have.
 
+The details of an item of the chest hold also „Zostaw co najmniej”, one number for the kind of the item, its pieces with numbers of their own included, which binds the work at the camp alone (D-1008).
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** none
+- **Relations:** derives from D-1008
 - **Verification:** No invariant and no test checks the shape of a tile. An agent compares a
   change with that part:
   - complies: each tile a square in both layouts, in the phone layout as wide as its column and as
@@ -12305,8 +12441,8 @@ The details of an item of the chest hold as well the controls that throw it out 
     computer layout's tile
 - **Origin:** none
 
-*Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, and a new player found no order in it; the chest as a grid of icons, as the inventory of a game, takes a few rows where a list took one row for each kind and each piece, and what an item is and what it gives stands one click away, in the words Wiedza has for it, so the player reads the chest at a glance and an item in full on demand. The details lie beside the tile on a computer, so the grid stays in sight, and slide in from the bottom on a phone, where a window beside a tile has no room, and a phone, which has no pointer, reads the name of an item in its details. The count in the details says how many of that item the chest holds, at a piece too, so the details of a club say how many clubs the chest holds. Accepted with it: the name of an item takes a pointer or a click, and its numbers and its description a click; on a phone the details cover the lower part of the screen.
-*Rejected:* the chest as a list of lines under its heading, one for each counted item and each piece — a long column in a screen whose parts stood one under another with no order a new player found; the chest cut to its most numerous kinds with a link to the whole — no cost to the product known; no count in the details of a piece, whose numbers the details give — no cost to the product known; „w skrzynce: 1” in the details of a piece — a line that says the same at every piece.
+*Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, and a new player found no order in it; the chest as a grid of icons, as the inventory of a game, takes a few rows where a list took one row for each kind and each piece, and what an item is and what it gives stands one click away, in the words Wiedza has for it, so the player reads the chest at a glance and an item in full on demand. The details lie beside the tile on a computer, so the grid stays in sight, and slide in from the bottom on a phone, where a window beside a tile has no room, and a phone, which has no pointer, reads the name of an item in its details. The count in the details says how many of that item the chest holds, at a piece too, so the details of a club say how many clubs the chest holds. Accepted with it: the name of an item takes a pointer or a click, and its numbers and its description a click; on a phone the details cover the lower part of the screen. What the camp leaves is set where the player sees how many of the item there are.
+*Rejected:* the chest as a list of lines under its heading, one for each counted item and each piece — a long column in a screen whose parts stood one under another with no order a new player found; the chest cut to its most numerous kinds with a link to the whole — no cost to the product known; no count in the details of a piece, whose numbers the details give — no cost to the product known; „w skrzynce: 1” in the details of a piece — a line that says the same at every piece; for the place of „Zostaw co najmniej”, no cost to the product known.
 
 ### D-504 — How does the card „Wyślij na wyprawę” stand in the window of the computer layout?
 

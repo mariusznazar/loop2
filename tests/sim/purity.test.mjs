@@ -14,6 +14,7 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const mapId = "forest";
 const map = MAPS[mapId];
@@ -32,14 +33,6 @@ const PROGRAM = programFromRules(
 const OTHER = programFromRules(rule(ALWAYS, { kind: "wander" }));
 
 /** Freezes a value and everything it holds, so a write to it throws in strict code. */
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
-
 /** Calls fn on frozen inputs and checks they still equal a copy taken before the call. */
 function assertPure(name, fn, ...inputs) {
   const before = JSON.parse(JSON.stringify(inputs));

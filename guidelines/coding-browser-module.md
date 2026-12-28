@@ -19,12 +19,16 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/app.ts` | copy | — |
 | `src/browser/view/away-report.ts` | copy | — |
 | `src/browser/view/body-row.ts` | copy | — |
+| `src/browser/view/camp-lines.ts` | copy | — |
 | `src/browser/view/camp-picture.ts` | copy | — |
+| `src/browser/view/camp-report.ts` | copy | — |
 | `src/browser/view/camp.tsx` | copy | — |
+| `src/browser/view/catching-up.tsx` | copy | — |
 | `src/browser/view/character-entry.ts` | copy | — |
 | `src/browser/view/character-programs.tsx` | copy | — |
 | `src/browser/view/character-screen.tsx` | copy | — |
 | `src/browser/view/character-skills.ts` | copy | — |
+| `src/browser/view/chest-leave.tsx` | copy | — |
 | `src/browser/view/chronicle-entries.ts` | copy | — |
 | `src/browser/view/chronicle.ts` | copy | — |
 | `src/browser/view/clock.ts` | copy | — |
@@ -457,7 +461,8 @@ przez API DOM tylko nagłówek i blok główny (w `createPagePlaces`), host każ
 tego korzenia, a panel w miejscu zdjętej karty buduje `createFailureCard`
 z `account-card.tsx`; każde miejsce, które pokazuje coś poza ekranami gry, ma
 korzeń Reacta: pasek menu,
-ekran oczekiwania (`waiting-screen.tsx`), zdania nad grą (`page-sentences.tsx`),
+ekran oczekiwania (`waiting-screen.tsx`), komunikat „Przeliczam zdarzenia” nad grą
+(`catching-up.tsx`, D-240), zdania nad grą (`page-sentences.tsx`),
 wiersz zapisu i wiersz awarii (`header-rows.tsx`) oraz karta logowania. Zdanie
 potwierdzenia adresu, zdanie o zapisie, który się nie wczytał, i zdania o utracie
 przy przeniesieniu gry albo przy resecie części gry rysuje `PageSentence` z `page-sentences.tsx`, w korzeniu

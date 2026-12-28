@@ -2,6 +2,7 @@ import type { AccountClient, AccountRole } from "../account-api.js";
 import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
+import { createCatchingUp, type CatchingUp } from "./catching-up.js";
 import { createChronicle } from "./chronicle.js";
 import { createCharacterEntry } from "./character-entry.js";
 import { openDescriptionsSetting } from "./descriptions-setting.js";
@@ -210,7 +211,8 @@ function prefersReducedMotion(): boolean {
  * entry of the history, and replaces a fragment that names no existing screen the same way. The
  * address's listener reloads the page where the fragment of an emailed link appears (D-352). The
  * two program panels are two, so the program each shows stays its own. The clock catches up the
- * earning loops of a loaded state as the last step of building (D-247). Nothing here runs when the
+ * earning loops and the camp of a loaded state as the last step of building (D-247), and a catch-up
+ * longer than half a second goes on after it, under the notice `catching-up.tsx` (D-240). Nothing here runs when the
  * module is imported.
  */
 export function createGameView(options: GameViewOptions): GameView {
@@ -220,6 +222,8 @@ export function createGameView(options: GameViewOptions): GameView {
   // The host may hold the memory of an earlier game's scene.
   scene.host.newGame();
   let disposed = false;
+  // The notice of a long catch-up while it stands (D-240).
+  let catchingUp: CatchingUp | null = null;
 
   const element = document.createElement("div");
   element.className = "game-view";
@@ -245,6 +249,12 @@ export function createGameView(options: GameViewOptions): GameView {
       registry.drawResult(taken.result.events);
     },
     onReading: () => registry.drawReading(),
+    onCatchingUp(noticeStands) {
+      catchingUp?.dispose();
+      catchingUp = noticeStands
+        ? createCatchingUp({ onFocusLost: () => registry.focusIfLost() })
+        : null;
+    },
   });
   // The header's line of saving is a root of its own, drawn from the saver's sentence (D-407).
   const saveRow = createSaveRow({

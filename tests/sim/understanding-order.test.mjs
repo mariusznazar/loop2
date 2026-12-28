@@ -41,6 +41,7 @@ import {
   fullUnderstanding,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const KINDS = [
   "trees",
@@ -74,14 +75,6 @@ function reversedFull() {
 }
 
 /** A state frozen at every depth, so a function that writes to what it was given throws. */
-function frozen(value) {
-  if (value !== null && typeof value === "object") {
-    Object.values(value).forEach(frozen);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /** Each list of `after` starts with the whole of the same list of `before`, in its order. */
 function assertOnlyAppended(before, after, message = "") {
   for (const kind of KINDS) {

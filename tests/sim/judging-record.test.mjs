@@ -44,6 +44,7 @@ import {
   withEdgeSolved,
   completedByAll,
 } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -69,14 +70,6 @@ const ids = (characterId, programId, mapId) => ({
 });
 
 /** `value` frozen all the way down: a write into any of it throws. */
-function frozen(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) frozen(child);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /**
  * Whether `error` is the judging's own refusal, a plain `Error`, rather than a `TypeError` of code that
  * read past a missing map, character or program.

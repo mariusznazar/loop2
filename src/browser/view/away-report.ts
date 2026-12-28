@@ -1,17 +1,20 @@
 /**
- * The pure texts of the report on earning loops (D-246): the lines of a character's card, the sentence
- * that counts the earning loops above „Drużyna” and the sentence of a full chest, as the screen
- * Siedziba draws them. The screen, `headquarters.tsx`, and its cards, `team-cards.tsx`, draw them;
- * nothing here touches the document. Nothing runs when the module is imported.
+ * The pure texts of the report after being away (D-246, D-1009): the lines of a character's card, the
+ * sentence above „Drużyna” and the sentence of a full chest, as the screen Siedziba draws them. The
+ * line of the camp takes its words from `camp-report.ts`. The screen, `headquarters.tsx`, and its
+ * cards, `team-cards.tsx`, draw them; nothing here touches the document. Nothing runs when the module
+ * is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
 import { pieceCount } from "../sim/trip.js";
+import { campReportText } from "./camp-report.js";
 import { countedName } from "./counted-name.js";
 import type {
   AwayReportLine,
+  CampReportLine,
   CharacterId,
   Chest,
   GameState,
@@ -36,10 +39,14 @@ export type ReportEntry = {
   takeFor: CharacterId | null;
 };
 
-/** The sentence above „Drużyna” that counts the lines of the report, and whether it stands in `danger`. */
+/**
+ * The sentence above „Drużyna”, and whether it stands in `danger` or in `warning`; with neither it
+ * stands in `positive`.
+ */
 export type ReportSummary = {
   text: string;
   danger: boolean;
+  warning?: true;
 };
 
 /** „{name} +{n}” or „{name} −{n}” for a signed change. */
@@ -94,13 +101,14 @@ function goingText(
 /**
  * The lines of the report in the card of the character `characterId`, with no name before them, since
  * they stand in that character's card: the lines of its earning loops a death stopped first, in
- * `danger`, then a later line, in `text`, each group in the order of the report. The practice of a
+ * `danger`, then a later line, in `text`, each group in the order of the report, and under them the
+ * line of the camp, in `text` and with nothing to take, its practice being added. The practice of a
  * line that went on is read from the earning loop of the character as it stands now, and `takeFor`
  * names the character where some waits; its loop record, at the end of the line, is read from that
  * earning loop too and stands nowhere where it is zero. Pure.
  */
 export function reportLinesOf(
-  state: Pick<GameState, "awayReport" | "loops">,
+  state: Pick<GameState, "awayReport" | "loops" | "camp">,
   characterId: CharacterId,
 ): ReportEntry[] {
   const own = state.awayReport.filter(
@@ -123,10 +131,35 @@ export function reportLinesOf(
       takeFor: Object.keys(waiting).length > 0 ? characterId : null,
     };
   };
+  const camp = state.camp.report
+    .filter((line) => line.characterId === characterId)
+    .map((line) => ({
+      text: campReportText(line, state.camp.leaveAtLeast),
+      danger: false,
+      takeFor: null,
+    }));
   return [
-    ...own.filter((line) => line.stop !== null),
-    ...own.filter((line) => line.stop === null),
-  ].map(entry);
+    ...[
+      ...own.filter((line) => line.stop !== null),
+      ...own.filter((line) => line.stop === null),
+    ].map(entry),
+    ...camp,
+  ];
+}
+
+/**
+ * The sentence of a report with lines of the camp alone (D-1009): the camp worked, or, in `warning`,
+ * its work stood all the minutes of every line. Null where no line of the camp stands.
+ */
+function campSummary(lines: CampReportLine[]): ReportSummary | null {
+  if (lines.length === 0) return null;
+  const stood = lines.every(
+    (line) =>
+      line.stops.reduce((sum, { minutes }) => sum + minutes, 0) >= line.minutes,
+  );
+  return stood
+    ? { text: "Praca w obozie stała.", danger: false, warning: true }
+    : { text: "Obóz pracował bez ciebie.", danger: false };
 }
 
 /**
@@ -134,15 +167,16 @@ export function reportLinesOf(
  * (D-246): a line of an earning loop a death stopped is a loop that stopped, every other line a loop
  * that went on; each count declined, a part of zero left out, „Bez ciebie” before it only where every
  * line is one of a return — a line that went on or one stopped in a catch-up — and the sentence in
- * `danger` where a loop stopped. Null where no line stands. Pure.
+ * `danger` where a loop stopped. The lines of the camp are not counted; with them alone the sentence
+ * is that of the camp. Null where no line stands. Pure.
  */
 export function reportSummary(
-  state: Pick<GameState, "awayReport" | "team">,
+  state: Pick<GameState, "awayReport" | "team" | "camp">,
 ): ReportSummary | null {
-  const lines = state.awayReport.filter((line) =>
-    state.team.characters.some(({ id }) => id === line.characterId),
-  );
-  if (lines.length === 0) return null;
+  const inTeam = ({ characterId }: { characterId: CharacterId }) =>
+    state.team.characters.some(({ id }) => id === characterId);
+  const lines = state.awayReport.filter(inTeam);
+  if (lines.length === 0) return campSummary(state.camp.report.filter(inTeam));
   const stopped = lines.filter((line) => line.stop !== null).length;
   const went = lines.length - stopped;
   const parts: string[] = [];

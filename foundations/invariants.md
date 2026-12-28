@@ -175,8 +175,8 @@ game minute by game minute, when they receive the same real-time inputs.
 
 ## simulation-randomness
 
-No file of the simulation draws a random number from any source other than the generator seeded
-from the map run's state.
+No file of the simulation draws a random number from any source other than a generator seeded from
+the map run's state or from the camp seed the game state keeps for a character.
 
 - **Method:** test
 - **Rests on:** none
@@ -1177,7 +1177,7 @@ Every failed step of the backup script — the command in the container, a conta
 
 ## catch-up-state
 
-For the same starting game state and real-time inputs, every character, the chest and the resurrection have the same state after catch-up as after the game runs without a break over the same game minutes with no manual map run going on.
+For the same starting game state and real-time inputs, every character, the chest, the campfire of the camp and the resurrection have the same state after catch-up as after the game runs without a break over the same game minutes with no manual map run going on.
 
 - **Method:** test
 - **Rests on:** none

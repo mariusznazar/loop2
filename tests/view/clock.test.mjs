@@ -450,8 +450,8 @@ test("a death standing on the screen is settled once, at the first reading", () 
   });
 });
 
-// D-207: the saver finds a change by the state's identity, so real time outside a map run may
-// make no new state.
+// D-207: the saver finds a change by the state's identity, so real time outside a map run that ends
+// no game minute may make no new state.
 test("a flush of an unchanged game hands the store the very state it holds, with no events", () => {
   withBothClocks(({ pass }) => {
     const state = createCharacter(newGame(), "Ala").state;
@@ -737,8 +737,9 @@ test("a date turned back passes nothing and the loop clock then runs from the da
   });
 });
 
-// D-242: with no earning loop the clock is set to the reading, so a first earning loop gets a full minute.
-test("an earning loop started by the clock gets a full first minute, and its first run is seeded by the reading it took", () => {
+// D-242: the loop clock runs with no earning loop too, so a first earning loop takes its first minute
+// with the camp, at the loop clock's next whole minute.
+test("an earning loop started by the clock takes its first minute at the loop clock's next whole minute, and its first run is seeded by the reading it took", () => {
   // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   withBothClocks(({ jump }) => {
@@ -747,19 +748,21 @@ test("an earning loop started by the clock gets a full first minute, and its fir
     const clock = startClock(store);
     jump(120_000);
     clock.startLoop({ mapId: "forest", characterId: 2 });
-    // The date gave T0 to the start and T0 + 121 s to the reading of the start of the earning loop.
+    // The date gave T0 to the start and T0 + 121 s to the reading of the start of the earning loop,
+    // which first passed the two whole minutes of the camp.
     const expected = startLoop(
-      state,
+      passLoops(state, T0, T0 + 121_000).state,
       { mapId: "forest", characterId: 2 },
       T0 + 121_000,
     ).state;
     assert.deepEqual(store.state, expected);
     const started = store.state;
     assert.equal(clock.moment(), T0 + 121_000);
-    // The next reading is 59 s later: no minute. The one after it is 60 s later: one whole minute.
-    jump(58_000);
+    // The loop clock stands at T0 + 120 s: the reading at T0 + 179 s passes no minute, the one at
+    // T0 + 180 s one.
+    jump(57_000);
     clock.flush();
-    assert.equal(store.state, started, "59 s are no minute");
+    assert.equal(store.state, started, "T0 + 179 s: no minute yet");
     clock.flush();
     assert.equal(store.state.loops[2].run.minute, 1);
     clock.dispose();
@@ -817,14 +820,28 @@ test("the catch-up spans from the save time to the date it reads, which is the c
   });
 });
 
-test("the catch-up of a game with no earning loop, or one never saved, leaves the very state", () => {
+test("the catch-up of an empty team, or of a game never saved, leaves the very state", () => {
   withBothClocks(() => {
-    for (const state of [savedBefore(twoCharacters(), 600_000), loopingOla()]) {
+    for (const state of [savedBefore(newGame(), 600_000), loopingOla()]) {
       const store = holdingStore(state);
       const clock = startClock(store);
       clock.catchUp();
       assert.equal(store.state, state);
       clock.dispose();
     }
+  });
+});
+
+// D-240, D-242: the characters at the camp work through an absence with no earning loop too.
+test("the catch-up of a game with no earning loop passes the minutes of the camp", () => {
+  // decision: D-242 "The loop clock runs also while no character is in an earning loop."
+  withBothClocks(() => {
+    const state = savedBefore(twoCharacters(), 600_000);
+    const store = holdingStore(state);
+    const clock = startClock(store);
+    clock.catchUp();
+    assert.deepEqual(store.state, catchUp(state, T0 + 1000).state);
+    assert.notDeepEqual(store.state.camp, state.camp);
+    clock.dispose();
   });
 });

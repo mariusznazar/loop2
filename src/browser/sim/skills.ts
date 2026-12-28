@@ -1,6 +1,7 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
 import type { BranchEffect } from "./data/branch-effects.js";
 import { rejudgedAfterBranch } from "./fault-marks.js";
+import { ACTIONS } from "./data/actions.js";
 import {
   ITEMS,
   type ItemId,
@@ -190,6 +191,17 @@ export function pieceNumberBonusOf(
  */
 export function actionTarget(action: Action): ItemId | undefined {
   return action.kind === "gather" ? action.resource : targetItem(action);
+}
+
+/**
+ * The game minutes the data give an action, before the character's skills and tools: its own, or those
+ * of the property of its target that its row names; null where they come from the tile of a step.
+ */
+export function dataMinutes(action: Action): number | null {
+  const { minutes } = ACTIONS[action.kind];
+  if (minutes === null || typeof minutes === "number") return minutes;
+  const target = action as { item?: ItemId; resource?: ItemId };
+  return ITEMS[(target.item ?? target.resource)!][minutes.fromTarget]!.minutes;
 }
 
 /**

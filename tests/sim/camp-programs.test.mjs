@@ -235,7 +235,8 @@ test("a camp program makes every thing that needs no furnace and refuses each th
   const state = team();
   const made = itemTargets("craft");
   const atPlace = made.filter((item) => ITEMS[item].recipe.workplace);
-  assert.ok(atPlace.includes("sword"), "precondition: the sword needs one");
+  for (const item of ["sword", "breastplate", "ironPickaxe"])
+    assert.ok(atPlace.includes(item), `precondition: ${item} needs a furnace`);
   for (const item of made) {
     const action = { kind: "craft", item };
     if (atPlace.includes(item))
@@ -310,12 +311,9 @@ test("the actions whose words speak of a map have words of their own at the camp
       "Wytwarza przedmiot z rzeczy w skrzynce według jego przepisu.",
     ],
   );
-  for (const kind of ["eat", "feedCampfire"])
-    assert.equal(description(kind, "camp"), description(kind, "map"));
-  assert.notEqual(
-    description("lightCampfire", "map"),
-    description("lightCampfire", "camp"),
-  );
+  assert.equal(description("eat", "camp"), description("eat", "map"));
+  for (const kind of ["lightCampfire", "feedCampfire"])
+    assert.notEqual(description(kind, "map"), description(kind, "camp"));
 });
 
 test("a camp program refuses a trip plan", () => {
@@ -488,7 +486,7 @@ test("the kind of a program and both assignments stand in the save and come back
     saveTimeMs: T0,
   };
   const document = JSON.parse(JSON.stringify(savedGame(state)));
-  assert.equal(document.version, 37);
+  assert.equal(document.version, 38);
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);
   assert.deepEqual(rowsOf(loaded.state), rowsOf(state));
@@ -595,6 +593,27 @@ test("the strict load refuses a camp program with an action or a condition outsi
   for (const [name, rule] of Object.entries(rules)) {
     assert.deepEqual(loadedWith(2, rule), { ok: false, reason: "shape" }, name);
     assert.equal(loadedWith(4, rule).ok, true, name);
+  }
+});
+
+// Breaks: a camp program that names a thing of the furnace loaded as it stands.
+test("the strict load refuses a camp program that makes the breastplate or the iron pickaxe, and takes the same rule in a map program", () => {
+  // decision: D-992 "The load of a saved game state refuses, whole, a document with a camp program that holds an action or a condition outside these lists, though the game's data hold it (D-213)."
+  // invariant: save-version
+  for (const item of ["breastplate", "ironPickaxe"]) {
+    const loadedWith = (id) => {
+      const document = JSON.parse(
+        JSON.stringify(savedGame({ ...team(), saveTimeMs: T0 })),
+      );
+      const { program } = document.game.programs.find((row) => row.id === id);
+      program.nextRuleId = 2;
+      program.groups[0].rules = [
+        { id: 1, condition: ALWAYS, action: { kind: "craft", item } },
+      ];
+      return loadSavedGame(document);
+    };
+    assert.deepEqual(loadedWith(2), { ok: false, reason: "shape" }, item);
+    assert.equal(loadedWith(4).ok, true, item);
   }
 });
 

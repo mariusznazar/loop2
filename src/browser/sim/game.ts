@@ -1,3 +1,4 @@
+import { leftCamp, newCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import {
   faultSearch,
@@ -300,6 +301,7 @@ export function newGame(madeAtMs = 0): GameState {
     saveTimeMs: null,
     madeAtMs,
     hints: { shown: [], restored: false },
+    camp: newCamp(),
   };
 }
 
@@ -429,7 +431,7 @@ export function send(
   delete stoppedLoops[characterId];
   return startRun(
     {
-      ...state,
+      ...leftCamp(state, characterId),
       lastSeed: seed,
       stoppedLoops,
       mapPrograms: { ...state.mapPrograms, [characterId]: chosen.id },
@@ -482,14 +484,18 @@ export function restart(state: GameState): GameResult {
  * place either holds; where the program is gone the counts are cleared. A run ended before its
  * completion and a death gives its gear to the character, and its carried items are lost (D-183);
  * at a completion the gear and the bring list went already. The entries of the faults stand as marks
- * beside that program, judged by its saved rules, and go with it (D-305).
+ * beside that program, judged by its saved rules, and go with it (D-305). A completed run also
+ * gives the camp its satiety and nature energy.
  */
 export function end(state: GameState): GameResult {
   const run = requireRun(state, "end");
   const owner = programById(state.programs, run.copy.programId);
+  const back = run.completion
+    ? returnedToCamp(state, run.character.id, run)
+    : state;
   return {
     state: rejudgedFaults({
-      ...state,
+      ...back,
       team: teamAtRunStop(state),
       ruleCounts: owner
         ? reconcileCounts(state.ruleCounts, run.copy.program, owner.program)

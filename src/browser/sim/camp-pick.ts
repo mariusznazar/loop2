@@ -1,0 +1,366 @@
+// What a character at the camp starts next, or why its work stops (D-1004): the camp program cut to
+// what the character can do, the pick of its next action, and the numbers that pick compares with.
+// It writes no marks and no texts, since the catch-up of an absence picks for every character, and it
+// changes nothing given.
+import { startingBody } from "./body.js";
+import { programMayHold } from "./camp-programs.js";
+import { newBackpack } from "./character.js";
+import { ARCHETYPES } from "./data/archetypes.js";
+import { BALANCE } from "./data/balance.js";
+import { CAMPFIRE } from "./data/campfire.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { isGonePart } from "./gone-parts.js";
+import {
+  campfireLightCount,
+  flintLightCount,
+  joinedConditionHolds,
+  natureEnergyCost,
+  type RunView,
+} from "./program.js";
+import { campProgramOf } from "./programs.js";
+import {
+  actionMinutes,
+  actionTarget,
+  dataMinutes,
+  skillsGrowing,
+} from "./skills.js";
+import { backpackToolKind } from "./tools.js";
+import { pieceCount } from "./trip.js";
+import {
+  programInRepertoire,
+  repertoireOf,
+  ruleInRepertoire,
+} from "./understanding.js";
+import type {
+  Action,
+  Camp,
+  CampCharacter,
+  CampStop,
+  Character,
+  GameState,
+  Hex,
+  JoinedCondition,
+  Program,
+  Team,
+} from "./types.js";
+
+/** What the camp as a whole gives a pick: the chest and the common campfire. */
+export type CampStore = Pick<Team, "chest" | "chestPieces"> &
+  Pick<Camp, "campfireMinutes" | "leaveAtLeast">;
+
+/** An action to start with its game minutes, a stop of the work, or neither. */
+export type CampPick = { action: Action; minutes: number } | CampStop | null;
+
+/** The numbers a pick compares satiety, nature energy and the burning time of the campfire with. */
+export type CampPickReads = {
+  satiety: number[];
+  natureEnergy: number[];
+  campfireMinutes: number[];
+};
+
+/**
+ * The camp program assigned to the character, cut to its repertoire as a map program is, save that
+ * „Zasil” stays whatever its archetype (D-560); null with none assigned.
+ */
+export function campProgramFor(
+  state: GameState,
+  character: Character,
+): Program | null {
+  const saved = campProgramOf(state, character.id);
+  if (saved === undefined) return null;
+  const { predispositions } = ARCHETYPES[character.archetypeId];
+  const own = repertoireOf(
+    state.understanding,
+    predispositions,
+    character.skills,
+  );
+  const feeding = repertoireOf(
+    state.understanding,
+    [...predispositions, ...skillsGrowing("feedCampfire")],
+    character.skills,
+  );
+  const cut = programInRepertoire(saved.program, feeding);
+  return {
+    ...cut,
+    groups: cut.groups.map((group) => ({
+      ...group,
+      rules: group.rules.filter(
+        (rule) =>
+          ("kind" in rule.action && rule.action.kind === "feedCampfire") ||
+          ruleInRepertoire(own, rule),
+      ),
+    })),
+  };
+}
+
+const HERE: Hex = { q: 0, r: 0 };
+const NOTHING_HELD = newBackpack();
+
+/**
+ * The camp as the conditions of a program and the end of an action read it: the chest for a backpack
+ * and one campfire.
+ */
+export function campView(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+): RunView {
+  return {
+    tiles: [
+      { col: 0, row: 0, at: HERE, revealed: true, stepMinutes: 1, stock: {} },
+    ],
+    character: {
+      id: character.id,
+      at: HERE,
+      skills: character.skills,
+      traits: character.traits,
+      backpack: { ...NOTHING_HELD, ...store.chest.pieces },
+      backpackPieces: store.chestPieces,
+      gear: character.gear,
+      gearPieces: character.gearPieces,
+      wear: character.wear,
+    },
+    campfires: [{ at: HERE, minutesLeft: store.campfireMinutes }],
+    furnace: null,
+    body: { ...startingBody(), satiety: camp.satiety },
+    natureEnergy: camp.natureEnergy,
+    hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
+    wrap: null,
+    minute: 0,
+    attackCooldownStart: 0,
+    lastCombat: null,
+    // The camp is on no map, so the view holds no map id; no condition of a camp program reads one.
+  } satisfies Omit<RunView, "mapId"> as RunView;
+}
+
+/** A shortage of an item: too few pieces held, or enough but for what the player leaves (D-1008). */
+type Lack = { kind: "leave" | "missing"; item: ItemId };
+
+/** Null where the camp may take `count` pieces and still leave what the player asked to leave. */
+export function lackOf(
+  store: CampStore,
+  item: ItemId,
+  count: number,
+): Lack | null {
+  const held = store.chest.pieces[item] ?? 0;
+  if (count === 0 || held - (store.leaveAtLeast[item] ?? 0) >= count)
+    return null;
+  return { kind: held >= count ? "leave" : "missing", item };
+}
+
+/**
+ * Why a rule that holds cannot start: the stop it would give, or "passed" where it is no stop of the
+ * work, as a lighting of a fire that burns or an action no camp program may hold. Below 30 satiety the stop given is hunger whatever it
+ * holds, so a making is then only refused.
+ */
+export type Refusal = CampStop | "passed" | null;
+
+export function lightingRefusal(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  action: Action,
+): Refusal {
+  if (store.campfireMinutes > 0) return "passed";
+  const struck = action.kind === "flintCampfire";
+  const sticks = (struck ? flintLightCount : campfireLightCount)(
+    character.skills,
+  );
+  const lack =
+    lackOf(store, CAMPFIRE.light.item, sticks) ??
+    (struck ? lackOf(store, backpackToolKind(action.kind)!, 1) : null);
+  if (lack !== null) return { kind: "fire", noEnergy: false };
+  return camp.natureEnergy < natureEnergyCost(action, character.skills)
+    ? { kind: "fire", noEnergy: true }
+    : null;
+}
+
+function makingRefusal(
+  store: CampStore,
+  hungry: boolean,
+  item: ItemId,
+): Refusal {
+  if (hungry) return { kind: "hunger", cause: "other" };
+  if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
+  return materialsRefusal(store, item);
+}
+
+/**
+ * Why the chest does not give the making of `item` its ingredients or take its result: null where it
+ * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-1004).
+ */
+export function materialsRefusal(store: CampStore, item: ItemId): Refusal {
+  const { uses } = ITEMS[item].recipe!;
+  const lacks = uses.map((use) => lackOf(store, use.item, use.count));
+  const left = lacks.find((lack) => lack?.kind === "leave");
+  if (left) return left;
+  const used = uses.reduce((sum, use) => sum + use.count, 0);
+  if (pieceCount(store.chest.pieces) - used + 1 > BALANCE.chestCapacity)
+    return { kind: "full" };
+  return lacks.find((lack) => lack !== null) ?? null;
+}
+
+function refusalOf(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  hungry: boolean,
+  action: Action,
+): Refusal {
+  // The program check keeps such an action out of a camp program (D-992); one here yields to the next rule.
+  if (!programMayHold("camp", action)) return "passed";
+  switch (action.kind) {
+    case "eat":
+      return lackOf(store, action.item, 1);
+    case "lightCampfire":
+    case "flintCampfire":
+      return lightingRefusal(store, character, camp, action);
+    case "feedCampfire":
+      return store.campfireMinutes <= 0
+        ? { kind: "fire", noEnergy: false }
+        : lackOf(store, action.item, 1);
+    case "craft":
+      return makingRefusal(store, hungry, action.item);
+    default:
+      return null;
+  }
+}
+
+/** The action with its game minutes by the character's skills and the tools of the chest and gear. */
+function starting(
+  store: CampStore,
+  character: Character,
+  action: Action,
+): { action: Action; minutes: number } {
+  return {
+    action,
+    minutes: actionMinutes(
+      dataMinutes(action)!,
+      action.kind,
+      character.skills,
+      actionTarget(action),
+      {
+        gear: character.gear,
+        gearPieces: character.gearPieces,
+        backpackPieces: store.chestPieces,
+      },
+    ),
+  };
+}
+
+/** The order in which the reasons of a stop are named, the first standing for all. */
+const RANKS: readonly CampStop["kind"][] = [
+  "hunger",
+  "fire",
+  "leave",
+  "full",
+  "missing",
+];
+
+/** Why a hungry character eats nothing by its program. */
+function hungerOf(store: CampStore, program: Program): CampStop {
+  const meals = program.groups.flatMap((group) =>
+    group.rules.flatMap(({ action }) =>
+      "kind" in action && action.kind === "eat" ? [action.item] : [],
+    ),
+  );
+  if (meals.length === 0) return { kind: "hunger", cause: "noRule" };
+  const served = meals.some((item) => lackOf(store, item, 1) === null);
+  return { kind: "hunger", cause: served ? "other" : "noFood" };
+}
+
+/**
+ * A character with no camp program eats by itself when hungry (D-1004): the food the setting lets go of
+ * which the chest holds the most, at a tie the first in the order of the item data.
+ */
+function eatingByItself(
+  store: CampStore,
+  character: Character,
+  hungry: boolean,
+): CampPick {
+  if (!hungry) return null;
+  let most: ItemId | undefined;
+  for (const item of Object.keys(ITEMS) as ItemId[])
+    if (
+      ITEMS[item].food !== undefined &&
+      lackOf(store, item, 1) === null &&
+      (most === undefined ||
+        store.chest.pieces[item]! > store.chest.pieces[most]!)
+    )
+      most = item;
+  return most === undefined
+    ? { kind: "hunger", cause: "noFood" }
+    : starting(store, character, { kind: "eat", item: most });
+}
+
+/**
+ * The first rule of `program`, the one `campProgramFor` gives, whose conditions hold and that can
+ * start. Where none starts, the stop is the first reason by `RANKS` of the rules that held, and
+ * neither where no rule held or only a burning fire refused.
+ */
+export function campPick(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  program: Program | null,
+): CampPick {
+  const hungry = camp.satiety < BALANCE.body.starvingBelow;
+  if (program === null) return eatingByItself(store, character, hungry);
+  const view = campView(store, character, camp);
+  let stop: CampStop | null = null;
+  let noEnergy = false;
+  for (const group of program.groups) {
+    if (!joinedConditionHolds(view, group.condition)) continue;
+    for (const { condition, action } of group.rules) {
+      if (isGonePart(action) || !joinedConditionHolds(view, condition))
+        continue;
+      const refusal = refusalOf(store, character, camp, hungry, action);
+      if (refusal === null) return starting(store, character, action);
+      if (refusal === "passed") continue;
+      if (refusal.kind === "fire") noEnergy ||= refusal.noEnergy;
+      if (
+        stop === null ||
+        RANKS.indexOf(refusal.kind) < RANKS.indexOf(stop.kind)
+      )
+        stop = refusal;
+    }
+  }
+  if (stop === null) return null;
+  if (hungry) return hungerOf(store, program);
+  return stop.kind === "fire" ? { kind: "fire", noEnergy } : stop;
+}
+
+/**
+ * Every number `campPick` compares satiety, nature energy and the burning time with, so that a
+ * standing character needs a new pick only after one of them is crossed.
+ */
+export function campPickReads(
+  program: Program | null,
+  character: Character,
+): CampPickReads {
+  const reads: CampPickReads = {
+    satiety: [BALANCE.body.starvingBelow],
+    natureEnergy: [],
+    // The campfire burns or not: below 1 minute it is extinguished.
+    campfireMinutes: [1],
+  };
+  const read = (condition: JoinedCondition) => {
+    if (isGonePart(condition)) return;
+    if (!("kind" in condition)) condition.parts.forEach(read);
+    else if (condition.kind === "satietyBelow")
+      reads.satiety.push(condition.value);
+    else if (condition.kind === "natureEnergyBelow")
+      reads.natureEnergy.push(condition.value);
+    else if (condition.kind === "campfireLeftBelow")
+      reads.campfireMinutes.push(condition.value);
+  };
+  for (const group of program?.groups ?? []) {
+    read(group.condition);
+    for (const { condition, action } of group.rules) {
+      read(condition);
+      if ("kind" in action && action.kind === "lightCampfire")
+        reads.natureEnergy.push(natureEnergyCost(action, character.skills));
+    }
+  }
+  return reads;
+}

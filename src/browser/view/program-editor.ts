@@ -360,7 +360,7 @@ export function withAction(
  * The items an action with an item target takes on its switch, in the data's order: those the pick
  * shows open, the first of which the switch writes (D-289); where every target stands greyed, the
  * items the Understanding holds, as before. Outside a map run the pick greys none, so this is
- * `offeredItems`. A camp program takes none it may not hold (D-996). Pure.
+ * `offeredItems`. A camp program takes none it may not hold (D-992). Pure.
  */
 export function switchItems(
   state: GameState,

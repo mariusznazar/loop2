@@ -281,10 +281,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 37);
+  assert.equal(SAVED_GAME_VERSION, 38);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    32, 33, 34, 35, 36,
+    32, 33, 34, 35, 36, 37,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -1703,7 +1703,7 @@ test("the states of an earning loop's start and of the merge of its map run, and
 
 // Catches a map run whose generator of extraction starts from another stream or from no seed.
 test("a map run starts the generator of extraction from its seed", () => {
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
   for (const seed of [1, 77, 204219582]) {
     const { run } = newMapRun(MAPS.forest, seed, KICKING, {
       mapId: "forest",

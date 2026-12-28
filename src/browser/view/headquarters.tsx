@@ -2,8 +2,8 @@
  * The screen Siedziba (D-502, D-282, D-276, D-287, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447,
  * D-184, D-330, D-389, D-27): at the top, over the title and the tabs, the picture band, a picture of the
  * campfire, the chest and the characters at the camp (`camp.tsx`); under it the title „Siedziba” with one
- * sentence under it that says what the place is; while the report on earning loops holds a line, the row
- * of its sentence that counts the earning loops, with „Zamknij”; the bar of the tabs „Drużyna” and
+ * sentence under it that says what the place is; while the report after being away holds a line, the row
+ * of its sentence, which counts the earning loops or speaks of the camp (D-1009), with „Zamknij”; the bar of the tabs „Drużyna” and
  * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
  * a section in it; and, last on the screen, the link „Autorzy grafiki”, which opens the credits of the
  * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
@@ -24,8 +24,8 @@
  * `update(props)`, `focus()`, `enter()`, `leave()` and `dispose()`. The page calls them from an event
  * handler or the continuation of an answer, never from render or an effect. The screen performs nothing
  * itself: its acts go to the page through `controls`, which turns them into the simulation's calls.
- * The texts come from the pure functions of `team-lines.ts`, `character-status.ts` and
- * `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
+ * The texts come from the pure functions of `team-lines.ts`, `character-status.ts`, which takes the
+ * line of a character at the camp from `camp-lines.ts`, and `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
  * is imported.
  *
  * Each entering of Siedziba opens „Drużyna”: the entry tells the screen of an entering with `enter()`,
@@ -47,8 +47,9 @@ import {
   CHEST_FULL_TEXT,
   reportChestFull,
   reportSummary,
+  type ReportSummary,
 } from "./away-report.js";
-import { statusLine } from "./character-status.js";
+import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { Camp } from "./camp.js";
 import { ChestGrid } from "./chest-grid.js";
@@ -86,7 +87,7 @@ export type HeadquartersControls = {
   create: (name: string, archetype: ArchetypeId) => void;
   /** Stops a character's earning loop at once. */
   stop: (characterId: CharacterId) => void;
-  /** Closes the whole report on earning loops (D-246). */
+  /** Closes the whole report after being away (D-246, D-1009). */
   closeReport: () => void;
   /** Takes the practice waiting at a character's earning loop with „Odbierz” (D-189). */
   takePractice: (characterId: CharacterId) => void;
@@ -94,6 +95,8 @@ export type HeadquartersControls = {
   discardCounted: (item: ItemId, count: number) => void;
   /** Throws the piece the player saw out of the chest (D-984). */
   discardPiece: (chosen: PieceChoice) => void;
+  /** Sets how many pieces of a kind the camp leaves in the chest (D-1008). */
+  setLeave: (item: ItemId, count: number) => void;
 };
 
 export type HeadquartersOptions = {
@@ -202,15 +205,22 @@ function teamCounter(count: number): string {
 }
 
 type ReportProps = {
-  state: Pick<GameState, "awayReport" | "team">;
+  state: Pick<GameState, "awayReport" | "team" | "camp">;
   onClose: () => void;
   sectionRef: RefObject<HTMLElement | null>;
 };
 
+/** The role the sentence of the report stands in, as its class. */
+function toneOf({ danger, warning }: ReportSummary): string {
+  if (danger) return "danger";
+  return warning ? "warning" : "positive";
+}
+
 /**
- * The row of the report on earning loops above the tabs (D-246): the sentence that counts the earning
- * loops, in `danger` where one stopped and in `positive` otherwise, „Skrzynka jest pełna.” in `warning`
- * where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the
+ * The row of the report above the tabs (D-246, D-1009): the sentence that counts the earning loops, in
+ * `danger` where one stopped and in `positive` otherwise, or with lines of the camp alone the sentence
+ * of the camp, in `warning` where its work stood and in `positive` otherwise, „Skrzynka jest pełna.” in
+ * `warning` where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the
  * report stand in the cards of their characters. The row stays in the page, hidden and empty, while
  * the report holds no line.
  */
@@ -224,13 +234,7 @@ function AwayReport({ state, onClose, sectionRef }: ReportProps) {
     >
       {summary === null ? null : (
         <>
-          <p
-            className={
-              summary.danger
-                ? "away-report-summary danger"
-                : "away-report-summary positive"
-            }
-          >
+          <p className={`away-report-summary ${toneOf(summary)}`}>
             {summary.text}
           </p>
           {reportChestFull(state.team.chest) ? (
@@ -393,7 +397,9 @@ function HeadquartersView({
               <ChestGrid
                 chest={chest}
                 pieces={state.team.chestPieces}
+                leaveAtLeast={state.camp.leaveAtLeast}
                 focusTab={focusChosenTab}
+                onLeave={controls.setLeave}
                 onDiscardCounted={controls.discardCounted}
                 onDiscardPiece={controls.discardPiece}
               />
@@ -415,9 +421,20 @@ type Drawn = {
   runCharacter: CharacterId | null;
   /** The line its card shows of that map run, with its minute and its end (D-447), or null. */
   runLine: string | null;
+  /**
+   * The lines of the characters at the camp. The camp's state changes every game minute, these only
+   * where a card says something else (D-447).
+   */
+  campLines: string;
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
+  /**
+   * The lines of the camp in the report, and the numbers to leave, which the words of a stop name and
+   * the details of a thing of the chest show.
+   */
+  campReport: GameState["camp"]["report"];
+  leaveAtLeast: GameState["camp"]["leaveAtLeast"];
   /** The plaque of the resurrection with its explanation, as the moment gives it. */
   plaque: string;
 };
@@ -429,22 +446,45 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     runCharacter: state.run?.character.id ?? null,
     runLine:
       state.run === null ? null : statusLine(state, state.run.character.id),
+    campLines: JSON.stringify(
+      state.team.characters
+        .filter(({ id }) => inCamp(state, id))
+        .map(({ id }) => statusLine(state, id)),
+    ),
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
     awayReport: state.awayReport,
+    campReport: state.camp.report,
+    leaveAtLeast: state.camp.leaveAtLeast,
     plaque: JSON.stringify(resurrectionPlaque(state.team, nowMs)),
   };
 }
 
+/**
+ * Whether two teams hold the same: every minute of the camp makes a new team of the same characters
+ * and chest.
+ */
+function sameTeam(one: Team, other: Team): boolean {
+  return (Object.keys(one) as (keyof Team)[]).every((key) =>
+    key === "characters"
+      ? one.characters.length === other.characters.length &&
+        one.characters.every((own, index) => own === other.characters[index])
+      : one[key] === other[key],
+  );
+}
+
 function sameDrawn(one: Drawn, other: Drawn): boolean {
   return (
-    one.team === other.team &&
+    sameTeam(one.team, other.team) &&
     one.archetypes === other.archetypes &&
     one.runCharacter === other.runCharacter &&
     one.runLine === other.runLine &&
+    one.campLines === other.campLines &&
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
+    one.campReport === other.campReport &&
+    one.leaveAtLeast === other.leaveAtLeast &&
     one.plaque === other.plaque
   );
 }
@@ -455,9 +495,10 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the plaque of the resurrection, nor the line of the manual map run its card shows, draws
- * nothing, so a reading of the clock within a game minute costs the screen nothing. The element takes focus when the page gives it, and stands outside the keyboard's
- * order otherwise.
+ * nor the plaque of the resurrection, nor a line a card shows of the manual map run or of the camp,
+ * draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
+ * the screen nothing. The element takes focus when the page gives it, and stands outside the
+ * keyboard's order otherwise.
  */
 export function createHeadquarters(options: HeadquartersOptions): Headquarters {
   const element = document.createElement("div");
