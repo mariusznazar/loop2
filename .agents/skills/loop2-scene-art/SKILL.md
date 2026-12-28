@@ -291,8 +291,9 @@ does.
 a pixel.
 
 Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement (D-720). Actions may share
-a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź” and „Idź — ognisko”
-go in the ordinary step, the sheet `run`, with the weapon in the hand and no other thing. A new action adds its row in `DOING_PLAYS`,
+a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź”, „Idź — ognisko”
+and „Idź — piec” go in the ordinary step, the sheet `run`, with the weapon in the hand and no other
+thing. A new action adds its row in `DOING_PLAYS`,
 under the kind of the action, and, where no movement of the data suits it:
 
 1. a described movement in `DOING_MOVEMENTS`, with `still` naming an image that shows the thing in the
@@ -426,8 +427,9 @@ and names a row whose still picture another row shows.
 
 A weapon is an item of `ITEMS` with `weapon` and a row of `WEAPON_THINGS` under the same identifier, its straight
 and its slanted drawing in two cells of `assets/sprites/held-weapons.png`: append them to the sheet and
-raise `frames` of `HELD_WEAPONS` in `src/browser/sim/data/held-things.ts`. „Uderz” holds the very weapon it
-strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line. A
+raise `frames` of `HELD_WEAPONS` in `src/browser/sim/data/held-things.ts`. The sword alone stands apart,
+in `assets/sprites/held-sword.png` (`HELD_SWORD` in the same file), held by its hilt (D-540). „Uderz”
+holds the very weapon it strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line. A
 thrown weapon flies from the hand where the last image that shows it ends, also with no other line.
 In every other movement that leaves the hand free, and standing, going and dying, the character holds it by
 the poses the data give for all weapons ("The weapon hand of a movement" above), so a new weapon adds a pose
@@ -553,7 +555,8 @@ of the pack's pictures; those of the other kinds of place are the game's own dra
   kinds from the files `landscape-*.ts`.
 - A map names its kind, its layout, its `time` and its `weather` (`src/browser/sim/data/maps.ts`, and
   for the order maps `src/browser/sim/data/map-rows-orders.ts`, for the maps with ore
-  `src/browser/sim/data/map-rows-ore.ts`); a rung takes the kind of the map that
+  `src/browser/sim/data/map-rows-ore.ts`, for the maps with a furnace
+  `src/browser/sim/data/map-rows-furnace.ts`); a rung takes the kind of the map that
   opens it and names the other three (D-620). No two maps of one kind have the same time together with
   the same weather (D-621).
 - The colours and strengths are tokens of `src/browser/tokens.css`, which
@@ -578,17 +581,21 @@ on the opaque pixels:
   side of the clearing;
 - every element lies whole in the frame, except by the edges `mayLeave` gives its picture, and at
   least a tenth of each standing thing and far strip shows;
-- a layout holds pictures of its own kind alone, and every picture of a kind stands in some layout.
+- a layout holds pictures of its own kind alone, and every picture of a kind stands in some layout;
+- in the layout of a map with a furnace, no standing thing and no wall takes a column of the place
+  where the scene draws it, `SCENE_FURNACE` in `src/browser/sim/data/scene.ts`, whose picture is
+  `assets/sprites/furnace.png`; a far strip may lie behind it.
 
 A layout that cannot keep the room without losing what its kind shows is named in `ROOM_EXCEPTIONS`
 of that file. That nothing looks like a prop to gather no test holds: look for it on the screenshot.
 
 ### A new layout or a new kind
 
-In the kind `slope` no layout is free: `slope1` to `slope7` each belong to a map. Its maps take these
-pairs of time and weather (D-621): `morning` with `lightSnow`, `afternoon` with `overcast`, `noon` with
-`heavySnow`, `sunset` with `clear`, `dusk` with `fog`, `noon` with `overcast` and `sunset` with
-`overcast`; every other pair is free.
+In the kind `slope` no layout is free: `slope1` to `slope8` each belong to a map, `slope8` to
+„Zbocze — stary piec”. Its maps take these pairs of time and weather (D-621): `morning` with
+`lightSnow`, `afternoon` with `overcast`, `noon` with `heavySnow`, `sunset` with `clear`, `dusk` with
+`fog`, `noon` with `overcast`, `sunset` with `overcast` and `morning` with `overcast`; every other pair
+is free.
 
 A layout: its key in `LANDSCAPE_LAYOUTS`, its entry in the table of layouts of its kind's file
 (`forest1` stands in

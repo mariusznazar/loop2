@@ -149,7 +149,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (59 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (60 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -311,9 +311,9 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   aims at its ingredients by the recipes, down to things of another make, and after the stock runs the
   instrument makes the thing from them, before it puts the gear on, with the numbers of the middle of
   its kind, with no branch and no chance. A stock short of an ingredient gives no thing, and the slot
-  stays empty. A craftsman's character gets its things so on every map, from the stock and, for a
-  flint, his one stone. The mage gets them only on the maps that stand after the craftsman's meeting map
-  in the order of the maps' data: on that map and before it the instrument neither gathers for the thing
+  stays empty. A craftsman's character gets its things so on every map, save a thing made at a
+  place of work (below), from the stock and, for a flint, his one stone. The mage gets them only on
+  the maps that stand after the craftsman's meeting map in the order of the maps' data: on that map and before it the instrument neither gathers for the thing
   nor makes it for him, and its slot and its entry of „Zabierz” stay empty (D-438). The comparison of a
   map of the mage with its opener takes the opener's stock, so it goes without the things where the
   opener is the meeting map or stands before it. A thing made at a place of work, as the sword at the
@@ -341,7 +341,8 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
   program names, made from the chest and enchanted where it names an enchantment and the chest holds a
-  fang; a mage's candidate only where its map stands after the meeting map.
+  fang; a mage's candidate only where its map stands after the meeting map, and a thing made at a place
+  of work, for either archetype, only where its map stands after the first map with that place (D-999).
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -422,7 +423,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 39 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 40 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -826,7 +827,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 39 maps and 59 programs, so expect more. `progression` over every map of that set, on
+game now has 40 maps and 60 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
