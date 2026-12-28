@@ -10653,7 +10653,7 @@ A catch-up that takes longer than half a second shows „Przeliczam zdarzenia”
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-07 · derives from D-22 · derives from D-242 · derives from D-995 · narrows D-409
+- **Relations:** derives from D-07 · derives from D-22 · derives from D-242 · derives from D-995
 - **Verification:** invariants: catch-up-state.
 - **Origin:** none
 
