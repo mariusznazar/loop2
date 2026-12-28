@@ -422,6 +422,26 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       x: 1760,
       y: 72,
     },
+    {
+      id: "slopeLong",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 1900,
+      y: 124,
+    },
+    {
+      id: "slopeForge",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 2040,
+      y: 72,
+    },
   ]);
 });
 

@@ -67,8 +67,8 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   );
   assert.deepEqual(result.regions[1], {
     region: "Zbocze",
-    header: "Zbocze · 0 z 13",
-    count: "· 0 z 13",
+    header: "Zbocze · 0 z 15",
+    count: "· 0 z 15",
     rows: [
       {
         id: "slope",
@@ -83,7 +83,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         ],
       },
     ],
-    empty: 12,
+    empty: 14,
   });
   const ropeData = {
     ...MAPS,
@@ -123,7 +123,7 @@ test("importing the catalog touches no DOM", () => {
 
 // D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
 // in the data, a region with no open map included, which holds empty places alone, one for each of its maps
-// not yet opened (nineteen maps of Las, thirteen of Zbocze and eight of Pustkowie in the data; none of the last two
+// not yet opened (nineteen maps of Las, fifteen of Zbocze and eight of Pustkowie in the data; none of the last two
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
@@ -142,10 +142,10 @@ test("„Postęp” gives every region of the data with its heading, a region wi
     },
     {
       region: "Zbocze",
-      header: "Zbocze · 0 z 13",
-      count: "· 0 z 13",
+      header: "Zbocze · 0 z 15",
+      count: "· 0 z 15",
       rows: [],
-      empty: 13,
+      empty: 15,
     },
     {
       region: "Pustkowie",
@@ -448,15 +448,15 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ["forestPack2", false],
     ],
   );
-  assert.equal(postep.regions[1].header, "Zbocze · 0 z 13");
+  assert.equal(postep.regions[1].header, "Zbocze · 0 z 15");
   assert.deepEqual(
     postep.regions[1].rows.map((row) => [row.id, row.solved]),
     [["slope", false]],
   );
   assert.equal(
     postep.regions[1].empty,
-    12,
-    "the twelve maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
+    14,
+    "the fourteen maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
   );
   assert.equal(postep.regions[2].header, "Pustkowie · 0 z 8");
   assert.deepEqual(
@@ -474,7 +474,7 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
 // Las — wyręb after Las — głębiej IV, Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze.
 // With each opener solved, the walls, Martwa strefa, which Las — jar opens, and the four order maps, which
 // Zbocze opens, stand on „Postęp” as open maps; the empty places left are the maps not yet opened of each
-// region: five in Las, seven in Zbocze (Zbocze — żleb, which slope opens, among its open maps) and four in Pustkowie. Catches a wall or an order put at the end of
+// region: five in Las, nine in Zbocze (Zbocze — żleb, which slope opens, among its open maps) and four in Pustkowie. Catches a wall or an order put at the end of
 // its region where D-466 puts it elsewhere, or in another region.
 // The opening after the wrong map is caught by the rung test above, which counts the empty places.
 test("„Postęp” shows the three walls in their regions, each right after its opener, in the data's order", () => {
@@ -500,13 +500,13 @@ test("„Postęp” shows the three walls in their regions, each right after its
   assert.equal(postep.counter, "11 rozwiązanych z 24 poznanych");
   assert.deepEqual(
     postep.regions.map((region) => region.header),
-    ["Las · 9 z 19", "Zbocze · 1 z 13", "Pustkowie · 1 z 8"],
+    ["Las · 9 z 19", "Zbocze · 1 z 15", "Pustkowie · 1 z 8"],
   );
   assert.deepEqual(
     postep.regions.map((region) => [region.region, region.count]),
     [
       ["Las", "· 9 z 19"],
-      ["Zbocze", "· 1 z 13"],
+      ["Zbocze", "· 1 z 15"],
       ["Pustkowie", "· 1 z 8"],
     ],
   );
@@ -542,7 +542,7 @@ test("„Postęp” shows the three walls in their regions, each right after its
   );
   assert.deepEqual(
     postep.regions.map((region) => region.empty),
-    [5, 7, 4],
+    [5, 9, 4],
   );
 });
 
