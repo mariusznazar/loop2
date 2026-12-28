@@ -150,7 +150,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (60 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (62 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -267,7 +267,10 @@ that map and on every map after it in the order of the data, so a program writte
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
 counts every program of the archetype. The reference program written for „Zbocze — stary piec” is
 `slopeFurnaceSword`, of the craftsman: he goes in with the pickaxe, stones to sharpen it, the rope of
-the sword, sticks and berries, keeps the furnace burning and makes the sword at it.
+the sword, sticks and berries, keeps the furnace burning and makes the sword at it. Those written for
+„Zbocze — długi stok” are `slopeLongSwords`, with the pickaxe, and `slopeLongIronSwords`, the same
+program with the iron pickaxe: he camps by the ore, sharpens the pickaxe and makes two swords at the
+furnace, one after the other.
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -828,7 +831,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 42 maps and 60 programs, so expect more. `progression` over every map of that set, on
+game now has 42 maps and 62 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

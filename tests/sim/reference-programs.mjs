@@ -12,6 +12,10 @@ export const temperatureBelow = (value) => ({
   kind: "temperatureBelow",
   value,
 });
+const temperatureAtLeast = (value) => ({
+  ...temperatureBelow(value),
+  opposite: true,
+});
 export const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 export const energyBelow = (value) => ({ kind: "natureEnergyBelow", value });
 export const healthBelow = (value) => ({ kind: "healthBelow", value });
@@ -36,6 +40,8 @@ export const fireLeftBelow = (value) => ({
   value,
 });
 export const awayFromFire = { kind: "awayFromCampfire" };
+const atFire = { ...awayFromFire, opposite: true };
+const fireBurns = { ...fireLeftBelow(1), opposite: true };
 export const emptyPlace = (place) => ({ kind: "emptyPlace", place });
 /** A list of two or more conditions that all have to hold, and one of which any has to. */
 export const all = (...parts) => ({ connective: "all", parts });
@@ -1974,6 +1980,122 @@ export const slopeFurnaceSword = program({
 });
 
 /**
+ * For „Zbocze — długi stok”, which asks for two swords of an ore that lies far from the furnace: he goes in
+ * with `pickaxe` in his hand and five stones for it, the ropes of the swords, a club and the sticks of one
+ * campfire. He sets that campfire where ore lies and goes back to it when cold, since the furnace is too
+ * far for that: „Sucha hubka” lights it with no stick, and a berry eaten by it gives the warm meal. He
+ * extracts only with a stone in the backpack, so that the pickaxe never breaks, and takes the six pieces
+ * of one sword to the furnace at a time, since the way with twelve solves far fewer map runs.
+ */
+const longSlopeSwords = (pickaxe) => {
+  const lacksSword = itemBelow("sword", 2);
+  const forgeUnfuelled = all(furnaceLeftBelow(40), itemBelow("stick", 2));
+  return program({
+    take: [
+      ["flint", 1],
+      ["rope", 2],
+      ["club", 1],
+      ["stone", 5],
+      ["stick", 6],
+      ["berry", 5],
+    ],
+    groups: [
+      {
+        name: "Walka",
+        rules: [
+          [always, strikeWith("club")],
+          [opponentBelow(100), equip("club")],
+          ...TOOL_FIGHT,
+        ],
+      },
+      {
+        name: "Jedzenie",
+        rules: [
+          [satietyBelow(45), eat],
+          [all(satietyBelow(80), atFire, fireBurns), eat],
+        ],
+      },
+      {
+        name: "Miejsce w plecaku",
+        rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
+      },
+      {
+        name: "Kilof",
+        when: lacksSword,
+        rules: [
+          [itemAtLeast(pickaxe, 1), equip(pickaxe)],
+          [always, sharpen(pickaxe)],
+        ],
+      },
+      {
+        name: "Miejsce na ognisko",
+        when: all(itemAtLeast("stick", 6), awayFromFire, fireLeftBelow(1)),
+        rules: [
+          [always, explore],
+          [all(hereBelow("ore", 1), temperatureAtLeast(36.2)), wander],
+          [always, craftFire],
+        ],
+      },
+      {
+        name: "Zimno",
+        when: temperatureBelow(36.2),
+        rules: [
+          [always, flintFire],
+          [temperatureBelow(35.9), walkToFire],
+        ],
+      },
+      {
+        name: "Głód",
+        when: all(satietyBelow(60), itemBelow("berry", 1)),
+        rules: [gather("berry"), walkTo("berry"), explore, wander].map(
+          (action) => [always, action],
+        ),
+      },
+      {
+        name: "Miecz",
+        when: all(lacksSword, itemAtLeast("ore", 6)),
+        rules: [
+          ...sticksWhile(forgeUnfuelled),
+          [always, walkToFurnace],
+          [always, lightFurnace],
+          [furnaceLeftBelow(40), feedFurnace],
+          [always, craft("sword")],
+        ],
+      },
+      { name: "Jagody", rules: [[itemBelow("berry", 4), gather("berry")]] },
+      {
+        name: "Ruda",
+        when: all(lacksSword, itemBelow("ore", 6)),
+        rules: [
+          [itemBelow("stone", 2), gather("stone")],
+          [itemAtLeast("stone", 1), chip("ore")],
+          [always, explore],
+          [itemBelow("stone", 1), walkTo("stone")],
+          [itemBelow("stone", 1), wander],
+          [always, walkTo("ore")],
+          [always, wander],
+        ],
+      },
+      {
+        name: "Obóz",
+        rules: [
+          [itemBelow("berry", 2), walkTo("berry")],
+          [always, explore],
+          [itemBelow("berry", 2), wander],
+          [always, walkToFire],
+        ],
+      },
+    ],
+  });
+};
+
+/** `longSlopeSwords` with the pickaxe. */
+export const slopeLongSwords = longSlopeSwords("pickaxe");
+
+/** `longSlopeSwords` with the iron pickaxe, which only lasts longer (D-953). */
+export const slopeLongIronSwords = longSlopeSwords("ironPickaxe");
+
+/**
  * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
  * from the chest: a mage who strikes with a club, makes bandages from the moss of the map and holds up to
  * `full` of them. He dresses before he gathers stock: below 70 health while he holds the full number, so
@@ -2109,6 +2231,8 @@ export const REFERENCE_PROGRAMS = {
   slopeGullyOre,
   slopeGullyNineOre,
   slopeFurnaceSword,
+  slopeLongSwords,
+  slopeLongIronSwords,
   deadZoneSevenBandages,
   deadZoneTenBandages,
 };
@@ -2179,6 +2303,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeGullyOre: "slopeGully",
   slopeGullyNineOre: "slopeGully2",
   slopeFurnaceSword: "slopeFurnace",
+  slopeLongSwords: "slopeLong",
+  slopeLongIronSwords: "slopeLong",
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
 };
@@ -2246,9 +2372,25 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeGullyOre: "craftsman",
   slopeGullyNineOre: "craftsman",
   slopeFurnaceSword: "craftsman",
+  slopeLongSwords: "craftsman",
+  slopeLongIronSwords: "craftsman",
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
 };
+
+/** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
+const longSlopeNeeds = (pickaxe) => ({
+  branches: [
+    "longStep",
+    "keenEye",
+    "fullHand",
+    "warmMeal",
+    "strongerStrike",
+    "slowFlint",
+    "dryTinder",
+  ],
+  gear: [pickaxe, "hideCarrier", "leatherTunic", "fiberCap", "fiberLeggings"],
+});
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
@@ -2325,6 +2467,8 @@ export const REFERENCE_PROGRAM_NEEDS = {
       "fiberLeggings",
     ],
   },
+  slopeLongSwords: longSlopeNeeds("pickaxe"),
+  slopeLongIronSwords: longSlopeNeeds("ironPickaxe"),
   deadZoneSevenBandages: {
     branches: ["strongerStrike", "quickMeal"],
     gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
