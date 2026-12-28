@@ -128,11 +128,13 @@ const ENTRIES = [
   { kind: "item", id: "leatherTunic", name: "kaftan ze skóry" },
   { kind: "item", id: "furTunic", name: "kaftan z futra" },
   { kind: "item", id: "hideShield", name: "tarcza ze skóry" },
+  { kind: "item", id: "breastplate", name: "napierśnik" },
   { kind: "item", id: "stoneHatchet", name: "toporek" },
   { kind: "item", id: "flint", name: "krzesiwo" },
   { kind: "item", id: "hideCarrier", name: "nosidło ze skóry" },
   { kind: "item", id: "ore", name: "ruda" },
   { kind: "item", id: "pickaxe", name: "kilof" },
+  { kind: "item", id: "ironPickaxe", name: "żelazny kilof" },
   { kind: "item", id: "whetstone", name: "osełka" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
   {

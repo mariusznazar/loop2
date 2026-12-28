@@ -200,7 +200,7 @@ test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4
   );
 });
 
-test("the hatchet and the pickaxe carry the mark of sharpening: 10 and 20 uses given back for 1 stone", () => {
+test("the hatchet and the two pickaxes carry the mark of sharpening: 10, 20 and 20 uses given back for 1 stone", () => {
   // decision: D-561 "The bought branch „Ostrzenie” of „Wytwarzanie narzędzi” opens „Naostrz — {narzędzie}”, whose targets are the items the game's data mark for sharpening, the hatchet and the pickaxe."
   // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561)."
   assert.deepEqual(ITEMS[HATCHET].sharpen, {
@@ -211,13 +211,18 @@ test("the hatchet and the pickaxe carry the mark of sharpening: 10 and 20 uses g
     uses: { item: STONE, count: 1 },
     wear: 20,
   });
+  // decision: D-953 "The iron pickaxe, „żelazny kilof”, takes ore and is sharpened (D-561) as the pickaxe does"
+  assert.deepEqual(ITEMS.ironPickaxe.sharpen, {
+    uses: { item: STONE, count: 1 },
+    wear: 20,
+  });
   assert.equal(ITEMS.flint.sharpen, undefined);
   assert.equal(ITEMS.whetstone.sharpen, undefined);
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].sharpen !== undefined),
-    [HATCHET, PICKAXE],
+    [HATCHET, PICKAXE, "ironPickaxe"],
   );
-  assert.deepEqual(itemTargets("sharpen"), [HATCHET, PICKAXE]);
+  assert.deepEqual(itemTargets("sharpen"), [HATCHET, PICKAXE, "ironPickaxe"]);
 });
 
 test("the program takes the hatchet as the target of „Naostrz” and refuses the flint", () => {

@@ -908,16 +908,20 @@ test("the actions of the furnace carry their groups, labels, status texts, times
   });
 });
 
-test("the sword alone is reforged, into 3 pieces of ore", () => {
+test("the sword, the breastplate and the iron pickaxe alone are reforged, into 3, 3 and 2 pieces of ore", () => {
   const reforged = Object.entries(ITEMS)
     .filter(([, row]) => row.reforge !== undefined)
     .map(([id, row]) => [id, row.reforge]);
   assert.deepEqual(reforged, [
     ["sword", { returns: { item: "ore", count: 3 } }],
+    ["breastplate", { returns: { item: "ore", count: 3 } }],
+    ["ironPickaxe", { returns: { item: "ore", count: 2 } }],
   ]);
 });
 
 test("the conditions of the furnace take the directions, the unit and the range of those of the campfire", () => {
+  // decision: D-376 "„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”"
+  // decision: D-994 "The condition „Czas palenia pieca” reads from any tile the minutes of burning the furnace of the map has left, 0 for a cold one, for embers (D-995) and for a map with none, and takes the numbers of „Czas palenia ogniska” (D-376)."
   // The unit, the range and the step written out from the campfire's two conditions (D-376).
   assert.deepEqual(withoutPinnedWords(CONDITIONS.furnaceLeftBelow), {
     label: "Czas palenia pieca",
@@ -1415,7 +1419,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe and the whetstone, with their words and their uses", () => {
+test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe, the whetstone, the breastplate and the iron pickaxe, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1447,10 +1451,12 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "breastplate",
     "stoneHatchet",
     "flint",
     "ore",
     "pickaxe",
+    "ironPickaxe",
     "whetstone",
     "hideCarrier",
   ]);
@@ -1630,6 +1636,7 @@ test("every kind kept piece by piece draws each number of its row from an interv
     weapon: ["damage", "blows"],
     clothing: ["insulation", "minutes"],
     shield: ["reduction", "blows"],
+    armour: ["reduction", "insulation", "blows"],
     tool: ["shortening", "uses"],
   };
   for (const [id, item] of Object.entries(ITEMS)) {
@@ -1911,7 +1918,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing, the shield and the toporek no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield, the breastplate, the toporek and the iron pickaxe no map holds are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1936,10 +1943,12 @@ test("every item of a resource takes its words from the resource, and every item
         "leatherTunic",
         "furTunic",
         "hideShield",
+        "breastplate",
         "stoneHatchet",
         "flint",
         "hideCarrier",
         "pickaxe",
+        "ironPickaxe",
         "whetstone",
       ].includes(id)
     )
@@ -2000,11 +2009,13 @@ test("every item carries the gender, the accusative and the instrumental of its 
       leatherTunic: ["masculine", "kaftan ze skóry", "kaftanem ze skóry"],
       furTunic: ["masculine", "kaftan z futra", "kaftanem z futra"],
       hideShield: ["feminine", "tarczę ze skóry", "tarczą ze skóry"],
+      breastplate: ["masculine", "napierśnik", "napierśnikiem"],
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
       flint: ["neuter", "krzesiwo", "krzesiwem"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
       ore: ["feminine", "rudę", "rudą"],
       pickaxe: ["masculine", "kilof", "kilofem"],
+      ironPickaxe: ["masculine", "żelazny kilof", "żelaznym kilofem"],
       whetstone: ["feminine", "osełkę", "osełką"],
     },
   );
@@ -2046,9 +2057,11 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       furTunic: "torso",
       fiberLeggings: "legs",
       hideShield: "secondHand",
+      breastplate: "torso",
       stoneHatchet: "pocket",
       hideCarrier: "back",
       pickaxe: "mainHand",
+      ironPickaxe: "mainHand",
     },
   );
 });
@@ -2558,12 +2571,12 @@ const ROWS = [
     items: [],
   },
   {
-    // D-998: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
-    // piec” and „Przekuj” come with their tree, not with this event.
+    // The first lighting of a furnace brings „Dołóż do pieca” and the three things made at it.
+    // „Rozdmuchaj — piec” and „Przekuj” come with their tree, not with this event (D-998).
     event: { kind: "furnaceLit" },
     actions: ["feedFurnace"],
     conditions: [],
-    items: ["sword"],
+    items: ["sword", "breastplate", "ironPickaxe"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -2872,10 +2885,12 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "breastplate",
     "stoneHatchet",
     "flint",
     "ore",
     "pickaxe",
+    "ironPickaxe",
     "whetstone",
     "hideCarrier",
   ]);
