@@ -113,6 +113,7 @@ function carriedOut(run, action) {
 test("a craftsman with every rank of the trees of the campfire and of striking lights and feeds a furnace in the plain numbers", () => {
   // decision: D-992 "„Rozpal — piec” gives a furnace that does not burn 60 minutes of burning, lasts 5 game minutes and uses up 2 sticks and one use of the flint (D-560)."
   // decision: D-992 "No branch of „Krzesanie ognia” or of „Wytwarzanie ogniska” acts at a furnace"
+  // decision: D-560 "No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479)."
   const ready = at({ sticks: 3, skills: FULL_TREES });
   const lit = carriedOut(ready, LIGHT);
   assert.equal(lit.minutes, 5);
@@ -144,6 +145,7 @@ test("the shortening of the flint shortens „Rozpal — piec”", () => {
 });
 
 test("a lighting at embers leaves no embers beside the fire", () => {
+  // decision: D-992 "A furnace whose minutes run out stands cold on its tile and can be lit again."
   const run = step(endingNext(at({ emberMinutesLeft: 30 }), LIGHT)).run;
   assert.equal(run.furnace.minutesLeft, 60);
   assert.equal(run.furnace.emberMinutesLeft, 0);

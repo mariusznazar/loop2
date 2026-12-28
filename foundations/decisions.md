@@ -6314,7 +6314,7 @@ A burning furnace (D-992) keeps this order as a campfire does: it warms in the s
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175
-- **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, or where the burning of a furnace and its embers stand in the order. An agent compares a change with that part:
+- **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, the place of the warmth of a furnace in the step of the body, or that a furnace lit in a game minute warms from the next. An agent compares a change with that part:
   - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in the same step; a furnace lit in minute 5 warming from minute 6 and losing a minute in each minute of a fight
   - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not wear in the minute in which the step of the body ends the run in death; embers that stand still through a fight or lose a minute while the furnace burns
 - **Origin:** none
@@ -7637,9 +7637,9 @@ The condition „Czas palenia pieca” reads from any tile the minutes of burnin
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-376 · derives from D-560 · derives from D-991
-- **Verification:** No invariant and no test checks that no iron is made of the ore first, that a furnace that has burnt out can be lit again, what the descriptions of „Rozpal — piec” and „Dołóż do pieca” tell, or that the numbers stand in the data. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that no iron is made of the ore first, what the descriptions of „Rozpal — piec” and „Dołóż do pieca” tell, or that the numbers stand in the data. An agent compares a change with that part:
   - complies: the sword's recipe naming ore and no iron; the description of „Dołóż do pieca” saying that „Oszczędne dorzucanie” does nothing at a furnace
-  - violates: ore turned into iron before the sword; a furnace that has burnt out refusing a new lighting
+  - violates: ore turned into iron before the sword
 - **Origin:** none
 
 *Rationale:* The program decides how much to gather before the lighting and how much to make in one burning, which a furnace that is always ready would not ask. The fuels and the minutes are those of the campfire, so the player learns one rule of fire. Accepted with it: a character with grown trees of fire gains nothing from them here, which the descriptions have to say.

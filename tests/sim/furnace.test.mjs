@@ -90,6 +90,7 @@ test("a burning furnace and a burning campfire on one tile warm together", () =>
 
 test("the furnace burns and its embers run down in a minute of a fight", () => {
   // decision: D-71 "Its embers, 60 minutes from the moment it goes out, lose a minute"
+  // decision: D-71 "A burning furnace (D-992) keeps this order as a campfire does"
   const minute = (run) =>
     minuteBeforePick({ ...run, current: null, activeCombat: {} }, withFurnace)
       .run;

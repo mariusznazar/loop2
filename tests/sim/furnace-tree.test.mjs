@@ -125,6 +125,7 @@ test("two ranks of „Wprawne kucie” take 8 minutes off the sword and off „P
 
 test("what is done at a furnace practises „Praca przy piecu” alone", () => {
   // decision: D-479 "Everything done at a furnace — the lighting, the feeding, the making of the sword and the actions the branches of its tree open — grows „Praca przy piecu” alone"
+  // decision: D-560 "No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479)."
   for (const [action, item] of [
     ["lightFurnace"],
     ["feedFurnace", "stick"],

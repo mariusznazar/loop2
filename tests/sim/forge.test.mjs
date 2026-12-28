@@ -92,6 +92,7 @@ function assertRefused(run, reason) {
 
 test("a furnace with one minute too few refuses the sword, with exactly enough it is made", () => {
   // decision: D-992 "A furnace stands cold until the craftsman lights it and burns on only while it is fed, and a thing whose recipe names the furnace is made only on the tile of a burning furnace that has at least as many minutes left as the work lasts."
+  // decision: D-992 "In any other case the work does not start, uses nothing up and names the reason (D-380)."
   assertRefused(at({ minutesLeft: 39 }), "piec zgaśnie za wcześnie");
 
   const made = forged(at({ minutesLeft: 40 }));
