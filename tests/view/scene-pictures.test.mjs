@@ -45,7 +45,7 @@ const COMMON = [
 ].map((name) => `/sprites/${name}.png`);
 
 // The layers the game's data give each character: the body, the starting clothes and each thing worn.
-const GAME_LAYERS = ["mage", "craftsman"].flatMap((character) =>
+const GAME_LAYERS = ["mage", "cook", "craftsman"].flatMap((character) =>
   [
     "body",
     "start-head",

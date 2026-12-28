@@ -74,7 +74,7 @@ test("a character with no camp program assigned has none", () => {
 
 // Catches the program given uncut, and a cut through the wrong archetype or Understanding.
 test("the camp program is cut to what the character can do and the player knows", () => {
-  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
+  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint or the lantern being there one of the chest in place of the backpack."
   const program = doing(EAT_BERRY, LIGHT, STRIKE, craft("rope"));
   const mage = campCharacter("elementalMage");
   assert.deepEqual(actionsOf(campProgramFor(assigned(program, mage), mage)), [
@@ -236,7 +236,7 @@ test("a flint counts as a piece: from the last ones the player leaves not one us
 
 // Catches a lighting at a burning fire, a wrong price and a stop made of a fire that burns.
 test("a lighting is started only at an extinguished campfire and with all it takes", () => {
-  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
+  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint or the lantern being there one of the chest in place of the backpack."
   // decision: D-1007 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1009)."
   const craftsman = campCharacter("craftsman");
   const two = { stick: 2 };

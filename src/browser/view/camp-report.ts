@@ -14,9 +14,10 @@ const MINUTES_PER_HOUR = 60;
 const STOP_ORDER: Record<CampStop["kind"], number> = {
   hunger: 0,
   fire: 1,
-  leave: 2,
-  full: 3,
-  missing: 4,
+  energy: 2,
+  leave: 3,
+  full: 4,
+  missing: 5,
 };
 
 /** „45 min” below an hour, else „3 godz.” or „1 godz. 30 min”. */

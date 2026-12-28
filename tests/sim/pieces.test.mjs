@@ -77,6 +77,7 @@ test("every row of the items carries the mark of its keeping, and the club, the 
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "pickaxe",
     "whetstone",
   ];
@@ -120,7 +121,7 @@ test("whether a kind is kept piece by piece is read from the mark of its row and
 
 // Catches a piece that takes the numbers from anywhere but its kind's row, and one with wear.
 test("the piece of a kind has the kind's numbers and no wear, and a counted kind has no piece", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   assert.deepEqual(pieceOfKind("club"), {
     kind: "club",
     numbers: {
@@ -361,8 +362,8 @@ const AXE = {
 // Catches a tool kept piece by piece drawn from the numbers of another kind, or with its uses taken for
 // its minutes, so that its wear breaks it at the wrong number of uses.
 test("a tool kept piece by piece is drawn with its two numbers from its row, and its uses are the wear it breaks at", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1016)."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
   assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");
   ITEMS.axe = AXE;
@@ -505,7 +506,7 @@ function withLaidRows(body) {
 // row that names the numbers of two kinds, or of none, taken for a kind of piece.
 test("the piece of a kind of clothing or of a shield carries the numbers its row names, no other, and no wear", () => {
   // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   withLaidRows(() => {
     assert.deepEqual(pieceOfKind("cap"), {
       kind: "cap",
@@ -529,7 +530,7 @@ test("the piece of a kind of clothing or of a shield carries the numbers its row
 // weapon of the same centres and widths gives the first step to its damage and the second to its
 // blows, so the same state gives each first number and each second number alike.
 test("a piece of clothing and a shield take one step of the generator for each number, in the order insulation and minutes, reduction and blows, as a weapon takes damage and blows", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
   // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind."
   withLaidRows(() => {
@@ -561,7 +562,7 @@ test("a piece of clothing and a shield take one step of the generator for each n
 // to the wrong number of a piece of clothing or of a shield.
 test("a maker's level moves each number of clothing and of a shield by its own bonus, and „Mocne wiązanie” adds no blows to a bound shield or to bound clothing", () => {
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   withLaidRows(() => {
     ITEMS.cap = { ...CAP, binding: true };
@@ -672,7 +673,7 @@ test("a maker above the fourth level draws the numbers a maker at the fourth dra
 // one of a tree that does not grow the making, and a rank that changes the draw of chance.
 test("a branch laid in the data raises its number of a piece at the making by its amount for each rank of the maker, and that number alone", () => {
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment: the piece keeps it for good, a rank bought later changes no piece already made, and a character that uses a piece another made gets the branch of the maker, not its own."
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   const laid = (skill, effect) => ({
     skill,
     tier: 1,

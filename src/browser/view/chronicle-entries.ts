@@ -7,8 +7,9 @@
  */
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
+import type { Gender } from "../sim/data/resources.js";
 import type { LootEvent } from "../sim/loot.js";
 import { sameData } from "../sim/programs.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
@@ -410,6 +411,14 @@ export function eventEntry(
         text: `${capitalized(FURNACE.name)} wygasł`,
         role: "text",
       };
+    // A burning piece burns down by itself, so its end is told with the fires that go out (D-344, D-1016).
+    case "lanternWentOut":
+      return {
+        kind: "world",
+        minute: event.minute,
+        text: wentOutWords(event.item),
+        role: "text",
+      };
     case "characterDied":
       return {
         kind: "world",
@@ -440,6 +449,20 @@ export function eventEntry(
     default:
       return null;
   }
+}
+
+/** „zgasł” in the form each gender of a name takes. */
+const WENT_OUT: Record<Gender, string> = {
+  masculine: "zgasł",
+  feminine: "zgasła",
+  neuter: "zgasło",
+  plural: "zgasły",
+};
+
+/** „{Przedmiot} zgasł” of the piece that burnt its last minute, as the chronicle writes it (D-344). */
+function wentOutWords(item: ItemId): string {
+  const { name, gender }: ItemDef = ITEMS[item];
+  return `${capitalized(name)} ${WENT_OUT[gender]}`;
 }
 
 /**

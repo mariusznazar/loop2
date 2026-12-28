@@ -2,8 +2,6 @@ import {
   backpackCap,
   backpackCount,
   backpackRoom,
-  fitsSlot,
-  gearSlots,
   holds,
   itemName,
   lacking,
@@ -24,9 +22,10 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { FURNACE } from "./data/furnace.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
-import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
+import { WIELDING_SLOT } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
+import { equipRefusal } from "./equipping.js";
+import { keptPieceByPiece, type Piece } from "./pieces.js";
 import {
   hexDistance,
   nearestTile,
@@ -84,7 +83,6 @@ import type {
   CharacterSkills,
   Condition,
   ConditionContext,
-  Gear,
   GroupId,
   Hex,
   JoinedCondition,
@@ -137,12 +135,22 @@ function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   return Math.max(0, price - cheaper);
 }
 
-/** The nature energy an action costs a character of `skills`; 0 for an action that costs none. */
+/** The nature energy the making of `item` takes, from its recipe; no branch changes it (D-1016). */
+function makingEnergy(item: ItemId): number {
+  return ITEMS[item].recipe?.natureEnergy ?? 0;
+}
+
+/**
+ * The nature energy an action costs a character of `skills`: a spell's price, or that of the recipe
+ * of a making; 0 for an action that costs none.
+ */
 export function natureEnergyCost(
   action: Action,
   skills: CharacterSkills,
 ): number {
-  return energyPrice(action.kind, skills);
+  return action.kind === "craft"
+    ? makingEnergy(action.item)
+    : energyPrice(action.kind, skills);
 }
 
 /**
@@ -167,6 +175,24 @@ export function campfireLightCount(skills: CharacterSkills): number {
  */
 export function flintLightCount(skills: CharacterSkills): number {
   return skillBonus(skills, "cleanFlint") > 0 ? 0 : CAMPFIRE.light.count;
+}
+
+/**
+ * The sticks a lighting of a campfire of the kind `kind` uses up. No branch changes those of „Rozpal
+ * latarenką” (D-560).
+ */
+export function campfireSticks(
+  kind: "lightCampfire" | "flintCampfire" | "lanternCampfire",
+  skills: CharacterSkills,
+): number {
+  switch (kind) {
+    case "lightCampfire":
+      return campfireLightCount(skills);
+    case "flintCampfire":
+      return flintLightCount(skills);
+    case "lanternCampfire":
+      return CAMPFIRE.light.count;
+  }
 }
 
 /** What carrying out an action takes from the backpack and from the nature energy. */
@@ -195,23 +221,21 @@ function extractionTool(): ItemId | undefined {
 }
 
 /**
- * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire or a furnace use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
- * otulina” of the character taken off „Otul” (D-363). An action with a target
- * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and „Przekuj” by one piece of it, „Napraw” by the piece the mark
- * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
- * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
- * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
- * „Skrzesaj” as „Zapal” with the same target, and one
- * use of the flint; the bare verb, with no target, uses up no piece,
- * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
- * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a
- * material as its target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”,
- * and „Rozłup” by the pickaxe it breaks (D-953, D-954). A strike has no
- * price, whatever its target, and nor does any action of walking, gathering or any other of combat
- * but „Ucisk” and „Rzuć”.
- * Pure.
+ * The price of an action for a character of `skills`, as the data gives it: what crafting and lighting
+ * a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1016), and
+ * that of a spell (D-175) with the ranks of „Tańsza otulina” of the character taken off „Otul” (D-363).
+ * An action with a target is priced by it, given as `item`: „Wytwórz” by the recipe's pieces and energy
+ * of its target, „Wyrzuć”, „Zjedz”, „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and
+ * „Przekuj” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
+ * (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its target, also with none (D-792),
+ * „Naostrz” by the piece the mark of sharpening of its target's row names (D-561), „Załataj” by the
+ * fibre the mark of patching of its target's row names (D-561); „Skrzesaj” as „Zapal” with the same
+ * target, and one use of the flint; the bare verb, with no target, uses up no piece, and the bare
+ * „Zapal” takes no nature energy either, since its whole price is read at its target (D-363). An item
+ * that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a material as its
+ * target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”, and „Rozłup” by
+ * the pickaxe it breaks (D-953, D-954). A strike has no price, whatever its target, and nor does any
+ * action of walking, gathering or any other of combat but „Ucisk” and „Rzuć”. Pure.
  */
 export function actionPrice(
   kind: Action["kind"],
@@ -228,9 +252,11 @@ export function actionPrice(
       ? item
       : undefined;
   const natureEnergy =
-    kind === "lightItem" && target === undefined
-      ? 0
-      : energyPrice(kind, skills);
+    kind === "craft" && target !== undefined
+      ? makingEnergy(target)
+      : kind === "lightItem" && target === undefined
+        ? 0
+        : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
   let breaks: ItemId | undefined;
   let extractionUse: ActionPrice["toolUse"];
@@ -252,15 +278,11 @@ export function actionPrice(
       pieces.push(CAMPFIRE.craft);
       break;
     case "lightCampfire":
-      pieces.push({
-        item: CAMPFIRE.light.item,
-        count: campfireLightCount(skills),
-      });
-      break;
     case "flintCampfire":
+    case "lanternCampfire":
       pieces.push({
         item: CAMPFIRE.light.item,
-        count: flintLightCount(skills),
+        count: campfireSticks(kind, skills),
       });
       break;
     case "craft":
@@ -578,17 +600,17 @@ function lackingTool(
 }
 
 /**
- * The slot „Załóż — {rzecz}” puts `item` into (D-458): the first empty slot of the item's place, so
- * the first empty pocket for an item of a pocket; where none is empty, the one slot of a place that
- * has only one, whatever it holds. Null where the place has several slots and every one is taken, and
- * where the item fits no place, which the program check never lets be a target.
+ * „brakuje 1 × {rzecz}” for an action that asks for a thing in the backpack as it starts and finds
+ * none (D-380); null otherwise.
  */
-export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
-  const slots = gearSlots().filter((slot) => fitsSlot(item, slot));
-  return (
-    slots.find((slot) => gear[slot] === null) ??
-    (slots.length === 1 ? slots[0] : null)
-  );
+function lackingNeeded(
+  backpack: RunCharacter["backpack"],
+  kind: Action["kind"],
+): string | null {
+  const { needsInBackpack } = ACTIONS[kind] as ActionDef;
+  return needsInBackpack === undefined
+    ? null
+    : shortOfOne(backpack, needsInBackpack);
 }
 
 /**
@@ -619,44 +641,9 @@ function renewRefusal(
 }
 
 /**
- * Why „Załóż — {rzecz}” cannot put a piece of `item` on (D-380, D-458), in the player's words: null
- * where it can. A reason about the state of a slot stands before the lack in the backpack. An item kept
- * piece by piece that a slot it fits already holds is refused „już założone” in any case, also with
- * every pocket taken; a counted item of a pocket fills the pockets one by one.
- */
-function equipRefusal(
-  character: Pick<RunCharacter, "gear" | "backpack">,
-  item: ItemId,
-): string | null {
-  const held =
-    keptPieceByPiece(item) &&
-    gearSlots().some(
-      (slot) => fitsSlot(item, slot) && character.gear[slot] === item,
-    );
-  if (held) return `już założone: ${itemName(item)}`;
-  const slot = equipSlot(character.gear, item);
-  if (slot === null) return "kieszenie pełne";
-  if (character.gear[slot] === item) return `już założone: ${itemName(item)}`;
-  return shortOfOne(character.backpack, item);
-}
-
-/**
- * The gear, the backpack and their pieces after „Załóż — {rzecz}” puts one piece of `item` from the
- * backpack into its slot and the piece that slot held, if any, into the backpack (D-458), so the count
- * of the backpack never rises; of a kind kept piece by piece it takes the first piece of the backpack
- * and puts the piece of the slot back as the last (D-474). Null where it cannot, in the cases
- * `equipRefusal` names. Inputs are not changed.
- */
-export function equipped(character: Carried, item: ItemId): Carried | null {
-  const slot = equipSlot(character.gear, item);
-  if (slot === null || equipRefusal(character, item) !== null) return null;
-  return putOn(character, slot, item);
-}
-
-/**
  * Why an action cannot start now outside combat, in the words of the player: null where it can.
  * The first of these that holds is given: combat, then the world and the backpack, then the nature
- * energy a spell costs, then a branch the character did not buy. Never draws: the wander generator
+ * energy a spell or a making costs, then a branch the character did not buy. Never draws: the wander generator
  * is left as it is.
  */
 export function actionRefusal(run: RunView, action: Action): string | null {
@@ -667,7 +654,7 @@ export function actionRefusal(run: RunView, action: Action): string | null {
   return null;
 }
 
-/** The refusal of a spell whose price the nature energy does not reach (D-177); null where it does. */
+/** The refusal of an action whose price the nature energy does not reach (D-177); null where it does. */
 function energyRefusal(run: RunView, action: Action): string | null {
   const cost = natureEnergyCost(action, run.character.skills);
   return run.natureEnergy < cost
@@ -763,16 +750,15 @@ function worldRefusal(run: RunView, action: Action): string | null {
         ? null
         : lacking(backpack, CAMPFIRE.craft);
     case "lightCampfire":
-    case "flintCampfire": {
+    case "flintCampfire":
+    case "lanternCampfire": {
       const campfire = campfireHere(run);
       if (campfire === undefined) return "tu nie stoi ognisko";
       if (campfire.minutesLeft > 0) return "ognisko już płonie";
-      const count =
-        action.kind === "flintCampfire"
-          ? flintLightCount(run.character.skills)
-          : campfireLightCount(run.character.skills);
+      const count = campfireSticks(action.kind, run.character.skills);
       return holds(backpack, { item: CAMPFIRE.light.item, count })
-        ? lackingTool(run.character, action)
+        ? (lackingTool(run.character, action) ??
+            lackingNeeded(backpack, action.kind))
         : lacking(backpack, CAMPFIRE.light);
     }
     case "lightItem":

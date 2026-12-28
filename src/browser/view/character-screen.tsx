@@ -37,7 +37,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { ARCHETYPES } from "../sim/data/archetypes.js";
+import { ARCHETYPES, archetypeNote } from "../sim/data/archetypes.js";
 import type { GearSlot } from "../sim/data/gear.js";
 import { HINTS, type HintElement, type HintId } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
@@ -322,6 +322,8 @@ function CharacterView({
   if (character === undefined) return null;
 
   const loop = state.loops[characterId];
+  // The sentence the archetype holds for this tab, above its trees; none where the archetype holds none.
+  const note = archetypeNote(character.archetypeId);
 
   // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
   const tabs: Tab<TabKey>[] = [
@@ -379,6 +381,9 @@ function CharacterView({
         </section>
         {trees.length === 0 ? null : (
           <section className="character-tab" hidden={shown !== "skills"}>
+            {note === undefined ? null : (
+              <p className="character-screen-skills-note">{note}</p>
+            )}
             <CharacterTrees
               character={character}
               trees={trees}

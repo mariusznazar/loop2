@@ -63,6 +63,7 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   lightItem: "Zapalenie",
   flintCampfire: "Zapalenie ogniska",
   flintItem: "Zapalenie",
+  lanternCampfire: "Zapalenie ogniska",
   feedCampfire: "Zasilenie",
   lightFurnace: "Rozpalenie pieca",
   feedFurnace: "Dołożenie do pieca",

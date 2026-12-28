@@ -33,7 +33,7 @@ import {
   holdsRuleWith,
   newUnderstanding,
   programInRepertoire,
-  repertoireOf,
+  repertoireThrough,
   suppressedOn,
   unmetFigure,
 } from "./understanding.js";
@@ -146,12 +146,11 @@ export function programOf(
   const character = state.team.characters.find(
     (listed) => listed.id === characterId,
   );
-  const archetype = ARCHETYPES[character?.archetypeId ?? CREATED_ARCHETYPE];
   return programInRepertoire(
     program,
-    repertoireOf(
+    repertoireThrough(
       state.understanding,
-      archetype.predispositions,
+      [character?.archetypeId ?? CREATED_ARCHETYPE],
       skills,
       suppressedOn(mapId),
     ),

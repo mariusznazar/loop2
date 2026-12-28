@@ -30,6 +30,7 @@ export const MINUTES_BY_ACTION = {
   drop: 3,
   flintCampfire: 0,
   flintItem: 0,
+  lanternCampfire: 0,
   sharpen: 0,
   patch: 0,
   reforge: 0,
@@ -68,11 +69,12 @@ export const SEEN = {
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has, a camp program and the two assignments of a character of version
- * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, and the
- * camp of version 37 included. Every change of the shape raises the version (D-206).
+ * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, the
+ * camp of version 37 and the lantern, its action and the stop for lack of nature energy of version 38
+ * included. Every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 37,
+  version: 38,
   game: {
     programs: [
       {
@@ -272,11 +274,16 @@ export const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "greatRenewal" },
                 },
+                {
+                  id: 12,
+                  condition: { kind: "always" },
+                  action: { kind: "lanternCampfire" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 12,
+          nextRuleId: 13,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -313,11 +320,16 @@ export const DOCUMENT = {
                   },
                   action: { kind: "feedCampfire", item: "firewood" },
                 },
+                {
+                  id: 3,
+                  condition: { kind: "campfireLeftBelow", value: 60 },
+                  action: { kind: "lanternCampfire" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 3,
+          nextRuleId: 4,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 2,
@@ -588,6 +600,7 @@ export const DOCUMENT = {
           pickaxe: 0,
           whetstone: 0,
           hideCarrier: 1,
+          lantern: 1,
         },
       },
       resurrectionUsesSpent: 2,
@@ -606,6 +619,7 @@ export const DOCUMENT = {
         },
         { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
         { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+        { kind: "lantern", numbers: { minutes: 340 }, wear: 25 },
       ],
     },
     nextCharacterId: 4,
@@ -881,6 +895,7 @@ export const DOCUMENT = {
           pickaxe: 0,
           whetstone: 0,
           hideCarrier: 0,
+          lantern: 1,
         },
         gear: {
           mainHand: "stick",
@@ -907,6 +922,7 @@ export const DOCUMENT = {
             numbers: { shortening: 4, uses: 30 },
             wear: 9,
           },
+          { kind: "lantern", numbers: { minutes: 300 }, wear: 17 },
         ],
         gearPieces: {
           mainHand: null,
@@ -1117,6 +1133,7 @@ export const DOCUMENT = {
             pickaxe: 0,
             whetstone: 0,
             hideCarrier: 0,
+            lantern: 0,
           },
           wear: { stick: 0 },
           backpackPieces: [
@@ -1372,6 +1389,7 @@ export const DOCUMENT = {
         drop: 3,
         flintCampfire: 0,
         flintItem: 0,
+        lanternCampfire: 0,
         sharpen: 0,
         patch: 0,
         reforge: 0,
@@ -1703,6 +1721,7 @@ export const DOCUMENT = {
               pickaxe: 0,
               whetstone: 0,
               hideCarrier: 0,
+              lantern: 0,
             },
             gear: {
               mainHand: "club",
@@ -1847,6 +1866,7 @@ export const DOCUMENT = {
                 pickaxe: 0,
                 whetstone: 0,
                 hideCarrier: 0,
+                lantern: 0,
               },
               backpackPieces: [],
               gearPieces: {
@@ -1964,6 +1984,7 @@ export const DOCUMENT = {
             { stop: { kind: "leave", item: "stick" }, minutes: 10 },
             { stop: { kind: "full" }, minutes: 5 },
             { stop: { kind: "missing", item: "berry" }, minutes: 15 },
+            { stop: { kind: "energy" }, minutes: 0 },
           ],
         },
       ],
@@ -1984,7 +2005,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 37,
+  version: 38,
   game: {
     programs: [
       {
@@ -2344,6 +2365,7 @@ export const HEADQUARTERS = {
               pickaxe: 0,
               whetstone: 0,
               hideCarrier: 0,
+              lantern: 0,
             },
             gear: {
               mainHand: "stick",

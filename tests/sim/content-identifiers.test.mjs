@@ -134,7 +134,14 @@ const ENTRIES = [
   { kind: "item", id: "ore", name: "ruda" },
   { kind: "item", id: "pickaxe", name: "kilof" },
   { kind: "item", id: "whetstone", name: "osełka" },
+  { kind: "item", id: "lantern", name: "latarenka" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
+  {
+    kind: "archetype",
+    id: "cook",
+    name: "Kucharz",
+    word: "kucharz",
+  },
   {
     kind: "archetype",
     id: "craftsman",

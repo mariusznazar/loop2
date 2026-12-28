@@ -122,7 +122,12 @@ test("the picks of a camp program hold the closed lists of the camp alone, in th
       cells.map((label) => label.replace(/ \(.*/, "")),
     ),
     [
-      ["Zapal — ognisko", "Skrzesaj — ognisko", "Zasil"],
+      [
+        "Zapal — ognisko",
+        "Skrzesaj — ognisko",
+        "Rozpal latarenką — ognisko",
+        "Zasil",
+      ],
       ["Zjedz"],
       ["Wytwórz"],
     ],
@@ -144,7 +149,7 @@ test("the picks of a camp program hold the closed lists of the camp alone, in th
 // Breaks: the sword, made at a furnace alone, offered by the pick of targets, by „+ reguła” or by a
 // suggestion of a camp program.
 test("no pick, „+ reguła” or suggestion of a camp program offers a thing that needs a furnace", () => {
-  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Rozpal latarenką — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
   const state = knowing();
   const needsNone = (item) => !ITEMS[item].recipe.workplace;
   const offered = (kind) =>
@@ -353,7 +358,7 @@ test("a rule of a camp program is written from the lists of the camp, with the n
 
 // Breaks: the rule panel of a camp program drawing the targets of a map, the sword among them.
 test("the targets of „Wytwórz” in the rule panel of a camp program hold no sword", async () => {
-  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Rozpal latarenką — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
   await withPage(async (page) => {
     const camp = await campPanel(page, knowing());
     await press(buttonNamed(camp.root, "+ reguła"));

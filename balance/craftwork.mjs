@@ -41,8 +41,8 @@ export function isWorkOfAnother(item, archetype) {
 
 /**
  * Whether `item` is a craftsman's thing: one that some archetype cannot make, which in the data is
- * each thing the craftsman alone makes. The instrument makes it from a stock whoever is measured
- * (D-477, D-982).
+ * each thing the craftsman alone makes, and the lantern, which the mage alone makes (D-479) and no
+ * reference program names. The instrument makes it from a stock whoever is measured (D-477, D-982).
  */
 export function isCraftsmanThing(item) {
   return Object.keys(ARCHETYPES).some((name) => isWorkOfAnother(item, name));
@@ -86,9 +86,10 @@ export function existsOnMap(item, mapId, archetype, maps = MAPS) {
 
 /**
  * What a character of `archetype` is given for the map `mapId`, the only thing given to a character
- * (D-438): one stone for its flint, where the archetype has no nature energy, so that it lights with a
- * flint (D-560), and no map before `mapId` in the order of the rows of `maps` lays stone at a density
- * above 0. Else nothing.
+ * (D-438): one stone for its flint, where the archetype has no nature energy and no map before `mapId`
+ * in the order of the rows of `maps` lays stone at a density above 0. Else nothing. Only the craftsman
+ * lights with a flint (D-560); the cook has no nature energy either, and the instrument does not
+ * measure with it.
  */
 export function givenTo(mapId, archetype, maps = MAPS) {
   if (ARCHETYPES[archetype].hasNatureEnergy) return [];

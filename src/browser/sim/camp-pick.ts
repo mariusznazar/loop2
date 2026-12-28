@@ -5,14 +5,14 @@
 import { startingBody } from "./body.js";
 import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { isGonePart } from "./gone-parts.js";
 import {
-  campfireLightCount,
-  flintLightCount,
+  campfireSticks,
   joinedConditionHolds,
   natureEnergyCost,
   type RunView,
@@ -29,6 +29,7 @@ import { pieceCount } from "./trip.js";
 import {
   programInRepertoire,
   repertoireOf,
+  repertoireThrough,
   ruleInRepertoire,
 } from "./understanding.js";
 import type {
@@ -68,16 +69,17 @@ export function campProgramFor(
 ): Program | null {
   const saved = campProgramOf(state, character.id);
   if (saved === undefined) return null;
-  const { predispositions } = ARCHETYPES[character.archetypeId];
-  const own = repertoireOf(
+  const own = repertoireThrough(
     state.understanding,
-    predispositions,
+    [character.archetypeId],
     character.skills,
   );
   const feeding = repertoireOf(
     state.understanding,
-    [...predispositions, ...skillsGrowing("feedCampfire")],
+    [...own.predispositions, ...skillsGrowing("feedCampfire")],
     character.skills,
+    [],
+    own.skillsWithoutEnergy,
   );
   const cut = programInRepertoire(saved.program, feeding);
   return {
@@ -155,42 +157,60 @@ export function lackOf(
  */
 export type Refusal = CampStop | "passed" | null;
 
+type CampLighting = Extract<
+  Action,
+  { kind: Parameters<typeof campfireSticks>[0] }
+>;
+
 export function lightingRefusal(
   store: CampStore,
   character: Character,
   camp: CampCharacter,
-  action: Action,
+  action: CampLighting,
 ): Refusal {
   if (store.campfireMinutes > 0) return "passed";
-  const struck = action.kind === "flintCampfire";
-  const sticks = (struck ? flintLightCount : campfireLightCount)(
-    character.skills,
-  );
+  const sticks = campfireSticks(action.kind, character.skills);
+  // The flint it strikes or the lantern it asks for; the mage's lighting takes neither.
+  const needed =
+    backpackToolKind(action.kind) ??
+    (ACTIONS[action.kind] as ActionDef).needsInBackpack;
   const lack =
     lackOf(store, CAMPFIRE.light.item, sticks) ??
-    (struck ? lackOf(store, backpackToolKind(action.kind)!, 1) : null);
+    (needed === undefined ? null : lackOf(store, needed, 1));
   if (lack !== null) return { kind: "fire", noEnergy: false };
   return camp.natureEnergy < natureEnergyCost(action, character.skills)
     ? { kind: "fire", noEnergy: true }
     : null;
 }
 
+type CampMaking = Extract<Action, { kind: "craft" }>;
+
 function makingRefusal(
   store: CampStore,
+  character: Character,
+  camp: CampCharacter,
   hungry: boolean,
-  item: ItemId,
+  action: CampMaking,
 ): Refusal {
   if (hungry) return { kind: "hunger", cause: "other" };
   if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
-  return materialsRefusal(store, item);
+  return materialsRefusal(store, character, camp, action);
 }
 
 /**
- * Why the chest does not give the making of `item` its ingredients or take its result: null where it
- * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-1004).
+ * Why the making lacks the nature energy of its recipe, or the chest does not give it its ingredients
+ * or take its result: null where nothing does. Hunger and the campfire are not asked, since neither
+ * spoils a making under way (D-1004).
  */
-export function materialsRefusal(store: CampStore, item: ItemId): Refusal {
-  const { uses } = ITEMS[item].recipe!;
+export function materialsRefusal(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  action: CampMaking,
+): Refusal {
+  if (camp.natureEnergy < natureEnergyCost(action, character.skills))
+    return { kind: "energy" };
+  const { uses } = ITEMS[action.item].recipe!;
   const lacks = uses.map((use) => lackOf(store, use.item, use.count));
   const left = lacks.find((lack) => lack?.kind === "leave");
   if (left) return left;
@@ -214,13 +234,14 @@ function refusalOf(
       return lackOf(store, action.item, 1);
     case "lightCampfire":
     case "flintCampfire":
+    case "lanternCampfire":
       return lightingRefusal(store, character, camp, action);
     case "feedCampfire":
       return store.campfireMinutes <= 0
         ? { kind: "fire", noEnergy: false }
         : lackOf(store, action.item, 1);
     case "craft":
-      return makingRefusal(store, hungry, action.item);
+      return makingRefusal(store, character, camp, hungry, action);
     default:
       return null;
   }
@@ -252,6 +273,7 @@ function starting(
 const RANKS: readonly CampStop["kind"][] = [
   "hunger",
   "fire",
+  "energy",
   "leave",
   "full",
   "missing",
@@ -358,7 +380,10 @@ export function campPickReads(
     read(group.condition);
     for (const { condition, action } of group.rules) {
       read(condition);
-      if ("kind" in action && action.kind === "lightCampfire")
+      if (
+        "kind" in action &&
+        (action.kind === "lightCampfire" || action.kind === "craft")
+      )
         reads.natureEnergy.push(natureEnergyCost(action, character.skills));
     }
   }

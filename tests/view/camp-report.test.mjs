@@ -81,7 +81,7 @@ test("an empty part is left out, and the stops stand first where nothing stands 
 });
 
 // Catches stops in the order they came, „praca stała” said again, and the number to leave left out.
-test("the stops stand in the order hunger, fire, the number to leave, full chest, missing things", () => {
+test("the stops stand in the order hunger, fire, energy, the number to leave, full chest, missing things", () => {
   assert.equal(
     textOf(
       {
@@ -89,13 +89,14 @@ test("the stops stand in the order hunger, fire, the number to leave, full chest
           stood({ kind: "missing", item: "stick" }, 1),
           stood({ kind: "full" }, 2),
           stood({ kind: "leave", item: "berry" }, 3),
+          stood({ kind: "energy" }, 6),
           stood({ kind: "fire", noEnergy: true }, 4),
           stood({ kind: "hunger", cause: "noRule" }, 5),
         ],
       },
       { berry: 6 },
     ),
-    "W obozie: praca stała 5 min: głód, program nie ma reguły Zjedz, 4 min: ognisko zgasło, brak energii natury, 3 min: zostaw co najmniej 6: jagoda, 2 min: skrzynka pełna, 1 min: brakuje: patyk",
+    "W obozie: praca stała 5 min: głód, program nie ma reguły Zjedz, 4 min: ognisko zgasło, brak energii natury, 6 min: brak energii natury, 3 min: zostaw co najmniej 6: jagoda, 2 min: skrzynka pełna, 1 min: brakuje: patyk",
   );
 });
 

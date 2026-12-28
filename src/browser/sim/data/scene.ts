@@ -33,9 +33,10 @@ export type SceneSpot = {
 /**
  * A prop and the way the gathering mage faces at it: the side of the mage on which the prop lies, as
  * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
- * 25 pixels wide, which holds each character standing: at the sticks (frame 42) it spans 62 to 86 and
- * the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the moss
- * (frame 32) 52 to 76 and the moss 39 to 52, which lies to its left.
+ * 25 pixels wide, which holds the mage and the craftsman standing: at the sticks (frame 42) it spans 62
+ * to 86 and the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the
+ * moss (frame 32) 52 to 76 and the moss 39 to 52, which lies to its left. The cook is wider than the
+ * envelope: it stands within columns 16 to 46.
  */
 export type ScenePropSpot = SceneSpot &
   ScenePropPlace & {
@@ -100,18 +101,24 @@ export type SceneMageMotions = {
 };
 
 /**
- * The motions of each archetype, by the archetype of the character. Both characters' pictures are the
- * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs` and
- * `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
- * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the
- * last one the mage lying down, which is where the scene stands once they have played and wherever it shows the last image of a death at once (D-322). The
- * craftsman's frames of dying have their own count, eight, as the data below gives it.
+ * The motions of each archetype, by the archetype of the character. The characters' pictures are the
+ * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs`, `scripts/cook-sprites.mjs`
+ * and `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
+ * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the last
+ * one the mage lying down, which is where the scene stands once they have played and wherever it shows
+ * the last image of a death at once (D-322). The cook's and the craftsman's frames of dying have their
+ * own count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {
   elementalMage: {
     idle: { first: 0, frames: 4 },
     run: { first: 4, frames: 6 },
     death: { first: 10, frames: 6 },
+  },
+  cook: {
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
+    death: { first: 10, frames: 8 },
   },
   craftsman: {
     idle: { first: 0, frames: 4 },
@@ -139,13 +146,18 @@ export type SceneGlowBoxes = { standing: SceneGlowBox; lying: SceneGlowBox };
 /**
  * The boxes of the glow of Otulina by the archetype of the character. The mage's standing box reaches 13
  * pixels beyond the sides of its standing figure and 12 over and under it, and its lying box the same
- * round the last of its frames of dying, where it lies. The craftsman's boxes are centred on its
- * narrower figure in the same two places and reach about 18 pixels beyond its sides.
+ * round the last of its frames of dying, where it lies. The craftsman's and the cook's boxes are centred
+ * on their figures in the same two places; the craftsman's reach about 18 pixels beyond its sides and
+ * the cook's about 13.
  */
 export const SCENE_GLOWS = {
   elementalMage: {
     standing: { right: 8, left: 8, under: 12, width: 48, height: 58 },
     lying: { right: 2, left: -4, under: 12, width: 66, height: 46 },
+  },
+  cook: {
+    standing: { right: 4, left: 5, under: 12, width: 55, height: 58 },
+    lying: { right: -3, left: -4, under: 12, width: 71, height: 42 },
   },
   craftsman: {
     standing: { right: 8, left: 6, under: 12, width: 50, height: 55 },
@@ -195,8 +207,9 @@ export const SCENE_CREATURES = {
 
 /**
  * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
- * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
- * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
+ * the frame that holds the mage and the craftsman standing, 20 to 44 where the figure faces right and,
+ * mirrored about the frame's middle, 19 to 43 where it faces left; the cook reaches past it, to columns
+ * 16 and 46 facing right. The character faces the creature, and the creature's
  * frame starts `gap` pixels from the envelope on the creature's side. The gap keeps the muzzle of the
  * creature off the hat of a mage lying dead, which reaches column 54 of its frame, and the fox off the
  * mushroom in a fight at the herb; a blow bridges it by a shift in its own movement. A creature stands on
@@ -375,7 +388,10 @@ export const SCENE_MOMENTS = {
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
  * where a part of the prop stays seen in every image of its movement, and at the fibre far enough to the
- * right for the whole character to keep clear of the frame's edge, also as it runs across.
+ * right for the whole character in its starting clothes to stand, gather and run across inside the frame;
+ * a thing carried on the run, or a fall there, may put a few pixels past the frame's edge. The place across
+ * the fibre is set by the cook, the widest of the characters, which further right covers more than two
+ * thirds of it.
  */
 export const SCENE_PROPS = {
   stick: {
@@ -404,7 +420,7 @@ export const SCENE_PROPS = {
     place: { x: 17, y: 126 },
     mageAt: 14,
     mageFaces: "left",
-    across: { mageAt: -12, mageFaces: "right" },
+    across: { mageAt: -14, mageFaces: "right" },
   },
   stone: {
     picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
@@ -472,8 +488,8 @@ export const CAMP = {
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of its
  * picture: the character's standing frames of `SCENE_MAGES`, laid of the layers of its dress, the picture a
  * character of the picture band stands in, in a box that shows the figure and leaves out the frame's empty
- * rows. In every standing frame, in any dress and with any weapon in the hand, both characters stand within
- * columns 20 to 44 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred
+ * rows. In every standing frame, in any dress and with any weapon in the hand, every character stands within
+ * columns 16 to 46 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred
  * across it and its bottom edge on the box's bottom edge holds each whole, the mage reaching the top row of
  * the box.
  */

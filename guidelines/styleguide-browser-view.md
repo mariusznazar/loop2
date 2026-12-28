@@ -453,7 +453,7 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 
 Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
 
-- na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory obu postaci,
+- na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory wspólne dla wszystkich postaci,
   za którymi idą ich wiersze: „Broń” i „Ubranie”;
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
@@ -1029,8 +1029,8 @@ Wzorem są obrazki maga `assets/sprites/mage-*.png` — warstwy ciała, ubrania 
 noszonych — oraz cała stojąca figura maga w ubraniu startowym, którą
 `node scripts/mage-sprites.mjs --standing <plik>` zapisuje na żądanie z jego materiałów,
 i arkusze `assets/sprites/wolf-*.png`,
-a obok nich w grze stoją w tym stylu rzemieślnik
-(`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`,
+a obok nich stoją w tym stylu rzemieślnik
+(`assets/sprites/craftsman-*.png`), kucharz (`assets/sprites/cook-*.png`), niedźwiedź (`assets/sprites/bear-*.png`,
 z krawędzią ciemniejszą niż u wilka, w większości prawie czarną)
 i lis (`assets/sprites/fox-*.png`). Postacie różnią się od siebie sylwetką,
 a nie samym kolorem, i tak samo zwierzęta, także na późniejszych rysunkach.

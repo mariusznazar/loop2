@@ -110,7 +110,8 @@ function craftingsOfAny(item: ItemId): Revelation[] {
  * a „Przywołaj”, an „Odłup” or a „Rozłup” from the pieces that entered the backpack; a crafting from the campfire put on the
  * tile, and a „Wytwórz” from the piece of its target that entered the backpack; a lighting by the
  * spell from its successful effect, which reveals the condition and a fire started, and a lighting by
- * the flint from its successful effect, which reveals a fire started alone (D-121); a piece of an item
+ * the flint or with the lantern from its successful effect, which reveals a fire started alone (D-121,
+ * D-1017); a piece of an item
  * some recipe uses from the pieces that entered the backpack by a gathering, a patrol, a
  * „Przywołaj” or an extraction, or that the loot of a beaten creature took into it, and not from loot lost for want of
  * room (D-121, D-480). The effect of an action takes hold only where the character lives, so in the
@@ -192,6 +193,14 @@ export function happened(
       // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
       if (
         (after.practice.fireStriking ?? 0) > (before.practice.fireStriking ?? 0)
+      )
+        found.push({ kind: "kindled" });
+      break;
+    case "lanternCampfire":
+      // As a fire started by the flint, one started by the lantern reveals „Zasil” alone (D-1017).
+      if (
+        (after.practice.campfireCrafting ?? 0) >
+        (before.practice.campfireCrafting ?? 0)
       )
         found.push({ kind: "kindled" });
       break;

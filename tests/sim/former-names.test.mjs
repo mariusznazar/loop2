@@ -49,6 +49,7 @@ const REGISTER = {
     "lightItem",
     "flintCampfire",
     "flintItem",
+    "lanternCampfire",
     "feedCampfire",
     "eat",
     "tend",
@@ -144,6 +145,7 @@ const REGISTER = {
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "hideCarrier",
     "ore",
     "pickaxe",
@@ -306,7 +308,7 @@ const REGISTER = {
     "forestPack3",
   ],
   creatures: ["wolf", "bear", "fox"],
-  archetypes: ["elementalMage", "craftsman"],
+  archetypes: ["elementalMage", "craftsman", "cook"],
 };
 
 const CATALOGUES = Object.keys(REGISTER);

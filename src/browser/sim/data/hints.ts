@@ -533,6 +533,8 @@ export const HINTS = {
         "craftCampfire",
         "lightCampfire",
         "flintCampfire",
+        // The lighting with the lantern, the cook's and the craftsman's (D-1017).
+        "lanternCampfire",
         "feedCampfire",
       ],
     },

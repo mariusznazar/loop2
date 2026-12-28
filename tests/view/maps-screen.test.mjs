@@ -137,7 +137,8 @@ test("a circle is a link to the map's address and says whether its map is solved
       circles.map((circle) =>
         circle.querySelector(".region-disc").getAttribute("aria-label"),
       ),
-      ["Rozwiązana", "Rozwiązana", "Czeka", "Czeka"],
+      // Las — głębiej is open and its cook is not met, so its circle says somebody is there (D-331).
+      ["Rozwiązana", "Rozwiązana", "Czeka, ktoś tu jest", "Czeka"],
       "a solved map has its circle read as solved and an open map as waiting",
     );
     await inAct(() =>

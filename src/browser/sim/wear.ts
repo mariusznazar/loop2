@@ -125,7 +125,15 @@ export function blowLimit(weapon: CountedWeaponId): number {
  * reaches the limit of its kind (`wearLimit`) and the piece breaks. The piece passed is not changed.
  */
 export function wornOnce(piece: Piece): Piece | null {
-  const wear = piece.wear + 1;
+  return wornBy(piece, 1);
+}
+
+/**
+ * The piece `units` more worn, or null where they reach the limit of its kind or pass it, so a piece
+ * with fewer units left gives all it has. The piece passed is not changed.
+ */
+export function wornBy(piece: Piece, units: number): Piece | null {
+  const wear = piece.wear + units;
   return wear < wearLimit(piece) ? { ...piece, wear } : null;
 }
 

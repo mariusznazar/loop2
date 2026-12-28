@@ -74,7 +74,7 @@ const MOVING_REACH = 3;
 /**
  * The characters and creatures. The figure of a character met while a creature attacks stands left of the
  * mage where it fits in the frame there; the farthest to the left is the character that runs across the
- * fibre, which starts at column 4. A creature runs in from the edge of the frame on the side it stands on.
+ * fibre, which starts at column 2. A creature runs in from the edge of the frame on the side it stands on.
  */
 export const FIGURES = {
   name: "a character or a creature",
