@@ -1,4 +1,5 @@
 import type { ActionId } from "./actions.js";
+import type { FURNACE } from "./furnace.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
@@ -118,6 +119,8 @@ export type ItemDef = {
     uses: readonly { item: ItemId; count: number }[];
     /** Game minutes one making takes. */
     minutes: number;
+    /** The place of work at which alone the making is done (D-992), absent where it is done anywhere. */
+    workplace?: typeof FURNACE.id;
   };
   /** Present for an item that can be used with „Opatrz”. */
   healing?: {
@@ -184,7 +187,8 @@ export type ItemDef = {
     from?: "backpack";
   };
   /**
-   * The name after „użycie”, which a tool whose use stands in a price holds (D-363).
+   * The genitive of the name. A tool whose use stands in a price holds it, to stand after „użycie”
+   * (D-363).
    */
   genitive?: string;
   /**
@@ -304,6 +308,7 @@ type ItemRow = Omit<
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
+    workplace?: string;
   };
   repair?: {
     uses: { item: string; count: number };
@@ -592,6 +597,36 @@ const ITEM_ROWS = {
       damage: { width: 4, bonus: 1 },
       blows: { width: 6, bonus: 2 },
     },
+  },
+  sword: {
+    name: "miecz",
+    gender: "masculine",
+    accusative: "miecz",
+    instrumental: "mieczem",
+    genitive: "miecza",
+    plural: { few: "miecze", many: "mieczy" },
+    icon: "broadsword",
+    iconTitle: "Broadsword icon",
+    description: "Ciężka i ostra broń do walki wręcz.",
+    revealedBy: { kind: "furnaceLit" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "ore", count: 6 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 40,
+      workplace: "furnace",
+    },
+    fits: "mainHand",
+    weapon: { damage: 18, blows: 40 },
+    enchantable: true,
+    // The widths and the bonuses of the draw, as those of the fang knife (D-472, D-18).
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+    // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-994).
   },
   fiberCap: {
     name: "czapka z włókna",
