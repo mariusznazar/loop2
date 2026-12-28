@@ -77,6 +77,7 @@ test("every row of the items carries the mark of its keeping, and the club, the 
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "pickaxe",
     "whetstone",
   ];
