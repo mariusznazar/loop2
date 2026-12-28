@@ -259,8 +259,8 @@ const CRAG = {
   rock: made("rock.png", 20, 20),
   pebble: made("pebble.png", 10, 20),
   hollow: made("hollow.png", 20, 60),
-  slip: made("slip-wall.png", 4, 40),
-  sliver: made("sliver-wall.png", 5, 40),
+  slip: made("slip-wall.png", 2, 40),
+  sliver: made("sliver-wall.png", 3, 40),
   narrow: made("narrow-wall.png", 16, 40),
   margin: made("margin-wall.png", 17, 40),
   wide: made("wide-wall.png", 40, 40),
@@ -327,7 +327,7 @@ test("a rock in the room for props, a tree at line 122 and a wall across the roo
 test("a wall stands nearer than the room only in the margins, and never in front of a character that runs across the fibre or of a creature that runs in", () => {
   assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "left", 135)] }), []);
   assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "left", 136)] }), [2]);
-  // The character that runs across the fibre starts at column 4.
+  // The character that runs across the fibre starts at column 2.
   assert.deepEqual(broken({ walls: [wall(CRAG.slip, "left", 152)] }), []);
   assert.deepEqual(broken({ walls: [wall(CRAG.sliver, "left", 152)] }), [2]);
   assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "right", 135)] }), []);

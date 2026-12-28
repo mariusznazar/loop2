@@ -5,7 +5,7 @@ export type ArchetypeDef = {
   name: string;
   /** The word by which the archetype stands in the game's sentences, such as „robi to mag”, in lower case. */
   word: string;
-  /** Whether the archetype has nature energy, which its spells cost (D-175); the craftsman has none. */
+  /** Whether the archetype has nature energy, which its spells cost (D-175); the cook and the craftsman have none. */
   hasNatureEnergy: boolean;
   /**
    * File name in assets/icons, without the extension: the sign of the archetype beside its name on
@@ -46,6 +46,24 @@ const archetypes = {
       "frostSpell",
       "enchanting",
     ],
+  },
+  cook: {
+    name: "Kucharz",
+    word: "kucharz",
+    hasNatureEnergy: false,
+    icon: "chef-toque",
+    iconTitle: "Chef toque icon",
+    predispositions: [
+      "exploration",
+      "smallItemGathering",
+      "campfireCrafting",
+      "eating",
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "tending",
+    ],
+    revealedBy: { kind: "met", archetype: "cook" },
   },
   craftsman: {
     name: "Rzemieślnik",

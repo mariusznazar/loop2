@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 
-// The craftsman is the second archetype: its name, the word the game's sentences stand it by, its
-// flag of nature energy and its fourteen predispositions, which hold no spell (D-175, D-541).
+// The archetypes beside the mage, the cook and the craftsman: the name, the word the game's sentences
+// stand each by, its flag of nature energy, its icon and its predispositions, which hold no spell
+// (D-175, D-541).
 
 test("the mage stands in the game's sentences as „mag” and has nature energy", () => {
   // decision: D-175 "Each spell costs the mage nature energy"
@@ -58,4 +59,50 @@ test("the craftsman's predispositions are the fourteen skills of its work, and n
       `the craftsman holds the spell ${skill}`,
     );
   }
+});
+
+// The order decides which archetype a reason „robi to …” names first (D-310).
+test("the data hold the mage, the cook and the craftsman in this order", () => {
+  assert.deepEqual(Object.keys(ARCHETYPES), [
+    "elementalMage",
+    "cook",
+    "craftsman",
+  ]);
+});
+
+test("the cook is named „Kucharz”, stands in the sentences as „kucharz” and has no nature energy", () => {
+  // decision: D-175 "A character without nature energy has no spells and pays nothing for them"
+  assert.ok(ARCHETYPES.cook, "the cook is in the data");
+  assert.equal(ARCHETYPES.cook.name, "Kucharz");
+  assert.equal(ARCHETYPES.cook.word, "kucharz");
+  assert.equal(ARCHETYPES.cook.hasNatureEnergy, false);
+});
+
+test("the cook's icon is the chef's toque of game-icons.net, with its title", () => {
+  assert.ok(ARCHETYPES.cook, "the cook is in the data");
+  assert.equal(ARCHETYPES.cook.icon, "chef-toque");
+  assert.equal(ARCHETYPES.cook.iconTitle, "Chef toque icon");
+});
+
+test("the cook's predispositions are the eight skills of survival, with no spell and no striking of a fire", () => {
+  assert.ok(ARCHETYPES.cook, "the cook is in the data");
+  assert.deepEqual([...ARCHETYPES.cook.predispositions].sort(), [
+    "campfireCrafting",
+    "dodging",
+    "eating",
+    "exploration",
+    "kicking",
+    "oneHandedCombat",
+    "smallItemGathering",
+    "tending",
+  ]);
+});
+
+test("the meeting of the cook brings it into the Understanding", () => {
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands"
+  assert.ok(ARCHETYPES.cook, "the cook is in the data");
+  assert.deepEqual(ARCHETYPES.cook.revealedBy, {
+    kind: "met",
+    archetype: "cook",
+  });
 });

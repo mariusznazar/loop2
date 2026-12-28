@@ -611,6 +611,7 @@ test("the committed pictures of the mage are what the script makes of the commit
 
 for (const [archetype, character] of [
   ["elementalMage", "mage"],
+  ["cook", "cook"],
   ["craftsman", "craftsman"],
 ])
   test(`the figure ${archetype} in the game's data has each drawing of the body alone, with its points, and the starting clothes' layers clothe it as the materials do`, () => {

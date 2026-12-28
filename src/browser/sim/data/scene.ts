@@ -100,18 +100,24 @@ export type SceneMageMotions = {
 };
 
 /**
- * The motions of each archetype, by the archetype of the character. Both characters' pictures are the
- * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs` and
- * `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a picture of its frames of
+ * The motions of each archetype, by the archetype of the character. The characters' pictures are the
+ * game's own drawings, joined from their parts by `scripts/mage-sprites.mjs`,
+ * `scripts/cook-sprites.mjs` and `scripts/craftsman-sprites.mjs` (D-539), which write for each layer a
+ * picture of its frames of
  * standing, running and dying. The mage's frames of dying are six, in which it falls and lies, the
  * last one the mage lying down, which is where the scene stands once they have played and wherever it shows the last image of a death at once (D-322). The
- * craftsman's frames of dying have their own count, eight, as the data below gives it.
+ * cook's and the craftsman's frames of dying have their own count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {
   elementalMage: {
     idle: { first: 0, frames: 4 },
     run: { first: 4, frames: 6 },
     death: { first: 10, frames: 6 },
+  },
+  cook: {
+    idle: { first: 0, frames: 4 },
+    run: { first: 4, frames: 6 },
+    death: { first: 10, frames: 8 },
   },
   craftsman: {
     idle: { first: 0, frames: 4 },
@@ -139,13 +145,18 @@ export type SceneGlowBoxes = { standing: SceneGlowBox; lying: SceneGlowBox };
 /**
  * The boxes of the glow of Otulina by the archetype of the character. The mage's standing box reaches 13
  * pixels beyond the sides of its standing figure and 12 over and under it, and its lying box the same
- * round the last of its frames of dying, where it lies. The craftsman's boxes are centred on its
- * narrower figure in the same two places and reach about 18 pixels beyond its sides.
+ * round the last of its frames of dying, where it lies. The craftsman's and the cook's boxes are centred
+ * on their figures in the same two places; the craftsman's reach about 18 pixels beyond its sides and
+ * the cook's about 13.
  */
 export const SCENE_GLOWS = {
   elementalMage: {
     standing: { right: 8, left: 8, under: 12, width: 48, height: 58 },
     lying: { right: 2, left: -4, under: 12, width: 66, height: 46 },
+  },
+  cook: {
+    standing: { right: 4, left: 5, under: 12, width: 55, height: 58 },
+    lying: { right: -3, left: -4, under: 12, width: 71, height: 42 },
   },
   craftsman: {
     standing: { right: 8, left: 6, under: 12, width: 50, height: 55 },
@@ -375,7 +386,9 @@ export const SCENE_MOMENTS = {
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole. Across the prop the mage stands
  * where a part of the prop stays seen in every image of its movement, and at the fibre far enough to the
- * right for the whole character to keep clear of the frame's edge, also as it runs across.
+ * right for the whole character to keep clear of the frame's edge, also as it runs across. The place across
+ * the fibre is set by the cook, the widest of the characters, which further right covers more than two
+ * thirds of it.
  */
 export const SCENE_PROPS = {
   stick: {
@@ -404,7 +417,7 @@ export const SCENE_PROPS = {
     place: { x: 17, y: 126 },
     mageAt: 14,
     mageFaces: "left",
-    across: { mageAt: -12, mageFaces: "right" },
+    across: { mageAt: -14, mageFaces: "right" },
   },
   stone: {
     picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
@@ -472,8 +485,8 @@ export const CAMP = {
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of its
  * picture: the character's standing frames of `SCENE_MAGES`, laid of the layers of its dress, the picture a
  * character of the picture band stands in, in a box that shows the figure and leaves out the frame's empty
- * rows. In every standing frame, in any dress and with any weapon in the hand, both characters stand within
- * columns 20 to 44 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred
+ * rows. In every standing frame, in any dress and with any weapon in the hand, every character stands within
+ * columns 16 to 46 and rows 30 to 63 of their frame of 64 × 64, so a box of 32 × 34 with the frame centred
  * across it and its bottom edge on the box's bottom edge holds each whole, the mage reaching the top row of
  * the box.
  */

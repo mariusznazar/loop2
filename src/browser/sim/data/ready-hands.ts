@@ -201,6 +201,110 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         },
       },
     ],
+    cook: [
+      // Standing.
+      { x: 28, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      { x: 28, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      { x: 28, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      { x: 28, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      // Running.
+      {
+        x: 22,
+        y: 53,
+        depth: 5,
+        weapon: DOWN_AHEAD,
+        own: {
+          sword: AHEAD,
+          pickaxe: { ...DOWN_AHEAD, shift: { forward: 0, up: 1 } },
+        },
+      },
+      { x: 28, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      { x: 35, y: 51, depth: 5, weapon: DOWN_AHEAD, own: { sword: AHEAD } },
+      { x: 34, y: 52, depth: 5, weapon: DOWN_AHEAD, own: { sword: AHEAD } },
+      { x: 28, y: 55, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },
+      {
+        x: 22,
+        y: 53,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 0, up: 1 } },
+        own: {
+          sword: AHEAD,
+          pickaxe: { ...DOWN_AHEAD, shift: { forward: 0, up: 2 } },
+        },
+      },
+      // Dying.
+      {
+        x: 29,
+        y: 45,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: -1 } },
+        own: { sword: AHEAD },
+      },
+      {
+        x: 32,
+        y: 46,
+        depth: 5,
+        weapon: { ...DOWN_AHEAD, shift: { forward: 0, up: -3 } },
+        own: {
+          sword: { ...DOWN_AHEAD, shift: { forward: 1, up: -1 } },
+          pickaxe: { ...DOWN_AHEAD, shift: { forward: 0, up: -1 } },
+        },
+      },
+      {
+        x: 26,
+        y: 58,
+        depth: 5,
+        weapon: AHEAD,
+        own: { pickaxe: { ...UP_BEHIND, shift: { forward: 0, up: 0 } } },
+      },
+      {
+        x: 33,
+        y: 61,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: 1 } },
+        own: {
+          sword: AHEAD,
+          pickaxe: { ...UP_BEHIND, shift: { forward: 0, up: 0 } },
+        },
+      },
+      {
+        x: 38,
+        y: 59,
+        depth: 5,
+        weapon: { ...AHEAD, shift: { forward: 1, up: 0 } },
+        own: {
+          sword: AHEAD,
+          pickaxe: {
+            ...UP_BEHIND,
+            shift: { forward: -4, up: 1 },
+            behindHead: true,
+          },
+        },
+      },
+      {
+        x: 40,
+        y: 57,
+        depth: 5,
+        weapon: { ...BACK, shift: { forward: -3, up: -1 } },
+        own: {
+          sword: { ...BACK, shift: { forward: 1, up: -1 }, behindHead: true },
+          spear: { ...BACK, shift: { forward: -8, up: 0 } },
+          pickaxe: {
+            ...UP_BEHIND,
+            shift: { forward: -1, up: -2 },
+            behindHead: true,
+          },
+        },
+      },
+      {
+        x: 27,
+        y: 55,
+        depth: 4,
+        weapon: BACK,
+        own: { pickaxe: { ...RISES, shift: { forward: 0, up: 1 } } },
+      },
+      { x: 26, y: 49, depth: 4, weapon: UP_BEHIND, own: { sword: BACK } },
+    ],
     craftsman: [
       // Standing.
       { x: 30, y: 54, depth: 5, weapon: AT_SIDE, own: { sword: AHEAD } },

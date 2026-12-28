@@ -18,7 +18,11 @@ const WIELDED = [
   ...Object.keys(ITEMS).filter((id) => ITEMS[id].weapon),
   "pickaxe",
 ];
-const SOURCES = { elementalMage: "mage", craftsman: "craftsman" };
+const SOURCES = {
+  elementalMage: "mage",
+  cook: "cook",
+  craftsman: "craftsman",
+};
 
 /** The materials of a character: the frames of its ready sheets in the order of the columns. */
 function framesOf(character) {

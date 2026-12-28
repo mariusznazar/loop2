@@ -137,6 +137,12 @@ const ENTRIES = [
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
   {
     kind: "archetype",
+    id: "cook",
+    name: "Kucharz",
+    word: "kucharz",
+  },
+  {
+    kind: "archetype",
     id: "craftsman",
     name: "Rzemieślnik",
     word: "rzemieślnik",

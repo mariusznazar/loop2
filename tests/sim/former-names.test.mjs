@@ -306,7 +306,7 @@ const REGISTER = {
     "forestPack3",
   ],
   creatures: ["wolf", "bear", "fox"],
-  archetypes: ["elementalMage", "craftsman"],
+  archetypes: ["elementalMage", "craftsman", "cook"],
 };
 
 const CATALOGUES = Object.keys(REGISTER);
