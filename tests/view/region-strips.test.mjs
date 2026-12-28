@@ -178,7 +178,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(computer.host, ".region-count").map((count) => count.textContent),
-      ["3 z 19 rozwiązanych", "0 z 12 rozwiązanych", "0 z 8 rozwiązanych"],
+      ["3 z 19 rozwiązanych", "0 z 13 rozwiązanych", "0 z 8 rozwiązanych"],
       "Las holds sixteen maps the player has not solved, and they count",
     );
     const phone = await mount(page, {
@@ -188,7 +188,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 19", "0 z 12", "0 z 8"],
+      ["3 z 19", "0 z 13", "0 z 8"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -372,15 +372,16 @@ test("the circles stand in the order of the data on a path through their centres
     );
     assert.equal(las.querySelector(".region-track").style.minWidth, "2680px");
     const zbocze = regionOf(computer.host, "Zbocze");
-    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "1700");
-    // Zbocze — żleb and its rung Zbocze — żleb II stand last, after the ten maps before them (D-466).
+    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "1840");
+    // Zbocze — żleb II, the rung of Zbocze — żleb, and Zbocze — stary piec, which Zbocze — żleb also
+    // opens, stand last, after the eleven maps before them (D-466).
     assert.deepEqual(
       circlesOf(zbocze)
         .slice(-2)
         .map((circle) => [circle.style.left, circle.style.top]),
       [
-        ["1480px", "72px"],
         ["1620px", "124px"],
+        ["1760px", "72px"],
       ],
     );
 
@@ -721,7 +722,7 @@ test("the strip of a region whose every map is a padlock stands under a darker l
         "its condition in full colour",
       );
     }
-    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 12);
+    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 13);
 
     const opened = await mount(page, {
       solvedMaps: LAS_START,

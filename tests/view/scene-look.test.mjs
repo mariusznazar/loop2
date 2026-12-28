@@ -152,6 +152,7 @@ const JOINED = [
   ["dawn", "fog", 0x28281e, 7, 2, 0.04, 2, 0.6],
   ["dawn", "dust", 0x28281a, 1, 7, 0.18, 6, 0.4],
   ["morning", "clear", 0x505050, 2, 20, 0.4, 0.5, 0],
+  ["morning", "overcast", 0x505028, 6, 6, 0.2, 1, 0.1],
   ["morning", "fog", 0x50503c, 14, 4, 0.08, 2, 0.6],
   ["morning", "lightSnow", 0x505048, 11, 9, 0.3, 3, 0.2],
   ["morning", "heavySnow", 0x505014, 8, 6, 0.16, 4, 0.5],
