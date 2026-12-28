@@ -178,7 +178,12 @@ const skills = {
   // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
-    grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
+    // The making of the lantern grows it too, so the mage alone makes it (D-479).
+    grownBy: [
+      { action: "lightCampfire" },
+      { action: "lightItem" },
+      { action: "craft", item: "lantern" },
+    ],
     thresholds: [2, 6, 14, 30, 60],
   },
   wrapSpell: {

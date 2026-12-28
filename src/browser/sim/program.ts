@@ -135,12 +135,22 @@ function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   return Math.max(0, price - cheaper);
 }
 
-/** The nature energy an action costs a character of `skills`; 0 for an action that costs none. */
+/** The nature energy the making of `item` takes, from its recipe; no branch changes it (D-1012). */
+function makingEnergy(item: ItemId): number {
+  return ITEMS[item].recipe?.natureEnergy ?? 0;
+}
+
+/**
+ * The nature energy an action costs a character of `skills`: a spell's price, or that of the recipe
+ * of a making; 0 for an action that costs none.
+ */
 export function natureEnergyCost(
   action: Action,
   skills: CharacterSkills,
 ): number {
-  return energyPrice(action.kind, skills);
+  return action.kind === "craft"
+    ? makingEnergy(action.item)
+    : energyPrice(action.kind, skills);
 }
 
 /**
@@ -194,9 +204,10 @@ function extractionTool(): ItemId | undefined {
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire or a furnace use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
+ * lighting a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1012),
+ * and that of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
- * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
+ * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces and energy of its target, „Wyrzuć”, „Zjedz”,
  * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk”, „Rzuć” and „Przekuj” by one piece of it, „Napraw” by the piece the mark
  * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
  * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
@@ -226,9 +237,11 @@ export function actionPrice(
       ? item
       : undefined;
   const natureEnergy =
-    kind === "lightItem" && target === undefined
-      ? 0
-      : energyPrice(kind, skills);
+    kind === "craft" && target !== undefined
+      ? makingEnergy(target)
+      : kind === "lightItem" && target === undefined
+        ? 0
+        : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
   let breaks: ItemId | undefined;
   let extractionUse: ActionPrice["toolUse"];
@@ -605,7 +618,7 @@ function renewRefusal(
 /**
  * Why an action cannot start now outside combat, in the words of the player: null where it can.
  * The first of these that holds is given: combat, then the world and the backpack, then the nature
- * energy a spell costs, then a branch the character did not buy. Never draws: the wander generator
+ * energy a spell or a making costs, then a branch the character did not buy. Never draws: the wander generator
  * is left as it is.
  */
 export function actionRefusal(run: RunView, action: Action): string | null {
@@ -616,7 +629,7 @@ export function actionRefusal(run: RunView, action: Action): string | null {
   return null;
 }
 
-/** The refusal of a spell whose price the nature energy does not reach (D-177); null where it does. */
+/** The refusal of an action whose price the nature energy does not reach (D-177); null where it does. */
 function energyRefusal(run: RunView, action: Action): string | null {
   const cost = natureEnergyCost(action, run.character.skills);
   return run.natureEnergy < cost

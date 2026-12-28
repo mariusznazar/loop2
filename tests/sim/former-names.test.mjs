@@ -144,6 +144,7 @@ const REGISTER = {
     "hideShield",
     "stoneHatchet",
     "flint",
+    "lantern",
     "hideCarrier",
     "ore",
     "pickaxe",
