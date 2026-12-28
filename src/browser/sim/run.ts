@@ -50,7 +50,7 @@ import { nextRandom, streamState } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
 import { summoned } from "./branch-actions.js";
 import { newWear } from "./wear.js";
-import { warmthAt, worldMinute } from "./world.js";
+import { warmthAt, worldMinute, type World } from "./world.js";
 import {
   breakingClothing,
   coolingTakenAway,
@@ -65,7 +65,6 @@ import type {
   Activity,
   ArchetypeFigure,
   Backpack,
-  Campfire,
   CharacterId,
   CharacterSkills,
   CombatExchange,
@@ -124,6 +123,8 @@ export type GameEvent =
     }
   /** A campfire's last minute of burning passed in this game minute; `at` is its tile. */
   | { kind: "campfireExtinguished"; minute: number; at: Hex }
+  /** The furnace's last minute of burning passed in this game minute; `at` is its tile. */
+  | { kind: "furnaceExtinguished"; minute: number; at: Hex }
   | { kind: "mapRunCompleted"; minute: number }
   | { kind: "attacked"; minute: number; creature: CreatureId }
   | { kind: "combatExchange"; minute: number; exchange: CombatExchange }
@@ -379,20 +380,28 @@ function streakLossEvents(
 }
 
 /**
- * The events of the campfires that went out in one world step: each campfire whose minutes of
- * burning fell from above zero to zero. `worldMinute` maps the campfires one to one and in order,
- * so the campfires before and after the step pair by position.
+ * The events of what went out in one world step: each campfire, then the furnace of the map, whose
+ * minutes of burning fell from above zero to zero. `worldMinute` maps the campfires one to one and
+ * in order, so the campfires before and after the step pair by position.
  */
 function extinguishedEvents(
-  before: Campfire[],
-  after: Campfire[],
+  before: Pick<World, "campfires" | "furnace">,
+  after: Pick<World, "campfires" | "furnace">,
   minute: number,
 ): GameEvent[] {
-  return after.flatMap((campfire, i): GameEvent[] =>
-    before[i].minutesLeft > 0 && campfire.minutesLeft === 0
+  const events = after.campfires.flatMap((campfire, i): GameEvent[] =>
+    before.campfires[i].minutesLeft > 0 && campfire.minutesLeft === 0
       ? [{ kind: "campfireExtinguished", minute, at: { ...campfire.at } }]
       : [],
   );
+  const { furnace } = after;
+  if (furnace && before.furnace!.minutesLeft > 0 && furnace.minutesLeft === 0)
+    events.push({
+      kind: "furnaceExtinguished",
+      minute,
+      at: { ...furnace.at },
+    });
+  return events;
 }
 
 /**
@@ -608,9 +617,9 @@ function summonedHere(
  * character dies the step stops there: nothing else moves and no rule is picked. Combat minutes skip
  * the body and the ordinary action, advancing only the world and the streak. `finishMinute` must
  * follow to resolve combat, completion, attacks and the ordinary pick. The event of a lost streak
- * comes first, in the minute of a death too, ahead of the death; those of a campfire that went out
- * follow, ahead of the finished activity; the minute of a death passes no world, so it gives none.
- * A map run that has ended passes no minute. The body and the finish read the character's skills as
+ * comes first, in the minute of a death too, ahead of the death; those of a campfire or the furnace
+ * that went out follow, ahead of the finished activity; the minute of a death passes no world, so
+ * it gives none. A map run that has ended passes no minute. The body and the finish read the character's skills as
  * the map lets them act (D-120). Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
@@ -620,7 +629,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     const world = worldMinute(run, map, minute);
     return {
       run: { ...run, minute, streak: run.streak + 1, ...world },
-      events: extinguishedEvents(run.campfires, world.campfires, minute),
+      events: extinguishedEvents(run, world, minute),
       picks: false,
     };
   }
@@ -675,11 +684,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const streak = streakAfter(run.streak, lived.lostHealth);
   const lossEvents = streakLossEvents(run.streak, lived.healthLoss, minute);
   const world = worldMinute(run, map, minute);
-  const worldEvents = extinguishedEvents(
-    run.campfires,
-    world.campfires,
-    minute,
-  );
+  const worldEvents = extinguishedEvents(run, world, minute);
   // `<` rather than `!==`: an activity of 0 minutes from faulty data finishes in the next minute
   // instead of never; for every duration of 1 minute or more the two are the same.
   if (!run.current || minute < run.current.endMinute)

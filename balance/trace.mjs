@@ -1,7 +1,8 @@
 // The trace of one map run of the balance instrument: each started action with the body's numbers,
-// and the deaths, completions, attacks and campfires going out, in lines a human reads. It starts the
-// map run through the engine's own `startOf` and steps it with the game's own `stepMinute`, so the
-// trace ends in the outcome the engine gives for the same seed (invariant instrument-game-agreement).
+// and the deaths, completions, attacks, and campfires and the furnace going out, in lines a human
+// reads. It starts the map run through the engine's own `startOf` and steps it with the game's own
+// `stepMinute`, so the trace ends in the outcome the engine gives for the same seed (invariant
+// instrument-game-agreement).
 // Names come from the data where it holds them: the labels of actions, the names of resources and
 // items, of creatures.
 
@@ -73,6 +74,8 @@ function textOf(event) {
       return `combat ended: ${event.outcome}`;
     case "campfireExtinguished":
       return "fire out";
+    case "furnaceExtinguished":
+      return "furnace out";
     default:
       return null;
   }

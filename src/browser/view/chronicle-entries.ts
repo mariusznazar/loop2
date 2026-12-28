@@ -6,6 +6,7 @@
  * recorded, and nothing here keeps state or draws. Nothing runs when the module is imported.
  */
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { LootEvent } from "../sim/loot.js";
@@ -354,8 +355,9 @@ function revealed(
 /**
  * The entry one event of the simulation gives (D-340, D-341, D-344, D-345): the start of a program
  * rule's action in the words of its row, the start of a wait in the words of „Teraz”, a discovery as
- * the band's text for the state returned with it, a loss of the streak, a campfire going out, a
- * death in the words of „Teraz”, a completion in the map's text, the break of a piece outside combat,
+ * the band's text for the state returned with it, a loss of the streak, a campfire or the furnace
+ * going out, a death in the words of „Teraz”, a completion in the map's text, the break of a piece
+ * outside combat,
  * „{Przedmiot} pękł” with no actor, at the minute it breaks (D-340, D-145, D-481), the
  * refill of an empty slot in a turn of an encounter, in the words the paragraph writes it in, with no
  * actor (D-340, D-457), and the loot of a beaten attack (D-340, D-480). Null for every other event, a
@@ -399,6 +401,13 @@ export function eventEntry(
         kind: "world",
         minute: event.minute,
         text: `${capitalized(CAMPFIRE.name)} wygasło`,
+        role: "text",
+      };
+    case "furnaceExtinguished":
+      return {
+        kind: "world",
+        minute: event.minute,
+        text: `${capitalized(FURNACE.name)} wygasł`,
         role: "text",
       };
     case "characterDied":
