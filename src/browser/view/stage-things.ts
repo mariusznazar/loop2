@@ -44,6 +44,9 @@ const GLOW_CORE = 0.6;
  */
 const EMBER_LIGHT = 6;
 
+/** The least opacity at which a thing throws its shadow. */
+const SHADOW_FROM = 0.5;
+
 type CardMaterial = MeshLambertMaterial & { map: Texture };
 
 /**
@@ -305,15 +308,19 @@ export function addThings(
     mirrored,
     grey,
     mark,
+    opacity = 1,
   }: SceneThing): Card {
     const { href, width, height } = picture;
     // Only a burning flame has embers; dust and a grey fire have none.
     const embers = !grey && (mark === "full-flame" || mark === "small-flame");
     const material = pictureMaterial(href, grey, embers);
+    // No other thing of the instant shares it, since every prop has a picture of its own (D-720).
+    material.opacity = opacity;
     const geometry = geometryOf(frame, picture);
     // Flames and dust let the light through, and a spell and a sign are no solid things, so they throw no
     // shadow. A grey fire is out: its stones and wood shade the ground as any prop does.
-    const throwsShadow = grey || mark === undefined;
+    // A shadow is whole or none, so that of a prop coming or going turns at the half of it (D-1012).
+    const throwsShadow = (grey || mark === undefined) && opacity >= SHADOW_FROM;
     const inAir = mark === "spell" || mark === "sign";
     return {
       ...{ x, y, inThing: WHOLE, width, height },

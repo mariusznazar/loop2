@@ -13943,9 +13943,11 @@ light.
 ### D-316 — What does the scene show, and from what does it draw?
 
 The scene draws the character, its campfire, what attacks it and the moment of the map run from the game state, its previous reading, the events and the turns of a fight the simulation returned, and it holds no state of the game,
-the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
+the picture of each resource, creature and archetype it shows standing in the game's data. The campfire stands in the scene only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
+
+The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it, so one gathered out vanishes and comes back with the first piece that renews.
 
 What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it. A defeated creature falls where it stood and is gone, and where a discovery or a completion comes in that game minute it lies on the last image of the moment and is gone when the moment ends; a creature that departs runs off to the edge of the frame on the side it stands on, or is blown off to it where a spell drove it away, and stands on no such image; after a death of the character, or the solving of the map before the fight is resolved, the creature stays beside the character, standing still. The fall of a defeated creature ends before the effect of a discovery or of a completion begins, and where the fight left no time for the fall, the creature lies there at once.
 
@@ -13975,10 +13977,8 @@ from the pace keeps the figure legible at the fastest pace. The clock of the vie
 moment. Accepted with it: a library in the game (D-550), and a use of the battery in longer play that
 nobody has measured. The mage walks to its place in 640 ms at every pace, a walk being a motion of the
 character and not an effect of an ordinary event, so the limit of D-317 does not cover it. The
-pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a resource the map does not hold misleads the player and makes the places alike. The scene may thus show what the character's tile does not hold, which can
-mislead the reading of a condition such as „Tu leży”, as the scene of loop, which did not
-show the tile either, could; the numbers of the stock are given by the table and the line under the
-map. An extinguished campfire is the picture of a
+pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a thing that does not lie on the character's tile tells the player that it can be gathered there, so the player takes the gathering for broken where a rare thing is missing; the scene says what the game says, as a condition such as „Tu leży” does, and the numbers of the stock are given by the table and the line under the
+map. Accepted with it: the icon of „Przywołaj” flies from a place where no prop may stand (D-365), which is an answer of the day's advisor for the human that the human has not yet confirmed. An extinguished campfire is the picture of a
 burning one without colour and without motion. Accepted with it: at 16× the mage is often still
 walking when its action ends. The wolf has the creature's place in the data, as the props have, so
 that the code of the view names no creature. The combat lasts five game minutes, five seconds at 1×,
@@ -13988,9 +13988,7 @@ defeated, that departs, or that stays after the mage's death says in the picture
 inside the picture, which is the left at the right edge, at both places of the berry bush and at the far place of the mushroom, and the right at every other place the mage stands at. It runs in from the edge of the frame on its own side, so that it does not pass through the character. After a death, or a completion before the turns, the scene stands still for good, so the creature stands at its place beside the mage and never on its way. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight. The furnace stands on one tile as a campfire does, so the scene shows it there alone, and its two pictures tell at a glance whether it burns. Accepted with it: a player sees embers only in the reason of „Rozdmuchaj — piec”.
 *Rejected:* a creature that stands on the left running in from the right edge — it would run through the character; the scene moved by CSS alone, as before — no engine to carry, but neither light nor a
 movement for each action;
-a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
-scene showing the character's tile, as a sketch of the scene does, and the scene would change at
-„Eksploruj” with no transition; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
+the props of all the resources the map holds, always, as before — the player sees a stone that does not lie on the tile and cannot be gathered; the other resources of the map greyed in the scene — no cost to the product known; the icon of „Przywołaj” flying in from the edge of the frame — changes D-365 and adds a case to the code; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
 as the shorter of 640 ms and the time of the action — its length would follow the pace, while the
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a creature
@@ -14752,6 +14750,19 @@ The icon that flies to the character after a gathering (D-365) keeps its size an
 
 *Rationale:* a layout of a landscape is checked for one place of the camera (D-622), and a part of the frame shows nothing that was not checked, on every landscape alike, while a camera that moved into the landscape would show the edges of its things. The lower edge stays because the figures stand near it. The frost, the badge and the plaques belong to the picture and not to the place it shows, so they stay out of the enlargement. Accepted with it: less depth than from a camera that really comes nearer, since the landscape does not slide behind the figures.
 *Rejected:* unknown
+
+### D-1012 — How do the props of the scene appear and vanish?
+
+A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes at half of it, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once. At the start of a map run, after „Restart”, after a load, on the return to the screen, to the browser tab or to a scene scrolled out of the window, under the system's setting for reduced motion, and where time stops at a discovery, a death or a solving of the map, the props stand at once as the game state says.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-316 · derives from D-317 · derives from D-322
+- **Verification:** No invariant and no test checks that a prop on its way looks neither darker nor lighter on the drawn canvas.
+- **Origin:** none
+
+*Rationale:* The scene changes with the character's tile (D-316), and a prop that jumped in or out at each move would look like a fault of the picture. The change takes the time of a short effect of D-317, so that at every pace it is over in 300 ms; where time stops nothing but the effect of the moment moves (D-322), so the props stand at once there. Accepted with it: at 1× the change is a quick flicker; at a discovery a prop jumps in; where two tiles hold the same, the scene looks the same after the walk, which is true to the game; after a walk to another tile the sticks come in evenly while the campfire beside them jumps in; and the shadow of a prop makes one small jump, where an even one would look best. All of this is an answer of the day's advisor for the human, which the human has not yet confirmed.
+*Rejected:* a change over 640 ms, as long as the walk to a prop — at 16× the character may be on the next tile already, and the pictures of two tiles mix; at a discovery, a prop that appears only after „Wznów” — the plaque names the stone while the scene does not show it yet; every prop vanishing and appearing anew at each move — the scene flickers all the time on the way at a fast pace; the campfire and the furnace appearing as the props do — the light of the fire has to be led evenly too, a larger change; a shadow that fades with the prop — needs a way of its own to draw a shadow, which may be grainy; a shadow at once with the prop — a full shadow lies under a picture hardly visible.
 
 ## Balance measurement
 

@@ -219,7 +219,7 @@ function furnaceFaults({ things, walls }) {
     .map(({ name }) => `${name} stands over the place of the furnace`);
 }
 
-/** `resources` are those the map of the layout holds, so those whose props stand in its scene. */
+/** `resources` are those the map of the layout holds, so those whose props may stand in its scene. */
 function orderFaults({ things, walls }, resources) {
   const props = PLACES.filter(({ resource }) => resources.includes(resource));
   const faults = things

@@ -10,6 +10,7 @@ import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
   doing,
   fileOf,
+  onTile,
   sceneOf,
   waiting,
   withRun,
@@ -440,7 +441,7 @@ test("the figure of layers stands in the order of the things where the sheet doe
     });
   const { things, character } = sceneWith(
     { eat: { movements: "once" } },
-    lit(doing(EAT)),
+    onTile(lit(doing(EAT)), { stick: 1, berry: 1, moss: 1, fiber: 1 }),
   ).at(100);
   assert.deepEqual(
     things.map((thing) => ("layers" in thing ? "figure" : fileOf(thing))),

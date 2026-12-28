@@ -240,6 +240,42 @@ test("a flame and dust under a made-up address throw no shadow, and a grey flame
   );
 });
 
+test("a prop on its way is drawn at its opacity in its own colours, and throws a shadow from the half of it", () => {
+  // decision: D-1012 "A prop appears from transparent to full and vanishes the other way over 300 ms at every pace"
+  const cards = [0.25, 0.49, 0.5, 1, undefined].map((opacity) => {
+    const [card] = cardsOf([{ ...made(MADE_STONE), opacity }]);
+    return card;
+  });
+  assert.deepEqual(
+    cards.map(({ material, castShadow }) => [material.opacity, castShadow]),
+    [
+      [0.25, false],
+      [0.49, false],
+      [0.5, true],
+      [1, true],
+      [1, true],
+    ],
+  );
+  for (const card of cards) assert.equal(uniformsOf(card).greyShare.value, 0);
+});
+
+test("a prop drawn after its way is whole again on the same stage", () => {
+  const scene = new Scene();
+  const stage = addThings(scene, { pictures: pictureSet(), look: LOOK });
+  const show = (thing) =>
+    stage.show({ things: [thing], character: null, glow: null }, 1);
+  show({ ...made(MADE_STONE), opacity: 0.25 });
+  show(made(MADE_STONE));
+  const cards = [];
+  scene.traverse((object) => {
+    if (object.isMesh && object.visible) cards.push(object);
+  });
+  assert.deepEqual(
+    cards.map(({ material, castShadow }) => [material.opacity, castShadow]),
+    [[1, true]],
+  );
+});
+
 // Pictures of a spell and of a sign: each card ends above the ground line, where they stand in the air.
 const airborne = (mark) => ({ ...made(MADE_STONE, mark), y: 100 });
 

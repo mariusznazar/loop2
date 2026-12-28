@@ -10,6 +10,7 @@ import {
   doing,
   fileOf,
   image,
+  onTile,
   sceneOf,
   sent,
   waiting,
@@ -452,20 +453,24 @@ test("a reading that carries the attack together with the end of a gathering sho
 // --- the order of the things -----------------------------------------------------------------------
 
 test("the things are ordered from the props up: fire, creature, met figure, the character, and the dust in front of it", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
-  const fight = withRun(carrying(inCombat(), "stick", 2), {
-    campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
-  });
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
+  const stock = { stick: 1, berry: 1, moss: 1, fiber: 1 };
+  const fight = onTile(
+    withRun(carrying(inCombat(), "stick", 2), {
+      campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
+    }),
+    stock,
+  );
   const stop = {
     ...fight,
     paused: true,
     discovery: completeRevelation({ archetypes: ["craftsman"] }),
   };
-  const scene = sceneOf(gathering(STICKS, 2), { turns: TOLD }).read(
-    1000,
-    fight,
-    [ended(STICKS), ATTACK],
-  );
+  const before = onTile(gathering(STICKS, 2), stock);
+  const scene = sceneOf(before, { turns: TOLD }).read(1000, fight, [
+    ended(STICKS),
+    ATTACK,
+  ]);
   scene.read(1300, stop);
   assert.deepEqual(scene.at(1100).things.map(fileOf), [
     "sticks.png",

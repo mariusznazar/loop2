@@ -13,6 +13,7 @@ import {
   doing,
   fileOf,
   image,
+  onTile,
   sceneOf,
   sent,
   waiting,
@@ -31,6 +32,9 @@ const FIBER = { kind: "gather", resource: "fiber" };
 const AT_STICKS = 42;
 const AT_EDGE = 275;
 const CLEARING = 144;
+
+/** The stock of a tile with one piece of each of the four resources that have the props below. */
+const FOUR_PROPS = { stick: 1, berry: 1, moss: 1, fiber: 1 };
 
 /** The state of the same game with the craftsman in place of the mage. */
 const asCraftsman = (state) => ({
@@ -60,11 +64,11 @@ const fireOf = (shown) =>
 /** A scene at the sticks that reads „Eksploruj” at 1000: a walk of 233 pixels to the right edge. */
 const walkingToEdge = () => sceneOf(doing(STICKS)).read(1000, doing(EXPLORE));
 
-// --- what always stands, and the fire --------------------------------------------------------------
+// --- the props and the fire ------------------------------------------------------------------------
 
 test("the props stand at their places, still, under the character, and no fire where none stands", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
-  const scene = sceneOf(doing(EXPLORE));
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
+  const scene = sceneOf(onTile(doing(EXPLORE), FOUR_PROPS));
   for (const ms of [0, 1000]) {
     const { things } = scene.at(ms);
     assert.deepEqual(
@@ -92,12 +96,12 @@ test("a thing carries the size and the number of frames of its picture", () => {
 });
 
 test("the fire stands between the props and the character, only where a campfire stands on the tile", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   const elsewhere = doing(STICKS, {
     campfires: [{ at: { q: 99, r: 99 }, minutesLeft: 5 }],
   });
   assert.equal(fireOf(sceneOf(elsewhere).at(0)), undefined);
-  const shown = sceneOf(withFire(42)).at(0);
+  const shown = sceneOf(onTile(withFire(42), FOUR_PROPS)).at(0);
   assert.equal(shown.things.indexOf(fireOf(shown)), 4);
   assert.equal(shown.things.indexOf(characterOf(shown)), 5);
   assert.deepEqual([fireOf(shown).x, fireOf(shown).y], [124, 132]);
@@ -113,7 +117,7 @@ test("a burning fire changes its frame every 160 ms and begins again after its f
 });
 
 test("an extinguished fire is the full flame's picture, grey and still; a burning one is in colour", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  // decision: D-316 "The campfire stands in the scene only while it stands on the character's tile"
   // decision: D-373 "An extinguished campfire stays as D-316 gives it"
   const out = sceneOf(withFire(0));
   for (const ms of [0, 160, 500]) {

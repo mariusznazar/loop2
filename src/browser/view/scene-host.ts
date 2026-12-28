@@ -465,6 +465,10 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
 
   /** Draws one frame, and goes on frame by frame only while something moves in sight (D-555). */
   function draw(): void {
+    // Props change in sight only (D-1012). The browser slows the clock of a hidden tab, so the first
+    // reading after the return brings the time that passed there.
+    if (!sight.clear() || drawing.stage() === null)
+      guard.run(() => readings.settleProps(!deps.tabInFront.value()));
     if (drawInstant()) frames.ask();
     else frames.stop();
   }
