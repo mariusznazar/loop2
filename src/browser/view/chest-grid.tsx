@@ -16,7 +16,7 @@
  * (D-461), and they close where nothing equal is left. Where the tile that holds the focus goes with such a
  * change, the focus goes to the tab, not to the page.
  *
- * Under the content stands „Zostaw co najmniej” of the kind (`chest-leave.tsx`, D-999), one number for the
+ * Under the content stands „Zostaw co najmniej” of the kind (`chest-leave.tsx`, D-1008), one number for the
  * pieces of the kind too, and under it the controls that throw the thing out (`chest-discard.tsx`, D-983,
  * D-984). After a part of a counted item is thrown out the details stay and the field of those controls
  * holds 1 again; after its last piece, or a piece of a kind kept piece by piece, they close, even where an

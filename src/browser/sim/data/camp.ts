@@ -1,4 +1,4 @@
-/** The numbers of the camp, where they differ from a map's (D-998). */
+/** The numbers of the camp, where they differ from a map's (D-1007). */
 export const CAMP = {
   /**
    * Times longer that fuel burns in the campfire of the camp than on a map. A stick fed there burns
@@ -8,7 +8,7 @@ export const CAMP = {
   fuelFactor: 12,
   /**
    * Minutes of burning a lighting of the campfire of the camp gives it: 8 hours. Its own number, not
-   * the map's 60 times the factor, so that the lighting and the fuel do not read as one rule (D-998).
+   * the map's 60 times the factor, so that the lighting and the fuel do not read as one rule (D-1007).
    */
   lightMinutes: 480,
 } as const;

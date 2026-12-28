@@ -1,4 +1,4 @@
-// The end of an action of a character at the camp (D-994, D-995): what it takes and gives, or the
+// The end of an action of a character at the camp (D-1003, D-1004): what it takes and gives, or the
 // reason it ends in nothing. All it needs is checked again and taken only now. It changes nothing
 // given.
 import {
@@ -82,7 +82,7 @@ function campLanding(
   };
 }
 
-/** The burning time of the campfire of the camp after the action, by the camp's numbers (D-998). */
+/** The burning time of the campfire of the camp after the action, by the camp's numbers (D-1007). */
 function campfireAfter(
   before: number,
   action: Action,

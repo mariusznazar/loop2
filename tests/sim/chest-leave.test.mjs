@@ -1,4 +1,4 @@
-// „Zostaw co najmniej” (D-999): the player's act that sets how many pieces of a kind the camp leaves in
+// „Zostaw co najmniej” (D-1008): the player's act that sets how many pieces of a kind the camp leaves in
 // the team's chest, and the map run and the earning loop, which do not read that number.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -58,7 +58,7 @@ test("a number out of range or not whole, an unknown item and the number that st
 
 // Catches a sending cut to what lies above the number.
 test("a map run and an earning loop take from the chest the pieces the number would leave", () => {
-  // decision: D-999 "That number binds the camp alone, and map runs and earning loops take from the chest without it."
+  // decision: D-1008 "That number binds the camp alone, and map runs and earning loops take from the chest without it."
   let state = createCharacter(newKnowingGame(), "Ala").state;
   state = completedByAll({
     ...state,

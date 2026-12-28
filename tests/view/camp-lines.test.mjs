@@ -35,7 +35,7 @@ const under = (action) => ({ action, minutes: 5, minutesLeft: 3 });
 // Catches a making named by its action or by the singular of the thing, and another action named by
 // words other than those the program shows.
 test("an action under way is named: the thing a making makes, any other action as the program shows it", () => {
-  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-995), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
+  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-1004), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
   const lineOf = (action) => campLine(atCamp({ current: under(action) }), 1);
   assert.equal(
     lineOf({ kind: "craft", item: "driedBerry" }),
@@ -72,7 +72,7 @@ test("each reason of a stop has its own words", () => {
 // Catches a standing work read as „W obozie” alone and a hungry character with no camp program and
 // nothing to eat told of a work it does not have.
 test("a work that stands says why, and a character with no camp program and no food says hunger alone", () => {
-  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-995), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
+  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-1004), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
   const hungry = { kind: "hunger", cause: "noFood" };
   assert.equal(
     campLine(atCamp({ stop: { kind: "fire", noEnergy: false } }), 1),
@@ -88,7 +88,7 @@ test("a work that stands says why, and a character with no camp program and no f
 // Catches words after „W obozie” where the character does neither, and a line of the screens that
 // does not read the camp's entry.
 test("a character that does neither, or holds no entry, reads „W obozie” alone on both screens' line", () => {
-  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-995), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
+  // decision: D-447 "What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-1004), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither."
   assert.equal(statusLine(atCamp({}), 1), "W obozie");
   assert.equal(
     statusLine(createCharacter(newGame(), "Ala").state, 1),

@@ -1,5 +1,5 @@
 /**
- * „Zostaw co najmniej” in the open details of a thing of the chest (D-999, D-503): how many pieces of
+ * „Zostaw co najmniej” in the open details of a thing of the chest (D-1008, D-503): how many pieces of
  * its kind the work at the camp leaves. It stands under the content of those details and above the
  * controls that throw the thing out (`chest-grid.tsx`); the card of Wiedza, which shares that content,
  * takes none. It holds no state of its own: the number that stands and whether the last entry was wrong

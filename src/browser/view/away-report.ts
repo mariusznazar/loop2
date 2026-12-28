@@ -1,5 +1,5 @@
 /**
- * The pure texts of the report after being away (D-246, D-1000): the lines of a character's card, the
+ * The pure texts of the report after being away (D-246, D-1009): the lines of a character's card, the
  * sentence above „Drużyna” and the sentence of a full chest, as the screen Siedziba draws them. The
  * line of the camp takes its words from `camp-report.ts`. The screen, `headquarters.tsx`, and its
  * cards, `team-cards.tsx`, draw them; nothing here touches the document. Nothing runs when the module
@@ -148,7 +148,7 @@ export function reportLinesOf(
 }
 
 /**
- * The sentence of a report with lines of the camp alone (D-1000): the camp worked, or, in `warning`,
+ * The sentence of a report with lines of the camp alone (D-1009): the camp worked, or, in `warning`,
  * its work stood all the minutes of every line. Null where no line of the camp stands.
  */
 function campSummary(lines: CampReportLine[]): ReportSummary | null {

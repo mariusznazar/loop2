@@ -1,5 +1,5 @@
 /**
- * The texts of what a character at the camp does or why its work stops (D-447, D-995), read from its
+ * The texts of what a character at the camp does or why its work stops (D-447, D-1004), read from its
  * entry in the camp. Pure; nothing runs when the module is imported.
  */
 import { ITEMS } from "../sim/data/items.js";
@@ -47,7 +47,7 @@ export function campLine(state: GameState, characterId: CharacterId): string {
     return `W obozie · robi: ${doing}`;
   }
   if (!stop) return "W obozie";
-  // With no camp program there is no work to stand: the character is just hungry (D-995).
+  // With no camp program there is no work to stand: the character is just hungry (D-1004).
   const hungryAlone =
     stop.kind === "hunger" &&
     stop.cause === "noFood" &&

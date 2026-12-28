@@ -1,4 +1,4 @@
-// „Zostaw co najmniej” in the details of a thing of the chest of the screen Siedziba (D-999, D-503),
+// „Zostaw co najmniej” in the details of a thing of the chest of the screen Siedziba (D-1008, D-503),
 // on jsdom through tests/view/page-document.mjs (D-264). The screen is built by its entry of the
 // registry over a store that stands for the game's: its `act` first passes the time and then runs the
 // act (D-409). The look in both layouts is the browser check's (D-88).
@@ -113,7 +113,7 @@ test("a counted item has the field at 0 above the controls that throw out, and a
 
 // Breaks: a number of its own for each piece, and a piece's details without the field.
 test("the pieces of one kind share one number, and another kind has its own", async () => {
-  // decision: D-503 "The details of an item of the chest hold also „Zostaw co najmniej”, one number for the kind of the item, its pieces with numbers of their own included, which binds the work at the camp alone (D-999)."
+  // decision: D-503 "The details of an item of the chest hold also „Zostaw co najmniej”, one number for the kind of the item, its pieces with numbers of their own included, which binds the work at the camp alone (D-1008)."
   await withPage(async (page) => {
     const screen = await mount(
       page,

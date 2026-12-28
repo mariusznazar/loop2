@@ -1,4 +1,4 @@
-// The minutes of the camp and of the earning loops passed together (D-240, D-242, D-993): who meets
+// The minutes of the camp and of the earning loops passed together (D-240, D-242, D-1002): who meets
 // what at the chest and at the campfire, the open game against the catch-up, and the catch-up in parts.
 import { campEntry, campProgramsOf, rule, under } from "./camp-fixture.mjs";
 import { shortOfCompletion } from "./completion-fixture.mjs";
@@ -229,7 +229,7 @@ test("a character feeds the campfire from the minute in which one before it on t
 // Catches the camp standing while nobody is in an earning loop, and a camp hurried by the pace.
 test("with no earning loop the camp passes a game minute in each real one, whatever the pace of a manual map run", () => {
   // decision: D-242 "The loop clock runs also while no character is in an earning loop."
-  // decision: D-993 "At the camp one game minute passes in one real minute, as in an earning loop (D-239), also while the game is closed, and the pace the player picks for a manual map run does not reach it."
+  // decision: D-1002 "At the camp one game minute passes in one real minute, as in an earning loop (D-239), also while the game is closed, and the pace the player picks for a manual map run does not reach it."
   const idle = game([{}, {}], { fire: 9 });
   for (const [way, after] of eachWay(idle, 3)) {
     assert.equal(after.camp.characters[1].satiety, 98.2, way);
@@ -306,7 +306,7 @@ test("a character whose earning loop stops works at the camp from the next minut
 
 // Catches the open game's work told as done away, and a line begun anew at a further return.
 test("the work of an absence enters one line of the report, a further return adds to it, and the open game's does not", () => {
-  // decision: D-1000 "A further return before „Zamknij” adds to that line, and the work of the open game does not enter it."
+  // decision: D-1009 "A further return before „Zamknij” adds to that line, and the work of the open game does not enter it."
   // decision: D-991 "A program is a map program, by which a character acts in a manual map run and an earning loop, or a camp program, by which a character works at the camp."
   const state = game([{ rules: [rule(ROPE)] }, {}], {
     pieces: { fiber: 3 },

@@ -1,4 +1,4 @@
-// The player's act „Zostaw co najmniej” (D-999): how many pieces of a kind the camp leaves in the
+// The player's act „Zostaw co najmniej” (D-1008): how many pieces of a kind the camp leaves in the
 // team's chest. The number binds the camp alone, so map runs and earning loops do not read it.
 // The function returns a new state and changes nothing passed to it.
 import { BALANCE } from "./data/balance.js";

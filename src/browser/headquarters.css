@@ -147,7 +147,7 @@
 }
 
 /*
- * The row of the report above the tabs (D-246, D-1000): its sentence, in `danger` where a loop stopped,
+ * The row of the report above the tabs (D-246, D-1009): its sentence, in `danger` where a loop stopped,
  * in `warning` where the work at the camp stood and in `positive` otherwise, „Skrzynka jest pełna.” in
  * `warning` after it, and „Zamknij”, in one line that wraps (D-39).
  */
@@ -207,7 +207,7 @@
 }
 
 /*
- * „Zostaw co najmniej” in the details of a thing of the chest (D-999, D-503), between their content and the
+ * „Zostaw co najmniej” in the details of a thing of the chest (D-1008, D-503), between their content and the
  * controls that throw it out: the name of the field, the number field over the whole width and under it
  * the sentence of what the number binds, in `text-secondary` (D-40).
  */

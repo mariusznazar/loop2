@@ -3,7 +3,7 @@
  * D-184, D-330, D-389, D-27): at the top, over the title and the tabs, the picture band, a picture of the
  * campfire, the chest and the characters at the camp (`camp.tsx`); under it the title „Siedziba” with one
  * sentence under it that says what the place is; while the report after being away holds a line, the row
- * of its sentence, which counts the earning loops or speaks of the camp (D-1000), with „Zamknij”; the bar of the tabs „Drużyna” and
+ * of its sentence, which counts the earning loops or speaks of the camp (D-1009), with „Zamknij”; the bar of the tabs „Drużyna” and
  * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
  * a section in it; and, last on the screen, the link „Autorzy grafiki”, which opens the credits of the
  * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
@@ -87,7 +87,7 @@ export type HeadquartersControls = {
   create: (name: string, archetype: ArchetypeId) => void;
   /** Stops a character's earning loop at once. */
   stop: (characterId: CharacterId) => void;
-  /** Closes the whole report after being away (D-246, D-1000). */
+  /** Closes the whole report after being away (D-246, D-1009). */
   closeReport: () => void;
   /** Takes the practice waiting at a character's earning loop with „Odbierz” (D-189). */
   takePractice: (characterId: CharacterId) => void;
@@ -95,7 +95,7 @@ export type HeadquartersControls = {
   discardCounted: (item: ItemId, count: number) => void;
   /** Throws the piece the player saw out of the chest (D-984). */
   discardPiece: (chosen: PieceChoice) => void;
-  /** Sets how many pieces of a kind the camp leaves in the chest (D-999). */
+  /** Sets how many pieces of a kind the camp leaves in the chest (D-1008). */
   setLeave: (item: ItemId, count: number) => void;
 };
 
@@ -217,7 +217,7 @@ function toneOf({ danger, warning }: ReportSummary): string {
 }
 
 /**
- * The row of the report above the tabs (D-246, D-1000): the sentence that counts the earning loops, in
+ * The row of the report above the tabs (D-246, D-1009): the sentence that counts the earning loops, in
  * `danger` where one stopped and in `positive` otherwise, or with lines of the camp alone the sentence
  * of the camp, in `warning` where its work stood and in `positive` otherwise, „Skrzynka jest pełna.” in
  * `warning` where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the

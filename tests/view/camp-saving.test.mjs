@@ -1,4 +1,4 @@
-// When the store of the game state saves the work of the camp of the open game (D-207, D-242, D-995).
+// When the store of the game state saves the work of the camp of the open game (D-207, D-242, D-1004).
 // The store runs on jsdom through tests/view/page-document.mjs (D-264), since its saver builds a
 // warning element and listens to the page's visibility, with Node's mocked intervals and a date and a
 // browser clock the case moves by hand. A case counts the save requests sent, never what a screen
@@ -124,7 +124,7 @@ async function onStore(state, body) {
 // Catches a save at each reading that changed the camp, a rhythm shorter or longer than 5 minutes,
 // and one counted from the start alone.
 test("the open game saves the work at the camp 5 real minutes after its start and 5 after that save, not sooner", async () => {
-  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state."
   // decision: D-242 "The loop clock runs also while no character is in an earning loop."
   await onStore(atCamp(), async ({ sent, readAt }) => {
     for (let minute = 1; minute <= 4; minute += 1)
@@ -152,7 +152,7 @@ test("an empty team saves nothing by the rhythm of the camp", async () => {
 
 // Catches a rhythm that takes the new state object of a passed minute for a change.
 test("a camp at which the minutes change nothing is not saved", async () => {
-  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state."
   await onStore(atStandstill(), async ({ sent, readAt }) => {
     await readAt(5 * MINUTE_MS);
     await readAt(10 * MINUTE_MS);
@@ -163,7 +163,7 @@ test("a camp at which the minutes change nothing is not saved", async () => {
 // Catches a camp compared with the one of the rhythm's last save, so a change another save already
 // sent goes again.
 test("a change of the camp that another save sent is not saved again by the rhythm", async () => {
-  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state."
   await onStore(atStandstill(), async ({ store, sent, readAt }) => {
     store.actWithoutCatchUp((take) => {
       const state = store.get();
@@ -202,7 +202,7 @@ test("a reading that ends a map run when the camp is due saves once, and the cam
 // Catches a rhythm that waits for the next game minute, or loses the save, where the reading at which
 // it is due passes none.
 test("a rhythm due at a reading that passes no game minute saves what the minutes before changed", async () => {
-  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state."
   // The catch-up leaves the loop clock half a minute before the start, so no minute ends at 5 minutes.
   const state = withSaveTime(atCamp(), T0 - MINUTE_MS / 2);
   await onStore(state, async ({ store, sent, readAt }) => {

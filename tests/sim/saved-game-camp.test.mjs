@@ -234,7 +234,7 @@ test("the reader carries of a refused camp its campfire, what to leave, satiety 
 
 // Catches a completed manual run whose character comes back with what it set out with.
 test("the reader brings the character of a completed manual run back to the camp with the run's satiety and energy", () => {
-  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
+  // decision: D-1010 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
   // invariant: saved-game-reader
   const carried = (end) =>
     carriedSave(
@@ -318,7 +318,7 @@ test("a saved game state of version 35 gets an extinguished campfire and full ch
 
 // Catches the values of a completed manual run carried into a camp its saved game state never had.
 test("a completed manual run of a saved game state from before the camp starts its character full", () => {
-  // decision: D-1001 "A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full."
+  // decision: D-1010 "A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full."
   // invariant: saved-game-reader
   const document = structuredClone(DOCUMENT_OF_35);
   Object.assign(document.game.run, {

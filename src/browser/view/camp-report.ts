@@ -1,5 +1,5 @@
 /**
- * The pure texts of the line of the camp in the report after being away (D-1000): what a character made
+ * The pure texts of the line of the camp in the report after being away (D-1009): what a character made
  * at the camp, the practice it got, and how long and why its work stood. `away-report.ts` puts the line
  * in the card of its character; nothing runs when the module is imported.
  */

@@ -282,8 +282,8 @@ function camped() {
 
 // Catches a field of the camp a reset misses, or one it takes with a part it does not belong to.
 test("a reset of a part takes from the camp only what belongs to its part, and the campfire burns on", () => {
-  // decision: D-1002 "Of the camp, „Skrzynka” of a reset (D-402) takes every „Zostaw co najmniej” (D-999), „Postacie” the work of the characters there with its report (D-1000), and „Mapy” that report alone."
-  // decision: D-1002 "The campfire of the camp burns on through every scope but „Wszystko”."
+  // decision: D-1011 "Of the camp, „Skrzynka” of a reset (D-402) takes every „Zostaw co najmniej” (D-1008), „Postacie” the work of the characters there with its report (D-1009), and „Mapy” that report alone."
+  // decision: D-1011 "The campfire of the camp burns on through every scope but „Wszystko”."
   const state = camped();
   const { leaveAtLeast, characters, report } = state.camp;
   loads(state);

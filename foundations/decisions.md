@@ -4152,11 +4152,11 @@ as refused as too large (D-208).
 
 The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown. It saves at once as well after the carrying of a saved game state (D-206, D-213), a restore (D-544) and a reset of a part of the game (D-402). From the sending of the save that a reset or a restore makes of the present game until that act ends, the game stands still: the clock makes no reading, the game state takes no change, and no moment of saving counts, the 30-second rhythm, the hidden page and a retry of D-208 included.
 
-The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state.
+The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state.
 
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
-- **Relations:** derives from D-482 · derives from D-995
+- **Relations:** derives from D-482 · derives from D-1004
 - **Verification:** No invariant and no test checks that a reading of the open game that ended map
   runs of several earning loops brings one save, or that nothing waits for the last save at the closing
   of a tab. An agent compares a change with that part:
@@ -4548,13 +4548,13 @@ Where an error that no code of the game handled came first (D-323), a reset that
 *Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset.
 *Rejected:* the reset as a command of the operator, like the block — every reset is an SSH session and a `docker exec`; everything but the programs erased by a reset of its own — the window gives that choice as one of its scopes; a reset of the characters alone, the chest, the discoveries and the maps staying for good — one of the scopes of the window too; for the save before every reset, for the marked save of a reset of a part and for what each scope keeps, what was weighed is unknown; the revision continuing from that of the previous save after a reset — it closes the case of a card whose basis equals a revision the new game has reached, with one more read in the save write, but it changes D-209, which this decision keeps, couples two tables and calls for a sentence of its own.
 
-### D-1002 — What does a reset of the game do to the camp?
+### D-1011 — What does a reset of the game do to the camp?
 
-Of the camp, „Skrzynka” of a reset (D-402) takes every „Zostaw co najmniej” (D-999), „Postacie” the work of the characters there with its report (D-1000), and „Mapy” that report alone. The campfire of the camp burns on through every scope but „Wszystko”.
+Of the camp, „Skrzynka” of a reset (D-402) takes every „Zostaw co najmniej” (D-1008), „Postacie” the work of the characters there with its report (D-1009), and „Mapy” that report alone. The campfire of the camp burns on through every scope but „Wszystko”.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-402 · derives from D-999 · derives from D-1000
+- **Relations:** derives from D-402 · derives from D-1008 · derives from D-1009
 - **Verification:** none
 - **Origin:** none
 
@@ -5236,7 +5236,7 @@ In the header card of the screen Postać (D-446), after the archetype's name, st
 
 The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie” with its work there after it, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245).
 
-What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-995), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither.
+What stands after „W obozie”, after a stop of its earning loop too, says what the character does there, as „W obozie · robi: suszone jagody”, or why its work stops (D-1004), as „W obozie · praca stoi: ognisko zgasło”, and „W obozie” stands alone where the character does neither.
 
 While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, a link to the catalog of maps, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba, one on the card of each character at the camp; each leads to `#/mapy` (D-280). In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280).
 
@@ -5244,7 +5244,7 @@ While the character is at the camp, the main button of the screen Postać (D-274
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-244 · derives from D-245 · derives from D-995 · narrows D-39 · narrows D-274
+- **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274
 - **Verification:** No invariant and no test checks where the button of the header card stands in either
   layout, or that after a stop of its earning loop the line says what the character does at the camp.
 - **Origin:** none
@@ -7347,7 +7347,7 @@ That cooling is the one of a body with no warm meal either (D-58).
 *Rationale:* the numbers of the body, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). Cooling is counted for each degree the air lies below the body, so the cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
 *Rejected:* other numbers than those of the old loop game's data; a tree of „Ucisk” and „Wprawna dłoń” alone, with no branch that raises the regain of health — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, cheap to undo; a tree of „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, cheap to undo; a tool of crafting, such as a stone chisel that shortens „Wytwórz” of the weapons, tools and clothing — a new item with its recipe, icon and discovery, the floor of an action's duration widened since the chisel's minutes come on top of „Sprawne ręce” and the making of a rope can come down to it, an entry of the chronicle at a break outside combat, two ways to one saving, an advantage and a wear that the player feels rarely, and a measurement of the maps that sees the chisel only with a new reference program, cheap to undo; the stone knife of the catalog being also a tool that shortens „Zbierz” of fibre, herbs and mushrooms — the knife takes a third number and wears in two units at once, blows in combat and uses at gathering, to be shown as one number or two, the first tool is then a weapon and the choice of what to hold in the hand goes, of middling cost to undo; the hatchet raising the chance of the gathering in place of shortening it — the gain of a better hatchet is lost in chance and harder to see in one map run, cheap to undo; the hatchet shortening „Obchód — Patyk” by the same minutes too and losing a use at it — a second rule of the shortening with a test of its own, while 4 minutes of 40 change little, cheap to undo.
 
-### D-996 — In what state of body does a character enter a map run?
+### D-1005 — In what state of body does a character enter a map run?
 
 A character enters every map run with full satiety, body temperature and health, whatever its state at the camp was.
 
@@ -7360,13 +7360,13 @@ A character enters every map run with full satiety, body temperature and health,
 *Rationale:* the difficulty of a map stays its own and does not hang on the state of the camp, so a map can be measured without the camp.
 *Rejected:* the state of the body carried from the camp into a map run — a hungry character would go weakened, but the difficulty of every map would hang on the state of the camp.
 
-### D-1001 — With what satiety and nature energy does a character come back to the camp?
+### D-1010 — With what satiety and nature energy does a character come back to the camp?
 
 A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run. Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with. A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-995 · derives from D-996
+- **Relations:** derives from D-1004 · derives from D-1005
 - **Verification:** none
 - **Origin:** none
 
@@ -7655,7 +7655,7 @@ The campfire of the camp is lit only by a character that has a skill of lighting
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-995 · narrows D-119 · narrows D-120 · narrows D-193 · narrows D-451 · narrows D-469 · narrows D-561
+- **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-1004 · narrows D-119 · narrows D-120 · narrows D-193 · narrows D-451 · narrows D-469 · narrows D-561
 - **Verification:** invariants: craftsman-first-maps. No invariant and no test checks that making and feeding a campfire on a map stay open to every archetype with the skill of the campfire.
 - **Origin:** none
 
@@ -9518,7 +9518,7 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 *Rationale:* The player learns an action where there is something to do it to, and a thing where its first material is in hand. The pickaxe comes with the stone, before any map with ore, since a map that lays no stone would otherwise tell the player on the spot that the pickaxe had to be made at home. Accepted with it: a player who gathered stone before the pickaxe entered the game gets it with the next stone gathered (D-548).
 *Rejected:* unknown
 
-### D-997 — When does the player learn a recipe of a dish?
+### D-1006 — When does the player learn a recipe of a dish?
 
 Work at the camp discovers nothing.
 
@@ -10653,7 +10653,7 @@ A catch-up that takes longer than half a second shows „Przeliczam zdarzenia”
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-07 · derives from D-22 · derives from D-242 · derives from D-995
+- **Relations:** derives from D-07 · derives from D-22 · derives from D-242 · derives from D-1004
 - **Verification:** invariants: catch-up-state.
 - **Origin:** none
 
@@ -10729,7 +10729,7 @@ The loop clock runs also while no character is in an earning loop.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-993
+- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002
 - **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
   test checks that the first completion of the manual map run a reading brings is settled after the
   game minutes of the earning loops, or that the open game and the catch-up share one computation. An agent compares a change with the
@@ -10751,7 +10751,7 @@ time passed in as an argument (D-04) keeping the earning loop, the catch-up and 
 resurrection on one footing. Passing the open game minute by minute keeps
 `minute-span-split` true for every split, two earning loops reaching one chest included. One shared
 computation gives the open game and the catch-up the same result by its making, and a computer that
-slept catches up as fast as a player who returns. The clock runs with no earning loop too, since the characters at the camp work by it (D-993).
+slept catches up as fast as a player who returns. The clock runs with no earning loop too, since the characters at the camp work by it (D-1002).
 *Rejected:* the elapsed measure of a manual map run for earning loops — it would need a claim about
 sleep; a carry of milliseconds in the game state — a new game state at each reading, against D-04
 and D-207; the clock's value in the game state, written at each whole game minute — it duplicates the
@@ -11090,7 +11090,7 @@ and the earning loops of other characters and the work at the camp go on through
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-993
+- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-1002
 - **Verification:** No invariant and no test checks a stop at a discovery or the screen after an
   end. An agent compares a change with that part:
   - complies: a manual map run stopped at a discovery while another character's earning loop passes
@@ -11102,7 +11102,7 @@ and the earning loops of other characters and the work at the camp go on through
 
 *Rationale:* earning goes with the world's time (D-239), so looking at a manual map run or at its
 result does not hold up what the other characters earn, nor what the camp does, whose time passes as
-that of an earning loop does (D-993). A manual map run and the earning loops pass
+that of an earning loop does (D-1002). A manual map run and the earning loops pass
 apart, so a pause, a stop at a discovery and the screen after an end hold that one map run, and the
 words "time stands still" of the screens after an end speak of it. Before earning loops the game
 state held one pause for the whole game, and real time moved nothing while it was set, so without
@@ -11146,7 +11146,7 @@ with the practice of that first completion, and earns on it in a loop only after
 *Rejected:* an earning loop on every map the account has solved — a character could grow in earning
 loops alone, never solving a map itself.
 
-### D-993 — How fast does time pass at the camp?
+### D-1002 — How fast does time pass at the camp?
 
 At the camp one game minute passes in one real minute, as in an earning loop (D-239), also while the game is closed, and the pace the player picks for a manual map run does not reach it.
 
@@ -11159,7 +11159,7 @@ At the camp one game minute passes in one real minute, as in an earning loop (D-
 *Rationale:* the camp and the earning loops feed each other, so they go by one clock.
 *Rejected:* unknown
 
-### D-994 — Does work at the camp pay practice?
+### D-1003 — Does work at the camp pay practice?
 
 An action that ends in effect at the camp adds its practice (D-193) to its character at once, with no completion of a map and nothing to collect.
 
@@ -11172,7 +11172,7 @@ An action that ends in effect at the camp adds its practice (D-193) to its chara
 *Rationale:* a character that works at the camp for the others is to grow by it. Accepted with it: a character can grow without going to a map, which the food that someone has to bring holds back; where it grows too fast, the practice of what grows at the camp is balanced anew.
 *Rejected:* practice from map runs and earning loops alone — a character that works at the camp would stand still.
 
-### D-995 — What does a character at the camp do, and what stops its work?
+### D-1004 — What does a character at the camp do, and what stops its work?
 
 A character at the camp works by a camp program of its own, and its satiety falls there as on a map while it eats from the chest. Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire. No character dies at the camp.
 
@@ -11189,35 +11189,35 @@ The ingredients of a thing made at the camp leave the chest only when the making
 *Rationale:* the player gives the camp work for food and warmth, a fair trade. It makes what the characters bring from the maps matter every day, while a player who was away loses time and not a character. The work that brings fire back goes on, so the camp raises itself where the materials lie there. A character that has a camp program eats by it, as on a map, so the player chooses who eats what, and one with none still eats, so that taking the program away saves no food. Ingredients that leave at the end cost nothing where a making is broken off, and an action that hunger does not break off loses none of its time. Accepted with it: a character without a program starts to eat from the chest with no word of the player, and one whose program names no food in the chest stands hungry beside it.
 *Rejected:* hunger falling much more slowly at the camp than on a map — feeding the camp asks for less; all work stopping until the player or a map run brings help — one bad night stops the camp until the player comes back; a character with no camp program that does not eat — it would pay to switch characters off; every character eating by itself, its program saying only what to do — the player does not choose who eats what; the ingredients leaving at the start of a making — a break either loses them or has to give them back; a making whose surplus is lost — the work uses up materials for nothing; for an action under way that hunger or an extinguished campfire does not break off, no cost to the product known.
 
-### D-998 — How long does fuel burn in the campfire of the camp, and when does nature energy come back there?
+### D-1007 — How long does fuel burn in the campfire of the camp, and when does nature energy come back there?
 
 Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning.
 
-Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1000).
+Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1009).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-377 · derives from D-995 · narrows D-379 · narrows D-387
+- **Relations:** derives from D-377 · derives from D-1004 · narrows D-379 · narrows D-387
 - **Verification:** none
 - **Origin:** none
 
 *Rationale:* one mage is to keep one character together with the fire. At the numbers of a map a fire kept all day takes 48 to 72 sticks, and at the numbers of the camp 6, fed or lit anew, while an earning loop on berries and sticks brought about 5 to 6 sticks a day beside the food of one character; that measurement, a new character on the first two maps with a chest empty at the start over 24 hours, is the product's own, and its record is not open to a reader of the repository. The threshold of nature energy is the one of a map, so the player learns one rule and sees to it that the mage eats earlier or has dried berries. Accepted with it: on fresh berries and with a rule that eats below 30 satiety the mage never reaches 60, so its energy runs out, which is why the lack is named.
 *Rejected:* fuel burning as on a map — the camp of a small team stands cold for most of the day; a stick burning 2 hours, 12 sticks a day — one mage does not keep one character; a lighting at the camp that costs no nature energy — the spell then costs the mage nothing; nature energy coming back from 30 satiety — it works by itself, but the threshold is another than on a map; for the 8 hours of a lighting, no cost to the product known.
 
-### D-999 — What may work at the camp take from the chest?
+### D-1008 — What may work at the camp take from the chest?
 
 Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest. That number binds the camp alone, and map runs and earning loops take from the chest without it.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-50 · derives from D-995
+- **Relations:** derives from D-50 · derives from D-1004
 - **Verification:** none
 - **Origin:** none
 
 *Rationale:* whoever comes first takes, which the player understands without a word, and a player who wants to keep something for the map runs sets it at the item, food included. Accepted with it: with nothing set, the camp can take what an earning loop was to take at its next sending.
 *Rejected:* the game leaving by itself what the lists „Zabierz” of the characters in earning loops name — the player does not see why a character starves beside berries.
 
-### D-1000 — What does the report after being away say of the work at the camp?
+### D-1009 — What does the report after being away say of the work at the camp?
 
 Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”. A further return before „Zamknij” adds to that line, and the work of the open game does not enter it.
 
@@ -11225,11 +11225,11 @@ Where the report holds lines of the camp alone, the sentence above the tabs of S
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-994 · derives from D-995 · narrows D-246
+- **Relations:** derives from D-1003 · derives from D-1004 · narrows D-246
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* the line of the camp tells after a night what came of the work and what stopped it, at the character it was about. Its practice is already added (D-994), so the line has nothing to take, and the sentence above the tabs goes on counting the loops, which ask for the player's hand.
+*Rationale:* the line of the camp tells after a night what came of the work and what stopped it, at the character it was about. Its practice is already added (D-1003), so the line has nothing to take, and the sentence above the tabs goes on counting the loops, which ask for the player's hand.
 *Rejected:* the card of the character alone saying it — after a night the player does not know what came and why the work stopped; one line for the whole camp — it does not show which character stood; for the sentence of a report with lines of the camp alone, no cost to the product known.
 
 ## Program editor
@@ -12465,11 +12465,11 @@ Each tile is the item tile (D-44).
 
 The details of an item of the chest hold as well the controls that throw it out of the chest (D-983, D-984), which the card of the screen Wiedza, though its content is shared, does not have.
 
-The details of an item of the chest hold also „Zostaw co najmniej”, one number for the kind of the item, its pieces with numbers of their own included, which binds the work at the camp alone (D-999).
+The details of an item of the chest hold also „Zostaw co najmniej”, one number for the kind of the item, its pieces with numbers of their own included, which binds the work at the camp alone (D-1008).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-999
+- **Relations:** derives from D-1008
 - **Verification:** No invariant and no test checks the shape of a tile. An agent compares a
   change with that part:
   - complies: each tile a square in both layouts, in the phone layout as wide as its column and as

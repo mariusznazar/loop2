@@ -1,5 +1,5 @@
 // One game minute of the camp: the campfire, the body, the action under way, the next one, and what
-// of it the report of an absence counts (D-995, D-998).
+// of it the report of an absence counts (D-1004, D-1007).
 import { campEntry, campProgramsOf, rule, under } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -75,7 +75,7 @@ const campOf = (state, index = 0) =>
 
 // Catches a fall at another rate, one multiplied over a span or one that goes below 0.
 test("satiety falls at the camp by 0.6 a minute, not below 0", () => {
-  // decision: D-995 "A character at the camp works by a camp program of its own, and its satiety falls there as on a map while it eats from the chest."
+  // decision: D-1004 "A character at the camp works by a camp program of its own, and its satiety falls there as on a map while it eats from the chest."
   const state = game([{ satiety: 100 }, { satiety: 1 }]);
   assert.equal(campOf(passed(state, 1)).satiety, 99.4);
   assert.equal(campOf(passed(state, 7)).satiety, 95.8);
@@ -85,7 +85,7 @@ test("satiety falls at the camp by 0.6 a minute, not below 0", () => {
 
 // Catches hunger that costs a character at the camp anything but its work.
 test("a character starved at the camp for days stays as it was", () => {
-  // decision: D-995 "No character dies at the camp."
+  // decision: D-1004 "No character dies at the camp."
   const state = game([{ satiety: 0, rules: [rule(ROPE)] }]);
   const after = passed(state, 3000);
   assert.deepEqual(after.team, state.team);
@@ -95,7 +95,7 @@ test("a character starved at the camp for days stays as it was", () => {
 
 // Catches the threshold read before the fall, energy given below it, past the cap, or to a craftsman.
 test("nature energy rises by 0.5 a minute from 60 satiety up, only for an archetype that has it", () => {
-  // decision: D-998 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1000)."
+  // decision: D-1007 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1009)."
   const mage = (satiety, natureEnergy) => ({
     archetype: "elementalMage",
     satiety,
@@ -147,7 +147,7 @@ test("an action started in one minute lands its whole length later, and the next
 
 // Catches an action broken off by hunger or a dead fire, and a next one started in spite of them.
 test("an action under way goes on hungry and with no fire, and no next one starts", () => {
-  // decision: D-995 "Neither hunger nor an extinguished campfire breaks off an action under way: the character only starts no next one."
+  // decision: D-1004 "Neither hunger nor an extinguished campfire breaks off an action under way: the character only starts no next one."
   const state = game([{ satiety: 30.6, rules: [rule(ROPE)] }], {
     pieces: { fiber: 6 },
     fire: 2,
@@ -164,7 +164,7 @@ test("an action under way goes on hungry and with no fire, and no next one start
 
 // Catches a character with no program left hungry, or fed before it is hungry.
 test("a character with no camp program eats by itself once it is hungry", () => {
-  // decision: D-995 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
+  // decision: D-1004 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
   const state = game([{ satiety: 30.6 }, { satiety: 30.6, rules: [] }], {
     pieces: { berry: 2 },
   });
@@ -339,7 +339,7 @@ test("the line of an absence holds its minutes, what was made, the practice and 
 
 // Catches the open game's minutes reported, and a line for a character with no camp program.
 test("only counted minutes of a character with a camp program enter the report", () => {
-  // decision: D-1000 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
+  // decision: D-1009 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
   const state = game([{ rules: [rule(EAT_BERRY)] }, { satiety: 10 }], {
     pieces: { berry: 9 },
   });

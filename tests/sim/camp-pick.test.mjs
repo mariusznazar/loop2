@@ -1,5 +1,5 @@
-// What a character at the camp starts next, and why its work stops where nothing starts (D-995,
-// D-998, D-999, D-560).
+// What a character at the camp starts next, and why its work stops where nothing starts (D-1004,
+// D-1007, D-1008, D-560).
 import {
   ALWAYS,
   campCharacter,
@@ -204,7 +204,7 @@ test("a gone part never holds and a gone action is never started", () => {
 
 // Catches a bound off by one, and too few pieces confused with the player's setting.
 test("an action takes its pieces only while the chest keeps what the player leaves", () => {
-  // decision: D-999 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
+  // decision: D-1008 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
   const program = doing(craft("driedBerry"));
   const rows = [
     [{ berry: 3 }, {}, starts(craft("driedBerry"), 5)],
@@ -237,7 +237,7 @@ test("a flint counts as a piece: from the last ones the player leaves not one us
 // Catches a lighting at a burning fire, a wrong price and a stop made of a fire that burns.
 test("a lighting is started only at an extinguished campfire and with all it takes", () => {
   // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
-  // decision: D-998 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1000)."
+  // decision: D-1007 "Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1009)."
   const craftsman = campCharacter("craftsman");
   const two = { stick: 2 };
   const withFlint = campStore(
@@ -316,7 +316,7 @@ test("„Zasil” takes one piece and only into a burning campfire", () => {
 
 // Catches the room read before the ingredients are taken off, or without the result.
 test("a making needs a fire, every ingredient and room for its result", () => {
-  // decision: D-995 "The ingredients of a thing made at the camp leave the chest only when the making ends, and a making starts only where its result fits in the chest."
+  // decision: D-1004 "The ingredients of a thing made at the camp leave the chest only when the making ends, and a making starts only where its result fits in the chest."
   const rope = craft("rope");
   const program = doing(rope);
   const fire = { fire: 1 };
@@ -351,7 +351,7 @@ test("a making needs a fire, every ingredient and room for its result", () => {
 
 // Catches work going on below 30 satiety or at an extinguished campfire.
 test("below 30 satiety and at an extinguished campfire only the work that brings food and fire back starts", () => {
-  // decision: D-995 "Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire."
+  // decision: D-1004 "Where it has nothing to eat, or the common campfire of the camp does not burn, its work stops until there is food and fire again, save the work that brings them back: lighting and feeding the campfire."
   const pieces = { fiber: 3, stick: 2, berry: 1 };
   const burning = campStore(pieces, { fire: 1 });
   const out = campStore(pieces);
@@ -396,7 +396,7 @@ test("where nothing starts for no other cause than a burning fire, or no rule ho
 
 // Catches one cause of hunger taken for another.
 test("a hungry character's stop says whether its program eats and whether the chest has its food", () => {
-  // decision: D-995 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
+  // decision: D-1004 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
   const at = { satiety: 10 };
   assert.deepEqual(
     pick(doing(FEED), campStore({ berry: 1 }), at),
@@ -523,7 +523,7 @@ test("the minutes are those of the action with the character's branches and the 
 
 // Catches a character without a program that starves beside food, or eats the wrong one.
 test("a character with no camp program eats below 30 satiety the food the chest holds most of", () => {
-  // decision: D-995 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
+  // decision: D-1004 "A character with a camp program eats by the rule of that program, and one with none eats by itself."
   const eats = (item) =>
     starts({ kind: "eat", item }, item === "mushroom" ? 3 : 5);
   const at = { satiety: 29 };

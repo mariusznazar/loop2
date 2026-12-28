@@ -1,4 +1,4 @@
-// The line of the camp in the report after being away (D-246, D-1000): its pure text, the lines of a
+// The line of the camp in the report after being away (D-246, D-1009): its pure text, the lines of a
 // card, the sentence above the tabs and the screen drawn anew. Expected words are written out from
 // the decisions, not computed from the module. The screen runs on jsdom through page-document.mjs
 // (D-264), which proves the elements it builds, never real layout or rendering.
@@ -36,7 +36,7 @@ const stood = (stop, minutes) => ({ stop, minutes });
 
 // Catches another wording of the line than the one of the task and the decision.
 test("the line says what was made, the practice and how long and why the work stood", () => {
-  // decision: D-1000 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
+  // decision: D-1009 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
   assert.equal(
     textOf({
       made: { driedBerry: 12 },
@@ -133,7 +133,7 @@ const reported = (state, awayReport, report) => ({
 
 // Catches the camp line above the loop's, in another card, with „Odbierz” or in danger.
 test("a card holds the line of the camp under the lines of its loops, in text, with no „Odbierz”", () => {
-  // decision: D-1000 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
+  // decision: D-1009 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
   const state = reported(
     game(),
     [loopLineOf(1)],
@@ -155,7 +155,7 @@ const summaryOf = (awayReport, report) =>
 
 // Catches lines of the camp counted as loops, and „stała” said while one of the characters worked.
 test("with lines of the camp alone the sentence says that the camp worked, or in warning that it stood", () => {
-  // decision: D-1000 "Where the report holds lines of the camp alone, the sentence above the tabs of Siedziba reads „Obóz pracował bez ciebie.”, or „Praca w obozie stała.” where the work of each of those characters stood the whole time."
+  // decision: D-1009 "Where the report holds lines of the camp alone, the sentence above the tabs of Siedziba reads „Obóz pracował bez ciebie.”, or „Praca w obozie stała.” where the work of each of those characters stood the whole time."
   const worked = { text: "Obóz pracował bez ciebie.", danger: false };
   assert.deepEqual(summaryOf([], [campLineOf(1)]), worked);
   assert.deepEqual(

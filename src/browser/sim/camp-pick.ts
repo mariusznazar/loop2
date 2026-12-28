@@ -1,4 +1,4 @@
-// What a character at the camp starts next, or why its work stops (D-995): the camp program cut to
+// What a character at the camp starts next, or why its work stops (D-1004): the camp program cut to
 // what the character can do, the pick of its next action, and the numbers that pick compares with.
 // It writes no marks and no texts, since the catch-up of an absence picks for every character, and it
 // changes nothing given.
@@ -131,7 +131,7 @@ export function campView(
   } as Omit<RunView, "mapId"> as RunView;
 }
 
-/** A shortage of an item: too few pieces held, or enough but for what the player leaves (D-999). */
+/** A shortage of an item: too few pieces held, or enough but for what the player leaves (D-1008). */
 type Lack = { kind: "leave" | "missing"; item: ItemId };
 
 /** Null where the camp may take `count` pieces and still leave what the player asked to leave. */
@@ -185,7 +185,7 @@ function makingRefusal(
 
 /**
  * Why the chest does not give the making of `item` its ingredients or take its result: null where it
- * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-995).
+ * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-1004).
  */
 export function materialsRefusal(store: CampStore, item: ItemId): Refusal {
   const { uses } = ITEMS[item].recipe!;
@@ -266,7 +266,7 @@ function hungerOf(store: CampStore, program: Program): CampStop {
 }
 
 /**
- * A character with no camp program eats by itself when hungry (D-995): the food the setting lets go of
+ * A character with no camp program eats by itself when hungry (D-1004): the food the setting lets go of
  * which the chest holds the most, at a tie the first in the order of the item data.
  */
 function eatingByItself(

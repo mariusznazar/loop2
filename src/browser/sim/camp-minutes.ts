@@ -1,4 +1,4 @@
-// The game minutes of the camp (D-993): the campfire that burns down and what a character lives, ends
+// The game minutes of the camp (D-1002): the campfire that burns down and what a character lives, ends
 // and begins in one of them. A minute is passed on a frame, which the caller opens from a game state
 // and closes into the next one, so that the many minutes of an absence build no game state each.
 import { regainedNatureEnergy, satietyAfterMinute } from "./body.js";

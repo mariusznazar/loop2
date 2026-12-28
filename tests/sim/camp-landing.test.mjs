@@ -1,5 +1,5 @@
-// What the end of an action of a character at the camp changes, or why it ends in nothing (D-994,
-// D-995, D-998, D-999, D-560).
+// What the end of an action of a character at the camp changes, or why it ends in nothing (D-1003,
+// D-1004, D-1007, D-1008, D-560).
 import { campCharacter, campEntry, campStore, flint } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -76,7 +76,7 @@ test("a meal at the camp gives no warm meal", () => {
 
 // Catches practice kept back, paid to a skill the character lacks, or paid twice.
 test("an action that ends in effect adds its practice to the character's skills at once", () => {
-  // decision: D-994 "An action that ends in effect at the camp adds its practice (D-193) to its character at once, with no completion of a map and nothing to collect."
+  // decision: D-1003 "An action that ends in effect at the camp adds its practice (D-193) to its character at once, with no completion of a map and nothing to collect."
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
   const who = campCharacter("elementalMage");
   const result = land(EAT_BERRY, campStore({ berry: 1 }), {
@@ -94,7 +94,7 @@ test("an action that ends in effect adds its practice to the character's skills 
 
 // Catches the food taken past what the player leaves, or a meal made of nothing.
 test("a meal whose food is gone now ends in nothing with the reason", () => {
-  // decision: D-999 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
+  // decision: D-1008 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
   const who = campCharacter();
   const body = { satiety: 10 };
   for (const [camp, reason] of [
@@ -113,7 +113,7 @@ test("a meal whose food is gone now ends in nothing with the reason", () => {
 
 // Catches the minutes of a map, sticks or energy not taken, or taken twice.
 test("a lighting takes its sticks and nature energy and gives the campfire 8 hours", () => {
-  // decision: D-998 "Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning."
+  // decision: D-1007 "Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning."
   // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes, and a lighting an attack interrupts takes neither."
   const result = land(LIGHT, campStore({ stick: 3 }), { natureEnergy: 40 });
   assert.deepEqual(result.store.chest.pieces, { stick: 1 });
@@ -204,7 +204,7 @@ test("a lighting that lacks its sticks, flint or energy at its end gives no fire
     [LIGHT, mage, campStore({ stick: 1 }), {}, FIRE(false)],
     [LIGHT, mage, campStore({ stick: 2 }), { natureEnergy: 9 }, FIRE(true)],
     [STRIKE, craftsman, campStore({ stick: 2 }), {}, FIRE(false)],
-    // The one flint is the one the player leaves (D-999).
+    // The one flint is the one the player leaves (D-1008).
     [
       STRIKE,
       craftsman,
@@ -228,7 +228,7 @@ test("a lighting that lacks its sticks, flint or energy at its end gives no fire
 
 // Catches a map's burning times, a branch not grown by the factor, a ceiling, and a dead fire kept dead.
 test("„Zasil” adds 12 times the fuel's minutes with its branch, with no ceiling", () => {
-  // decision: D-998 "Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning."
+  // decision: D-1007 "Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning."
   // decision: D-69 "Each feeding of a campfire burning at the feeding's start adds, at the feeding's end, its minutes of burning to those the campfire has left then, however many those are, zero included, so a campfire that burnt out during the feeding burns again."
   const fed = (action, fire, options) =>
     land(action, campStore({ [action.item]: 1 }, { fire }), options).store;
@@ -271,8 +271,8 @@ test("„Zasil” whose fuel is gone now ends in nothing with the reason", () =>
 
 // Catches ingredients kept, a thing not made, and a making spoilt by hunger or the dead fire.
 test("a making takes its ingredients and gives the thing, hungry and with no fire too", () => {
-  // decision: D-995 "The ingredients of a thing made at the camp leave the chest only when the making ends, and a making starts only where its result fits in the chest."
-  // decision: D-995 "Neither hunger nor an extinguished campfire breaks off an action under way: the character only starts no next one."
+  // decision: D-1004 "The ingredients of a thing made at the camp leave the chest only when the making ends, and a making starts only where its result fits in the chest."
+  // decision: D-1004 "Neither hunger nor an extinguished campfire breaks off an action under way: the character only starts no next one."
   const who = campCharacter("craftsman");
   const result = land(craft("rope"), campStore({ fiber: 4 }), {
     who,
@@ -304,7 +304,7 @@ test("a thing kept piece by piece comes with numbers drawn from the generator of
 
 // Catches ingredients taken where something is missing or the result has no room.
 test("a making that lacks an ingredient or room at its end gives nothing and takes nothing", () => {
-  // decision: D-999 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
+  // decision: D-1008 "Work at the camp takes what it needs from the chest with no reserve, until the player sets at an item „Zostaw co najmniej” (D-503): the camp then leaves at least that many of the item in the chest."
   const who = campCharacter("craftsman");
   const action = craft("rope");
   for (const [camp, reason] of [
