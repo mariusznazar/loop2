@@ -1818,6 +1818,17 @@ export const forestWolfTrailKnives = knivesCamp(5);
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /**
+ * The fight of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one in
+ * place of the tool.
+ */
+const TOOL_FIGHT = [
+  [always, strike],
+  // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
+  [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
+  [always, kick],
+];
+
+/**
  * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
  * of it: he goes in with the pickaxe in his hand and `whet`, what he sharpens it with. While that lasts he
  * sharpens the pickaxe as soon as it has borne what one sharpening gives back, before it can break; with
@@ -1839,12 +1850,7 @@ const oreCamp = (count, whet) =>
     ],
     material: [[itemBelow("ore", count), "ore"]],
     takes: chip,
-    fight: [
-      [always, strike],
-      // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
-      [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
-      [always, kick],
-    ],
+    fight: TOOL_FIGHT,
   });
 
 /**
@@ -1874,8 +1880,7 @@ const sticksWhile = (lacks) =>
  * stones to sharpen it with and the rope of the sword. He keeps the furnace burning, since lighting it
  * only when cold or when the ore is there solves fewer map runs, and keeps enough sticks to light it. He
  * extracts the six pieces of ore before he gathers stock, sharpening the pickaxe as soon as it has borne
- * what one sharpening gives back, and makes the sword once the furnace burns long enough for the work. A
- * stick strikes only from an empty hand, so in a fight he takes one in place of the pickaxe.
+ * what one sharpening gives back, and makes the sword once the furnace burns long enough for the work.
  */
 export const slopeFurnaceSword = program({
   take: [
@@ -1887,15 +1892,7 @@ export const slopeFurnaceSword = program({
   ],
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
-    {
-      name: "Walka",
-      rules: [
-        [always, strike],
-        // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
-        [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
-        [always, kick],
-      ],
-    },
+    { name: "Walka", rules: TOOL_FIGHT },
     {
       name: "Miejsce w plecaku",
       rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
