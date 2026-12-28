@@ -113,6 +113,19 @@ test("the switch stands from the second character, with „Cała drużyna” and
       [false, true, true],
     );
     assert.deepEqual(pickedWho(page.root), ["Cała drużyna"]);
+    // Between the bar of tabs and the content of the tab, under every tab.
+    for (const name of ["Krainy", "Co daje", "Postęp"]) {
+      await inAct(() => press(tabNamed(page.root, name)));
+      const switched = page.root.querySelector(".maps-who");
+      assert.ok(
+        switched.previousElementSibling.matches(".maps-catalog-tabs"),
+        name,
+      );
+      assert.ok(
+        switched.nextElementSibling.matches(".maps-catalog-body"),
+        name,
+      );
+    }
   });
 });
 
@@ -122,9 +135,23 @@ test("with a character picked a map only somebody else solved says so on its str
   // decision: D-1014 "With a character picked (D-1013), a solved map that character has not completed has on the strip of its region a circle whose frame is dashed in `positive`"
   // decision: D-1014 "In „Co daje” and „Postęp” the row of such a map has the state circle „○” in `positive`"
   // decision: D-134 "While a character is picked on the screen Mapy (D-1013), a solved map that character has not completed is marked there as D-1014 gives."
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved"
+  // decision: D-1014 "A reader of the screen reads „Rozwiązana przez kogoś innego” at the one and „Rozwiązana” at the other, and a map not yet solved or not yet opened stands as for the team."
   await withPage(async (page) => {
     await mount(page, propsOf(STATE));
+    const rowState = (mapId) =>
+      page.root.querySelector(`a[href="#/mapy/${mapId}"] .maps-catalog-state`);
+    // With the whole team a solved map has its state circle filled, whoever completed it.
+    await inAct(() => press(tabNamed(page.root, "Postęp")));
+    assert.equal(rowState("forest").textContent, "●");
+    await inAct(() => press(tabNamed(page.root, "Krainy")));
+    const unsolved = () =>
+      all(page.root, ".region-circle.waiting, .region-circle.padlock").map(
+        (each) => each.outerHTML,
+      );
+    const teamUnsolved = unsolved();
     await pressWho(page.root, "Kuba");
+    assert.deepEqual(unsolved(), teamUnsolved);
     assert.ok(circle(page.root, "forestEdge").classList.contains("solved"));
     const other = circle(page.root, "forest");
     assert.ok(other.classList.contains("other"));
@@ -139,11 +166,14 @@ test("with a character picked a map only somebody else solved says so on its str
     );
     assert.equal(texts(page.root, ".region-count")[0], "Kuba: 1 z 19");
 
-    const tab = (name) =>
-      all(page.root, ".maps-catalog-tabs button").find((button) =>
-        button.textContent.startsWith(name),
-      );
-    await inAct(() => press(tab("Postęp")));
+    await inAct(() => press(tabNamed(page.root, "Co daje")));
+    assert.equal(rowState("forest").textContent, "○");
+    assert.equal(
+      rowState("forest").closest("a").querySelector(".maps-catalog-practice")
+        .textContent,
+      "da wprawę",
+    );
+    await inAct(() => press(tabNamed(page.root, "Postęp")));
     assert.equal(
       texts(page.root, ".maps-catalog-counter")[0],
       "Kuba: 1 z 4 poznanych",
@@ -159,6 +189,9 @@ test("with a character picked a map only somebody else solved says so on its str
       row.querySelector(".maps-catalog-practice").textContent,
       "da wprawę",
     );
+    await pressWho(page.root, "Cała drużyna");
+    assert.equal(rowState("forest").textContent, "●");
+    assert.equal(page.root.querySelector(".maps-catalog-practice"), null);
   });
 });
 
@@ -227,6 +260,16 @@ test("with a character picked a strip opens at the first open map it has not com
   assert.equal(openAt(STATE, "Ola").openAt, "forestDeep");
 });
 
+test("a strip skips a map the picked character can never solve and opens at the next it can", () => {
+  // decision: D-1014 "A map the picked character can never solve, the one whose card says so (D-327), keeps its mark with no „da wprawę”, and no strip opens at it for that character"
+  const every = Object.keys(MAPS);
+  const skipped = ["forestGlade", "forestRavine"];
+  const state = solvedBy(teamOf(["Kuba"], ["Mag", "elementalMage"]), every, {
+    Mag: every.filter((id) => !skipped.includes(id)),
+  });
+  assert.equal(openAt(state, "Mag").openAt, "forestRavine");
+});
+
 test("a map the picked character can never solve carries no „da wprawę” and opens no strip", () => {
   // decision: D-1014 "A map the picked character can never solve, the one whose card says so (D-327), keeps its mark with no „da wprawę”"
   const state = solvedBy(
@@ -274,6 +317,7 @@ const AWAY = {
 };
 
 test("where the character picked over the maps takes no pick, the card picks the first character of the team that takes one, not the one it holds for „Cała drużyna”", async () => {
+  // decision: D-1013 "Any character can be picked, one in an earning loop or in the manual map run (D-55) included."
   // decision: D-1015 "With a character picked in the switch of the screen Mapy (D-1013), each opening of the page of a map picks that character in the card, or, where it takes no pick, the first character of D-54 that takes one."
   for (const [where, state] of Object.entries(AWAY)) {
     await withPage(async (page) => {
@@ -281,6 +325,7 @@ test("where the character picked over the maps takes no pick, the card picks the
       await pressTile(page.root, "Ola");
       await inAct(() => screen.update(propsOf(state)));
       await pressWho(page.root, "Iza");
+      assert.deepEqual(pickedWho(page.root), ["Iza"], where);
       await inAct(() => screen.update(propsOf(state, "forest")));
       assert.deepEqual(cardPick(page.root), ["Kuba"], where);
     });

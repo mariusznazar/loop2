@@ -6493,8 +6493,7 @@ From the first completion of a map by any of the player's characters, the screen
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks the state circle of the row of a solved map in the
-  list of „Postęp”.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a solved map stays solved, so the player sees where maps stand which of them a program has solved; the green, which says that something is in order (D-39), tells a solved map from the amber of a map that waits, on the strip and on the page alike.
@@ -12550,10 +12549,7 @@ With a character picked, every tab shows which maps that character has completed
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-325 · derives from D-489
-- **Verification:** No invariant and no test checks that a character in an earning loop or in the
-  manual map run can be picked. An agent compares a change with that part:
-  - complies: the button of a character in an earning loop picked as any other, its maps marked
-  - violates: the button of a character in an earning loop dimmed and taking no click, as its tile in the card does
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a player who leads a second character wants to know where it can still gain practice (D-489), which the maps of the whole team do not tell, so without the switch the player opens the maps one by one, the more tiresome the more characters the team has. One character picked at a time shows what it completed beside what only somebody else did. Accepted with it: the screen does not say who completed a map, and a player who leads mostly the second character picks it again at each entry to the screen.
@@ -12572,8 +12568,10 @@ With a character picked, a strip opens at the first open map of its region that 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-489 · derives from D-1013 · narrows D-39 · narrows D-325 · narrows D-331 · narrows D-499
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles of
-  the circle and of „da wprawę”. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles and
+  the dashed line of the circle, the roles of the state circle and of „da wprawę”, or that the screen
+  and the card read a map the character can never solve from one place. An agent compares a change
+  with that part:
   - complies: at a map only another character solved, a dashed frame in `positive`, a „✓” in `text-secondary` and „da wprawę” in `accent`
   - violates: that circle framed in `accent` as a waiting one; „da wprawę” in light text
 - **Origin:** none
