@@ -46,6 +46,7 @@ import {
   withEdgeSolved,
   completedByAll,
 } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 /**
  * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
@@ -451,14 +452,6 @@ function nested(depth) {
 }
 
 /** Freezes a value and everything it holds, so a write to it throws in strict code. */
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
-
 function assertRefused(name, document, reason) {
   let result;
   assert.doesNotThrow(() => {

@@ -1,16 +1,11 @@
 // What the end of an action of a character at the camp changes, or why it ends in nothing (D-994,
 // D-995, D-998, D-999, D-560).
-import {
-  campCharacter,
-  campEntry,
-  campStore,
-  flint,
-  frozen,
-} from "./camp-fixture.mjs";
+import { campCharacter, campEntry, campStore, flint } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campLanded } from "../../dist/browser/sim/camp-landing.js";
 import { drawPiece } from "../../dist/browser/sim/pieces.js";
+import { frozen } from "./frozen.mjs";
 
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const LIGHT = { kind: "lightCampfire" };

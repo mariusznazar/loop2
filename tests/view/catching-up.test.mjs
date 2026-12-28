@@ -178,6 +178,7 @@ test("a catch-up that ends just after half a second takes its result at once and
 // Catches parts whose results reach the store one by one, a lost or doubled minute between two parts,
 // parts that go on in one piece after the notice, and a save for each part.
 test("a long catch-up leaves the state as it was until its last part and then gives one result and one save", async () => {
+  // decision: D-240 "Until a catch-up ends, the game shows no result of it and takes no act of the player."
   // decision: D-240 "A catch-up that takes longer than half a second shows „Przeliczam zdarzenia”, which then stands at least half a second."
   const state = away(LONG_MINUTES);
   await onStore({ state, readingMs: 30 }, async (page) => {
@@ -223,6 +224,7 @@ test("the time the computing took passes at the first reading after it, as the o
 
 // Catches a save in the middle stamped with now, after which a closed page loses the whole absence.
 test("a save and a kept game in the middle of a catch-up hold the state and the save time from before it", async () => {
+  // decision: D-248 "A document saved while a catch-up goes on (D-240) carries instead the save time the game came with, so that no missed game minute is lost."
   await inTheMiddle(async ({ store, sent, state, finish }) => {
     store.saveNow();
     await turns();
@@ -239,6 +241,7 @@ test("a save and a kept game in the middle of a catch-up hold the state and the 
 
 // Catches an act taken in the middle and then lost under the catch-up's result, or one that drops it.
 test("an act in the middle of a catch-up is not taken and changes nothing of its result", async () => {
+  // decision: D-240 "Until a catch-up ends, the game shows no result of it and takes no act of the player."
   await inTheMiddle(async ({ store, sent, state, finish }) => {
     store.act((take) => take(createCharacter(store.get(), "Cela")));
     store.actWithoutCatchUp((take) =>

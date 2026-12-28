@@ -18,6 +18,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 // Every expected number below is worked out by hand from the numbers of D-387 and D-388: on Las,
 // at 25 °C, the body cools by 0.002 × (37 − 25) = 0.024 °C a minute, satiety falls by 0.6 a
@@ -708,13 +709,6 @@ test("the notes read the run they are given and change none of its values", () =
     burningItems: [{ item: "stick", at, minutesLeft: 3 }],
   });
   const before = structuredClone(run);
-  const deepFreeze = (value) => {
-    if (value !== null && typeof value === "object") {
-      Object.freeze(value);
-      Object.values(value).forEach(deepFreeze);
-    }
-    return value;
-  };
   needNotes(deepFreeze(run), forest);
   minutesUntilChilled(run.body, forest);
   minutesUntilStarving(run.body, forest);

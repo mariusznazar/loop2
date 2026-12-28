@@ -1,12 +1,6 @@
 // One game minute of the camp: the campfire, the body, the action under way, the next one, and what
 // of it the report of an absence counts (D-995, D-998).
-import {
-  campEntry,
-  campProgramsOf,
-  frozen,
-  rule,
-  under,
-} from "./camp-fixture.mjs";
+import { campEntry, campProgramsOf, rule, under } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -18,6 +12,7 @@ import {
 import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const LIGHT = { kind: "lightCampfire" };
@@ -344,6 +339,7 @@ test("the line of an absence holds its minutes, what was made, the practice and 
 
 // Catches the open game's minutes reported, and a line for a character with no camp program.
 test("only counted minutes of a character with a camp program enter the report", () => {
+  // decision: D-1000 "Each character with a camp program (D-991) that spent at least one game minute at the camp in the absence has in the report (D-246) one line of the camp, under the line of its earning loop where it has one, which says what it made, the practice it got, and how long and why its work stood, as „W obozie: zrobione suszone jagody ×12, wprawa Jedzenie +12; praca stała 3 godz.: brak jedzenia”, with no „Odbierz”."
   const state = game([{ rules: [rule(EAT_BERRY)] }, { satiety: 10 }], {
     pieces: { berry: 9 },
   });

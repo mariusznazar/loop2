@@ -11,6 +11,7 @@ import {
   lastingStorageOf,
   openJudgingCache,
 } from "../../dist/browser/view/judging-cache.js";
+import { frozen } from "../sim/frozen.mjs";
 
 const ACCOUNT = "acct-1";
 const MADE = 1000;
@@ -18,14 +19,6 @@ const LAS = { characterId: 1, programId: 1, mapId: "forest" };
 const LAS_KEY = "loop2-judging-4|acct-1|1000|1|1|forest";
 
 /** `value` frozen all the way down: a write into any of it throws. */
-function frozen(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) frozen(child);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /**
  * The loaded game the cache is opened with, made at `madeAtMs`: Ala (character 1) at `generation`, and
  * the first program (program 1) at content revision `revision`. The numbers the game gives next are

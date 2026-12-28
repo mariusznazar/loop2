@@ -16,9 +16,8 @@ import {
   newGearPieces,
   newTraits,
 } from "./character.js";
-import { ACTIONS } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { MapDef } from "./data/map-defs.js";
 import {
@@ -29,6 +28,7 @@ import {
   skillBonus,
   sumPractice,
   targetItem,
+  dataMinutes,
 } from "./skills.js";
 import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import { finishGathering } from "./gathering.js";
@@ -151,9 +151,6 @@ function startActivity(
   if (activity.kind === "rule") {
     const action = activity.action;
     switch (action.kind) {
-      case "explore":
-        minutes = ACTIONS.explore.minutes;
-        break;
       case "wander": {
         const around = neighbours(run.tiles, run.character.at);
         const unrevealed = around.filter((tile) => !tile.revealed);
@@ -176,6 +173,7 @@ function startActivity(
         minutes = tileAt(run.tiles, next)!.stepMinutes;
         break;
       }
+      case "explore":
       case "gather":
       case "patrol":
       case "drop":
@@ -200,23 +198,12 @@ function startActivity(
       case "enchantEmber":
       case "enchantFrost":
       case "enchantWarmth":
-        minutes = ACTIONS[action.kind].minutes;
-        break;
       case "craft":
-        // The minutes of the verb come from the property of its target that its row names.
-        minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
-        break;
       case "eat":
-        // The minutes of eating come from the food row of its target (D-387).
-        minutes = ITEMS[action.item][ACTIONS.eat.minutes.fromTarget]!.minutes;
-        break;
       case "chip":
-      case "split": {
-        // The minutes of both come from the mark of extraction of the material they name (D-953).
-        const { fromTarget } = ACTIONS[action.kind].minutes;
-        minutes = ITEMS[action.resource][fromTarget]!.minutes;
+      case "split":
+        minutes = dataMinutes(action)!;
         break;
-      }
     }
     minutes = actionMinutes(
       minutes,

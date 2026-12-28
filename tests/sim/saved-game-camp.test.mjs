@@ -234,6 +234,7 @@ test("the reader carries of a refused camp its campfire, what to leave, satiety 
 
 // Catches a completed manual run whose character comes back with what it set out with.
 test("the reader brings the character of a completed manual run back to the camp with the run's satiety and energy", () => {
+  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
   // invariant: saved-game-reader
   const carried = (end) =>
     carriedSave(

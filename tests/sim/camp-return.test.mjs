@@ -183,6 +183,8 @@ test("every map run starts with a full body and full nature energy, whatever the
 
 // Catches values taken from a run that did not complete, or none from one that did.
 test("„Zakończ” gives the camp the satiety and nature energy of a completed map run alone", () => {
+  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
+  // decision: D-1001 "Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with."
   const left = sent(atCamp());
   const completed = played(left, completing);
   assert.ok(completed.run.completion, "precondition: completed");
@@ -209,6 +211,8 @@ test("„Zakończ” gives the camp the satiety and nature energy of a completed
 
 // Catches a stop that writes the run going on, and one that forgets the completed runs before it.
 test("an earning loop stopped by the player leaves the camp the values of its last completed run, or those it left with", () => {
+  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
+  // decision: D-1001 "Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with."
   const loop = looping(atCamp());
   assert.deepEqual(body(stopLoop(loop, 1).state), LEFT);
   for (const [way, pass] of passing) {
@@ -220,6 +224,8 @@ test("an earning loop stopped by the player leaves the camp the values of its la
 
 // Catches a death that writes the body of the run that died.
 test("an earning loop stopped by a death leaves the camp the values of its last completed run, or those it left with", () => {
+  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
+  // decision: D-1001 "Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with."
   const loop = looping(atCamp());
   for (const [way, pass] of passing) {
     const without = pass(loopRun(loop, dying), 1);
@@ -270,6 +276,7 @@ test("work starts in the first minute after „Zakończ”, in a catch-up too", 
 
 // Catches a reset of the maps that closes a completed run and drops what it brought back.
 test("a reset of „Mapy” gives the camp the values of a completed run waiting for „Zakończ”, and of no other", () => {
+  // decision: D-1001 "A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206), with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run."
   const scope = {
     characters: false,
     chest: false,

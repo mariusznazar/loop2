@@ -22,6 +22,7 @@ import {
 import { programFromRules } from "./program-fixture.mjs";
 import { all, any } from "./reference-programs.mjs";
 import { completeUnderstanding } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const ALWAYS = { kind: "always" };
 const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
@@ -37,14 +38,6 @@ const hereBelow = (resource, value) => ({
 const temperatureBelow = (value) => ({ kind: "temperatureBelow", value });
 const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 const natureEnergyBelow = (value) => ({ kind: "natureEnergyBelow", value });
-
-function frozen(value) {
-  if (typeof value === "object" && value !== null) {
-    Object.values(value).forEach(frozen);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 /** `depth` lists, one within another, the innermost holding one condition. */
 function nested(depth) {

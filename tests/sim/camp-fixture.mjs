@@ -1,5 +1,5 @@
 // What the tests of the camp share: its chest and campfire, a character and its entry of the camp, the
-// camp programs of a team, and a freeze that makes a write into an argument throw.
+// camp programs of a team.
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { createCharacter } from "../../dist/browser/sim/game.js";
 import { newSkills } from "../../dist/browser/sim/skills.js";
@@ -15,15 +15,6 @@ export const under = (action, minutes, minutesLeft) => ({
   minutes,
   minutesLeft,
 });
-
-/** `value` frozen with everything it holds. */
-export function frozen(value) {
-  if (typeof value === "object" && value !== null) {
-    Object.values(value).forEach(frozen);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 export const flint = ({ shortening = 0, wear = 0 } = {}) => ({
   kind: "flint",

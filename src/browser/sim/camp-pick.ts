@@ -5,7 +5,6 @@
 import { startingBody } from "./body.js";
 import { newBackpack } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
-import { ACTIONS } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -18,7 +17,12 @@ import {
   type RunView,
 } from "./program.js";
 import { campProgramOf } from "./programs.js";
-import { actionMinutes, actionTarget, skillsGrowing } from "./skills.js";
+import {
+  actionMinutes,
+  actionTarget,
+  dataMinutes,
+  skillsGrowing,
+} from "./skills.js";
 import { backpackToolKind } from "./tools.js";
 import { pieceCount } from "./trip.js";
 import {
@@ -224,18 +228,10 @@ function starting(
   character: Character,
   action: Action,
 ): { action: Action; minutes: number } {
-  const { minutes } = ACTIONS[action.kind];
-  // A making and a meal take their minutes from the row of their target.
-  const base =
-    typeof minutes === "number"
-      ? minutes
-      : ITEMS[(action as { item: ItemId }).item][
-          minutes!.fromTarget as "recipe" | "food"
-        ]!.minutes;
   return {
     action,
     minutes: actionMinutes(
-      base,
+      dataMinutes(action)!,
       action.kind,
       character.skills,
       actionTarget(action),

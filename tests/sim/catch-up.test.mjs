@@ -29,6 +29,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
+import { shortOfCompletion } from "./completion-fixture.mjs";
 
 /** One real minute in ms: 60 s × 1000. */
 const MIN = 60_000;
@@ -136,14 +138,7 @@ function changingRun(state, id, change) {
 function shortBy(state, id, minutes, backpack = {}, practice = {}) {
   const run = state.loops[id].run;
   return changingRun(state, id, {
-    body: { ...HEALTHY },
-    streak: 480 - minutes,
-    current: {
-      activity: { kind: "rule", ruleId: 1, action: EXPLORE },
-      startMinute: run.minute,
-      endMinute: run.minute + 1,
-      stepTo: null,
-    },
+    ...shortOfCompletion(minutes, run.minute),
     character: {
       ...run.character,
       backpack: { ...run.character.backpack, ...backpack },
@@ -1031,14 +1026,6 @@ test("closing the report empties it and nothing else, and an empty report is the
 });
 
 /** Freezes a value and everything it holds, so a write to it throws in strict code. */
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
-
 // invariant: simulation-inputs
 // The pool of `tests/sim/simulation-inputs.test.mjs` holds no state with an earning loop, so the
 // functions of the earning loop are given such states here, frozen.
@@ -1058,7 +1045,7 @@ test("passLoops, catchUp and closeAwayReport write to nothing they are given, th
     fresh: looping(),
   })) {
     const before = JSON.parse(JSON.stringify(state));
-    deepFreeze(state);
+    frozen(state);
     for (const [label, call] of [
       ["passLoops", () => passLoops(state, S, S + 700 * MIN)],
       ["catchUp", () => catchUp(state, S + 700 * MIN)],

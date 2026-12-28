@@ -25,6 +25,7 @@ import {
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const MAP_ID = "forest";
 const REAL_MS = 1760000000000;
@@ -76,14 +77,6 @@ function team(extra = {}) {
     nextProgramId: 5,
     ...extra,
   };
-}
-
-function deepFreeze(value) {
-  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
 }
 
 /** Ala, character 1, sent with program 3 of `team()`. */

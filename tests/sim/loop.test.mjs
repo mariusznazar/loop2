@@ -36,6 +36,7 @@ import {
 } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -1279,14 +1280,6 @@ test("an earning loop beside a manual map run of another character loads back", 
 });
 
 /** Freezes a value and everything it holds, so a write to it throws in strict code. */
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
-
 /** Calls `call` on frozen inputs and checks that they still equal a copy taken before the call. */
 function assertPure(name, call, ...inputs) {
   const before = JSON.parse(JSON.stringify(inputs));

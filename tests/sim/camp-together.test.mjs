@@ -1,12 +1,7 @@
 // The minutes of the camp and of the earning loops passed together (D-240, D-242, D-993): who meets
 // what at the chest and at the campfire, the open game against the catch-up, and the catch-up in parts.
-import {
-  campEntry,
-  campProgramsOf,
-  frozen,
-  rule,
-  under,
-} from "./camp-fixture.mjs";
+import { campEntry, campProgramsOf, rule, under } from "./camp-fixture.mjs";
+import { shortOfCompletion } from "./completion-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -28,13 +23,13 @@ import {
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const MIN = 60_000;
 /** A map run started at this moment with the empty program dies of cold in game minute 243. */
 const S = 1_760_000_800_000;
 const FAR = S + 100_000 * MIN;
 
-const EXPLORE = { kind: "explore" };
 const LIGHT = { kind: "lightCampfire" };
 const FEED = { kind: "feedCampfire", item: "stick" };
 const EAT_BERRY = { kind: "eat", item: "berry" };
@@ -136,17 +131,6 @@ function withLoop(state, id, { change = {}, backpack = {}, program }) {
   };
 }
 
-/** A map run that completes Las, 480 minutes survived in a row, in game minute `minutes`. */
-const completingIn = (minutes) => ({
-  body: { temperature: 37, satiety: 100, health: 100 },
-  streak: 480 - minutes,
-  current: {
-    activity: { kind: "rule", ruleId: 1, action: EXPLORE },
-    startMinute: 0,
-    endMinute: 1,
-    stepTo: null,
-  },
-});
 /** A map run that dies of cold in its next game minute. */
 const DYING = { body: { temperature: 30, satiety: 100, health: 0.1 } };
 
@@ -179,7 +163,7 @@ test("a character at the camp finds in the same minute what an earning loop befo
   // decision: D-240 "Each character finds in the chest and at the campfire of the camp what the game minutes before and the characters earlier on the list left there"
   const bringing = {
     loop: {
-      change: completingIn(2),
+      change: shortOfCompletion(2),
       backpack: { fiber: 3 },
       program: trip([], [{ item: "fiber", count: 3 }]),
     },
@@ -209,7 +193,7 @@ test("an earning loop takes for its next map run what a character before it on t
   const maker = { current: under(ROPE, 10, 2) };
   const taking = {
     loop: {
-      change: completingIn(2),
+      change: shortOfCompletion(2),
       program: trip([{ item: "rope", count: 1 }], []),
     },
   };
@@ -322,6 +306,8 @@ test("a character whose earning loop stops works at the camp from the next minut
 
 // Catches the open game's work told as done away, and a line begun anew at a further return.
 test("the work of an absence enters one line of the report, a further return adds to it, and the open game's does not", () => {
+  // decision: D-1000 "A further return before „Zamknij” adds to that line, and the work of the open game does not enter it."
+  // decision: D-991 "A program is a map program, by which a character acts in a manual map run and an earning loop, or a camp program, by which a character works at the camp."
   const state = game([{ rules: [rule(ROPE)] }, {}], {
     pieces: { fiber: 3 },
     fire: 99,
@@ -391,7 +377,7 @@ const crowdOf = ({ held, brought }) =>
       },
       {
         loop: {
-          change: completingIn(7),
+          change: shortOfCompletion(7),
           backpack: { stick: brought, berry: 5 },
           program: trip(
             [{ item: "rope", count: 1 }],

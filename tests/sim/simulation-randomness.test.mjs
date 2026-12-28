@@ -756,6 +756,7 @@ test("the work at the camp calls no other source of random numbers, and its draw
 
 // Catches a draw of the camp taken from a generator of the map run, or one that moves it.
 test("control: a map run draws beside the work at the camp what it draws without it", async () => {
+  // decision: D-22 "Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw, and moves no draw of a map run."
   // invariant: simulation-randomness
   const beside = await drive(campSteps(T));
   const alone = await drive(campSteps(T, "skipCampMinute"));

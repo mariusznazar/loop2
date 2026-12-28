@@ -5,16 +5,9 @@ import {
   enterKnowledge,
   understandingCounts,
 } from "../../dist/browser/sim/knowledge-seen.js";
+import { frozen } from "./frozen.mjs";
 
 /** A state frozen at every depth, so a function that writes to what it was given throws. */
-function frozen(value) {
-  if (value !== null && typeof value === "object") {
-    Object.values(value).forEach(frozen);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /** `state` whose Understanding holds the given lists, the counts left as they stand. */
 const knowing = (state, lists) => ({
   ...state,

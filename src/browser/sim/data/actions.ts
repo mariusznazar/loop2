@@ -335,8 +335,9 @@ export const ACTIONS = {
     description:
       "Zapala czarem Płomyk przedmiot, który potem pali się sam i grzeje postać.",
   },
-  // „Skrzesaj” lights with a use of the flint of the backpack in place of nature energy, for a character
-  // that has none (D-560); the rows of the items name the flint as the tool of both.
+  // „Skrzesaj” lights with a use of a flint, of the backpack and at the camp of the chest, in place of
+  // nature energy, for a character that has none (D-560); the rows of the items name the flint as the
+  // tool of both.
   flintCampfire: {
     label: "Skrzesaj — ognisko",
     group: "fire",

@@ -23,6 +23,7 @@ import {
 } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const MAP_ID = "forest";
 const REAL_MS = 1760000000000;
@@ -86,14 +87,6 @@ function withOthers(state) {
 /** The same map run ended in death with a streak of 7, as an ended map run holds one. */
 function died(state) {
   return { ...state, run: { ...state.run, death: DEATH, streak: 7 } };
-}
-
-function deepFreeze(value) {
-  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
 }
 
 /** A map run paused at its first discovery, the first chill, from a program holding the empty group. */

@@ -6,7 +6,6 @@ import {
   campEntry,
   campStore,
   flint,
-  frozen,
 } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -18,6 +17,7 @@ import {
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 import { programWithRules } from "./program-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const LIGHT = { kind: "lightCampfire" };
@@ -74,6 +74,7 @@ test("a character with no camp program assigned has none", () => {
 
 // Catches the program given uncut, and a cut through the wrong archetype or Understanding.
 test("the camp program is cut to what the character can do and the player knows", () => {
+  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
   const program = doing(EAT_BERRY, LIGHT, STRIKE, craft("rope"));
   const mage = campCharacter("elementalMage");
   assert.deepEqual(actionsOf(campProgramFor(assigned(program, mage), mage)), [
@@ -151,6 +152,8 @@ test("the first rule in order whose conditions hold and that can start is picked
 
 // Catches a condition read from anything but the chest, the campfire of the camp and the entry.
 test("conditions read the whole chest, the campfire of the camp and the satiety and energy of the entry", () => {
+  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds."
+  // decision: D-992 "„Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes."
   const holding = (condition, options = {}) =>
     pick(
       programWithRules([{ condition, action: EAT_BERRY }]),
