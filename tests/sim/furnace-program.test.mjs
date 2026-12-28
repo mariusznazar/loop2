@@ -3,6 +3,7 @@
 // makes the sword and stays alive for the streak of the map (D-995).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { putOnPiece } from "../../dist/browser/sim/gear.js";
 import {
   advanceMinutes,
@@ -26,9 +27,16 @@ const FIRST_REAL_MS = 1_760_000_000_000;
 /** A streak that a loss of health breaks starts again, so a map run may end long after minute 240. */
 const MINUTES = 3000;
 /** The seeds, each the send of one real time, named here: the program solves the map on each. */
-const SEEDS = [1, 5, 7, 9, 10];
+const SEEDS = [5, 7, 12, 18, 21];
 
-const { gear } = REFERENCE_PROGRAM_NEEDS.slopeFurnaceSword;
+const { gear, branches } = REFERENCE_PROGRAM_NEEDS.slopeFurnaceSword;
+/** Practice near that which the maps before this one give a craftsman (D-438), in what the program leans on. */
+const PRACTICE = {
+  toolCrafting: 46,
+  smallItemGathering: 666,
+  eating: 273,
+  fireStriking: 127,
+};
 const SLOTS = {
   pickaxe: "mainHand",
   hideCarrier: "back",
@@ -38,8 +46,8 @@ const SLOTS = {
 };
 
 /**
- * A craftsman whose toolmaking reaches „Ostrzenie”, wearing the gear the program names, with what its
- * trip plan takes in the chest.
+ * A craftsman with that practice, „Ostrzenie” and every rank of the branches the program names, wearing
+ * the gear it names, with what its trip plan takes in the chest.
  */
 function ready() {
   const pieces = Object.fromEntries(
@@ -66,13 +74,20 @@ function ready() {
           ...character,
           skills: {
             ...character.skills,
-            toolCrafting: { ...character.skills.toolCrafting, practice: 35 },
+            ...Object.fromEntries(
+              Object.entries(PRACTICE).map(([skill, practice]) => [
+                skill,
+                { ...character.skills[skill], practice },
+              ]),
+            ),
           },
         },
       ],
     },
   };
-  state = buyBranch(state, 1, "sharpening").state;
+  for (const branch of ["sharpening", ...branches])
+    for (let rank = 0; rank < BRANCHES[branch].costs.length; rank += 1)
+      state = buyBranch(state, 1, branch).state;
   for (const item of gear)
     state = putOnPiece(state, 1, SLOTS[item], item).state;
   return completedByAll(state);

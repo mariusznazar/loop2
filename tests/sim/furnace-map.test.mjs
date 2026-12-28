@@ -89,8 +89,8 @@ test("Zbocze — stary piec asks for a sword made at its furnace and a streak of
     ambientTemperature: 7,
     stepMinutes: 8,
     resources: [
-      { id: "ore", density: 0.6, stock: 15 },
-      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "ore", density: 0.75, stock: 3 },
+      { id: "stick", density: 0.4, stock: 8, renewMinutes: 40 },
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],

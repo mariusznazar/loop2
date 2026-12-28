@@ -7,8 +7,9 @@
 import type { MapRow } from "./map-defs.js";
 
 export const FURNACE_ROWS = {
-  // The map is small and thick with ore, so that ore lies near the furnace. Rope may be brought, since
-  // the map is not about it.
+  // The map is small and thick with ore, so that ore lies near the furnace. A tile holds few
+  // pieces, fewer than a sword takes and an odd number: with more, new pickaxes split at one tile solve
+  // the map as often as a sharpened one (D-959). Rope may be brought, since the map is not about it.
   slopeFurnace: {
     name: "Zbocze — stary piec",
     region: "Zbocze",
@@ -23,8 +24,8 @@ export const FURNACE_ROWS = {
     ambientTemperature: 7,
     stepMinutes: 8,
     resources: [
-      { id: "ore", density: 0.6, stock: 15 },
-      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "ore", density: 0.75, stock: 3 },
+      { id: "stick", density: 0.4, stock: 8, renewMinutes: 40 },
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],

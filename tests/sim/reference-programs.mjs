@@ -1888,7 +1888,7 @@ export const slopeFurnaceSword = program({
     ["stone", 4],
     ["rope", 1],
     ["stick", 8],
-    ["berry", 12],
+    ["berry", 6],
   ],
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
