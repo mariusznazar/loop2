@@ -1931,6 +1931,8 @@ const CAMP_STOPS: {
     const read = fields(value, ["kind", "noEnergy"]);
     return { kind: "fire", noEnergy: flag(read.noEnergy) };
   },
+  // The saved game of this version holds no such stop.
+  energy: () => refuse(),
   leave: (value) => itemStop(value, "leave"),
   full: (value) => {
     fields(value, ["kind"]);

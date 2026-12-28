@@ -60,6 +60,7 @@ test("each reason of a stop has its own words", () => {
     [{ kind: "hunger", cause: "other" }, "głód"],
     [{ kind: "fire", noEnergy: false }, "ognisko zgasło"],
     [{ kind: "fire", noEnergy: true }, "ognisko zgasło, brak energii natury"],
+    [{ kind: "energy" }, "brak energii natury"],
     [{ kind: "leave", item: "stick" }, "zostaw co najmniej 6: patyk"],
     [{ kind: "leave", item: "berry" }, "zostaw co najmniej: jagoda"],
     [{ kind: "full" }, "skrzynka pełna"],

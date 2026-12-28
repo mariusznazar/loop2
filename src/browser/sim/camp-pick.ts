@@ -183,22 +183,34 @@ export function lightingRefusal(
     : null;
 }
 
+type CampMaking = Extract<Action, { kind: "craft" }>;
+
 function makingRefusal(
   store: CampStore,
+  character: Character,
+  camp: CampCharacter,
   hungry: boolean,
-  item: ItemId,
+  action: CampMaking,
 ): Refusal {
   if (hungry) return { kind: "hunger", cause: "other" };
   if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
-  return materialsRefusal(store, item);
+  return materialsRefusal(store, character, camp, action);
 }
 
 /**
- * Why the chest does not give the making of `item` its ingredients or take its result: null where it
- * does both. Hunger and the campfire are not asked, since neither spoils a making under way (D-1004).
+ * Why the making lacks the nature energy of its recipe, or the chest does not give it its ingredients
+ * or take its result: null where nothing does. Hunger and the campfire are not asked, since neither
+ * spoils a making under way (D-1004).
  */
-export function materialsRefusal(store: CampStore, item: ItemId): Refusal {
-  const { uses } = ITEMS[item].recipe!;
+export function materialsRefusal(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  action: CampMaking,
+): Refusal {
+  if (camp.natureEnergy < natureEnergyCost(action, character.skills))
+    return { kind: "energy" };
+  const { uses } = ITEMS[action.item].recipe!;
   const lacks = uses.map((use) => lackOf(store, use.item, use.count));
   const left = lacks.find((lack) => lack?.kind === "leave");
   if (left) return left;
@@ -229,7 +241,7 @@ function refusalOf(
         ? { kind: "fire", noEnergy: false }
         : lackOf(store, action.item, 1);
     case "craft":
-      return makingRefusal(store, hungry, action.item);
+      return makingRefusal(store, character, camp, hungry, action);
     default:
       return null;
   }
@@ -261,6 +273,7 @@ function starting(
 const RANKS: readonly CampStop["kind"][] = [
   "hunger",
   "fire",
+  "energy",
   "leave",
   "full",
   "missing",
@@ -367,7 +380,10 @@ export function campPickReads(
     read(group.condition);
     for (const { condition, action } of group.rules) {
       read(condition);
-      if ("kind" in action && action.kind === "lightCampfire")
+      if (
+        "kind" in action &&
+        (action.kind === "lightCampfire" || action.kind === "craft")
+      )
         reads.natureEnergy.push(natureEnergyCost(action, character.skills));
     }
   }

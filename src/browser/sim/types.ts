@@ -924,6 +924,8 @@ export type GameState = {
 export type CampStop =
   | { kind: "hunger"; cause: "noRule" | "noFood" | "other" }
   | { kind: "fire"; noEnergy: boolean }
+  /** A making whose recipe names more nature energy than the character has. */
+  | { kind: "energy" }
   | { kind: "leave"; item: ItemId }
   | { kind: "full" }
   | { kind: "missing"; item: ItemId };

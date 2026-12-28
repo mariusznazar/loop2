@@ -61,7 +61,7 @@ function endRefusal(
     case "lanternCampfire":
       return lightingRefusal(store, character, camp, action);
     case "craft":
-      return materialsRefusal(store, action.item);
+      return materialsRefusal(store, character, camp, action);
     default:
       return "passed";
   }
