@@ -2,6 +2,7 @@
 // version, or one of the current version the load refused, goes into a new game in parts, each unit of
 // the reader resting on the ones before it, and the strict load is the last gate of what comes out. It
 // throws for no value of a document; a refusal at the gate is a fault of this code and is thrown.
+import { campCharacterOf, newCamp } from "./camp-state.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
   carriedOutings,
@@ -54,7 +55,9 @@ import { mapProgramById, programById } from "./programs.js";
 import { resurrectionHasUse } from "./resurrection.js";
 import {
   count,
+  finite,
   givenName,
+  identity,
   integer,
   loadSavedGame,
   orNothing,
@@ -62,6 +65,7 @@ import {
   savedGame,
 } from "./saved-game.js";
 import type {
+  Camp,
   CharacterId,
   EarningLoop,
   GameMapRun,
@@ -691,6 +695,45 @@ function carriedHints(value: unknown): GameState["hints"] {
 }
 
 /**
+ * The camp of the carried game, made at `madeAtMs` (D-206): its campfire, what it leaves of each item
+ * the data hold, and the satiety and nature energy of each carried character. A value nobody can read
+ * stands as in a new camp and is no loss. The work under way, why it stood, the camp seed with its
+ * generators and the report are passed over.
+ */
+function carriedCamp(
+  value: unknown,
+  team: CarriedTeam,
+  madeAtMs: number,
+  source?: FormerSource,
+): Camp {
+  const camp = newCamp();
+  camp.campfireMinutes =
+    orNothing(() => count(ownField(value, "campfireMinutes"))) ?? 0;
+  const left = ownField(value, "leaveAtLeast");
+  for (const key of textKeys(left)) {
+    const item = formerIdentifier("items", key, source);
+    const pieces = orNothing(() => identity(ownField(left, key)));
+    if (item.kind === "today" && pieces !== undefined)
+      camp.leaveAtLeast[item.id as ItemId] = pieces;
+  }
+  const characters = ownField(value, "characters");
+  for (const key of textKeys(characters)) {
+    const id = Number(key);
+    if (String(id) !== key || !team.documentNumbers.has(id)) continue;
+    const saved = ownField(characters, key);
+    const fresh = campCharacterOf({ camp, madeAtMs }, id);
+    const read = (field: "satiety" | "natureEnergy") =>
+      orNothing(() => finite(ownField(saved, field), 0)) ?? fresh[field];
+    camp.characters[id] = {
+      ...fresh,
+      satiety: read("satiety"),
+      natureEnergy: read("natureEnergy"),
+    };
+  }
+  return camp;
+}
+
+/**
  * The losses in the notice's order, equal ones added up. An item is named without its character, as
  * the notice has no place for it, and a map or a discovery is one thing however many fields named it.
  */
@@ -795,6 +838,7 @@ function carriedGame(
       ? (field("pace") as Pace)
       : base.pace,
     hints: carriedHints(field("hints")),
+    camp: carriedCamp(field("camp"), team, nowMs, source),
   };
   const unread = new Set<Part>([...team.unread, ...outings.unread]);
   if (listWithoutHoles(ownField(field("team"), "characters")) === undefined)

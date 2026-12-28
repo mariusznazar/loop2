@@ -885,6 +885,56 @@ export type GameState = {
   hints: { shown: HintId[]; restored: boolean };
   /** The faults of rules this game holds; none in a new game. */
   ruleFaults: RuleFaults;
+  /** The camp; nothing left, nobody's entry and no line in a new game. */
+  camp: Camp;
+};
+
+/** Why the work of a character at the camp stands. */
+export type CampStop =
+  | { kind: "hunger"; cause: "noRule" | "noFood" | "other" }
+  | { kind: "fire"; noEnergy: boolean }
+  | { kind: "leave"; item: ItemId }
+  | { kind: "full" }
+  | { kind: "missing"; item: ItemId };
+
+/**
+ * What the camp keeps of one character. While the character is on a map its entry keeps the values it
+ * left the camp with.
+ */
+export type CampCharacter = {
+  satiety: number;
+  natureEnergy: number;
+  /** The camp seed, a uint32, from which the generators of the work at the camp start (D-22). */
+  seed: number;
+  /** Generator state of the numbers of a piece made at the camp. */
+  pieceRandom: number;
+  /** Generator state of the flint's uses at the camp. */
+  flintRandom: number;
+  /** The action under way, or none; `minutesLeft` from 1 up to `minutes`. */
+  current: { action: Action; minutes: number; minutesLeft: number } | null;
+  stop: CampStop | null;
+};
+
+/**
+ * What one character did at the camp in an absence: the minutes spent there, from 1, what it made, its
+ * practice, and how long and why its work stood, no longer together than those minutes.
+ */
+export type CampReportLine = {
+  characterId: CharacterId;
+  minutes: number;
+  made: Partial<Record<ItemId, number>>;
+  practice: Practice;
+  stops: { stop: CampStop; minutes: number }[];
+};
+
+export type Camp = {
+  /** Minutes of burning left; 0 is an extinguished campfire. */
+  campfireMinutes: number;
+  /** The pieces the camp leaves in the chest of an item, from 1; an item with no entry leaves 0. */
+  leaveAtLeast: Partial<Record<ItemId, number>>;
+  characters: Record<CharacterId, CampCharacter>;
+  /** At most one line for a character. */
+  report: CampReportLine[];
 };
 
 /** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, or its stock threshold is too low. */

@@ -14,7 +14,7 @@ const NOW = 1_760_000_100_000;
 
 /** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
 const TABLES =
-  /^game\.(mapPrograms|campPrograms|pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
+  /^game\.(mapPrograms|campPrograms|pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest|camp\.(leaveAtLeast|characters))$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
 
 /** The name of the field that the place `path` of `document` stands for. */
 function fieldOf(document, path) {
@@ -76,7 +76,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 export const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -88,6 +88,21 @@ const NEW_GAME = "the new game made at the moment of carrying has its own";
 export const SKIPPED = [
   ...branches("the report on absence is not carried", "game.awayReport"),
   ...branches("the stopped loops are not carried", "game.stoppedLoops"),
+  ...branches("the report of the camp is not carried", "game.camp.report"),
+  ...branches(
+    "the work at the camp starts anew",
+    "game.camp.characters.*.current",
+  ),
+  ...branches(
+    "why the work stood is told anew by the work",
+    "game.camp.characters.*.stop",
+  ),
+  ...skip(
+    "a carried character takes the camp seed of the game made at the moment of carrying, and its generators",
+    "game.camp.characters.*.seed",
+    "game.camp.characters.*.pieceRandom",
+    "game.camp.characters.*.flintRandom",
+  ),
   ...branches("the counts of rules start anew", "game.ruleCounts"),
   ...branches("the faults of rules start anew", "game.ruleFaults"),
   ...branches("the counts of the run start anew", "game.run.minutesByAction"),

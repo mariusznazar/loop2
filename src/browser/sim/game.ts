@@ -1,3 +1,4 @@
+import { newCamp } from "./camp-state.js";
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import {
   faultSearch,
@@ -300,6 +301,7 @@ export function newGame(madeAtMs = 0): GameState {
     saveTimeMs: null,
     madeAtMs,
     hints: { shown: [], restored: false },
+    camp: newCamp(),
   };
 }
 

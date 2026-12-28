@@ -15,6 +15,7 @@ import {
   type BranchId,
   type SkillId,
 } from "./data/skills.js";
+import { programTakesAction } from "./camp-programs.js";
 import { fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
@@ -54,8 +55,12 @@ import type {
   Backpack,
   Body,
   BurningItem,
+  Camp,
+  CampCharacter,
   Campfire,
   CampfireId,
+  CampReportLine,
+  CampStop,
   Character,
   CharacterId,
   CharacterSkills,
@@ -118,7 +123,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 35;
+export const SAVED_GAME_VERSION = 36;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -215,7 +220,7 @@ function flag(value: unknown): boolean {
 }
 
 /** A finite number, from `min` up. */
-function finite(value: unknown, min = -Infinity): number {
+export function finite(value: unknown, min = -Infinity): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min)
     refuse();
   return value;
@@ -1894,6 +1899,138 @@ function awayReport(value: unknown, records: Records): AwayReportLine[] {
   return lines;
 }
 
+const HUNGER_CAUSES: Record<
+  Extract<CampStop, { kind: "hunger" }>["cause"],
+  true
+> = { noRule: true, noFood: true, other: true };
+
+/** The stop of the kind `kind` that names an item. */
+function itemStop(value: unknown, kind: "leave" | "missing"): CampStop {
+  return { kind, item: oneOf(fields(value, ["kind", "item"]).item, ITEMS) };
+}
+
+const CAMP_STOPS: {
+  [K in CampStop["kind"]]: (value: unknown) => CampStop;
+} = {
+  hunger: (value) => {
+    const read = fields(value, ["kind", "cause"]);
+    return { kind: "hunger", cause: oneOf(read.cause, HUNGER_CAUSES) };
+  },
+  fire: (value) => {
+    const read = fields(value, ["kind", "noEnergy"]);
+    return { kind: "fire", noEnergy: flag(read.noEnergy) };
+  },
+  leave: (value) => itemStop(value, "leave"),
+  full: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "full" };
+  },
+  missing: (value) => itemStop(value, "missing"),
+};
+
+function campStop(value: unknown): CampStop {
+  return CAMP_STOPS[oneOf(own(plainObject(value), "kind"), CAMP_STOPS)](value);
+}
+
+/** The action under way at the camp: one a camp program may hold, its minutes left within its own. */
+function campAction(value: unknown): CampCharacter["current"] {
+  if (value === null) return null;
+  const read = fields(value, ["action", "minutes", "minutesLeft"]);
+  const doing = action(read.action);
+  if (!programTakesAction("camp", doing.kind)) refuse();
+  const minutes = count(read.minutes);
+  const minutesLeft = identity(read.minutesLeft);
+  if (minutesLeft > minutes) refuse();
+  return { action: doing, minutes, minutesLeft };
+}
+
+/** An entry of the camp; a satiety or an energy above the cap of the data reads as full (D-386). */
+function campCharacter(value: unknown): CampCharacter {
+  const read = fields(value, [
+    "satiety",
+    "natureEnergy",
+    "seed",
+    "pieceRandom",
+    "flintRandom",
+    "current",
+    "stop",
+  ]);
+  return {
+    satiety: finite(read.satiety, 0),
+    natureEnergy: natureEnergy(read.natureEnergy),
+    seed: uint32(read.seed),
+    pieceRandom: uint32(read.pieceRandom),
+    flintRandom: uint32(read.flintRandom),
+    current: campAction(read.current),
+    stop: read.stop === null ? null : campStop(read.stop),
+  };
+}
+
+/** Numbers by item of the data, each read by `amount`. */
+function byItem(
+  value: unknown,
+  amount: (value: unknown) => number,
+): Partial<Record<ItemId, number>> {
+  const held: Partial<Record<ItemId, number>> = {};
+  for (const [key, one] of entries(value))
+    held[oneOf(key, ITEMS)] = amount(one);
+  return held;
+}
+
+/** A line of the camp's report, its work standing no longer than the minutes it holds. */
+function campReportLine(value: unknown, records: Records): CampReportLine {
+  const read = fields(value, [
+    "characterId",
+    "minutes",
+    "made",
+    "practice",
+    "stops",
+  ]);
+  const characterId = identity(read.characterId);
+  if (!records.characters.has(characterId)) refuse();
+  const minutes = identity(read.minutes);
+  let stood = 0;
+  const stops = list(read.stops).map((item) => {
+    const entry = fields(item, ["stop", "minutes"]);
+    const lasted = count(entry.minutes);
+    stood += lasted;
+    return { stop: campStop(entry.stop), minutes: lasted };
+  });
+  if (stood > minutes) refuse();
+  return {
+    characterId,
+    minutes,
+    made: byItem(read.made, count),
+    practice: practice(read.practice),
+    stops,
+  };
+}
+
+/**
+ * The camp: entries of characters of the team, and a report of at most one line for each. A number to
+ * leave above the chest's capacity loads as it stands, as a chest above it does (D-386).
+ */
+function camp(value: unknown, records: Records): Camp {
+  const read = fields(value, [
+    "campfireMinutes",
+    "leaveAtLeast",
+    "characters",
+    "report",
+  ]);
+  const characters: Camp["characters"] = {};
+  for (const [key, entry] of entries(read.characters))
+    characters[characterKey(key, records, [])] = campCharacter(entry);
+  const report = list(read.report).map((line) => campReportLine(line, records));
+  if (new Set(report.map((line) => line.characterId)).size !== report.length)
+    refuse();
+  return {
+    campfireMinutes: count(read.campfireMinutes),
+    leaveAtLeast: byItem(read.leaveAtLeast, identity),
+    characters,
+    report,
+  };
+}
+
 const GAME_KEYS = [
   "programs",
   "nextProgramId",
@@ -1920,6 +2057,7 @@ const GAME_KEYS = [
   "saveTimeMs",
   "madeAtMs",
   "hints",
+  "camp",
 ] as const;
 
 /**
@@ -2076,6 +2214,7 @@ function game(value: unknown): GameState {
     // no clock here (D-386).
     madeAtMs: integer(read.madeAtMs),
     hints: hints(read.hints),
+    camp: camp(read.camp, records),
   };
 }
 
