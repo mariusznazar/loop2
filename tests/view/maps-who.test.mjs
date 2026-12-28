@@ -15,14 +15,17 @@ import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const NOW = 1_800_000_000_000;
 
-/** A team of the given names and archetypes with Skraj lasu solved, and nobody's completions yet. */
+/**
+ * A team of the given names and archetypes with Skraj lasu solved, and nobody's completions yet. The player
+ * has met every archetype, so no map marks somebody not met.
+ */
 function teamOf(...characters) {
   const base = newGame();
   let state = {
     ...base,
     understanding: {
       ...base.understanding,
-      archetypes: ["craftsman", "elementalMage"],
+      archetypes: ["cook", "craftsman", "elementalMage"],
     },
   };
   for (const [name, archetype] of characters)
