@@ -188,6 +188,23 @@ export function enchantedLine(rows, comparisons) {
 }
 
 /**
+ * The one line that names, for each row of the first and the third table whose program names a thing
+ * that cannot be made for the row's map, the map, the label of the program and the thing, a row that
+ * stands in both tables once; empty where no row has one (D-999).
+ */
+export function outOfReachLine(rows, comparisons) {
+  const parts = shownRows(rows, comparisons)
+    .filter((row) => row.outOfReach !== undefined)
+    .map(
+      (row) =>
+        `${row.mapName}, ${row.programLabel}: ${row.outOfReach.map(itemName).join(", ")}`,
+    );
+  return parts.length === 0
+    ? ""
+    : `\nCannot be made, the map not standing after the first one with the place of work: ${parts.join("; ")}.\n`;
+}
+
+/**
  * The line that names, for each archetype other than the mage, the maps of the tables it measured, a
  * map that the mage measures too with that archetype's best share, which the tables show of the mage;
  * empty where the mage alone measured them.

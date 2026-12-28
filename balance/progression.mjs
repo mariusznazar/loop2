@@ -29,7 +29,9 @@
 // brought out by manual runs of the solved maps before it (`balance/stock.mjs`, D-477). A craftsman's
 // thing the list names is gathered as its raw ingredients and then made from the stock; for the mage on
 // the maps after the meeting map alone: on that map and before it, it is neither gathered for nor made,
-// and its slot and its entry of „Zabierz” stay empty (`balance/craftwork.mjs`, D-438, D-982). A craftsman
+// and its slot and its entry of „Zabierz” stay empty (`balance/craftwork.mjs`, D-438, D-982). A thing
+// made at a place of work is, for either archetype, neither gathered for nor made on the first map with
+// that place and on the maps before it, and a line under the first table says so (D-999). A craftsman
 // enters a map with one stone for its flint where no map before it lays stone (D-438). The gear the
 // program names is then put on from that stock, and its trip plan takes from what stays
 // (`balance/character.mjs`, D-438). A thing made so for which the program names an enchantment is
@@ -76,6 +78,7 @@ import { givenTo } from "./craftwork.mjs";
 import {
   gearOnMap,
   namedList,
+  outOfReachThings,
   neededBranches,
   rawNamedList,
   skillsFor,
@@ -97,6 +100,7 @@ import {
   charactersLine,
   comparisonText,
   enchantedLine,
+  outOfReachLine,
   openerTable,
   rowsTable,
   rulesLine,
@@ -341,6 +345,11 @@ function wornEnchanted(measurement, stock) {
 export function programRow(measurement, stock, results) {
   const { mapId, programId, labels } = measurement;
   const enchanted = wornEnchanted(measurement, stock);
+  const outOfReach = outOfReachThings(
+    REFERENCE_PROGRAMS[programId].tripPlan.take,
+    needsOf(programId).gear,
+    mapId,
+  );
   const summary = summarizeEnds(results);
   const row = {
     mapId,
@@ -355,6 +364,7 @@ export function programRow(measurement, stock, results) {
     capped: summary.capped,
     stock,
     ...(enchanted !== undefined && { enchanted }),
+    ...(outOfReach.length > 0 && { outOfReach }),
   };
   return { row, results };
 }
@@ -1064,12 +1074,13 @@ export async function measureProgression({
  * The result as text: the table of the map check without its earning loop columns, with the `rows` of
  * the result, and under it one sentence that says what each map was measured with and the number of
  * manual runs its stock took, and the seeds of the maps before it where they are others than the
- * table's; where a row wore an enchanted thing, the line of `enchantedLine`, the one place that names
- * an item; where another archetype than the mage measured a map, the line of `charactersLine`; then a
- * table with a row per map, its opener and whether it is harder (D-448); under it the
+ * table's; where a row wore an enchanted thing, the line of `enchantedLine`; where a row's program
+ * names a thing that cannot be made for its map, the line of `outOfReachLine` (D-999); where another
+ * archetype than the mage measured a map, the line of `charactersLine`; then a table with a row per map, its opener and whether it is harder (D-448); under it the
  * one line of the check that each map's best program can use every rule (D-488); and, where the result
- * holds comparisons of walls, their table and its sentence (D-468). Beyond the line of `enchantedLine`
- * it names no item, and it names no condition, action, skill or branch, and no rule of a program.
+ * holds comparisons of walls, their table and its sentence (D-468). Beyond the lines of
+ * `enchantedLine` and `outOfReachLine` it names no item, and it names no condition, action, skill or
+ * branch, and no rule of a program.
  */
 export function renderProgression({
   seeds,
@@ -1087,7 +1098,7 @@ export function renderProgression({
       ? ""
       : `, measured on seeds ${seedsText(mapsBeforeSeeds)}`;
   const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype${before}, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (${parts.join("; ")}).\n`;
-  const text = `${table}\n${sentence}${enchantedLine(rows, comparisons)}${charactersLine(others)}\n${openerTable(maps, basis)}\n${rulesLine(maps)}`;
+  const text = `${table}\n${sentence}${enchantedLine(rows, comparisons)}${outOfReachLine(rows, comparisons)}${charactersLine(others)}\n${openerTable(maps, basis)}\n${rulesLine(maps)}`;
   return comparisons.length === 0
     ? text
     : `${text}\n${comparisonText(comparisons, basis)}`;
