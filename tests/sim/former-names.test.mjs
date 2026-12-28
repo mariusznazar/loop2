@@ -80,6 +80,11 @@ const REGISTER = {
     "enchantWarmth",
     "chip",
     "split",
+    "walkToFurnace",
+    "lightFurnace",
+    "feedFurnace",
+    "rekindleFurnace",
+    "reforge",
   ],
   conditions: [
     "always",
@@ -96,6 +101,8 @@ const REGISTER = {
     "awayFromCampfire",
     "emptyPlace",
     "attackPossibleWithin",
+    "furnaceLeftBelow",
+    "awayFromFurnace",
   ],
   connectives: ["all", "any"],
   gearPlaces: [

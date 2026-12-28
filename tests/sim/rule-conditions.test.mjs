@@ -183,6 +183,11 @@ test("a „Wędruj” above covers a rule whose condition implies its own", asyn
     },
     { name: "the same part without a number", above: AWAY, under: AWAY },
     {
+      name: "the same direction of „Piec tutaj”",
+      above: { kind: "awayFromFurnace" },
+      under: { kind: "awayFromFurnace" },
+    },
+    {
       name: "the same place of the gear",
       above: { kind: "emptyPlace", place: "pocket" },
       under: { kind: "emptyPlace", place: "pocket" },
@@ -324,6 +329,7 @@ test("a number nothing is below switches the rule off, so there is no answer", a
     below("healthBelow", 0),
     below("opponentHealthBelow", 0),
     below("campfireLeftBelow", 0),
+    below("furnaceLeftBelow", 0),
   ];
   for (const off of offs)
     await t.test(off.kind, () => {
