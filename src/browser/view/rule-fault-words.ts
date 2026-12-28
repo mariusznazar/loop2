@@ -52,6 +52,7 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   wander: null,
   walkTo: null,
   walkToCampfire: null,
+  walkToFurnace: null,
   gather: null,
   patrol: null,
   chip: "Odłupanie",
@@ -63,6 +64,10 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   flintCampfire: "Zapalenie ogniska",
   flintItem: "Zapalenie",
   feedCampfire: "Zasilenie",
+  lightFurnace: "Rozpalenie pieca",
+  feedFurnace: "Dołożenie do pieca",
+  rekindleFurnace: "Rozdmuchanie pieca",
+  reforge: "Przekucie",
   dismantleCampfire: null,
   eat: "Zjedzenie",
   tend: "Opatrzenie",
@@ -179,6 +184,8 @@ function neverBoth(plain: Condition, opposite: Condition): string {
     }
     case "awayFromCampfire":
       return "Ognisko nie może naraz tutaj być i nie być.";
+    case "awayFromFurnace":
+      return "Piec nie może naraz tutaj być i nie być.";
     default: {
       const { label, directions }: ConditionDef = CONDITIONS[plain.kind];
       return `${label} nie może być naraz ${directions!.plain} ${low} i ${directions!.opposite} ${high}.`;

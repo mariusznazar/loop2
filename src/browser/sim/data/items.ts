@@ -219,6 +219,13 @@ export type ItemDef = {
    */
   standsInFor?: ItemId;
   /**
+   * Present for a weapon that „Przekuj” turns back at the furnace: the pieces one reforging gives
+   * back (D-993).
+   */
+  reforge?: {
+    returns: { item: ItemId; count: number };
+  };
+  /**
    * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
    * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
    * carried out.
@@ -236,8 +243,8 @@ export type ItemDef = {
  * targets (D-144) and „Rzuć” those of them kept piece by piece (D-774), and `repair`, the mark of a
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
- * targets (D-561). `food`, `fuel`
- * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
+ * targets (D-561), and `reforge` gives „Przekuj” its targets (D-993). `food`, `fuel`
+ * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
  * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
  * event of revelations.ts can name any of their items.
@@ -253,6 +260,7 @@ export type TargetProperty =
   | "repair"
   | "sharpen"
   | "patch"
+  | "reforge"
   | "food"
   | "fuel"
   | "lightable";
@@ -297,8 +305,10 @@ type ItemRow = Omit<
   | "patch"
   | "serves"
   | "standsInFor"
+  | "reforge"
 > & {
   standsInFor?: string;
+  reforge?: { returns: { item: string; count: number } };
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
     verb: string | readonly string[];
@@ -627,6 +637,7 @@ const ITEM_ROWS = {
       blows: { width: 6, bonus: 2 },
     },
     // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-994).
+    reforge: { returns: { item: "ore", count: 3 } },
   },
   fiberCap: {
     name: "czapka z włókna",

@@ -135,8 +135,9 @@ export type ConnectiveId = keyof typeof CONNECTIVES;
 
 /**
  * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” an item of the
- * backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the campfire name none —
- * the simulation reads the nearest campfire, or the one on the character's tile.
+ * backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the campfire and on the
+ * furnace name none — the simulation reads the nearest campfire or the one on the character's tile,
+ * and the one furnace of the map.
  */
 export const CONDITIONS = {
   always: {
@@ -316,6 +317,37 @@ export const CONDITIONS = {
     description: "Sprawdza, czy ognisko stoi na kafelku postaci.",
     place: 5,
     revealedBy: { kind: "campfireCrafted" },
+  },
+  furnaceLeftBelow: {
+    label: "Czas palenia pieca",
+    directions: BELOW,
+    suggests: { plain: opens("fire") },
+    group: "terrain",
+    target: "none",
+    description:
+      "Porównuje z liczbą, ile minut popali się jeszcze piec na mapie.",
+    place: 6,
+    revealedBy: { kind: "furnaceEntered" },
+    unit: "min",
+    defaultValue: 20,
+    min: 0,
+    max: 120,
+    step: 1,
+  },
+  awayFromFurnace: {
+    label: "Piec tutaj",
+    directions: {
+      plain: "nie ma",
+      opposite: "jest",
+      first: "opposite",
+      joint: ":",
+    },
+    suggests: { plain: opens("fire"), opposite: opens("fire") },
+    group: "terrain",
+    target: "none",
+    description: "Sprawdza, czy piec stoi na kafelku postaci.",
+    place: 7,
+    revealedBy: { kind: "furnaceEntered" },
   },
   emptyPlace: {
     label: "Miejsce wyposażenia",

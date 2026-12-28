@@ -93,6 +93,7 @@ export type RunView = Pick<
   | "tiles"
   | "character"
   | "campfires"
+  | "furnace"
   | "body"
   | "natureEnergy"
   | "hasNatureEnergy"
@@ -412,6 +413,10 @@ function kindHolds(
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
       return campfireHere(run) === undefined;
+    case "furnaceLeftBelow":
+      return (run.furnace?.minutesLeft ?? 0) < condition.value;
+    case "awayFromFurnace":
+      return !run.furnace || !sameHex(run.furnace.at, run.character.at);
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
   }
@@ -667,6 +672,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma ogniska";
       return target.minutes > 0 ? null : "już przy ognisku";
     }
+    // No action of the furnace starts yet: each gives the reason that stands first at it.
+    case "walkToFurnace":
+    case "lightFurnace":
+    case "feedFurnace":
+    case "rekindleFurnace":
+    case "reforge":
+      return "nie ma tu pieca";
     case "gather":
     case "patrol":
       if (stockHere(run, action.resource) <= 0)

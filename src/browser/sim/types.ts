@@ -51,6 +51,10 @@ export type Condition =
   | ({ kind: "healthBelow"; value: number } & Reversible)
   | ({ kind: "opponentHealthBelow"; value: number } & Reversible)
   | ({ kind: "awayFromCampfire" } & Reversible)
+  /** „Czas palenia pieca”: compares the minutes left of the furnace of the map, on any tile. */
+  | ({ kind: "furnaceLeftBelow"; value: number } & Reversible)
+  /** „Piec tutaj”: „nie ma” holds away from the tile of the furnace. */
+  | ({ kind: "awayFromFurnace" } & Reversible)
   /** „Miejsce wyposażenia”: „puste” holds where the place of the gear it names holds nothing (D-459). */
   | ({ kind: "emptyPlace"; place: GearPlace } & Reversible)
   /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
@@ -82,6 +86,7 @@ export type Action =
   | { kind: "wander" }
   | { kind: "walkTo"; resource: ResourceId }
   | { kind: "walkToCampfire" }
+  | { kind: "walkToFurnace" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
   /** „Odłup — {materiał}”: takes a material from the tile by extraction (D-953). */
@@ -102,6 +107,13 @@ export type Action =
   | { kind: "flintItem"; item: ItemId }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
+  | { kind: "lightFurnace" }
+  /** „Dołóż do pieca — {opał}”: feeds a piece of the item to the burning furnace of the tile. */
+  | { kind: "feedFurnace"; item: ItemId }
+  /** „Rozdmuchaj — piec”: lights the furnace again from its embers (D-993). */
+  | { kind: "rekindleFurnace" }
+  /** „Przekuj — {rzecz}”: at the furnace turns a worn piece of the item into what its row gives back. */
+  | { kind: "reforge"; item: ItemId }
   /** „Zjedz — {rzecz}”: eats a piece of the item. */
   | { kind: "eat"; item: ItemId }
   | { kind: "tend"; item: ItemId }
