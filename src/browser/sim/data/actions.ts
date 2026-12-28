@@ -108,6 +108,11 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /**
+   * Present for an action that only an archetype with no nature energy can do, though another has the
+   * skill the action grows too (D-120).
+   */
+  onlyWithoutNatureEnergy?: true;
   /** The pieces of an item the action puts into the backpack when it ends (D-68). */
   returns?: { item: ItemId; count: number };
   /**

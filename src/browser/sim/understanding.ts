@@ -70,6 +70,12 @@ export type Repertoire = Understanding & {
   /** The character skills of the archetype the repertoire was computed through. */
   predispositions: readonly SkillId[];
   /**
+   * Those of them that an archetype with no nature energy has, by which an action the data keep for
+   * such archetypes is judged (D-120); absent where no such archetype is among those it was computed
+   * through, so that such an action stays closed.
+   */
+  skillsWithoutEnergy?: readonly SkillId[];
+  /**
    * The action kinds the Understanding holds, before the predispositions narrow `actions` to those a
    * skill among them opens; an action the archetype of a character does not teach is still held (D-310).
    */
@@ -109,17 +115,24 @@ function pairTargets(kind: Action["kind"]): (ItemId | undefined)[] {
 
 /**
  * Whether the pair of a verb and a target is open to a list of predispositions: a skill among them
- * grows it, or no skill grows it.
+ * grows it, or no skill grows it. An action the data keep for archetypes with no nature energy asks
+ * the same of `skillsWithoutEnergy`, the skills of such archetypes alone, and is closed without them
+ * (D-120).
  */
 function pairOpen(
   kind: Action["kind"],
   item: ItemId | undefined,
   predispositions: readonly SkillId[],
+  skillsWithoutEnergy: readonly SkillId[] | undefined,
 ): boolean {
+  const { onlyWithoutNatureEnergy } = ACTIONS[kind] as ActionDef;
+  const skills = onlyWithoutNatureEnergy
+    ? skillsWithoutEnergy
+    : predispositions;
+  if (skills === undefined) return false;
   const growers = skillsGrowing(kind, item);
   return (
-    growers.length === 0 ||
-    growers.some((skill) => predispositions.includes(skill))
+    growers.length === 0 || growers.some((skill) => skills.includes(skill))
   );
 }
 
@@ -169,7 +182,7 @@ export function couldEverMake(
   mapId: MapId,
 ): boolean {
   const open = unsuppressed(predispositions, suppressedOn(mapId));
-  return pairOpen("craft", item, open);
+  return pairOpen("craft", item, open, undefined);
 }
 
 /**
@@ -188,7 +201,7 @@ export function couldEverExtract(
   return (Object.keys(ACTIONS) as Action["kind"][]).some(
     (kind) =>
       (ACTIONS[kind] as ActionDef).resourceTargets?.extraction === true &&
-      pairOpen(kind, item, open),
+      pairOpen(kind, item, open, undefined),
   );
 }
 
@@ -239,20 +252,26 @@ export function skillsOn(
  * branch opens stays only where that branch is bought (D-119). A skill among `suppressed`, the skills
  * a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
  * predispositions, and its bought branches open no action and no condition (D-120).
+ * `skillsWithoutEnergy` is the field of that name of the repertoire; `repertoireThrough` gives it from
+ * the archetypes.
  */
 export function repertoireOf(
   understanding: Understanding,
   predispositions: readonly SkillId[],
   skills: CharacterSkills = {},
   suppressed: readonly SkillId[] = [],
+  skillsWithoutEnergy?: readonly SkillId[],
 ): Repertoire {
   const open = unsuppressed(predispositions, suppressed);
+  const openWithoutEnergy =
+    skillsWithoutEnergy && unsuppressed(skillsWithoutEnergy, suppressed);
   const usable = skillsWithout(skills, suppressed);
   return {
     actions: understanding.actions.filter(
       (kind) =>
-        pairTargets(kind).some((item) => pairOpen(kind, item, open)) &&
-        branchActionAvailable(usable, kind),
+        pairTargets(kind).some((item) =>
+          pairOpen(kind, item, open, openWithoutEnergy),
+        ) && branchActionAvailable(usable, kind),
     ),
     conditions: understanding.conditions.filter((kind) =>
       branchConditionAvailable(usable, kind),
@@ -262,8 +281,40 @@ export function repertoireOf(
     archetypes: [...understanding.archetypes],
     trees: understanding.trees.filter((id) => open.includes(id)),
     predispositions: open,
+    ...(openWithoutEnergy && { skillsWithoutEnergy: openWithoutEnergy }),
     heldActions: [...understanding.actions],
   };
+}
+
+/** The predispositions of the archetypes taken together, each skill once. */
+function skillsOfAll(archetypes: readonly ArchetypeId[]): SkillId[] {
+  return [
+    ...new Set(archetypes.flatMap((id) => ARCHETYPES[id].predispositions)),
+  ];
+}
+
+/**
+ * The repertoire of an Understanding through archetypes taken together: that of a character through
+ * its one archetype, and what the whole team knows through several. Whatever reads a repertoire of
+ * archetypes takes it from here, since an action kept for archetypes with no nature energy is judged
+ * by what each archetype has, which their predispositions alone do not tell (D-120).
+ */
+export function repertoireThrough(
+  understanding: Understanding,
+  archetypes: readonly ArchetypeId[],
+  skills: CharacterSkills = {},
+  suppressed: readonly SkillId[] = [],
+): Repertoire {
+  const withoutEnergy = archetypes.filter(
+    (id) => !ARCHETYPES[id].hasNatureEnergy,
+  );
+  return repertoireOf(
+    understanding,
+    skillsOfAll(archetypes),
+    skills,
+    suppressed,
+    withoutEnergy.length > 0 ? skillsOfAll(withoutEnergy) : undefined,
+  );
 }
 
 /** Whether a condition, with the resource or item it names, lies in the repertoire. */
@@ -380,7 +431,12 @@ export function actionInRepertoire(
       return (
         item === undefined ||
         (repertoire.items.includes(item) &&
-          pairOpen(action.kind, item, repertoire.predispositions))
+          pairOpen(
+            action.kind,
+            item,
+            repertoire.predispositions,
+            repertoire.skillsWithoutEnergy,
+          ))
       );
     }
   }
@@ -420,14 +476,11 @@ export function programInRepertoire(
   };
 }
 
-/**
- * The predispositions of every archetype the Understanding holds, taken together, each skill once (D-196).
- */
-function predispositionsOfKnown(understanding: Understanding): SkillId[] {
-  const held = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter((id) =>
+/** The archetypes the Understanding holds, in the order of the data (D-196). */
+function knownArchetypes(understanding: Understanding): ArchetypeId[] {
+  return (Object.keys(ARCHETYPES) as ArchetypeId[]).filter((id) =>
     understanding.archetypes.includes(id),
   );
-  return [...new Set(held.flatMap((id) => ARCHETYPES[id].predispositions))];
 }
 
 /**
@@ -449,13 +502,13 @@ function runnerArchetype(state: GameState): ArchetypeId {
  */
 export function editorRepertoire(state: GameState): Repertoire {
   if (!state.run)
-    return repertoireOf(
+    return repertoireThrough(
       state.understanding,
-      predispositionsOfKnown(state.understanding),
+      knownArchetypes(state.understanding),
     );
-  return repertoireOf(
+  return repertoireThrough(
     state.understanding,
-    ARCHETYPES[runnerArchetype(state)].predispositions,
+    [runnerArchetype(state)],
     state.run.character.skills,
     suppressedOn(state.run.mapId),
   );
@@ -477,9 +530,9 @@ function allBranchesBought(): CharacterSkills {
  * carry out now.
  */
 export function knownRepertoire(state: GameState): Repertoire {
-  return repertoireOf(
+  return repertoireThrough(
     state.understanding,
-    ARCHETYPES[runnerArchetype(state)].predispositions,
+    [runnerArchetype(state)],
     allBranchesBought(),
   );
 }
@@ -489,9 +542,9 @@ export function knownRepertoire(state: GameState): Repertoire {
  * knowledge that judges whether an action is discovered at all, „jeszcze nieodkryte” (D-310).
  */
 export function understoodRepertoire(state: GameState): Repertoire {
-  return repertoireOf(
+  return repertoireThrough(
     state.understanding,
-    predispositionsOfKnown(state.understanding),
+    knownArchetypes(state.understanding),
     allBranchesBought(),
   );
 }
@@ -633,7 +686,7 @@ function teachingArchetype(
   const held: Understanding = { ...known, actions: [...known.heldActions] };
   const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find((id) =>
     actionInRepertoire(
-      repertoireOf(held, ARCHETYPES[id].predispositions, allBranchesBought()),
+      repertoireThrough(held, [id], allBranchesBought()),
       action,
     ),
   );
@@ -693,18 +746,12 @@ export function cellTaughtElsewhere(
       )
       .filter((id): id is ItemId => id !== undefined),
   };
-  const teaches = (predispositions: readonly SkillId[]): boolean => {
-    const repertoire = repertoireOf(
-      judged,
-      predispositions,
-      allBranchesBought(),
-    );
+  const teaches = (id: ArchetypeId): boolean => {
+    const repertoire = repertoireThrough(judged, [id], allBranchesBought());
     return probes.some((probe) => actionInRepertoire(repertoire, probe));
   };
-  if (teaches(ARCHETYPES[runnerArchetype(state)].predispositions)) return null;
-  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find((id) =>
-    teaches(ARCHETYPES[id].predispositions),
-  );
+  if (teaches(runnerArchetype(state))) return null;
+  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find(teaches);
   return teacher === undefined
     ? null
     : `${TAUGHT_BY_PREFIX}${ARCHETYPES[teacher].word}`;

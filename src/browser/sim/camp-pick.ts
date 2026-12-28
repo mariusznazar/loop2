@@ -29,6 +29,7 @@ import { pieceCount } from "./trip.js";
 import {
   programInRepertoire,
   repertoireOf,
+  repertoireThrough,
   ruleInRepertoire,
 } from "./understanding.js";
 import type {
@@ -68,16 +69,17 @@ export function campProgramFor(
 ): Program | null {
   const saved = campProgramOf(state, character.id);
   if (saved === undefined) return null;
-  const { predispositions } = ARCHETYPES[character.archetypeId];
-  const own = repertoireOf(
+  const own = repertoireThrough(
     state.understanding,
-    predispositions,
+    [character.archetypeId],
     character.skills,
   );
   const feeding = repertoireOf(
     state.understanding,
-    [...predispositions, ...skillsGrowing("feedCampfire")],
+    [...own.predispositions, ...skillsGrowing("feedCampfire")],
     character.skills,
+    [],
+    own.skillsWithoutEnergy,
   );
   const cut = programInRepertoire(saved.program, feeding);
   return {
