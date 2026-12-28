@@ -410,6 +410,14 @@ export function eventEntry(
         text: `${capitalized(FURNACE.name)} wygasł`,
         role: "text",
       };
+    // A lantern burns down by itself, so its end is told with the fires that go out (D-344, D-1012).
+    case "lanternWentOut":
+      return {
+        kind: "world",
+        minute: event.minute,
+        text: `${capitalized(ITEMS.lantern.name)} zgasła`,
+        role: "text",
+      };
     case "characterDied":
       return {
         kind: "world",
