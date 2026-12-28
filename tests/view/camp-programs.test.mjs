@@ -18,15 +18,24 @@ import {
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
-import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import {
+  createCharacter,
+  end,
+  newGame,
+  send,
+} from "../../dist/browser/sim/game.js";
 import {
   createProgram,
+  deleteProgram,
   editProgram,
   pickCampProgram,
   pickProgram,
 } from "../../dist/browser/sim/programs.js";
 import { suggestedBy } from "../../dist/browser/view/action-suggestion.js";
-import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import {
+  createProgramPanel,
+  nextShown,
+} from "../../dist/browser/view/program-panel.js";
 import {
   actionPickGroups,
   actionTargetStep,
@@ -330,6 +339,16 @@ test("„Nowy program obozowy” stands right after „Nowy program” once an a
     assert.equal(buttonNamed(root, "Nowy program obozowy"), undefined);
   });
   await onPage(async ({ root }) => {
+    const understanding = completeUnderstanding({
+      actions: ["explore", "eat"],
+    });
+    await reloadedAt(heldClient(), "#/programy", { ...first, understanding });
+    assert.ok(
+      buttonNamed(root, "Nowy program obozowy"),
+      "one action of the camp is enough",
+    );
+  });
+  await onPage(async ({ root }) => {
     await reloadedAt(heldClient(), "#/programy", knowing());
     const screen = programsScreenOf(root);
     const acts = [
@@ -353,6 +372,23 @@ test("„Nowy program obozowy” stands right after „Nowy program” once an a
     assert.equal(text(screen, ".program-title"), "Obóz 2");
     assert.equal(text(screen, ".program-run-note"), NOT_YET);
   });
+});
+
+// Breaks: the panel of a map run opening a camp program, which its list does not hold, once the first
+// map program is gone and a camp program stands first on the list.
+test("the panel of a map run gives way to the first map program, never to a camp program before it", () => {
+  // decision: D-384 "Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list, and on the screen of a map run its first map program"
+  const first = { kind: "saved", programId: 3 };
+  const sent = running();
+  const deleted = deleteProgram(sent, 1).state;
+  assert.equal(deleted.programs[0].kind, "camp", "precondition");
+  const shownFirst = { kind: "saved", programId: 1 };
+  assert.deepEqual(nextShown(shownFirst, sent, deleted, []), first, "„Usuń”");
+  const ended = end(deleted).state;
+  assert.equal(ended.run, null);
+  const copy = { kind: "copy" };
+  assert.deepEqual(nextShown(copy, deleted, ended, []), first, "„Zakończ”");
+  assert.deepEqual(nextShown(copy, ended, ended, []), first, "no map run");
 });
 
 test("„Usuń” takes a camp program and leaves the last map program", async () => {
