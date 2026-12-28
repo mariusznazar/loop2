@@ -74,6 +74,7 @@ function madeAfter(run) {
 }
 
 test("the price of the lantern is 6 sticks, 2 fibres and 40 nature energy, and no branch changes it or its 10 minutes", () => {
+  // decision: D-1012 "The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has minutes left."
   for (const skills of [
     { practice: {}, ranks: {} },
     { practice: {}, ...RANKS },
@@ -125,6 +126,7 @@ test("where a part of the price is lacking at the end, nothing is made and nothi
 });
 
 test("a lantern is drawn with no step of chance and no bonus of a maker's level", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   const maker = { practice: { flameSpell: 1000 }, ...RANKS };
   const { piece, state } = drawPiece("lantern", maker, 1234);
   assert.deepEqual(piece, {
