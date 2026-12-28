@@ -13,7 +13,8 @@
 // candidate or a supplier measured with the archetype too runs with it, any other with the archetype it is
 // measured with, each with the practice and the best program of its own archetype, and a map the mage does
 // not measure gives the mage the materials taken by extraction alone, brought out apart from the rest of
-// a list (`balance/extraction-stock.mjs`, D-438, D-448, D-956, D-982). The full measurement counts every program
+// a list, as they are for a program whose map lays none of the ore it takes
+// (`balance/extraction-stock.mjs`, D-438, D-448, D-956, D-982). The full measurement counts every program
 // of the archetype on every map to the last seed; a program written for a later map is measured and
 // printed there too, and counts for nothing on it. The quick one plays on a map only the programs that
 // count there, stops one once it can no longer match the best share (`balance/best-share.mjs`), prints the
@@ -88,6 +89,7 @@ import {
 } from "./character.mjs";
 import { programLabels } from "./describe.mjs";
 import {
+  bringsOreApart,
   extractionSourcesOf,
   listWithoutExtracted,
   partedStocks,
@@ -235,8 +237,9 @@ function programStock({
  * What `partedStocks` is given for the stocks of the programs `programIds`, one stock list of each program's
  * take list with one piece of each item of the gear it names, for the map `mapId`, its craftsman's
  * things as their raw ingredients or left out (`rawNamedList`), from `candidates`, for the character of
- * `archetype` with `practiceIn`, which a candidate that names no practice of its own runs with; for the
- * mage the ore of a list comes apart, from `extractionSources`, none by default (D-956).
+ * `archetype` with `practiceIn`, which a candidate that names no practice of its own runs with; where
+ * `bringsOreApart` says so of a list, as `apart` marks, its ore comes apart, from `extractionSources`,
+ * none by default (D-956).
  */
 export function programStocksInput({
   programIds,
@@ -247,14 +250,18 @@ export function programStocksInput({
   extractionSources = [],
   gear,
 }) {
+  const takes = programIds.map((programId) => {
+    const { gear: named, enchanted } = needsOf(programId);
+    const { take } = REFERENCE_PROGRAMS[programId].tripPlan;
+    return rawNamedList(take, named, mapId, enchanted, archetype);
+  });
   return {
-    takes: programIds.map((programId) => {
-      const { gear: named, enchanted } = needsOf(programId);
-      const { take } = REFERENCE_PROGRAMS[programId].tripPlan;
-      return rawNamedList(take, named, mapId, enchanted, archetype);
-    }),
+    takes,
     candidates,
-    ...(archetype === CREATED_ARCHETYPE && { extractionSources }),
+    extractionSources,
+    apart: takes.map((take, at) =>
+      bringsOreApart(take, archetype, REFERENCE_PROGRAM_MAPS[programIds[at]]),
+    ),
     practice: practiceIn,
     gear,
   };
@@ -392,8 +399,9 @@ function sourceOf({ mapId, archetype, bestProgramId }, practices) {
  * The feed of the candidate of `map`, a map's summary (D-477): the map its own measurement took the stock
  * of its best program from, with that map's best program, and as the fill target the take list of its best
  * program, with the craftsman's things of its gear, each thing as its raw ingredients, each count cut to
- * what that stock held; on a map of the mage without the materials taken by extraction, which came from
- * other maps than its supplier, so that no fill could reach them (D-956). Null where the stock came from
+ * what that stock held; where the ore of that list was brought out apart (`bringsOreApart`), without the
+ * materials taken by extraction, which came from other maps than its supplier, so that no fill could
+ * reach them (D-956). Null where the stock came from
  * no map, as that of a program that takes nothing, and where the character of the measured map's
  * archetype, who would run the supplier in place of the one that did, cannot solve it (D-982). `solved`
  * holds the summaries of the maps that can be solved among those the measured map takes from.
@@ -410,8 +418,10 @@ function feedOf(map, solved, practices) {
     enchanted,
     map.archetype,
   );
-  const filled =
-    map.archetype === CREATED_ARCHETYPE ? listWithoutExtracted(list) : list;
+  const writtenFor = REFERENCE_PROGRAM_MAPS[map.bestProgramId];
+  const filled = bringsOreApart(list, map.archetype, writtenFor)
+    ? listWithoutExtracted(list)
+    : list;
   return {
     ...sourceOf(supplier, practices),
     target: filled.map(({ item, count }) => ({
@@ -640,15 +650,18 @@ async function measureMap({
   const candidates = candidatesOf({ before, practices });
   const stocked = counting.stocked({ mapId, archetype, wall });
   const character = { mapId, archetype, practiceIn, candidates, gear };
-  if (archetype === CREATED_ARCHETYPE)
-    character.extractionSources = await extractionSourcesOf({
-      mapId,
-      takes: programStocksInput({ ...character, programIds: stocked }).takes,
-      programIds,
-      characters,
-      takenBefore,
-      candidatesOf,
-    });
+  const { takes, apart } = programStocksInput({
+    ...character,
+    programIds: stocked,
+  });
+  character.extractionSources = await extractionSourcesOf({
+    mapId,
+    takes: takes.filter((_, at) => apart[at]),
+    programIds,
+    characters,
+    takenBefore,
+    candidatesOf,
+  });
   const broughtOut = await counting.stocks({
     ...character,
     programIds: stocked,
