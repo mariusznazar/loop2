@@ -144,6 +144,7 @@ test("the document of version 34 is carried with every program a map program, an
   // invariant: save-version
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-206 "In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one"
+  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character"
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_34)), {
     ok: false,
     reason: "version",

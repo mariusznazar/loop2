@@ -140,6 +140,7 @@ test("„Wszystko” ticks every field, all five ticked by hand read as „Wszys
 });
 
 test("before the confirmation the window says what vanishes, and the lines for the copy follow its unsaved changes", async () => {
+  // decision: D-546 "A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes."
   // decision: D-402 "The window says before the confirmation what vanishes, that the present game goes to the place of the previous save, from which it can be restored (D-544)"
   await withPage(async ({ document: doc }) => {
     const view = await drawn(doc, { copyUnsaved: true });

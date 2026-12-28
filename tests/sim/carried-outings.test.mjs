@@ -286,6 +286,7 @@ test("a copy with a readable program takes its number and name from the list", (
 });
 
 test("an unreadable copy is named under the name it would have had", () => {
+  // decision: D-546 "A copy that cannot be read is lost and named (D-96)."
   const outings = carriedOutings(
     run({
       copy: { program: "junk", programId: 1, deletedName: null, base: PROGRAM },

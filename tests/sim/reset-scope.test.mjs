@@ -195,6 +195,7 @@ test("Programy alone leaves one empty program under the next number and the run 
 
 // decision: D-173 "A map run that the game closes at the carrying of a saved game state (D-206) or at a reset (D-402) asks no such question: what becomes of the unsaved changes of its copy, D-546 gives."
 test("the unsaved changes of a closed run's copy are kept as a program at the end of the list, unless the programs go too", () => {
+  // decision: D-546 "A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes."
   const state = outings();
   const copy = state.run.copy;
   const edited = {

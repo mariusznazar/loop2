@@ -4599,12 +4599,12 @@ The manual map run and the earning loops of a carried game (D-206) end: every ch
 
 The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends. A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost.
 
-Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
+Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189
-- **Verification:** invariants: trip-run-end. tests: a backpack that does not fit in the chest putting there what fits and naming the rest; the loops of a carried game ended; a completed map run giving nothing back a second time; the source program of a kept copy staying as it was; a run whose end cannot be read giving nothing back and its unworn items named. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: trip-run-end. No invariant and no test checks the keeping of the unsaved changes of a map run that ended in a death. An agent compares a change with that part:
   - complies: a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
 - **Origin:** none
 
@@ -5242,24 +5242,7 @@ While the character is at the camp, the main button of the screen Postać (D-274
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · narrows D-39 · narrows D-274
-- **Verification:** tests: the same line at every card on Siedziba, „W obozie” with the line of the
-  stop under it after a stop, and the card drawn anew at each minute, death and completion of its
-  character's map run; in the header card, after the archetype's name, „W obozie” at a character at
-  the camp, also where another character's map run stands, „Przejście: {mapa} · minuta {m}” while
-  the map run goes on and waits in a pause, with „ · postać zginęła” or „ · mapa rozwiązana” after
-  its end, the line of the earning loop with „Zatrzymaj” in place of the main button, and „W
-  obozie” with the line of the stop under it after a stop, the card holding no button but the one
-  of that state and the plaque; „Wybierz mapę →” a link to `#/mapy` with the look of the larger main
-  button at the right of the header card and with that of the main button at the foot of the card on
-  Siedziba of a character at the camp, „Podejrzyj wyprawę” at the
-  foot of the card on Siedziba of the character of a manual map run, a link to the screen of that
-  map run, and nothing at the foot of the card of a character in an earning loop; the frame of the
-  card of a character on Siedziba and the dot „●” before the line of what it does in `positive`
-  while it is in an earning loop or a manual map run, and at the camp the frame in `control-border`
-  and the dot in `text-secondary`, through the real stylesheet, on a card with no background of its
-  own, so that the frame touches `panel` at rest and `highlight` under the pointer; the same dot before that line in the
-  header card of the screen Postać, in `positive` in a map run or an earning loop and in
-  `text-secondary` at the camp.
+- **Verification:** No invariant and no test checks where the button of the header card stands in either layout.
 - **Origin:** none
 
 *Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”.
@@ -9954,8 +9937,8 @@ The stock of a camp program is the one of the chest: the condition reads „Zapa
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-289 · narrows D-290 · narrows D-376
-- **Verification:** none
+- **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-988
+- **Verification:** No invariant and no test checks that „Wytwórz” is taken with every thing that needs no furnace and with none that needs one, or that the stock reads the chest and „Czas palenia ogniska” the campfire of the camp.
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick.
@@ -10255,7 +10238,7 @@ A camp program enters no manual map run and no earning loop, is judged on no see
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** none
+- **Verification:** No invariant and no test checks that a character works at the camp by its camp program.
 - **Origin:** none
 
 *Rationale:* a program of a map and one of the camp ask of different things and take different actions, so a program of one kind would do nothing useful in the place of the other. One list keeps all the player's programs in sight in one place, and the mark tells the two apart there. The kind stands from the start because the picks of the editor, the conditions' numbers and the trip plan rest on it; a program that changed its kind would keep parts it may not hold.

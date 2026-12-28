@@ -99,6 +99,12 @@ test("a new camp program holds „Grupa 1” under „Zawsze” with the ready r
     },
     contentRevision: 0,
   });
+  const { program } = team().programs[1];
+  const emptied = editProgram(team(), 2, {
+    ...program,
+    groups: [{ ...program.groups[0], rules: [] }],
+  }).state;
+  assert.deepEqual(emptied.programs[1].program.groups[0].rules, []);
 });
 
 test("a camp program made before its ready rule is discovered is empty, and stays so after the discovery", () => {
@@ -288,6 +294,8 @@ test("at the camp the stock takes up to 60 and the campfire up to 1440, on a map
   // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds"
   // decision: D-992 "„Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes"
   assert.equal(conditionNumber("itemBelow", "camp").max, 60);
+  assert.equal(conditionNumber("itemBelow", "camp").min, 0);
+  assert.equal(conditionNumber("campfireLeftBelow", "camp").min, 0);
   assert.equal(conditionNumber("itemBelow").max, 50);
   assert.equal(conditionNumber("campfireLeftBelow", "camp").max, 1440);
   assert.equal(conditionNumber("campfireLeftBelow").max, 120);
@@ -431,7 +439,7 @@ test("„Programy” of „Zacznij od nowa” takes the camp programs and both a
 });
 
 test("the kind of a program and both assignments stand in the save and come back from it", () => {
-  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters"
+  // decision: D-165 "Each record of the game state that names a program — the program the copy of a map run belongs to, the map program and the camp program assigned to a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number"
   const state = {
     ...pickCampProgram(pickProgram(team(), 1, 4).state, 1, 2).state,
     saveTimeMs: T0,
@@ -457,6 +465,7 @@ function rescued(change) {
 }
 
 test("a rescued camp program loses its trip plan, and what does not belong to the camp becomes a gone part", () => {
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters"
   // invariant: saved-game-reader
   // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
   const { state } = rescued((game) => {
