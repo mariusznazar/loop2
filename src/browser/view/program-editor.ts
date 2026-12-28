@@ -32,6 +32,7 @@ import type { ResourceId } from "../sim/data/resources.js";
 import {
   itemTargetTime,
   namesItem,
+  mainHandOf,
   priceText,
   targetGreyed,
 } from "./item-target-pick.js";
@@ -482,7 +483,7 @@ export function actionPriceText(
   item?: ItemId,
 ): string | null {
   const skills = skillsOn(state.run?.character.skills ?? {}, state.run?.mapId);
-  return priceText(actionPrice(kind, skills, item));
+  return priceText(actionPrice(kind, skills, item, mainHandOf(state)));
 }
 
 /** The name of an action in the pick of the rule panel: its label, with its price in brackets where it has one. */

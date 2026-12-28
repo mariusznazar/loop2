@@ -172,6 +172,7 @@ test("a lighting reveals both, also to a character who lit a furnace before and 
 test("a piece of each is drawn in its blows or uses alone, and the armour's protection is fixed", () => {
   // decision: D-1012 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
   const skilled = { furnaceWork: { practice: 100000, ranks: {} } };
+  const elsewhere = { clothingCrafting: { practice: 100000, ranks: {} } };
   const limits = (item, maker) => {
     const seen = new Set();
     let state = 1;
@@ -188,8 +189,10 @@ test("a piece of each is drawn in its blows or uses alone, and the armour's prot
   };
   assert.deepEqual(limits("ironPickaxe", null), [47, 53]);
   assert.deepEqual(limits("breastplate", null), [37, 43]);
-  // Without a skill that grows the making, the maker's level moves nothing.
-  assert.deepEqual(limits("breastplate", skilled), [37, 43]);
+  // The level of „Praca przy piecu”, which the making grows, moves the blows by 2 for each of 3 levels;
+  // the level of a skill that does not grow it moves nothing.
+  assert.deepEqual(limits("breastplate", skilled), [43, 49]);
+  assert.deepEqual(limits("breastplate", elsewhere), [37, 43]);
   assert.equal(takesEnchantment("breastplate", "warmth"), false);
   assert.equal(takesEnchantment("ironPickaxe", "flame"), false);
 });

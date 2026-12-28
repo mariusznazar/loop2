@@ -196,6 +196,7 @@ test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4
     [
       { action: "sharpen", item: HATCHET },
       { action: "sharpen", item: PICKAXE },
+      { action: "sharpen", item: "ironPickaxe" },
     ],
   );
 });

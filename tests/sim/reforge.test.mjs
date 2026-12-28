@@ -185,6 +185,34 @@ test("a reforging that cannot take hold at its end changes nothing", () => {
   }
 });
 
+test("„Przekuj” turns the iron pickaxe worn by half into 2 ores and the breastplate into 3", () => {
+  // decision: D-995 "„Wprawne kucie”, „Hartowanie” and „Przekucie” act on every thing made at the furnace as they act on the sword, and no branch of „Wytwarzanie narzędzi” or of „Wytwarzanie ubrań” acts at the making of one."
+  const pickaxe = (wear) => ({
+    kind: "ironPickaxe",
+    numbers: { uses: 50 },
+    wear,
+  });
+  const breastplate = (wear) => ({
+    kind: "breastplate",
+    numbers: { reduction: 2, insulation: 10, blows: 40 },
+    wear,
+  });
+  for (const [piece, half, ore, unit] of [
+    [pickaxe, 25, 2, "użyć"],
+    [breastplate, 20, 3, "ciosów"],
+  ]) {
+    const item = piece(0).kind;
+    const action = { kind: "reforge", item };
+    assert.equal(
+      actionRefusal(at({ swords: [piece(half - 1)] }), action),
+      `za małe zużycie: ${half - 1} z ${half} ${unit}`,
+    );
+    const after = finishUse(at({ swords: [piece(half)] }), action, BOUGHT, []);
+    assert.equal(after.character.backpack[item], 0, item);
+    assert.equal(after.character.backpack.ore, ore, item);
+  }
+});
+
 test("the ore of a sword does not count as extracted on the map", () => {
   // decision: D-995 "The ore counts as brought in and never as extracted there (D-136)."
   const made = reforged(at({ items: { ore: 2 }, counts: { ore: 2 } }));

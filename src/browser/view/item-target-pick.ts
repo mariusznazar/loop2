@@ -3,6 +3,7 @@ import {
   NATURE_ENERGY_NAME,
   type ActionDef,
 } from "../sim/data/actions.js";
+import { WIELDING_SLOT } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import {
   itemTargets,
@@ -23,6 +24,11 @@ import { targetName } from "../sim/element-words.js";
 
 import { countedName } from "./counted-name.js";
 import type { PickCell } from "./pick-cells.js";
+
+/** What the main hand of the character of the map run holds, which the price of an extraction names. */
+export function mainHandOf(state: GameState): ItemId | null | undefined {
+  return state.run?.character.gear[WIELDING_SLOT];
+}
 
 /** Whether an action names an item as its target, as the data of its kind say („Wytwórz”, „Opatrz”). */
 export function namesItem(action: Action): action is ItemAction {
@@ -112,7 +118,9 @@ export function itemTargetPick(
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))
     .map((id) => {
-      const price = priceText(actionPrice(held.kind, skills, id));
+      const price = priceText(
+        actionPrice(held.kind, skills, id, mainHandOf(state)),
+      );
       const name = targetName(ITEMS[id].name);
       const reason = archetypeReason(state, { ...held, item: id });
       return {

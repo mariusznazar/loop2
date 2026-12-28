@@ -283,7 +283,9 @@ function craftsmanRun({
   const state = send(team, { mapId: "forest", characterId: 1 }, 0).state;
   const { character } = state.run;
   const items = state.understanding.items.filter(
-    (id) => sharpenedKnown || !["stoneHatchet", "pickaxe"].includes(id),
+    (id) =>
+      sharpenedKnown ||
+      !["stoneHatchet", "pickaxe", "ironPickaxe"].includes(id),
   );
   return {
     ...state,
