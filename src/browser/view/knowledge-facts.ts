@@ -121,7 +121,7 @@ function useParts(row: ItemDef): string[] {
   return parts;
 }
 
-/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and what its wear gets back. */
+/** The parts of the base values of the item as a weapon, clothing, a shield, a tool or a lamp, and what its wear gets back. */
 function gearParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.weapon !== undefined)
@@ -153,6 +153,9 @@ function gearParts(row: ItemDef): string[] {
     }
     parts.push(`wytrzymuje ${counted(row.tool.uses, USES)}`);
   }
+  // A lantern burns the minutes its row gives, each one a fact of the item (D-1016).
+  if (row.lamp !== undefined)
+    parts.push(`pali się ${withUnit(row.lamp.minutes, "min")}`);
   if (row.repair !== undefined)
     parts.push(
       `${ACTIONS.repair.label} oddaje ${counted(row.repair.blows, BLOWS)}`,

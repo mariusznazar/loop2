@@ -54,12 +54,14 @@ test("an action under way is named: the thing a making makes, any other action a
 // Catches a reason worded wrong, a number of pieces to leave not shown or shown as „undefined”, and
 // the two causes of a dead fire or the three of hunger read as one.
 test("each reason of a stop has its own words", () => {
+  // decision: D-1004 "A thing whose recipe takes nature energy, as the lantern does, is begun only by a character that has that energy, and its lack stops the work with a reason of its own, „brak energii natury”, until the energy has come back."
   const texts = [
     [{ kind: "hunger", cause: "noRule" }, "głód, program nie ma reguły Zjedz"],
     [{ kind: "hunger", cause: "noFood" }, "brak jedzenia"],
     [{ kind: "hunger", cause: "other" }, "głód"],
     [{ kind: "fire", noEnergy: false }, "ognisko zgasło"],
     [{ kind: "fire", noEnergy: true }, "ognisko zgasło, brak energii natury"],
+    [{ kind: "energy" }, "brak energii natury"],
     [{ kind: "leave", item: "stick" }, "zostaw co najmniej 6: patyk"],
     [{ kind: "leave", item: "berry" }, "zostaw co najmniej: jagoda"],
     [{ kind: "full" }, "skrzynka pełna"],

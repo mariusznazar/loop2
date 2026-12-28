@@ -218,7 +218,7 @@ test("the state the load gives shares no piece with the document", () => {
 
 // invariant: save-version
 test("pieces load at the edges of what a piece admits", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands"
   const edges = {
     "a piece one blow below its blows": (piece) => (piece.wear = 22 - 1),
     "a piece that has borne no blow": (piece) => (piece.wear = 0),
@@ -280,10 +280,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 37);
+  assert.equal(SAVED_GAME_VERSION, 38);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    32, 33, 34, 35, 36,
+    32, 33, 34, 35, 36, 37,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -570,7 +570,7 @@ function wornChanged(read, change) {
 // Catches a load that reads the numbers of a weapon alone, so that the first save of a character
 // holding clothing or a shield is discarded whole at the next load.
 test("a piece of clothing and a shield load with the numbers their kinds name, in the chest, the backpack, the gear and a combat result", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const document = documentWithWorn();
@@ -782,7 +782,7 @@ function withAxeInHand(piece) {
 // included, or admits a use count below 1, or a wear that has reached the uses, so that a tool breaks at a
 // wrong number of its uses.
 test("a tool kept piece by piece loads at the edges of its numbers, with a wear below its uses", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const documents = [
     axe(0, 30, 0),
@@ -804,7 +804,7 @@ test("a tool kept piece by piece loads at the edges of its numbers, with a wear 
 // Catches a load that admits a tool whose uses are 0, fractional, text or missing, or whose wear has reached
 // its uses, which a tool that the game made could never carry.
 test("a tool kept piece by piece with no use, a fractional or text number, or a wear at its uses is refused whole as shape", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
     ["uses 0", axe(4, 0, 0)],
@@ -903,7 +903,7 @@ function withToporekAt(at, piece) {
 // or 1, uses of 1 or a wear one below its uses, in any place a toporek can stand, or that loads it and saves
 // it back as another state.
 test("a toporek kept piece by piece loads at the edges of its numbers, with a wear below its uses, in each place", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const pieces = [
     toporek(0, 30, 0),
@@ -924,7 +924,7 @@ test("a toporek kept piece by piece loads at the edges of its numbers, with a we
 // Catches a load that admits a toporek with the numbers of another kind, a number outside its bounds or
 // a wear at its uses or above, which a toporek the game made could never carry, in any place it can stand.
 test("a toporek with the numbers of another kind, a number outside its bounds or a wear at its uses is refused whole as shape, at each place", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
     [
@@ -955,6 +955,60 @@ test("a toporek with the numbers of another kind, a number outside its bounds or
   for (const at of Object.keys(TOPOREK_PLACES))
     for (const [name, piece] of refused)
       assertRefused(`${at}: ${name}`, withToporekAt(at, piece), "shape");
+});
+
+/** A lantern with the minutes it holds and those it has burnt (D-1016). */
+const lantern = (minutes, wear) => ({
+  kind: "lantern",
+  numbers: { minutes },
+  wear,
+});
+
+/** The places a lantern can stand in, each a count beside its list: no slot of a gear takes it. */
+const LANTERN_HOLDERS = {
+  "the chest": (game) => [game.team.chest.pieces, game.team.chestPieces],
+  "the map run's backpack": ({ run }) => [
+    run.character.backpack,
+    run.character.backpackPieces,
+  ],
+  "the combat result's backpack": (game) => [
+    fought(game).backpack,
+    fought(game).backpackPieces,
+  ],
+};
+
+/** The document of `documentWithPieces` with the lantern `piece` in the place `at` names. */
+function withLanternAt(at, piece) {
+  return changed((game) => {
+    const [counts, pieces] = LANTERN_HOLDERS[at](game);
+    counts.lantern = 1;
+    pieces.push(piece);
+  });
+}
+
+// invariant: save-version
+// Catches a load that admits a lantern already burnt out or one with no minutes of its own, which the
+// game never keeps, or that refuses a lantern at its last minute.
+test("a lantern loads with a wear below its minutes, and is refused whole as shape with a wear at them or without its number, at each place", () => {
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  for (const at of Object.keys(LANTERN_HOLDERS)) {
+    const last = withLanternAt(at, lantern(360, 359));
+    assert.deepEqual(
+      loadSavedGame(structuredClone(last)),
+      { ok: true, state: last.game },
+      `a lantern at its last minute, at ${at}`,
+    );
+    for (const [name, piece] of [
+      ["a wear at its minutes", lantern(360, 360)],
+      ["no number", { kind: "lantern", numbers: {}, wear: 0 }],
+    ])
+      assertRefused(
+        `a lantern with ${name}, at ${at}`,
+        withLanternAt(at, piece),
+        "shape",
+      );
+  }
 });
 
 const HOSTILE_VALUES = [

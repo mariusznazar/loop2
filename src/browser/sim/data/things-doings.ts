@@ -183,4 +183,9 @@ export const DOING_THINGS = {
     straight: { cell: 0, grip: { x: 10, y: 2 } },
     slanted: { cell: 0, grip: { x: 10, y: 2 } },
   },
+  lantern: {
+    picture: { file: "held-lantern.png", width: 14, height: 13, frames: 2 },
+    straight: { cell: 0, grip: { x: 3, y: 0 } },
+    slanted: { cell: 1, grip: { x: 2, y: 4 } },
+  },
 } as const satisfies Things;

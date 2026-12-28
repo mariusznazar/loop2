@@ -24,7 +24,7 @@ const LAS_START = ["forestEdge", "forest", "forestDeep"];
 
 // A player who has met every figure, so no circle says somebody is there, unless a case says otherwise,
 // and a player at the start of a new game, who has met none.
-const EVERYONE = ["elementalMage", "craftsman"];
+const EVERYONE = ["elementalMage", "craftsman", "cook"];
 const NOBODY_MET = ["elementalMage"];
 
 // The role of a circle's frame and icon, as the stylesheet gives it, and the dimming of the circle the
@@ -1403,8 +1403,10 @@ test("an arrow that turns inactive while it holds the focus gives the focus to t
 
 // --- the circle of a map with somebody not met, and the sign at an edge (D-331) ----------------
 
-/** The disc of the circle of the map Zbocze, the one map whose data place a figure. */
+/** The disc of the circle of the map Zbocze, one of the two maps whose data place a figure. */
 const slopeOf = (host) => host.querySelector('[data-map="slope"]');
+/** The circle of Las — głębiej, solved in the case, whose figure is the cook. */
+const deepOf = (host) => host.querySelector('[data-map="forestDeep"]');
 const signsOf = (region) => all(region, ".button.edge-sign");
 
 // Breaks: a badge on another circle or on a padlock, a reader of the screen told nothing of it, a badge
@@ -1417,9 +1419,14 @@ test("the circle of an open map with an unmet figure carries a bust and is read 
       ...open,
       archetypes: NOBODY_MET,
     });
-    assert.equal(all(host, ".region-somebody").length, 1);
+    // Las — głębiej is solved and its cook is not met yet, so its circle says somebody is there too.
+    assert.equal(all(host, ".region-somebody").length, 2);
     const disc = slopeOf(host).querySelector(".region-disc");
     assert.equal(disc.getAttribute("aria-label"), "Czeka, ktoś tu jest");
+    assert.equal(
+      deepOf(host).querySelector(".region-disc").getAttribute("aria-label"),
+      "Rozwiązana, ktoś tu jest",
+    );
     assert.match(
       disc
         .querySelector(".region-somebody .icon-mask")
@@ -1434,7 +1441,7 @@ test("the circle of an open map with an unmet figure carries a bust and is read 
     );
     // „Zacznij od nowa” with the discoveries cleared leaves the player knowing nobody met.
     await draw({ ...open, archetypes: NOBODY_MET });
-    assert.equal(all(host, ".region-somebody").length, 1);
+    assert.equal(all(host, ".region-somebody").length, 2);
     // A padlock says nothing of anybody.
     await draw({ ...open, solvedMaps: [], archetypes: NOBODY_MET });
     assert.equal(all(host, ".region-somebody").length, 0);
@@ -1481,11 +1488,13 @@ test("a sign scrolls to a circle further along the strip from either side, holds
     await withPage(async (page) => {
       withStylesheets(page.window);
       layOutStrips(page.window, VIEW);
+      // The player knows the cook, so the solved circle before this one says nobody is there; only the
+      // craftsman of the fifth circle is unmet.
       const { host } = await mount(page, {
         solvedMaps: LAS_START,
         layout: "computer",
         query: "",
-        archetypes: NOBODY_MET,
+        archetypes: ["elementalMage", "cook"],
       });
       const las = regionOf(host, "Las");
       const target = las.querySelector('[data-map="forestDeep2"]');

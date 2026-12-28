@@ -344,11 +344,13 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     (skill) =>
       skill !== "tending" && skill !== "campfireCrafting" && skill !== "eating",
   );
+  // „Wytwórz — Latarenka” is grown by „Rzucanie czaru Płomyk” (D-479), which the mage keeps, so „Wytwórz”
+  // stays in the repertoire through the lantern alone, a target the Understanding does not hold here.
   // The repertoire keeps every action the Understanding holds in `heldActions`, the three that the
   // lost trees take away included (D-310); only `actions` narrows.
   assert.deepEqual(repertoireOf(understanding, without), {
     ...completeUnderstanding({
-      actions: ["explore"],
+      actions: ["explore", "craft"],
       conditions: ["always"],
       items: ["bandage"],
     }),

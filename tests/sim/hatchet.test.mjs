@@ -51,7 +51,7 @@ function drawn(name, skills) {
 // Catches a toporek laid with the mark of binding, the mark of repair, or the numbers of a weapon.
 test("the toporek is a tool kept piece by piece with the numbers of a tool, and no weapon, clothing or shield", () => {
   // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks, and the lantern has one number, the minutes it starts with (D-1016)."
   // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
   assert.equal(ITEMS.stoneHatchet.keeping, "piece-by-piece");
   assert.equal(keptPieceByPiece("stoneHatchet"), true);
@@ -142,7 +142,7 @@ test("a maker at the first level draws a toporek around 4 minutes of shortening 
 test("each level above the first of „Wytwarzanie narzędzi” moves the toporek's interval up by 1 minute and 2 uses", () => {
   // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   // decision: D-470 "The numbers of a piece come from its maker — the character skills and the branches the character holds at the moment the piece is made — and from chance at the moment it is made or won."
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
   const expected = {
     2: { shortening: [3, 7], uses: [29, 35] },
     3: { shortening: [4, 8], uses: [31, 37] },

@@ -28,6 +28,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/attack-cooldown.ts` | copy | — |
 | `src/browser/sim/body.ts` | copy | — |
 | `src/browser/sim/branch-actions.ts` | copy | — |
+| `src/browser/sim/burning-pieces.ts` | copy | — |
 | `src/browser/sim/camp-landing.ts` | copy | — |
 | `src/browser/sim/camp-minutes.ts` | copy | — |
 | `src/browser/sim/camp-pick.ts` | copy | — |
@@ -49,6 +50,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/document-checks.ts` | copy | — |
 | `src/browser/sim/element-words.ts` | copy | — |
 | `src/browser/sim/enchanting.ts` | copy | — |
+| `src/browser/sim/equipping.ts` | copy | — |
 | `src/browser/sim/extraction.ts` | copy | — |
 | `src/browser/sim/fault-marks.ts` | copy | — |
 | `src/browser/sim/first-rule.ts` | copy | — |

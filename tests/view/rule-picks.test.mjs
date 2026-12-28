@@ -141,6 +141,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "lightItem",
     "flintCampfire",
     "flintItem",
+    "lanternCampfire",
     "feedCampfire",
     "lightFurnace",
     "feedFurnace",

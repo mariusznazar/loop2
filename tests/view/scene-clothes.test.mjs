@@ -1,5 +1,5 @@
 // What the character of the scene wears outside a fight: the gear of its map run, at the end of „Załóż”,
-// at a break, at a death and in a run loaded from an earlier save, for both archetypes. The layers each
+// at a break, at a death and in a run loaded from an earlier save, for the mage and the craftsman. The layers each
 // case expects are written out here by their files' names.
 import assert from "node:assert/strict";
 import { test } from "node:test";

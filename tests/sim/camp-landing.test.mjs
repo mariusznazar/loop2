@@ -132,7 +132,7 @@ test("a lighting takes its sticks and nature energy and gives the campfire 8 hou
 
 // Catches the wrong flint worn, the energy of a mage asked, and a flint at its last use kept.
 test("a flint lighting takes one use of the first flint of the chest, which leaves at its last", () => {
-  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint being there one of the chest in place of the backpack."
+  // decision: D-560 "The campfire of the camp is lit only by a character that has a skill of lighting it and what the lighting takes, the flint or the lantern being there one of the chest in place of the backpack."
   const who = campCharacter("craftsman");
   const camp = campStore(
     { stick: 2, flint: 2 },

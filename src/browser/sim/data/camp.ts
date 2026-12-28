@@ -11,4 +11,9 @@ export const CAMP = {
    * the map's 60 times the factor, so that the lighting and the fuel do not read as one rule (D-1007).
    */
   lightMinutes: 480,
+  /**
+   * Minutes a lighting of the campfire of the camp takes from the lantern that lights it, or all it
+   * has left where that is less, so that the cook does not have the mage's fire for free (D-1016).
+   */
+  lanternMinutes: 60,
 } as const;

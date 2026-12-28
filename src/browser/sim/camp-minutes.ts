@@ -205,6 +205,7 @@ function detailOf(stop: CampStop): string | boolean | null {
     case "leave":
     case "missing":
       return stop.item;
+    case "energy":
     case "full":
       return null;
   }
