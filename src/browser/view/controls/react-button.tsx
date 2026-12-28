@@ -317,6 +317,11 @@ type ReactEdgeSignButtonProps = Pick<ReactButtonCommon, "onClick"> & {
 /** A button that carries a text, in any of the kinds but the cell of the body row, the tile and the collapser. */
 type ReactTextButtonProps = ReactButtonCommon & {
   text: string;
+  /**
+   * A picture the screen gives, drawn before the text; it is the screen's, so the control knows nothing of
+   * what it shows (D-395), and a screen hides it from a reader of the screen where the text names the thing.
+   */
+  picture?: ReactNode;
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
   kind?: Exclude<
     ReactButtonKind,
@@ -595,7 +600,10 @@ export function ReactButton(props: ReactButtonProps) {
       ) : waiting ? (
         waitingText
       ) : (
-        <TextParts text={props.text} counter={props.counter} />
+        <>
+          {props.picture}
+          <TextParts text={props.text} counter={props.counter} />
+        </>
       )}
     </button>
   );

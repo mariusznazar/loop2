@@ -1,7 +1,8 @@
 /*
- * The picture of a character (D-446): the first standing frame of its figure in a field, at the three sizes
- * the screens take, the card of a character on Siedziba, the header card of the screen Postać and the tile of
- * a character in the card „Wyślij na wyprawę” of the page of a map (D-272). The frame is shown by the
+ * The picture of a character (D-446): the first standing frame of its figure in a field, at the four sizes
+ * the screens take, the card of a character on Siedziba, the header card of the screen Postać, the tile of
+ * a character in the card „Wyślij na wyprawę” of the page of a map and the button of a character in the
+ * switch of the screen Mapy (D-272). The frame is shown by the
  * standing figure inside the field, in the character's gear. The field, the drawn size of the strip and its
  * shift are tokens read from `tokens.css`. The picture is no control and draws no text.
  */
@@ -65,4 +66,23 @@
   top: var(--character-tile-shift-y);
   width: calc(var(--character-tile-sheet-width) / var(--frames));
   height: var(--character-tile-sheet-height);
+}
+
+/*
+ * The picture on the button of a character in the switch of the screen Mapy (D-1013, D-272): the picture of
+ * the tile at a smaller size, round and on `panel`, as the mockup of the switch draws it.
+ */
+.character-portrait-switch {
+  width: var(--character-switch-picture-size);
+  height: var(--character-switch-picture-size);
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--panel);
+}
+
+.character-portrait-switch .standing-figure {
+  left: var(--character-switch-shift-x);
+  top: var(--character-switch-shift-y);
+  width: calc(var(--character-switch-sheet-width) / var(--frames));
+  height: var(--character-switch-sheet-height);
 }

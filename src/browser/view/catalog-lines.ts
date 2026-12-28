@@ -25,6 +25,7 @@ import {
   sendMaps,
   streakText,
 } from "./map-lines.js";
+import { neverSolves, solvedByOther, type Viewer } from "./viewer-lines.js";
 
 /** The two lists of the catalog (D-325). */
 export type CatalogView = "coDaje" | "postep";
@@ -40,6 +41,11 @@ export type CatalogMapRow = {
   id: MapId;
   name: string;
   solved: boolean;
+  /**
+   * Set where a character is picked and the map is solved but not by it, with whether „da wprawę” stands
+   * beside the name (D-1014).
+   */
+  byOther?: { practice: boolean };
   /** Icon names of the creatures that attack on the map, in the data's order; empty where none does. */
   icons: string[];
   facts: CatalogFact[];
@@ -82,6 +88,8 @@ export type CatalogInput = {
   /** The text typed in the search, as the player typed it. */
   query: string;
   view: CatalogView;
+  /** The character picked over the maps, or null or left out for the whole team (D-1013). */
+  viewer?: Viewer | null;
   /**
    * The record of D-440 the browser remembers for a map, or null where none stands; asked only for a map
    * whose data name a creature for the record, and each time the lines are made.
@@ -137,6 +145,7 @@ type Context = {
   /** The search as trimmed, for the sentence where nothing fits. */
   typed: string;
   recordOf: (mapId: MapId) => number | null;
+  viewer: Viewer | null;
 };
 
 /** A map's holding of one resource: the map, and its entry for the resource in the data. */
@@ -206,10 +215,17 @@ function mapRow(context: Context, id: MapId): CatalogMapRow {
   const map = context.maps[id];
   // The record is asked for only where the map's data name a creature for it.
   const record = recordCreatureOf(map) === null ? null : context.recordOf(id);
+  const solved = context.solved.has(id);
+  const { viewer } = context;
+  const byOther =
+    viewer !== null && solvedByOther(viewer, solved, id)
+      ? { byOther: { practice: !neverSolves(viewer, id) } }
+      : {};
   return {
     id,
     name: map.name,
-    solved: context.solved.has(id),
+    solved,
+    ...byOther,
     icons: (map.attackers ?? []).map((attacker) => CREATURES[attacker.id].icon),
     facts: rowFacts(map, context.usual, record),
   };
@@ -227,11 +243,24 @@ function matches(context: Context, id: MapId): boolean {
   );
 }
 
+/**
+ * How many of the maps are solved: by the team, or, with a character picked, completed by it (D-325).
+ */
+function solvedCount(context: Context, ids: readonly MapId[]): number {
+  return ids.filter(
+    (id) => context.solved.has(id) && !solvedByOther(context.viewer, true, id),
+  ).length;
+}
+
+/** The words that say whose a counter is, „Kuba: ”; empty for the whole team (D-325). */
+function owner(context: Context): string {
+  return context.viewer === null ? "" : `${context.viewer.name}: `;
+}
+
 /** The counter of a region's header: the solved maps over all its maps in the data, after „·” (D-325). */
 function regionCount(context: Context, region: RegionName): string {
   const all = context.all.filter((id) => context.maps[id].region === region);
-  const solved = all.filter((id) => context.solved.has(id)).length;
-  return `· ${solved} z ${all.length}`;
+  return `· ${owner(context)}${solvedCount(context, all)} z ${all.length}`;
 }
 
 /**
@@ -330,12 +359,16 @@ function counterText(
   open: readonly MapId[],
   view: CatalogView,
 ): string {
-  const solved = open.filter((id) => context.solved.has(id)).length;
   if (view === "coDaje") {
     const reach = holdingsByResource(context, open).size;
     return `${countText(reach, RESOURCE_FORMS)} w zasięgu`;
   }
-  return `${countText(solved, SOLVED_FORMS)} z ${open.length} ${countedName(open.length, KNOWN_AFTER_Z_FORMS)}`;
+  const solved = solvedCount(context, open);
+  const count =
+    context.viewer === null
+      ? countText(solved, SOLVED_FORMS)
+      : `${owner(context)}${solved}`;
+  return `${count} z ${open.length} ${countedName(open.length, KNOWN_AFTER_Z_FORMS)}`;
 }
 
 /** The catalog's lines for one list, of the game's maps and regions (D-325). Pure. */
@@ -367,6 +400,7 @@ export function catalogLinesOf(
     query: typed.toLowerCase(),
     typed,
     recordOf: input.recordOf,
+    viewer: input.viewer ?? null,
   };
   const counter = counterText(context, open, input.view);
   const nothing = `Nic nie pasuje do „${typed}”.`;
