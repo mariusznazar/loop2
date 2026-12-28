@@ -82,8 +82,10 @@ test("„Zjedz” takes the piece and adds the food and the branch to satiety, u
   const result = land(EAT_BERRY, camp, { who, satiety: 50 });
   assert.deepEqual(result.store.chest.pieces, { berry: 1 });
   assert.equal(result.camp.satiety, 80);
+  assert.equal(result.store.campfireMinutes, 100);
   assert.equal(result.camp.current, null);
   assert.equal(result.reason, null);
+  assert.equal(result.made, null);
   assert.equal(land(EAT_BERRY, camp, { satiety: 90 }).camp.satiety, 100);
   assert.equal(land(EAT_BERRY, camp, { satiety: 150 }).camp.satiety, 100);
   assert.deepEqual(land(EAT_BERRY, store({ berry: 1 })).store.chest.pieces, {});

@@ -37,7 +37,10 @@ export type CampLanded = {
   reason: CampStop | null;
 };
 
-/** Why the action cannot take hold now, by the checks of its start; "passed" also for an action no camp program holds. */
+/**
+ * Why the action cannot take hold now, by the checks of its start; "passed" also for an action no
+ * camp program holds.
+ */
 function endRefusal(
   store: CampStore,
   character: Character,
