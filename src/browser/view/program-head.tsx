@@ -35,7 +35,6 @@ import {
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
 import { useDescribed } from "./rule-editing.js";
-import { CAMP_NOT_YET_SENTENCE } from "./team-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The name of the copy's section for the tutorial: the element the step of the changed copy lights up while the line „Niezapisane zmiany.” stands (D-482). */
@@ -336,9 +335,9 @@ export function RunHead({
 }
 
 /**
- * The head of the screen Programy: above the name of the saved program the page names, for a camp
- * program the sentence that the characters do not work at the camp yet, and for a map program the
- * sentence about a waiting map run, when the game state holds one (D-166). It holds no state.
+ * The head of the screen Programy: above the name of the saved program the sentence about a waiting map
+ * run, when the game state holds one and the program is a map program; no sentence stands above a camp
+ * program (D-166). It holds no state.
  */
 export function ProgramsHead({
   state,
@@ -355,12 +354,7 @@ export function ProgramsHead({
     shown.kind === "saved"
       ? (programById(state.programs, shown.programId) ?? state.programs[0])
       : state.programs[0];
-  const note =
-    saved.kind === "camp"
-      ? CAMP_NOT_YET_SENTENCE
-      : run === null
-        ? null
-        : runNoteText(run);
+  const note = saved.kind === "camp" || run === null ? null : runNoteText(run);
   return (
     <>
       {note === null ? null : <p className="program-run-note">{note}</p>}

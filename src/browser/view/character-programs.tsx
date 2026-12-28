@@ -1,16 +1,14 @@
 /**
  * The two programs assigned to a character, at the bottom of the header card of the screen Postać
  * (D-170, D-446): the select lists „Program na mapę” and „Program w obozie”, the second with „bez
- * programu” first and under it the sentence that the characters do not work at the camp yet. The
- * component holds no state: a pick goes to the page, also while the character is in a map run or an
- * earning loop, which goes on with its own copy. Nothing runs when the module is imported.
+ * programu” first; no sentence stands under either list (D-446). The component holds no state: a pick
+ * goes to the page, also while the character is in a map run or an earning loop, which goes on with its
+ * own copy. Nothing runs when the module is imported.
  */
-import type { ReactNode } from "react";
 import { campProgramOf, rowProgram } from "../sim/programs.js";
 import type { Character, GameState, ProgramId } from "../sim/types.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
 import {
-  CAMP_NOT_YET_SENTENCE,
   campProgramPositions,
   NO_PROGRAM_VALUE,
   type ProgramPositions,
@@ -31,13 +29,11 @@ function ProgramField({
   character,
   positions,
   onPick,
-  children,
 }: {
   label: string;
   character: Character;
   positions: ProgramPositions;
   onPick: (value: string) => void;
-  children?: ReactNode;
 }) {
   return (
     <div className="character-program">
@@ -48,7 +44,6 @@ function ProgramField({
         value={positions.value}
         onChange={(event) => onPick(event.target.value)}
       />
-      {children}
     </div>
   );
 }
@@ -81,9 +76,7 @@ export function CharacterPrograms({
         onPick={(value) =>
           onPickCampProgram(value === NO_PROGRAM_VALUE ? null : Number(value))
         }
-      >
-        <p className="character-program-note">{CAMP_NOT_YET_SENTENCE}</p>
-      </ProgramField>
+      />
     </div>
   );
 }
