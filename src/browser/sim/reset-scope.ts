@@ -132,6 +132,14 @@ export function resetByScope(
   const countsEnd =
     !runStays && ((outingsEnd && state.run !== null) || scope.programs);
 
+  // The campfire burns on; the report of the camp goes with the report on loops.
+  const camp = {
+    ...state.camp,
+    leaveAtLeast: scope.chest ? {} : state.camp.leaveAtLeast,
+    characters: scope.characters ? {} : state.camp.characters,
+    report: outingsEnd ? [] : state.camp.report,
+  };
+
   const understanding = scope.discoveries
     ? newUnderstanding()
     : state.understanding;
@@ -161,6 +169,7 @@ export function resetByScope(
       loops: outingsEnd ? {} : state.loops,
       stoppedLoops: outingsEnd ? {} : state.stoppedLoops,
       awayReport: outingsEnd ? [] : state.awayReport,
+      camp,
     },
     lost,
     keptName,

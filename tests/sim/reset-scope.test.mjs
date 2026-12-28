@@ -248,6 +248,60 @@ test("Mapy opens the maps of a new game, makes the characters forget the maps th
   loads(next);
 });
 
+/** The outings game with a camp: a campfire burning, numbers to leave, an entry and a report line. */
+function camped() {
+  const state = outings();
+  return {
+    ...state,
+    camp: {
+      campfireMinutes: 95,
+      leaveAtLeast: { berry: 10 },
+      characters: {
+        1: {
+          satiety: 41.5,
+          natureEnergy: 30,
+          seed: 1,
+          pieceRandom: 2,
+          flintRandom: 3,
+          current: null,
+          stop: null,
+        },
+      },
+      report: [
+        {
+          characterId: 1,
+          minutes: 30,
+          made: { rope: 2 },
+          practice: {},
+          stops: [],
+        },
+      ],
+    },
+  };
+}
+
+// Catches a field of the camp a reset misses, or one it takes with a part it does not belong to.
+test("a reset of a part takes from the camp only what belongs to its part, and the campfire burns on", () => {
+  const state = camped();
+  const { leaveAtLeast, characters, report } = state.camp;
+  loads(state);
+  for (const [field, expected] of Object.entries({
+    chest: { leaveAtLeast: {}, characters, report },
+    characters: { leaveAtLeast, characters: {}, report: [] },
+    discoveries: { leaveAtLeast, characters: {}, report: [] },
+    maps: { leaveAtLeast, characters, report: [] },
+    programs: { leaveAtLeast, characters, report },
+  })) {
+    const next = resetByScope(state, only(field), T1).state;
+    assert.deepEqual(
+      next.camp,
+      { campfireMinutes: 95, ...expected },
+      `the reset of ${field}`,
+    );
+    loads(next);
+  }
+});
+
 // Catches a loss named where the chest is emptied anyway, which would name a part of what went.
 test("what does not fit in the chest is named with „Mapy” alone, and nothing with „Skrzynka” beside it", () => {
   // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named"
