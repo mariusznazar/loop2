@@ -62,6 +62,7 @@ import {
   programsScreenOf,
   saveLine,
   saveOf,
+  SAVED_MS,
   shown,
   shownAlerts,
   shownSentences,
@@ -87,7 +88,11 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
-import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
+import {
+  advanceLoopRun,
+  catchUp,
+  startLoop,
+} from "../../dist/browser/sim/loop.js";
 import {
   copyProgram,
   createProgram,
@@ -120,6 +125,13 @@ const markedSubmission = (game, basedOn) => ({
 
 // Catches a click on „Pokaż podpowiedzi od nowa” that does not reach the standing game, through the
 // page's call or the game view's act: the hints counted as shown stay so, and nothing is saved.
+/**
+ * `game` as the page holds it after loading `saveOf(game)`: the catch-up has passed the minute of the
+ * camp between the save and the clock's date (D-242).
+ */
+const caughtUp = (game) =>
+  catchUp({ ...game, saveTimeMs: SAVED_MS }, CLOCK_MS).state;
+
 test("„Pokaż podpowiedzi od nowa” in the page brings every hint of the standing game back, and the game saves it", async () => {
   // decision: D-280 "The menu „Konto” of every account holds the button „Pokaż podpowiedzi od nowa” too, after „Wyślij ponownie” where that button stands and right above „Wyloguj”, which stays last, and the button brings back every hint of the tutorial (D-482)."
   await onPage(async ({ root }) => {
@@ -134,7 +146,10 @@ test("„Pokaż podpowiedzi od nowa” in the page brings every hint of the stan
     await openMenu(root);
     await press(buttonNamed(root, "Pokaż podpowiedzi od nowa"));
     await settle();
-    const broughtBack = { ...shownSome, hints: { shown: [], restored: true } };
+    const broughtBack = {
+      ...caughtUp(shownSome),
+      hints: { shown: [], restored: true },
+    };
     assert.deepEqual(argsOf(held, "saveGame"), [submission(broughtBack, 4)]);
   });
 });
@@ -813,7 +828,7 @@ test("each act of the player that changes the game state is saved at once, and o
         if (expected)
           assert.deepEqual(
             sent.game,
-            plain({ ...expected(begun), saveTimeMs: CLOCK_MS }),
+            plain({ ...expected(caughtUp(begun)), saveTimeMs: CLOCK_MS }),
             name,
           );
         else check(sent.game, begun);

@@ -5,7 +5,8 @@
  * clock and the saver of the game, so a moment of saving follows each change an act makes, and the
  * tracker of the hints of the tutorial, which it tells of each result, send and stop (D-482). It draws
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
- * For a swap of games it saves the present game and holds it still (D-207).
+ * The work of the camp, which goes on with no act of the player, it saves by a rhythm of its own
+ * (D-207). For a swap of games it saves the present game and holds it still (D-207).
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
@@ -152,6 +153,40 @@ export type StateStore = {
   dispose(): void;
 };
 
+/** The real time between two saves of the work at the camp (D-207). */
+const CAMP_SAVE_MS = 5 * 60_000;
+
+/**
+ * What the work at the camp changes: the camp, and what it takes from and gives to the team. Compared
+ * by what it holds, since each passed minute gives new objects, also where it changed nothing.
+ */
+const campWork = ({ camp, team }: GameState): string =>
+  JSON.stringify([camp, team.chest, team.chestPieces, team.characters]);
+
+/**
+ * When the work at the camp is due a save (D-207): the camp's work differs from the one last sent,
+ * and 5 real minutes have passed since the last save this rhythm counted, or since the start.
+ */
+function createCampRhythm(start: GameState, startMs: number) {
+  let sent = start;
+  let countedFrom = startMs;
+  return {
+    /** Every save request holds `state`, whatever its moment of saving was. */
+    sending(state: GameState): void {
+      sent = state;
+    },
+    /** Whether `state`, read at `nowMs`, is due; a due one is counted, so its caller saves it. */
+    due(state: GameState, nowMs: number): boolean {
+      // A date turned back would otherwise hold the rhythm until it passed the old save.
+      countedFrom = Math.min(countedFrom, nowMs);
+      if (nowMs - countedFrom < CAMP_SAVE_MS) return false;
+      if (campWork(state) === campWork(sent)) return false;
+      countedFrom = nowMs;
+      return true;
+    },
+  };
+}
+
 /**
  * Builds the store: the clock first, then the saver, as the game has always started them, so the
  * clock's timer is registered before the saver's. The store replaces the state only with the state a
@@ -160,14 +195,21 @@ export type StateStore = {
 export function createStateStore(options: StateStoreOptions): StateStore {
   let state: GameState = options.state;
   let halted = false;
+  /** The saver is reading the state for a request it is about to send. */
+  let readForSave = false;
 
   /**
    * Takes a result into the game: the one place every result passes, the clock's readings, a send, a
    * catch-up and every act of the player alike. A result after `halt()` and one that holds the very
    * state the store holds are ignored (D-323), and so is every result while the game stands still
-   * (D-207). Returns whether the state was replaced.
+   * (D-207). `campDue` makes a moment of saving of a result that is taken. Returns whether the state
+   * was replaced.
    */
-  function take(result: GameResult, copyAct?: CopyAct): boolean {
+  function take(
+    result: GameResult,
+    copyAct?: CopyAct,
+    campDue = false,
+  ): boolean {
     if (halted || saver.standing() || result.state === state) return false;
     const before = state;
     const endedRun =
@@ -184,8 +226,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       hints.runStopped();
     options.onTaken({ result, before, copyAct, endedRun });
     // A game minute that ends the map run in a death or a completion, and a result in which an
-    // earning loop's map run ended, however many, is one moment of saving (D-207).
-    if (endedRun || loopEnded) saver.moment();
+    // earning loop's map run ended, however many, is one moment of saving (D-207), the camp's too.
+    if (endedRun || loopEnded || campDue) saver.moment();
     return true;
   }
 
@@ -193,16 +235,28 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     {
       get: () => state,
       apply: (result) => {
-        if (take(result)) hints.observe();
+        // A reading the saver makes for a request is saved by that request.
+        const campDue =
+          campRhythm.due(result.state, clock.moment()) && !readForSave;
+        if (take(result, undefined, campDue)) hints.observe();
+        // A reading that changed nothing still saves what earlier minutes of the camp changed.
+        else if (campDue) saver.moment();
       },
     },
     () => options.onReading(),
     () => saver.standing(),
   );
+  const campRhythm = createCampRhythm(options.state, clock.moment());
   const saver = createGameSaver({
     client: options.client,
     read() {
-      clock.flush();
+      readForSave = true;
+      try {
+        clock.flush();
+      } finally {
+        readForSave = false;
+      }
+      campRhythm.sending(state);
       return state;
     },
     moment: () => clock.moment(),

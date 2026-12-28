@@ -18,9 +18,9 @@ export type GameStore = {
 export type Clock = {
   /**
    * Makes a reading now: passes the real time elapsed since the clock's previous reading to the
-   * simulation, then the whole minutes of the earning loops since the loop clock (D-242), and
-   * settles a death and a first completion of the manual run at the real date read, and hands the
-   * store one result of all of it.
+   * simulation, then the whole minutes of the camp and the earning loops since the loop clock
+   * (D-242), and settles a death and a first completion of the manual run at the real date read, and
+   * hands the store one result of all of it.
    */
   flush(): void;
   /**
@@ -56,8 +56,8 @@ export type Clock = {
   }): void;
   /**
    * The catch-up after a load (D-247): makes a reading of the date and passes the whole minutes
-   * of the earning loops from the game state's save time to it. The manual map run is not passed,
-   * and the loop clock goes on from where the catch-up leaves it.
+   * of the camp and the earning loops from the game state's save time to it. The manual map run is
+   * not passed, and the loop clock goes on from where the catch-up leaves it.
    */
   catchUp(): void;
 };
@@ -67,11 +67,12 @@ const TICK_MS = 200;
 /**
  * Starts the clock: every 200 ms it makes a reading, of `performance.now()` for the real
  * milliseconds elapsed since its previous reading, which go to `passRealTime`, and of `Date.now()`
- * for the moment `settleDeath` settles a death at, `settleCompletion` settles the return of a use of the
- * team's resurrection by a first completion of a map at, and for the earning loops. The clock holds the
- * loop clock, a date up to which whole earning loop minutes have been passed (D-242); a reading passes the
- * manual run, then the earning loops, which take the team's uses of the resurrection at the minutes' own moments, none
- * after the reading, and then settles the manual run at the reading, and takes the loop clock's new
+ * for the moment `settleDeath` settles a death at, `settleCompletion` settles the return of a use of
+ * the team's resurrection by a first completion of a map at, and for the camp and the earning loops.
+ * The clock holds the loop clock, a date up to which the whole minutes of both have been passed
+ * (D-242); a reading passes the manual run, then the camp and the earning loops, which take the
+ * team's uses of the resurrection at the minutes' own moments, none after the reading, and then
+ * settles the manual run at the reading, and takes the loop clock's new
  * value before it hands the store the result, as a moment of saving inside `apply` reads the clock again and would
  * otherwise pass the same minutes twice. The store gets one result of each reading, the events of
  * the passing of time with the state settled, so it never holds a death unsettled, and

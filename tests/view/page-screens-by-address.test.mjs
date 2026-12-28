@@ -123,10 +123,11 @@ function watchWrites(element) {
 // D-207, D-217. Catches a headquarters that draws the passing of real time only when the game state
 // changes, an explanation of the plaque that is not rewritten at the clock's moment while it stands
 // open, one that rewrites a text that did not change, a plaque that is built anew at a reading, which
-// would drop the explanation, and a tick that makes a new state, which the saver would send. The screen
-// is drawn in React, so the writes are counted as the changes the page's document records, and a tick
+// would drop the explanation, and a tick that makes a new state with no game minute passed, which the
+// saver would send. The screen is drawn in React, so the writes are counted as the changes the page's document records, and a tick
 // that changes the text runs in act.
-test("a clock tick rewrites the time to the next return in the open explanation of the plaque of the resurrection on the headquarters at the clock's moment, writes it only when it changed, and saves nothing", async () => {
+test("a clock tick rewrites the time to the next return in the open explanation of the plaque of the resurrection on the headquarters at the clock's moment, writes it only when it changed, and saves nothing but the work of the camp", async () => {
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
   // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
   // decision: D-217 "After the text of the plaque stands the sign „ⓘ”, which says that the plaque can be clicked and which a reader of the screen skips, beside that text and no part of it."
   // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
@@ -183,6 +184,7 @@ test("a clock tick rewrites the time to the next return in the open explanation 
         0,
         "a tick in the same minute writes nothing",
       );
+      assert.deepEqual(waitingCalls(held), [], "these ticks saved nothing");
       // At the moment the first use returns the plaque shows one use, within one tick, loses `danger`,
       // and the explanation counts the next return four hours on and drops the sentence of a death.
       current = T + 3_570_000;
@@ -208,9 +210,9 @@ test("a clock tick rewrites the time to the next return in the open explanation 
       text.stop();
       face.stop();
 
-      // Nothing was saved: the ticks made no new state, and the saver's own check finds none.
+      // The ticks hours later passed minutes of Ala's camp, so one request stands, its work (D-207).
       mock.timers.tick(60_000);
-      assert.deepEqual(waitingCalls(held), []);
+      assert.deepEqual(waitingCalls(held), ["saveGame"]);
     } finally {
       date.mock.restore();
     }
@@ -1094,8 +1096,9 @@ test("„Wróć do przejścia · {mapa} · minuta {m}” stands on Siedziba, Pos
 // return in the open explanation of the plaque of Siedziba and of Postać, and the count of uses on the
 // tiles of the card „Wyślij na wyprawę” of the screen Mapy, whenever they show, also while a manual
 // map run waits. Catches the texts refreshed only without a map run, a screen that draws its text at
-// the moment it was built, and a tick that saves.
-test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection on the tiles of Mapy while a manual map run waits, and saves nothing", async () => {
+// the moment it was built, and a tick that saves with nobody at the camp to work.
+test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection on the tiles of Mapy while a manual map run waits, and saves nothing but the work of the camp", async () => {
+  // decision: D-207 "The open game also saves every 5 real minutes where the work at the camp (D-995) changed the game state."
   // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
   // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
   // decision: D-217 "The tile of a character in the card „Wyślij na wyprawę” of the page of a map (D-329) shows, from the character's creation, „wskrzeszenia {u} z {c}” after its state, as „W obozie · wskrzeszenia 3 z 3”, in `text-secondary` while a use is left and in `danger` at zero uses."
@@ -1168,12 +1171,18 @@ test("a clock tick rewrites the open explanation of the plaque of Siedziba and o
         current = T + 31_000;
         await inAct(() => mock.timers.tick(200));
         assert.equal(read(), words[1], hash);
+        assert.deepEqual(waitingCalls(held), [], `${hash}: nothing is saved`);
         current = T + 3_570_000;
         await inAct(() => mock.timers.tick(200));
         assert.equal(read(), words[2], hash);
         assert.ok(!inDanger(), hash);
         await inAct(() => mock.timers.tick(60_000));
-        assert.deepEqual(waitingCalls(held), [], `${hash}: nothing is saved`);
+        // Ola, on Mapy alone, stands at the camp, whose work is saved after its 5 minutes (D-207).
+        assert.deepEqual(
+          waitingCalls(held),
+          kind === "tiles" ? ["saveGame"] : [],
+          hash,
+        );
       } finally {
         date.mock.restore();
       }
