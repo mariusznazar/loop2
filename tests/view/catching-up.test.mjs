@@ -351,6 +351,23 @@ test("under the notice no click and no key reaches the page, and after it they d
   });
 });
 
+// Catches a page that scrolls under the notice at a turn of the wheel or a drag of a finger, and one
+// that stays still after it.
+test("under the notice neither the wheel nor a finger scrolls the page", async () => {
+  await onCatchingPage(async ({ root, outside, finish }) => {
+    const { Event } = root.ownerDocument.defaultView;
+    const moves = () =>
+      ["wheel", "touchmove"].map((type) =>
+        outside.dispatchEvent(
+          new Event(type, { bubbles: true, cancelable: true }),
+        ),
+      );
+    assert.deepEqual(moves(), [false, false]);
+    await finish();
+    assert.deepEqual(moves(), [true, true]);
+  });
+});
+
 // Catches a page that scrolls under the notice at a press of the space bar, and a page that cannot be
 // reloaded or left while a long catch-up goes on.
 test("under the notice a key does not scroll the page or move the focus, and the browser's own shortcuts stay", async () => {
