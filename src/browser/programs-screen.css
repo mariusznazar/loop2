@@ -36,6 +36,16 @@
   border-left: var(--bar-width) solid transparent;
 }
 
+/*
+ * The mark „obóz” beside the name of a camp program (D-991): a small label, so it stays apart from the
+ * name, which the player types and which may read the same.
+ */
+.program-list-kind {
+  margin-left: var(--space-s);
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
 .program-list-item[aria-current="page"] {
   color: var(--text-strong);
   border-left-color: var(--accent);
@@ -58,6 +68,15 @@
     box-sizing: border-box;
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
+  }
+
+  /* In the row of the phone the name and the mark are items of their own: the name gives way and breaks. */
+  .program-list-name {
+    min-width: 0;
+  }
+
+  .program-list-kind {
+    flex: none;
   }
 }
 

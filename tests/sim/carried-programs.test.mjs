@@ -50,6 +50,7 @@ const program = ({
 const entry = (id, name, content = program()) => ({
   id,
   name,
+  kind: "map",
   program: content,
   contentRevision: 7,
 });
@@ -118,6 +119,7 @@ test("a rule with an action of a kind the data lack keeps its place under „{ki
     {
       id: 1,
       name: "Las",
+      kind: "map",
       program: program({
         rules: [rule(1, { gone: "fish — Patyk" }), rule(2)],
       }),
@@ -359,7 +361,9 @@ test("with no readable program the game holds one empty program, as a new game d
     nextGroupId: 2,
     nextRuleId: 1,
   };
-  const one = [{ id: 1, name: "Program", program: empty, contentRevision: 0 }];
+  const one = [
+    { id: 1, name: "Program", kind: "map", program: empty, contentRevision: 0 },
+  ];
   for (const [list, listRead] of [
     [undefined, false],
     [{}, false],

@@ -13,8 +13,8 @@ const PROGRAM = newGame().programs[0].program;
 
 /** The player's programs: „Program” with number 1 and „Las nocą” with number 3, a gap between. */
 const TWO = [
-  { id: 1, name: "Program", program: PROGRAM },
-  { id: 3, name: "Las nocą", program: PROGRAM },
+  { id: 1, name: "Program", kind: "map", program: PROGRAM },
+  { id: 3, name: "Las nocą", kind: "map", program: PROGRAM },
 ];
 
 const propsOf = (programs, chosenId = 3) => ({ programs, chosenId });

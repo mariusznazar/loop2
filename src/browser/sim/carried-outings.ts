@@ -19,7 +19,7 @@ import type { SkillId } from "./data/skills.js";
 import { isPlainObject, ownField } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { keptPieceByPiece } from "./pieces.js";
-import { programById, suggestedProgramName } from "./programs.js";
+import { mapProgramById, suggestedProgramName } from "./programs.js";
 import { count, givenName, orNothing } from "./saved-game.js";
 import type {
   CharacterId,
@@ -257,7 +257,7 @@ function programOf(value: unknown, source?: FormerSource): Program | undefined {
 
 /**
  * The copy of the manual run: its program and its base read as the program reader reads them, its
- * program number kept where the list holds that program, and its name. The name is that of the
+ * program number kept where the list holds that map program, and its name. The name is that of the
  * program on the list, else the name the program had when it was deleted, else a new program's name.
  */
 function copyOf(
@@ -268,7 +268,7 @@ function copyOf(
   const number = numberOf(ownField(value, "programId"));
   const onList =
     number !== null && programs.documentNumbers.has(number)
-      ? programById(programs.programs, number)
+      ? mapProgramById(programs.programs, number)
       : undefined;
   const deletedName = orNothing(() =>
     givenName(ownField(value, "deletedName")),

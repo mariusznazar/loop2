@@ -974,7 +974,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-987 · D-988 · D-989 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-992 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-987 · D-988 · D-989 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** none
@@ -1132,7 +1132,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Postać
 
-- **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
+- **Decision:** D-445 · D-446 · D-170 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
 - **Invariant:** none
 - **Good:** Dwa tłuki ze skrzynki jako dwie komórki wyboru.
 - **Bad:** Liczba ciosów na kafelku miejsca; ludzik w trzykrotności obrazka.
@@ -1144,7 +1144,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „← Siedziba” stoi nad kartą nagłówka w `text-secondary`, bez podkreślenia, pod kursorem na `highlight`; w telefonie trzyma cel `--touch-target-min` w bloku `@media` arkusza, z tekstem pośrodku, bez tła, gdy urządzenie nie najeżdża. Powód: nie znaczy miejsca gracza, pasek znaczy Siedzibę (D-280).
 - Obrazek w karcie nagłówka stoi w polu o promieniu 8 px, w skali 2,25. Powód: nieruchomy obrazek w skali ułamkowej nie drga (D-446).
 - Nazwa archetypu stoi w `text-secondary`, a plakietka wskrzeszeń pod linią stanu, po zatrzymaniu pętli pod „Pętla zatrzymana …”. Powód: plakietka jest jedna dla drużyny (D-217).
-- W telefonie „Wybierz mapę →” albo „Zatrzymaj” stoi pod faktami na całą szerokość karty, z celem `--touch-target-min`. Powód: to jedyna kontrolka karty (D-447).
+- W telefonie „Wybierz mapę →” albo „Zatrzymaj” stoi pod faktami na całą szerokość karty, z celem `--touch-target-min`. Powód: to jedyne działanie karty (D-447).
+- Listy „Program na mapę” i „Program w obozie” stoją na dole karty w dwóch kolumnach równej szerokości, w telefonie jedna pod drugą. Nazwa listy stoi nad nią w `text-label` w rozmiarze podpisu, lista bierze całą szerokość kolumny, a zdanie pod „Program w obozie” stoi w `text-secondary`. Plik: `src/browser/view/character-programs.tsx`. Powód: lista wygląda jak „Program” w karcie „Wyślij na wyprawę”, bo zmienia ten sam przydział, a zdanie jest wyjaśnieniem (D-40, D-170).
 - Otwarty wybór miejsca i rozwinięte drzewa trwają przy zmianie zakładki, a znikają przy wejściu na ekran, też na inną postać. Powód: ekran buduje się od nowa dla każdej postaci.
 - Licznik drzew pod „Umiejętności” stoi w `text-label`, odmieniony: „1 drzewo”, „4 drzewa”, „5 drzew”. Powód: polska odmiana.
 - „Wyposażenie” ma w komputerze kolumnę 360 px z ludzikiem i kafelkami, a 32 px dalej resztę, w telefonie jedną kolumnę z odstępem 8 px. Powód: wymiary układu poza D-43.
@@ -1212,7 +1213,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Programy
 
-- **Decision:** D-166 · D-165 · D-167 · D-169 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
+- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
 - **Invariant:** none
 - **Good:** Edytor po prawej listy programów, w telefonie pod nią.
 - **Bad:** Kopia przejścia w edytorze na ekranie Programy.
@@ -1221,6 +1222,8 @@ Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` �
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
+- Znak „obóz” stoi za nazwą programu obozowego w `text-label` w rozmiarze podpisu, a w telefonie, gdy nazwa się łamie, obok niej, nie pod nią. Powód: nazwę wpisuje gracz i może brzmieć tak samo jak znak (D-991).
+- Zdanie nad edytorem programu obozowego stoi w `text-secondary` w miejscu zdania o przejściu na mapie. Powód: jest wyjaśnieniem (D-40, D-166).
 - Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
 - Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Okno jest nie wyższe niż ekran bez 8 px z góry i z dołu i po otwarciu oraz po każdym zaznaczeniu stoi na nim całe. Tytuł, czerwone zdania o skutkach i przyciski stoją w miejscu, a pola z objaśnieniami i szare zdanie pod nimi przewijają się między nimi, tak samo w układzie telefonu. Powód: pola zostają wspólnymi kontrolkami, niszczący przycisk potwierdza tylko to, co gracz zaznaczył, a skutki i oba przyciski widać przy każdym wyborze.
 - Pytanie „Przywróć poprzedni zapis” mówi, że obecna gra i poprzedni zapis zamienią się miejscami, i ma główny przycisk potwierdzenia (D-274) oraz zwykłe „Wróć”. Nie ma w nim niszczącego przycisku, bo zamiana nic nie kasuje: drugie przywrócenie cofa pierwsze (D-544, D-507).

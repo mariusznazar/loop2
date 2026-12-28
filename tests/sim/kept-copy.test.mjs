@@ -13,6 +13,7 @@ const WANDERING = programFromRules(rule(ALWAYS, { kind: "wander" }));
 const saved = (id, name, program) => ({
   id,
   name,
+  kind: "map",
   program,
   contentRevision: 0,
 });
@@ -20,7 +21,7 @@ const LIST = [saved(1, "Program", WANDERING), saved(2, "Las", WANDERING)];
 
 test("a copy that differs from its base is kept at the end of the list as „Las (z wyprawy)”, under the next number, at content revision 0", () => {
   // decision: D-169 "A program kept from the copy of a map run that the game closes (D-546) is named „{name} (z wyprawy)”, {name} being the name of the copy's program or the name that program had when it was deleted, and, where that name is taken, the whole name, a space and „(n)” as above."
-  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it."
+  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it."
   const copy = {
     program: EXPLORING,
     programId: 2,
@@ -37,7 +38,7 @@ test("a copy that differs from its base is kept at the end of the list as „Las
 });
 
 test("the copy kept leaves its source program on the list as it was", () => {
-  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it."
+  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it."
   const copy = {
     program: EXPLORING,
     programId: 2,
@@ -53,7 +54,7 @@ test("the copy kept leaves its source program on the list as it was", () => {
 });
 
 test("a copy equal to its base, with its program on the list, adds nothing", () => {
-  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it."
+  // decision: D-546 "Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it."
   const copy = {
     program: WANDERING,
     programId: 2,

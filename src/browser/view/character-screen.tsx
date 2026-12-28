@@ -5,7 +5,8 @@
  * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
  * (D-447), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
- * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card stand the bar of tabs
+ * camp, „Zatrzymaj” in an earning loop, none in a manual map run, and at its bottom, across the card, the two
+ * lists of the programs assigned to the character (`character-programs.tsx`, D-170). Under the card stand the bar of tabs
  * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
  * counter (D-446, D-199, D-276), and under the bar the content of the tab chosen, directly, with no card and no
  * heading of a section round or in it, since the name of the tab is that heading (D-287): the figure of the character
@@ -23,7 +24,8 @@
  * window of the first skills (D-523) it marks the area of the tabs while the tab „Umiejętności” stands, tells the
  * tracker that an entry with that tab goes on, and picks the tab where the button of the window says so. Its acts go to the page through `onBuy` for a
  * purchase, `onTakeBack` for the take-back of a rank (D-492), `onStop` for a stop, and, for the gear, `onPutOn` and `onTakeOff`:
- * putting a piece of the chest on a slot and taking the piece of a slot off (D-461). Nothing runs when the
+ * putting a piece of the chest on a slot and taking the piece of a slot off (D-461), and for the assigned
+ * programs `onPickProgram` and `onPickCampProgram`. Nothing runs when the
  * module is imported.
  */
 import {
@@ -46,6 +48,10 @@ import { purchaseOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear, gearCounter } from "./character-gear.js";
 import { CharacterPortrait } from "./character-portrait.js";
+import {
+  CharacterPrograms,
+  type CharacterProgramsActs,
+} from "./character-programs.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { CharacterTrees, skillsCounter } from "./character-trees.js";
 import { ResurrectionPlaque } from "./resurrection-plaque.js";
@@ -66,7 +72,7 @@ export type CharacterScreenProps = {
   characterId: CharacterId;
 };
 
-export type CharacterScreenOptions = {
+export type CharacterScreenOptions = CharacterProgramsActs & {
   /** Called when the player buys a branch rank of the character. */
   onBuy: (branch: BranchId) => void;
   /** Called when the player takes back the last bought rank of a branch of the character (D-492). */
@@ -123,8 +129,8 @@ const NO_HINTS: NonNullable<CharacterScreenOptions["hints"]> = {
 /** The window of the first skills (D-523), which the tab „Umiejętności” stands with. */
 const SKILLS_WINDOW: HintId = "skillsWindow";
 
-/** What the header card needs: the character, the game state, the real moment of the reading and the stop. */
-type HeaderProps = {
+/** What the header card needs: the character, the game state, the real moment of the reading, the stop and the picks of a program. */
+type HeaderProps = CharacterProgramsActs & {
   character: Character;
   state: GameState;
   nowMs: number;
@@ -138,14 +144,22 @@ type HeaderProps = {
  * (D-447) — then the line of a stop under it, where the character stopped an earning loop (D-245), and the
  * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
  * at the camp, „Zatrzymaj” in an earning loop, none in a manual map run; under the facts, across the
- * card, in the phone layout. The dot stands in `positive` while the character is away from the camp
+ * card, in the phone layout. At the bottom, across the card, stand the lists of the two programs assigned to
+ * the character. The dot stands in `positive` while the character is away from the camp
  * (D-447), and hides from a reader of the screen, since the line names the state.
  *
  * Once „Zatrzymaj” takes its button away, the focus moves on to „Wybierz mapę →”, which stands in its
  * place; a refused stop leaves the button, and its focus, where they stand (styleguide, "Focus does not
  * fall to the page"). The name of the character takes the focus only where no such link stands.
  */
-function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
+function CharacterHeader({
+  character,
+  state,
+  nowMs,
+  onStop,
+  onPickProgram,
+  onPickCampProgram,
+}: HeaderProps) {
   const name = useRef<HTMLHeadingElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const maps = useRef<HTMLAnchorElement>(null);
@@ -237,6 +251,12 @@ function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
         </div>
       </div>
       {act === null ? null : <div className="character-header-act">{act}</div>}
+      <CharacterPrograms
+        character={character}
+        state={state}
+        onPickProgram={onPickProgram}
+        onPickCampProgram={onPickCampProgram}
+      />
     </section>
   );
 }
@@ -254,6 +274,8 @@ function CharacterView({
   onStop,
   onPutOn,
   onTakeOff,
+  onPickProgram,
+  onPickCampProgram,
   hints = NO_HINTS,
   props,
 }: CharacterViewProps) {
@@ -333,6 +355,8 @@ function CharacterView({
         state={state}
         nowMs={nowMs}
         onStop={onStop}
+        onPickProgram={onPickProgram}
+        onPickCampProgram={onPickCampProgram}
       />
       <div
         ref={tabsArea}
@@ -394,6 +418,8 @@ export function createCharacterScreen(
           onStop={options.onStop}
           onPutOn={options.onPutOn}
           onTakeOff={options.onTakeOff}
+          onPickProgram={options.onPickProgram}
+          onPickCampProgram={options.onPickCampProgram}
           {...(options.hints === undefined ? {} : { hints: options.hints })}
           props={props}
         />,

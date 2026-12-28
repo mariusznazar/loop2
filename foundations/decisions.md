@@ -1355,16 +1355,18 @@ Loop2 adopts StrykerJS for simulation, without a type-checking plugin, and the r
 
 Each range the tool is given is written as `<from>-<to>`, a range of one line too, and where the change moves or weakens tests the ranges take in the code those tests hold as well. The run is left out only where data alone changed, with no logic, or where a human agreed in that request to leave it out.
 
+The initial test run takes several test files at once, as many as the field `concurrency` of the configuration gives processes. Each mutant is tried with its test files in the order the TAP runner of the tool lists them.
+
 - **Scope:** simulation, browser-view, build-tools
-- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run · stryker-test-file-patterns
+- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run · stryker-mutant-first-failure · stryker-test-file-patterns
 - **Relations:** derives from D-73
 - **Verification:** invariants: mutation-test-selection. No invariant and no test checks the use of the tool for simulation without a type-checking plugin, who runs it on what and with which ranges, the limit of the initial test run, when the run is left out and when browser-view joins. An agent compares a change with that part:
   - complies: the reviewer of the whole change runs StrykerJS on the whole functions of the simulation that hold changed lines, a new file whole, each range written from its first line to its last, without a type-checking plugin; other parts retain the author's mental mutation check
   - violates: installing a type-checking plugin; counting an author's mental check as the tool run for changed simulation files; the limit of the initial test run left at the default of the tool; a single line given with no end of its range; the run left out of a change of simulation logic with no agreement of a human; extending the tool to browser-view without changing the decision
 - **Origin:** none
 
-*Rationale:* Executing small changes to simulation code reveals assertions that miss altered behaviour without spending the author's reasoning on mechanically detectable cases. The TAP runner reuses the existing tests and the compiler accepts instrumented files; excluding the source-text rules test avoids testing the instrumenter's spelling. Accepted costs are development dependencies, compilation and mutation runtime, and manual assessment of survivors, including ones other test suites would kill. A run over whole changed files takes long enough that it gets left out, while the tool alters only code that lies wholly inside a range, so a range that cuts a function misses what crosses its edge, and a line written with no end of a range matches no file. Before the first mutant the tool runs every test file the pattern takes in, whatever the range, and with its default limit it ended there with no mutant tried; under the limit of 60 minutes that run took 13 minutes on one computer beside other work, a measurement that is the product's own and whose record is not open to a reader of the repository. Accepted with it: an initial run that hangs is ended only after an hour. Accepted with the pattern: a working test file left among the tests of the simulation joins the run too.
-*Rejected:* Mental mutation alone for simulation — spends reasoning on cases a tool can execute; a type-checking plugin — unnecessary for the accepted instrumented build; mutation testing browser-view immediately — extends cost before the stated return condition; for the limit of the initial test run, unknown; a list of the test files written by hand, with or without a reminder in a guideline to add each new one — it still counts on the memory of the agent, and a missing file comes out late.
+*Rationale:* Executing small changes to simulation code reveals assertions that miss altered behaviour without spending the author's reasoning on mechanically detectable cases. The TAP runner reuses the existing tests and the compiler accepts instrumented files; excluding the source-text rules test avoids testing the instrumenter's spelling. Accepted costs are development dependencies, compilation and mutation runtime, and manual assessment of survivors, including ones other test suites would kill. A run over whole changed files takes long enough that it gets left out, while the tool alters only code that lies wholly inside a range, so a range that cuts a function misses what crosses its edge, and a line written with no end of a range matches no file. Before the first mutant the tool runs every test file the pattern takes in, whatever the range, and with its default limit it ended there with no mutant tried. One file after another that run took 26 minutes on one computer beside other work, and with four files at once 8 minutes on the same computer, so most of the time of a run no longer goes there; both measurements are the product's own and their record is not open to a reader of the repository. The order in which a mutant meets its tests decides its outcome, since the first file that fails ends the trial, so it stays as the tool gives it. Accepted with it: an initial run that hangs is ended only after an hour, and several files at once take more memory than one. Accepted with the pattern: a working test file left among the tests of the simulation joins the run too.
+*Rejected:* Mental mutation alone for simulation — spends reasoning on cases a tool can execute; a type-checking plugin — unnecessary for the accepted instrumented build; mutation testing browser-view immediately — extends cost before the stated return condition; for the limit of the initial test run, unknown; the fastest tests first on a mutant — in a trial, a measurement of the product's own whose record is not open to a reader of the repository, 13 of 32 mutants went from killed to a runtime error, because the first file they met fails while it loads; a list of the test files written by hand, with or without a reminder in a guideline to add each new one — it still counts on the memory of the agent, and a missing file comes out late.
 
 ### D-95 — When is the mutation testing tool removed?
 
@@ -4088,7 +4090,7 @@ files — lack the database engine's transactions and documented schema constrai
 A saved game state carries the version number of its shape, and the game loads whole only a saved
 game state whose version is the game's current one. A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96). The game discards a saved game state of any other version, or one whose version or whose game cannot be read, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), which an account with the previous-save privilege can restore (D-544).
 
-Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their trip plans and the characters' picks of them, the hints shown, the pace and the counters of numbers. A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it, and a character is lost only where the data lack its archetype, its gear then going to the chest.
+Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the pace and the counters of numbers. A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it, and a character is lost only where the data lack its archetype, its gear then going to the chest. In a saved game state from before the kinds of programs (D-991) every program is a map program, and the program picked for a character, or else the one it used last, is the map program assigned to it, and where no map program can be kept the game adds one empty one.
 
 The version rises with every change of the shape, and also with a change that leaves the shape as it is but after which an older document describes a game the rules no longer make, in which something new would never come to the player.
 
@@ -4130,7 +4132,7 @@ identifier of its archetype — it would freeze the character against the game d
 data change, which they did every evening when this was decided; the server moving the stored saved
 game state into the previous save at every save of the same version, with no mark — the server does
 not know that a save is the first after a refusal, so it would copy at every save the game makes by
-itself, and the one previous save would be overwritten again and again with the current game; a chain of steps from each version to the next — the author writes a step at every raise of the version, one fault in a step spoils the whole saved game state, and the steps are kept forever; carrying from version 25 on — a little fewer tests, and the game held at version 24 is lost; for the parts that are carried, for what a bad value takes with it and for the raise with no change of the shape, what was weighed is unknown.
+itself, and the one previous save would be overwritten again and again with the current game; a chain of steps from each version to the next — the author writes a step at every raise of the version, one fault in a step spoils the whole saved game state, and the steps are kept forever; carrying from version 25 on — a little fewer tests, and the game held at version 24 is lost; for what stands in for the assignments of an older saved game state, no cost to the product known; for the parts that are carried, for what a bad value takes with it and for the raise with no change of the shape, what was weighed is unknown.
 
 ### D-207 — When does the game save the game state on the server?
 
@@ -4493,7 +4495,9 @@ The simulation keeps the limits of the balance data at the move that would pass 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-213 · derives from D-221 · derives from D-248
-- **Verification:** invariants: over-limit-game-state · nature-energy-range. tests: game states the game's own functions make — of manual map runs going on and ended, earning loops through a death, a stop and the next map run, the report of the catch-up, a settled death, an append of programs, a discovery and the largest trip count — loading back from their saved documents as they were; a save time, the moment the game was made and the team's moment of the next return at zero or below zero loading, and stored as given when a death or a first completion is settled; the moment the game was made far ahead loading too, and a program's content revision of 0 and above; the function that stamps a save time, the ones that settle a death, of a manual map run and of an earning loop's map run, the one that settles a first completion and the one that makes a new game refusing a moment that is no safe integer with a RangeError, and the settling of a death or of a first completion returning the very game state, whatever the moment, where there is nothing to settle; a save made after spent uses came back holding only the uses still spent at the save moment and the moment of the next, the uses reckoned from the save moment on the same as from the state saved; a settlement holding the uses spent after its death, none below one; uses of the resurrection spent above the number of the data, in the team and in the settlement of a death, loading as they stand, nothing cut down, and leaving none to spend, in the team's stock and in the cost line of the end of a run; nature energy above its cap loading as it stands; a chest, backpacks, nature energy, a stick's blows, an Otulina and ranks above the limits of the data borne through the steps of play, a chest and a backpack above their limits taking no piece more and no count of free places reckoned below zero, and the screens reading a chest, nature energy, a worn piece and a rank above their limits as full or exhausted, never with a negative number. For the load comparing no moment with a clock and for the game states no test plays, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: over-limit-game-state · nature-energy-range. No invariant and no
+  test checks that the load compares no moment with a clock, nor the game states no test plays. An
+  agent compares a change with that part:
   - complies: a save time far beyond the present loaded as it stands; a new kind of game state a function of the game makes loading back from its saved document; the game state `passRealTime` gives at the minute of a death refused by the load until the death is settled
   - violates: a load that compares a moment with the clock; a game state made by the game's own functions in a play that the load refuses
 - **Origin:** none
@@ -4541,7 +4545,7 @@ The carrying of a saved game state (D-206, D-213) needs no privilege and serves 
 
 An account with the previous-save privilege has on the screen Programy the control „Zacznij od nowa”, which opens a window with the fields „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” and „Programy” and the shortcut „Wszystko”, which ticks all five and which all five ticked by hand equal; „Odkrycia” ticks and locks „Postacie”, and the window says why. The window says before the confirmation what vanishes, that the present game goes to the place of the previous save, from which it can be restored (D-544), and that a previous save already there is replaced. The click that opens the window changes nothing, with no field ticked the window cannot be confirmed, and an account without the privilege has no such control.
 
-„Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty program, the map run and the loops going on with their copies. „Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so. „Wszystko” gives a new game, its hints from the start, while every other scope keeps the moment the game was made, the hints shown, the pace and the counters of numbers.
+„Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty map program, the map run and the loops going on with their copies. „Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so. „Wszystko” gives a new game, its hints from the start, while every other scope keeps the moment the game was made, the hints shown, the pace and the counters of numbers.
 
 After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so. A reset of a part then makes the next game from the state just saved, at the revision that save was given, and saves it at once with the mark of D-204, one sentence above it saying that the previous game waits as the previous save. That sentence names as well the program kept from the copy of a map run, and what did not fit in the chest is named in a notice of its own above the game, which stands as D-286 gives (D-546).
 
@@ -4552,7 +4556,7 @@ Where an error that no code of the game handled came first (D-323), a reset that
 - **Scope:** account-server, browser-view
 - **Based on:** none
 - **Relations:** derives from D-399 · derives from D-400 · derives from D-323
-- **Verification:** invariants: previous-save-slot. tests: the control only for an account with the privilege, and the click that opens its window sending and changing nothing; the control disabled and „Wyloguj” not pressable while the reset waits; the server reading the block, the privilege and the saved game state in the transaction of the move, leaving the account with no saved game state and answering 204 also when nothing moved; on 204 a new game on revision 0 with its sentence above it and no save sent at once, and a later save on another revision refused; a reset that succeeds after an error nothing handled leaving the waiting screen with the sentence of the failure alone, with no game, no saving and nothing sent; a conflict and a missing session answered to the saver of the game a reset built, while the logout of the old game still waits, acting at once, the conflict reloading the game and the missing session showing the forms; „Odkrycia” ticking and locking „Postacie” and the window saying why; the window naming before the confirmation both the way back and the replacement of the previous save; „Skrzynka” alone leaving the map run and its backpack; „Mapy” with „Skrzynka” leaving nothing of the backpacks in the chest; a reset of a part sending two saves, the second marked, and no `POST /api/saved-game-reset`; a reset of the whole game sending that request only after a save that succeeded, and nothing reset after one that failed; the sentence of a reset of a part naming the kept program, and what does not fit in the chest standing in a notice of its own.
+- **Verification:** invariants: previous-save-slot.
 - **Origin:** none
 
 *Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset.
@@ -4597,12 +4601,12 @@ The manual map run and the earning loops of a carried game (D-206) end: every ch
 
 The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends. A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost.
 
-Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
+Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189
-- **Verification:** invariants: trip-run-end. tests: a backpack that does not fit in the chest putting there what fits and naming the rest; the loops of a carried game ended; a completed map run giving nothing back a second time; the source program of a kept copy staying as it was; a run whose end cannot be read giving nothing back and its unworn items named. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: trip-run-end. No invariant and no test checks the keeping of the unsaved changes of a map run that ended in a death. An agent compares a change with that part:
   - complies: a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
 - **Origin:** none
 
@@ -5208,6 +5212,8 @@ The figure wears what the character has on its gear, as in the scene (D-540), an
 
 At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character: the character's picture, cut from the frames of its figure (D-445), beside it the character's name as the heading of the screen, under the name one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype, the archetype's name and what the character does (D-447), under that line the plaque of the resurrection (D-217), and at the right of the card, under the facts in the phone layout, the button of D-447. The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name. The same picture of the character stands at the left of its name and archetype on its card on Siedziba, with no icon of the archetype, which stands in the header card alone.
 
+At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout. Under the second stands the sentence that stands above the editor of a camp program (D-166).
+
 Under the header card stand the tabs „Wyposażenie”, with „{n} z {m} miejsc” under its name, {n} being the slots of the gear that hold something and {m} all its slots (D-461), and, from the first known tree, „Umiejętności” (D-199); each entering of the screen opens the tab „Wyposażenie”.
 
 The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card. On its card on Siedziba the field of the picture stands on `panel`, framed in `divider`, and stays on `panel` while the card under the pointer takes `highlight`.
@@ -5215,13 +5221,13 @@ The picture of the character stands still, the same part of the first frame of s
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-217 · derives from D-218 · derives from D-445
-- **Verification:** No invariant and no test checks where the view takes the name of the icon file from and where the button stands in the phone layout. An agent compares a change with that part:
-  - complies: the view reading the name of the icon file of an archetype from the archetype's data; the phone layout setting the button under the facts across the card
-  - violates: the name of the icon file of an archetype written in the code of the view
+- **Verification:** No invariant and no test checks where the view takes the name of the icon file from, where the button stands in the phone layout and how the two select lists of programs stand to each other in either layout. An agent compares a change with that part:
+  - complies: the view reading the name of the icon file of an archetype from the archetype's data; the phone layout setting the button under the facts across the card; the two select lists in two columns of equal width in the computer layout and in one column in the phone layout
+  - violates: the name of the icon file of an archetype written in the code of the view; the two select lists one under the other in the computer layout, or side by side in the phone layout
 - **Origin:** none
 
-*Rationale:* the screen shows of the character what it showed before — its name, its generation, its archetype, what it does and its resurrection — in one card across its top, with its main action at the right, so that the player sees at once who the character is and where it goes next, in the order of the predecessor game, loop, with the sign of the archetype before the archetype's name, as loop has it. The picture is the figure the player already sees at the campfire of Siedziba, so that the card and the card on Siedziba are no text alone, as loop's screen and tile of a character have a picture beside the name; on Siedziba the picture alone signs the character, with no icon beside it, since a card of a narrow grid holds its name, its state and its button, and the picture tells one archetype from another once each has frames of its own. The picture stands at the scales of the mockups of the two screens, fractional ones, since it does not move and so does not shake, as a pixel picture at a fractional scale does in motion (D-349); it wears what the tiles show, so that the picture and the gear say the same; its pixels stand unequal, one or two pixels of a screen with no zoom on Siedziba and two or three in the header card. On the card on Siedziba the field of the picture stands on `panel` with a frame in `divider`, as the mockup of Siedziba draws it, and keeps that ground under the pointer, so the picture stands on one ground while the card around it takes `highlight`. The sign of the elemental mage is the icon `cultist`, the hooded figure loop gives that archetype, so the sign is the same on both sides of a comparison of the two screens, and the icon stands in the archetype's data, as the icons of items and creatures do. Under the card the gear and the skills each take a tab, as the sections of every screen with several of them do, so the gear gets the whole width and the rows of its wear stand beside the figure. Accepted with it: the skills stand one click away on a screen that opens on the gear; the picture of the character stands twice on the screen, in the card and among the slots; while the game has one archetype, the picture and the sign tell no character from another; loop shows besides a renaming of the character and a note of the player about it, which this screen does not.
-*Rejected:* no sign on the card of a character on Siedziba — beside loop's tile, which has a picture, the card of loop2 has none; renaming the character on the screen Postać — it changes D-52, which has the player type the name when creating the character, and brings a field to type with its rules, an empty name among them, and its tests; renaming and a note of the player about the character, as in loop — the cost of renaming, and the note is a new field of the game state, so the saved game states of before are lost, while the note changes nothing in the game; no icon, the name „Mag żywiołów” alone — beside loop's screen, which has a picture in that line, the line of loop2 is text alone; the icon of the archetype before the character's name on its card on Siedziba — the picture of the character stands in its place; the facts at the top of a narrow left area with the frame of the state and the link „Wybierz mapę →” under them and the skills in a wide right area — the link merged with everything around it and the screen held no order a new player found; the header card with the gear narrow and the skills wide side by side under it — no cost to the product known; a left column with the character and a frame of its state holding a sentence and a button „Wybierz mapę →” across it, the skills in a right column — no cost to the product known; a line „Udźwig: 15” — the number is the same at every character and no branch raises it (D-64), so it tells no character apart; the figure at the top of the screen beside the name in place of the middle of the slots, the tiles of the slots laid out in the shape of a figure under it — less of a game, the shape comes from the laying out of the tiles alone; the tiles in three captioned groups, „W rękach”, „Na sobie” and „Pod ręką” — it looks like a panel, not like a figure; the figure in the middle with a grid of the chest's items from which an item is dragged to its slot, a touch working too — two ways of handling to build and check in both layouts; the figure in the middle with a standing grid under it of the items that fit some slot, a touch on an item putting it on its place and a touch on a held slot taking it off — the player does not choose the slot, an item that fits several slots goes to the first free one, one touch by mistake takes an item off, and the grid grows with every item; the picture at whole scales in the fields of the mockups, 1 on Siedziba and 2 in the header card — the character smaller than on the mockups; both pictures at the scale 2, the same part of the frame in a field of about 85 px — the picture and the card on Siedziba and the picture in the header card of another size than on the mockups; for the layers and the gear of the picture of the character: unknown.
+*Rationale:* the screen shows of the character what it showed before — its name, its generation, its archetype, what it does and its resurrection — in one card across its top, with its main action at the right, so that the player sees at once who the character is and where it goes next, in the order of the predecessor game, loop, with the sign of the archetype before the archetype's name, as loop has it. The picture is the figure the player already sees at the campfire of Siedziba, so that the card and the card on Siedziba are no text alone, as loop's screen and tile of a character have a picture beside the name; on Siedziba the picture alone signs the character, with no icon beside it, since a card of a narrow grid holds its name, its state and its button, and the picture tells one archetype from another once each has frames of its own. The picture stands at the scales of the mockups of the two screens, fractional ones, since it does not move and so does not shake, as a pixel picture at a fractional scale does in motion (D-349); it wears what the tiles show, so that the picture and the gear say the same; its pixels stand unequal, one or two pixels of a screen with no zoom on Siedziba and two or three in the header card. On the card on Siedziba the field of the picture stands on `panel` with a frame in `divider`, as the mockup of Siedziba draws it, and keeps that ground under the pointer, so the picture stands on one ground while the card around it takes `highlight`. The sign of the elemental mage is the icon `cultist`, the hooded figure loop gives that archetype, so the sign is the same on both sides of a comparison of the two screens, and the icon stands in the archetype's data, as the icons of items and creatures do. Under the card the gear and the skills each take a tab, as the sections of every screen with several of them do, so the gear gets the whole width and the rows of its wear stand beside the figure. The programs stand in the card and not under a tab, since they say what the character does, as the button of the card does, and not what it has. Accepted with it: the skills stand one click away on a screen that opens on the gear; the picture of the character stands twice on the screen, in the card and among the slots; while the game has one archetype, the picture and the sign tell no character from another; loop shows besides a renaming of the character and a note of the player about it, which this screen does not.
+*Rejected:* „Program w obozie” alone in the card — the two assignments of a character stand in two different places; no sign on the card of a character on Siedziba — beside loop's tile, which has a picture, the card of loop2 has none; renaming the character on the screen Postać — it changes D-52, which has the player type the name when creating the character, and brings a field to type with its rules, an empty name among them, and its tests; renaming and a note of the player about the character, as in loop — the cost of renaming, and the note is a new field of the game state, so the saved game states of before are lost, while the note changes nothing in the game; no icon, the name „Mag żywiołów” alone — beside loop's screen, which has a picture in that line, the line of loop2 is text alone; the icon of the archetype before the character's name on its card on Siedziba — the picture of the character stands in its place; the facts at the top of a narrow left area with the frame of the state and the link „Wybierz mapę →” under them and the skills in a wide right area — the link merged with everything around it and the screen held no order a new player found; the header card with the gear narrow and the skills wide side by side under it — no cost to the product known; a left column with the character and a frame of its state holding a sentence and a button „Wybierz mapę →” across it, the skills in a right column — no cost to the product known; a line „Udźwig: 15” — the number is the same at every character and no branch raises it (D-64), so it tells no character apart; the figure at the top of the screen beside the name in place of the middle of the slots, the tiles of the slots laid out in the shape of a figure under it — less of a game, the shape comes from the laying out of the tiles alone; the tiles in three captioned groups, „W rękach”, „Na sobie” and „Pod ręką” — it looks like a panel, not like a figure; the figure in the middle with a grid of the chest's items from which an item is dragged to its slot, a touch working too — two ways of handling to build and check in both layouts; the figure in the middle with a standing grid under it of the items that fit some slot, a touch on an item putting it on its place and a touch on a held slot taking it off — the player does not choose the slot, an item that fits several slots goes to the first free one, one touch by mistake takes an item off, and the grid grows with every item; the picture at whole scales in the fields of the mockups, 1 on Siedziba and 2 in the header card — the character smaller than on the mockups; both pictures at the scale 2, the same part of the frame in a field of about 85 px — the picture and the card on Siedziba and the picture in the header card of another size than on the mockups; for the layers and the gear of the picture of the character: unknown.
 
 ### D-447 — What does the screen Postać say of what the character does now?
 
@@ -5236,24 +5242,7 @@ While the character is at the camp, the main button of the screen Postać (D-274
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · narrows D-39 · narrows D-274
-- **Verification:** tests: the same line at every card on Siedziba, „W obozie” with the line of the
-  stop under it after a stop, and the card drawn anew at each minute, death and completion of its
-  character's map run; in the header card, after the archetype's name, „W obozie” at a character at
-  the camp, also where another character's map run stands, „Przejście: {mapa} · minuta {m}” while
-  the map run goes on and waits in a pause, with „ · postać zginęła” or „ · mapa rozwiązana” after
-  its end, the line of the earning loop with „Zatrzymaj” in place of the main button, and „W
-  obozie” with the line of the stop under it after a stop, the card holding no button but the one
-  of that state and the plaque; „Wybierz mapę →” a link to `#/mapy` with the look of the larger main
-  button at the right of the header card and with that of the main button at the foot of the card on
-  Siedziba of a character at the camp, „Podejrzyj wyprawę” at the
-  foot of the card on Siedziba of the character of a manual map run, a link to the screen of that
-  map run, and nothing at the foot of the card of a character in an earning loop; the frame of the
-  card of a character on Siedziba and the dot „●” before the line of what it does in `positive`
-  while it is in an earning loop or a manual map run, and at the camp the frame in `control-border`
-  and the dot in `text-secondary`, through the real stylesheet, on a card with no background of its
-  own, so that the frame touches `panel` at rest and `highlight` under the pointer; the same dot before that line in the
-  header card of the screen Postać, in `positive` in a map run or an earning loop and in
-  `text-secondary` at the camp.
+- **Verification:** No invariant and no test checks where the button of the header card stands in either layout.
 - **Origin:** none
 
 *Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”.
@@ -7081,27 +7070,10 @@ The used uses return one at a time on one clock: a death that uses up a use of a
 - **Based on:** none
 - **Relations:** derives from D-179 · narrows D-189 · derives from D-438
 - **Verification:** invariants: trip-run-end · resurrection-renewal · death-settled-once ·
-  catch-up-death-moment · catch-up-state. tests: a death taking what was carried and paying nothing of its map run,
-  a use of the resurrection left or not and on a solved map too; with none left, all practice, the practice
-  gathered at the earning loop included, every rank bought and one more generation taken, the
-  name, archetype, traits and place in the team kept, and the earning loop stopped; the death of a
-  character with no practice in any skill, no rank bought and none gathered at its earning loop
-  taking nothing more and leaving its generation, the uses of the resurrection and its earning loop as
-  they were; the programs, the chest, the Understanding and the solved maps surviving every death, the
-  map run on the screen kept as it was, and a „Restart” after a death with none left starting from
-  the character as the death left it; one resurrection for the team, one of its uses used up by
-  the death of any character with practice while any is left, in a manual map run, an earning loop
-  and a catch-up alike, a character created while uses are used up bringing none, its number of
-  uses and the real time of the return of one, 3 uses and 4 hours, in the balance data, the used
-  uses returning one at a time on one clock that a death of a full stock starts and a later death
-  leaves as it runs, the clock stopping when the stock is full, a first completion returning one
-  use while the stock is not full and nothing when it is, the clock running on, and a second
-  solving of a map returning nothing; the gear of a character staying with it at a death while a
-  use of the resurrection is left, the last one included, and gone at a death with none left, that of
-  a character with no practice yet included.
+  catch-up-death-moment · catch-up-state.
 - **Origin:** none
 
-*Rationale:* Items carried are at risk on the attempt; items left with the team survive it. Without a cost death means nothing, and dying in the earning loop becomes the norm. The stake holds on every map run — in the earning loop as on a manual try at a hard map — so a night can be lost. Rebuilding goes through work: a new character sent to a solved map grows practice as a side effect, and better programs and a fuller chest shorten it each time. The resurrection is a valve with a few uses, paid back in real time and by a new map solved: a failed try at a wall costs the player what was carried in and, at worst, a wait of hours before the next protected try, and the progression never needs the player's absence (D-438). At a wall where each try succeeds with a share of 25% and every failed try ends in death, 3 uses let the wall fall within one sitting on the uses alone in 58% of sittings, and a full stock returns 12 hours after the first death when one use returns every 4 hours; that is a calculation, and both numbers are lines of the balance data, to be corrected when the walls are measured. The resurrection is numbers of the account and no item; restoring a use by making an item is a later direction, not built. A death in a manual map run of a solved map costs as any other, and the discoveries of that map run enter the Understanding as in any map run the player starts. A use of the resurrection does not save the map run: the map run ends in death as it did, the character loses what it carried and the map run pays nothing; a use of the resurrection guards against what death takes „also” — all practice, every rank bought and the rise of the generation number — and is used up in doing so. The practice gathered at an earning loop is lost with the rest when a death with no use left stops it. The resurrection is the account's, one for all the characters, so a new character made for one risky try does not escape the stake of death that the resurrection weighs: the death of any character with practice takes a use from every character until it returns. A character with no practice has nothing for a resurrection to guard, so its death uses none up and takes it nothing more; otherwise the first death of a new character, which is near certain on the first map, would take a use from the whole team until it returned, would give that character the generation number of a death that cost it nothing and would stop its earning loop. The practice gathered at the earning loop counts as the character's practice, since a death with no use left takes it, so a new character that has gathered practice at its earning loop is guarded. The use returned at a first completion comes for a success, not ahead of each map, which is why it is not the rejected resurrection per map: each map returns a use at most once, and a full stock gains nothing from it. The clock of the other used uses runs on at a completion, so a player who saw the next use due in some hours sees it still, with one use more. Accepted with it: each new map gives the account one use for its next try; the characters of a team no longer weigh a resurrection one by one, and the death of one takes a use from the others; the catch-up gives the last use to the character earlier on the list (D-240); a judging of a program on twelve fixed seeds of a map (D-439) shows at no cost where the program loses before the earning loop, but it covers its twelve seeds alone, so an earning loop on other seeds may still cost the character all its practice when none of its uses is left. A judging can help assess the risk on the seeds it checks, but no result of it promises that a program is safe on every seed. The reset is a penalty while a character that dies with no use left comes back with the same archetype, and that is enough, because without it death costs nothing; a later direction, not built, is a death that brings a character of other predispositions, the reset then being a new run and no penalty for the same one. The gear is no part of what the character carried (D-183), and it is taken by a death only when no use of the resurrection is left, so a death that the resurrection covers costs the character none of what it wears, wields and has at hand, and the gear is lost by the same deaths as the practice. The death of a character with no practice yet takes its gear as well when no use is left, so that a new character cannot be sent with a good piece at no risk, though it takes nothing else besides what it carried. Accepted with it: a new character, whom the exception of this decision keeps from losing its progress, loses what the player put on it.
+*Rationale:* Items carried are at risk on the attempt; items left with the team survive it. Without a cost death means nothing, and dying in the earning loop becomes the norm. The stake holds on every map run — in the earning loop as on a manual try at a hard map — so a night can be lost. Rebuilding goes through work: a new character sent to a solved map grows practice as a side effect, and better programs and a fuller chest shorten it each time. The resurrection is a valve with a few uses, paid back in real time and by a new map solved: a failed try at a wall costs the player what was carried in and, at worst, a wait of hours before the next protected try, and the progression never needs the player's absence (D-438). At a wall where each try succeeds with a share of 25% and every failed try ends in death, 3 uses let the wall fall within one sitting on the uses alone in 58% of sittings, and a full stock returns 12 hours after the first death when one use returns every 4 hours; that is a calculation, and both numbers are lines of the balance data, to be corrected when the walls are measured. The resurrection is numbers of the account and no item; restoring a use by making an item is a later direction, not built. A death in a manual map run of a solved map costs as any other, and the discoveries of that map run enter the Understanding as in any map run the player starts. A use of the resurrection does not save the map run: the map run ends in death as it did, the character loses what it carried and the map run pays nothing; a use of the resurrection guards against what death takes „also” — all practice, every rank bought and the rise of the generation number — and is used up in doing so. The practice gathered at an earning loop is lost with the rest when a death with no use left stops it. The resurrection is the account's, one for all the characters, so a new character made for one risky try does not escape the stake of death that the resurrection weighs: the death of any character with practice takes a use from every character until it returns. A character with no practice has nothing for a resurrection to guard, so its death uses none up and takes it nothing more; otherwise the first death of a new character, which is near certain on the first map, would take a use from the whole team until it returned, would give that character the generation number of a death that cost it nothing and would stop its earning loop. The practice gathered at the earning loop counts as the character's practice, since a death with no use left takes it, so a new character that has gathered practice at its earning loop is guarded. The use returned at a first completion comes for a success, not ahead of each map, which is why it is not the rejected resurrection per map: each map returns a use at most once, and a full stock gains nothing from it. The clock of the other used uses runs on at a completion, so a player who saw the next use due in some hours sees it still, with one use more. Accepted with it: each new map gives the account one use for its next try; the characters of a team no longer weigh a resurrection one by one, and the death of one takes a use from the others; a judging of a program on twelve fixed seeds of a map (D-439) shows at no cost where the program loses before the earning loop, but it covers its twelve seeds alone, so an earning loop on other seeds may still cost the character all its practice when none of its uses is left. A judging can help assess the risk on the seeds it checks, but no result of it promises that a program is safe on every seed. The reset is a penalty while a character that dies with no use left comes back with the same archetype, and that is enough, because without it death costs nothing; a later direction, not built, is a death that brings a character of other predispositions, the reset then being a new run and no penalty for the same one. The gear is no part of what the character carried (D-183), and it is taken by a death only when no use of the resurrection is left, so a death that the resurrection covers costs the character none of what it wears, wields and has at hand, and the gear is lost by the same deaths as the practice. The death of a character with no practice yet takes its gear as well when no use is left, so that a new character cannot be sent with a good piece at no risk, though it takes nothing else besides what it carried. Accepted with it: a new character, whom the exception of this decision keeps from losing its progress, loses what the player put on it.
 *Rejected:* death without a cost; a stake in the earning loop only — one event would be two different deaths, everything risky would be done by hand and the stake would vanish where it matters most; a resurrection per map — ten solved maps would be ten free deaths; a resurrection of each character — a character made for one risky try would escape the stake of death; a resurrection as an item carried in the backpack — not made; a resurrection as an item in the chest — set aside, not refused for good: no chain of making could produce it, and it comes back when a chain appears that could; partial pay for a map run ending in death — a leaky program would earn as much as a tight one; a shared resurrection renewed by the span of real time alone — the player waits for the whole span even after a success; practice counted in the skills alone — a new character that has gathered practice at its earning loop through a night would lose with its death the practice the resurrection should guard; the death of a character with no practice changing everything but the use of the resurrection — a new character that lost nothing would read as generation 2, be told it lost all its practice and have its earning loop stopped; the renewal after eight hours of real time or at once by a first completion, as before, with no uses — after every death on a wall a careful player waits up to eight hours, and a program graded on seeds reduces the failures, not the wait after one; a shorter clock with the rule as it was, one number changed — the wait stays, only shorter, and real time stays the price of progress; 2 uses with one returning after 8 hours — the nearest to the game before, but waiting comes more often and lasts longer; 5 uses with one returning after 2 hours — for a careful player the resurrection hardly stays a stake; each used use returning on its own clock, from the death that used it — the game state keeps a moment for each use, and with the same numbers the game is milder, so the same severity comes only with a longer span; a first completion returning all the uses and stopping the clock — a player going up the ladder hardly waits, and the number of uses weighs only at the wall where the player is stuck; the shape of one change and no further path through crafting — the clock stays the price of progress for good; a full crafted item at once — no cost to the product known; a resurrection as a real item with numbers of its own — no cost to the product known; numbers of the human's own choosing in place of 3 uses and 4 hours — no cost to the product known; the gear staying with the character after every end of a map run, a death with no use left included — death costs less, and the gear shrinks only by wear; the gear sharing the fate of the backpack, taken by every death and, before completion, by „Zakończ”, „Restart” and „Zatrzymaj” — after every death the player puts the gear on anew, an earning loop goes on after a death with a use left with an empty hand, and a piece with good numbers is lost at every death, and together with the way in which every change of the gear erases the judgings of the character every death would erase every judging of the character, on every map; the exception of a character with no practice covering its gear as well, its death taking only the backpack and leaving the stick in its hand — one case more in the rule of death and in its tests.
 
 ### D-216 — Where does the player read what a death took and what a completion returned?
@@ -7675,28 +7647,9 @@ An effect on the creature may also have no number of turns and last to the end o
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: action-in-progress. tests: combat going in turns of one action of
-  each side, the attacker striking first; the needs standing still through the five game minutes of
-  an encounter, whose turns resolve in its last; combat verbs refused outside combat and every other
-  action but „Załóż” refused in it; the wolf's pairs of condition and action kept in its data, of
-  the form of program rules, and the wolf acting by them; an attack interrupting the action under
-  way, which is lost; „Załóż — patyk” carried out in a combat turn that is the character's turn, the
-  wolf acting in it as in any turn and the program not passing in the same turn to the next rule,
-  and out of combat lasting 1 minute; the character with „Rozbłysk” bought acting before the wolf's
-  bite in every turn, and the kick that beats the wolf and the flight by „Podmuch” ending their turn
-  with no action of the wolf, while without the branch, or with „Mocniejsza iskra” alone, the wolf
-  bites first, the record of the encounter saying whether the mage was first; „Zawierucha” taking
-  the wolf's next two actions, each a turn of the record, the encounter going on, and a second one
-  setting the lost turns back to two; the record reading the turns in the order the encounter gave
-  them, the mage's action before the creature's where it acted first, and a turn the creature loses
-  reading its getting up; the saved game loading back a result in which the mage acted first and a
-  turn lost to „Zawierucha”; an effect over turns counting the creature's turns from the first one
-  after the cast; a burning taking health at the start of each of them before the creature acts, in
-  a turn a stunning takes too; a slowing taking the first and the third of four; a turn that a
-  stunning and a slowing take together lost once and counted by the slowing; the weakening of
-  „Kopnij w łapę” lasting to the end of the encounter. For where a creature's behaviour comes from
-  and for the end of an effect with its encounter, which no test holds yet, an agent compares a
-  change with the part no test and no invariant holds:
+- **Verification:** invariants: action-in-progress. No invariant and no test checks
+  where a creature's behaviour comes from, the end of an effect with its encounter, or a slowing
+  taking the fifth and the further odd turns. An agent compares a change with that part:
   - complies: a new creature added to data together with its pairs of condition and action, which
     the engine reads as it reads the wolf's
   - violates: a wolf's behaviour written as a branch of the engine, though it gives the same turns
@@ -9932,27 +9885,37 @@ The name of a condition to which the data give two directions holds the word of 
 *Rationale:* a program is the player's long work, so one gone element costs the rule that holds it and not the program, and it stays where it was under the name the player knows, which shows what to mend. The rule is passed over, as one outside the repertoire is, because the program no longer says all the player meant by it. The element holds a name and nothing else, so the game state keeps no unchecked piece of an old document and later versions need nothing to show it. Accepted with it: no revival, the player putting the element back by hand; a rule group whose condition holds such an element stops whole; one broken rule keeps its whole group from being copied.
 *Rejected:* the same with no name — the author of a change writes nothing, but the player does not know what stood there; for the form of the element, for its life under an edit, for its name and for no revival, what was weighed is unknown; for the word of a direction in the name, what was weighed is unknown; a rule or a rule group copied together with the element — the check of a program would have to change, and the player has two broken places in place of one.
 
+
+### D-992 — Which actions and conditions does a camp program hold?
+
+A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other. Of these the player picks what the player has discovered, a map run going on narrowing nothing of it, in the groups of the pick (D-290) that hold any of them, and the rest of the game's actions and conditions does not stand in the pick, greyed or otherwise. „+ reguła” writes „Zawsze” with the first discovered of these actions in the order above, standing inactive where none is discovered, and a condition suggests (D-988) only these actions.
+
+The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds. „Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes.
+
+The load of a saved game state refuses, whole, a document with a camp program that holds an action or a condition outside these lists, though the game's data hold it (D-213). The reader of D-206 keeps such an element in its place as one that does not work in this version (D-547), under its name, though it works in a map program.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
+- **Verification:** No invariant and no test checks that the stock reads the chest and „Czas palenia ogniska” the campfire of the camp.
+- **Origin:** none
+
+*Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546).
+*Rejected:* also „Napraw”, „Naostrz”, „Załataj” and the four „Zaklnij” — they act on what the character wears and has in the backpack, and at the camp there is no backpack, so each needs rules of its own; the game leaving in the chest, by itself, what the lists „Zabierz” of the characters in earning loops name — the player does not see why a character starves beside berries; for the group „Skrzynka”, for „+ reguła” with no action discovered, and for a saved camp program with an action or a condition outside the lists, what was weighed is unknown.
+
+
 ## Programs: ownership, names and the copy
 
 Who owns a program, how programs are named, listed and picked, and what becomes of the copy a map run uses.
 
 ### D-164 — Who owns a program?
 
-Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included, and that during a manual map run the player can switch the character to another program, the map run going on with a fresh copy of that program. A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program; saving a copy over a program that changed since the copy was taken from it or last saved into it is announced, never blocked. A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop, never in an earning loop already running.
+Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start, except that a map run restart carries on the copy of the map run it replaces as it is, its unsaved changes included, and that during a manual map run the player can switch the character to another map program, the map run going on with a fresh copy of that program. A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program; saving a copy over a program that changed since the copy was taken from it or last saved into it is announced, never blocked. A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop, never in an earning loop already running.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: saved-program-edit · copy-save. tests: the programs standing as one
-  list of the game state, from which a character's send or earning loop takes its program, by
-  default the one the character used last; a manual map run and an earning loop carrying out a copy
-  taken at their start, a restart carrying on the copy of the map run it replaces with its unsaved
-  change, and a switch during a manual map run going on at the same seed and minute with a fresh
-  copy of the other program; a change made during a map run going into the copy and reaching the
-  program only by „Zapisz w programie” or „Zapisz jako nowy program”, and dropped by „Porzuć
-  zmiany” or a switch; a save over a program that changed announced and done at once; a program
-  edited and the acts of the list made outside a map run and during one, and a send and a switch
-  taking the program as it then stands.
+- **Verification:** invariants: saved-program-edit · copy-save.
 - **Origin:** none
 
 *Rationale:* a saved program serves every character. A program carried out live would reset the streaks of characters in an earning loop and move them in the middle of a map run at every fix; locking a program that has copies would close exactly the programs in use, since copies live for hours. Programs are the player's work, not the character's, so a character's death does not touch them. A fix made in the copy during a map run zeroes the streak of that character alone. A fix made after a death and tried by a restart on the same seed is the basic rhythm of tuning a program, so a restart keeps the copy with its unsaved fix; a switch to another program lets the player try another program on the same seed without ending the map run.
@@ -9960,17 +9923,12 @@ Programs belong to the player, as one list shared by all characters; a character
 
 ### D-165 — How does the game state tell one program from another?
 
-Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included. Each record of the game state that names a program — the program the copy of a map run belongs to, the program a character used last, the program picked for a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number. A judging the browser remembers for a character, a program and a map (D-441) names its program by that number too, so the judging of a deleted program stands beside no other program.
+Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included. Each record of the game state that names a program — the program the copy of a map run belongs to, the map program and the camp program assigned to a character, the program with which a character last entered a map and the program the firing counts stand beside after „Zakończ” — names it by that number. A judging the browser remembers for a character, a program and a map (D-441) names its program by that number too, so the judging of a deleted program stands beside no other program.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: each created program, an appended one included, taking one more than the
-  number the game state gave last, and a deleted program's number never given again; the program
-  the copy belongs to, the program a character used last, the program picked for it, the program
-  entered with last, the program the counts stand beside after „Zakończ” and the program of a
-  judging the browser remembers recorded by that number, the judging of a deleted program standing
-  beside no other.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a rename changes no record that names a program, and a deleted program's number comes to mean no other program, so a record left naming it finds no program. The name a copy keeps once its program is deleted stands in the copy's heading and names no program. Counting up keeps the number out of the simulation's randomness, as it does for characters (D-56). A later change of how programs are told apart would touch every record naming one and, once the game state is saved, saved games.
@@ -9978,22 +9936,15 @@ Each program of the player carries a number the game gives it when the program i
 
 ### D-166 — Where does the player see the player's programs and pick the one to edit?
 
-The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone.
+The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone. Above the editor of a camp program stands at all times, in place of that sentence, one that says that the characters do not work at the camp yet and that the program is to act after one of the next changes of the game.
 
-On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list. The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program, whose saved content the player reads and changes on Programy.
+On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other map programs in the order of their list. The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program, whose saved content the player reads and changes on Programy.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: Programy holding the list of the player's programs and a panel showing
-  the program picked there, by the list or by the address; that program always a saved one, with
-  „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” above the editor while a map run goes on,
-  is paused or has ended and waits, and „Przełącz postać na ten program” on the screen of a map run
-  alone; the program panel of the screen of a map run showing the copy, its select list holding at
-  its top the program the copy belongs to under its name, with „ — niezapisane zmiany” while the
-  copy has unsaved changes, and below it the other saved programs in their order, that program
-  standing once and shown as the copy alone, after „Usuń” of the program shown too. For where the
-  list and the editor stand on Programy, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks where the list and the editor stand on Programy. An
+  agent compares a change with that part:
   - complies: in the computer layout the list of programs in the left column of Programy and the
     program editor in the right one; in the phone layout the list of programs with the program
     editor under it
@@ -10002,11 +9953,13 @@ On the screen of a map run the program panel shows the copy, and its select list
 - **Origin:** none
 
 *Rationale:* the player writes a program outside a map run on a screen of its own, and during a map run one list reaches both the program the character plays and the other saved programs, that program first as what the map run carries out, and once: to the player it is the program the player picked, and two positions of one program would ask the player to tell them apart. An address on Programy always names a saved program. Accepted with it: a fix made on Programy reaches a waiting map run only if the player switches the character, which sets the streak to zero; a saved change of a program does not reach the copy of the map run going on, so editing a saved program touches neither the copy nor the streak nor the counters; and during a map run the player reads and changes the saved content of the program the character plays on Programy alone, and renames or deletes that program there alone. Programy keeps two columns, the list and the editor, and the editing of a rule takes the place of the list of rules in the editor (D-288), so the editor opens it in one way on both screens; Programy did not lack width when this was chosen (2026-11-08), so the editing takes the area of the editor there for the one way, not for width.
-*Rejected:* a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; the copy on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor; on the screen of a map run, the program the character plays at its place in the order of the list, not at the top — the player looks for the program played in a long list, and a program deleted during a map run has no place in that order, so it would stand at the top all the same, as an exception; two positions for the program the character plays, the first under a name without the word „kopia”, such as „Las — w tym przejściu” — the player still sees one program twice and has to grasp the difference.
+*Rejected:* for the sentence above the editor of a camp program, no cost to the product known; a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; the copy on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor; on the screen of a map run, the program the character plays at its place in the order of the list, not at the top — the player looks for the program played in a long list, and a program deleted during a map run has no place in that order, so it would stand at the top all the same, as an exception; two positions for the program the character plays, the first under a name without the word „kopia”, such as „Las — w tym przejściu” — the player still sees one program twice and has to grasp the difference.
 
 ### D-167 — What can the player do with the list of programs?
 
-The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”. „Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list, named as D-169 gives, and opens it, as „Nowy program” opens the program it makes; no line tells its result. A program left alone on the list stays there, „Usuń” leaving it in place.
+The list of programs offers „Nowy program”, right after it „Nowy program obozowy” once the player has discovered an action of a camp program (D-992), „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new map program holds one empty rule group named „Grupa 1”, whose condition is „Zawsze”. „Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list, named as D-169 gives, and opens it, as „Nowy program” opens the program it makes; no line tells its result. The last map program stays on the list, „Usuń” leaving it in place, while the list may hold no camp program at all.
+
+A new camp program holds that rule group with the rule „Sytość poniżej 30 → Zjedz — Jagoda”, which the player can change or delete. Where the player has not yet discovered that condition, that action or that item, the group is empty, and the rule does not come into it later by itself.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -10014,8 +9967,8 @@ The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę�
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* a new program starts as a new game's program does, with a place for its first rule (D-91). A list that keeps one program at least leaves the editor a program to show and a character a program to enter a map with. „Kopiuj” makes a variant of a program where the player keeps the programs, so the player tries the variant without spoiling the program it comes from: Mariusz, after a walk through the game on 2026-12-06, remarked „Nie ma możliwości zrobienia kopii programu z ekranu programów.”, while the copy of a map run saved as a new program makes a variant only from a map run. The program „Kopiuj” makes takes the saved content, stands at the end of the list as a new program does and opens at once, so the player changes it next, and the two buttons that add a program stand together, „Usuń” staying last. „Zacznij od nowa” (D-402) and „Przywróć poprzedni zapis” (D-544) stand on the same screen and are no acts on the list, since each changes the whole game.
-*Rejected:* a new program with no rule group, as in loop — the player would create a group before writing its first rule; deleting the last program — the list would hold no program to edit or to enter a map with; no act that copies a program, a variant still made only from a map run or by writing its rules anew — it does not meet the need the player named; the program „Kopiuj” makes standing right under the program it copies — a new place of insertion, which the list does not have; the order „Nowy program”, „Zmień nazwę”, „Kopiuj”, „Usuń”, the acts on the program picked standing together — the same cost, one line of a test.
+*Rationale:* a new program starts as a new game's program does, with a place for its first rule (D-91). A list that keeps one map program at least leaves the editor a program to show and a character a program to enter a map with; no character needs a camp program, so none is kept. The rule of a new camp program keeps a forgotten rule from stopping the work of a character beside a full chest. „Kopiuj” makes a variant of a program where the player keeps the programs, so the player tries the variant without spoiling the program it comes from: Mariusz, after a walk through the game on 2026-12-06, remarked „Nie ma możliwości zrobienia kopii programu z ekranu programów.”, while the copy of a map run saved as a new program makes a variant only from a map run. The program „Kopiuj” makes takes the saved content, stands at the end of the list as a new program does and opens at once, so the player changes it next, and the two buttons that add a program stand together, „Usuń” staying last. „Zacznij od nowa” (D-402) and „Przywróć poprzedni zapis” (D-544) stand on the same screen and are no acts on the list, since each changes the whole game.
+*Rejected:* a new program with no rule group, as in loop — the player would create a group before writing its first rule; deleting the last map program — the list would hold no program to enter a map with; for a new camp program, a ready rule for every food discovered — the program is longer and the character eats also the dried berries put aside for a map run; no act that copies a program, a variant still made only from a map run or by writing its rules anew — it does not meet the need the player named; the program „Kopiuj” makes standing right under the program it copies — a new place of insertion, which the list does not have; the order „Nowy program”, „Zmień nazwę”, „Kopiuj”, „Usuń”, the acts on the program picked standing together — the same cost, one line of a test.
 
 ### D-168 — What becomes of a map run whose copy's program the player deletes?
 
@@ -10037,7 +9990,7 @@ Deleting the program the copy of the map run belongs to leaves the map run going
 
 ### D-169 — How is a program named?
 
-The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number. A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free. A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free.
+The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number, and a new camp program „Obóz”, „Obóz 2” and on in the same way. A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free. A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free.
 
 In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”.
 
@@ -10046,33 +9999,30 @@ A program kept from the copy of a map run that the game closes (D-546) is named 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: Enter in the name field saving the name as „Zapisz” does, for „Zmień nazwę” on Programy and on the screen of a map run and for „Zapisz jako nowy program”, and saving no name the rule refuses; „Program” for the program of a new game, and „Program 2”, „Program 3” and on for a new program by the first free number, letter case ignored; a typed name trimmed, refused when empty or when another program bears it in any letter case, and taken at any length; a program that comes from another saved game state keeping its name where it is free and otherwise taking „(n)” for the smallest free n from 2; a program „Kopiuj” makes taking the name it copies with „(n)” for the smallest free n from 2, letter case ignored, so a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”; the unsaved changes of a copy kept as „{name} (z wyprawy)”, numbered where the list holds that name, and named by its program where that name can be read.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the page of a map, and two names that differ in letter case alone read there as one. A carried program is not lost for a taken name, so the names stay unique and no program goes. The name „{name} (z wyprawy)” says where the unsaved changes of a closed map run went. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
-*Rejected:* names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same; for the name of a carried program and of one kept from a copy, what was weighed is unknown.
+*Rejected:* for the name of a new camp program, no cost to the product known; names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same; for the name of a carried program and of one kept from a copy, what was weighed is unknown.
 
-### D-170 — Where does the player pick the program a character enters a map with, and which one stands there first?
+### D-170 — Which programs are assigned to a character, and where does the player assign them?
 
-The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329). The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list.
+A character has two programs assigned to it, a map program and a camp program (D-991), and the player assigns both on the screen Postać, on the select lists „Program na mapę” and „Program w obozie” of its header card (D-446), also while the character is in a map run or an earning loop, which goes on with its own copy. The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329). „Program w obozie” holds „bez programu” first, which stands there until the player picks a camp program and again once that program is deleted.
+
+The map program of a character becomes also the one with which it starts a manual map run or an earning loop, the one it is switched to during a map run and the one its copy is saved as. A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-53
-- **Verification:** tests: the select list „Program” for the character picked in the card „Wyślij na wyprawę” of the page
-  of a map, holding the player's programs in their order and handing the page the pick; the program
-  it shows, which a send takes, being the first still on the player's list of the program picked for
-  the character, kept until it is sent, the program it used last, the program it was switched to
-  included, the program with which any character last entered a map, and the first program of the
-  list.
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* the player picks the program where the character is sent from, and the program that stands first keeps a character with the program it went with last, so a send repeats the last attempt unless the player picks another. A character switched to another program during a map run used that program last, so the next send offers it.
-*Rejected:* a step after „Wejdź” for picking the program — one more move at every send.
+*Rationale:* what a character does on a map and at the camp are two behaviours of one character, so the player finds both side by side on the screen of that character. The player also picks the map program where the character is sent from, and one assignment stands in both places, so neither says something else than the other. An assignment that follows the character keeps it with the program it went with last, so a send repeats the last attempt unless the player picks another; a character switched to another program during a map run went with that one last. A character without a camp program is an ordinary case, so that list says so in words.
+*Rejected:* „Program w obozie” alone on the screen Postać — the two assignments stand in two different places; a step after „Wejdź” for picking the program — one more move at every send.
 
 ### D-171 — How does the program panel show the copy and its unsaved changes?
 
-During a map run the program panel shows the copy under the heading „{program name}”. While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive; a copy whose program is gone shows as D-168 gives. „Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last.
+During a map run the program panel shows the copy under the heading „{program name}”. While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive; a copy whose program is gone shows as D-168 gives. „Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the map program assigned to the character.
 
 No text of the game calls the program a character plays in a map run „kopia”, in any form of the word: the player reads of the program the player picked and of its unsaved changes. This is no ban of the word elsewhere: „Kopiuj” on Programy (D-167), which names no program a character plays, stays as it is.
 
@@ -10081,16 +10031,9 @@ While the editing of a rule or a rule group stands in place of the list of rules
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39 · derives from D-288
-- **Verification:** invariants: copy-save. tests: the copy shown under „{program name}”;
-  while the copy differs from its program as it was taken from it or last saved into it,
-  „Niezapisane zmiany.” under the heading and „Zapisz w programie”, „Zapisz jako nowy
-  program” and „Porzuć zmiany” active, and while it is the same, the line gone and the three buttons
-  inactive and their acts refused; „Zapisz jako nowy program” offering the first free name, after
-  which the copy belongs to the new program, which becomes the program the character used last; no
-  word of the program panel of a map run naming the program played „kopia”; the line and the three
-  buttons gone while the editing of a rule or a rule group stands and back with the list. For the role of the line
-  and for a text of the game the tests do not reach, an agent compares a
-  change with the part no test and no invariant holds:
+- **Verification:** invariants: copy-save. No invariant and no test checks the role of the line „Niezapisane
+  zmiany.” or a text of the game that the tests do not reach. An agent compares a change with that
+  part:
   - complies: „Niezapisane zmiany.” drawn in the colour of the role `warning`; a new entry of the
     chronicle about the program played that reads „Cofnięto niezapisane zmiany”; „Kopiuj” on
     Programy
@@ -10183,16 +10126,13 @@ During a map run, picking a saved program on the program panel's list opens it f
 
 ### D-384 — Which program does the program panel show when the one it showed is gone?
 
-Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list: after „Usuń” of the program shown; after „Zakończ” or „Otwarte: {mapa} →”, when the program the copy belonged to was deleted; and on Programy, when the address names a program the list does not hold (D-281). On the screen of a map run, where that first program is the one the copy belongs to, the panel shows the copy, as D-166 gives.
+Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list, and on the screen of a map run its first map program: after „Usuń” of the program shown; after „Zakończ” or „Otwarte: {mapa} →”, when the program the copy belonged to was deleted; and on Programy, when the address names a program the list does not hold (D-281). On the screen of a map run, where that program is the one the copy belongs to, the panel shows the copy, as D-166 gives.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-166 · derives from D-167 · derives from D-173 · derives from D-281
-- **Verification:** tests: the panel showing the first program of the list after „Usuń” of the
-  program shown, on Programy and during a map run, where it shows the copy when that first program is
-  the copy's, after „Zakończ” when the copy's program was
-  deleted, during the map run or on Programy after it, and on Programy when the number asked for
-  names no program. For „Otwarte: {mapa} →”, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the program shown after „Otwarte: {mapa} →”. An agent
+  compares a change with that part:
   - complies: „Otwarte: Las — głębiej →” after the copy's program „Program 2” was deleted, the
     program editor then showing „Program”, the first program of the list
   - violates: after „Otwarte: Las — głębiej →” the editor left on the deleted „Program 2”, or
@@ -10247,6 +10187,23 @@ While the game holds a map run, the check of an edit of the copy takes a resourc
 *Rationale:* a program written for one map can be sent to another, and a check that refused what the program already names would keep nothing the player does in the editor until the map run closes. The resource lies on other maps, so the rule stays worth keeping and worth copying, unlike one with an element the game no longer has (D-547). The pick lets the player pick no such target anew (D-289), so the check still guards what comes from elsewhere. Accepted with it: the check does not tell a copied rule from one written with the same resource and the same kind. The agent that advises the author of the game asked on 2026-12-27, in his name, that such an edit be kept and the rule stay in the program unchanged; he did not say it himself.
 *Rejected:* unknown
 
+
+### D-991 — What kinds of programs are there, and what does the player use each for?
+
+A program is a map program, by which a character acts in a manual map run and an earning loop, or a camp program, by which a character works at the camp. The player picks the kind when making the program, with „Nowy program” or „Nowy program obozowy” (D-167), it never changes afterwards, and a program „Kopiuj” makes is of the kind of the program it copies. Both kinds stand on one list in the order in which they were made, with the mark „obóz” beside the name of a camp program.
+
+A camp program enters no manual map run and no earning loop, is judged on no seeds (D-439) and is no program to switch the character to during a map run, and a map program is not assigned to a character for the camp.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-164
+- **Verification:** No invariant and no test checks that a character works at the camp by its camp program.
+- **Origin:** none
+
+*Rationale:* a program of a map and one of the camp ask of different things and take different actions, so a program of one kind would do nothing useful in the place of the other. One list keeps all the player's programs in sight in one place, and the mark tells the two apart there. The kind stands from the start because the picks of the editor, the conditions' numbers and the trip plan rest on it; a program that changed its kind would keep parts it may not hold.
+*Rejected:* a list of its own for the camp programs — a second screen to watch over.
+
+
 ## Trip plan, chest and items
 
 How items go into a map run and out of it, the trip plan, the chest and what a map run pays or takes.
@@ -10298,21 +10255,15 @@ Of the pieces of a kind kept piece by piece that a list names, „Zabierz” tak
 
 ### D-180 — Where does the player arrange the trip plan?
 
-The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”. Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list. The page of a map shows what of the plan enters (D-329).
+The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”. Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list. The page of a map shows what of the plan enters (D-329).
 
 The collapser of the section (D-500) folds it and unfolds it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-166 · derives from D-173 · derives from D-179 · derives from D-500
-- **Verification:** tests: the section „Plan wyprawy” on Programy between the program's name and
-  its rules, folded to a line of each position's item icon and count with „Zabierz” and „Wynieś”,
-  and unfolding to the two lists by the collapser that starts the row of the section, before its
-  heading; each position's item select list, number field, buttons that move
-  it up and down and „Usuń”, and a button that adds an item to each list; the line „Wejdzie: …” for
-  the picked character on the page of a map, giving what of the plan enters. For the texts of the move
-  buttons and the text and place of the add button, an agent compares a change with the part no
-  test holds:
+- **Verification:** No invariant and no test checks the texts of the move buttons and the text and place of the
+  add button. An agent compares a change with that part:
   - complies: the move buttons of a position reading „↑” and „↓”, and „Dodaj przedmiot” standing
     below the last position of each list
   - violates: „Dodaj przedmiot” standing above its list, or the move buttons of a position reading
@@ -10320,7 +10271,7 @@ The collapser of the section (D-500) folds it and unfolds it.
 - **Origin:** none
 
 *Rationale:* The plan stays with the program the player writes, and the screen of a map run is for watching it act. The page of a map shows for the picked character what of the plan enters, and shows it always, also when the whole plan enters, so that a player with a full chest sees what will enter. Accepted with it: the plan of the copy is not changed during a map run, and one more line „Wejdzie: …” in the card „Wyślij na wyprawę”.
-*Rejected:* the section under the rule groups, and on the screen of a map run — it takes the space of what the player watches, and with a long program the plan is reached only by scrolling; the plan in the headquarters character row; the line „Wejdzie: …” on the page only when less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters.
+*Rejected:* for a camp program, which has no trip plan (D-182), no cost to the product known; the section under the rule groups, and on the screen of a map run — it takes the space of what the player watches, and with a long program the plan is reached only by scrolling; the plan in the headquarters character row; the line „Wejdzie: …” on the page only when less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters.
 
 ### D-181 — Which entries does a trip list accept?
 
@@ -10348,19 +10299,16 @@ The game accepts an item once on each trip list, and the same item can stand on 
 
 ### D-182 — What trip plan does a new program hold?
 
-The program of a new game and a newly created program have both trip lists empty.
+The program of a new game and a newly created map program have both trip lists empty, and a camp program has no trip plan.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-91 · derives from D-167 · derives from D-179
-- **Verification:** tests: a newly created program with both trip lists empty. For the program of a
-  new game, an agent compares a change with the part no test holds:
-  - complies: the program of a new game showing „Plan wyprawy: pusty” on Programy
-  - violates: a new game whose program takes sticks or berries on its take list
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* The first plan belongs to the player, and before an item is discovered the chest is empty as well; the tests of the predecessor game held an empty plan for a fresh game. Accepted with it: before the first item is discovered the plan cannot be arranged at all.
-*Rejected:* unknown
+*Rationale:* The first plan belongs to the player, and before an item is discovered the chest is empty as well; the tests of the predecessor game held an empty plan for a fresh game. Accepted with it: before the first item is discovered the plan cannot be arranged at all. A character that works at the camp goes nowhere and carries nothing out, so a plan of its program would name nothing.
+*Rejected:* unknown; for a camp program, no cost to the product known
 
 ### D-183 — What happens to carried items when the player stops a run or completes with items outside its plan?
 
@@ -10585,11 +10533,7 @@ the chosen program survives every seed.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-490
-- **Verification:** tests: an earning loop starting on a map its character completed with a program that dies; one game minute of an earning loop for each
-  whole real minute, in the balance data, the open game and the catch-up, the pace of the game state
-  reaching none of it, and a manual map run passing its multiple of game minutes at each pace; the
-  next map run of an earning loop starting at once after a completion or a death a resurrection
-  covers, with its own number and seed.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* solving a map is a puzzle and may be fast-forwarded; earning is income and goes with the
@@ -10606,34 +10550,27 @@ than the player's first completion establishes.
 
 ### D-240 — When and how is the time away computed?
 
-The catch-up takes place when the player returns and advances the missed game minutes, taking the
-characters one at a time, each to the end, in the order of the player's list of characters.
-Characters meet only at the borders of map runs and at the account's resurrection: an item
-reaches the chest when a map run completes, and the next map run takes what it finds there; when the
-chest has room for one character's loot only, the character earlier on the list takes it; the death of each character finds the uses of the resurrection and the clock of their return as the characters earlier on the list left them, so with one use left for two deaths the character earlier on the list takes it, even when it died later in real time, and a clock that a death settled earlier on the list started does not move back.
+The catch-up takes place when the player returns and advances the missed game minutes of all the
+characters together, one game minute after another, within each game minute the characters in the
+order of the player's list, as in the open game (D-242). Each character finds in the chest what the
+game minutes before and the characters earlier on the list left there. Of two deaths for the last
+use of the resurrection the earlier in real time takes it, and in one game minute that of the
+character earlier on the list.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-07 · derives from D-22
-- **Verification:** invariants: catch-up-state. tests: the catch-up running when a loaded game comes
-  back, taking the characters one at a time, each to the end, in the order of the list; an item
-  reaching the chest at a completion and the next map run of another character taking it from there;
-  the last room of the chest going to the character earlier on the list, and one use of the resurrection left for two deaths going to the character earlier on the list though it died later in real time, the death of each character finding the uses and the clock as the characters earlier on the list left them, and a clock started by a death settled earlier not moving back.
+- **Relations:** derives from D-07 · derives from D-22 · derives from D-242
+- **Verification:** invariants: catch-up-state.
 - **Origin:** none
 
 *Rationale:* nothing has to run while no browser is open, so the catch-up needs no server of its own.
-Characters that meet only at the borders of map runs make several characters several independent
-computations rather than a schedule, so the catch-up stays cheap arithmetic, and the order of the
-player's list of characters becomes a contract, at the resurrection as at the chest; a handover between map runs going on at once would need a schedule
-and lose that. Accepted with it: the report may show a character lower on the list losing everything
-earlier in real time than a character higher on it died with the last use of the resurrection, and a
-character whose uses of the resurrection or the clock of their return another's turn reaches is outside
-`catch-up-state`.
+Characters meet at the chest and at the resurrection, one taking what another brought, so time away
+gives what the open game would have given. Accepted with it: the catch-up after a long absence takes
+longer to compute, and its time has to be measured.
 *Rejected:* the simulation running on a server — there is nothing to compute while no browser is
-open; characters meeting inside map runs — needs a schedule and loses the cheap catch-up; the
-last use of the resurrection going to the character that died first in real time — it needs the
-characters passed game minute by game minute together, the chest divided in the order of time and a longer catch-up
-after a long absence, the way this decision refuses.
+open; the characters taken one at a time, each to the end — a character would find in the chest what
+another brought there only later, and the last use of the resurrection would go to a character that
+died later than another.
 
 ### D-241 — How does the game state hold earning loops?
 
@@ -10650,21 +10587,7 @@ on: the function that reaches its end deals with that end at once.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-56 · derives from D-164
-- **Verification:** invariants: loop-practice-payment. tests: the earning loops held by character
-  number beside a manual map run of another character, at most one for a character, each with
-  exactly the content of the program taken at its start, its map run going on, the number of that
-  map run, the count of its completions and the practice gathered since the last „Odbierz”, also as
-  a saved game state admits them; an edit or a deletion of the program leaving the content an
-  earning loop holds, in its later map runs too; the open game and the catch-up dealing with the end
-  of an earning loop's map run at once, the state the browser view holds after a reading or a load holding
-  the next map run, and a load refusing an earning loop whose map run has ended; an earning loop
-  starting with no map run completed in a row and a loop record of 0, a completion raising the
-  number in a row and the loop record only where it passes it, a death that does not stop the
-  earning loop, covered by a use of the resurrection or of a character with no practice, setting
-  the number in a row back to zero and leaving the loop record, in the open game and in the
-  catch-up alike, the next earning loop after a stop by a death or by the player starting from 0 and
-  0, and both numbers going through a save and a load, a load refusing a number in a row above the
-  loop record or a loop record above the map runs completed.
+- **Verification:** invariants: loop-practice-payment.
 - **Origin:** none
 
 *Rationale:* the shape itself gives a character one earning loop, and the manual map run stays as
@@ -10706,19 +10629,15 @@ minute the characters in the team's order, however many game minutes it brings; 
 first completion of the manual map run that the reading brings are settled after those game minutes,
 at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it.
 
+The open game and the catch-up pass the game minutes of earning loops through one shared computation.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239
-- **Verification:** invariants: catch-up-minutes · catch-up-death-moment. tests: in the open game,
-  earning loops going by the browser's date and not by the elapsed time of the manual map run, on a
-  loop clock apart from the game state that counts whole game minutes, each as long as the balance
-  data gives, takes its new value before the result reaches the game state, is set to the reading
-  when no earning loop stands and to a reading before it with no game minute passed; a death in an
-  earning loop settled at its game minute's own moment in the open game, the same in calls of any
-  size; the open game passing the game minutes of a reading one after another, within each game
-  minute the characters in the team's order, the same in calls of any size; the death of the manual
-  map run settled at the reading, after the earlier death in an earning loop took the last use of the resurrection. For the first completion of the manual map run that a reading brings, an agent
-  compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
+  test checks that the first completion of the manual map run a reading brings is settled after the
+  game minutes of the earning loops, nor that the open game and the catch-up share one computation.
+  An agent compares a change with the first of these parts:
   - complies: a reading that passes game minutes of earning loops and brings the first completion of
     a map by the manual map run settling that completion after those game minutes, at the reading,
     so a death in those game minutes finds the uses of the resurrection as the completion had not yet returned one
@@ -10734,15 +10653,15 @@ state stays the very same value, as D-04 and the saving of D-207 want. Whole rea
 at one place on the clock however the span is read, so the clock of the returns, when a death during an absence starts it, runs from that death's own moment, and the uses left can cover a further death the same night, with real
 time passed in as an argument (D-04) keeping the earning loop, the catch-up and the renewal of a
 resurrection on one footing. Passing the open game minute by minute keeps
-`minute-span-split` true for every split, two earning loops reaching one chest included. Accepted
-with it: a character reaching the chest or the resurrection in the open game can differ from the
-catch-up, where the characters go one at a time (D-240), which `catch-up-state` leaves outside its
-words.
+`minute-span-split` true for every split, two earning loops reaching one chest included. One shared
+computation gives the open game and the catch-up the same result by its making, and a computer that
+slept catches up as fast as a player who returns.
 *Rejected:* the elapsed measure of a manual map run for earning loops — it would need a claim about
 sleep; a carry of milliseconds in the game state — a new game state at each reading, against D-04
 and D-207; the clock's value in the game state, written at each whole game minute — it duplicates the
-save time and leaves two moments to say where absence starts; the catch-up in lock-step — D-240 names
-it as a breach; the open game one character at a time in a reading of several game minutes — the
+save time and leaves two moments to say where absence starts; a fast
+computation for the catch-up after a load alone — two ways that have to give the same, held together
+by tests alone; the open game one character at a time in a reading of several game minutes — the
 split of a span would change who gets the chest, and `minute-span-split` would need an exception.
 
 ### D-243 — How does the player start an earning loop?
@@ -10750,8 +10669,7 @@ split of a span would change who gets the chest, and `minute-span-split` would n
 The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while
 the character picked there may run one (D-490), and takes the program of that
 character's list „Program”, which its click first judges anew (D-439). For that list the start counts as a send:
-the program becomes the one the character used last and the one with which a character last entered
-a map, and the pick of the program for that character clears. A character in an earning loop takes no pick in that card (D-329),
+the program becomes the map program assigned to the character (D-170) and the one with which a character last entered a map. A character in an earning loop takes no pick in that card (D-329),
 and the player stops the earning loop first.
 
 The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment,
@@ -10764,18 +10682,7 @@ and a second click starts the earning loop.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-170 · derives from D-239 · derives from D-490
-- **Verification:** tests: „Puść w pętlę” standing in the card „Wyślij na wyprawę” beside „Oceń na 12 ziarnach”, with the program the list „Program” shows for the picked character; its
-  click judging that program on the map of the page first, and starting the earning loop at once
-  where the judging solves all twelve seeds, or gives each seed the same row as a result of the
-  button of a judging that stands in the card, a result an earlier „Puść w pętlę” left
-  there being none; otherwise the new result in the card, „Na {k} z 12 ziaren program mapy
-  nie rozwiązuje.” above the button in `warning`, the button reading „Puść mimo to”, and the second
-  click starting the earning loop with no new judging, the player staying on the page; the second
-  click gone where another program is picked, a new judging is made or the player leaves the page,
-  and kept where the chest or the time changes alone; the start making that program the one the
-  character used last and the one with which a character last entered a map, and clearing the
-  pick of the program for that character; a character in an earning loop taking no pick in the card and a send and a
-  start refused for it, while another character stays pickable with its buttons active.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character goes to earn from the place it is sent from, on the program it already
@@ -10911,33 +10818,10 @@ where it is zero.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-39 · derives from D-240
-- **Verification:** invariants: loop-practice-payment. tests: one line for each character that had
-  an earning loop, a later earning loop of a character whose earning loop a death stopped opening a
-  line of its own; each line in the card of its character on Siedziba, under the character's own
-  lines, with no name before it, the line of an earning loop a death stopped before a later line of
-  the same character; the lines of earning loops a death stopped in `danger`, naming no practice
-  and with no „Odbierz”, with the game minutes the catch-up passed, or with no minutes for a stop in
-  the open game, also on a line that held minutes of an earlier return, and with the generation;
-  the others with the game minutes the catch-up passed, the character's own signed change of the
-  chest, the practice waiting and „Odbierz” in `positive` beside it, drawn as the button of the kind `positive`, which opens no screen, what is
-  empty left out, and „ · wskrzeszenie zużyte” where a resurrection covered a death in the
-  catch-up; the row above the tabs of Siedziba while the report holds a line, with the sentence counting the
-  loops that stopped and those that went on, declined by each count, a part of zero left out, „Bez
-  ciebie” only where every line is one of a return, in `danger` where a loop stopped and in
-  `positive` otherwise, „Skrzynka jest pełna.” after it where the chest is full, and one „Zamknij”
-  emptying the whole report; no such row with no line; the practice waiting read from the
-  character's own earning loop, its map run going on included, whenever the report is drawn, gone
-  with its button after „Odbierz” and back when the earning loop gathers more; the report in the
-  game state, surviving a reload, a further return adding to it, the report opening from one whole
-  game minute of the catch-up and at a stop in its first game minute; the report hidden on the
-  screen of a manual map run and on Postać and read on reaching Siedziba; the loop record at the end
-  of the line of an earning loop that goes on, after its other parts, as „ · najdłużej bez śmierci:
-  {n} przejść z rzędu” with „przejście” declined by the number, read from that character's earning
-  loop at each drawing, and none at zero, at a character with no earning loop or on a line of an
-  earning loop a death stopped. For the roles of the lines that went on and of the sentence of a full
-  chest, for a later earning loop of a character whose earning loop „Zatrzymaj” stopped, and for the
-  role of the loop record and what stands beside it, an agent compares a change with the part no
-  invariant and no test holds:
+- **Verification:** invariants: loop-practice-payment. No invariant and no test checks
+  the roles of the lines that went on and of the sentence of a full chest, a later earning loop of a
+  character whose earning loop „Zatrzymaj” stopped, or the role of the loop record and what stands
+  beside it. An agent compares a change with that part:
   - complies: the lines of earning loops that went on in `text`, the loop record at their end
     included, and „Skrzynka jest pełna.” in `warning`; „Zatrzymaj” leaving the character's line
     open, so the next return of a later earning loop of that character adds to it
@@ -10956,7 +10840,8 @@ The chest is the team's, so its sentence stands once, in the row of the report. 
 decides whether a player comes back, so the report shows all the practice waiting, the map run going
 on included, beside a button that pays it.
 In the game state the report outlives a reload between the return and the reading. Each character
-counts its own change, which the catch-up taking characters one at a time gives. A line that closes
+counts its own change, which the catch-up gives by adding up what that character alone took and
+brought at the ends of its map runs. A line that closes
 at the death that stops its earning loop keeps both a right {m} and the return of a later earning
 loop. {m} in the line of an earning loop that a death stopped after a return is what the earning
 loop did in the catch-up before it stopped, not the time since the save. An earning loop a death
@@ -11000,13 +10885,17 @@ bound on them. It runs on its own after each load of a game state, the unsaved g
 memory (D-211) included: after a sign-in, after a reload of the page, after a save lost to another
 browser's (D-209) and after a sign-in to the same account with that unsaved game state.
 
+The catch-up of 12 characters over 30 days takes at most 5 seconds on the computer of the product's
+owner, in Node, and work that does not fit in that returns to the human with the measurement and a
+question instead of raising the limit by itself.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-212 · derives from D-240
-- **Verification:** invariants: catch-up-minutes. tests: the catch-up running on its own after the
-  load the page makes when it opens with a session. For the catch-up after a sign-in, after a save
-  lost to another browser's and after a sign-in with the unsaved game state kept in the page's
-  memory, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: catch-up-minutes. No invariant and no test checks the
+  time the catch-up takes, nor that work over the limit returns to the human, nor its running after a sign-in, after a save lost to another browser's
+  and after a sign-in with the unsaved game state kept in the page's memory. An agent compares a
+  change with the part about its running:
   - complies: the tab that lost to another browser's save loading that save and then catching up; a
     sign-in to the same account with the state kept in the page's memory catching up from that
     state's save time
@@ -11023,12 +10912,17 @@ game minute of the save, and a map run ended by a completion or a death staying 
 its end. The predecessor game bounded the catch-up, and this departs from it. Accepted
 with it: after many months the page stands for some seconds per character, longer on a telephone and
 on longer map runs, and a clock moved by years gives progress in the player's own game, which D-07
-accepts. The seconds rest on a measurement of one character in an earning loop over a window of 30
-days, the median of 5 repeats: from 0.001 ms for a game minute, on short map runs ended by death,
-to 0.011 ms on „Las — głębiej” with fights with the wolf. No earning loop in it ran the whole 30 days, since
-the catch-up of an earning loop ends at a death that takes the character's practice, so the seconds after many
-months are those of an earning loop that does not die, which no earning loop measured was. A bound can be added later, once the game has matured.
-*Rejected:* a bound of 7 days, the rest lost; a bound of another number.
+accepts. The seconds rest on a measurement of the catch-up in Node 24 on the computer of the
+product's owner, the median of 5 repeats, made by the product's own people and with a record not
+open to a reader of the repository. One game minute of one character took from 0.005 ms to 0.015 ms,
+the longest in the shortest span measured, 8 hours. The catch-up of 12 characters over 30 days took
+1.3 s on „Las” and 1.9 s on „Las — głębiej”, where deaths stopped all but two loops and all but one
+before the end, and 3.5 s and 4.8 s with uses of the resurrection that never ran out, so that no loop
+stopped. The limit keeps a long absence from becoming a page that stands for half a minute, and work
+that makes a game minute dearer meets it as a question and not as a slow game. A bound of the missed
+game minutes can be added later, once the game has matured.
+*Rejected:* a bound of 7 days, the rest lost; a bound of another number; the time of the catch-up
+measured with no limit on it — a slow version, a page standing for 26 seconds, would do.
 
 ### D-248 — What is the save time?
 

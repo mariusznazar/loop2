@@ -1,7 +1,8 @@
 /**
  * The list of programs on the screen Programy (D-165, D-166, D-167, D-169), in its React form: the
- * player's programs in the list's order, each a link to its address with the chosen one marked, and
- * under them „Nowy program”, „Kopiuj”, „Zmień nazwę” and the destructive „Usuń” of the chosen program,
+ * player's programs of both kinds in the list's order, each a link to its address with the chosen one
+ * marked and „obóz” beside the name of a camp program (D-991), and under them „Nowy program”, „Nowy
+ * program obozowy” where the page offers it, „Kopiuj”, „Zmień nazwę” and the destructive „Usuń” of the chosen program,
  * then the saved game's controls (`saved-game-controls.tsx`, D-402), with the name field under those
  * where „Zmień nazwę” opened it. The page holds the reset's state and gives it through `props.reset`.
  * The page holds the list behind one boundary,
@@ -16,8 +17,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { programName } from "../sim/programs.js";
-import type { ProgramId, SavedProgram } from "../sim/types.js";
+import { isLastMapProgram, programName } from "../sim/programs.js";
+import type { ProgramId, ProgramKind, SavedProgram } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { NAME_MESSAGES } from "./program-head.js";
@@ -35,6 +36,8 @@ export type ProgramListProps = {
   programs: readonly SavedProgram[];
   /** The program the page gives marked, the one its address names; null marks none. */
   chosenId: ProgramId | null;
+  /** Whether „Nowy program obozowy” stands: the player knows an action of a camp program (D-167); left out, it does not. */
+  offersCamp?: boolean;
   /** The reset of the game; left out or null, the list draws no reset control. */
   reset?: ResetView | null;
   /** The restore of the previous save (D-544); left out or null, the list draws no restore control. */
@@ -42,13 +45,13 @@ export type ProgramListProps = {
 };
 
 export type ProgramListOptions = {
-  /** Called when the player asks for „Nowy program”. */
-  onCreate: () => void;
+  /** Called with the kind of the program when the player asks for „Nowy program” or „Nowy program obozowy”. */
+  onCreate: (kind: ProgramKind) => void;
   /** Called with the chosen program's number when the player asks for „Kopiuj” (D-167). */
   onCopy: (programId: ProgramId) => void;
   /** Called with a name the name rule takes, when the player saves „Zmień nazwę”. */
   onRename: (programId: ProgramId, name: string) => void;
-  /** Called when the player asks for „Usuń” of the chosen program, only while the list holds more than one. */
+  /** Called when the player asks for „Usuń” of the chosen program, never for the last map program. */
   onDelete: (programId: ProgramId) => void;
   /** The acts of the saved game's controls, which the list passes on to them. */
   savedGame: SavedGameActs;
@@ -84,7 +87,7 @@ function ProgramListView({
   const reset = props.reset ?? null;
   const restore = props.restore ?? null;
   const chosen = programs.find((saved) => saved.id === chosenId);
-  const onlyOne = programs.length <= 1;
+  const lastMap = chosen !== undefined && isLastMapProgram(programs, chosen);
   const [naming, setNaming] = useState<Naming | null>(null);
   const [namedFor, setNamedFor] = useState(chosenId);
   const renameButton = useRef<HTMLButtonElement>(null);
@@ -131,7 +134,7 @@ function ProgramListView({
   }
 
   function remove(): void {
-    if (chosen === undefined || onlyOne) return;
+    if (chosen === undefined || lastMap) return;
     onDelete(chosen.id);
   }
 
@@ -145,13 +148,25 @@ function ProgramListView({
               href={screenAddress({ kind: "program", programId: saved.id })}
               aria-current={saved.id === chosenId ? "page" : undefined}
             >
-              {saved.name}
+              <span className="program-list-name">{saved.name}</span>
+              {saved.kind === "camp" ? (
+                <>
+                  {" "}
+                  <span className="program-list-kind">obóz</span>
+                </>
+              ) : null}
             </a>
           </li>
         ))}
       </ul>
       <div className="program-actions">
-        <ReactButton text="Nowy program" onClick={() => onCreate()} />
+        <ReactButton text="Nowy program" onClick={() => onCreate("map")} />
+        {props.offersCamp === true ? (
+          <ReactButton
+            text="Nowy program obozowy"
+            onClick={() => onCreate("camp")}
+          />
+        ) : null}
         <ReactButton
           text="Kopiuj"
           disabled={chosen === undefined}
@@ -168,7 +183,7 @@ function ProgramListView({
         <ReactButton
           text="Usuń"
           kind="destructive"
-          disabled={chosen === undefined || onlyOne}
+          disabled={chosen === undefined || lastMap}
           onClick={remove}
         />
         <SavedGameControls reset={reset} restore={restore} acts={savedGame} />

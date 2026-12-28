@@ -100,6 +100,7 @@ export function resetByScope(
       {
         id: nextProgramId,
         name: FIRST_PROGRAM_NAME,
+        kind: "map",
         program: emptyProgram(),
         contentRevision: 0,
       },
@@ -140,10 +141,9 @@ export function resetByScope(
       team,
       programs,
       nextProgramId,
-      pickedPrograms:
-        scope.characters || scope.programs ? {} : state.pickedPrograms,
-      lastUsedPrograms:
-        scope.characters || scope.programs ? {} : state.lastUsedPrograms,
+      mapPrograms: scope.characters || scope.programs ? {} : state.mapPrograms,
+      campPrograms:
+        scope.characters || scope.programs ? {} : state.campPrograms,
       lastEnteredProgram: scope.programs ? null : state.lastEnteredProgram,
       understanding,
       knowledgeSeen: scope.discoveries

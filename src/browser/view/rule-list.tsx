@@ -44,7 +44,9 @@ import { causeOf } from "./rule-fault.js";
 import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
+import { useProgramKind } from "./program-kind.js";
 import { useRuleDrag } from "./rule-drag.js";
+import { addedRuleAction } from "./rule-picks.js";
 import {
   pickMarks,
   useAmberMark,
@@ -336,6 +338,9 @@ export function RuleListView({
     onCommit(next, move);
   }
 
+  const programKind = useProgramKind();
+  // What „+ reguła” starts from; a camp program of a player who knows no action of the camp has nothing.
+  const firstAction = addedRuleAction(state, programKind);
   const drag = useRuleDrag({ program, root, commit });
   const amber = useAmberMark(state, program, folded, signs);
 
@@ -370,7 +375,8 @@ export function RuleListView({
   }
 
   function add(group: RuleGroup): void {
-    const next = addRule(program, group.id);
+    if (firstAction === null) return;
+    const next = addRule(program, group.id, firstAction);
     if (next === null) return;
     const id = program.nextRuleId;
     commit(next, [`rule:${id}:open`, `group:${group.id}:add`]);
@@ -409,7 +415,7 @@ export function RuleListView({
     drag,
     track,
     onOpen,
-    edits: { add, toggleFold },
+    edits: { add, adds: firstAction !== null, toggleFold },
   };
 
   return (

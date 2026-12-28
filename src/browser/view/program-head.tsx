@@ -10,8 +10,10 @@ import { HINTS, NAME_PLACE, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
+  isLastMapProgram,
   programById,
   programHasChangesCopyLacks,
+  programsOfKind,
 } from "../sim/programs.js";
 import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
 import { copyProgramName } from "./chronicle-entries.js";
@@ -33,6 +35,7 @@ import {
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
 import { useDescribed } from "./rule-editing.js";
+import { CAMP_NOT_YET_SENTENCE } from "./team-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The name of the copy's section for the tutorial: the element the step of the changed copy lights up while the line „Niezapisane zmiany.” stands (D-482). */
@@ -71,14 +74,15 @@ export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
 /**
  * The positions of the list „Program:” (D-166, D-168): during a map run first the copy, under the name
  * of the program it belongs to or had, marked while it has unsaved changes, then the player's other
- * programs by name in list order; without a map run all the player's programs. Pure.
+ * map programs by name in list order; without a map run all the map programs. A camp program enters no
+ * map run, so none stands here (D-991). Pure.
  */
 function programListOptions(state: GameState): SelectOption[] {
   const run = state.run;
   const mark = copyHasUnsavedChanges(state) ? UNSAVED_MARK : "";
   return [
     ...(run ? [[COPY_VALUE, copyProgramName(state) + mark] as const] : []),
-    ...state.programs
+    ...programsOfKind(state.programs, "map")
       .filter((saved) => saved.id !== run?.copy.programId)
       .map((saved): SelectOption => [String(saved.id), saved.name]),
   ];
@@ -180,6 +184,7 @@ export function RunHead({
     copyShown && run
       ? programById(state.programs, run.copy.programId)
       : undefined;
+  const chosen = programById(state.programs, Number(value));
   const lacks =
     copyShown && owner !== undefined && programHasChangesCopyLacks(state);
   return (
@@ -233,7 +238,9 @@ export function RunHead({
               kind="destructive"
               variant="small"
               buttonRef={deleteButton}
-              disabled={state.programs.length === 1}
+              disabled={
+                chosen !== undefined && isLastMapProgram(state.programs, chosen)
+              }
               onClick={onRemove}
             />
           </>
@@ -329,8 +336,9 @@ export function RunHead({
 }
 
 /**
- * The head of the screen Programy: the sentence about a waiting map run, when the game state holds
- * one, and the name of the saved program the page names. It holds no state.
+ * The head of the screen Programy: above the name of the saved program the page names, for a camp
+ * program the sentence that the characters do not work at the camp yet, and for a map program the
+ * sentence about a waiting map run, when the game state holds one (D-166). It holds no state.
  */
 export function ProgramsHead({
   state,
@@ -347,11 +355,15 @@ export function ProgramsHead({
     shown.kind === "saved"
       ? (programById(state.programs, shown.programId) ?? state.programs[0])
       : state.programs[0];
+  const note =
+    saved.kind === "camp"
+      ? CAMP_NOT_YET_SENTENCE
+      : run === null
+        ? null
+        : runNoteText(run);
   return (
     <>
-      {run === null ? null : (
-        <p className="program-run-note">{runNoteText(run)}</p>
-      )}
+      {note === null ? null : <p className="program-run-note">{note}</p>}
       <h2 className="program-title">{saved.name}</h2>
       <DescriptionsSwitch descriptions={descriptions} />
     </>

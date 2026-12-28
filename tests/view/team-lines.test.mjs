@@ -27,9 +27,9 @@ test("the row of a character that has not gone shows the first program of the li
 });
 
 const PROGRAMS = [
-  { id: 1, name: "Program", program: { rules: [] } },
-  { id: 4, name: "Las nocą", program: { rules: [] } },
-  { id: 7, name: "program", program: { rules: [] } },
+  { id: 1, name: "Program", kind: "map", program: { rules: [] } },
+  { id: 4, name: "Las nocą", kind: "map", program: { rules: [] } },
+  { id: 7, name: "program", kind: "map", program: { rules: [] } },
 ];
 
 test("the positions of a row's list are the programs' names in list order, valued by their numbers", () => {

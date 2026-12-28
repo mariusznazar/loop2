@@ -269,8 +269,8 @@ for (const mode of SCREENS) {
 // Breaks: the sentence about a map run or the section of the trip plan going with the list, or put
 // under the editing, or not back over the list.
 test("on Programy the sentence about the map run and the section „Plan wyprawy” stand over the editing, as they stand over the list", async () => {
-  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
-  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor of a map program, and „Przełącz postać na ten program” stands on the screen of a map run alone"
+  // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   await withPage(async (page) => {
     const game = await wiredPanel(page, runningWith(), "programs");
     const standing = (...selectors) => {

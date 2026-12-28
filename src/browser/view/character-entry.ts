@@ -5,6 +5,7 @@
  */
 import { putOnPiece, takeOffPiece } from "../sim/gear.js";
 import { stopLoop } from "../sim/loop.js";
+import { pickCampProgram, pickProgram } from "../sim/programs.js";
 import { buyBranch, takeBackBranch } from "../sim/skills.js";
 import { createCharacterScreen } from "./character-screen.js";
 import type { ScreenEntry } from "./screen-registry.js";
@@ -63,6 +64,16 @@ export function createCharacterEntry(
         onTakeOff(slot) {
           store.act((take) =>
             take(takeOffPiece(store.get(), characterId, slot)),
+          );
+        },
+        onPickProgram(programId) {
+          store.act((take) =>
+            take(pickProgram(store.get(), characterId, programId)),
+          );
+        },
+        onPickCampProgram(programId) {
+          store.act((take) =>
+            take(pickCampProgram(store.get(), characterId, programId)),
           );
         },
         // The step „Wyposażenie” of the first visit picks the tab it lights up (D-522).

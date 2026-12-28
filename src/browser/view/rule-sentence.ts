@@ -3,20 +3,18 @@
  * an action, a rule, the count of its runs and the header of a rule group. Pure; nothing here draws.
  */
 import { ACTIONS } from "../sim/data/actions.js";
-import {
-  CONDITIONS,
-  CONNECTIVES,
-  type ConditionDef,
-} from "../sim/data/conditions.js";
+import { CONNECTIVES } from "../sim/data/conditions.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import { programConditionDef } from "../sim/camp-programs.js";
 import type {
   Action,
   Condition,
   GameState,
   GonePart,
   JoinedCondition,
+  ProgramKind,
   ProgramRule,
   RuleGroup,
 } from "../sim/types.js";
@@ -91,10 +89,14 @@ function targetPiece(condition: Condition): ConditionPieces["target"] {
 /**
  * A condition of the closed list in words: its name, the word of its direction, its number with the
  * unit of its data and its target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number;
- * a number with a fraction, such as „36,5”, has the decimal comma the body row writes.
+ * a number with a fraction, such as „36,5”, has the decimal comma the body row writes. A camp program
+ * has its own names: „Zapas w skrzynce poniżej 8 szt. · Patyk”.
  */
-function closedConditionSentence(condition: Condition): string {
-  const def: ConditionDef = CONDITIONS[condition.kind];
+function closedConditionSentence(
+  condition: Condition,
+  programKind: ProgramKind,
+): string {
+  const def = programConditionDef(programKind, condition.kind);
   return conditionName({
     label: def.label,
     direction: directionPiece(def, isOpposite(condition)),
@@ -107,12 +109,17 @@ function closedConditionSentence(condition: Condition): string {
 /**
  * A condition as a part of a row's sentence, in pieces: a condition of the closed list in its words, a
  * gone part in its place (D-547), and a list as the pieces of each part with the word of its connective
- * between two parts, a bracket in parentheses — „… i (… lub …)”. Pure.
+ * between two parts, a bracket in parentheses — „… i (… lub …)” — in the words of a program of
+ * `programKind`. Pure.
  */
-export function conditionParts(condition: JoinedCondition): SentencePiece[] {
+export function conditionParts(
+  condition: JoinedCondition,
+  programKind: ProgramKind = "map",
+): SentencePiece[] {
   if (isGonePart(condition))
     return [{ text: goneWords(condition.gone), gone: true }];
-  if ("kind" in condition) return [plain(closedConditionSentence(condition))];
+  if ("kind" in condition)
+    return [plain(closedConditionSentence(condition, programKind))];
   const word = CONNECTIVES[condition.connective].word;
   const pieces: SentencePiece[] = [];
   condition.parts.forEach((part, index) => {
@@ -120,17 +127,20 @@ export function conditionParts(condition: JoinedCondition): SentencePiece[] {
     if (isGonePart(part)) {
       pieces.push({ text: goneWords(part.gone), gone: true });
     } else if ("kind" in part) {
-      pieces.push(plain(closedConditionSentence(part)));
+      pieces.push(plain(closedConditionSentence(part, programKind)));
     } else {
-      pieces.push(plain("("), ...conditionParts(part), plain(")"));
+      pieces.push(plain("("), ...conditionParts(part, programKind), plain(")"));
     }
   });
   return pieces;
 }
 
 /** A condition as a part of a row's sentence, in one string; see `conditionParts`. Pure. */
-export function conditionSentence(condition: JoinedCondition): string {
-  return conditionParts(condition)
+export function conditionSentence(
+  condition: JoinedCondition,
+  programKind: ProgramKind = "map",
+): string {
+  return conditionParts(condition, programKind)
     .map((piece) => piece.text)
     .join("");
 }

@@ -1,12 +1,16 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "testRunner": "tap",
-  "plugins": ["@stryker-mutator/tap-runner"],
+  "testRunner": "tap-parallel",
+  "plugins": [
+    "@stryker-mutator/tap-runner",
+    "./scripts/stryker/parallel-tap-runner.mjs"
+  ],
   "checkers": [],
   "mutate": ["src/browser/sim/**/*.ts"],
   "buildCommand": "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json",
   "concurrency": 4,
   "dryRunTimeoutMinutes": 60,
+  "timeoutMS": 155000,
   "ignorePatterns": [".runs", ".the-way", "dist"],
   "tempDirName": ".stryker-tmp",
   "reporters": ["clear-text", "json"],

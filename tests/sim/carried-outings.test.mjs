@@ -61,8 +61,9 @@ const readTeam = (characters = [character()]) =>
   );
 
 /** The programs as the program reader gives them: one program „Bojowy” under number 1. */
-const readPrograms = (list = [{ id: 1, name: "Bojowy", program: PROGRAM }]) =>
-  carriedPrograms(list, 2);
+const readPrograms = (
+  list = [{ id: 1, name: "Bojowy", kind: "map", program: PROGRAM }],
+) => carriedPrograms(list, 2);
 
 /** A manual run going on, of character 1 on the map „forest”, changed by `fields`. */
 const run = (fields = {}) => ({
@@ -285,6 +286,7 @@ test("a copy with a readable program takes its number and name from the list", (
 });
 
 test("an unreadable copy is named under the name it would have had", () => {
+  // decision: D-546 "A copy that cannot be read is lost and named (D-96)."
   const outings = carriedOutings(
     run({
       copy: { program: "junk", programId: 1, deletedName: null, base: PROGRAM },

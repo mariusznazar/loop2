@@ -20,6 +20,7 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { itemTargets, takesItem } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { programMayHold } from "../sim/camp-programs.js";
 import type {
   Action,
   Condition,
@@ -27,6 +28,7 @@ import type {
   GonePart,
   GroupId,
   Program,
+  ProgramKind,
 } from "../sim/types.js";
 import type { ConditionPath } from "./condition-edits.js";
 import { rowAt } from "./condition-field.js";
@@ -35,7 +37,8 @@ import {
   withAction,
   type RuleField,
 } from "./program-editor.js";
-import { mayBePicked } from "./rule-picks.js";
+import { useProgramKind } from "./program-kind.js";
+import { mayBePicked, programTakesActionGroup } from "./rule-picks.js";
 import { takesResource } from "./rule-sentence.js";
 
 type ActionKind = Action["kind"];
@@ -61,9 +64,14 @@ type Suggested = { write: Action } | { open: ActionGroupId } | null;
 
 /**
  * What `condition` suggests: the action its data write on the thing it names where the player could pick
- * it now (D-289), otherwise the group of that action, otherwise the group its data open. Pure.
+ * it now (D-289), otherwise the group of that action, otherwise the group its data open. An action or a
+ * group a program of `programKind` does not take is passed over (D-992). Pure.
  */
-export function suggestedBy(state: GameState, condition: Condition): Suggested {
+export function suggestedBy(
+  state: GameState,
+  condition: Condition,
+  programKind: ProgramKind = "map",
+): Suggested {
   const { suggests }: ConditionDef = CONDITIONS[condition.kind];
   const direction = "opposite" in condition ? "opposite" : "plain";
   const suggestion: ActionSuggestion | undefined = suggests?.[direction];
@@ -72,15 +80,16 @@ export function suggestedBy(state: GameState, condition: Condition): Suggested {
   if (thing !== null)
     for (const kind of suggestion.writes ?? []) {
       const action = actionOn(kind, thing);
-      if (action === null) continue;
-      return mayBePicked(state, action)
+      if (action === null || !programMayHold(programKind, action)) continue;
+      return mayBePicked(state, action, programKind)
         ? { write: action }
         : { open: (ACTIONS[kind] as ActionDef).group };
     }
   const row = suggestion.opens?.find(
-    ({ holds }) =>
-      holds === undefined ||
-      (thing !== null && ITEMS[thing][holds] !== undefined),
+    ({ holds, group }) =>
+      programTakesActionGroup(programKind, group) &&
+      (holds === undefined ||
+        (thing !== null && ITEMS[thing][holds] !== undefined)),
   );
   return row === undefined ? null : { open: row.group };
 }
@@ -125,6 +134,7 @@ const CONDITION_FIELDS: readonly RuleField[] = [
  */
 export function useActionSuggestion() {
   const [held, setHeld] = useState<Held | null>(null);
+  const programKind = useProgramKind();
 
   function current(key: string): Held {
     return held?.key === key
@@ -142,7 +152,9 @@ export function useActionSuggestion() {
       return changed;
     const before = current(key);
     const thing = thingOf(condition);
-    const suggested = before.suggesting ? suggestedBy(state, condition) : null;
+    const suggested = before.suggesting
+      ? suggestedBy(state, condition, programKind)
+      : null;
     if (suggested === null) {
       setHeld({ ...before, thing });
       return changed;
@@ -175,7 +187,7 @@ export function useActionSuggestion() {
     setHeld({ ...before, suggesting: false, group: null });
     if (field !== "action" || before.thing === null) return changed;
     const started = actionOn(value as ActionKind, before.thing);
-    return started !== null && mayBePicked(state, started)
+    return started !== null && mayBePicked(state, started, programKind)
       ? withAction(program, groupId, index, started)
       : changed;
   }

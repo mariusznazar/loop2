@@ -122,7 +122,15 @@ function seeded(extra = {}) {
   const made = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
   return {
     ...made,
-    programs: [{ id: 1, name: "Program", program: BASE, contentRevision: 3 }],
+    programs: [
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: BASE,
+        contentRevision: 3,
+      },
+    ],
     ...extra,
   };
 }
@@ -195,6 +203,7 @@ test("a program pulled from a previous save, written here as the reader gave it,
   assert.deepEqual(pulled.programs.at(-1), {
     id: 2,
     name: "Stara",
+    kind: "map",
     program: BASE,
     contentRevision: 0,
   });
@@ -215,6 +224,7 @@ for (const [change, program] of Object.entries(CHANGES)) {
       assert.deepEqual(saved, {
         id: 1,
         name: "Program",
+        kind: "map",
         program,
         contentRevision: 4,
       });
@@ -234,8 +244,14 @@ test("the first chill writes the rule of D-123 into the program of the copy and 
   const state = {
     ...createCharacter(withEdgeSolved(newGame()), "Ala").state,
     programs: [
-      { id: 1, name: "Program", program: empty, contentRevision: 5 },
-      { id: 3, name: "Las", program: empty, contentRevision: 2 },
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: empty,
+        contentRevision: 5,
+      },
+      { id: 3, name: "Las", kind: "map", program: empty, contentRevision: 2 },
     ],
     nextProgramId: 4,
   };
@@ -271,6 +287,7 @@ test("a rename leaves the content revision as it is", () => {
   assert.deepEqual(renamed.programs[0], {
     id: 1,
     name: "Nowa nazwa",
+    kind: "map",
     program: BASE,
     contentRevision: 3,
   });
@@ -335,8 +352,14 @@ test("a pick, a send and the deletion of another program leave the content revis
   const two = {
     ...seeded(),
     programs: [
-      { id: 1, name: "Program", program: BASE, contentRevision: 3 },
-      { id: 2, name: "Las", program: BASE, contentRevision: 7 },
+      {
+        id: 1,
+        name: "Program",
+        kind: "map",
+        program: BASE,
+        contentRevision: 3,
+      },
+      { id: 2, name: "Las", kind: "map", program: BASE, contentRevision: 7 },
     ],
     nextProgramId: 3,
   };

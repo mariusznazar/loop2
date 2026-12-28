@@ -54,6 +54,7 @@ import type {
   JoinedCondition,
   Program,
   ProgramRule,
+  ProgramKind,
 } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -81,6 +82,7 @@ import {
   withActionResource,
   type RuleField,
 } from "./program-editor.js";
+import { useProgramKind } from "./program-kind.js";
 import {
   ActionPickView,
   ActionRow,
@@ -161,6 +163,7 @@ function changedProgram(
   target: RuleTarget,
   field: RuleField,
   value: string,
+  programKind: ProgramKind,
 ): Program | null {
   const { groupId, index, row, condition, action } = target;
   switch (field) {
@@ -214,7 +217,7 @@ function changedProgram(
             index,
             value as Action["kind"],
             offeredResources(state),
-            switchItems(state, value as Action["kind"]),
+            switchItems(state, value as Action["kind"], programKind),
           );
     case "actionTarget":
       if (index === null) return null;
@@ -507,6 +510,7 @@ export function RulePanelView({
   // The name typed into the group's name field while it has the focus; null while it has none.
   const [name, setName] = useState<string | null>(null);
 
+  const programKind = useProgramKind();
   const own = useRef<HTMLElement>(null);
   const crumbId = useId();
   const described = useDescribed(descriptions);
@@ -568,6 +572,7 @@ export function RulePanelView({
       { groupId, index, row, condition: single, action },
       field,
       value,
+      programKind,
     );
     const next = suggestion.after(
       { key: opened.openKey, justAdded, state, groupId, index, row },
@@ -654,7 +659,9 @@ export function RulePanelView({
         onBack={close}
       />
       {rule === undefined ? null : (
-        <p className="rule-panel-sentence">{ruleAsSentence(rule)}</p>
+        <p className="rule-panel-sentence">
+          {ruleAsSentence(rule, programKind)}
+        </p>
       )}
       {index === null ? (
         <>

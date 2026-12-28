@@ -78,7 +78,7 @@ export function copyDocument(document: { items: number[] }): { items: number[] }
 
 ### Odmowa zamiast wyjątku
 
-- **Decision:** D-213 · D-206 · D-386
+- **Decision:** D-213 · D-206 · D-386 · D-992
 - **Invariant:** save-version
 - **Good:** Dokument bieżącej wersji z obcym kluczem dostaje odmowę z powodem `shape`, dokument innej wersji powód `version`, a dobrze zbudowany dokument ze skrzynią ponad pojemnością z danych wczytuje się taki, jaki jest.
 - **Bad:** Wczytanie rzuca wyjątek na nieoczekiwanym kształcie, uzupełnia brakujący klucz, zamiast odmówić, odpowiada odmową na błąd własnego kodu albo odmawia dobrze zbudowanemu dokumentowi za liczbę ponad limitem z danych lub przycina ją do limitu.
@@ -107,9 +107,10 @@ trzyma to samo Zrozumienie, żar pieca tylko w piecu, który się nie pali — a
 zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
-ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
+ruchu (D-386). Wyjątkiem jest odmowa stanu, w którym gra nie może iść
 dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-213)
-oraz Zrozumienia bez żadnego archetypu; kolejny taki
+oraz Zrozumienia bez żadnego archetypu, a obok niego odmowa programu obozowego
+z czynnością albo warunkiem spoza list obozu (D-992); kolejny taki
 wyjątek wymaga zmiany D-213, nie osądu autora zmiany. Brakujących kluczy nie
 uzupełniaj. Przy błędzie nie zwracaj części stanu.
 
@@ -137,7 +138,9 @@ w teście przepisz tylko razem z podniesieniem wersji, a wersję, która przesta
 być bieżąca, trzyma w teście jej dokument w całości, z tym, co ma z niego zostać:
 wersja od 24 w górę jest przenoszona przez czytnik, a starsza odrzucana jako inna
 wersja. Każda wersja od 24 ma taki dokument w `tests/sim/carried-versions.test.mjs`,
-a jego pola, każde z osobna, sprawdza `tests/sim/carried-fields.test.mjs`. Przegląd
+a pola zapisu, każde z osobna, sprawdza dla bieżącej wersji
+`tests/sim/carried-fields.test.mjs`, a dla każdej starszej od 26 jej własny plik,
+`tests/sim/carried-fields-<wersja>.test.mjs`. Przegląd
 sprawdza tę parę. Test nie podnosi wersji sam: podniesienie jest decyzją autora zmiany.
 Dokument w teście wolno przepisać bez podniesienia wersji tylko wtedy, gdy
 żaden zapis stanu gry bieżącej wersji nie istnieje nigdzie, bo zmiana jeszcze
@@ -149,7 +152,8 @@ Co robi autor zmiany kształtu zapisu:
 1. Podnosi wersję zapisu o jeden i dopisuje nowe pole do pełnego zapisu bieżącej
    wersji w teście (`tests/sim/saved-game.test.mjs`).
 2. Mówi, co czytnik robi z nowym polem: przenosi je (i jaką wartość dostaje zapis,
-   który go nie ma) albo wymienia je jako pomijane. Bez tego test pól
+   który go nie ma) albo wymienia je jako pomijane w
+   `tests/sim/carried-fields-fixture.mjs`. Bez tego test pól
    (`tests/sim/carried-fields.test.mjs`) nie przechodzi.
 3. Gdy usuwa z danych gry czynność, warunek, przedmiot, umiejętność, gałąź, mapę,
    stworzenie albo archetyp, dopisuje w `src/browser/sim/data/former-names.ts` jeden
@@ -157,7 +161,11 @@ Co robi autor zmiany kształtu zapisu:
    nowe”. Każdy nowy identyfikator dopisuje w rejestrze w
    `tests/sim/former-names.test.mjs`.
 4. Zapis wersji, która przestaje być bieżąca, zostawia w `tests/sim/carried-versions.test.mjs`
-   w całości, z tym, co ma z niego zostać.
+   w całości, z tym, co ma z niego zostać, i zakłada dla tej wersji własny plik testu
+   pól, `tests/sim/carried-fields-<wersja>.test.mjs`, na wzór pliku poprzedniej wersji.
+   Osobne pliki idą obok siebie, więc na najdłuższy z nich czeka się krócej niż na
+   wszystkie wersje w jednym; braku pliku pilnuje
+   `tests/sim/carried-fields-versions.test.mjs`, który podaje numer wersji.
 5. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
    przy najbliższej zmianie wersji, czy kupione stopnie da się dalej mieć. Do tego
    czasu drzewo zostaje takie, jakie jest.
@@ -209,6 +217,12 @@ może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember
 `frost`, i tylko przy ciosie (`strike`) albo rzucie (`throwWeapon`), który zostawił
 stworzenie przy zdrowiu. Cios albo rzut, który stworzenie zabił, i każde inne działanie
 nie niosą `power`.
+
+Czynności i warunki programu obozowego `checkStoredProgram` porównuje z listami
+obozu z `src/browser/sim/data/camp-programs.ts` i odmawia programu, który trzyma
+coś spoza nich, choć dane gry to znają (D-992). Zdjęcie czegoś z tych list każe
+więc odrzucić zapisy, które to trzymają, a czytnik kończy wtedy przebieg mapy
+i pętle (D-546).
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym

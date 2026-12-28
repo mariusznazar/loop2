@@ -1,6 +1,7 @@
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
+import { programsOfKind } from "../sim/programs.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type {
   EarningLoop,
@@ -26,24 +27,56 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
   };
 }
 
-/** The list „Program” of the card „Wyślij na wyprawę” (D-170): the positions and the value shown. */
+/** What stands above the editor of a camp program and under the list „Program w obozie” (D-166, D-446). */
+export const CAMP_NOT_YET_SENTENCE =
+  "Postacie jeszcze nie pracują w obozie. Program zacznie działać po jednej z następnych zmian gry.";
+
+/** A list that shows the assignment of a program (D-170): the positions and the value shown. */
 export type ProgramPositions = {
   options: (readonly [value: string, text: string])[];
   value: string;
 };
 
 /**
- * The positions of the card's list „Program”, the names of `programs` in list order with the program's
- * number as the value, and the value of the program the list shows. Pure.
+ * The positions of a list of the map program of a character, in the card „Wyślij na wyprawę” and on
+ * the screen Postać (D-170): the names of the map programs of `programs` in list order with the
+ * program's number as the value, and the value of the program the list shows. Pure.
  */
 export function programPositions(
   programs: readonly SavedProgram[],
   shown: SavedProgram,
 ): ProgramPositions {
   return {
-    options: programs.map((saved) => [String(saved.id), saved.name]),
+    options: optionsOf(programsOfKind(programs, "map")),
     value: String(shown.id),
   };
+}
+
+/** The value of the position „bez programu”; no program has it, since a program's number is above zero. */
+export const NO_PROGRAM_VALUE = "";
+
+/**
+ * The positions of the list „Program w obozie” of a character: „bez programu” first, then the names of
+ * the camp programs of `programs` in list order, and the value of the one assigned, or of „bez
+ * programu” where `shown` is none (D-170). Pure.
+ */
+export function campProgramPositions(
+  programs: readonly SavedProgram[],
+  shown: SavedProgram | undefined,
+): ProgramPositions {
+  return {
+    options: [
+      [NO_PROGRAM_VALUE, "bez programu"],
+      ...optionsOf(programsOfKind(programs, "camp")),
+    ],
+    value: shown === undefined ? NO_PROGRAM_VALUE : String(shown.id),
+  };
+}
+
+function optionsOf(
+  programs: readonly SavedProgram[],
+): ProgramPositions["options"] {
+  return programs.map((saved) => [String(saved.id), saved.name]);
 }
 
 const MS_PER_MINUTE = 60_000;

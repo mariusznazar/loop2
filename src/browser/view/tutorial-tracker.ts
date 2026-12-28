@@ -24,7 +24,6 @@ import {
   type HintScreen,
 } from "../sim/data/hints.js";
 import { markHintShown, restoreHints, standingSteps } from "../sim/hints.js";
-import type { SharedCondition } from "../sim/shared-condition.js";
 import type { GameState } from "../sim/types.js";
 import { inCamp } from "./character-status.js";
 import type { Screen } from "./screen-address.js";
@@ -40,6 +39,7 @@ import {
   sameAdvice,
   type SharedHeld,
   type SharedReport,
+  type ProgramAdvice,
 } from "./tutorial-shared.js";
 
 /** The hint that stands now. */
@@ -50,7 +50,7 @@ export type StandingHint = {
   /** For a step of a later moment and the animation of the pick, the element it stands at. */
   readonly element?: HintElement;
   /** For the step of the advice of a common condition, the advice it speaks of (D-810). */
-  readonly advice?: SharedCondition;
+  readonly advice?: ProgramAdvice;
 };
 
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */
