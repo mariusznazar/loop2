@@ -446,10 +446,7 @@ function pieces(value: unknown): Partial<Record<ResourceId, number>> {
  */
 function chest(value: unknown): Chest {
   const read = fields(value, ["pieces"]);
-  const held: Partial<Record<ItemId, number>> = {};
-  for (const [key, amount] of entries(read.pieces))
-    held[oneOf(key, ITEMS)] = count(amount);
-  return { pieces: held };
+  return { pieces: byItem(read.pieces, count) };
 }
 
 /** Practice by character skill, each skill named holding some, as a key absent holds none (D-193). */
