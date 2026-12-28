@@ -12,12 +12,14 @@
 // Built-in modules and the mage's joining only.
 //
 // A new worn thing, `<name>` being its item's identifier in lower-case words with hyphens:
-// 1. Draw `<name>.png` in the materials of both characters, `assets/sprite-sources/mage/` and
-//    `assets/sprite-sources/craftsman/`, in the cell of every drawing of the parts of its place.
-// 2. Add `<name>` to `gear.worn` in `parts.json` of both.
-// 3. Run `node scripts/mage-sprites.mjs` and `node scripts/craftsman-sprites.mjs`.
+// 1. Draw `<name>.png` in the materials of every character, `assets/sprite-sources/mage/`,
+//    `assets/sprite-sources/craftsman/` and `assets/sprite-sources/cook/`, in the cell of every drawing
+//    of the parts of its place.
+// 2. Add `<name>` to `gear.worn` in `parts.json` of each.
+// 3. Run `node scripts/mage-sprites.mjs`, `node scripts/craftsman-sprites.mjs` and
+//    `node scripts/cook-sprites.mjs`.
 // 4. Add the item's entry, `layer("<name>")`, to `worn` in `src/browser/sim/data/worn-things.ts`.
-// 5. Name its four files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
+// 5. Name its six files in `README.md` and in `PACK_OF_SPRITE` of `tests/view/icons.test.mjs`.
 // 6. Look at it on the drawings page (`npm run drawings`).
 // 7. Run `worn-coverage` and `icons` of `tests/view/` and `tests/mage-sprites.test.mjs`, which name
 //    what is missing, and add it to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and

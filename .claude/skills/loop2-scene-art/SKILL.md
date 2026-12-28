@@ -190,11 +190,12 @@ into a decision, a test or a rule of style.
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
 
-## The frames of the mage and of the craftsman
+## The frames of the mage, of the craftsman and of the cook
 
-A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
-`assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
-above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The script writes, for
+A frame of the mage, of the craftsman or of the cook is changed in its materials, `assets/sprite-sources/mage/`,
+`assets/sprite-sources/craftsman/` or `assets/sprite-sources/cook/`, and joined by its script, never in the
+finished file, so the steps above write no `assets/sprites/mage-*.png`, no `assets/sprites/craftsman-*.png`
+and no `assets/sprites/cook-*.png`. The script writes, for
 each layer (`body`, `start-head`, `start-torso`, `start-legs` and each worn thing), the frames of standing,
 running and dying, `assets/sprites/<character>-<layer>.png`, and the drawings of the parts for a described
 movement (section "Movements"), `<character>-<layer>-parts.png`. The game lays the layers of what a
@@ -205,6 +206,7 @@ bring the character's figure in `src/browser/sim/data/figures.ts` to the same ce
 ```sh
 node scripts/mage-sprites.mjs
 node scripts/craftsman-sprites.mjs
+node scripts/cook-sprites.mjs
 ```
 
 ## A new worn thing
@@ -212,22 +214,23 @@ node scripts/craftsman-sprites.mjs
 A thing worn on the body is one whose item has `head`, `torso`, `legs`, `secondHand` or `back` as its
 `fits`. `<name>` is its identifier in lower-case words with hyphens, `fiber-cap` for `fiberCap`.
 
-1. Draw its material for each character, `assets/sprite-sources/mage/<name>.png` and
-   `assets/sprite-sources/craftsman/<name>.png`, of the size and cells of `body.png`, each pixel opaque or
+1. Draw its material for each character, `assets/sprite-sources/mage/<name>.png`,
+   `assets/sprite-sources/craftsman/<name>.png` and `assets/sprite-sources/cook/<name>.png`, of the size and cells of `body.png`, each pixel opaque or
    clear, drawn in the cell of every drawing of the parts of its place (`WORN_PLACES` in
    `src/browser/sim/data/worn-things.ts`).
-2. Add `<name>` to `gear.worn` in `assets/sprite-sources/mage/parts.json` and
-   `assets/sprite-sources/craftsman/parts.json`.
-3. Run the two commands above; each writes `<character>-<name>.png` and `<character>-<name>-parts.png`
+2. Add `<name>` to `gear.worn` in `assets/sprite-sources/mage/parts.json`,
+   `assets/sprite-sources/craftsman/parts.json` and `assets/sprite-sources/cook/parts.json`.
+3. Run the three commands above; each writes `<character>-<name>.png` and `<character>-<name>-parts.png`
    in `assets/sprites/`.
 4. Add its entry to `worn` in `src/browser/sim/data/worn-things.ts`, the item's identifier with
    `layer("<name>")`.
-5. Name the four new files in point 2 of the list of `README.md` on the graphics and in `PACK_OF_SPRITE`
+5. Name the six new files in point 2 of the list of `README.md` on the graphics and in `PACK_OF_SPRITE`
    in `tests/view/icons.test.mjs`, under the game's own drawings.
 6. Run `npm run drawings` and look at the characters in the outfits that hold the new thing.
 7. Run the tests that name what is missing: `tests/view/worn-coverage.test.mjs` (an item with no layer,
    or a part it is not drawn on), `tests/mage-sprites.test.mjs` (a pixel outside its place, a file
-   that differs from the materials) and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
+   that differs from the materials), `tests/cook-sprites.test.mjs` (the same for the files of the cook)
+   and `tests/view/icons.test.mjs` (a file not in the lists of point 5).
    Add the thing to the lists written by hand in `tests/view/scene-pictures.test.mjs` (`GAME_LAYERS`),
    `tests/view/standing-figure.test.mjs` (`LAYERS`), `tests/view/drawings-list.test.mjs` (`LAYERS`) and
    `tests/view/drawings-page.test.mjs` (the outfits offered).
