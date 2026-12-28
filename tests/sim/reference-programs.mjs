@@ -1881,10 +1881,69 @@ const sticksWhile = (lacks) =>
     action,
   ]);
 
+/** The group that throws away each of `items`, so that they take no place in the backpack. */
+const dropping = (...items) => ({
+  name: "Miejsce w plecaku",
+  rules: items.map((item) => [always, drop(item)]),
+});
+
+/**
+ * The groups of a character who lives at a furnace: he warms at it, looks for berries when hungry, picks
+ * the berries he passes, and keeps the furnace burning, since lighting it only when cold or when the
+ * material is there solves fewer map runs.
+ */
+const FURNACE_CAMP = [
+  {
+    name: "Zimno",
+    when: temperatureBelow(36),
+    rules: [
+      [all(awayFromFurnace, itemAtLeast("stick", 2)), walkToFurnace],
+      [all(furnaceLeftBelow(1), itemAtLeast("stick", 2)), lightFurnace],
+      [all(furnaceLeftBelow(11), itemAtLeast("stick", 1)), feedFurnace],
+      ...sticksWhile(all(furnaceLeftBelow(11), itemBelow("stick", 3))),
+      [awayFromFurnace, walkToFurnace],
+    ],
+  },
+  {
+    name: "Głód",
+    when: all(satietyBelow(40), itemBelow("berry", 1)),
+    rules: [gather("berry"), walkTo("berry"), explore, wander].map((action) => [
+      always,
+      action,
+    ]),
+  },
+  {
+    name: "Jagody",
+    when: all(satietyBelow(70), itemBelow("berry", 3)),
+    rules: [[always, gather("berry")]],
+  },
+  {
+    name: "Piec",
+    when: all(furnaceLeftBelow(11), itemAtLeast("stick", 3)),
+    rules: [
+      [awayFromFurnace, walkToFurnace],
+      [furnaceLeftBelow(1), lightFurnace],
+      [always, feedFurnace],
+    ],
+  },
+];
+
+/** The group that makes `item` at the furnace while `when` holds, once it burns long enough for the work. */
+const forging = (name, item, when) => ({
+  name,
+  when,
+  rules: [
+    ...sticksWhile(all(furnaceLeftBelow(40), itemBelow("stick", 2))),
+    [awayFromFurnace, walkToFurnace],
+    [furnaceLeftBelow(1), lightFurnace],
+    [furnaceLeftBelow(40), feedFurnace],
+    [always, craft(item)],
+  ],
+});
+
 /**
  * For „Zbocze — stary piec”, which asks for a sword made at its furnace: he goes in with the pickaxe,
- * stones to sharpen it with and the rope of the sword. He keeps the furnace burning, since lighting it
- * only when cold or when the ore is there solves fewer map runs, and keeps enough sticks to light it. He
+ * stones to sharpen it with and the rope of the sword. He keeps enough sticks to light the furnace. He
  * extracts the six pieces of ore before he gathers stock, sharpening the pickaxe as soon as it has borne
  * what one sharpening gives back, and makes the sword once the furnace burns long enough for the work.
  */
@@ -1899,53 +1958,13 @@ export const slopeFurnaceSword = program({
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
     { name: "Walka", rules: TOOL_FIGHT },
-    {
-      name: "Miejsce w plecaku",
-      rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
-    },
-    {
-      name: "Zimno",
-      when: temperatureBelow(36),
-      rules: [
-        [all(awayFromFurnace, itemAtLeast("stick", 2)), walkToFurnace],
-        [all(furnaceLeftBelow(1), itemAtLeast("stick", 2)), lightFurnace],
-        [all(furnaceLeftBelow(11), itemAtLeast("stick", 1)), feedFurnace],
-        ...sticksWhile(all(furnaceLeftBelow(11), itemBelow("stick", 3))),
-        [awayFromFurnace, walkToFurnace],
-      ],
-    },
-    {
-      name: "Głód",
-      when: all(satietyBelow(40), itemBelow("berry", 1)),
-      rules: [gather("berry"), walkTo("berry"), explore, wander].map(
-        (action) => [always, action],
-      ),
-    },
-    {
-      name: "Jagody",
-      when: all(satietyBelow(70), itemBelow("berry", 3)),
-      rules: [[always, gather("berry")]],
-    },
-    {
-      name: "Piec",
-      when: all(furnaceLeftBelow(11), itemAtLeast("stick", 3)),
-      rules: [
-        [awayFromFurnace, walkToFurnace],
-        [furnaceLeftBelow(1), lightFurnace],
-        [always, feedFurnace],
-      ],
-    },
-    {
-      name: "Miecz",
-      when: all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
-      rules: [
-        ...sticksWhile(all(furnaceLeftBelow(40), itemBelow("stick", 2))),
-        [awayFromFurnace, walkToFurnace],
-        [furnaceLeftBelow(1), lightFurnace],
-        [furnaceLeftBelow(40), feedFurnace],
-        [always, craft("sword")],
-      ],
-    },
+    dropping("wolfHide", "wolfFang"),
+    ...FURNACE_CAMP,
+    forging(
+      "Miecz",
+      "sword",
+      all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
+    ),
     {
       name: "Ruda",
       when: all(itemBelow("sword", 1), itemBelow("ore", 6)),
@@ -2015,10 +2034,7 @@ const longSlopeSwords = (pickaxe) => {
           [all(satietyBelow(80), atFire, fireBurns), eat],
         ],
       },
-      {
-        name: "Miejsce w plecaku",
-        rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
-      },
+      dropping("wolfHide", "wolfFang"),
       {
         name: "Kilof",
         when: lacksSword,
@@ -2094,6 +2110,66 @@ export const slopeLongSwords = longSlopeSwords("pickaxe");
 
 /** `longSlopeSwords` with the iron pickaxe, which only lasts longer (D-953). */
 export const slopeLongIronSwords = longSlopeSwords("ironPickaxe");
+
+/**
+ * For „Zbocze — kuźnia pod granią”, which asks for a sword and a breastplate made at its furnace and holds
+ * no ore: he brings the twelve pieces of ore and the rope from home. He makes the sword at once and the
+ * breastplate as soon as two wolves have left their hides, which he keeps until then. He strikes with a
+ * club, so that no blow wears the sword, and keeps his leather tunic on in the frost, since the breastplate
+ * would take its place and warms only weakly (D-1012).
+ */
+export const slopeForgeArms = program({
+  take: [
+    ["flint", 1],
+    ["ore", 12],
+    ["rope", 1],
+    ["stick", 3],
+    ["berry", 3],
+  ],
+  groups: [
+    { name: "Walka", rules: [[always, strikeWith("club")], ...FIGHT.rules] },
+    { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
+    {
+      name: "Miejsce w plecaku",
+      rules: [
+        [always, drop("wolfFang")],
+        [itemAtLeast("breastplate", 1), drop("wolfHide")],
+      ],
+    },
+    ...FURNACE_CAMP,
+    forging(
+      "Napierśnik",
+      "breastplate",
+      all(
+        itemBelow("breastplate", 1),
+        itemAtLeast("wolfHide", 2),
+        itemAtLeast("ore", 6),
+      ),
+    ),
+    forging(
+      "Miecz",
+      "sword",
+      all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
+    ),
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 4), gather("stick")],
+        [itemBelow("berry", 3), gather("berry")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 4), walkTo("stick")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [any(itemBelow("stick", 3), itemBelow("berry", 3)), wander],
+        [awayFromFurnace, walkToFurnace],
+      ],
+    },
+  ],
+});
 
 /**
  * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
@@ -2233,6 +2309,7 @@ export const REFERENCE_PROGRAMS = {
   slopeFurnaceSword,
   slopeLongSwords,
   slopeLongIronSwords,
+  slopeForgeArms,
   deadZoneSevenBandages,
   deadZoneTenBandages,
 };
@@ -2305,6 +2382,7 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeFurnaceSword: "slopeFurnace",
   slopeLongSwords: "slopeLong",
   slopeLongIronSwords: "slopeLong",
+  slopeForgeArms: "slopeForge",
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
 };
@@ -2374,6 +2452,7 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeFurnaceSword: "craftsman",
   slopeLongSwords: "craftsman",
   slopeLongIronSwords: "craftsman",
+  slopeForgeArms: "craftsman",
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
 };
@@ -2469,6 +2548,23 @@ export const REFERENCE_PROGRAM_NEEDS = {
   },
   slopeLongSwords: longSlopeNeeds("pickaxe"),
   slopeLongIronSwords: longSlopeNeeds("ironPickaxe"),
+  slopeForgeArms: {
+    branches: [
+      "longStep",
+      "keenEye",
+      "fullHand",
+      "quickMeal",
+      "strongerStrike",
+    ],
+    gear: [
+      "club",
+      "hideShield",
+      "hideCarrier",
+      "leatherTunic",
+      "fiberCap",
+      "fiberLeggings",
+    ],
+  },
   deadZoneSevenBandages: {
     branches: ["strongerStrike", "quickMeal"],
     gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
