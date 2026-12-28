@@ -243,7 +243,7 @@ the item worn on „Plecy” raises, as the program's gear or `--gear` may give 
 manual runs is made on a map by the character of the measured archetype where that one measures the
 map, and else by that of the map's data, each with its own practice and best program of the map. A map
 that the mage does not measure gives the mage nothing but the materials taken by extraction alone
-(D-438, D-982; below, "The ore of the mage's stock"). The instrument gives one thing
+(D-438, D-982; below, "The ore brought from home"). The instrument gives one thing
 of itself, one stone to the craftsman for his flint where no map before the measured one lays stone;
 no run brings it out. The stock is what that best program brings out of the map, not what a player
 with another program could bring; where it brings out none of an item the measured program takes, the
@@ -382,10 +382,13 @@ out, and its supplier fills the chest with the berries and sticks that program t
 Zbocze that cannot live through its runs from an empty chest brings the stone out the same way, in runs
 the sticks and berries of its supplier keep alive.
 
-**The ore of the mage's stock.** In a measurement with the mage a list that names a material taken by
+**The ore brought from home.** In a measurement with the mage a list that names a material taken by
 extraction alone, or a thing made of one, is brought out in two parts (D-956): the materials, from the
 maps before the measured one that are measured with another archetype, lay them and can be solved,
-with a character of that archetype, and the rest from the mage's sources. Each run of such a map for
+with a character of that archetype, and the rest from the sources of the rest. With the craftsman the
+same is done for the list of a program whose own map lays none of the ore it takes, such as that of
+`slopeForgeArms`, on whatever map the list is brought out; every other list of his is brought out whole.
+Each run of such a map for
 the ore starts anew with the stock brought out for it in its own measurement, where that stock was
 complete and came from a map that its archetype can solve; the bound of stock runs holds the runs for
 the ore alone, the runs of the first part are counted as those times one more than the runs that stock
