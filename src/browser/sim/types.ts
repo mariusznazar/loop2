@@ -899,7 +899,7 @@ export type CampStop =
 
 /**
  * What the camp keeps of one character. While the character is on a map its entry keeps the values it
- * left the camp with.
+ * left the camp with; in an earning loop each completed run replaces satiety and nature energy.
  */
 export type CampCharacter = {
   satiety: number;
