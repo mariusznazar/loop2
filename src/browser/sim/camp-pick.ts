@@ -5,14 +5,14 @@
 import { startingBody } from "./body.js";
 import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { isGonePart } from "./gone-parts.js";
 import {
-  campfireLightCount,
-  flintLightCount,
+  campfireSticks,
   joinedConditionHolds,
   natureEnergyCost,
   type RunView,
@@ -157,20 +157,26 @@ export function lackOf(
  */
 export type Refusal = CampStop | "passed" | null;
 
+type CampLighting = Extract<
+  Action,
+  { kind: Parameters<typeof campfireSticks>[0] }
+>;
+
 export function lightingRefusal(
   store: CampStore,
   character: Character,
   camp: CampCharacter,
-  action: Action,
+  action: CampLighting,
 ): Refusal {
   if (store.campfireMinutes > 0) return "passed";
-  const struck = action.kind === "flintCampfire";
-  const sticks = (struck ? flintLightCount : campfireLightCount)(
-    character.skills,
-  );
+  const sticks = campfireSticks(action.kind, character.skills);
+  // The flint it strikes or the lantern it asks for; the mage's lighting takes neither.
+  const needed =
+    backpackToolKind(action.kind) ??
+    (ACTIONS[action.kind] as ActionDef).needsInBackpack;
   const lack =
     lackOf(store, CAMPFIRE.light.item, sticks) ??
-    (struck ? lackOf(store, backpackToolKind(action.kind)!, 1) : null);
+    (needed === undefined ? null : lackOf(store, needed, 1));
   if (lack !== null) return { kind: "fire", noEnergy: false };
   return camp.natureEnergy < natureEnergyCost(action, character.skills)
     ? { kind: "fire", noEnergy: true }
@@ -216,6 +222,7 @@ function refusalOf(
       return lackOf(store, action.item, 1);
     case "lightCampfire":
     case "flintCampfire":
+    case "lanternCampfire":
       return lightingRefusal(store, character, camp, action);
     case "feedCampfire":
       return store.campfireMinutes <= 0

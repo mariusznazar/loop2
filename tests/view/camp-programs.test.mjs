@@ -122,7 +122,12 @@ test("the picks of a camp program hold the closed lists of the camp alone, in th
       cells.map((label) => label.replace(/ \(.*/, "")),
     ),
     [
-      ["Zapal — ognisko", "Skrzesaj — ognisko", "Zasil"],
+      [
+        "Zapal — ognisko",
+        "Skrzesaj — ognisko",
+        "Rozpal latarenką — ognisko",
+        "Zasil",
+      ],
       ["Zjedz"],
       ["Wytwórz"],
     ],

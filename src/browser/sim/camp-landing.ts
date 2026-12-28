@@ -13,6 +13,7 @@ import { programMayHold } from "./camp-programs.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
+import { burnedFirstLantern } from "./lantern.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
 import type {
   Action,
@@ -57,6 +58,7 @@ function endRefusal(
       return lackOf(store, action.item, 1);
     case "lightCampfire":
     case "flintCampfire":
+    case "lanternCampfire":
       return lightingRefusal(store, character, camp, action);
     case "craft":
       return materialsRefusal(store, action.item);
@@ -93,6 +95,7 @@ function campfireAfter(
   switch (action.kind) {
     case "lightCampfire":
     case "flintCampfire":
+    case "lanternCampfire":
       return CAMP.lightMinutes;
     case "feedCampfire":
       return (
@@ -140,6 +143,11 @@ export function campLanded(
     character.skills,
     [],
   );
+  // The end of the lighting on a map takes no lantern; at the camp it wears the one of the chest.
+  const carrier =
+    action.kind === "lanternCampfire"
+      ? burnedFirstLantern(landed.character, CAMP.lanternMinutes)
+      : landed.character;
   // Only a skill the character has grows: it may feed the campfire without that of the campfire (D-560).
   const practice = Object.fromEntries(
     Object.entries(practiced({}, action.kind, targetItem(action))).filter(
@@ -149,8 +157,8 @@ export function campLanded(
   return {
     store: {
       ...store,
-      chest: chestHolding(store.chest, landed.character.backpack),
-      chestPieces: landed.character.backpackPieces,
+      chest: chestHolding(store.chest, carrier.backpack),
+      chestPieces: carrier.backpackPieces,
       campfireMinutes: campfireAfter(store.campfireMinutes, action, landed),
     },
     character: {
