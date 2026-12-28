@@ -100,10 +100,7 @@ const GAME_SET = [
   ...readdirSync(SPRITES)
     .filter(
       (name) =>
-        name.startsWith("held-") &&
-        !COMMON.includes(`/sprites/${name}`) &&
-        // The cook's lantern is drawn, but no thing of the data holds it yet, so the scene does not load it.
-        name !== "held-lantern.png",
+        name.startsWith("held-") && !COMMON.includes(`/sprites/${name}`),
     )
     .map((name) => `/sprites/${name}`),
 ];
