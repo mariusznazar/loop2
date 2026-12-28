@@ -49,6 +49,7 @@ export type WayOnButton = { mapId: MapId; text: string };
 const ON_THE_WAY: readonly MinuteKind[] = [
   "walkTo",
   "walkToCampfire",
+  "walkToFurnace",
   "wander",
 ];
 const MINUTES_PER_HOUR = 60;

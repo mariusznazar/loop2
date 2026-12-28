@@ -16,6 +16,7 @@ import {
   actionFacts,
   campfireFacts,
   creatureFacts,
+  furnaceFacts,
   type CardFacts,
   itemFacts,
 } from "./knowledge-card-facts.js";
@@ -81,7 +82,7 @@ function cardValues(
         icon: FURNACE.icon,
         name: capitalized(FURNACE.name),
         description: FURNACE.description,
-        facts: { facts: [], closingSentence: false },
+        facts: furnaceFacts(),
       };
     case "creature": {
       const row = CREATURES[thing.id];
