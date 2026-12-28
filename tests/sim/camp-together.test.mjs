@@ -353,12 +353,40 @@ test("the work of an absence enters one line of the report, a further return add
   ]);
 });
 
+/** The team of `people` with every seed of the camp and of the loops moved by `seed`. */
+function seeded(state, seed) {
+  const moved = (number) => number + 1009 * seed;
+  const characters = Object.fromEntries(
+    Object.entries(state.camp.characters).map(([id, entry]) => [
+      id,
+      {
+        ...entry,
+        seed: moved(entry.seed),
+        pieceRandom: moved(entry.pieceRandom),
+        flintRandom: moved(entry.flintRandom),
+      },
+    ]),
+  );
+  const loops = Object.fromEntries(
+    Object.entries(state.loops).map(([id, loop]) => [
+      id,
+      { ...loop, run: { ...loop.run, seed: moved(loop.run.seed) } },
+    ]),
+  );
+  return { ...state, loops, camp: { ...state.camp, characters } };
+}
+
 /**
- * Six characters that meet at the chest, at the campfire and at the resurrection: two workers and an
- * idle one at the camp, a loop that brings and takes, one that dies in the first minute with no use
- * of the resurrection left and works at the camp from then on, and one that dies of cold later.
+ * Seven characters that meet at the chest, at the campfire and at the resurrection: three workers,
+ * two of them after the same rope, and an idle one at the camp, a loop that brings and takes, one
+ * that dies in the first minute with no use of the resurrection left and works at the camp from then
+ * on, and one that dies of cold later. `seed` moves every seed; `sticks` are those of the chest and
+ * those the first loop brings.
  */
-const crowd = () =>
+const crowd = (seed = 0, sticks = { held: 9, brought: 6 }) =>
+  seeded(crowdOf(sticks), seed);
+
+const crowdOf = ({ held, brought }) =>
   game(
     [
       {
@@ -374,7 +402,7 @@ const crowd = () =>
       {
         loop: {
           change: completingIn(7),
-          backpack: { stick: 6, berry: 5 },
+          backpack: { stick: brought, berry: 5 },
           program: trip(
             [{ item: "rope", count: 1 }],
             [
@@ -400,9 +428,10 @@ const crowd = () =>
       },
       { satiety: 45 },
       { loop: {}, rules: [rule(ROPE)] },
+      { satiety: 60, rules: [rule(ROPE)] },
     ],
     {
-      pieces: { berry: 12, fiber: 24, stick: 9, stone: 6 },
+      pieces: { berry: 12, fiber: 24, stick: held, stone: 6 },
       leave: { stick: 1 },
       fire: 20,
       usesSpent: 3,
@@ -439,6 +468,51 @@ test("the camp and the earning loops end a catch-up as the open game does, and i
   assert.ok(events.length >= 3);
   assert.ok(last.team.characters[2].skills.toolCrafting.practice > 1);
   assert.ok(last.team.characters[0].skills.eating.practice > 1);
+});
+
+// Catches an absence that goes apart from the open game, or a report that depends on the cuts, where
+// other seeds give other deaths, pieces and spared uses.
+test("on several seeds a catch-up over a fire gone out and hunger ends as the open game does, and as one-minute parts do", () => {
+  // invariant: catch-up-state
+  const minutes = 900;
+  const now = S + minutes * MIN;
+  for (const seed of [0, 1, 2, 3]) {
+    // One stick above the one left in the chest, so the fire cannot be kept up.
+    const state = crowd(seed, { held: 2, brought: 0 });
+    const open = openGame(state, minutes).state;
+    const caught = catchUp(state, now).state;
+    for (const [name, of] of [
+      ["the chest", (game) => [game.team.chest, game.team.chestPieces]],
+      ["the campfire", (game) => game.camp.campfireMinutes],
+      ["the camp's characters", (game) => game.camp.characters],
+      ["the characters and their practice", (game) => game.team.characters],
+      [
+        "the resurrection",
+        (game) => [
+          game.team.resurrectionUsesSpent,
+          game.team.resurrectionNextReturnAtMs,
+        ],
+      ],
+      ["the earning loops", (game) => game.loops],
+    ])
+      assert.deepEqual(of(caught), of(open), `seed ${seed}: ${name}`);
+
+    let parts = state;
+    let clockMs = S;
+    for (let minute = 0; minute < minutes; minute += 1) {
+      const part = catchUpPart(parts, clockMs, now, 1);
+      parts = part.state;
+      clockMs = part.clockMs;
+    }
+    assert.deepEqual(parts, caught, `seed ${seed}: one-minute parts`);
+
+    assert.equal(open.camp.campfireMinutes, 0, "precondition: the fire is out");
+    assert.ok(
+      Object.values(open.camp.characters).some((one) => one.satiety < 30),
+      "precondition: hunger came",
+    );
+    assert.ok(Object.keys(open.loops).length < 3, "precondition: a loop ended");
+  }
 });
 
 // Catches a report, an order or a clock that depends on where a long catch-up is cut.

@@ -1,7 +1,14 @@
-// The state of the camp of a new game and of a character the camp has no entry of.
+// The state of the camp of a new game and of a character the camp has no entry of, and what a
+// character leaves the camp with and brings back to it.
 import { startingBody, startingNatureEnergy } from "./body.js";
 import { mixSeed, streamState } from "./random.js";
-import type { Camp, CampCharacter, CharacterId, GameState } from "./types.js";
+import type {
+  Camp,
+  CampCharacter,
+  CharacterId,
+  GameState,
+  MapRun,
+} from "./types.js";
 
 /** An extinguished campfire, nothing left in the chest, no entry and no line of the report. */
 export function newCamp(): Camp {
@@ -29,4 +36,45 @@ export function campCharacterOf(
     current: null,
     stop: null,
   };
+}
+
+function withCampCharacter(
+  state: GameState,
+  characterId: CharacterId,
+  entry: CampCharacter,
+): GameState {
+  const characters = { ...state.camp.characters, [characterId]: entry };
+  return { ...state, camp: { ...state.camp, characters } };
+}
+
+/**
+ * The state with the character back at the camp from `run`, a completed map run: the camp takes the
+ * run's satiety and nature energy. After any other run the values the character left with stand.
+ */
+export function returnedToCamp(
+  state: GameState,
+  characterId: CharacterId,
+  run: Pick<MapRun, "body" | "natureEnergy">,
+): GameState {
+  return withCampCharacter(state, characterId, {
+    ...campCharacterOf(state, characterId),
+    satiety: run.body.satiety,
+    natureEnergy: run.natureEnergy,
+  });
+}
+
+/**
+ * The state with the character gone from the camp: its action broken off, so only the time spent on
+ * it is lost, since ingredients leave the chest where an action ends.
+ */
+export function leftCamp(
+  state: GameState,
+  characterId: CharacterId,
+): GameState {
+  if (!Object.hasOwn(state.camp.characters, characterId)) return state;
+  return withCampCharacter(state, characterId, {
+    ...state.camp.characters[characterId],
+    current: null,
+    stop: null,
+  });
 }

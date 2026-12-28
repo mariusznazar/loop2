@@ -1,5 +1,6 @@
 // The reset of a saved game by scope (D-402): the window ticks some of five fields, and the game that
 // stays is made here, so that the window and the page cannot differ about what a scope is.
+import { returnedToCamp } from "./camp-state.js";
 import { closedOutings, type Goods } from "./closed-outings.js";
 import { noFaults } from "./fault-marks.js";
 import { newGame } from "./game.js";
@@ -132,12 +133,17 @@ export function resetByScope(
   const countsEnd =
     !runStays && ((outingsEnd && state.run !== null) || scope.programs);
 
+  // A completed run the maps' reset closes comes back to the camp as at „Zakończ”.
+  const back =
+    scope.maps && state.run?.completion
+      ? returnedToCamp(state, state.run.character.id, state.run)
+      : state;
   // The campfire burns on; the report of the camp goes with the report on loops.
   const camp = {
-    ...state.camp,
-    leaveAtLeast: scope.chest ? {} : state.camp.leaveAtLeast,
-    characters: scope.characters ? {} : state.camp.characters,
-    report: outingsEnd ? [] : state.camp.report,
+    ...back.camp,
+    leaveAtLeast: scope.chest ? {} : back.camp.leaveAtLeast,
+    characters: scope.characters ? {} : back.camp.characters,
+    report: outingsEnd ? [] : back.camp.report,
   };
 
   const understanding = scope.discoveries

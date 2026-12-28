@@ -5,6 +5,7 @@ import {
   campFrameState,
   campMinuteStarts,
 } from "./camp-minutes.js";
+import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -165,10 +166,11 @@ export function startLoop(
   );
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
+  const left = leftCamp(state, characterId);
   const cleared =
     character.changedSlots.length === 0
-      ? state
-      : withCharacter(state, character, { ...character, changedSlots: [] });
+      ? left
+      : withCharacter(left, character, { ...character, changedSlots: [] });
   return {
     state: withLoop(
       {
@@ -397,7 +399,10 @@ function takeEnd(
     inARow += 1;
     loopRecord = Math.max(loopRecord, inARow);
   }
-  const settledState: GameState = { ...state, team };
+  const ended: GameState = { ...state, team };
+  const settledState = run.death
+    ? ended
+    : returnedToCamp(ended, characterId, run);
   const next = beginRun(
     settledState,
     loop.program,
@@ -450,7 +455,9 @@ function takeEnd(
  * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), before
  * the loot of a completion, and the character takes the map run's counts of blows (D-145); both are
  * taken, every count set to 0, where the death finds no use left (D-190); the next map run starts with
- * the gear so merged and those counts. One `loopRunEnded` event follows for the end.
+ * the gear so merged and those counts. A completion also gives the camp the run's satiety and
+ * nature energy, so however the loop stops later, the character has those of its last completed
+ * run. One `loopRunEnded` event follows for the end.
  * With no earning loop or a map run that goes on, returns the very state without reading `nowMs`; otherwise a
  * `nowMs` that is no safe integer is a RangeError.
  */
