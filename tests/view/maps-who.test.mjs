@@ -237,6 +237,13 @@ test("each opening of the page of a map picks in the card the character picked o
     await open();
     assert.deepEqual(cardPick(page.root), ["Kuba"]);
     await close();
+    // A pick on the page of a character picked over the maps that differs from the one „Cała drużyna”
+    // holds, which a pick leaking into it would overwrite.
+    await close();
+    await pressWho(page.root, "Ola");
+    await open();
+    await pressTile(page.root, "Kuba");
+    await close();
     await pressWho(page.root, "Cała drużyna");
     await open();
     assert.deepEqual(cardPick(page.root), ["Ola"]);
