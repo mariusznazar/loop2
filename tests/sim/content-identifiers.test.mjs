@@ -120,6 +120,7 @@ const ENTRIES = [
   { kind: "item", id: "stoneKnife", name: "kamienny nóż" },
   { kind: "item", id: "spear", name: "włócznia" },
   { kind: "item", id: "fangKnife", name: "nóż z kła" },
+  { kind: "item", id: "sword", name: "miecz" },
   { kind: "item", id: "fiberCap", name: "czapka z włókna" },
   { kind: "item", id: "fiberTunic", name: "kaftan z włókna" },
   { kind: "item", id: "fiberLeggings", name: "nogawice z włókna" },

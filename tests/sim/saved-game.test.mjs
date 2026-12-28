@@ -70,6 +70,7 @@ const withCatalogItems = (counts) => ({
   stoneKnife: 0,
   spear: 0,
   fangKnife: 0,
+  sword: 0,
   fiberCap: 0,
   fiberTunic: 0,
   fiberLeggings: 0,
@@ -1310,10 +1311,10 @@ const CRAFTED = {
     (document.game.run.tiles[2].stock = { gold: 3 }),
   "an item absent from the backpack's items": (document) => {
     delete document.game.run.character.backpack.fiber;
-    document.game.run.character.backpack.sword = 0;
+    document.game.run.character.backpack.sabre = 0;
   },
   "an item absent from the data in the Understanding": (document) =>
-    document.game.understanding.items.push("sword"),
+    document.game.understanding.items.push("sabre"),
   "an item named twice in the Understanding": (document) =>
     document.game.understanding.items.push("stick"),
   "the Understanding without „Zawsze”": (document) =>
@@ -1521,7 +1522,7 @@ const CRAFTED = {
       count: 1,
     }),
   "an item absent from the data on a trip list": (document) =>
-    (document.game.programs[1].program.tripPlan.bring[0].item = "sword"),
+    (document.game.programs[1].program.tripPlan.bring[0].item = "sabre"),
   "a trip count of 0": (document) =>
     (document.game.programs[1].program.tripPlan.take[0].count = 0),
   "the map run without its frozen bring plan": (document) =>
@@ -1844,7 +1845,7 @@ const CRAFTED = {
   "an item twice among what it entered with": (document) =>
     document.game.run.enteredWith.push({ item: "stick", count: 1 }),
   "an item absent from the data among what it entered with": (document) =>
-    (document.game.run.enteredWith[0].item = "sword"),
+    (document.game.run.enteredWith[0].item = "sabre"),
   "an entry of what it entered with of count 0": (document) =>
     (document.game.run.enteredWith[0].count = 0),
   "an entry of what it entered with of a fractional count": (document) =>
@@ -1880,7 +1881,7 @@ const CRAFTED = {
     (olaLoop(document).run.enteredWith = []),
   // The chest, by item.
   "an item absent from the data in the chest": (document) =>
-    (document.game.team.chest.pieces.sword = 1),
+    (document.game.team.chest.pieces.sabre = 1),
   "a count of the chest below 0": (document) =>
     (document.game.team.chest.pieces.berry = -1),
   "a chest with an own __proto__": (document) =>
@@ -2284,7 +2285,7 @@ const CRAFTED = {
   // Its chest: items of the data, each a non-zero safe integer.
   "a line's chest of none": (document) => (openLine(document).chest = null),
   "a line's chest of an item absent from the data": (document) =>
-    (openLine(document).chest.sword = 1),
+    (openLine(document).chest.sabre = 1),
   "a line's chest of a key every object inherits": (document) =>
     (openLine(document).chest = JSON.parse('{"toString":1}')),
   "a line's chest by the key __proto__": (document) =>
@@ -2433,7 +2434,7 @@ Object.assign(CRAFTED, {
   ) => (document.game.run.character.backpack.bandage = 2 ** 53),
   "the map run's backpack with the bandage and an item the data lack": (
     document,
-  ) => (document.game.run.character.backpack.sword = 0),
+  ) => (document.game.run.character.backpack.sabre = 0),
   "a tile whose stock names the bandage": (document) =>
     (document.game.run.tiles[2].stock = { bandage: 1 }),
   "a tile whose stock names the bandage beside a resource": (document) =>
@@ -2580,7 +2581,7 @@ const NOT_A_GEAR = {
     (gear.mainHand = "rope"),
   "a stone, which fits no slot, in a pocket": (gear) =>
     (gear.pocket1 = "stone"),
-  "an item the data lack": (gear) => (gear.mainHand = "sword"),
+  "an item the data lack": (gear) => (gear.mainHand = "sabre"),
   "the key every object inherits as an item": (gear) =>
     (gear.mainHand = "toString"),
   "an empty item": (gear) => (gear.mainHand = ""),
@@ -2719,7 +2720,7 @@ Object.assign(CRAFTED, {
   "a combat result's backpack without an item of the data": (document) =>
     delete fought(document).backpack.bandage,
   "a combat result's backpack with an item the data lack": (document) =>
-    (fought(document).backpack.sword = 0),
+    (fought(document).backpack.sabre = 0),
   "a combat result's backpack as a list": (document) =>
     (fought(document).backpack = [3, 2, 1, 0, 0]),
   // The mark of a refill: a truth value at each action of the character, true only where the
@@ -2761,7 +2762,7 @@ Object.assign(CRAFTED, {
   "a turn of „Załóż” with an item the data lack": (document) =>
     (fought(document).exchanges[1].characterAction.action = {
       kind: "equip",
-      item: "sword",
+      item: "sabre",
     }),
   "a turn of „Załóż” with an item that fits no place of the gear": (document) =>
     (fought(document).exchanges[1].characterAction.action = {
@@ -3047,7 +3048,7 @@ Object.assign(CRAFTED, {
   "a turn of „Ucisk” with an item the data lack": (document) =>
     (fought(document).exchanges[3].characterAction.action = {
       kind: "pressure",
-      item: "sword",
+      item: "sabre",
     }),
   "a turn of „Ucisk” with a field beyond its kind and item": (document) =>
     (fought(document).exchanges[3].characterAction.action = {
@@ -3119,7 +3120,7 @@ const NOT_COUNTS = {
   "the rope, which is no weapon, beside the stick": (wear) => (wear.rope = 0),
   "the bandage, which is no weapon, beside the stick": (wear) =>
     (wear.bandage = 0),
-  "an item the data lack beside the stick": (wear) => (wear.sword = 0),
+  "an item the data lack beside the stick": (wear) => (wear.sabre = 0),
   "the club, kept piece by piece, beside the stick with no blow lost": (wear) =>
     (wear.club = 0),
   "the club, kept piece by piece, beside the stick with a count the piece could hold":
@@ -3391,7 +3392,7 @@ const VERBS = [
 const COMBAT_ONLY = ["pressure", "strike"];
 
 const NOT_ITEMS = {
-  "an identifier the data lack": "sword",
+  "an identifier the data lack": "sabre",
   "the key every object inherits": "toString",
   "the key constructor": "constructor",
   "an empty identifier": "",

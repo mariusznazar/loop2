@@ -330,7 +330,7 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (piece.kind = "stick"),
     "a piece of the bandage, which the data count in pieces": (piece) =>
       (piece.kind = "bandage"),
-    "a piece of a kind the data lack": (piece) => (piece.kind = "sword"),
+    "a piece of a kind the data lack": (piece) => (piece.kind = "sabre"),
     "a piece of the kind every object inherits": (piece) =>
       (piece.kind = "toString"),
     "a piece of no kind": (piece) => (piece.kind = null),

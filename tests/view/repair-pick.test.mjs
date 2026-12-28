@@ -155,11 +155,12 @@ test("„Uderz” has no price at its cell, and its targets are the weapons of t
       ["Kamienny nóż", false],
       ["Włócznia", false],
       ["Nóż z kła", false],
+      ["Miecz", false],
     ],
   );
   assert.deepEqual(
     targets.map((target) => target.chosen),
-    [true, false, false, false, false],
+    [true, false, false, false, false, false],
     "the held target, the stick, is the chosen one",
   );
   assert.equal(actionFieldValue(state, STRIKE), "Uderz — Patyk");

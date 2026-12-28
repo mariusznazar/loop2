@@ -128,6 +128,7 @@ const REGISTER = {
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",

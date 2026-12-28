@@ -73,6 +73,7 @@ test("every row of the items carries the mark of its keeping, and the club, the 
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",

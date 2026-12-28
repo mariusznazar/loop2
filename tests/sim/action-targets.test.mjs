@@ -848,12 +848,13 @@ test("an action whose row keeps its item targets to the items kept piece by piec
       probeCut: { itemTargets: { property: "weapon", keptPieceByPiece: true } },
     },
     () => {
-      // The weapons of the data kept in pieces, in the data's order: the club, the stone knife, the spear and the fang knife.
+      // The weapons of the data kept in pieces, in the data's order: the club, the stone knife, the spear, the fang knife and the sword.
       assert.deepEqual(itemTargets("probeCut"), [
         "club",
         "stoneKnife",
         "spear",
         "fangKnife",
+        "sword",
       ]);
       assert.equal(
         itemTargets("probeCut").includes("stick"),
@@ -931,6 +932,7 @@ test("a weapon kept piece by piece laid over the data becomes a target of „Rzu
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
   ]);
   withLayers([[ITEMS, { probeKnuckle: KNUCKLE }]], () => {
     assert.deepEqual(itemTargets("throwWeapon"), [
@@ -938,6 +940,7 @@ test("a weapon kept piece by piece laid over the data becomes a target of „Rzu
       "stoneKnife",
       "spear",
       "fangKnife",
+      "sword",
       "probeKnuckle",
     ]);
     assert.equal(
@@ -965,6 +968,7 @@ test("a weapon kept piece by piece laid over the data becomes a target of „Rzu
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
   ]);
 });
 

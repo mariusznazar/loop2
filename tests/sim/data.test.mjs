@@ -1315,6 +1315,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",
@@ -1803,6 +1804,7 @@ test("every item of a resource takes its words from the resource, and every item
         "stoneKnife",
         "spear",
         "fangKnife",
+        "sword",
         "fiberCap",
         "fiberTunic",
         "fiberLeggings",
@@ -1866,6 +1868,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       stoneKnife: ["masculine", "kamienny nóż", "kamiennym nożem"],
       spear: ["feminine", "włócznię", "włócznią"],
       fangKnife: ["masculine", "nóż z kła", "nożem z kła"],
+      sword: ["masculine", "miecz", "mieczem"],
       fiberCap: ["feminine", "czapkę z włókna", "czapką z włókna"],
       fiberTunic: ["masculine", "kaftan z włókna", "kaftanem z włókna"],
       fiberLeggings: ["plural", "nogawice z włókna", "nogawicami z włókna"],
@@ -1909,6 +1912,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       stoneKnife: "mainHand",
       spear: "mainHand",
       fangKnife: "mainHand",
+      sword: "mainHand",
       bandage: "pocket",
       poultice: "pocket",
       fiberCap: "head",
@@ -2409,6 +2413,13 @@ const ROWS = [
     items: ["whetstone"],
   },
   {
+    // D-996: the first lighting of a furnace brings the sword.
+    event: { kind: "furnaceLit" },
+    actions: [],
+    conditions: [],
+    items: ["sword"],
+  },
+  {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
     event: { kind: "crafted", item: "bandage" },
     actions: ["tend"],
@@ -2700,6 +2711,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "stoneKnife",
     "spear",
     "fangKnife",
+    "sword",
     "fiberCap",
     "fiberTunic",
     "fiberLeggings",
