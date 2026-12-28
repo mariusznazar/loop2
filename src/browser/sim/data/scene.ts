@@ -35,7 +35,8 @@ export type SceneSpot = {
  * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
  * 25 pixels wide, which holds each character standing: at the sticks (frame 42) it spans 62 to 86 and
  * the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the moss
- * (frame 32) 52 to 76 and the moss 39 to 52, which lies to its left.
+ * (frame 32) 52 to 76 and the moss 39 to 52, which lies to its left. The cook is wider than the envelope:
+ * it stands within columns 16 to 46.
  */
 export type ScenePropSpot = SceneSpot &
   ScenePropPlace & {
@@ -207,7 +208,8 @@ export const SCENE_CREATURES = {
 /**
  * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
  * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
- * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
+ * frame's middle, 19 to 43 where it faces left (the cook reaches past it, to columns 16 and 46 facing
+ * right); the character faces the creature, and the creature's
  * frame starts `gap` pixels from the envelope on the creature's side. The gap keeps the muzzle of the
  * creature off the hat of a mage lying dead, which reaches column 54 of its frame, and the fox off the
  * mushroom in a fight at the herb; a blow bridges it by a shift in its own movement. A creature stands on
