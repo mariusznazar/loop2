@@ -319,7 +319,7 @@ export function addThings(
     const geometry = geometryOf(frame, picture);
     // Flames and dust let the light through, and a spell and a sign are no solid things, so they throw no
     // shadow. A grey fire is out: its stones and wood shade the ground as any prop does.
-    // A shadow is whole or none, so that of a prop coming or going turns at the half of it (D-1012).
+    // A shadow is whole or none, so that of a prop coming or going turns where it is half visible (D-1012).
     const throwsShadow = (grey || mark === undefined) && opacity >= SHADOW_FROM;
     const inAir = mark === "spell" || mark === "sign";
     return {

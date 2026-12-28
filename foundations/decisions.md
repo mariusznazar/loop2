@@ -14753,7 +14753,7 @@ The icon that flies to the character after a gathering (D-365) keeps its size an
 
 ### D-1012 — How do the props of the scene appear and vanish?
 
-A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes at half of it, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once. At the start of a map run, after „Restart”, after a load, on the return to the screen, to the browser tab or to a scene scrolled out of the window, under the system's setting for reduced motion, and where time stops at a discovery, a death or a solving of the map, the props stand at once as the game state says.
+A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes where the prop is half visible, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once. At the start of a map run, after „Restart”, after a load, on the return to the screen, to the browser tab or to a scene scrolled out of the window, under the system's setting for reduced motion, and where time stops at a discovery, a death or a solving of the map, the props stand at once as the game state says.
 
 - **Scope:** browser-view
 - **Based on:** none

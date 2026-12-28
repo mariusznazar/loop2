@@ -139,7 +139,7 @@ test("the player's pause keeps a change as it is seen, and it goes on afterwards
 });
 
 test("the campfire and the furnace come and go at once, while a prop beside them is on its way", () => {
-  // decision: D-1012 "A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes at half of it, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once."
+  // decision: D-1012 "A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes where the prop is half visible, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once."
   const { at } = sent().run.character;
   const burning = {
     campfires: [{ at, minutesLeft: 42 }],
