@@ -108,6 +108,8 @@ async function panel(page, condition, action, state = game()) {
     namesOf,
     openCondition: () =>
       press(rule().querySelector(".condition-body > .button")),
+    openMenu: (row) =>
+      press(rule().querySelectorAll(".more-menu > .button")[row]),
     openAction: () =>
       press(rule().querySelector('button[aria-label^="Czynność"]')),
     press: (text) =>
@@ -287,8 +289,9 @@ test("after a change of the kind of the condition or of the action the field is 
     await at.press("Tu leży");
     await at.press("Plecak");
     await at.press("Zapas");
+    assert.equal(at.rulesNow().condition.item, "stick");
     assert.equal(at.field().value, "");
-    assert.equal(at.shownKinds().length, 1);
+    assert.deepEqual(at.shownKinds(), ["Materiały i opał"]);
   });
   await withPage(async (page) => {
     const at = await panel(page, { kind: "always" }, craft("spear"));
@@ -297,8 +300,57 @@ test("after a change of the kind of the condition or of the action the field is 
     await at.press("Zbieranie");
     await at.press("Wyrzuć");
     assert.equal(at.rulesNow().action.kind, "drop");
+    assert.equal(at.rulesNow().action.item, "stick");
     assert.equal(at.field().value, "");
-    assert.equal(at.shownKinds().length, 1);
+    assert.deepEqual(at.shownKinds(), ["Materiały i opał"]);
+  });
+});
+
+// Breaks: a field or a kind of a deleted or moved away condition carried over to the pick of the one
+// that takes its place in the list.
+test("when another condition comes under the open pick, the field is empty and the kind of its thing is shown", async () => {
+  // decision: D-1016 "The names of the kinds stand in a row with the things of one kind under them, and when the pick opens, the kind of the thing the rule holds is shown"
+  const two = {
+    connective: "all",
+    parts: [stockOf("berry"), stockOf("spear")],
+  };
+  const touches = [
+    (at) => at.press("Leczenie"),
+    (at) => at.type("jag"),
+    // A pick of a thing in the same condition, among the results, keeps the typed text (D-299).
+    async (at) => {
+      await at.type("jag");
+      await at.pressCell(ZAPAS, "Suszona jagoda");
+      assert.equal(at.field().value, "jag");
+    },
+  ];
+  for (const [row, change] of [
+    [0, "Usuń warunek"],
+    [1, "Przesuń w górę"],
+  ])
+    for (const touch of touches)
+      await withPage(async (page) => {
+        const at = await panel(page, two, EXPLORE);
+        await at.openCondition();
+        await touch(at);
+        await at.openMenu(row);
+        await at.press(change);
+        assert.equal(at.field().value, "");
+        assert.deepEqual(at.shownKinds(), ["Broń"]);
+      });
+});
+
+// Breaks: a pick that starts anew at every edit of the list.
+test("a deletion of another row of the list keeps the typed text", async () => {
+  await withPage(async (page) => {
+    const parts = [stockOf("berry"), stockOf("spear")];
+    const at = await panel(page, { connective: "all", parts }, EXPLORE);
+    await at.openCondition();
+    await at.type("jag");
+    await at.openMenu(1);
+    await at.press("Usuń warunek");
+    assert.equal(at.rulesNow().condition.item, "berry");
+    assert.equal(at.field().value, "jag");
   });
 });
 
