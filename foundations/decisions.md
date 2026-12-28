@@ -11188,7 +11188,7 @@ The ingredients of a thing made at the camp leave the chest only when the making
 
 ### D-998 — How long does fuel burn in the campfire of the camp, and when does nature energy come back there?
 
-Fuel in the campfire of the camp burns 12 times longer than on a map, the fuel of a lighting included.
+Fuel fed to the campfire of the camp burns 12 times longer than on a map, and a lighting of that campfire gives it 8 hours of burning.
 
 Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and where its lack stops the work, that lack is named as the reason of the stop (D-447, D-1000).
 
@@ -11196,12 +11196,12 @@ Nature energy comes back at the camp as on a map, from 60 satiety (D-377), and w
 - **Based on:** none
 - **Relations:** derives from D-377 · derives from D-995 · narrows D-379 · narrows D-387
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a stick fed to the campfire of the camp adding 240 minutes of burning where on a map it adds 20, and each 5 minutes of „Oszczędne dorzucanie” adding 60; a mage with too little nature energy for a lighting named as the reason on its card
-  - violates: a lighting of the campfire of the camp giving the 60 minutes it gives on a map; nature energy coming back at the camp at 40 satiety
+  - complies: a stick fed to the campfire of the camp adding 240 minutes of burning where on a map it adds 20, and each 5 minutes of „Oszczędne dorzucanie” adding 60; a lighting there giving 480 minutes; a mage with too little nature energy for a lighting named as the reason on its card
+  - violates: a lighting of the campfire of the camp giving the 60 minutes it gives on a map, or 12 times as many; nature energy coming back at the camp at 40 satiety
 - **Origin:** none
 
-*Rationale:* one mage is to keep one character together with the fire. At the numbers of a map a fire kept all day takes 48 to 72 sticks, and at 12 times longer 4 to 6, while an earning loop on berries and sticks brought about 5 to 6 sticks a day beside the food of one character; that measurement, a new character on the first two maps with a chest empty at the start over 24 hours, is the product's own, and its record is not open to a reader of the repository. The threshold of nature energy is the one of a map, so the player learns one rule and sees to it that the mage eats earlier or has dried berries. Accepted with it: on fresh berries and with a rule that eats below 30 satiety the mage never reaches 60, so its energy runs out, which is why the lack is named.
-*Rejected:* fuel burning as on a map — the camp of a small team stands cold for most of the day; a stick burning 2 hours, 12 sticks a day — one mage does not keep one character; a lighting at the camp that costs no nature energy — the spell then costs the mage nothing; nature energy coming back from 30 satiety — it works by itself, but the threshold is another than on a map.
+*Rationale:* one mage is to keep one character together with the fire. At the numbers of a map a fire kept all day takes 48 to 72 sticks, and at the numbers of the camp 6, fed or lit anew, while an earning loop on berries and sticks brought about 5 to 6 sticks a day beside the food of one character; that measurement, a new character on the first two maps with a chest empty at the start over 24 hours, is the product's own, and its record is not open to a reader of the repository. The threshold of nature energy is the one of a map, so the player learns one rule and sees to it that the mage eats earlier or has dried berries. Accepted with it: on fresh berries and with a rule that eats below 30 satiety the mage never reaches 60, so its energy runs out, which is why the lack is named.
+*Rejected:* fuel burning as on a map — the camp of a small team stands cold for most of the day; a stick burning 2 hours, 12 sticks a day — one mage does not keep one character; a lighting at the camp that costs no nature energy — the spell then costs the mage nothing; nature energy coming back from 30 satiety — it works by itself, but the threshold is another than on a map; for the 8 hours of a lighting, no cost to the product known.
 
 ### D-999 — What may work at the camp take from the chest?
 

@@ -7,7 +7,7 @@ import { CAMP } from "../../dist/browser/sim/data/camp.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 
 test("a stick burns 4 hours and firewood 8 hours in the campfire of the camp, where a map gives 20 and 40 minutes", () => {
-  // decision: D-998 "Fuel in the campfire of the camp burns 12 times longer than on a map, the fuel of a lighting included."
+  // decision: D-998 "Fuel fed to the campfire of the camp burns 12 times longer than on a map"
   assert.equal(ITEMS.stick.fuel.burnMinutes, 20);
   assert.equal(ITEMS.firewood.fuel.burnMinutes, 40);
   assert.equal(ITEMS.stick.fuel.burnMinutes * CAMP.fuelFactor, 240);
