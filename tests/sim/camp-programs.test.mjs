@@ -485,7 +485,7 @@ test("the kind of a program and both assignments stand in the save and come back
     saveTimeMs: T0,
   };
   const document = JSON.parse(JSON.stringify(savedGame(state)));
-  assert.equal(document.version, 37);
+  assert.equal(document.version, 38);
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);
   assert.deepEqual(rowsOf(loaded.state), rowsOf(state));

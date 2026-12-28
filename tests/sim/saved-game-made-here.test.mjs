@@ -46,8 +46,9 @@ function madeDocument() {
     }
     mapRun.madeHereCounts = { rope: 2 };
   }
-  // The stone hatchet leaves with the pieces replaced above.
+  // The stone hatchet and the lantern leave with the pieces replaced above.
   run.character.backpack.stoneHatchet = 0;
+  run.character.backpack.lantern = 0;
   return document;
 }
 
