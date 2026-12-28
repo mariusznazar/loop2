@@ -207,6 +207,28 @@
 }
 
 /*
+ * „Zostaw co najmniej” in the details of a thing of the chest (D-999, D-503), between their content and the
+ * controls that throw it out: the name of the field, the number field over the whole width and under it
+ * the sentence of what the number binds, in `text-secondary` (D-40).
+ */
+.chest-leave {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-m);
+}
+
+.chest-leave input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.chest-leave-note {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+/*
  * The controls that throw a thing of the chest out, under its details (D-983, D-984). Those of a counted item
  * stand in two rows, the number field with „Wszystkie” and under them the destructive button, so that the
  * button stays in its place while the number on it grows or shrinks.

@@ -63,7 +63,7 @@ async function mount({ root, document }, start, passTime = (state) => state) {
       [...screen.details().querySelectorAll(".chest-discard button")].map(
         (button) => button.textContent,
       ),
-    field: () => screen.details().querySelector("input"),
+    field: () => screen.details().querySelector(".chest-discard input"),
     count: () =>
       screen.details().querySelector(".item-details-count").textContent,
     /** Changes the state from outside the screen, as a reading of the clock does. */

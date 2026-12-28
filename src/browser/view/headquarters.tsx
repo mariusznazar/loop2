@@ -95,6 +95,8 @@ export type HeadquartersControls = {
   discardCounted: (item: ItemId, count: number) => void;
   /** Throws the piece the player saw out of the chest (D-984). */
   discardPiece: (chosen: PieceChoice) => void;
+  /** Sets how many pieces of a kind the camp leaves in the chest (D-999). */
+  setLeave: (item: ItemId, count: number) => void;
 };
 
 export type HeadquartersOptions = {
@@ -395,7 +397,9 @@ function HeadquartersView({
               <ChestGrid
                 chest={chest}
                 pieces={state.team.chestPieces}
+                leaveAtLeast={state.camp.leaveAtLeast}
                 focusTab={focusChosenTab}
+                onLeave={controls.setLeave}
                 onDiscardCounted={controls.discardCounted}
                 onDiscardPiece={controls.discardPiece}
               />
@@ -425,7 +429,10 @@ type Drawn = {
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
-  /** The lines of the camp in the report, and the numbers to leave, which the words of a stop name. */
+  /**
+   * The lines of the camp in the report, and the numbers to leave, which the words of a stop name and
+   * the details of a thing of the chest show.
+   */
   campReport: GameState["camp"]["report"];
   leaveAtLeast: GameState["camp"]["leaveAtLeast"];
   /** The plaque of the resurrection with its explanation, as the moment gives it. */

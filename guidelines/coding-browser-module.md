@@ -28,6 +28,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/character-programs.tsx` | copy | — |
 | `src/browser/view/character-screen.tsx` | copy | — |
 | `src/browser/view/character-skills.ts` | copy | — |
+| `src/browser/view/chest-leave.tsx` | copy | — |
 | `src/browser/view/chronicle-entries.ts` | copy | — |
 | `src/browser/view/chronicle.ts` | copy | — |
 | `src/browser/view/clock.ts` | copy | — |
