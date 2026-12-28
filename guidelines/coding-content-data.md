@@ -38,6 +38,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/gear.ts` | copy | — |
 | `src/browser/sim/data/hints.ts` | copy | — |
 | `src/browser/sim/data/items.ts` | copy | — |
+| `src/browser/sim/data/items-worn.ts` | copy | — |
 | `src/browser/sim/data/landscape-clearcut.ts` | copy | — |
 | `src/browser/sim/data/landscape-dead-zone.ts` | copy | — |
 | `src/browser/sim/data/landscape-deep.ts` | copy | — |
