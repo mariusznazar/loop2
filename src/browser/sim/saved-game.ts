@@ -5,6 +5,7 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
+import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
@@ -74,6 +75,7 @@ import type {
   DeathCause,
   DeathSettlement,
   EarningLoop,
+  Furnace,
   GameMapRun,
   GameState,
   Gear,
@@ -117,7 +119,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 34;
+export const SAVED_GAME_VERSION = 35;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1439,7 +1441,7 @@ function completionSettlement(
   };
 }
 
-/** The keys of a `MapRun` but its furnace (`mapRunFields`), as of the map run of an earning loop. */
+/** The keys of a `MapRun`, as of the map run of an earning loop. */
 const MAP_RUN_KEYS = [
   "practice",
   "mapId",
@@ -1456,6 +1458,7 @@ const MAP_RUN_KEYS = [
   "warmMeal",
   "campfires",
   "burningItems",
+  "furnace",
   "current",
   "activeCombat",
   "lastCombat",
@@ -1471,20 +1474,6 @@ const MAP_RUN_KEYS = [
   "death",
   "completion",
 ] as const;
-
-/**
- * The fields of a map run with exactly `keys`, and its furnace, absent or null alone: no run of
- * the game's maps holds one (D-991).
- */
-function mapRunFields<K extends string>(
-  value: unknown,
-  keys: readonly K[],
-): Record<K, unknown> {
-  if (!Object.hasOwn(plainObject(value), "furnace")) return fields(value, keys);
-  const read = fields(value, [...keys, "furnace"]);
-  if (read.furnace !== null) refuse();
-  return read;
-}
 
 /** The keys of a `GameMapRun`: those of a `MapRun`, its record and the record of its copy. */
 const GAME_MAP_RUN_KEYS = [
@@ -1532,6 +1521,25 @@ function madeHereCounts(
     counts[item] = made;
   }
   return counts;
+}
+
+/**
+ * The furnace of a map run: none exactly on a map whose data place none (D-991), else one on the
+ * tile the data give it, with embers only while it does not burn and no longer than a furnace keeps
+ * them (D-993).
+ */
+function furnace(value: unknown, map: MapDef): Furnace | null {
+  if (!map.furnace) {
+    if (value !== null) refuse();
+    return null;
+  }
+  const read = fields(value, ["at", "minutesLeft", "emberMinutesLeft"]);
+  const at = hex(read.at);
+  if (!sameHex(at, offsetToAxial(map.furnace.col, map.furnace.row))) refuse();
+  const minutesLeft = count(read.minutesLeft);
+  const emberMinutesLeft = count(read.emberMinutesLeft);
+  if (emberMinutesLeft > (minutesLeft > 0 ? 0 : FURNACE.emberMinutes)) refuse();
+  return { at, minutesLeft, emberMinutesLeft };
 }
 
 /**
@@ -1646,7 +1654,7 @@ function plainMapRun(
     warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
-    furnace: null,
+    furnace: furnace(read.furnace, MAPS[mapId]),
     current,
     activeCombat,
     lastCombat:
@@ -1704,7 +1712,7 @@ function record(
  * not yet, and the next reading of the clock settles one that is not (D-386).
  */
 function mapRun(value: unknown, records: Records): GameMapRun {
-  const read = mapRunFields(value, GAME_MAP_RUN_KEYS);
+  const read = fields(value, GAME_MAP_RUN_KEYS);
   const run = plainMapRun(read, records);
   const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
@@ -1774,7 +1782,7 @@ function earningLoop(
     "loopRecord",
     "practice",
   ]);
-  const run = plainMapRun(mapRunFields(read.run, MAP_RUN_KEYS), records);
+  const run = plainMapRun(fields(read.run, MAP_RUN_KEYS), records);
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||

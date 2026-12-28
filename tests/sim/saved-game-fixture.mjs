@@ -62,14 +62,13 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 34 is raised once, for the changes of the conditions of
- * program rules, the key `opposite` of the second direction first, and until the change that raises it
- * reaches a server no saved game outside that change holds it, so until then this document may be
- * rewritten under it without a further raise; from then on every change of the shape raises the
- * version (D-206).
+ * optional branch the game state has. Version 35 is raised once, for the furnace of a map and what
+ * comes with it, the furnace of a map run first, and until the change that raises it reaches a server
+ * no saved game outside that change holds it, so until then this document may be rewritten under it
+ * without a further raise; from then on every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 34,
+  version: 35,
   game: {
     programs: [
       {
@@ -1878,7 +1877,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 34,
+  version: 35,
   game: {
     programs: [
       {

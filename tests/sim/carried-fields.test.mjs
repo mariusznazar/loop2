@@ -1,7 +1,7 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the documents of versions 26 to 33 are checked the same way, under their versions.
+// The fields of the documents of versions 26 to 34 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
@@ -11,6 +11,7 @@ import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
+import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
 import {
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
@@ -87,7 +88,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|furnace|current|activeCombat|lastCombat|minutesByAction))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -108,10 +109,12 @@ const SKIPPED = [
     "game.run.figure",
     "game.run.campfires",
     "game.run.burningItems",
+    "game.run.furnace",
     "game.loops.*.run.tiles",
     "game.loops.*.run.figure",
     "game.loops.*.run.campfires",
     "game.loops.*.run.burningItems",
+    "game.loops.*.run.furnace",
   ),
   ...branches(
     "the running activity ends with the run",
@@ -303,6 +306,9 @@ const EMPTY_IN_EVERY_SAVE = [
   // A loop's run that ended does not load; the reader pays no practice for one all the same.
   "game.loops.*.run.death",
   "game.loops.*.run.completion",
+  // Null until a map of the data holds a furnace (D-991).
+  "game.run.furnace",
+  "game.loops.*.run.furnace",
 ];
 
 /** What is wrong with the observed fields against the rows, each failure with the field's name. */
@@ -392,6 +398,7 @@ for (const frozen of [
   DOCUMENT_OF_31,
   DOCUMENT_OF_32,
   DOCUMENT_OF_33,
+  DOCUMENT_OF_34,
 ])
   test(
     `every field of the document of version ${frozen.version} is carried or listed as skipped`,
