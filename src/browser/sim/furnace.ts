@@ -1,6 +1,6 @@
-// The actions of the character on the furnace of the map (D-992): why the state of the furnace
+// The actions of the character on the furnace of the map (D-994): why the state of the furnace
 // refuses one and what the furnace is once it takes hold. What an action takes from the backpack is
-// paid where the other actions pay theirs, in `landing.ts`; only „Przekuj” (D-993), which takes a
+// paid where the other actions pay theirs, in `landing.ts`; only „Przekuj” (D-995), which takes a
 // piece by its wear and gives pieces back, says here what it leaves in the backpack.
 import { backpackRoom, shortOfOne } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
@@ -51,7 +51,7 @@ export function feedFurnaceRefusal(run: AtFurnace): string | null {
 }
 
 /**
- * Why a work of `kind` on `item` at the furnace cannot start (D-992, D-380): the reasons of a feeding,
+ * Why a work of `kind` on `item` at the furnace cannot start (D-994, D-380): the reasons of a feeding,
  * and then a furnace with fewer minutes left than the work lasts, `minutes` shortened by the
  * character's branches and tool as they shorten the action. A work that ends in the very minute the
  * furnace goes out is done.
@@ -83,7 +83,7 @@ export function litFurnace(run: AtFurnace): Furnace | null {
 
 /**
  * The furnace a finished „Rozdmuchaj — piec” leaves, as a lighting leaves it. The embers are asked at
- * the start alone, since they may end while the action lasts (D-993). Null where it cannot be lit.
+ * the start alone, since they may end while the action lasts (D-995). Null where it cannot be lit.
  */
 export function rekindledFurnace(run: AtFurnace): Furnace | null {
   return litFurnace(run);
@@ -120,7 +120,7 @@ function blowsToReforge(piece: Piece): number {
 
 /**
  * The backpack and its pieces after „Przekuj” turned the first piece of `item` worn enough into what
- * its row gives back, its enchantment gone with it (D-993). The main hand is never taken from. Null
+ * its row gives back, its enchantment gone with it (D-995). The main hand is never taken from. Null
  * where no piece of the backpack is worn enough. The character passed is not changed.
  */
 function turnedBack(

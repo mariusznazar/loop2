@@ -110,7 +110,7 @@ export type Action =
   | { kind: "lightFurnace" }
   /** „Dołóż do pieca — {opał}”: feeds a piece of the item to the burning furnace of the tile. */
   | { kind: "feedFurnace"; item: ItemId }
-  /** „Rozdmuchaj — piec”: lights the furnace again from its embers (D-993). */
+  /** „Rozdmuchaj — piec”: lights the furnace again from its embers (D-995). */
   | { kind: "rekindleFurnace" }
   /** „Przekuj — {rzecz}”: at the furnace turns a worn piece of the item into what its row gives back. */
   | { kind: "reforge"; item: ItemId }
@@ -493,7 +493,7 @@ export type Campfire = {
   minutesLeft: number;
 };
 
-/** The furnace of a map on its tile (D-991); it stands there lit or cold. */
+/** The furnace of a map on its tile (D-993); it stands there lit or cold. */
 export type Furnace = {
   at: Hex;
   /** Minutes of burning left; 0 means cold. */

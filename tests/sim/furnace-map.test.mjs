@@ -1,4 +1,4 @@
-// Zbocze — stary piec, the first map of the game with a furnace (D-991, D-995): its data, written out
+// Zbocze — stary piec, the first map of the game with a furnace (D-993, D-997): its data, written out
 // here, a map run on it whose furnace burns through a save and through the time away, and what the
 // strict load refuses of its furnace.
 import assert from "node:assert/strict";
@@ -73,7 +73,7 @@ function openedFor(minutes) {
 }
 
 test("Zbocze — stary piec asks for a sword made at its furnace and a streak of 240, and keeps out swords and ore", () => {
-  // decision: D-995 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
+  // decision: D-997 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
   assert.ok("slopeFurnace" in MAPS, "precondition: the map stands in the data");
   // Its look is judged by eye and held by no number.
   const map = structuredClone(MAPS.slopeFurnace);

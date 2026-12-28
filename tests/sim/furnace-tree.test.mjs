@@ -1,4 +1,4 @@
-// „Praca przy piecu” (D-993, D-479, D-495, D-496, D-996): what grows the skill, what its branches
+// „Praca przy piecu” (D-995, D-479, D-495, D-496, D-998): what grows the skill, what its branches
 // with a number give and how the tree enters the Understanding. Every number is written out by
 // hand: a sword is 18 damage and 40 blows with the widths 4 and 6 and the bonuses 1 and 2 a level, a
 // stick burns 20 minutes and firewood 40, a lighting 60, and the making of the sword takes 40
@@ -137,7 +137,7 @@ test("what is done at a furnace practises „Praca przy piecu” alone", () => {
 });
 
 test("the first minute on a map with a furnace brings the tree and the actions of its branches", () => {
-  // decision: D-996 "The first game minute passed on a map whose data place a furnace brings the furnace, „Idź — piec”, „Rozpal — piec” and the conditions „Czas palenia pieca” and „Piec tutaj”, whichever character passes it, and with „Rozpal — piec” come its tree, „Praca przy piecu”, and the actions of the branches of that tree, „Rozdmuchaj — piec” and „Przekuj” (D-195)."
+  // decision: D-998 "The first game minute passed on a map whose data place a furnace brings the furnace, „Idź — piec”, „Rozpal — piec” and the conditions „Czas palenia pieca” and „Piec tutaj”, whichever character passes it, and with „Rozpal — piec” come its tree, „Praca przy piecu”, and the actions of the branches of that tree, „Rozdmuchaj — piec” and „Przekuj” (D-195)."
   MAPS.forest.furnace = { col: 2, row: 1 };
   try {
     let state = withEdgeSolved(newGame(0));

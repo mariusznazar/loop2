@@ -4,7 +4,7 @@
  * and never from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is
  * a resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the
  * pieces of its recipe where it has one, and from a beaten attack of each creature whose loot holds it;
- * a recipe that names the furnace says that the thing is made at a burning one (D-992). The campfire
+ * a recipe that names the furnace says that the thing is made at a burning one (D-994). The campfire
  * comes from „Wytwórz — ognisko” with its price; the furnace stands on its map and is made of nothing,
  * so it has base values alone. The names of actions, items and creatures in these lines come from the
  * data whether or not the player has discovered them (D-487). The base values are the numbers the data

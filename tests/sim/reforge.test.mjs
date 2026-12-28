@@ -1,4 +1,4 @@
-// „Przekuj — miecz” (D-993, D-380): which sword it takes, when it starts and what it leaves. Every
+// „Przekuj — miecz” (D-995, D-380): which sword it takes, when it starts and what it leaves. Every
 // number is written out by hand: the work takes 20 minutes, a rank of „Wprawne kucie” takes 4 of them
 // off, a sword of 40 blows has lost half at 20, one of 41 blows at 21, and the reforging gives 3 ores.
 import assert from "node:assert/strict";
@@ -74,7 +74,7 @@ function reforged(run) {
 }
 
 test("of three swords the second, the first worn by half, is turned into 3 ores", () => {
-  // decision: D-993 "It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore."
+  // decision: D-995 "It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore."
   const made = reforged(at({ swords: [sword(19), sword(20), sword(30)] }));
   assert.equal(made.minutes, 20);
   assert.equal(made.run.furnace.minutesLeft, 0);
@@ -85,7 +85,7 @@ test("of three swords the second, the first worn by half, is turned into 3 ores"
 });
 
 test("a sword of 41 blows has lost half at 21 and not at 20", () => {
-  // decision: D-993 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores"
+  // decision: D-995 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores"
   assert.equal(
     actionRefusal(at({ swords: [sword(20, { blows: 41 })] }), REFORGE),
     "za małe zużycie: 20 z 21 ciosów",
@@ -141,7 +141,7 @@ test("„Przekuj — miecz” reads and takes no worn piece that is not a sword"
 });
 
 test("the room for the ore is counted with the sword gone from the backpack", () => {
-  // decision: D-993 "It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore."
+  // decision: D-995 "It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore."
   const cap = backpackCap(at({}).character);
   // The backpack holds the sword and sticks, `free` places short of the cap before the work.
   const withFree = (free) => at({ items: { stick: cap - 1 - free } });
@@ -186,7 +186,7 @@ test("a reforging that cannot take hold at its end changes nothing", () => {
 });
 
 test("the ore of a sword does not count as extracted on the map", () => {
-  // decision: D-993 "The ore counts as brought in and never as extracted there (D-136)."
+  // decision: D-995 "The ore counts as brought in and never as extracted there (D-136)."
   const made = reforged(at({ items: { ore: 2 }, counts: { ore: 2 } }));
   assert.equal(made.run.character.backpack.ore, 5);
   assert.equal(

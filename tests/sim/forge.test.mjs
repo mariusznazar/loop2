@@ -1,4 +1,4 @@
-// „Wytwórz — miecz” at the furnace (D-992, D-380): when it starts, what it uses and what it counts
+// „Wytwórz — miecz” at the furnace (D-994, D-380): when it starts, what it uses and what it counts
 // as made on a map that asks for swords. Every number is written out by hand: a sword takes 6 ore, a
 // rope and 40 minutes, a rank of „Wprawne kucie” takes 4 of them off, and a burning furnace loses one
 // minute in the world's step before an action that ends in that minute lands.
@@ -91,8 +91,8 @@ function assertRefused(run, reason) {
 }
 
 test("a furnace with one minute too few refuses the sword, with exactly enough it is made", () => {
-  // decision: D-992 "A furnace stands cold until the craftsman lights it and burns on only while it is fed, and a thing whose recipe names the furnace is made only on the tile of a burning furnace that has at least as many minutes left as the work lasts."
-  // decision: D-992 "In any other case the work does not start, uses nothing up and names the reason (D-380)."
+  // decision: D-994 "A furnace stands cold until the craftsman lights it and burns on only while it is fed, and a thing whose recipe names the furnace is made only on the tile of a burning furnace that has at least as many minutes left as the work lasts."
+  // decision: D-994 "In any other case the work does not start, uses nothing up and names the reason (D-380)."
   assertRefused(at({ minutesLeft: 39 }), "piec zgaśnie za wcześnie");
 
   const made = forged(at({ minutesLeft: 40 }));
@@ -131,7 +131,7 @@ test("„Wprawne kucie” shortens the work, and the furnace needs the shortened
 
 test("no branch of „Wytwarzanie broni” changes the sword or its work", () => {
   // decision: D-562 "No branch of this tree does anything to the sword"
-  // decision: D-994 "„Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it."
+  // decision: D-996 "„Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it."
   const skills = fullTree("weaponMaking");
   assertRefused(at({ minutesLeft: 39, skills }), "piec zgaśnie za wcześnie");
   const made = forged(at({ minutesLeft: 40, skills }));

@@ -447,7 +447,7 @@ function withTrialMaps(work) {
 
 // Catches the sword made on the first map with a furnace or before it, not made after it, or a rule
 // that holds for one archetype alone.
-// decision: D-999 "The instrument makes a thing whose recipe names the furnace from the stock (D-477), for a program of the mage and of the craftsman alike, only on a measured map that stands in the order of the game maps' data after the first map whose data place a furnace."
+// decision: D-1001 "The instrument makes a thing whose recipe names the furnace from the stock (D-477), for a program of the mage and of the craftsman alike, only on a measured map that stands in the order of the game maps' data after the first map whose data place a furnace."
 test("a sword is made from the stock only on the maps after the first map with a furnace", () => {
   withTrialMaps(() => {
     for (const archetype of [MAGE, CRAFTSMAN]) {
@@ -469,7 +469,7 @@ test("a sword is made from the stock only on the maps after the first map with a
 });
 
 // Catches a report that says nothing of the sword it left out, or one that says it where it is made.
-// decision: D-999 "On that map and on every map before it the thing is not made, and the report says that it cannot be."
+// decision: D-1001 "On that map and on every map before it the thing is not made, and the report says that it cannot be."
 test("the report says that a sword a program names cannot be made on the first map with a furnace or before it", () => {
   REFERENCE_PROGRAMS.trialSword = program({ take: [["sword", 1]], groups: [] });
   REFERENCE_PROGRAM_NEEDS.trialSword = { gear: ["sword"] };

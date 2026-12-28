@@ -861,7 +861,7 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
 
 // Catches the three trees of making, the tree of fire-striking, the tree of extraction and the tree of
 // the furnace standing anywhere but after the trees both archetypes hold and before the spell trees
-// (D-379, D-479, D-560, D-953, D-993), a tree that grows „Wytwórz” with another item than the one the data of the recipes give it,
+// (D-379, D-479, D-560, D-953, D-995), a tree that grows „Wytwórz” with another item than the one the data of the recipes give it,
 // and a craftsman's tree that the mage holds.
 test("the six trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
   const keys = Object.keys(SKILLS);

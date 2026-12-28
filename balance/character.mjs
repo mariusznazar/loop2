@@ -5,7 +5,7 @@
 // a craftsman holds no practice of a skill it lacks and is given the stone for its flint where D-438
 // gives it. The craftsman's things the program names are made from that stock first, on the maps where
 // they stand for that archetype, which for the craftsman are all of them save for a thing made at a
-// place of work (`balance/craftwork.mjs`, D-982, D-999), and a worn one the program names an enchantment for is enchanted with a fang of the stock
+// place of work (`balance/craftwork.mjs`, D-982, D-1001), and a worn one the program names an enchantment for is enchanted with a fang of the stock
 // (D-794). What a program names is read by
 // `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
 // with `putOnPiece`, the game's act of the screen Postać, so the character holds what a player's
@@ -147,7 +147,7 @@ export function namedList(take, gear, mapId, archetype = CREATED_ARCHETYPE) {
 
 /**
  * Of the things a program names, in its take list `take` or its `gear`, those that cannot be made for
- * the map `mapId`, since it does not stand after the first map with their place of work (D-999).
+ * the map `mapId`, since it does not stand after the first map with their place of work (D-1001).
  */
 export function outOfReachThings(take, gear, mapId) {
   return stockList(take, gear)

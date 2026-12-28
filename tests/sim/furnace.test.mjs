@@ -1,4 +1,4 @@
-// The furnace of a map (D-991, D-992, D-993): where a map run holds it, how it burns out into
+// The furnace of a map (D-993, D-994, D-995): where a map run holds it, how it burns out into
 // embers and what it warms. Each case composes its own map with a furnace.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -53,8 +53,8 @@ test("a map run holds the furnace of its map cold on its tile, and none on a map
 });
 
 test("a burning furnace warms its tile, goes out and leaves 60 minutes of embers that run down and warm nothing", () => {
-  // decision: D-58 "A burning furnace warms the character on its tile by 0.5 °C in each game minute outside combat, together with a campfire that burns there, and its embers warm nothing (D-993)."
-  // decision: D-993 "A furnace that goes out keeps embers for 60 game minutes, which warm nothing and are 0 minutes of burning."
+  // decision: D-58 "A burning furnace warms the character on its tile by 0.5 °C in each game minute outside combat, together with a campfire that burns there, and its embers warm nothing (D-995)."
+  // decision: D-995 "A furnace that goes out keeps embers for 60 game minutes, which warm nothing and are 0 minutes of burning."
   const one = after(burning(2), 1);
   close(one.body.temperature, 5.476);
   assert.equal(one.furnace.minutesLeft, 1);
@@ -90,7 +90,7 @@ test("a burning furnace and a burning campfire on one tile warm together", () =>
 
 test("the furnace burns and its embers run down in a minute of a fight", () => {
   // decision: D-71 "Its embers, 60 minutes from the moment it goes out, lose a minute"
-  // decision: D-71 "A burning furnace (D-992) keeps this order as a campfire does"
+  // decision: D-71 "A burning furnace (D-994) keeps this order as a campfire does"
   const minute = (run) =>
     minuteBeforePick({ ...run, current: null, activeCombat: {} }, withFurnace)
       .run;

@@ -1,5 +1,5 @@
 /**
- * The rows of the maps with a furnace, which ask for what is made at it (D-995), in the place D-466 gives
+ * The rows of the maps with a furnace, which ask for what is made at it (D-997), in the place D-466 gives
  * them in the maps' data. They stand apart from the other rows for the size of one file (D-425), and
  * `maps.ts` alone reads them: they are written literals, on which the fingerprint of the balance
  * instrument relies.

@@ -1,4 +1,4 @@
-// What the screen Wiedza and the end window tell of the furnace (D-992, D-487, D-368): the card of the
+// What the screen Wiedza and the end window tell of the furnace (D-994, D-487, D-368): the card of the
 // furnace, where a thing of the furnace comes from, and the walk to the furnace among the minutes on the
 // way. Every expected value is written out here from the data the case names, not computed by the code
 // under test. The card is drawn on jsdom through tests/view/page-document.mjs (D-264).
@@ -19,7 +19,7 @@ const joined = (text) => text.replaceAll("_", "\u00a0");
 
 // Catches a card of the furnace with no facts, with a number other than the data's (2 sticks, 60 minutes,
 // 0.5 degrees a minute), or with a „Skąd”: the furnace is made of nothing.
-// decision: D-487 "The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-992)."
+// decision: D-487 "The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-994)."
 test("the card of the furnace shows the minutes it burns, how much it warms and what its lighting uses up", async () => {
   // decision: D-416 "The furnace stands among the items with base values alone."
   await withPage(async ({ document }) => {

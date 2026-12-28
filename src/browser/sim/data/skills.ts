@@ -162,7 +162,7 @@ const skills = {
     grownBy: [{ action: "chip" }, { action: "split" }],
     thresholds: [4, 10, 20, 32, 50, 72, 100, 132, 170],
   },
-  // The craftsman's tree of the work at a furnace (D-993): everything done there grows it alone
+  // The craftsman's tree of the work at a furnace (D-995): everything done there grows it alone
   // (D-479).
   furnaceWork: {
     name: "Praca przy piecu",

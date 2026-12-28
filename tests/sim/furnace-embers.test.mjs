@@ -1,4 +1,4 @@
-// „Żar pod popiołem” and „Rozdmuchaj — piec” (D-993, D-997, D-380). Every number is written out by
+// „Żar pod popiołem” and „Rozdmuchaj — piec” (D-995, D-999, D-380). Every number is written out by
 // hand: a furnace that goes out keeps embers for 60 game minutes, a rekindling lasts 5 game minutes,
 // takes 2 sticks and no flint and gives 60 minutes of burning, and level 3 of „Praca przy piecu”,
 // reached at practice 10, gives the 2 points the branch costs.
@@ -77,7 +77,7 @@ function carriedOut(run, action) {
 }
 
 test("a furnace is rekindled in the last minute of its embers and refused one minute later", () => {
-  // decision: D-993 "While they last, „Rozdmuchaj — piec” gives the furnace 60 minutes of burning in 5 game minutes for 2 sticks and no flint, and one begun in time is carried through."
+  // decision: D-995 "While they last, „Rozdmuchaj — piec” gives the furnace 60 minutes of burning in 5 game minutes for 2 sticks and no flint, and one begun in time is carried through."
   // The furnace goes out in the first minute; 59 minutes later one minute of its embers is left.
   const lastMinute = after(at({ minutesLeft: 1 }), 60);
   assert.equal(lastMinute.furnace.emberMinutesLeft, 1, "precondition");
@@ -107,7 +107,7 @@ test("„Rozdmuchaj — piec” names the furnace, then its fire, its embers, th
 });
 
 test("embers are kept without the branch, and „Rozpal — piec” works at them as at a cold furnace", () => {
-  // decision: D-993 "„Rozpal — piec” works at embers as at a cold furnace."
+  // decision: D-995 "„Rozpal — piec” works at embers as at a cold furnace."
   const out = after(at({ minutesLeft: 1, skills: {} }), 1);
   assert.equal(out.furnace.emberMinutesLeft, 60);
   assert.equal(actionRefusal(out, LIGHT), "brakuje 1 × krzesiwo");
@@ -142,7 +142,7 @@ test("a rekindling that cannot take hold at its end uses nothing up", () => {
 });
 
 test("the price of „Rozdmuchaj — piec” names 2 sticks and no flint", () => {
-  // decision: D-997 "„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives"
+  // decision: D-999 "„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives"
   assert.deepEqual(actionPrice("rekindleFurnace", BOUGHT), {
     pieces: [{ item: "stick", count: 2 }],
     natureEnergy: 0,

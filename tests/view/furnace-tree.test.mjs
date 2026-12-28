@@ -1,4 +1,4 @@
-// The tree „Praca przy piecu” on the screen Postać (D-993, D-199): the tiers and tiles of its five
+// The tree „Praca przy piecu” on the screen Postać (D-995, D-199): the tiers and tiles of its five
 // branches with what the next rank changes, and the row of the tree, which the craftsman has after
 // „Wydobycie” and the mage does not have. The expected values are written out from the decisions and
 // the data.
@@ -23,7 +23,7 @@ const craftsman = (ranks = {}, practice = 0) => ({
 // „Hartowanie” that does not count the bought rank. 20 practice is level 4, so three points, one spent,
 // and the tier of level 5 is not reached.
 test("the tree of a craftsman with one rank of „Hartowanie” holds its five branches in the tiers of levels 1, 3, 4 and 5", () => {
-  // decision: D-993 "„Praca przy piecu”, a character skill among the predispositions of the craftsman alone that grows as D-479 gives, has a tree of its own, whose levels D-495 gives and whose tiers D-496 gives."
+  // decision: D-995 "„Praca przy piecu”, a character skill among the predispositions of the craftsman alone that grows as D-479 gives, has a tree of its own, whose levels D-495 gives and whose tiers D-496 gives."
   const smith = craftsman({ tempering: 1 }, 20);
   assert.deepEqual(treeRow(smith, "furnaceWork", {}), {
     name: "Praca przy piecu",
@@ -56,7 +56,7 @@ test("the tree of a craftsman with one rank of „Hartowanie” holds its five b
 // popiołem” or „Przekucie”, which give none.
 test("the next rank of each branch of „Praca przy piecu” reads the values before and after, and „Żar pod popiołem” and „Przekucie” their price alone", () => {
   // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
-  // decision: D-993 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne kucie” −4 minutes of the making of the sword and of „Przekuj — miecz”, prices 1, 1, 2; „Oszczędny ogień” +5 minutes of burning from each piece of fuel put into a furnace, the 60 minutes of a lighting staying as they are, prices 1, 1; „Żar pod popiołem”, which opens „Rozdmuchaj — piec”, price 2; „Hartowanie” +5 blows that a sword withstands, added at its making (D-473), prices 1, 2; „Przekucie”, which opens „Przekuj — miecz”, price 3."
+  // decision: D-995 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne kucie” −4 minutes of the making of the sword and of „Przekuj — miecz”, prices 1, 1, 2; „Oszczędny ogień” +5 minutes of burning from each piece of fuel put into a furnace, the 60 minutes of a lighting staying as they are, prices 1, 1; „Żar pod popiołem”, which opens „Rozdmuchaj — piec”, price 2; „Hartowanie” +5 blows that a sword withstands, added at its making (D-473), prices 1, 2; „Przekucie”, which opens „Przekuj — miecz”, price 3."
   const words = (id, ranks) =>
     ranks.map((rank) => branchWords(craftsman({ [id]: rank }), id));
   assert.deepEqual(words("deftForging", [0, 1, 2, 3]), [
@@ -119,7 +119,7 @@ async function treeNames(archetype) {
 
 // Catches the tree shown to the mage, missing from the craftsman, or standing before „Wydobycie”.
 test("the screen Postać shows the craftsman, and no mage, the tree „Praca przy piecu” after „Wydobycie”", async () => {
-  // decision: D-993 "„Praca przy piecu”, a character skill among the predispositions of the craftsman alone that grows as D-479 gives, has a tree of its own, whose levels D-495 gives and whose tiers D-496 gives."
+  // decision: D-995 "„Praca przy piecu”, a character skill among the predispositions of the craftsman alone that grows as D-479 gives, has a tree of its own, whose levels D-495 gives and whose tiers D-496 gives."
   assert.deepEqual(await treeNames("craftsman"), [
     "Kopanie",
     "Wydobycie",

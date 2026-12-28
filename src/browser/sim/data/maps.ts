@@ -206,7 +206,7 @@ function checkAsked(id: string, { solving }: MapDef): void {
     );
 }
 
-/** Refuses a map whose furnace stands on no tile of it (D-991). */
+/** Refuses a map whose furnace stands on no tile of it (D-993). */
 function checkFurnace(id: string, { furnace, width, height }: MapDef): void {
   if (furnace === undefined) return;
   const within = (place: number, size: number) =>

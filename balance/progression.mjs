@@ -31,7 +31,7 @@
 // the maps after the meeting map alone: on that map and before it, it is neither gathered for nor made,
 // and its slot and its entry of „Zabierz” stay empty (`balance/craftwork.mjs`, D-438, D-982). A thing
 // made at a place of work is, for either archetype, neither gathered for nor made on the first map with
-// that place and on the maps before it, and a line under the first table says so (D-999). A craftsman
+// that place and on the maps before it, and a line under the first table says so (D-1001). A craftsman
 // enters a map with one stone for its flint where no map before it lays stone (D-438). The gear the
 // program names is then put on from that stock, and its trip plan takes from what stays
 // (`balance/character.mjs`, D-438). A thing made so for which the program names an enchantment is
@@ -1075,7 +1075,7 @@ export async function measureProgression({
  * the result, and under it one sentence that says what each map was measured with and the number of
  * manual runs its stock took, and the seeds of the maps before it where they are others than the
  * table's; where a row wore an enchanted thing, the line of `enchantedLine`; where a row's program
- * names a thing that cannot be made for its map, the line of `outOfReachLine` (D-999); where another
+ * names a thing that cannot be made for its map, the line of `outOfReachLine` (D-1001); where another
  * archetype than the mage measured a map, the line of `charactersLine`; then a table with a row per map, its opener and whether it is harder (D-448); under it the
  * one line of the check that each map's best program can use every rule (D-488); and, where the result
  * holds comparisons of walls, their table and its sentence (D-468). Beyond the lines of

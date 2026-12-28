@@ -104,7 +104,7 @@ const withCarrierCount = (backpack) => ({
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere. The furnace of their map runs is null, as their
-// maps place none (D-991); `saved-game-documents.mjs` holds the document with a furnace.
+// maps place none (D-993); `saved-game-documents.mjs` holds the document with a furnace.
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
 function tile(col, row, q, revealed, stock) {
@@ -1151,7 +1151,7 @@ const CRAFTED = {
     delete document.game.run.furnace,
   "the furnace of an earning loop's map run missing": (document) =>
     delete olaLoop(document).run.furnace,
-  // The maps of these documents place no furnace, so their map runs hold null and nothing else (D-991).
+  // The maps of these documents place no furnace, so their map runs hold null and nothing else (D-993).
   "a furnace on a map without one": (document) =>
     (document.game.run.furnace = {
       at: { q: 1, r: 1 },

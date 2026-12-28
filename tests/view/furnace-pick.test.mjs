@@ -89,7 +89,7 @@ test("the craftsman sees the two actions of the furnace's branches greyed until 
 
 // Breaks: a price of the furnace that follows the branches of the campfire's fire.
 test("„Rozpal — piec” and „Rozdmuchaj — piec” show their prices at their cells, „Sucha hubka” and „Oszczędne krzesanie” changing nothing", () => {
-  // decision: D-997 "„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives, the first the same for a character with „Oszczędne krzesanie” or „Sucha hubka”, which do nothing at a furnace (D-992)."
+  // decision: D-999 "„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives, the first the same for a character with „Oszczędne krzesanie” or „Sucha hubka”, which do nothing at a furnace (D-994)."
   const plain = inForest("craftsman");
   const skilled = withCharacter(plain, {
     skills: {
@@ -110,7 +110,7 @@ test("„Rozpal — piec” and „Rozdmuchaj — piec” show their prices at t
 });
 
 test("a target of „Dołóż do pieca”, „Przekuj” and „Wytwórz — miecz” shows the price of the action with it", () => {
-  // decision: D-997 "The target gives the price of „Dołóż do pieca — Patyk (1 patyk)”, of „Przekuj — Miecz (1 miecz)” and of „Wytwórz — Miecz (6 rud, 1 sznur)”."
+  // decision: D-999 "The target gives the price of „Dołóż do pieca — Patyk (1 patyk)”, of „Przekuj — Miecz (1 miecz)” and of „Wytwórz — Miecz (6 rud, 1 sznur)”."
   const state = inForest("craftsman");
   for (const [kind, item, label] of [
     ["feedFurnace", "stick", "Patyk (1 patyk)"],

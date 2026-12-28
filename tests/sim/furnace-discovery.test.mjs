@@ -1,4 +1,4 @@
-// What a furnace brings into the Understanding (D-118, D-121, D-996): the first game minute on a
+// What a furnace brings into the Understanding (D-118, D-121, D-998): the first game minute on a
 // map with a furnace brings the furnace itself, and a finished lighting of it is a revealing event
 // of its own. The cases that play a game lay a furnace on Las for their own time.
 import assert from "node:assert/strict";
@@ -41,7 +41,7 @@ const discoveries = (events) =>
   events.filter((event) => event.kind === "discovered");
 
 test("the first minute on a map with a furnace brings the furnace into the Understanding and stops the time once", () => {
-  // decision: D-996 "The first game minute passed on a map whose data place a furnace brings the furnace"
+  // decision: D-998 "The first game minute passed on a map whose data place a furnace brings the furnace"
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   withFurnaceOnLas(() => {
     const first = advanceMinutes(entered(), 10);

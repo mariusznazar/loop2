@@ -44,7 +44,7 @@ export type PictureTile = {
   archetype: PictureIconPlace | null;
   /**
    * The icon of the map's furnace on its tile, or null. It stands there also where the tile is not
-   * revealed, since the player sees the furnace from the entry (D-991), and it is the same burning or
+   * revealed, since the player sees the furnace from the entry (D-993), and it is the same burning or
    * cold, never with its minutes (D-19).
    */
   furnace: PictureIconPlace | null;
@@ -129,7 +129,7 @@ export function terrainPicture(
       tile.revealed && run.figure !== null && sameHex(run.figure.at, tile.at)
         ? run.figure
         : null;
-    // The furnace is seen from the entry, so its tile need not be revealed (D-991).
+    // The furnace is seen from the entry, so its tile need not be revealed (D-993).
     const furnaceHere =
       run.furnace !== null && sameHex(run.furnace.at, tile.at);
     const places = iconPlaces(

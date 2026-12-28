@@ -839,9 +839,9 @@ test("the actions the branches open carry their groups, labels, status texts and
 });
 
 test("the actions of the furnace carry their groups, labels, status texts, times, targets, icons and reveals", () => {
-  // decision: D-996 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
+  // decision: D-998 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
   // The words, the groups, the times and the icons written out from the task (D-290). „Rozdmuchaj —
-  // piec” and „Przekuj” come with their tree, „Praca przy piecu” (D-996).
+  // piec” and „Przekuj” come with their tree, „Praca przy piecu” (D-998).
   const read = (id) => {
     const { question, itemTargets, ...row } = withoutPinnedWords(ACTIONS[id]);
     return { ...row, question, itemTargets };
@@ -2550,7 +2550,7 @@ const ROWS = [
     items: ["whetstone"],
   },
   {
-    // D-996: the first game minute on a map with a furnace brings the way to it, its lighting and its
+    // D-998: the first game minute on a map with a furnace brings the way to it, its lighting and its
     // two conditions.
     event: { kind: "furnaceEntered" },
     actions: ["walkToFurnace", "lightFurnace"],
@@ -2558,7 +2558,7 @@ const ROWS = [
     items: [],
   },
   {
-    // D-996: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
+    // D-998: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
     // piec” and „Przekuj” come with their tree, not with this event.
     event: { kind: "furnaceLit" },
     actions: ["feedFurnace"],
@@ -2607,7 +2607,7 @@ const ROWS = [
     items: ["bearFur", "furTunic"],
   },
   {
-    // D-996: the actions of the branches of the tree of the furnace come with the tree.
+    // D-998: the actions of the branches of the tree of the furnace come with the tree.
     event: { kind: "treeDiscovered", skill: "furnaceWork" },
     actions: ["rekindleFurnace", "reforge"],
     conditions: [],
@@ -2757,7 +2757,7 @@ const ROWS = [
 ];
 
 test("each revealing event reveals exactly the actions, conditions and items of its row", () => {
-  // decision: D-996 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
+  // decision: D-998 "The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
   // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"

@@ -119,7 +119,7 @@ export type ItemDef = {
     uses: readonly { item: ItemId; count: number }[];
     /** Game minutes one making takes. */
     minutes: number;
-    /** The place of work at which alone the making is done (D-992), absent where it is done anywhere. */
+    /** The place of work at which alone the making is done (D-994), absent where it is done anywhere. */
     workplace?: typeof FURNACE.id;
   };
   /** Present for an item that can be used with „Opatrz”. */
@@ -220,7 +220,7 @@ export type ItemDef = {
   standsInFor?: ItemId;
   /**
    * Present for a weapon that „Przekuj” turns back at the furnace: the pieces one reforging gives
-   * back (D-993).
+   * back (D-995).
    */
   reforge?: {
     returns: { item: ItemId; count: number };
@@ -243,7 +243,7 @@ export type ItemDef = {
  * targets (D-144) and „Rzuć” those of them kept piece by piece (D-774), and `repair`, the mark of a
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
- * targets (D-561), and `reforge` gives „Przekuj” its targets (D-993). `food`, `fuel`
+ * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995). `food`, `fuel`
  * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
  * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
@@ -636,7 +636,7 @@ const ITEM_ROWS = {
       damage: { width: 4, bonus: 1 },
       blows: { width: 6, bonus: 2 },
     },
-    // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-994).
+    // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-996).
     reforge: { returns: { item: "ore", count: 3 } },
   },
   fiberCap: {

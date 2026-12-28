@@ -318,7 +318,7 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   map of the mage with its opener takes the opener's stock, so it goes without the things where the
   opener is the meeting map or stands before it. A thing made at a place of work, as the sword at the
   furnace, is made from the stock, for either archetype, only on the maps that stand after the first
-  map with that place, today „Zbocze — stary piec” (D-999). `balance/craftwork.mjs` reads from the
+  map with that place, today „Zbocze — stary piec” (D-1001). `balance/craftwork.mjs` reads from the
   data which items these are and which map is the meeting map.
 - **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
   `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
@@ -342,7 +342,7 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
   program names, made from the chest and enchanted where it names an enchantment and the chest holds a
   fang; a mage's candidate only where its map stands after the meeting map, and a thing made at a place
-  of work, for either archetype, only where its map stands after the first map with that place (D-999).
+  of work, for either archetype, only where its map stands after the first map with that place (D-1001).
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 

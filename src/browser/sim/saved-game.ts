@@ -1516,7 +1516,7 @@ function madeHereCounts(
 }
 
 /**
- * The furnace of a map run: none exactly on a map whose data place none (D-991), else one on the
+ * The furnace of a map run: none exactly on a map whose data place none (D-993), else one on the
  * tile the data give it, with embers only while it does not burn. How long the embers last is a
  * number of the data, so no upper bound is compared (D-386).
  */

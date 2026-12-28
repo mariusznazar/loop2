@@ -6243,7 +6243,7 @@ map sets.
 The region a map belongs to stands in the map's data, and the catalog of the screen Mapy groups the
 maps by it (D-325).
 
-A map's data may hold one furnace and its tile too (D-991).
+A map's data may hold one furnace and its tile too (D-993).
 
 - **Scope:** simulation
 - **Based on:** none
@@ -6309,7 +6309,7 @@ In the step of the body outside combat a warm meal slows the cooling with the wo
 
 Worn clothing enchanted with „ciepło” (D-58) warms the body in the step of the body, in which a minute of Otulina passes, and warms nothing in the minutes of combat, though they count among the minutes of its warmth.
 
-A burning furnace (D-992) keeps this order as a campfire does: it warms in the step of the body, loses a minute where burning does, in combat too, and one lit in a game minute warms from the next. Its embers, 60 minutes from the moment it goes out, lose a minute in that same step in every game minute in which it does not burn.
+A burning furnace (D-994) keeps this order as a campfire does: it warms in the step of the body, loses a minute where burning does, in combat too, and one lit in a game minute warms from the next. Its embers, 60 minutes from the moment it goes out, lose a minute in that same step in every game minute in which it does not burn.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -6824,7 +6824,7 @@ A line of rungs (D-465) that grows from a wall, or from a map that brings a new 
 *Rationale:* the ladder is made of stages of growing numbers between the walls, and a wall, which asks for something new (D-448), has to come again after a few maps. A short line behind each wall and each map that brings a new rule gives the player stages of numbers alone and then the next map that asks for something new, where a long line in one place would hold the walls far apart and make that stretch of the ladder monotonous. Accepted with it: the ladder holds more lines than a few long ones would, each rung a row written by hand (D-464) and a check of its own (D-448), so the tuning costs more; and a line stops at three rungs where its check would allow a fourth.
 *Rejected:* long lines of rungs in a few places — cheaper tuning, but a monotonous ladder and no wall every few maps; the length of each line left to the work that adds it, bound only by the total number of maps — no cost to the product known.
 
-### D-991 — Where does a furnace stand on a map, and when does the player see it?
+### D-993 — Where does a furnace stand on a map, and when does the player see it?
 
 A furnace stands on one fixed tile of its map, which the map's data give, the same in every map run. The player sees it from the entry onto the map, before its tile is revealed, and „Idź — piec” leads the character to it from the first game minute, over tiles not yet revealed too. The furnace alone is seen so: its tile is revealed as any other, may hold resources and shows none of them until then.
 
@@ -6839,13 +6839,13 @@ A furnace stands on one fixed tile of its map, which the map's data give, the sa
 *Rationale:* What is to be interesting is the walk between the ore and the furnace, and not the search for the furnace. Accepted with it: a map with a furnace leaves less to discover.
 *Rejected:* a furnace that stands always in the same place but has to be discovered first — the program needs a rule for searching
 
-### D-995 — Does a map with a furnace ask for more than the thing made at it?
+### D-997 — Does a map with a furnace ask for more than the thing made at it?
 
 A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-136 · derives from D-991
+- **Relations:** derives from D-136 · derives from D-993
 - **Verification:** No invariant and no test checks what a map with a furnace that a later change adds asks for. An agent compares a change with that part:
   - complies: a new map with a furnace whose solving condition asks for a streak beside the thing made at it
   - violates: such a map solved in the minute its thing is made, whatever the streak
@@ -6985,11 +6985,11 @@ Food that a character with „Ciepły posiłek” finishes eating on a tile whos
 
 Worn clothing enchanted with „ciepło” (D-791) warms the body by 0.1 °C in each game minute outside combat among the first 60 of the map run, 90 where the mage that enchanted it held „Dłuższe ciepło” (D-793), counted from the start of the map run, so that taking the piece off and putting it on again renews nothing. The warmth of two such pieces is not added together, the one that lasts longer giving it, and is not added to that of Otulina, whose minutes pass as they do without it.
 
-A burning furnace warms the character on its tile by 0.5 °C in each game minute outside combat, together with a campfire that burns there, and its embers warm nothing (D-993). „Ciepły posiłek” works at a burning campfire alone and not at a furnace.
+A burning furnace warms the character on its tile by 0.5 °C in each game minute outside combat, together with a campfire that burns there, and its embers warm nothing (D-995). „Ciepły posiłek” works at a burning campfire alone and not at a furnace.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-992
+- **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-994
 - **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. An agent compares a change with that part:
   - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does
   - violates: a furnace warming the character in a game minute of combat
@@ -7588,7 +7588,7 @@ The lighting with a flint is two actions of the group „Ogień” (D-290), „S
 
 Both are carried out outside combat, on the tile of the character, and last 5 game minutes, less what the branches of the tree (D-562) and the flint (D-469) take off. Each uses up the pieces that „Zapal” with the same target uses up and one use of the flint; the pieces and the use leave together when the lighting finishes, and a lighting an attack interrupts takes neither. With no flint in the backpack neither is carried out.
 
-„Rozpal — piec” (D-992) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”. No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479).
+„Rozpal — piec” (D-994) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”. No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -7624,7 +7624,7 @@ The pickaxe is a tool kept piece by piece (D-469), made of two stones, one stick
 *Rationale:* A material the craftsman alone can take gives it a work of its own on a map, and a tool that wears at every attempt makes the program decide when to sharpen it. One hand holds one pickaxe, so one pickaxe enters a map run and the player chooses between it and a weapon. The numbers stand at the material, so a harder rock is a row of data and the action stays one, and the mark is those numbers themselves, so no second sign can disagree with them. A miss changes the state only by the wear it takes, so it is no action ending in effect and adds no practice. A generator of its own keeps an extraction from moving the draws of gathering. Accepted with it: taking a club from the backpack costs a turn of the fight, and a character that brings no weapon loses more often, by about 8 map runs in 100 in the product's own trial, whose record is not open to a reader of the repository.
 *Rejected:* the pickaxe in a pocket of the belt, at most one — the screen Postać gets a ban on a second pickaxe though three hatchets may go into the pockets, and the choice between a pickaxe and a weapon is gone; pickaxes in the pockets, up to three — sharpening is hardly ever needed: in the product's own trial, whose record is not open to a reader of the repository, three pickaxes with no sharpening solved 41 map runs in 100; for the place of the numbers, the generator of the hit, the practice of a miss and the price of the pickaxe, what was weighed is unknown.
 
-### D-992 — How is a furnace lit and kept, and what does work at it ask for?
+### D-994 — How is a furnace lit and kept, and what does work at it ask for?
 
 A furnace stands cold until the craftsman lights it and burns on only while it is fed, and a thing whose recipe names the furnace is made only on the tile of a burning furnace that has at least as many minutes left as the work lasts. The ore goes straight into such a thing, with no iron made of it first. In any other case the work does not start, uses nothing up and names the reason (D-380).
 
@@ -7632,11 +7632,11 @@ A furnace stands cold until the craftsman lights it and burns on only while it i
 
 No branch of „Krzesanie ognia” or of „Wytwarzanie ogniska” acts at a furnace, and the descriptions of „Rozpal — piec” and of „Dołóż do pieca” tell the player so. A campfire can be made, lit and fed on the tile of a furnace. These numbers stand in the game's data and are starting values (D-18).
 
-The condition „Czas palenia pieca” reads from any tile the minutes of burning the furnace of the map has left, 0 for a cold one, for embers (D-993) and for a map with none, and takes the numbers of „Czas palenia ogniska” (D-376). „Piec tutaj” reads whether the furnace stands on the tile of the character.
+The condition „Czas palenia pieca” reads from any tile the minutes of burning the furnace of the map has left, 0 for a cold one, for embers (D-995) and for a map with none, and takes the numbers of „Czas palenia ogniska” (D-376). „Piec tutaj” reads whether the furnace stands on the tile of the character.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-376 · derives from D-560 · derives from D-991
+- **Relations:** derives from D-18 · derives from D-376 · derives from D-560 · derives from D-993
 - **Verification:** No invariant and no test checks that no iron is made of the ore first, what the descriptions of „Rozpal — piec” and „Dołóż do pieca” tell, or that the numbers stand in the data. An agent compares a change with that part:
   - complies: the sword's recipe naming ore and no iron; the description of „Dołóż do pieca” saying that „Oszczędne dorzucanie” does nothing at a furnace
   - violates: ore turned into iron before the sword
@@ -7824,11 +7824,11 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
 
 What an enchanted weapon adds, D-791 gives.
 
-„Uderz” names the sword too (D-994).
+„Uderz” names the sword too (D-996).
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774 · derives from D-994
+- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774 · derives from D-996
 - **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, a creature's dodge, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5 off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first bite of the next; „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter lowering the first bite of the next; „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch
@@ -8119,7 +8119,7 @@ The fraction stands in the data of the action (D-18).
 
 „Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece, the club, the stone knife, the fang knife or the spear, and never the stick, which is counted in pieces. It deals three times the damage of the piece thrown, to which neither „Mocniejszy cios” nor „Parowanie” adds anything and from which the wear of the piece takes nothing. The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile.
 
-The sword is a weapon kept piece by piece (D-994) and is thrown by the same rules.
+The sword is a weapon kept piece by piece (D-996) and is thrown by the same rules.
 
 The weapon flies from the main hand, and into an empty main hand it comes from the backpack in the same turn, the piece that came there first (D-457, D-474), while with another weapon in the hand the throw is not carried out, as „Uderz” is not. After the throw the main hand is empty. The three stands in the data of the action (D-18).
 
@@ -8536,7 +8536,7 @@ On Las a program built of the closed lists of conditions and actions solves the 
 *Rationale:* Las is passed by writing a program, so the data of Las leave room for a program that passes it, and a test of the simulation shows that one does by the map being solved, not by the mage staying alive: a program that survives the streak without completing the map would show nothing of whether Las can be passed, and a change of numbers that made Las unsolvable by any such program is then reported by the test. Lighting cost sticks alone until the spell took nature energy as well, and Las was then easier than it is meant to be; the price in nature energy changes the action that the program lights with, so the same check stands after it. One seed says little of the difficulty of the map: the share of seeds a program solves is measured by the balance instrument over many seeds, and this test names one. Accepted with it: Las — głębiej carries no such requirement, so no one requires that a program with nature energy can close it.
 *Rejected:* only replacing the program, the test going on checking survival alone — the program solves Las, but nothing guards that; leaving the test as it is — it goes on suggesting that a program which only survives passes the map.
 
-### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581, D-772, D-793 and D-993 give?
+### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581, D-772, D-793 and D-995 give?
 
 Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18).
 
@@ -8576,7 +8576,7 @@ The taking apart of a campfire, „Rozbierz — ognisko”, grows „Wytwarzanie
 
 The making of the pickaxe and of the whetstone and the sharpening of the pickaxe grow „Wytwarzanie narzędzi”, and „Odłup” and „Rozłup” grow „Wydobycie”, a skill among the predispositions of the craftsman and not of the mage (D-953).
 
-Everything done at a furnace — the lighting, the feeding, the making of the sword and the actions the branches of its tree open — grows „Praca przy piecu” alone, a skill among the predispositions of the craftsman and not of the mage (D-993), so the making of the sword, though it is a weapon, does not grow „Wytwarzanie broni”. The use of the sword in a fight grows „Walka bronią jednoręczną”, as that of every weapon does.
+Everything done at a furnace — the lighting, the feeding, the making of the sword and the actions the branches of its tree open — grows „Praca przy piecu” alone, a skill among the predispositions of the craftsman and not of the mage (D-995), so the making of the sword, though it is a weapon, does not grow „Wytwarzanie broni”. The use of the sword in a fight grows „Walka bronią jednoręczną”, as that of every weapon does.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8588,7 +8588,7 @@ Everything done at a furnace — the lighting, the feeding, the making of the sw
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* one skill of making for the craftsman, with one deep tree — two craftsmen differ less; the mage making the rope with a small skill of its own — one more tree, while the rope goes only into the craftsman's work; the mage giving up only what is made from loot — skin, fangs and fur — and keeping the rope, the club, the hatchet and the things of fibre — the boundary between what is made from loot and from what lies on a map has to be readable in the game, and the mage does not know making well enough to make a hatchet; a tree of its own for the dressing of what a hunt leaves, with branches of its own — more to design, a change of the curves and branches of the skills, of middling cost to undo; the actions of the new items growing no character skill — the maker does not grow, while the
-numbers of a piece come from the skills its maker holds at the making, of little cost to undo; for the skill that the taking apart of a campfire grows, what was weighed is unknown; for what the making of the pickaxe and of the whetstone grows, what was weighed is unknown; for what is done at a furnace: each work growing two skills at once, the one of the furnace and the one of the thing's kind — one work gives a double learning and spoils the present pace of growth; smelting growing the skill of the furnace and the things growing the skills of weapons, tools and clothing — it needs a step of smelting, which D-992 leaves out.
+numbers of a piece come from the skills its maker holds at the making, of little cost to undo; for the skill that the taking apart of a campfire grows, what was weighed is unknown; for what the making of the pickaxe and of the whetstone grows, what was weighed is unknown; for what is done at a furnace: each work growing two skills at once, the one of the furnace and the one of the thing's kind — one work gives a double learning and spoils the present pace of growth; smelting growing the skill of the furnace and the things growing the skills of weapons, tools and clothing — it needs a step of smelting, which D-994 leaves out.
 
 ### D-489 — Whose first completion of a map pays practice?
 
@@ -8687,7 +8687,7 @@ The twenty-two character skills give a level and a point at each of these amount
 
 Seven of these skills give a level and a point at two amounts more, in the same data: „Wytwarzanie ogniska” at 900 and 1200; „Jedzenie” at 360 and 540; „Walka bronią jednoręczną” at 1270 and 1760; „Kopanie” at 170 and 260; „Unik przed ciosem” at 110 and 175; „Rzucanie czaru Wyczucie” at 500 and 710; and „Rzucanie czaru Odnowa” at 220 and 325.
 
-A twenty-third character skill, „Praca przy piecu” (D-993), gives a level and a point at 4, 10, 20, 32, 50, 72, 100, 132 and 170, in the same data.
+A twenty-third character skill, „Praca przy piecu” (D-995), gives a level and a point at 4, 10, 20, 32, 50, 72, 100, 132 and 170, in the same data.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8772,7 +8772,7 @@ The bar of the practice of a tree on the screen Postać has a darker track and a
 
 ### D-562 — What do the branches of the craftsman's trees of making and of lighting give, and at what prices?
 
-Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3; „Ostra krawędź” +2 damage of every weapon made save the sword, price 2. No branch of this tree does anything to the sword, whose branches stand in the tree „Praca przy piecu” (D-993, D-994).
+Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3; „Ostra krawędź” +2 damage of every weapon made save the sword, price 2. No branch of this tree does anything to the sword, whose branches stand in the tree „Praca przy piecu” (D-995, D-996).
 
 „Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2.
 
@@ -8941,17 +8941,17 @@ Where the tile holds one ore or the backpack has one free place, an „Odłup”
 *Rationale:* Without branches the extraction is slow and the pickaxe wears fast, and a tree grown gives the advantage. „Rozłupanie” is the branch that is no number: the program gets a choice, to sharpen to the end or to take the last two ores at the price of the pickaxe. The 20 uses it asks for make it cost at the end of a pickaxe too, so it does not take the place of sharpening. The numbers are starting values, which the balance of the maps moves. Accepted with it: a new action, and the next map run of an earning loop that begins with no pickaxe; a character that puts several strong branches together may do without sharpening, which is the reward of a grown tree.
 *Rejected:* „Oko do narzędzi”, a condition that a tool has fewer than N uses left — it changes little, since the game does not let a tool be sharpened before it is worn enough; „Czucie ostrza”, a sharp pickaxe hitting more often and a dull one less — it also needs a change of the rule that refuses an early sharpening, and the player has one more number to follow.
 
-### D-993 — What does the tree „Praca przy piecu” give, and at what prices?
+### D-995 — What does the tree „Praca przy piecu” give, and at what prices?
 
 „Praca przy piecu”, a character skill among the predispositions of the craftsman alone that grows as D-479 gives, has a tree of its own, whose levels D-495 gives and whose tiers D-496 gives. Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne kucie” −4 minutes of the making of the sword and of „Przekuj — miecz”, prices 1, 1, 2; „Oszczędny ogień” +5 minutes of burning from each piece of fuel put into a furnace, the 60 minutes of a lighting staying as they are, prices 1, 1; „Żar pod popiołem”, which opens „Rozdmuchaj — piec”, price 2; „Hartowanie” +5 blows that a sword withstands, added at its making (D-473), prices 1, 2; „Przekucie”, which opens „Przekuj — miecz”, price 3. These numbers stand in the data of the character skills and are starting values (D-18).
 
 A furnace that goes out keeps embers for 60 game minutes, which warm nothing and are 0 minutes of burning. While they last, „Rozdmuchaj — piec” gives the furnace 60 minutes of burning in 5 game minutes for 2 sticks and no flint, and one begun in time is carried through. „Rozpal — piec” works at embers as at a cold furnace.
 
-„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes, at a burning furnace with enough minutes left for the work (D-992). It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore. The ore counts as brought in and never as extracted there (D-136).
+„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes, at a burning furnace with enough minutes left for the work (D-994). It takes the first such sword of the backpack, one brought into the map run too, its enchantment is lost, and the action does not start where the backpack, with the sword gone from it, has no room for all the ore. The ore counts as brought in and never as extracted there (D-136).
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-473 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-992
+- **Relations:** derives from D-18 · derives from D-473 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-994
 - **Verification:** No invariant and no test checks that these numbers stand in the data of the character skills.
 - **Origin:** none
 
@@ -8965,7 +8965,7 @@ What the player and the characters know of the world, how a discovery is made an
 ### D-118 — When does the player learn what the world holds?
 
 The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when
-discovered in play, each by the need, action, item, encounter or revealed tile that reveals it, or by the first entry onto a map with a furnace (D-996). When something is
+discovered in play, each by the need, action, item, encounter or revealed tile that reveals it, or by the first entry onto a map with a furnace (D-998). When something is
 discovered, game time stops by itself. The one exception is the carrying of a saved game state (D-206), which adds to the Understanding, outside play and with no stop of game time, what D-548 gives.
 
 - **Scope:** simulation, browser-view
@@ -8993,7 +8993,7 @@ screen at the source, since there are as many choices on it as were discovered. 
 along two axes, verbs and items apart, and gates the list of conditions too, so that it does not
 give away what the player has not met yet. The list of what is known passes through a reset as part
 of the Understanding. Exploration reveals what lies on the tile where the character stands, not on
-the whole map, and a chill reveals „Wędruj”. A furnace is seen from the entry (D-991), so the entry is what reveals it.
+the whole map, and a chill reveals „Wędruj”. A furnace is seen from the entry (D-993), so the entry is what reveals it.
 *Rejected:* the full list open from the start — discovery goes, and the tuning screen starts
 overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown.
 
@@ -9094,7 +9094,7 @@ A piece that „Przywołaj” brings (D-775) brings into the Understanding what 
 
 The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”. The sword is such a weapon too.
 
-What a furnace brings, D-996 gives.
+What a furnace brings, D-998 gives.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -9399,7 +9399,7 @@ Each action, item, creature and condition of the game and the campfire hold in t
 
 The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328).
 
-The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-992).
+The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-994).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -9476,17 +9476,17 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 *Rationale:* The player learns an action where there is something to do it to, and a thing where its first material is in hand. The pickaxe comes with the stone, before any map with ore, since a map that lays no stone would otherwise tell the player on the spot that the pickaxe had to be made at home. Accepted with it: a player who gathered stone before the pickaxe entered the game gets it with the next stone gathered (D-548).
 *Rejected:* unknown
 
-### D-996 — What does a furnace bring into the Understanding?
+### D-998 — What does a furnace bring into the Understanding?
 
 The first game minute passed on a map whose data place a furnace brings the furnace, „Idź — piec”, „Rozpal — piec” and the conditions „Czas palenia pieca” and „Piec tutaj”, whichever character passes it, and with „Rozpal — piec” come its tree, „Praca przy piecu”, and the actions of the branches of that tree, „Rozdmuchaj — piec” and „Przekuj” (D-195). The first finished lighting of a furnace, by „Rozpal — piec” or by „Rozdmuchaj — piec”, brings „Dołóż do pieca” and the sword.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-118 · derives from D-121 · derives from D-195 · derives from D-991
+- **Relations:** derives from D-118 · derives from D-121 · derives from D-195 · derives from D-993
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* The furnace is seen from the entry (D-991), so what it takes to go there and light it comes with the entry, while feeding a fire and making a thing at it come once it burns, as „Zasil” comes with the first fire.
+*Rationale:* The furnace is seen from the entry (D-993), so what it takes to go there and light it comes with the entry, while feeding a fire and making a thing at it come once it burns, as „Zasil” comes with the first fire.
 *Rejected:* unknown
 
 ## How a program runs: rules, actions and conditions
@@ -9825,7 +9825,7 @@ A number that a stored program already holds is read by the program check as the
 
 Where there is nothing to ask about, both directions of a condition are false: the opponent's health outside combat, the nature energy of a character that has none, and the time to a possible attack during a fight. No burning campfire is 0 minutes of burning, so „Czas palenia ogniska” then holds „poniżej” every number above 0 and „co najmniej” no number above 0.
 
-„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”, and a furnace that does not burn, or a map with none, is 0 minutes of burning for it (D-992).
+„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”, and a furnace that does not burn, or a map with none, is 0 minutes of burning for it (D-994).
 
 „Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0. A full backpack is written as „Wolne miejsca w plecaku poniżej 1”, and no condition asks for a full backpack alone.
 
@@ -9860,7 +9860,7 @@ At a furnace the reasons of the furnace stand first, and „nie ma tu pieca” b
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-992 · derives from D-993
+- **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-994 · derives from D-995
 - **Verification:** none
 - **Origin:** none
 
@@ -12054,13 +12054,13 @@ A condition writes into a rule just added (D-988) only „Zbierz”, „Odłup�
 *Rationale:* a rule acts in the map run at once, before the player has finished it, so an action the game guessed must take nothing the player would miss: gathering and walking take time alone, while a recipe uses up its pieces, those that only a beaten creature gives included. „Odłup” takes uses of the pickaxe, which serves mainly for it, so it is written too.
 *Rejected:* „Zapas co najmniej” writing „Zjedz”, „Opatrz” or „Załóż” — the guessed action could eat the stock before the player has finished the rule; „Zapas poniżej” writing „Wytwórz” — a recipe uses up its pieces, those only a beaten creature gives included; „Zapas co najmniej” suggesting nothing — the player looks for „Zjedz” from the start of the list.
 
-### D-997 — What price do the actions at a furnace show?
+### D-999 — What price do the actions at a furnace show?
 
-„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives, the first the same for a character with „Oszczędne krzesanie” or „Sucha hubka”, which do nothing at a furnace (D-992). The target gives the price of „Dołóż do pieca — Patyk (1 patyk)”, of „Przekuj — Miecz (1 miecz)” and of „Wytwórz — Miecz (6 rud, 1 sznur)”.
+„Rozpal — piec (2 patyki, 1 użycie krzesiwa)” and „Rozdmuchaj — piec (2 patyki)” show their price as D-363 gives, the first the same for a character with „Oszczędne krzesanie” or „Sucha hubka”, which do nothing at a furnace (D-994). The target gives the price of „Dołóż do pieca — Patyk (1 patyk)”, of „Przekuj — Miecz (1 miecz)” and of „Wytwórz — Miecz (6 rud, 1 sznur)”.
 
 - **Scope:** browser-view, simulation
 - **Based on:** none
-- **Relations:** derives from D-363 · derives from D-992 · derives from D-993 · derives from D-994
+- **Relations:** derives from D-363 · derives from D-994 · derives from D-995 · derives from D-996
 - **Verification:** none
 - **Origin:** none
 
@@ -12488,13 +12488,13 @@ the tag of the state, where the page is read first. Accepted with it: on a phone
 the top of the picture gets crowded.
 *Rejected:* the sentence as the first row of the card „Co tu jest” — on a phone it is not seen without scrolling.
 
-### D-998 — What does the page of a map say of a furnace?
+### D-1000 — What does the page of a map say of a furnace?
 
 On the page of a map whose data place a furnace the section „Teren” (D-327) names the furnace, and on the page of any other map nothing of a furnace stands. The furnace is no figure (D-541), so neither the page of its map nor the catalog gives it the sign „Ktoś tu jest” (D-986).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-327 · derives from D-986 · derives from D-991
+- **Relations:** derives from D-327 · derives from D-986 · derives from D-993
 - **Verification:** No invariant and no test checks that neither the page of a map with a furnace nor the catalog gives it the sign „Ktoś tu jest”. An agent compares a change with that part:
   - complies: the page of Zbocze — stary piec and its circle in the catalog with no „Ktoś tu jest”
   - violates: „Ktoś tu jest” on the page of a map that has a furnace and no figure
@@ -12516,11 +12516,11 @@ tile or else the character's tile, never on the drawing. A tap with a finger on 
 tap elsewhere takes the mark off, hovering with the pointer on a computer stays as it is, and a
 click of a mouse on a tile changes nothing.
 
-From the entry on the drawing shows the icon of the map's furnace on its tile, also where that tile is not revealed, with none of the tile's resources and with no minutes of burning. Those stand in the row of its tile in the list of revealed tiles (D-991).
+From the entry on the drawing shows the icon of the map's furnace on its tile, also where that tile is not revealed, with none of the tile's resources and with no minutes of burning. Those stand in the row of its tile in the list of revealed tiles (D-993).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-991
+- **Relations:** derives from D-993
 - **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
   - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
   - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
@@ -13435,7 +13435,7 @@ The zones of the scale in `chill-zone` and `safe-zone` have a contrast ratio of 
 
 ### D-512 — Which role do the icons of the drawing of the game map take?
 
-The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-991), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them.
+The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-993), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -13748,7 +13748,7 @@ run, the death and the completion in the words in which „Teraz” says them in
 „{archetyp} zamarzł”, „{archetyp} umarł z głodu”, „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it, „Las rozwiązany” or „Las — głębiej rozwiązany”. The entry of a completion stands in the role `positive`, as in „Teraz”, and the
 entries of a death and of „Ognisko wygasło” in `text`.
 
-„Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-992).
+„Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-994).
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -13802,7 +13802,7 @@ what the act was and, for an edit, from the copy before the act and the copy aft
 the program rule or rule group the player moved where the program editor names it, which never
 enters the simulation, and no event of the simulation describes such a change.
 
-The running out of the burning minutes of the furnace of the map (D-992) is such an event of the simulation too.
+The running out of the burning minutes of the furnace of the map (D-994) is such an event of the simulation too.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -14946,7 +14946,7 @@ Each run of such a map for the ore starts anew with the stock brought out for th
 - **Origin:** none
 
 *Rationale:* D-438 lets ore alone of a map of the craftsman count for the mage, so what else its runs bring stays out, or the maps of the mage would measure easier. A map with ore that lays no stone gives a craftsman with an empty chest no pickaxe and so no ore, which is why such a map needs a supplier. The ore comes from runs that are played, so the measurement shows that it can be had. Accepted with it: a map of the mage whose best program takes a thing of ore gives its stock without that thing to the maps after it. The supplies of the map's own measurement let its runs begin with a pickaxe, as a player's craftsman goes there, also where the mage measures the supplier: in the product's own trial on the seeds 1 to 100, whose record is not open to a reader of the repository, „Zbocze — żleb” so gave 2 and 6 ores in 1 run and 12 ores in 6. The runs for the supplies are counted, so the report does not make the ore look cheaper than it is. The supplies are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* for the supplies of the runs for the ore: the pickaxe let come from a map the mage measures — it works whatever new maps come, but one map could then supply the mage twice; the pickaxe from another map of the craftsman alone — in the product's own trial, whose record is not open to a reader of the repository, none of those maps brought out what a pickaxe is made of from an empty chest; a first map with a furnace that lays all that a pickaxe and a flint are made of — it works only with a step of smelting, which D-992 leaves out, and on such a map a new pickaxe pays better than sharpening; the program of the first map with a furnace bringing out the ore it does not need — it cannot be checked before that map exists; nothing changed — the mage gets no sword in the measurement; for the rest, what was weighed is unknown
+*Rejected:* for the supplies of the runs for the ore: the pickaxe let come from a map the mage measures — it works whatever new maps come, but one map could then supply the mage twice; the pickaxe from another map of the craftsman alone — in the product's own trial, whose record is not open to a reader of the repository, none of those maps brought out what a pickaxe is made of from an empty chest; a first map with a furnace that lays all that a pickaxe and a flint are made of — it works only with a step of smelting, which D-994 leaves out, and on such a map a new pickaxe pays better than sharpening; the program of the first map with a furnace bringing out the ore it does not need — it cannot be checked before that map exists; nothing changed — the mage gets no sword in the measurement; for the rest, what was weighed is unknown
 
 ### D-959 — What must sharpening give on a map with ore?
 
@@ -14963,13 +14963,13 @@ On a map with ore, a program that sharpens the pickaxe solves a larger share of 
 *Rationale:* A map with ore on which sharpening gives nothing would leave the tree of tools and the whetstone without a use there. In the product's own simulation on „Zbocze — żleb” and „Zbocze — żleb II”, whose record is not open to a reader of the repository, with the same seeds, a character built as for their measurement and a pickaxe of a maker of the fourth level, the program that sharpens solved 41 to 48 map runs of 100, the one without sharpening none, save with „Bogata żyła”, where it solved 32 at most, and the one making new pickaxes 36 at most. The time of making a pickaxe is what keeps sharpening ahead of new pickaxes: on a trial map with stone lying on it, at half that time new pickaxes came within 2 map runs of 100. Accepted with it: a character that puts several other strong branches together may do without sharpening.
 *Rejected:* „Zbocze — żleb” and its rung as the only maps with ore — extraction would ask for one thing, and the main decision would fall at home, not on the map; „Oko do narzędzi”, a condition that a tool has fewer than N uses left — it changes little, since the game does not let a tool be sharpened before it is worn enough; „Czucie ostrza”, a sharp pickaxe hitting more often and a dull one less — it also needs a change of the rule that refuses an early sharpening, and the player has one more number to follow.
 
-### D-999 — On which maps does the balance instrument make a thing of the furnace?
+### D-1001 — On which maps does the balance instrument make a thing of the furnace?
 
 The instrument makes a thing whose recipe names the furnace from the stock (D-477), for a program of the mage and of the craftsman alike, only on a measured map that stands in the order of the game maps' data after the first map whose data place a furnace. On that map and on every map before it the thing is not made, and the report says that it cannot be. The instrument reads the place of work from the recipe and the order from the maps' data, and names neither the thing nor the map.
 
 - **Scope:** balance-tools
 - **Based on:** none
-- **Relations:** derives from D-438 · derives from D-994 · narrows D-477
+- **Relations:** derives from D-438 · derives from D-996 · narrows D-477
 - **Verification:** No invariant and no test checks that the instrument reads the place of work from the recipe and the order from the data, naming neither the thing nor the map. An agent compares a change with that part:
   - complies: a second thing with a furnace in its recipe made under the same rule with no change of the instrument's code
   - violates: the word for the sword in the code of the instrument
@@ -15138,7 +15138,7 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 
 „Wielka odnowa” mends the weapon of the main hand and the shield of the second hand, and no piece of the backpack or the chest (D-773).
 
-Two actions at a furnace take a piece from the backpack as well: „Rozpal — piec” the flint, as „Skrzesaj” does (D-560), and „Przekuj — miecz” the sword it turns into ore, never the one in the main hand (D-993).
+Two actions at a furnace take a piece from the backpack as well: „Rozpal — piec” the flint, as „Skrzesaj” does (D-560), and „Przekuj — miecz” the sword it turns into ore, never the one in the main hand (D-995).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -15462,7 +15462,7 @@ The numbers the data give a kind kept piece by piece are those of a weapon, of a
 
 The flint is a tool kept piece by piece as the hatchet is: its making grows „Wytwarzanie narzędzi”, and its data give the uses it withstands and the minutes by which it shortens both „Skrzesaj” (D-560), „Skrzesaj — ognisko” with no item as its target included. Those minutes are 0 in the data, with no width and no bonus of a level, so that a branch alone raises them (D-562), and a „Skrzesaj” reads them from the flint of the backpack it takes.
 
-The data mark for binding (D-562) only a weapon kept piece by piece. They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561). The sword is kept piece by piece too, and the data mark it neither for repair nor for binding, sharpening or patching (D-994).
+The data mark for binding (D-562) only a weapon kept piece by piece. They mark for sharpening only a tool kept piece by piece, the hatchet and the pickaxe and neither the flint nor the whetstone, each with the uses one sharpening gives it back, and for patching only clothing, each piece of it and not the shield (D-561). The sword is kept piece by piece too, and the data mark it neither for repair nor for binding, sharpening or patching (D-996).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -15780,19 +15780,19 @@ their measurement, of little cost to undo; a threshold, each item raising the sh
 runs solved by a set amount — the numbers of the items tuned to the measurement, against the rule
 that the share solved is no requirement of the game (D-449), of middling cost to undo.
 
-### D-994 — What is the sword, and what acts on it?
+### D-996 — What is the sword, and what acts on it?
 
-The sword, „miecz”, is a weapon kept piece by piece (D-469) that either archetype holds in the main hand (D-456), made of 6 ores and one rope in 40 game minutes at a burning furnace alone (D-992). Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”. These numbers are starting values (D-18).
+The sword, „miecz”, is a weapon kept piece by piece (D-469) that either archetype holds in the main hand (D-456), made of 6 ores and one rope in 40 game minutes at a burning furnace alone (D-994). Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”. These numbers are starting values (D-18).
 
 „Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon. „Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-456 · derives from D-469 · derives from D-472 · derives from D-479 · derives from D-774 · derives from D-792 · derives from D-992 · derives from D-562
+- **Relations:** derives from D-18 · derives from D-456 · derives from D-469 · derives from D-472 · derives from D-479 · derives from D-774 · derives from D-792 · derives from D-994 · derives from D-562
 - **Verification:** No invariant and no test checks that these numbers are starting values in the data.
 - **Origin:** none
 
-*Rationale:* The sword gives the mage something of the ore, which the whetstone does not, and the craftsman a reason to come back for ore. What improves a sword stands in the tree of the furnace (D-993), so that tree means something beside „Wytwarzanie broni”. The widths and the bonuses are those of the fang knife. Accepted with it: a sword may make older maps of the mage easier.
+*Rationale:* The sword gives the mage something of the ore, which the whetstone does not, and the craftsman a reason to come back for ore. What improves a sword stands in the tree of the furnace (D-995), so that tree means something beside „Wytwarzanie broni”. The widths and the bonuses are those of the fang knife. Accepted with it: a sword may make older maps of the mage easier.
 *Rejected:* the branches of „Wytwarzanie broni” acting on the sword — the tree of the furnace then means less; for its recipe and its numbers, what was weighed is unknown
 
 ## Tutorial

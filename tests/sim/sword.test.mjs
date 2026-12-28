@@ -1,4 +1,4 @@
-// The sword, „miecz” (D-994): its row of the data with the place of its recipe, what a strike, a throw,
+// The sword, „miecz” (D-996): its row of the data with the place of its recipe, what a strike, a throw,
 // „Załóż” and „Wielka odnowa” do with it, and that „Napraw” and „Odnów” do not take it. Every number
 // below is written out by hand: it deals 18 and withstands 40 blows, so a throw deals 54, and the bear
 // starts with 70 health.
@@ -49,10 +49,10 @@ const bearFight = (program, fields) =>
   resolveCombat(carrying(program, fields), "bear", program);
 
 test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40 minutes at a furnace and revealed by its first lighting", () => {
-  // decision: D-994 "The sword, „miecz”, is a weapon kept piece by piece (D-469) that either archetype holds in the main hand (D-456), made of 6 ores and one rope in 40 game minutes at a burning furnace alone (D-992)."
-  // decision: D-994 "Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”."
-  // decision: D-993 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes"
-  // decision: D-469 "The sword is kept piece by piece too, and the data mark it neither for repair nor for binding, sharpening or patching (D-994)."
+  // decision: D-996 "The sword, „miecz”, is a weapon kept piece by piece (D-469) that either archetype holds in the main hand (D-456), made of 6 ores and one rope in 40 game minutes at a burning furnace alone (D-994)."
+  // decision: D-996 "Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”."
+  // decision: D-995 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes"
+  // decision: D-469 "The sword is kept piece by piece too, and the data mark it neither for repair nor for binding, sharpening or patching (D-996)."
   const { description, ...row } = ITEMS.sword;
   assert.equal(typeof description, "string");
   assert.deepEqual(row, {
@@ -94,7 +94,7 @@ test("no recipe but the sword's names a place of work", () => {
 });
 
 test("a strike with the sword deals its damage and uses one blow", () => {
-  // decision: D-144 "„Uderz” names the sword too (D-994)."
+  // decision: D-144 "„Uderz” names the sword too (D-996)."
   const result = bearFight(rules({ kind: "strike", item: "sword" }), {
     hand: sword(),
   });
@@ -105,8 +105,8 @@ test("a strike with the sword deals its damage and uses one blow", () => {
 });
 
 test("a thrown sword deals three times its damage and is gone", () => {
-  // decision: D-994 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
-  // decision: D-774 "The sword is a weapon kept piece by piece (D-994) and is thrown by the same rules."
+  // decision: D-996 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
+  // decision: D-774 "The sword is a weapon kept piece by piece (D-996) and is thrown by the same rules."
   const skills = {
     oneHandedCombat: { practice: 550, ranks: { weaponThrow: 1 } },
   };
@@ -120,7 +120,7 @@ test("a thrown sword deals three times its damage and is gone", () => {
 });
 
 test("„Załóż” takes the sword from the backpack into the main hand", () => {
-  // decision: D-994 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
+  // decision: D-996 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
   const result = bearFight(rules({ kind: "equip", item: "sword" }), {
     pack: [sword(3)],
   });
@@ -130,7 +130,7 @@ test("„Załóż” takes the sword from the backpack into the main hand", () =
 });
 
 test("„Wielka odnowa” ends a sword of 39 of 40 blows at 20", () => {
-  // decision: D-994 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
+  // decision: D-996 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
   const skills = {
     renewSpell: { practice: 80, ranks: { greatRenewing: 1 } },
   };
@@ -154,7 +154,7 @@ test("„Wielka odnowa” ends a sword of 39 of 40 blows at 20", () => {
 });
 
 test("„Napraw” and „Odnów” do not take the sword", () => {
-  // decision: D-994 "„Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it."
+  // decision: D-996 "„Napraw”, „Odnów” and the branches of „Wytwarzanie broni”, „Mocne wiązanie”, „Ostra krawędź” and „Sprawne ręce” included, do nothing to it."
   for (const kind of ["repair", "renew"]) {
     assert.equal(itemTargets(kind).includes("sword"), false, kind);
     assert.throws(

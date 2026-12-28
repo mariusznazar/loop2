@@ -524,7 +524,7 @@ export function campfireTarget(
 
 /**
  * The tile a walk to the furnace heads for, revealed or not: the player sees the furnace from the
- * entry (D-991). Null on a map without one.
+ * entry (D-993). Null on a map without one.
  */
 export function furnaceTarget(
   run: RunView,

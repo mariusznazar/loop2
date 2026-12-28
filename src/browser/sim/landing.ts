@@ -280,7 +280,7 @@ function campfireUse<T extends Landing>(
 }
 
 /**
- * The part of `landUse` for the furnace (D-992): the state as it is for every other action. No draw
+ * The part of `landUse` for the furnace (D-994): the state as it is for every other action. No draw
  * spares the flint here, as no branch of the flint acts at a furnace (D-560).
  */
 function furnaceUse<T extends Landing>(

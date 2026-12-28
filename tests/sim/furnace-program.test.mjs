@@ -1,6 +1,6 @@
 // The reference program of „Zbocze — stary piec”: a craftsman with a pickaxe, a rope and clothes from
 // home walks to the furnace, lights it and keeps it burning, extracts the ore, sharpens the pickaxe,
-// makes the sword and stays alive for the streak of the map (D-995).
+// makes the sword and stays alive for the streak of the map (D-997).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";

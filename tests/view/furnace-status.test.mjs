@@ -39,14 +39,14 @@ function written(run) {
 const OUT = { kind: "world", minute: 1, text: "Piec wygasł", role: "text" };
 
 test("a furnace that goes out writes one line of the kind Świat", () => {
-  // decision: D-344 "„Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-992)."
+  // decision: D-344 "„Piec wygasł” stands there too, in `text`, when the furnace of the map goes out (D-994)."
   // Breaks: no event of the furnace going out, or an entry in another kind, role or words.
   assert.deepEqual(written(started(1)), [OUT]);
 });
 
 test("a furnace that goes out in a minute of an encounter writes its line too", () => {
   // Breaks: the minutes of combat pass the world without the event of the furnace.
-  // decision: D-348 "The running out of the burning minutes of the furnace of the map (D-992) is such an event of the simulation too."
+  // decision: D-348 "The running out of the burning minutes of the furnace of the map (D-994) is such an event of the simulation too."
   const run = {
     ...started(1),
     current: null,

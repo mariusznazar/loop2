@@ -1,4 +1,4 @@
-// „Idź — piec” (D-991): a walk to the furnace of the map, over tiles not revealed. No map of the
+// „Idź — piec” (D-993): a walk to the furnace of the map, over tiles not revealed. No map of the
 // game holds a furnace yet, so each case composes its own.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -45,7 +45,7 @@ function arrivalMinute(run) {
 }
 
 test("a character walks from the entrance to a furnace on a tile not revealed", () => {
-  // decision: D-991 "The player sees it from the entry onto the map, before its tile is revealed, and „Idź — piec” leads the character to it from the first game minute, over tiles not yet revealed too"
+  // decision: D-993 "The player sees it from the entry onto the map, before its tile is revealed, and „Idź — piec” leads the character to it from the first game minute, over tiles not yet revealed too"
   const run = sent(withFurnace);
   assert.deepEqual(run.character.at, entranceAt);
   assert.equal(

@@ -115,7 +115,7 @@ export type MapDef = {
   height: number;
   /** A fixed entrance, or null to draw one tile from the whole map. */
   entrance: { col: number; row: number } | null;
-  /** The tile of the one furnace of the map (D-991); left out, the map has none. */
+  /** The tile of the one furnace of the map (D-993); left out, the map has none. */
   furnace?: { col: number; row: number };
   /** Degrees Celsius; a body cools the further this lies below its starting temperature. */
   ambientTemperature: number;

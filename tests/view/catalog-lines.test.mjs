@@ -735,7 +735,7 @@ test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do w
   assert.equal(rungRow.name, "Zbocze — żleb II");
 });
 
-// D-995, D-325: Zbocze — stary piec, which Zbocze — żleb opens, asks a streak of 240 minutes and one sword made
+// D-997, D-325: Zbocze — stary piec, which Zbocze — żleb opens, asks a streak of 240 minutes and one sword made
 // there. Its row stands in Zbocze after the rung Zbocze — żleb II and reads the streak as 4 h, then the sword,
 // then the terrain, which is that of Zbocze (7 °C, a step of 8 minutes), with the wolf's icon. Catches the map
 // open before Zbocze — żleb is solved, the row put before the rung, a streak of another length, and the sword

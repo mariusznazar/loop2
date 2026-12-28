@@ -229,7 +229,7 @@ export function keptOutSentence(map: MapDef): string | null {
  * The rows of the table „Teren” (D-327): the grid, the entrance, the step with a note where it stands
  * against the usual step, the minutes without fire with the temperature as their note, left out
  * where the map does not cool the body below the chill threshold, and on a map whose data place a
- * furnace the furnace (D-998). A note comes apart from the value, so
+ * furnace the furnace (D-1000). A note comes apart from the value, so
  * the view draws it in its own role. Pure.
  */
 export function terrainRows(map: MapDef): TableRow[] {

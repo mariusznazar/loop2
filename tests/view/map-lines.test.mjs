@@ -687,13 +687,13 @@ test("Zbocze — żleb holds its ore, which does not renew, beside sticks and be
   );
 });
 
-// D-995, D-327: Zbocze — stary piec asks a streak of 240 minutes and one sword made there. „Cel” holds its
+// D-997, D-327: Zbocze — stary piec asks a streak of 240 minutes and one sword made there. „Cel” holds its
 // sentences, a bar for the streak, one for the sword with the sword's icon and under them the sentence of the
 // same minute. Catches a text taken from another map, a streak of another length, the sword's bar left out or
 // named as a piece in the backpack, another count, and the sentence of the minute left out.
 test("Zbocze — stary piec holds its texts, its streak of 4 h and one sword to make there from its data", () => {
   // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
-  // decision: D-995 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
+  // decision: D-997 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
   assert.equal(
     goalSentence("slopeFurnace"),
     "Cztery godziny bez jednej zmiany programu i miecz z rudy, zrobiony w starym piecu, który trzeba rozpalić i podtrzymywać.",
@@ -712,13 +712,13 @@ test("Zbocze — stary piec holds its texts, its streak of 4 h and one sword to 
   );
 });
 
-// D-327, D-998: „Teren” of Zbocze — stary piec names the furnace after its grid, entry, step and minutes without
+// D-327, D-1000: „Teren” of Zbocze — stary piec names the furnace after its grid, entry, step and minutes without
 // fire, „Co tu jest” gives its ore (0.75 × 25 = 18.75 rounds to 19, three pieces to a tile, not renewing), sticks
 // and berries (0.4 × 25 = 10) and its wolf (240 + 1 / 0.004 = 490 minutes between attacks), and the page says
 // that swords and ore do not go in. Catches the furnace left out of „Teren”, the numbers of another map or of
 // the data before the tuning, and a kept-out list without the sword or the ore.
 test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned resources and wolf and keeps out swords and ore", () => {
-  // decision: D-998 "On the page of a map whose data place a furnace the section „Teren” (D-327) names the furnace, and on the page of any other map nothing of a furnace stands."
+  // decision: D-1000 "On the page of a map whose data place a furnace the section „Teren” (D-327) names the furnace, and on the page of any other map nothing of a furnace stands."
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   assert.deepEqual(terrainRows(MAPS.slopeFurnace), [
     row("siatka", "5 × 5"),

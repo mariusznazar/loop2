@@ -190,7 +190,7 @@ export function enchantedLine(rows, comparisons) {
 /**
  * The one line that names, for each row of the first and the third table whose program names a thing
  * that cannot be made for the row's map, the map, the label of the program and the thing, a row that
- * stands in both tables once; empty where no row has one (D-999).
+ * stands in both tables once; empty where no row has one (D-1001).
  */
 export function outOfReachLine(rows, comparisons) {
   const parts = shownRows(rows, comparisons)

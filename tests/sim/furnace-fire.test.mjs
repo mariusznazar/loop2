@@ -1,4 +1,4 @@
-// „Rozpal — piec” and „Dołóż do pieca” (D-992, D-560, D-380). Every number is written out by hand:
+// „Rozpal — piec” and „Dołóż do pieca” (D-994, D-560, D-380). Every number is written out by hand:
 // a lighting lasts 5 game minutes, takes 2 sticks and one use of the flint and gives 60 minutes of
 // burning, a stick adds 20 minutes and firewood 40, feeding lasts 5 minutes, and a burning furnace
 // loses one minute in the world's step before an action that ends in that minute lands.
@@ -111,8 +111,8 @@ function carriedOut(run, action) {
 }
 
 test("a craftsman with every rank of the trees of the campfire and of striking lights and feeds a furnace in the plain numbers", () => {
-  // decision: D-992 "„Rozpal — piec” gives a furnace that does not burn 60 minutes of burning, lasts 5 game minutes and uses up 2 sticks and one use of the flint (D-560)."
-  // decision: D-992 "No branch of „Krzesanie ognia” or of „Wytwarzanie ogniska” acts at a furnace"
+  // decision: D-994 "„Rozpal — piec” gives a furnace that does not burn 60 minutes of burning, lasts 5 game minutes and uses up 2 sticks and one use of the flint (D-560)."
+  // decision: D-994 "No branch of „Krzesanie ognia” or of „Wytwarzanie ogniska” acts at a furnace"
   // decision: D-560 "No branch of „Krzesanie ognia” acts on it, and it does not grow that skill (D-479)."
   const ready = at({ sticks: 3, skills: FULL_TREES });
   const lit = carriedOut(ready, LIGHT);
@@ -130,7 +130,7 @@ test("a craftsman with every rank of the trees of the campfire and of striking l
 });
 
 test("a feeding adds the minutes of the piece with no upper bound", () => {
-  // decision: D-992 "„Dołóż do pieca — {opał}” puts one piece of any fuel of „Zasil” into a burning furnace, lasts as long as „Zasil” and adds the minutes that piece adds to a campfire, with no bound on their sum."
+  // decision: D-994 "„Dołóż do pieca — {opał}” puts one piece of any fuel of „Zasil” into a burning furnace, lasts as long as „Zasil” and adds the minutes that piece adds to a campfire, with no bound on their sum."
   const run = at({ sticks: 0, firewood: 1, minutesLeft: 500 });
   const fed = step(
     endingNext(run, { kind: "feedFurnace", item: "firewood" }),
@@ -140,12 +140,12 @@ test("a feeding adds the minutes of the piece with no upper bound", () => {
 });
 
 test("the shortening of the flint shortens „Rozpal — piec”", () => {
-  // decision: D-560 "„Rozpal — piec” (D-992) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”."
+  // decision: D-560 "„Rozpal — piec” (D-994) is a third action with the flint: it takes one use of it from the backpack, and the minutes of the flint shorten it as they shorten „Skrzesaj — ognisko”."
   assert.equal(carriedOut(at({ flints: [flint(2)] }), LIGHT).minutes, 3);
 });
 
 test("a lighting at embers leaves no embers beside the fire", () => {
-  // decision: D-992 "A furnace whose minutes run out stands cold on its tile and can be lit again."
+  // decision: D-994 "A furnace whose minutes run out stands cold on its tile and can be lit again."
   const run = step(endingNext(at({ emberMinutesLeft: 30 }), LIGHT)).run;
   assert.equal(run.furnace.minutesLeft, 60);
   assert.equal(run.furnace.emberMinutesLeft, 0);
@@ -227,7 +227,7 @@ test("the price of each action of the furnace names what it uses, whatever the b
 });
 
 test("a campfire is made, lit and fed on the tile of a burning furnace, and „Ciepły posiłek” does not work at the furnace", () => {
-  // decision: D-992 "A campfire can be made, lit and fed on the tile of a furnace."
+  // decision: D-994 "A campfire can be made, lit and fed on the tile of a furnace."
   // decision: D-58 "„Ciepły posiłek” works at a burning campfire alone and not at a furnace."
   const run = at({ sticks: 9, minutesLeft: 40 });
   const revealed = {
