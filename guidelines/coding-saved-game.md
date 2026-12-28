@@ -78,7 +78,7 @@ export function copyDocument(document: { items: number[] }): { items: number[] }
 
 ### Odmowa zamiast wyjątku
 
-- **Decision:** D-213 · D-206 · D-386
+- **Decision:** D-213 · D-206 · D-386 · D-992
 - **Invariant:** save-version
 - **Good:** Dokument bieżącej wersji z obcym kluczem dostaje odmowę z powodem `shape`, dokument innej wersji powód `version`, a dobrze zbudowany dokument ze skrzynią ponad pojemnością z danych wczytuje się taki, jaki jest.
 - **Bad:** Wczytanie rzuca wyjątek na nieoczekiwanym kształcie, uzupełnia brakujący klucz, zamiast odmówić, odpowiada odmową na błąd własnego kodu albo odmawia dobrze zbudowanemu dokumentowi za liczbę ponad limitem z danych lub przycina ją do limitu.
@@ -107,9 +107,10 @@ trzyma to samo Zrozumienie — a dokument, którego pola tak się nie
 zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
-ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
+ruchu (D-386). Wyjątkiem jest odmowa stanu, w którym gra nie może iść
 dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-213)
-oraz Zrozumienia bez żadnego archetypu; kolejny taki
+oraz Zrozumienia bez żadnego archetypu, a obok niego odmowa programu obozowego
+z czynnością albo warunkiem spoza list obozu (D-992); kolejny taki
 wyjątek wymaga zmiany D-213, nie osądu autora zmiany. Brakujących kluczy nie
 uzupełniaj. Przy błędzie nie zwracaj części stanu.
 
@@ -207,6 +208,12 @@ może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember
 `frost`, i tylko przy ciosie (`strike`) albo rzucie (`throwWeapon`), który zostawił
 stworzenie przy zdrowiu. Cios albo rzut, który stworzenie zabił, i każde inne działanie
 nie niosą `power`.
+
+Czynności i warunki programu obozowego `checkStoredProgram` porównuje z listami
+obozu z `src/browser/sim/data/camp-programs.ts` i odmawia programu, który trzyma
+coś spoza nich, choć dane gry to znają (D-992). Zdjęcie czegoś z tych list każe
+więc odrzucić zapisy, które to trzymają, a czytnik kończy wtedy przebieg mapy
+i pętle (D-546).
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym

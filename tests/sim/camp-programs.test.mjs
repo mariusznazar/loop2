@@ -468,6 +468,7 @@ test("a rescued camp program loses its trip plan, and what does not belong to th
   // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters"
   // invariant: saved-game-reader
   // decision: D-992 "A camp program (D-991) holds only the actions „Zjedz”, „Zapal — ognisko”, „Skrzesaj — ognisko”, „Zasil” and „Wytwórz”, that one with every thing that needs no furnace, and only the conditions „Zawsze”, „Sytość”, „Energia natury”, the stock and „Czas palenia ogniska”, with their directions and joined as in a map program; the program check refuses every other"
+  // decision: D-992 "The reader of D-206 keeps such an element in its place as one that does not work in this version (D-547), under its name, though it works in a map program."
   const { state } = rescued((game) => {
     const { program } = game.programs[1];
     program.tripPlan.take = [{ item: "stick", count: 3 }];
@@ -525,6 +526,33 @@ test("a save with no map program to keep gets one empty map program", () => {
   assert.deepEqual(state.programs[1].program.groups, [
     { id: 1, name: "Grupa 1", condition: ALWAYS, rules: [] },
   ]);
+});
+
+test("the strict load refuses a camp program with an action or a condition outside the camp's lists, and takes the same rule in a map program", () => {
+  // decision: D-992 "The load of a saved game state refuses, whole, a document with a camp program that holds an action or a condition outside these lists, though the game's data hold it (D-213)."
+  // invariant: save-version
+  const rules = {
+    action: { id: 1, condition: ALWAYS, action: { kind: "explore" } },
+    condition: {
+      id: 1,
+      condition: { kind: "healthBelow", value: 40 },
+      action: READY_RULE.action,
+    },
+  };
+  const loadedWith = (id, rule) => {
+    const document = JSON.parse(
+      JSON.stringify(savedGame({ ...team(), saveTimeMs: T0 })),
+    );
+    const { program } = document.game.programs.find((row) => row.id === id);
+    program.nextRuleId = 2;
+    program.groups[0].rules = [rule];
+    return loadSavedGame(document);
+  };
+  assert.equal(loadedWith(2, READY_RULE).ok, true);
+  for (const [name, rule] of Object.entries(rules)) {
+    assert.deepEqual(loadedWith(2, rule), { ok: false, reason: "shape" }, name);
+    assert.equal(loadedWith(4, rule).ok, true, name);
+  }
 });
 
 test("the strict load refuses a document whose kinds and assignments do not agree", () => {

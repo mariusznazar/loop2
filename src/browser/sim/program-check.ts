@@ -651,7 +651,8 @@ export function checkProgram(
 
 /**
  * A program of a saved game state, read as `checkProgram` reads one without a map run, but every
- * condition read as stored (D-213) and every well-formed gone part taken as it stands.
+ * condition read as stored (D-213) and every well-formed gone part taken as it stands. A camp program
+ * with a part outside the lists of the camp is refused, though the data hold that part (D-992).
  */
 export function checkStoredProgram(
   value: unknown,
