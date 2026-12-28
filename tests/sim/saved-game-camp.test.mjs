@@ -69,7 +69,7 @@ function withCamp(edit = () => {}) {
   const document = structuredClone(DOCUMENT);
   document.version = 36;
   document.game.camp = structuredClone(CAMP);
-  edit(document.game.camp);
+  edit(document.game.camp, document.game);
   return document;
 }
 
@@ -232,6 +232,49 @@ test("the reader carries of a refused camp its campfire, what to leave, satiety 
   assert.notEqual(camp.characters[1].seed, CAMP.characters[1].seed);
 });
 
+// Catches a completed manual run whose character comes back with what it set out with.
+test("the reader brings the character of a completed manual run back to the camp with the run's satiety and energy", () => {
+  // invariant: saved-game-reader
+  const carried = (end) =>
+    carriedSave(
+      withCamp((camp, game) => {
+        camp.extra = 0;
+        Object.assign(game.run, end);
+        game.run.body.satiety = 79.4;
+        game.run.natureEnergy = 33;
+      }),
+      NOW,
+    ).state.camp.characters;
+  const { id } = DOCUMENT.game.run.character;
+  const left = CAMP.characters[id];
+  for (const settlement of [null, { kind: "noPractice" }]) {
+    const camp = carried({
+      completion: { minute: 212 },
+      completionSettlement: settlement,
+    });
+    assert.equal(camp[id].satiety, 79.4);
+    assert.equal(camp[id].natureEnergy, 33);
+  }
+  // A run that goes on and one that ended in a death leave the values the character set out with.
+  for (const end of [{}, { death: { minute: 212, cause: "cold" } }]) {
+    assert.equal(carried(end)[id].satiety, left.satiety);
+    assert.equal(carried(end)[id].natureEnergy, left.natureEnergy);
+  }
+});
+
+// Catches an entry under a number written another way taking the place of the character's.
+test("the reader passes over an entry of the camp under a number written another way", () => {
+  // invariant: saved-game-reader
+  const carried = carriedSave(
+    withCamp((camp) => {
+      camp.characters["01"] = { satiety: 3, natureEnergy: 4 };
+    }),
+    NOW,
+  );
+  assert.equal(carried.state.camp.characters[1].satiety, 41.5);
+  assert.equal(carried.state.camp.characters[1].natureEnergy, 0);
+});
+
 test("a value of the camp the reader cannot read becomes the fresh one and is named as no loss", () => {
   // invariant: saved-game-reader
   const sound = carriedSave(
@@ -282,7 +325,7 @@ test("a new game has an extinguished campfire, nothing to leave, no entry and no
 });
 
 test("a character with no entry is fresh, its generators seeded from a camp seed of its own", () => {
-  // decision: D-22 "Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw, and moves no draw of a map run."
+  // decision: D-22 "Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw"
   const game = newGame(NOW);
   const entry = campCharacterOf(game, 1);
   const { seed, pieceRandom, flintRandom, ...rest } = entry;

@@ -695,6 +695,37 @@ function carriedHints(value: unknown): GameState["hints"] {
 }
 
 /**
+ * `camp` with the character of the completed manual map run of `game` back at it with the run's satiety
+ * and nature energy, as after „Zakończ” and after a reset that closes such a run. A value nobody can
+ * read leaves the carried one. Any other run leaves the camp as it is, and so does a document with no
+ * camp, of a version before it, whose characters all start full.
+ */
+function carriedReturn(
+  camp: Camp,
+  game: object,
+  team: CarriedTeam,
+  madeAtMs: number,
+): Camp {
+  const run = ownField(game, "run");
+  if (
+    !isPlainObject(ownField(game, "camp")) ||
+    outingEnd(run)?.kind !== "completion"
+  )
+    return camp;
+  const id = ownField(ownField(run, "character"), "id") as CharacterId;
+  if (!team.documentNumbers.has(id)) return camp;
+  const entry = campCharacterOf({ camp, madeAtMs }, id);
+  const read = (value: unknown, held: number) =>
+    orNothing(() => finite(value, 0)) ?? held;
+  const back = {
+    ...entry,
+    satiety: read(ownField(ownField(run, "body"), "satiety"), entry.satiety),
+    natureEnergy: read(ownField(run, "natureEnergy"), entry.natureEnergy),
+  };
+  return { ...camp, characters: { ...camp.characters, [id]: back } };
+}
+
+/**
  * The camp of the carried game, made at `madeAtMs` (D-206): its campfire, what it leaves of each item
  * the data hold, and the satiety and nature energy of each carried character. A value nobody can read
  * stands as in a new camp and is no loss. The work under way, why it stood, the camp seed with its
@@ -838,7 +869,12 @@ function carriedGame(
       ? (field("pace") as Pace)
       : base.pace,
     hints: carriedHints(field("hints")),
-    camp: carriedCamp(field("camp"), team, nowMs, source),
+    camp: carriedReturn(
+      carriedCamp(field("camp"), team, nowMs, source),
+      game,
+      team,
+      nowMs,
+    ),
   };
   const unread = new Set<Part>([...team.unread, ...outings.unread]);
   if (listWithoutHoles(ownField(field("team"), "characters")) === undefined)

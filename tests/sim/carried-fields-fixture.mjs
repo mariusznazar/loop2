@@ -159,11 +159,8 @@ export const SKIPPED = [
     "mapId",
     "seed",
     "minute",
-    "body",
     "body.temperature",
-    "body.satiety",
     "body.health",
-    "natureEnergy",
     "hasNatureEnergy",
     "attackRandom",
     "attackCooldownStart",
@@ -181,6 +178,13 @@ export const SKIPPED = [
     "character.at",
     "character.at.q",
     "character.at.r",
+  ),
+  // Of a completed manual run the reader carries the satiety and nature energy to the camp.
+  ...skip(
+    RUN_LOST,
+    "game.loops.*.run.body",
+    "game.loops.*.run.body.satiety",
+    "game.loops.*.run.natureEnergy",
   ),
   ...skip(
     RUN_LOST,
