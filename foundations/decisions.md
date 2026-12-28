@@ -7637,7 +7637,7 @@ The campfire of the camp is lit only by a character that has a skill of lighting
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-995 · narrows D-120 · narrows D-451 · narrows D-561
+- **Relations:** derives from D-63 · derives from D-119 · derives from D-191 · derives from D-995 · narrows D-119 · narrows D-120 · narrows D-193 · narrows D-451 · narrows D-469 · narrows D-561
 - **Verification:** invariants: craftsman-first-maps. No invariant and no test checks that making and feeding a campfire on a map stay open to every archetype with the skill of the campfire, or who lights and feeds the campfire of the camp and with what. An agent compares a change with the second of these parts:
   - complies: a craftsman at the camp lighting the campfire with a flint of the chest, which loses one use; a character whose archetype lacks „Wytwarzanie ogniska” feeding that campfire and getting no practice for it
   - violates: the campfire of the camp lit with sticks alone by a character with neither nature energy nor a flint in the chest; „Zasil” refused at the camp to a character for its archetype
