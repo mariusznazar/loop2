@@ -193,6 +193,7 @@ test("the load refuses whole as shape a camp that breaks any one of its rules", 
 
 test("the reader carries of a refused camp its campfire, what to leave, satiety and energy", () => {
   // invariant: saved-game-reader
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the pace, the counters of numbers and, of the camp, the minutes its campfire still burns, how many pieces of each item it leaves in the chest and the satiety and nature energy of each character."
   const carried = carriedSave(
     withCamp((camp) => (camp.extra = 0)),
     NOW,
