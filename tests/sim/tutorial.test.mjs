@@ -22,19 +22,12 @@ import {
 } from "../../dist/browser/sim/programs.js";
 import { sendPlayer, writeFirstRule } from "../../dist/browser/sim/tutorial.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const REAL_MS = 1_760_000_000_000;
 const SENT = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
-
-const deepFreeze = (value) => {
-  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    Object.values(value).forEach(deepFreeze);
-  }
-  return value;
-};
 
 /** A game with the character „Ala”, Las open to her, and a program of one empty group. */
 function newTeamGame() {

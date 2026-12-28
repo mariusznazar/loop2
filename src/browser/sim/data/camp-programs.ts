@@ -27,7 +27,10 @@ export const CAMP_ACTIONS = {
   eat: {},
   lightCampfire: { description: "Zapala ognisko w obozie czarem Płomyk." },
   flintCampfire: { description: "Zapala ognisko w obozie krzesiwem." },
-  feedCampfire: {},
+  feedCampfire: {
+    description:
+      "Dokłada opał do ogniska w obozie. Czas palenia nie ma górnej granicy, więc reguła „Zawsze → Zasil” włoży w ognisko cały opał, którego nie zostawisz w skrzynce.",
+  },
   craft: {
     description: "Wytwarza przedmiot z rzeczy w skrzynce według jego przepisu.",
   },

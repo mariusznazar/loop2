@@ -28,7 +28,11 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/attack-cooldown.ts` | copy | — |
 | `src/browser/sim/body.ts` | copy | — |
 | `src/browser/sim/branch-actions.ts` | copy | — |
+| `src/browser/sim/camp-landing.ts` | copy | — |
+| `src/browser/sim/camp-minutes.ts` | copy | — |
+| `src/browser/sim/camp-pick.ts` | copy | — |
 | `src/browser/sim/camp-programs.ts` | copy | — |
+| `src/browser/sim/camp-state.ts` | copy | — |
 | `src/browser/sim/carried-numbers.ts` | copy | — |
 | `src/browser/sim/carried-outings.ts` | copy | — |
 | `src/browser/sim/carried-programs.ts` | copy | — |
@@ -36,6 +40,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/carried-team.ts` | copy | — |
 | `src/browser/sim/carried-trees.ts` | copy | — |
 | `src/browser/sim/character.ts` | copy | — |
+| `src/browser/sim/chest-leave.ts` | copy | — |
 | `src/browser/sim/closed-outings.ts` | copy | — |
 | `src/browser/sim/combat-pieces.ts` | copy | — |
 | `src/browser/sim/combat-spells.ts` | copy | — |

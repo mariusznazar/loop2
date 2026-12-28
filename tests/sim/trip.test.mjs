@@ -40,6 +40,7 @@ import {
   tripEntryCut,
   sendTake,
 } from "../../dist/browser/sim/trip.js";
+import { frozen as freeze } from "./frozen.mjs";
 
 const entry = (item, count) => ({ item, count });
 
@@ -49,13 +50,6 @@ const backpackOf = (pieces) => ({
   ...pieces,
 });
 
-function freeze(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 function equipped() {
   let state = createCharacter(withEdgeSolved(newGame()), "Tester").state;
   state = {

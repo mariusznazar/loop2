@@ -20,6 +20,7 @@ import {
 } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { passLoops } from "../../dist/browser/sim/loop.js";
 import {
   createHeadquarters,
   createSession,
@@ -1707,7 +1708,7 @@ test("a running earning loop shows its line with „Zatrzymaj”, which asks the
 // than the one of the frame of the screen Postać, and a card not drawn anew when the minute of the
 // map run, its death or its completion changes while nothing else does (D-447).
 test("each card shows what its character does: „W obozie”, „Przejście: {mapa} · minuta {m}” with its end, drawn anew at each minute, death and completion", async () => {
-  // decision: D-447 "The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245)."
+  // decision: D-447 "The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie” with its work there after it, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245)."
   await withPage(async (page) => {
     const state = teamOf(2);
     const { screen } = await mount(page, propsOf(state));
@@ -2083,7 +2084,7 @@ const reportIn = (root, name) =>
 // the tabs missing its sentence or holding a title (D-246).
 test("each line of a report stands in its character's card, under its own lines, with no name, the stopped one in danger; above the tabs stands the sentence that counts them", async () => {
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
-  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines of earning loops, each line of an earning loop a death stopped as a loop that stopped and every other such line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     await mount(page, propsOf(reported()));
     assert.deepEqual(reportIn(page.root, "Ala"), [
@@ -2139,7 +2140,7 @@ test("each line of a report stands in its character's card, under its own lines,
 test("a stop in the open game opens the sentence with its count, a report with no stop stands in positive, and a full chest adds „Skrzynka jest pełna.” after the sentence", async () => {
   // decision: D-246 "The sentence reads „Bez ciebie {s} pętla stanęła, {k} chodziła bez przeszkód.” with each count declined — „1 pętla stanęła”, „2 pętle stanęły”, „5 pętli stanęło”, then „1 chodziła”, „2 chodziły”, „5 chodziło” — and a part of zero left out, the part of the loops that went on then reading „{k} pętla chodziła bez przeszkód”, „2 pętle chodziły”, „5 pętli chodziło”; „Bez ciebie” opens it only where every line is a line of a return, and otherwise the sentence opens with its first count."
   // decision: D-246 "An earning loop a death stops in the open game enters the same report, as the one kind of line that is no line of a return, „pętla stanęła — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”"
-  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines of earning loops, each line of an earning loop a death stopped as a loop that stopped and every other such line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     const state = withChest(
       {
@@ -2189,7 +2190,7 @@ test("a stop in the open game opens the sentence with its count, a report with n
 // page has emptied the report, and focus left on the body once the button is gone, which the next key
 // press would lose (D-246).
 test("„Zamknij” asks the page to close the report; once the report is empty the row and the lines in the cards go and the focus stands on the chosen tab", async () => {
-  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines of earning loops, each line of an earning loop a death stopped as a loop that stopped and every other such line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     const open = reported();
     let screen = null;
@@ -2879,6 +2880,40 @@ test("an update that changes nothing the screen shows draws nothing, so it needs
     // A new state object of the same team, earning loops, report and moment: only a map run would differ.
     screen.update(propsOf({ ...state, paused: !state.paused }, NOW + 1));
     screen.update(propsOf(state, NOW + 2));
+  });
+});
+
+// Catches a screen drawn again at every minute of the camp, which changes its state and no line a card
+// shows, and a card not drawn anew where the line of its character changes.
+test("a minute at the camp that changes satiety alone draws nothing, and a changed line of the camp is drawn", async () => {
+  await withPage(async (page) => {
+    const state = passLoops(teamOf(2), NOW, NOW + 60_000).state;
+    const { screen } = await mount(page, propsOf(state));
+    const next = passLoops(state, NOW, NOW + 60_000).state;
+    assert.ok(
+      next.camp.characters[1].satiety < state.camp.characters[1].satiety,
+      "precondition: the minute lowers satiety",
+    );
+    assert.notEqual(next.team, state.team, "precondition: a new team object");
+    // Outside act, so React reports a drawing.
+    screen.update(propsOf(next, NOW + 1));
+
+    const stop = { kind: "fire", noEnergy: false };
+    const standing = {
+      ...next,
+      camp: {
+        ...next.camp,
+        characters: {
+          ...next.camp.characters,
+          1: { ...next.camp.characters[1], stop },
+        },
+      },
+    };
+    await inAct(() => screen.update(propsOf(standing)));
+    assert.equal(
+      text(rowOf(page.root, "Ala"), ".team-member-state"),
+      "W obozie · praca stoi: ognisko zgasło",
+    );
   });
 });
 

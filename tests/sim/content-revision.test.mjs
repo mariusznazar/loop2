@@ -24,6 +24,7 @@ import {
 } from "../../dist/browser/sim/programs.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const MAP_ID = "forest";
 const REAL_MS = 1760000000000;
@@ -151,14 +152,6 @@ const SAVES = {
   saveCopyIntoProgram: (program) =>
     saveCopyIntoProgram(setProgram(sent(), program).state).state,
 };
-
-function deepFreeze(value) {
-  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
-}
 
 test("a new game holds its first program at content revision 0, and a created program, an appended one and a copy saved as a new program are made at 0", () => {
   // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made"

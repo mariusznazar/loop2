@@ -27,10 +27,6 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
   };
 }
 
-/** What stands above the editor of a camp program and under the list „Program w obozie” (D-166, D-446). */
-export const CAMP_NOT_YET_SENTENCE =
-  "Postacie jeszcze nie pracują w obozie. Program zacznie działać po jednej z następnych zmian gry.";
-
 /** A list that shows the assignment of a program (D-170): the positions and the value shown. */
 export type ProgramPositions = {
   options: (readonly [value: string, text: string])[];

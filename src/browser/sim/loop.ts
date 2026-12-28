@@ -1,3 +1,11 @@
+import {
+  campCharacterMinute,
+  campFrame,
+  campFrameOver,
+  campFrameState,
+  campMinuteStarts,
+} from "./camp-minutes.js";
+import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -158,10 +166,11 @@ export function startLoop(
   );
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
+  const left = leftCamp(state, characterId);
   const cleared =
     character.changedSlots.length === 0
-      ? state
-      : withCharacter(state, character, { ...character, changedSlots: [] });
+      ? left
+      : withCharacter(left, character, { ...character, changedSlots: [] });
   return {
     state: withLoop(
       {
@@ -390,7 +399,10 @@ function takeEnd(
     inARow += 1;
     loopRecord = Math.max(loopRecord, inARow);
   }
-  const settledState: GameState = { ...state, team };
+  const ended: GameState = { ...state, team };
+  const settledState = run.death
+    ? ended
+    : returnedToCamp(ended, characterId, run);
   const next = beginRun(
     settledState,
     loop.program,
@@ -443,7 +455,9 @@ function takeEnd(
  * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), before
  * the loot of a completion, and the character takes the map run's counts of blows (D-145); both are
  * taken, every count set to 0, where the death finds no use left (D-190); the next map run starts with
- * the gear so merged and those counts. One `loopRunEnded` event follows for the end.
+ * the gear so merged and those counts. A completion also gives the camp the run's satiety and
+ * nature energy, so however the loop stops later, the character has those of its last completed
+ * run. One `loopRunEnded` event follows for the end.
  * With no earning loop or a map run that goes on, returns the very state without reading `nowMs`; otherwise a
  * `nowMs` that is no safe integer is a RangeError.
  */
@@ -473,7 +487,7 @@ function withCharacter(
   };
 }
 
-/** What `passLoops` and `catchUp` return: the usual result and the new value of the loop clock. */
+/** What the passing of the open game and the catch-up return: the usual result and the new value of the loop clock. */
 export type LoopPass = GameResult & { clockMs: number };
 
 const MS_PER_LOOP_MINUTE = BALANCE.loopMinuteRealSeconds * 1000;
@@ -572,59 +586,78 @@ type LoopEnd = {
   chestAfter: Chest;
 };
 
+/** Where a character of the team stands in a pass. */
+type Place =
+  /** The game minute of the pass in which its map run waits at its end; Infinity where the pass ends first. */
+  { in: "loop"; endMinute: number } | { in: "manualRun" } | { in: "camp" };
+
 /**
- * Passes `minutes` game minutes from the real moment `fromMs` through every earning loop, with the result
- * of going one game minute after another, within each the characters in the team's order (D-240,
- * D-242). Between the ends of their map runs the characters do not reach one another, so each map run
- * goes at once to its end and only the ends are taken in that order, each at its own minute's real
- * moment; what one character left in the chest or at the resurrection so stands before the next end
- * reads it. A rule by which a character reaches another inside a map run would break this.
+ * Passes `minutes` game minutes from the real moment `fromMs`, one after another: in each the
+ * campfire of the camp first, then the characters in the team's order, at the camp or in their
+ * earning loops (D-240, D-242). Between the ends of their map runs the characters of earning loops
+ * reach nobody, so each map run goes at once to its end and only the end is taken in its own minute,
+ * at that minute's real moment; stepping the map runs minute by minute would make a long absence
+ * many times slower. A rule by which a character reaches another inside a map run would break this.
+ * The character of the manual map run is passed nowhere, also while that run waits after its end.
+ * `away` minutes, those of an absence, enter the report of the camp.
  */
 function passTogether(
   state: GameState,
   fromMs: number,
   minutes: number,
+  away: boolean,
 ): GameResult & { ends: LoopEnd[] } {
   let current = state;
   const events: GameEvent[] = [];
   const ends: LoopEnd[] = [];
-  // In the team's order: the minute each earning loop stands at, where its map run waits at its end.
-  const waiting: { id: CharacterId; minute: number }[] = [];
-  /** Runs the map run on from `minute`; gives the minute of its end, or none where the span ends first. */
-  const runOn = (id: CharacterId, minute: number): number => {
+  /** Runs the map run on from `minute` to its end or the end of the pass. */
+  const runOn = (id: CharacterId, minute: number): Place => {
     const advanced = advanceLoopRun(current, id, minutes - minute);
     current = advanced.state;
-    return loopWaitsAtEnd(current, id) ? minute + advanced.passed : Infinity;
+    return {
+      in: "loop",
+      endMinute: loopWaitsAtEnd(current, id)
+        ? minute + advanced.passed
+        : Infinity,
+    };
   };
-  for (const { id } of state.team.characters)
-    if (Object.hasOwn(state.loops, id))
-      waiting.push({ id, minute: runOn(id, 0) });
-  for (;;) {
-    let next: (typeof waiting)[number] | undefined;
-    for (const candidate of waiting)
-      if (candidate.minute < (next?.minute ?? Infinity)) next = candidate;
-    if (!next) return { state: current, events, ends };
-    const { id, minute } = next;
-    const chestBefore = current.team.chest;
-    const taken = takeEnd(current, id, fromMs + minute * MS_PER_LOOP_MINUTE);
-    current = taken.state;
-    events.push(...taken.events);
-    ends.push({
-      characterId: id,
-      minute,
-      kind: taken.kind,
-      chestBefore,
-      chestAfter: current.team.chest,
-    });
-    next.minute = taken.kind === "stopped" ? Infinity : runOn(id, minute);
+  const ids = state.team.characters.map(({ id }) => id);
+  const places = ids.map((id): Place => {
+    if (Object.hasOwn(state.loops, id)) return runOn(id, 0);
+    return { in: state.run?.character.id === id ? "manualRun" : "camp" };
+  });
+  let frame = campFrame(current);
+  for (let minute = 1; minute <= minutes; minute += 1) {
+    frame = campMinuteStarts(frame);
+    for (const [index, id] of ids.entries()) {
+      const place = places[index];
+      if (place.in === "camp") frame = campCharacterMinute(frame, index, away);
+      if (place.in !== "loop" || place.endMinute !== minute) continue;
+      // The end reads and changes the team, which the frame holds, so it closes before the end.
+      const before = campFrameState(frame);
+      const taken = takeEnd(before, id, fromMs + minute * MS_PER_LOOP_MINUTE);
+      current = taken.state;
+      events.push(...taken.events);
+      ends.push({
+        characterId: id,
+        minute,
+        kind: taken.kind,
+        chestBefore: before.team.chest,
+        chestAfter: current.team.chest,
+      });
+      places[index] =
+        taken.kind === "stopped" ? { in: "camp" } : runOn(id, minute);
+      frame = campFrameOver(frame, current);
+    }
   }
+  return { state: campFrameState(frame), events, ends };
 }
 
 /**
  * The open game's passing (D-242): the whole minutes from the loop clock `fromMs` to `nowMs`, through
- * `passTogether`. An earning loop that stops writes its stop
- * into the report; a covered death and a completion write nothing. With no earning loop in the state the
- * clock is set to `nowMs`; with no whole minute the very state is returned and the clock stays.
+ * `passTogether`. An earning loop that stops writes its stop into the report; a covered death, a
+ * completion and the work at the camp write nothing. With no whole minute the very state is returned
+ * and the clock stays; with no character in the team the clock is set to `nowMs`.
  */
 export function passLoops(
   state: GameState,
@@ -632,10 +665,10 @@ export function passLoops(
   nowMs: number,
 ): LoopPass {
   const span = loopSpan(fromMs, nowMs);
-  if (Object.keys(state.loops).length === 0)
+  if (state.team.characters.length === 0)
     return { state, events: [], clockMs: nowMs };
   if (span.minutes === 0) return { state, events: [], clockMs: span.clockMs };
-  const passed = passTogether(state, fromMs, span.minutes);
+  const passed = passTogether(state, fromMs, span.minutes, false);
   let awayReport = passed.state.awayReport;
   for (const { characterId, kind } of passed.ends) {
     if (kind !== "stopped") continue;
@@ -652,20 +685,45 @@ export function passLoops(
 }
 
 /**
- * The catch-up (D-240, D-247): the whole minutes from the save time to `nowMs`, through
- * `passTogether`, so that the player finds what the open game would have left. It
- * reads neither the manual map run nor the pause, and an earning loop that stops does not stop the others.
- * Each character's part is written into the report, in the team's order: its minutes, its own change
- * of the chest, and a covered death or a stop; the practice its earning loop gathered is read from the
- * earning loop (D-246). With no earning loop, no whole minute or no save time, the very state is returned.
+ * The catch-up (D-240, D-247): the whole minutes from the save time to `nowMs`, as one
+ * `catchUpPart` with no limit. With no save time or no character the very state is returned and the
+ * clock is set to `nowMs`.
  */
 export function catchUp(state: GameState, nowMs: number): LoopPass {
   requireSafeMoment(nowMs, "catchUp");
-  if (state.saveTimeMs === null || Object.keys(state.loops).length === 0)
+  if (state.saveTimeMs === null) return { state, events: [], clockMs: nowMs };
+  return catchUpPart(state, state.saveTimeMs, nowMs, Infinity);
+}
+
+/**
+ * At most `minutes` whole minutes of a catch-up, from `fromMs` towards `nowMs`, through
+ * `passTogether`, so that the player finds what the open game would have left; `clockMs` is the moment
+ * it reached, from which the next part goes on. Parts one after another give what one whole catch-up
+ * gives, the report included, so a long one can be made in turns with the page.
+ *
+ * It reads neither the manual map run nor the pause, and an earning loop that stops does not stop the
+ * others. The part of each character in an earning loop is written into the report, in the team's
+ * order: its minutes, its own change of the chest, and a covered death or a stop; the practice its
+ * earning loop gathered is read from the earning loop (D-246). `minutes` that is neither a whole
+ * number from 0 up nor Infinity is a RangeError.
+ */
+export function catchUpPart(
+  state: GameState,
+  fromMs: number,
+  nowMs: number,
+  minutes: number,
+): LoopPass {
+  if (minutes !== Infinity && !(Number.isInteger(minutes) && minutes >= 0))
+    throw new RangeError(
+      `catchUpPart: ${String(minutes)} is not a whole number of minutes from 0 up`,
+    );
+  const span = loopSpan(fromMs, nowMs);
+  if (state.team.characters.length === 0)
     return { state, events: [], clockMs: nowMs };
-  const span = loopSpan(state.saveTimeMs, nowMs);
   if (span.minutes === 0) return { state, events: [], clockMs: span.clockMs };
-  const passed = passTogether(state, state.saveTimeMs, span.minutes);
+  const count = Math.min(span.minutes, minutes);
+  if (count === 0) return { state, events: [], clockMs: fromMs };
+  const passed = passTogether(state, fromMs, count, true);
   let awayReport = passed.state.awayReport;
   for (const { id } of state.team.characters) {
     if (!Object.hasOwn(state.loops, id)) continue;
@@ -675,7 +733,7 @@ export function catchUp(state: GameState, nowMs: number): LoopPass {
     awayReport = withLine(awayReport, id, (line) => {
       const grown: AwayReportLine = {
         ...line,
-        minutes: line.minutes + (stop?.minute ?? span.minutes),
+        minutes: line.minutes + (stop?.minute ?? count),
         chest: own.reduce(
           (sum, end) =>
             addedChange(sum, chestChange(end.chestBefore, end.chestAfter)),
@@ -690,12 +748,19 @@ export function catchUp(state: GameState, nowMs: number): LoopPass {
   return {
     state: { ...passed.state, awayReport },
     events: passed.events,
-    clockMs: span.clockMs,
+    clockMs: fromMs + count * MS_PER_LOOP_MINUTE,
   };
 }
 
-/** Closes the report: the whole section at once. An empty report is the very state. */
+/**
+ * Closes the report whole, the lines of the earning loops and those of the camp at once. An empty
+ * report is the very state.
+ */
 export function closeAwayReport(state: GameState): GameResult {
-  if (state.awayReport.length === 0) return { state, events: [] };
-  return { state: { ...state, awayReport: [] }, events: [] };
+  if (state.awayReport.length === 0 && state.camp.report.length === 0)
+    return { state, events: [] };
+  return {
+    state: { ...state, awayReport: [], camp: { ...state.camp, report: [] } },
+    events: [],
+  };
 }

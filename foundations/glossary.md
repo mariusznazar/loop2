@@ -253,7 +253,7 @@ The save time is the moment of the browser's clock at which a saved game state w
 
 ## loop clock
 
-The loop clock is the date, kept by the browser view apart from the game state, up to which the whole game minutes of the earning loops have been counted.
+The loop clock is the date, kept by the browser view apart from the game state, up to which the whole game minutes of the earning loops and of the camp have been counted.
 
 - **Not:** none
 

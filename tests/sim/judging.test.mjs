@@ -32,6 +32,7 @@ import { takeTrip } from "../../dist/browser/sim/trip.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
+import { frozen } from "./frozen.mjs";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const EMPTY = programFromRules();
@@ -49,14 +50,6 @@ const EATER = {
 };
 
 /** `value` frozen all the way down: a write into any of it throws. */
-function frozen(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) frozen(child);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /**
  * Whether `error` is the judging's own refusal, a plain `Error`, rather than a `TypeError` of code that
  * read past a missing map, character or program.

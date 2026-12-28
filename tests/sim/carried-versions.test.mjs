@@ -1,14 +1,15 @@
-// The carried versions: one full document each of versions 24 to 35 carried into a new game,
+// The carried versions: one full document each of versions 24 to 36 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 35 in `carried-document-30.mjs`, `carried-document-31.mjs`,
-// `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs` and
-// `carried-document-35.mjs`.
+// versions 30 to 36 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
+// `carried-document-35.mjs` and `carried-document-36.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { campCharacterOf } from "../../dist/browser/sim/camp-state.js";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -38,6 +39,7 @@ import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
 import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
 import { DOCUMENT_OF_35 } from "./carried-document-35.mjs";
+import { DOCUMENT_OF_36 } from "./carried-document-36.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -176,24 +178,54 @@ test("the program picked for a character stands before the one it used last, whi
   assert.deepEqual(carried(document).state.mapPrograms, { 1: 4, 2: 3 });
 });
 
-test("the document of version 35 is carried with each program of its kind and both assignments, and the strict load refuses it as of another version", () => {
-  // invariant: save-version
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_35)), {
-    ok: false,
-    reason: "version",
+for (const document of [DOCUMENT_OF_35, DOCUMENT_OF_36])
+  test(`the document of version ${document.version} is carried with each program of its kind and both assignments, its campfire of the camp extinguished and every character full, and the strict load refuses it as of another version`, () => {
+    // invariant: save-version
+    // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+    assert.deepEqual(loadSavedGame(structuredClone(document)), {
+      ok: false,
+      reason: "version",
+    });
+    const { state, report } = carried(document);
+    assert.equal(report.rescued, false);
+    assert.deepEqual(
+      state.programs
+        .filter(({ kind }) => kind === "camp")
+        .map(({ name }) => name),
+      ["Obóz"],
+    );
+    // Character 1 was assigned a program deleted since, which is not carried.
+    assert.deepEqual(state.mapPrograms, { 2: 3 });
+    assert.deepEqual(state.campPrograms, { 2: 5 });
+    assert.equal(state.camp.campfireMinutes, 0);
+    assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
+    for (const { id } of state.team.characters) {
+      const { satiety, natureEnergy } = campCharacterOf(state, id);
+      assert.deepEqual([satiety, natureEnergy], [100, 100], `character ${id}`);
+    }
   });
-  const { state, report } = carried(DOCUMENT_OF_35);
-  assert.equal(report.rescued, false);
-  assert.deepEqual(
-    state.programs
-      .filter(({ kind }) => kind === "camp")
-      .map(({ name }) => name),
-    ["Obóz"],
-  );
-  // Character 1 was assigned a program deleted since, which is not carried.
-  assert.deepEqual(state.mapPrograms, { 2: 3 });
-  assert.deepEqual(state.campPrograms, { 2: 5 });
+
+test("the sword, the furnace and its actions of a version 36 document stay after the carrying", () => {
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
+  const document = edited(DOCUMENT_OF_36, (game) => {
+    game.understanding.items.push("furnace", "sword");
+    game.understanding.actions.push("lightFurnace");
+    game.team.chest.pieces.ore = 6;
+    game.programs[0].program.groups[0].rules[0].action = {
+      kind: "craft",
+      item: "sword",
+    };
+  });
+  const { state, report } = carried(document);
+  assert.deepEqual(report.lost, carried(DOCUMENT_OF_36).report.lost);
+  for (const item of ["furnace", "sword"])
+    assert.ok(state.understanding.items.includes(item), item);
+  assert.ok(state.understanding.actions.includes("lightFurnace"));
+  assert.equal(state.team.chest.pieces.ore, 6);
+  assert.deepEqual(state.programs[0].program.groups[0].rules[0].action, {
+    kind: "craft",
+    item: "sword",
+  });
 });
 
 test("the document of version 24 keeps its characters and its programs, and names the lost skill of Ala alone", () => {
@@ -262,7 +294,18 @@ test("a second mage with practice in the gone skill is named once beside the fir
  * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and from version 28
  * on the 1 of the loop's run too.
  */
-const ROPES = { 27: 3, 28: 4, 29: 4, 30: 4, 31: 4, 32: 4, 33: 4, 34: 4, 35: 4 };
+const ROPES = {
+  27: 3,
+  28: 4,
+  29: 4,
+  30: 4,
+  31: 4,
+  32: 4,
+  33: 4,
+  34: 4,
+  35: 4,
+  36: 4,
+};
 
 /** The powers of the two enchanted clubs of a document from version 30 on (D-791); no older one has any. */
 const POWERS = [
@@ -276,6 +319,7 @@ const ENCHANTED = {
   33: POWERS,
   34: POWERS,
   35: POWERS,
+  36: POWERS,
 };
 
 /**
@@ -308,6 +352,7 @@ for (const older of [
   DOCUMENT_OF_33,
   DOCUMENT_OF_34,
   DOCUMENT_OF_35,
+  DOCUMENT_OF_36,
 ]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
@@ -330,7 +375,7 @@ for (const older of [
       "Program",
       "Las nocą",
       "Trzy czasowniki",
-      // The camp program of the version 35 document; no older version holds one.
+      // The camp program of the documents from version 35 on; no older version holds one.
       ...(older.version >= 35 ? ["Obóz"] : []),
       "Program 2 (z wyprawy)",
     ]);
@@ -689,6 +734,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_33,
       DOCUMENT_OF_34,
       DOCUMENT_OF_35,
+      DOCUMENT_OF_36,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),

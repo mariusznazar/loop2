@@ -8,6 +8,7 @@
  * on Siedziba is neither. Nothing here runs when the module is imported.
  */
 import { discardCounted, discardPiece } from "../sim/chest-discard.js";
+import { setLeaveAtLeast } from "../sim/chest-leave.js";
 import { createCharacter } from "../sim/game.js";
 import { closeAwayReport, stopLoop, takeLoopPractice } from "../sim/loop.js";
 import { createHeadquarters } from "./headquarters.js";
@@ -55,6 +56,11 @@ export function createHeadquartersEntry(
           },
           discardPiece(chosen) {
             store.act((take) => take(discardPiece(store.get(), chosen)));
+          },
+          setLeave(item, count) {
+            store.act((take) =>
+              take(setLeaveAtLeast(store.get(), item, count)),
+            );
           },
         },
         props: props(),

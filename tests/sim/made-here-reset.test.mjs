@@ -18,6 +18,7 @@ import {
   renameFirstGroup,
 } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { frozen as freeze } from "./frozen.mjs";
 
 const BASE = programFromRules({
   condition: { kind: "always" },
@@ -27,14 +28,6 @@ const T = 1760000000000;
 
 const hatchet = { ...pieceOfKind("stoneHatchet"), madeHere: true };
 const cap = { ...pieceOfKind("fiberCap"), madeHere: true };
-
-function freeze(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 /** A map run of Las under BASE; program 2 holds other rules and program 3 the rules of BASE. */
 function sent() {

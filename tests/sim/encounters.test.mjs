@@ -778,7 +778,7 @@ test("stepMinute and game advancement have the same attack and combat ordering",
 });
 
 test("two different ordinary programs on a shared seed meet their first attack in the same minute", () => {
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   const map = {
     ...MAPS.forestDeep,

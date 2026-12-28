@@ -41,6 +41,7 @@ import {
   fullUnderstanding,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
+import { frozen as deepFreeze } from "./frozen.mjs";
 
 const MAP_ID = "forest";
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
@@ -1461,14 +1462,6 @@ function editedCopy(state, change) {
   const program = structuredClone(state.run.copy.program);
   change(program);
   return setProgram(state, program).state;
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const inner of Object.values(value)) deepFreeze(inner);
-  }
-  return value;
 }
 
 test("the first chill of a new game names the group Grupa 1, where the game wrote the rule", () => {

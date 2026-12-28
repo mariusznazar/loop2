@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { openJudgingCache } from "../../dist/browser/view/judging-cache.js";
+import { frozen } from "../sim/frozen.mjs";
 
 const ACCOUNT = "acct-1";
 const MADE = 1000;
@@ -33,14 +34,6 @@ const stored = (damage, health = 120, strikeDamage = 20) =>
   JSON.stringify({ damage, health, strikeDamage });
 
 /** `value` frozen all the way down: a write into any of it throws. */
-function frozen(value) {
-  if (value && typeof value === "object") {
-    for (const child of Object.values(value)) frozen(child);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 /** The loaded game the cache is opened with, made at `madeAtMs`: Ala (character 1) and the first program (program 1). */
 function loaded({ generation = 1, revision = 0, madeAtMs = MADE } = {}) {
   const made = createCharacter(newGame(madeAtMs), "Ala").state;

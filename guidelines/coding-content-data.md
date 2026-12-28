@@ -23,6 +23,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/branches-of-making.ts` | copy | — |
 | `src/browser/sim/data/branches-without-number.ts` | copy | — |
 | `src/browser/sim/data/camp-programs.ts` | copy | — |
+| `src/browser/sim/data/camp.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
 | `src/browser/sim/data/creature-movements.ts` | copy | — |

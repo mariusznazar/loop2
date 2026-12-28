@@ -68,14 +68,11 @@ export const SEEN = {
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has, a camp program and the two assignments of a character of version
- * 35 included, but the furnace of a map run, which `saved-game-documents.mjs` fills. Version 36 is raised
- * once, for the furnace of a map and what comes with it, the furnace of a map run first, and until the
- * change that raises it reaches a server no saved game outside that change holds it, so until then this
- * document may be rewritten under it without a further raise; from then on every change of the shape
- * raises the version (D-206).
+ * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, and the
+ * camp of version 37 included. Every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 36,
+  version: 37,
   game: {
     programs: [
       {
@@ -1921,6 +1918,56 @@ export const DOCUMENT = {
     saveTimeMs: 1760000000000,
     madeAtMs: 1759900000000,
     hints: { shown: ["headquartersSteps", "pickAnimation"], restored: true },
+    camp: {
+      campfireMinutes: 95,
+      leaveAtLeast: { stick: 3 },
+      characters: {
+        1: {
+          satiety: 41.5,
+          natureEnergy: 30,
+          seed: 4294967295,
+          pieceRandom: 7,
+          flintRandom: 8,
+          current: {
+            action: { kind: "eat", item: "berry" },
+            minutes: 5,
+            minutesLeft: 2,
+          },
+          stop: null,
+        },
+        2: {
+          satiety: 0,
+          natureEnergy: 55,
+          seed: 1,
+          pieceRandom: 2,
+          flintRandom: 3,
+          current: null,
+          stop: { kind: "hunger", cause: "noFood" },
+        },
+        3: {
+          satiety: 80,
+          natureEnergy: 0,
+          seed: 4,
+          pieceRandom: 5,
+          flintRandom: 6,
+          current: null,
+          stop: { kind: "fire", noEnergy: true },
+        },
+      },
+      report: [
+        {
+          characterId: 2,
+          minutes: 30,
+          made: { rope: 2 },
+          practice: { eating: 4 },
+          stops: [
+            { stop: { kind: "leave", item: "stick" }, minutes: 10 },
+            { stop: { kind: "full" }, minutes: 5 },
+            { stop: { kind: "missing", item: "berry" }, minutes: 15 },
+          ],
+        },
+      ],
+    },
     knowledgeSeen: {
       trees: 5,
       actions: 17,
@@ -1937,7 +1984,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 36,
+  version: 37,
   game: {
     programs: [
       {
@@ -2364,6 +2411,12 @@ export const HEADQUARTERS = {
     saveTimeMs: 1760000000000,
     madeAtMs: 0,
     hints: { shown: [], restored: false },
+    camp: {
+      campfireMinutes: 0,
+      leaveAtLeast: {},
+      characters: {},
+      report: [],
+    },
     knowledgeSeen: {
       trees: 0,
       actions: 1,
