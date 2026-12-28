@@ -98,9 +98,9 @@ BODY_ROW_TRACK = "highlight"
 TEMPERATURE_ZONES = ("chill-zone", "safe-zone", "danger")
 
 # The circle of a map the search does not find: each of these roles mixed with the panel at the
-# share the file gives, which stands against the panel at 4.5:1 or more (D-42, D-325, D-331).
+# share the file gives, which stands against the panel at 4.5:1 or more (D-42, D-325, D-331, D-1014).
 DIMMED_SHARE = "dimmed-circle-share"
-DIMMED_ROLES = ("accent", "positive")
+DIMMED_ROLES = ("accent", "positive", "text-secondary")
 DIMMED_BACKGROUND = "panel"
 SHARE = re.compile(r"0(?:\.\d+)?|1(?:\.0+)?")
 
@@ -464,7 +464,12 @@ class DesignTokenContrast(unittest.TestCase):
         # invariant: design-token-contrast
         # Panel #1c1814 with positive #00bc7d: 4.965:1 at a share of 0.8 and 4.077:1 at 0.7,
         # computed by the formula of the invariant (WCAG 2.2 relative luminance, unrounded).
-        roles = {"accent": "#ffffff", "positive": "#00bc7d", "panel": "#1c1814"}
+        roles = {
+            "accent": "#ffffff",
+            "positive": "#00bc7d",
+            "text-secondary": "#ffffff",
+            "panel": "#1c1814",
+        }
         self.assertEqual(dimmed_findings(tokens(roles) + share_text(0.8)), [])
         found = dimmed_findings(tokens(roles) + share_text(0.7))
         self.assertEqual(len(found), 1, found)

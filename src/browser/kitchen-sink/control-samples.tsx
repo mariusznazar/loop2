@@ -75,6 +75,7 @@ type ButtonLook = {
   submit?: boolean;
   selected?: boolean;
   counter?: TabCounter;
+  picture?: ReactNode;
 };
 
 /**
@@ -601,6 +602,14 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   [
     "Przycisk wybrany w grupie",
     buttonSample("Wybrany", { selected: true }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Przycisk z obrazkiem",
+    buttonSample(
+      "Kuba",
+      { picture: <span aria-hidden="true">●</span>, selected: false },
+      NOT_APPLYING.buttonLoading,
+    ),
   ],
   [
     "Akcja poboczna",

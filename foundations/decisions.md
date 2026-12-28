@@ -5694,7 +5694,8 @@ scene, as the figure of a character in the header card of Postać, among the til
 (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, on the strip of
 each region of Mapy, at the top of the page of a map and at the top of a window of the tutorial
 that opens a new part of the game. A figure of a character stands with no clearing under it, on the
-flat background of its area.
+flat background of its area. The picture of a character stands too on its button in the switch of
+the screen Mapy (D-1013).
 
 The picture at the top of a window of the tutorial that opens a new part of the game is the middle
 of the band of Siedziba — the clearing, the campfire in the middle, the chest at the right and a
@@ -5707,6 +5708,9 @@ edge of the picture at the top of the page of a map, the map's name, its state t
 counter stands in light text on a dark pill of its own. Each of the others stands with a dark shadow
 on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening
 condition under a padlock in `text-label` (D-149) and every other label in light text.
+
+The label „da wprawę” (D-1014) is such a short label too, standing under the name of a map on the
+strip with the same dark shadow, in `accent` in place of light text.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -6484,13 +6488,12 @@ given by the human — no cost to the product known; for the words of the bar: �
 
 ### D-134 — Where does the player see that a map is solved?
 
-From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331), its page by the tag „✓ rozwiązana” in `positive` (D-327), and its row in the lists of the tabs „Co daje” and „Postęp” by its state circle filled (D-325).
+From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331), its page by the tag „✓ rozwiązana” in `positive` (D-327), and its row in the lists of the tabs „Co daje” and „Postęp” by its state circle filled (D-325). While a character is picked on the screen Mapy (D-1013), a solved map that character has not completed is marked there as D-1014 gives.
 
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks the state circle of the row of a solved map in the
-  list of „Postęp”.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a solved map stays solved, so the player sees where maps stand which of them a program has solved; the green, which says that something is in order (D-39), tells a solved map from the amber of a map that waits, on the strip and on the page alike.
@@ -12139,15 +12142,19 @@ The search finds the open maps by a fragment of the name of the map or of a reso
 
 The tab picked and the text typed live while the screen Mapy stands, under either of its addresses, and the screen opens on „Krainy” with no text typed. A click or tap on a circle opens the page of its map at the top of the window, with the picture of the region and the name of the map in sight, and „← Mapy” brings „Krainy” back scrolled vertically to where the player left it while the screen Mapy stands, while entering the screen Mapy from another screen opens it at the top.
 
+With a character picked in the switch of D-1013, the counter and the bar of a region in „Krainy” count the maps of the region that character has completed, and the counters of „Postęp”, at a region and over its list, count its completed maps among those they count for the team, each of these counters opening with the character's name, as „Kuba: 3 z 19”. The counters under the names of the tabs and the counter of the resources of „Co daje” stay the team's.
+
+The screen opens with „Cała drużyna” picked, and the pick of the switch lives while the screen Mapy stands, under either of its addresses.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-53 · derives from D-280 · derives from D-440
+- **Relations:** derives from D-53 · derives from D-280 · derives from D-440 · derives from D-1013
 - **Verification:** invariants: design-token-contrast.
 - **Origin:** none
 
-*Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
+*Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. The counters of a picked character say whose they are, so that the smaller number does not look like lost progress. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
 The card „Wyślij na wyprawę” holds the judging of a program too, so the player learns where a program loses on the page where the character is sent from, before risking it.
-*Rejected:* a list of the maps on the left, with bigger rows, and the card of the picked map on the right, with who goes, the program and „Wejdź” in a bar right under its picture — the nearest to the list on which a new player did not see at a glance where the maps were; the maps as tiles with a picture, grouped by region, each opening the page of its map — no cost to the product known; a map of the regions with the short description of the picked map and the card „Wyślij na wyprawę” beside it, the whole description behind „Pełny opis mapy” — what the map asks stands one click away from the place the character is sent from; a map not yet opened shown with its name and an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the page of the map, and it gives a comparison of two programs that nothing asks for; a row of „Co daje” with the line of the short demand alone, as in „Postęp” — the player who looks for a map by a resource cannot compare the maps of its group by how much of it they give and how fast it comes back; a row of „Co daje” with the numbers of its resource alone, with no short demand — no cost to the product known; a circle the search does not find inactive while the text stands, its frame and its icon in `text-disabled` — it loses the colours and the click D-331 gives it; that circle dimmed by an opacity the maker picks — its amber falls below the 4.5:1 of D-42, and below the 3:1 of non-text contrast when dimmed further; the window left where it stood when a circle opens the page of its map — the page opens in its middle, its picture with the name and the state of the map above the window; „Krainy” opening at its top after every „← Mapy” — a player who looks at the maps of a region far down one after another scrolls down again after each return.
+*Rejected:* a list of the maps on the left, with bigger rows, and the card of the picked map on the right, with who goes, the program and „Wejdź” in a bar right under its picture — the nearest to the list on which a new player did not see at a glance where the maps were; the maps as tiles with a picture, grouped by region, each opening the page of its map — no cost to the product known; a map of the regions with the short description of the picked map and the card „Wyślij na wyprawę” beside it, the whole description behind „Pełny opis mapy” — what the map asks stands one click away from the place the character is sent from; a map not yet opened shown with its name and an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the page of the map, and it gives a comparison of two programs that nothing asks for; a row of „Co daje” with the line of the short demand alone, as in „Postęp” — the player who looks for a map by a resource cannot compare the maps of its group by how much of it they give and how fast it comes back; a row of „Co daje” with the numbers of its resource alone, with no short demand — no cost to the product known; a circle the search does not find inactive while the text stands, its frame and its icon in `text-disabled` — it loses the colours and the click D-331 gives it; that circle dimmed by an opacity the maker picks — its amber falls below the 4.5:1 of D-42, and below the 3:1 of non-text contrast when dimmed further; the window left where it stood when a circle opens the page of its map — the page opens in its middle, its picture with the name and the state of the map above the window; „Krainy” opening at its top after every „← Mapy” — a player who looks at the maps of a region far down one after another scrolls down again after each return; the counters and the bar counting the whole team while a character is picked — the bar shows another thing than the circles under it; for the screen opening with „Cała drużyna” picked, unknown.
 
 ### D-326 — What does the game say before an earning loop that earns nothing?
 
@@ -12538,6 +12545,58 @@ On the page of a map whose data place a furnace the section „Teren” (D-327) 
 
 *Rationale:* The player reads before the send that the map has a fire to keep and a place to work at, as it reads its grid and its step, while „Ktoś tu jest” promises somebody to meet.
 *Rejected:* unknown
+
+### D-1013 — Whose solving of the maps can the player look at on the screen Mapy?
+
+From the second character of the team, the screen Mapy lets the player pick the whole team or one character, in a switch under the bar of tabs and over the content of every tab: „Cała drużyna” and then each character of the team in the order of D-54, with its picture and its name. Any character can be picked, one in an earning loop or in the manual map run (D-55) included.
+
+With a character picked, every tab shows which maps that character has completed and which only somebody else has, as D-1014 marks them and D-325 counts them, and with „Cała drużyna” picked the tabs show the maps of the team.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-54 · derives from D-325 · derives from D-489
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* a player who leads a second character wants to know where it can still gain practice (D-489), which the maps of the whole team do not tell, so without the switch the player opens the maps one by one, the more tiresome the more characters the team has. One character picked at a time shows what it completed beside what only somebody else did. Accepted with it: the screen does not say who completed a map, and a player who leads mostly the second character picks it again at each entry to the screen.
+*Rejected:* the badges of all characters at each map — no cost to the product known; the pick in „Krainy” alone — after moving to a list the green circle means „anybody” again; the switch standing always — at one character it changes nothing and takes room from a new player.
+
+### D-1014 — How does the screen Mapy mark the maps of a picked character, and where does a strip open for it?
+
+With a character picked (D-1013), a solved map that character has not completed has on the strip of its region a circle whose frame is dashed in `positive`, with a grey „✓” in `text-secondary`, and under its name the label „da wprawę” in `accent`, while a map it has completed stands as D-331 gives a solved one. A reader of the screen reads „Rozwiązana przez kogoś innego” at the one and „Rozwiązana” at the other, and a map not yet solved or not yet opened stands as for the team.
+
+In „Co daje” and „Postęp” the row of such a map has the state circle „○” in `positive`, read as „Rozwiązana przez kogoś innego”, and „da wprawę” in `accent` beside the name, the order of the rows as for the team.
+
+A map the picked character can never solve, the one whose card says so (D-327), keeps its mark with no „da wprawę”, and no strip opens at it for that character, the screen and the card telling such a map from one place.
+
+With a character picked, a strip opens at the first open map of its region that the character has not completed and can solve, and where none stands, where it opens with „Cała drużyna” picked (D-331). Each change of the pick of the switch, the return to „Cała drużyna” included, opens every strip anew, and from then on the strip stays where the player leaves it, as D-331 gives.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-327 · derives from D-489 · derives from D-1013 · narrows D-39 · narrows D-325 · narrows D-331 · narrows D-499
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles and
+  the dashed line of the circle, the roles of the state circle and of „da wprawę”, or that the screen
+  and the card read a map the character can never solve from one place. An agent compares a change
+  with that part:
+  - complies: at a map only another character solved, a dashed frame in `positive`, a „✓” in `text-secondary` and „da wprawę” in `accent`
+  - violates: that circle framed in `accent` as a waiting one; „da wprawę” in light text
+- **Origin:** none
+
+*Rationale:* the green frame keeps saying that the map is solved and the dashed line and the grey mark that the picked character did not do it, while the words say what follows for the player, that the map still pays this character practice (D-489). A map that waits pays it too and carries no words, since its amber already leads the eye there. The strip opens where the picked character has something to do, since the maps only somebody else completed usually lie before the first that waits, on a phone out of sight. A map the character can never solve promises it nothing, and the screen reads it from the place the card reads its sentence, so the two screens do not drift apart. Accepted with it: the screen does not say who completed the map; at a map the character can never solve the player sees a dashed circle with no words and learns why on its page only; a player who compares two characters at one stretch of a strip scrolls to it again.
+*Rejected:* a full green circle for a map the picked character completed and, for one only somebody else did, a green frame with the picture of that character, at several the picture of the first and „+1” — characters of one archetype in one outfit have the same picture; the strip opening at the first map nobody solved — the maps only somebody else completed lie usually before it, so on a phone they are out of sight; the strip placed anew at the first pick of a character alone, each keeping its place from then on — more state, and after a map is completed the strip may stand at the old place; no exception for a map the character can never solve — the words promise a mage practice it will not get, and a mage's strip of Las always opens at „Las — polana”.
+
+### D-1015 — Which character does the card „Wyślij na wyprawę” pick while one is picked on the screen Mapy?
+
+With a character picked in the switch of the screen Mapy (D-1013), each opening of the page of a map picks that character in the card, or, where it takes no pick, the first character of D-54 that takes one. A pick made then in the card lasts until the player leaves the page and changes neither the pick of the switch nor the pick the card holds with „Cała drużyna” picked, which the card takes up again as D-329 gives.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-54 · derives from D-1013 · narrows D-280 · narrows D-329 · narrows D-330
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* the player who looks at the maps of one character sends that character, so the card starts with it, and nothing else in the card changes. Accepted with it: a player who sends another character to several maps switches it at each of them or picks it over the maps, and the card does not keep what was picked in it on the map before.
+*Rejected:* two separate picks, over the maps and in the card — the player points at the character twice and may send another by mistake; the character changed in the card kept until the next change over the maps — the screen shows the maps of one character and the card sends another; where the picked character takes no pick, the character picked in the card last — one and the same pick then lasts over further maps at times and at times does not, by whether the picked character is in an earning loop; after the return to „Cała drużyna”, the character picked over the maps last — the player has just given it up; after that return, the first character that takes a pick — it changes how the card behaves with no character picked.
 
 ## Screen of a map run and the end-of-run window
 
@@ -13949,9 +14008,11 @@ light.
 ### D-316 — What does the scene show, and from what does it draw?
 
 The scene draws the character, its campfire, what attacks it and the moment of the map run from the game state, its previous reading, the events and the turns of a fight the simulation returned, and it holds no state of the game,
-the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
+the picture of each resource, creature and archetype it shows standing in the game's data. The campfire stands in the scene only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
+
+The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it, so one gathered out vanishes and comes back with the first piece that renews.
 
 What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it. A defeated creature falls where it stood and is gone, and where a discovery or a completion comes in that game minute it lies on the last image of the moment and is gone when the moment ends; a creature that departs runs off to the edge of the frame on the side it stands on, or is blown off to it where a spell drove it away, and stands on no such image; after a death of the character, or the solving of the map before the fight is resolved, the creature stays beside the character, standing still. The fall of a defeated creature ends before the effect of a discovery or of a completion begins, and where the fight left no time for the fall, the creature lies there at once.
 
@@ -13981,10 +14042,8 @@ from the pace keeps the figure legible at the fastest pace. The clock of the vie
 moment. Accepted with it: a library in the game (D-550), and a use of the battery in longer play that
 nobody has measured. The mage walks to its place in 640 ms at every pace, a walk being a motion of the
 character and not an effect of an ordinary event, so the limit of D-317 does not cover it. The
-pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a resource the map does not hold misleads the player and makes the places alike. The scene may thus show what the character's tile does not hold, which can
-mislead the reading of a condition such as „Tu leży”, as the scene of loop, which did not
-show the tile either, could; the numbers of the stock are given by the table and the line under the
-map. An extinguished campfire is the picture of a
+pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a thing that does not lie on the character's tile tells the player that it can be gathered there, so the player takes the gathering for broken where a rare thing is missing; the scene says what the game says, as a condition such as „Tu leży” does, and the numbers of the stock are given by the table and the line under the
+map. Accepted with it: the icon of „Przywołaj” flies from a place where no prop may stand (D-365), which is an answer of the day's advisor for the human that the human has not yet confirmed. An extinguished campfire is the picture of a
 burning one without colour and without motion. Accepted with it: at 16× the mage is often still
 walking when its action ends. The wolf has the creature's place in the data, as the props have, so
 that the code of the view names no creature. The combat lasts five game minutes, five seconds at 1×,
@@ -13994,9 +14053,7 @@ defeated, that departs, or that stays after the mage's death says in the picture
 inside the picture, which is the left at the right edge, at both places of the berry bush and at the far place of the mushroom, and the right at every other place the mage stands at. It runs in from the edge of the frame on its own side, so that it does not pass through the character. After a death, or a completion before the turns, the scene stands still for good, so the creature stands at its place beside the mage and never on its way. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight. The furnace stands on one tile as a campfire does, so the scene shows it there alone, and its two pictures tell at a glance whether it burns. Accepted with it: a player sees embers only in the reason of „Rozdmuchaj — piec”.
 *Rejected:* a creature that stands on the left running in from the right edge — it would run through the character; the scene moved by CSS alone, as before — no engine to carry, but neither light nor a
 movement for each action;
-a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
-scene showing the character's tile, as a sketch of the scene does, and the scene would change at
-„Eksploruj” with no transition; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
+the props of all the resources the map holds, always, as before — the player sees a stone that does not lie on the tile and cannot be gathered; the other resources of the map greyed in the scene — no cost to the product known; the icon of „Przywołaj” flying in from the edge of the frame — changes D-365 and adds a case to the code; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
 as the shorter of 640 ms and the time of the action — its length would follow the pace, while the
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a creature
@@ -14758,6 +14815,19 @@ The icon that flies to the character after a gathering (D-365) keeps its size an
 
 *Rationale:* a layout of a landscape is checked for one place of the camera (D-622), and a part of the frame shows nothing that was not checked, on every landscape alike, while a camera that moved into the landscape would show the edges of its things. The lower edge stays because the figures stand near it. The frost, the badge and the plaques belong to the picture and not to the place it shows, so they stay out of the enlargement. Accepted with it: less depth than from a camera that really comes nearer, since the landscape does not slide behind the figures.
 *Rejected:* unknown
+
+### D-1012 — How do the props of the scene appear and vanish?
+
+A prop appears from transparent to full and vanishes the other way over 300 ms at every pace, neither darker nor lighter on the way; a change that comes during another starts from what is visible then, the player's pause holds it, the shadow of the prop comes and goes where the prop is half visible, a prop that lies on both the old and the new tile stands unchanged, and the campfire and the furnace appear and go at once. At the start of a map run, after „Restart”, after a load, on the return to the screen, to the browser tab or to a scene scrolled out of the window, under the system's setting for reduced motion, and where time stops at a discovery, a death or a solving of the map, the props stand at once as the game state says.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-316 · derives from D-317 · derives from D-322
+- **Verification:** No invariant and no test checks that a prop on its way looks neither darker nor lighter on the drawn canvas.
+- **Origin:** none
+
+*Rationale:* The scene changes with the character's tile (D-316), and a prop that jumped in or out at each move would look like a fault of the picture. The change takes the time of a short effect of D-317, so that at every pace it is over in 300 ms; where time stops nothing but the effect of the moment moves (D-322), so the props stand at once there. Accepted with it: at 1× the change is a quick flicker; at a discovery a prop jumps in; where two tiles hold the same, the scene looks the same after the walk, which is true to the game; after a walk to another tile the sticks come in evenly while the campfire beside them jumps in; and the shadow of a prop makes one small jump, where an even one would look best. All of this is an answer of the day's advisor for the human, which the human has not yet confirmed.
+*Rejected:* a change over 640 ms, as long as the walk to a prop — at 16× the character may be on the next tile already, and the pictures of two tiles mix; at a discovery, a prop that appears only after „Wznów” — the plaque names the stone while the scene does not show it yet; every prop vanishing and appearing anew at each move — the scene flickers all the time on the way at a fast pace; the campfire and the furnace appearing as the props do — the light of the fire has to be led evenly too, a larger change; a shadow that fades with the prop — needs a way of its own to draw a shadow, which may be grainy; a shadow at once with the prop — a full shadow lies under a picture hardly visible.
 
 ## Balance measurement
 

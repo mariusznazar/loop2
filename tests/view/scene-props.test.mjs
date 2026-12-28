@@ -23,6 +23,7 @@ import {
 } from "../sim/understanding-fixture.mjs";
 import { FIGURES, filledAt, landscapeFaults } from "./layout-rules.mjs";
 import { decodePng } from "./png-pixels.mjs";
+import { onTile } from "./scene-timeline-fixture.mjs";
 
 // The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
 // deepest (D-372) and would cover a prop nearer to a side; the berry bush, the farthest prop, stands
@@ -325,15 +326,17 @@ test("the mage at a prop reaches it from both of its places", () => {
     }
 });
 
-test("the scene of each map shows the props of the resources the map holds and no others, each at its place", () => {
-  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+test("on a tile that holds each resource of its map the scene of each map shows their props and no others, each at its place", () => {
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
   const sent = send(
     createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
     { mapId: "forest", characterId: 1 },
     1760000000000,
   ).state;
   for (const [mapId, map] of Object.entries(MAPS)) {
-    const drawing = sceneDrawing({ ...sent, run: { ...sent.run, mapId } });
+    const stock = Object.fromEntries(map.resources.map(({ id }) => [id, 1]));
+    const state = { ...sent, run: { ...sent.run, mapId } };
+    const drawing = sceneDrawing(onTile(state, stock));
     assert.deepEqual(
       drawing.props.map(({ resource }) => resource).sort(),
       map.resources.map(({ id }) => id).sort(),

@@ -36,7 +36,8 @@ export type SceneMark =
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
  * whether its picture has to be turned over for that. `mark` is set on a flame, dust, a spell and a sign
  * only. `ownLight` is set on a burning furnace only, which casts a light of its own (D-316) and is
- * otherwise a solid thing as a prop is, so it carries no mark.
+ * otherwise a solid thing as a prop is, so it carries no mark. `opacity`, from 0 to 1, is set on a prop
+ * that comes or goes only (D-1012); without it a thing is drawn as its picture is.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -49,6 +50,7 @@ export type SceneThing = {
   grey: boolean;
   mark?: SceneMark;
   ownLight?: true;
+  opacity?: number;
 };
 
 /**
@@ -86,7 +88,10 @@ export function pictureOf({
 }
 
 /** The scene time passed since `start`; a frame of the page can carry a time a little before it. */
-export function sinceStart(start: number, instant: SceneInstant): number {
+export function sinceStart(
+  start: number,
+  instant: Pick<SceneInstant, "scene">,
+): number {
   return Math.max(0, instant.scene - start);
 }
 
@@ -146,7 +151,7 @@ export function thingOf(
  */
 export function effectShare(
   start: number,
-  instant: SceneInstant,
+  instant: Pick<SceneInstant, "scene">,
 ): number | null {
   const passed = sinceStart(start, instant);
   return passed < EFFECT_MS ? passed / EFFECT_MS : null;

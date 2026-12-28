@@ -10,6 +10,7 @@ import {
   advanceMemory,
   firstMemory,
   momentSettled,
+  propsStand,
   restartedMemory,
   runsEnded,
 } from "./scene-memory.js";
@@ -34,6 +35,8 @@ export function createReadings(
   let drawing: SceneDrawing | null = null;
   let passed = 0;
   let goingSince: number | null = null;
+  /** Whether the next reading brings what passed out of sight, so that its props stand at once. */
+  let owesProps = false;
 
   function instant(): SceneInstant {
     const now = clock();
@@ -81,6 +84,8 @@ export function createReadings(
       else before = walkSettled(memory, now);
       drawing = sceneDrawing(state);
       memory = advanced(before, state, events, now);
+      if (owesProps) memory = propsStand(memory);
+      owesProps = false;
       passed = now.scene;
       goingSince = drawing?.standing === "going" ? now.moment : null;
       return true;
@@ -95,6 +100,14 @@ export function createReadings(
       const ended = walkSettled(runsEnded(memory), now);
       const { lastState, seenEvents } = ended;
       memory = advanced(ended, lastState, seenEvents, now, now.scene - passed);
+    },
+    /**
+     * Has the props stand as last read, for a scene nobody sees (D-1012); with `owed`, those of the next
+     * reading too, which brings the time that passed meanwhile.
+     */
+    settleProps(owed: boolean) {
+      if (memory !== null) memory = propsStand(memory);
+      owesProps ||= owed;
     },
     /** The moment whose effect plays; null where none does. */
     playing(): MomentShown | null {
