@@ -286,7 +286,7 @@ test("an attack that interrupts „Skrzesaj” takes neither the pieces nor the 
 });
 
 test("the use comes from the flint that came first to the backpack", () => {
-  // decision: D-451 "„Skrzesaj” takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560). „Naostrz” sharpens the tool the gear holds, a hatchet in a pocket or a pickaxe in the main hand, and where it uses up no stone it takes the use of a whetstone from the backpack (D-955). No other action uses such a piece of the backpack."
+  // decision: D-451 "„Skrzesaj” takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560). „Naostrz” sharpens the tool the gear holds, a hatchet in a pocket or a pickaxe in the main hand, and where it uses up no stone it takes the use of a whetstone from the backpack (D-955). Besides these, only „Rozpal latarenką — ognisko”, which needs a lantern there as it starts (D-560), and the two actions at a furnace below use such a piece of the backpack."
   // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes, the first of them to come there (D-23)"
   const run = step(
     endingNext(at({ flints: [flint(0, 20, 3), flint(0, 20, 7)] }), THING),
