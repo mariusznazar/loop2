@@ -13,7 +13,7 @@ import { programMayHold } from "./camp-programs.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
-import { burnedFirstLantern } from "./lantern.js";
+import { burnedFirstLantern } from "./burning-pieces.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
 import type {
   Action,

@@ -35,7 +35,7 @@ import { finishGathering } from "./gathering.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
 import { brokenTool, finishUse, type Landing } from "./landing.js";
-import { burnedLanterns } from "./lantern.js";
+import { burnedLanterns } from "./burning-pieces.js";
 import { drawLayout } from "./layout.js";
 import {
   campfireTarget,

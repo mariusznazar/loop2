@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
 import { offsetToAxial, sameHex } from "../../dist/browser/sim/hex.js";
-import { burnedLanterns } from "../../dist/browser/sim/lantern.js";
+import { burnedLanterns } from "../../dist/browser/sim/burning-pieces.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
