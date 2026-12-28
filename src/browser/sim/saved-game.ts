@@ -391,6 +391,7 @@ const MOVES: Partial<Record<Action["kind"], true>> = {
   wander: true,
   walkTo: true,
   walkToCampfire: true,
+  walkToFurnace: true,
 };
 
 const ITEM_IDS = Object.keys(ITEMS) as ItemId[];

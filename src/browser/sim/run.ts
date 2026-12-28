@@ -38,6 +38,7 @@ import { brokenTool, finishUse, type Landing } from "./landing.js";
 import { drawLayout } from "./layout.js";
 import {
   campfireTarget,
+  furnaceTarget,
   chooseActivity,
   natureEnergyCost,
   senseRadius,
@@ -166,11 +167,14 @@ function startActivity(
         break;
       }
       case "walkTo":
-      case "walkToCampfire": {
+      case "walkToCampfire":
+      case "walkToFurnace": {
         const target =
           action.kind === "walkTo"
             ? walkTarget(acting, action.resource)
-            : campfireTarget(acting);
+            : action.kind === "walkToCampfire"
+              ? campfireTarget(acting)
+              : furnaceTarget(acting);
         const next = target!.next;
         stepTo = { ...next };
         minutes = tileAt(run.tiles, next)!.stepMinutes;

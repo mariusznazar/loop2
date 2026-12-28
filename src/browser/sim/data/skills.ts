@@ -359,7 +359,7 @@ export const BRANCHES = {
     costs: [1, 2],
     effect: {
       kind: "duration",
-      actions: ["wander", "walkTo", "walkToCampfire"],
+      actions: ["wander", "walkTo", "walkToCampfire", "walkToFurnace"],
       amount: 2,
     },
     preview: { base: 0, step: 2, unit: "min skrócenia" },

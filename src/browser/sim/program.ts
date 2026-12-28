@@ -489,9 +489,8 @@ export function walkTarget(
   run: RunView,
   resource: ResourceId,
 ): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestTile(
-    walkingTiles(run),
-    run.character.at,
+  return nearestByWalking(
+    run,
     (tile) => tile.revealed && (tile.stock[resource] ?? 0) > 0,
   );
 }
@@ -503,13 +502,30 @@ export function walkTarget(
 export function campfireTarget(
   run: RunView,
 ): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestTile(walkingTiles(run), run.character.at, (tile) =>
+  return nearestByWalking(run, (tile) =>
     run.campfires.some((campfire) => sameHex(campfire.at, tile.at)),
   );
 }
 
-function walkingTiles(run: RunView): Tile[] {
-  return run.tiles.map((tile) => ({
+/**
+ * The tile a walk to the furnace heads for, revealed or not: the player sees the furnace from the
+ * entry (D-991). Null on a map without one.
+ */
+export function furnaceTarget(
+  run: RunView,
+): { tile: Tile; minutes: number; next: Hex } | null {
+  return nearestByWalking(
+    run,
+    (tile) => run.furnace !== null && sameHex(run.furnace.at, tile.at),
+  );
+}
+
+/** The nearest tile of the map that `predicate` takes, by the minutes of walking to it. */
+function nearestByWalking(
+  run: RunView,
+  predicate: (tile: Tile) => boolean,
+): { tile: Tile; minutes: number; next: Hex } | null {
+  const tiles = run.tiles.map((tile) => ({
     ...tile,
     stepMinutes: actionMinutes(
       tile.stepMinutes,
@@ -517,6 +533,7 @@ function walkingTiles(run: RunView): Tile[] {
       run.character.skills,
     ),
   }));
+  return nearestTile(tiles, run.character.at, predicate);
 }
 
 /** The name of a resource on a map as the game writes it, in lower case: read from its row. */
@@ -672,8 +689,12 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma ogniska";
       return target.minutes > 0 ? null : "już przy ognisku";
     }
-    // No action of the furnace starts yet: each gives the reason that stands first at it.
-    case "walkToFurnace":
+    case "walkToFurnace": {
+      const target = furnaceTarget(run);
+      if (target === null) return "nie ma tu pieca";
+      return target.minutes > 0 ? null : "już przy piecu";
+    }
+    // No action done at the furnace starts yet: each gives the reason that stands first at it.
     case "lightFurnace":
     case "feedFurnace":
     case "rekindleFurnace":
