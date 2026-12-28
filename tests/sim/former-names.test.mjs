@@ -294,6 +294,7 @@ const REGISTER = {
     "forestWolfTrail2",
     "slopeGully",
     "slopeGully2",
+    "slopeFurnace",
     "forestLair",
     "forestRavine",
     "deadZone",

@@ -346,20 +346,23 @@ function asIfMadeHere(id, state) {
 test("a mage that brings as many ready pieces as an order asks counts none of them and does not solve the map", () => {
   // decision: D-136 "Work that a condition asks for counts only where the character did it on that map in that map run, so that a thing brought ready into the map run counts nothing toward it."
   for (const [id, map] of orderMaps()) {
-    const sent = mageWithReadyPieces(id);
-    for (const { item, count } of map.solving.madeHere.items)
-      assert.equal(
-        sent.run.character.backpack[item],
-        count,
-        `precondition: ${id} got the ready ${item} from the chest`,
+    // Without the map's list, which may keep the ordered thing itself in the chest.
+    withLaidMap(id, { keepsOut: [] }, () => {
+      const sent = mageWithReadyPieces(id);
+      for (const { item, count } of map.solving.madeHere.items)
+        assert.equal(
+          sent.run.character.backpack[item],
+          count,
+          `precondition: ${id} got the ready ${item} from the chest`,
+        );
+      const after = withStreakKept(id, sent);
+      assert.equal(solvingRequirements(after.run, map).at(-1).count, 0, id);
+      assert.ok(!after.solvedMaps.includes(id), id);
+      assert.ok(
+        withStreakKept(id, asIfMadeHere(id, sent)).solvedMaps.includes(id),
+        `control: ${id} is solved once the same pieces count`,
       );
-    const after = withStreakKept(id, sent);
-    assert.equal(solvingRequirements(after.run, map).at(-1).count, 0, id);
-    assert.ok(!after.solvedMaps.includes(id), id);
-    assert.ok(
-      withStreakKept(id, asIfMadeHere(id, sent)).solvedMaps.includes(id),
-      `control: ${id} is solved once the same pieces count`,
-    );
+    });
   }
 });
 
