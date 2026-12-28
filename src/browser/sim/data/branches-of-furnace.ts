@@ -29,6 +29,14 @@ export const BRANCHES_OF_FURNACE = {
     effect: { kind: "furnaceFuel", amount: 5 },
     preview: { base: 0, step: 5, unit: "min dodatkowego palenia" },
   },
+  embersUnderAsh: {
+    skill: "furnaceWork",
+    tier: 3,
+    name: "Żar pod popiołem",
+    description: "Rozpalanie wygasłego pieca od żaru, bez krzesiwa",
+    costs: [2],
+    effect: { kind: "action", action: "rekindleFurnace" },
+  },
   tempering: {
     skill: "furnaceWork",
     tier: 4,

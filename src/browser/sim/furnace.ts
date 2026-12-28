@@ -25,6 +25,13 @@ export function lightFurnaceRefusal(run: AtFurnace): string | null {
   return furnace.minutesLeft > 0 ? "piec już się pali" : null;
 }
 
+/** Why „Rozdmuchaj — piec” cannot start, the pieces and the branch aside (D-380). */
+export function rekindleFurnaceRefusal(run: AtFurnace): string | null {
+  const refusal = lightFurnaceRefusal(run);
+  if (refusal !== null) return refusal;
+  return furnaceHere(run)!.emberMinutesLeft > 0 ? null : "piec nie trzyma żaru";
+}
+
 /** Why „Dołóż do pieca” cannot feed the furnace, the fuel aside (D-380). */
 export function feedFurnaceRefusal(run: AtFurnace): string | null {
   const furnace = furnaceHere(run);
@@ -56,6 +63,14 @@ export function litFurnace(run: AtFurnace): Furnace | null {
   const furnace = furnaceHere(run);
   if (furnace === undefined || lightFurnaceRefusal(run) !== null) return null;
   return { ...furnace, minutesLeft: FURNACE.burnMinutes, emberMinutesLeft: 0 };
+}
+
+/**
+ * The furnace a finished „Rozdmuchaj — piec” leaves, as a lighting leaves it. The embers are asked at
+ * the start alone, since they may end while the action lasts (D-993). Null where it cannot be lit.
+ */
+export function rekindledFurnace(run: AtFurnace): Furnace | null {
+  return litFurnace(run);
 }
 
 /**

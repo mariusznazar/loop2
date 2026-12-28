@@ -192,6 +192,7 @@ function startActivity(
       case "feedCampfire":
       case "lightFurnace":
       case "feedFurnace":
+      case "rekindleFurnace":
       case "tend":
       case "equip":
       case "repair":

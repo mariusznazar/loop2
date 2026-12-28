@@ -73,6 +73,7 @@ import {
   furnaceHere,
   furnaceWorkRefusal,
   lightFurnaceRefusal,
+  rekindleFurnaceRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
@@ -267,6 +268,7 @@ export function actionPrice(
         );
       break;
     case "lightFurnace":
+    case "rekindleFurnace":
       pieces.push(FURNACE.light);
       break;
     case "drop":
@@ -728,8 +730,14 @@ function worldRefusal(run: RunView, action: Action): string | null {
       );
     case "feedFurnace":
       return feedFurnaceRefusal(run) ?? shortOfOne(backpack, action.item);
-    // Neither starts yet: each gives the reason that stands first at the furnace.
     case "rekindleFurnace":
+      return (
+        rekindleFurnaceRefusal(run) ??
+        (holds(backpack, FURNACE.light)
+          ? null
+          : lacking(backpack, FURNACE.light))
+      );
+    // Does not start yet: it gives the reason that stands first at the furnace.
     case "reforge":
       return "nie ma tu pieca";
     case "gather":

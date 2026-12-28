@@ -260,6 +260,7 @@ const REGISTER = {
     "deftForging",
     "thriftyFire",
     "tempering",
+    "embersUnderAsh",
   ],
   maps: [
     "forestEdge",

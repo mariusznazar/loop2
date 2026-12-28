@@ -22,7 +22,12 @@ import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
-import { fedFurnace, furnaceHere, litFurnace } from "./furnace.js";
+import {
+  fedFurnace,
+  furnaceHere,
+  litFurnace,
+  rekindledFurnace,
+} from "./furnace.js";
 import type {
   Action,
   Backpack,
@@ -297,6 +302,12 @@ function furnaceUse<T extends Landing>(
       if (paid === null) return state;
       return { ...state, character: paid.character, furnace };
     }
+    case "rekindleFurnace": {
+      const { item, count } = FURNACE.light;
+      const furnace = rekindledFurnace(state);
+      if (furnace === null || character.backpack[item] < count) return state;
+      return { ...state, character: using(character, item, count), furnace };
+    }
     case "feedFurnace": {
       const furnace = fedFurnace(state, action.item, skills);
       if (furnace === null || character.backpack[action.item] < 1) return state;
@@ -432,6 +443,7 @@ function landUse<T extends Landing>(
       return mended === null ? state : { ...state, character: mended };
     }
     case "lightFurnace":
+    case "rekindleFurnace":
     case "feedFurnace":
       return furnaceUse(state, action, skills);
     default:

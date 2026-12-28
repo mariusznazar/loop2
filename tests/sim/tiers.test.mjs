@@ -128,6 +128,7 @@ const TIERS = {
   furnaceWork: [
     ["deftForging", 1],
     ["thriftyFire", 1],
+    ["embersUnderAsh", 3],
     ["tempering", 4],
   ],
   wrapSpell: [
