@@ -170,7 +170,7 @@ test("a lighting reveals both, also to a character who lit a furnace before and 
 });
 
 test("a piece of each is drawn in its blows or uses alone, and the armour's protection is fixed", () => {
-  // decision: D-1002 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
+  // decision: D-1012 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
   const skilled = { furnaceWork: { practice: 100000, ranks: {} } };
   const limits = (item, maker) => {
     const seen = new Set();
