@@ -1358,7 +1358,7 @@ Each range the tool is given is written as `<from>-<to>`, a range of one line to
 The initial test run takes several test files at once, as many as the field `concurrency` of the configuration gives processes. Each mutant is tried with its test files in the order the TAP runner of the tool lists them.
 
 - **Scope:** simulation, browser-view, build-tools
-- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run · stryker-test-file-patterns
+- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range · stryker-initial-test-run · stryker-mutant-first-failure · stryker-test-file-patterns
 - **Relations:** derives from D-73
 - **Verification:** invariants: mutation-test-selection. No invariant and no test checks the use of the tool for simulation without a type-checking plugin, who runs it on what and with which ranges, the limit of the initial test run, when the run is left out and when browser-view joins. An agent compares a change with that part:
   - complies: the reviewer of the whole change runs StrykerJS on the whole functions of the simulation that hold changed lines, a new file whole, each range written from its first line to its last, without a type-checking plugin; other parts retain the author's mental mutation check
