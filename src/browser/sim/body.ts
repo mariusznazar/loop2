@@ -90,11 +90,12 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
 /**
  * One game minute of the body: the warmth of what burns on the character's tile less the cooling of
- * the map's ambient temperature, of which worn clothing and a warm meal take `insulation` percent
- * away, none by default, the rest kept at the body's decimal places (D-58), the temperature capped
- * at the starting one; satiety falls, not below 0; health falls for chilled and for starving, read
- * from the values just computed, or rises where neither, not above the starting health. Health at 0
- * or less stands at 0 and gives the cause of death: cold where chilled, otherwise hunger.
+ * the map's ambient temperature, of which worn clothing and armour and a warm meal take
+ * `insulation` percent away, none by default, the rest kept at the body's decimal places (D-58),
+ * the temperature capped at the starting one; satiety falls, not below 0; health falls for chilled
+ * and for starving, read from the values just computed, or rises where neither, not above the
+ * starting health. Health at 0 or less stands at 0 and gives the cause of death: cold where
+ * chilled, otherwise hunger.
  * `lostHealth` says whether the character lost health to cold or hunger in this minute, that is,
  * was chilled or starving after the step; `healthLoss` gives the cause of that loss from the same
  * two readings, null where there was none. Where neither, the health regained is `healthRegain`,
@@ -237,8 +238,8 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
  * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
  * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); warm clothing where an
- * enchanted piece worn still warms (D-337); otherwise the minutes it lasts in the clothing the
- * character wears and with its warm meal.
+ * enchanted piece worn still warms (D-337); otherwise the minutes it lasts in the clothing and
+ * armour the character wears and with its warm meal.
  * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
  * are whole, rounded down by the counting.
  */
