@@ -274,6 +274,19 @@ export const SCENE_FIRE = {
 } as const satisfies SceneSpot & ScenePropPlace & { low: SceneLowFlame };
 
 /**
+ * The furnace, the game's own drawing: its frames are the cold one and the burning one. A map holds one
+ * furnace on one tile, where a campfire may stand with it, so its place lies over no prop and not over
+ * the campfire (D-622), and the layout of a map with a furnace keeps it clear. It stands behind the line
+ * of the figures, so that a character works in front of it, and `mageAt` is where it works.
+ */
+export const SCENE_FURNACE = {
+  picture: { file: "furnace.png", width: 34, height: 36, frames: 2 },
+  place: { x: 283, y: 132 },
+  mageAt: 240,
+  mageFaces: "right",
+} as const satisfies SceneSpot & ScenePropPlace;
+
+/**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the
  * temperature the body starts with and the greatest at the chill, below which the body is chilled, and
  * for that long as the body stays chilled. `thickness` is the frost's greatest thickness, in the

@@ -1302,6 +1302,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Na każdej mapie z nocą, także dodanej później, postać i jej ruch są czytelne na telefonie; agent sprawdza to na zrzucie w szerokości telefonu. Powód: noc zaciemnia scenę, a telefon pokazuje ją mniejszą (D-349); żaden test tego nie sprawdza.
 - Śnieg pada — „prószy śnieg”, „gęsty śnieg” albo „zawieja” — tylko na mapie, na której jest najwyżej 7 °C, także na mapie dodanej później. Powód: padający śnieg na cieplejszej mapie przeczyłby jej temperaturze.
 - Każdy układ krajobrazu zostawia miejsce na osiem rekwizytów, po jednym na surowiec, w kolumnach 16–319 i liniach 122–151 kadru: nie wchodzi w nie nic, co stoi, ani daleki pas, a ślady leżące płasko mogą; na mapie stoi naraz najwyżej sześć rekwizytów. Krajobraz, który nie pomieści ośmiu bez utraty tego, co pokazuje jego rodzaj, nie jest dla nich rysowany od nowa: jego układ, z zajętymi kolumnami i liczbą miejsc, stoi w liście `ROOM_EXCEPTIONS` w `tests/view/layout-rules.mjs`, a pozostałe reguły układu dalej spełnia. Powód: zasłonięty rekwizyt to rzecz, której zbierania gracz nie widzi (D-622).
+- Układ mapy z piecem zostawia też wolne miejsce, w którym scena rysuje piec (`SCENE_FURNACE` w `src/browser/sim/data/scene.ts`): żadna stojąca rzecz ani ściana go nie zasłania, a daleki pas może za nim stać. Powód: piec mówi, czy się pali, więc musi być widać jego obraz (D-622).
 
 Co pokazuje każdy z dwunastu rodzajów miejsc i na jakim podłożu stoi (D-314). Powód: poprawka krajobrazu bez tego opisu postawiłaby na Pustkowiu śnieg.
 

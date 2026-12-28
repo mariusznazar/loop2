@@ -16,6 +16,7 @@ import { CREATURES } from "../sim/data/creatures.js";
 import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { WEAPON_THINGS } from "../sim/data/held-things.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
@@ -29,6 +30,7 @@ import {
   SCENE_DUST,
   SCENE_FIGHT,
   SCENE_FIRE,
+  SCENE_FURNACE,
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
@@ -52,7 +54,13 @@ import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-thing.js";
 import type { StageLandscape } from "../view/stage.js";
 import type { dressOf } from "../view/worn-layers.js";
-import { creatureRows, heldRows, signRows, spellRows } from "./clip-rows.js";
+import {
+  clipCell,
+  creatureRows,
+  heldRows,
+  signRows,
+  spellRows,
+} from "./clip-rows.js";
 import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";
 import {
   movementRows,
@@ -101,6 +109,7 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
     sinks: Readonly<Record<string, number>>;
     props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
     fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
+    furnace: Pick<SceneSpot, "picture" | "place">;
     dust: ScenePicture;
     kinds: Readonly<Partial<Record<string, SceneKind>>>;
     layouts: Readonly<Partial<Record<string, SceneLayout>>>;
@@ -122,6 +131,7 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       >;
       doings: Named;
       campfire: { name: string; extinguished: { name: string } };
+      furnace: { name: string };
     };
   };
 
@@ -131,6 +141,7 @@ export const GAME_DRAWINGS: DrawingsData = {
   sinks: SCENE_FIGHT.sink,
   props: SCENE_PROPS,
   fire: SCENE_FIRE,
+  furnace: SCENE_FURNACE,
   dust: SCENE_DUST,
   kinds: SCENE_KINDS,
   layouts: SCENE_LAYOUTS,
@@ -150,6 +161,7 @@ export const GAME_DRAWINGS: DrawingsData = {
     items: ITEMS,
     doings: DOING_KINDS,
     campfire: CAMPFIRE,
+    furnace: FURNACE,
   },
 };
 
@@ -235,6 +247,8 @@ const MOTION_LABELS: Readonly<Record<string, string>> = {
   death: "śmierć",
 };
 const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
+/** The frames of the furnace's picture, in the order the file holds them. */
+const FURNACE_LABELS = ["zimny", "płonie"];
 
 /** The column of the middle of the waiting mage's frame, where a figure and the dust stand. */
 const MIDDLE = SCENE.clearingX + SCENE.mageMiddle;
@@ -550,6 +564,31 @@ function fireGroup(
   ]);
 }
 
+/** The furnace: its cold frame and its burning one, each standing still where the scene draws it. */
+function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
+  const picture = spriteOf(furnace.picture);
+  const { x, y } = furnace.place;
+  const rows = FURNACE_LABELS.map((label, frame): DrawingRow => {
+    const sprite = {
+      picture,
+      frame,
+      x,
+      y,
+      faces: "right" as const,
+      mirrored: false,
+    };
+    const cell = clipCell(PRESENT_LABEL, {
+      images: [{ sprites: [sprite] }],
+      beatMs: 1,
+      repeats: false,
+      still: 0,
+    });
+    return { kind: "things", key: String(frame), label, cells: [cell] };
+  });
+  const middle = x + picture.width / 2;
+  return thingGroup("furnace", names.furnace.name, middle, rows);
+}
+
 function dustGroup(
   { dust }: DrawingsData,
   variants: readonly Variant[],
@@ -732,6 +771,7 @@ export function drawingsList(
       propGroup(identifier, prop, data, variants),
     ),
     fireGroup(data, variants),
+    furnaceGroup(data),
     dustGroup(data, variants),
     ...fightGroups(data, variants),
     ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>
