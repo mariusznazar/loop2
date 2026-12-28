@@ -1140,7 +1140,7 @@ const CRAFTED = {
     delete document.game.run.furnace,
   "the furnace of an earning loop's map run missing": (document) =>
     delete olaLoop(document).run.furnace,
-  // No map of the data places a furnace, so a map run holds null and nothing else (D-991).
+  // The maps of these documents place no furnace, so their map runs hold null and nothing else (D-991).
   "a furnace on a map without one": (document) =>
     (document.game.run.furnace = {
       at: { q: 1, r: 1 },
@@ -1155,6 +1155,9 @@ const CRAFTED = {
     }),
   "the furnace as a list": (document) => (document.game.run.furnace = []),
   "the furnace as false": (document) => (document.game.run.furnace = false),
+  "the furnace as 0": (document) => (document.game.run.furnace = 0),
+  "the furnace as an empty object": (document) =>
+    (document.game.run.furnace = {}),
   // Keys exactly: none added.
   "a key beside the version and the game": (document) =>
     (document.savedAtMs = 1760000000000),
@@ -3554,6 +3557,22 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   for (const [name, change] of Object.entries(CRAFTED))
     assertRefused(name, changed(change), "shape");
+});
+
+// invariant: save-version
+test("a furnace in the map run of an earning loop of a document with no manual map run is refused as shape", () => {
+  for (const furnace of [
+    { at: { q: 0, r: 0 }, minutesLeft: 0, emberMinutesLeft: 0 },
+    0,
+    {},
+  ])
+    assertRefused(
+      `the furnace ${JSON.stringify(furnace)}`,
+      changed((document) => {
+        document.game.loops[1].run.furnace = furnace;
+      }, HEADQUARTERS),
+      "shape",
+    );
 });
 
 // invariant: save-version

@@ -9,9 +9,7 @@ import {
   newMapRun,
   stepMinute,
 } from "../../dist/browser/sim/run.js";
-import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
 
 // Las is 4 × 4 tiles with an ambient of 25 °C, so a body cools by 0.024 °C a minute (D-387), and a
 // burning furnace warms by 0.5 °C a minute (D-58).
@@ -129,25 +127,4 @@ test("a map whose furnace does not lie on it is refused where the maps are compo
       /furnace/,
       JSON.stringify(furnace),
     );
-});
-
-test("a saved map run with a furnace on a map without one is refused", () => {
-  // invariant: save-version
-  for (const [source, runOf] of [
-    [DOCUMENT, (game) => game.run],
-    [HEADQUARTERS, (game) => game.loops[1].run],
-  ])
-    for (const furnace of [
-      { at: { q: 0, r: 0 }, minutesLeft: 0, emberMinutesLeft: 0 },
-      0,
-      {},
-    ]) {
-      const document = structuredClone(source);
-      runOf(document.game).furnace = furnace;
-      assert.deepEqual(
-        loadSavedGame(document),
-        { ok: false, reason: "shape" },
-        JSON.stringify(furnace),
-      );
-    }
 });
