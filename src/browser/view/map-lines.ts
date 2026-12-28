@@ -1,4 +1,5 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
+import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
@@ -226,8 +227,9 @@ export function keptOutSentence(map: MapDef): string | null {
 
 /**
  * The rows of the table „Teren” (D-327): the grid, the entrance, the step with a note where it stands
- * against the usual step, and the minutes without fire with the temperature as their note, left out
- * where the map does not cool the body below the chill threshold. A note comes apart from the value, so
+ * against the usual step, the minutes without fire with the temperature as their note, left out
+ * where the map does not cool the body below the chill threshold, and on a map whose data place a
+ * furnace the furnace (D-998). A note comes apart from the value, so
  * the view draws it in its own role. Pure.
  */
 export function terrainRows(map: MapDef): TableRow[] {
@@ -251,6 +253,9 @@ export function terrainRows(map: MapDef): TableRow[] {
             ` — otoczenie ${withMinusSign(map.ambientTemperature)} °C`,
           ),
         ]),
+    ...(map.furnace === undefined
+      ? []
+      : [row(FURNACE.name, "widać od wejścia")]),
   ];
 }
 
