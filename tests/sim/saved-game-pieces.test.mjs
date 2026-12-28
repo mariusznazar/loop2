@@ -218,7 +218,7 @@ test("the state the load gives shares no piece with the document", () => {
 
 // invariant: save-version
 test("pieces load at the edges of what a piece admits", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands"
   const edges = {
     "a piece one blow below its blows": (piece) => (piece.wear = 22 - 1),
     "a piece that has borne no blow": (piece) => (piece.wear = 0),
@@ -570,7 +570,7 @@ function wornChanged(read, change) {
 // Catches a load that reads the numbers of a weapon alone, so that the first save of a character
 // holding clothing or a shield is discarded whole at the next load.
 test("a piece of clothing and a shield load with the numbers their kinds name, in the chest, the backpack, the gear and a combat result", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const document = documentWithWorn();
@@ -782,7 +782,7 @@ function withAxeInHand(piece) {
 // included, or admits a use count below 1, or a wear that has reached the uses, so that a tool breaks at a
 // wrong number of its uses.
 test("a tool kept piece by piece loads at the edges of its numbers, with a wear below its uses", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const documents = [
     axe(0, 30, 0),
@@ -804,7 +804,7 @@ test("a tool kept piece by piece loads at the edges of its numbers, with a wear 
 // Catches a load that admits a tool whose uses are 0, fractional, text or missing, or whose wear has reached
 // its uses, which a tool that the game made could never carry.
 test("a tool kept piece by piece with no use, a fractional or text number, or a wear at its uses is refused whole as shape", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
     ["uses 0", axe(4, 0, 0)],
@@ -903,7 +903,7 @@ function withToporekAt(at, piece) {
 // or 1, uses of 1 or a wear one below its uses, in any place a toporek can stand, or that loads it and saves
 // it back as another state.
 test("a toporek kept piece by piece loads at the edges of its numbers, with a wear below its uses, in each place", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const pieces = [
     toporek(0, 30, 0),
@@ -924,7 +924,7 @@ test("a toporek kept piece by piece loads at the edges of its numbers, with a we
 // Catches a load that admits a toporek with the numbers of another kind, a number outside its bounds or
 // a wear at its uses or above, which a toporek the game made could never carry, in any place it can stand.
 test("a toporek with the numbers of another kind, a number outside its bounds or a wear at its uses is refused whole as shape, at each place", () => {
-  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks"
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
     [

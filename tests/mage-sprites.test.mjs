@@ -481,7 +481,7 @@ const madeOf = (character) =>
     .sort();
 
 test("the command writes the two pictures of each layer of the mage", (t) => {
-  // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
+  // decision: D-539 "Each of the three writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) => {
     // The tunic lies one pixel right of the near arm's body pixel, which no other picture may show.
@@ -580,8 +580,8 @@ test("the command refuses --standing with no file, twice or into assets/sprites/
 });
 
 test("the committed pictures of the mage are what the script makes of the committed materials", (t) => {
-  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
-  // decision: D-539 "Each of the two also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
+  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`"
+  // decision: D-539 "Each of the three also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
@@ -913,7 +913,7 @@ function laidFrame(cells) {
 
 for (const [archetype, character] of Object.entries(CHARACTERS))
   test(`every ready frame of the ${character} laid from the committed files is what the script joins, in each outfit`, () => {
-    // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
+    // decision: D-539 "Each of the three writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
     const made = committedFigure(character);
     const gears = [...outfits(archetype), null];
     for (const item of wornItems(archetype))
