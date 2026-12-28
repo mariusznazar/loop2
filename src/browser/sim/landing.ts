@@ -1,9 +1,10 @@
-// The effects of an action of the character on the campfire or the backpack when it ends, step 5 of
-// D-71. They change with each new item or action, apart from the order of the game minute in
+// The effects of an action of the character on the campfire, the furnace or the backpack when it
+// ends, step 5 of D-71. They change with each new item or action, apart from the order of the game minute in
 // `run.ts`, which reaches them only through `finishUse`.
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
@@ -21,6 +22,7 @@ import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
+import { fedFurnace, litFurnace } from "./furnace.js";
 import type {
   Action,
   Backpack,
@@ -88,8 +90,8 @@ function toolUsed(
 /**
  * The character and the flint's generator after a lighting takes its use (D-562): where a bought rank
  * of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's generator and,
- * when the draw falls under the chance, the use is not taken. Only a lighting with the flint draws, and
- * with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
+ * when the draw falls under the chance, the use is not taken. Only „Skrzesaj” draws, not „Rozpal —
+ * piec”, and with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
  */
 function flintUsed(
   character: RunCharacter,
@@ -141,7 +143,7 @@ export function brokenTool(
   );
 }
 
-/** What the end of an action of the character on the campfire or the backpack changes. */
+/** What the end of an action of the character on the campfire, the furnace or the backpack changes. */
 export type Landing = Pick<
   MapRun,
   | "character"
@@ -152,6 +154,7 @@ export type Landing = Pick<
   | "warmMeal"
   | "campfires"
   | "burningItems"
+  | "furnace"
   | "pieceRandom"
   | "flintRandom"
 >;
@@ -264,6 +267,40 @@ function campfireUse<T extends Landing>(
             : campfire,
         ),
       };
+    }
+    default:
+      return state;
+  }
+}
+
+/**
+ * The part of `landUse` for the furnace (D-992): the state as it is for every other action. No draw
+ * spares the flint here, as no branch of the flint acts at a furnace (D-560).
+ */
+function furnaceUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+): T {
+  const { character } = state;
+  switch (action.kind) {
+    case "lightFurnace": {
+      const { item, count } = FURNACE.light;
+      const furnace = litFurnace(state);
+      if (furnace === null || character.backpack[item] < count) return state;
+      const paid = flintUsed(
+        using(character, item, count),
+        action,
+        skills,
+        state.flintRandom,
+      );
+      if (paid === null) return state;
+      return { ...state, character: paid.character, furnace };
+    }
+    case "feedFurnace": {
+      const furnace = fedFurnace(state, action.item);
+      if (furnace === null || character.backpack[action.item] < 1) return state;
+      return { ...state, character: using(character, action.item, 1), furnace };
     }
     default:
       return state;
@@ -391,13 +428,16 @@ function landUse<T extends Landing>(
       const mended = greatRenewed(character);
       return mended === null ? state : { ...state, character: mended };
     }
+    case "lightFurnace":
+    case "feedFurnace":
+      return furnaceUse(state, action, skills);
     default:
       return campfireUse(state, action, skills);
   }
 }
 
 /**
- * The end of an action on the campfire or the backpack, as `landUse` gives it, with a spell's price
+ * The end of an action on the campfire, the furnace or the backpack, as `landUse` gives it, with a spell's price
  * in nature energy taken together with its pieces where its effect takes hold, and the counts of what
  * was made here lowered to the pieces left, whatever the action took (D-484). `asked` holds the items
  * the map of the map run asks to be made on it. Where the energy no

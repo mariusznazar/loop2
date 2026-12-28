@@ -1,0 +1,55 @@
+// The actions of the character on the furnace of the map (D-992): why the state of the furnace
+// refuses one and what the furnace is once it takes hold. What an action takes from the backpack is
+// paid where the other actions pay theirs, in `landing.ts`.
+import { FURNACE } from "./data/furnace.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { sameHex } from "./hex.js";
+import type { Furnace, MapRun } from "./types.js";
+
+/** The part of a map run that says where the furnace and the character stand. */
+type AtFurnace = Pick<MapRun, "furnace" | "character">;
+
+/** The furnace on the character's tile; undefined away from it and on a map without one. */
+export function furnaceHere({
+  furnace,
+  character,
+}: AtFurnace): Furnace | undefined {
+  return furnace && sameHex(furnace.at, character.at) ? furnace : undefined;
+}
+
+/** Why „Rozpal — piec” cannot light the furnace, the pieces it takes aside (D-380). */
+export function lightFurnaceRefusal(run: AtFurnace): string | null {
+  const furnace = furnaceHere(run);
+  if (furnace === undefined) return "nie ma tu pieca";
+  return furnace.minutesLeft > 0 ? "piec już się pali" : null;
+}
+
+/** Why „Dołóż do pieca” cannot feed the furnace, the fuel aside (D-380). */
+export function feedFurnaceRefusal(run: AtFurnace): string | null {
+  const furnace = furnaceHere(run);
+  if (furnace === undefined) return "nie ma tu pieca";
+  return furnace.minutesLeft > 0 ? null : "piec jest zimny";
+}
+
+/**
+ * The furnace a finished „Rozpal — piec” leaves: burning, with no embers beside the fire. Null where
+ * it cannot be lit.
+ */
+export function litFurnace(run: AtFurnace): Furnace | null {
+  const furnace = furnaceHere(run);
+  if (furnace === undefined || lightFurnaceRefusal(run) !== null) return null;
+  return { ...furnace, minutesLeft: FURNACE.burnMinutes, emberMinutesLeft: 0 };
+}
+
+/**
+ * The furnace a finished „Dołóż do pieca” of a piece of `item` leaves: the minutes of the piece
+ * added with no upper bound, and no branch of the campfire acting on them. Null where it cannot be
+ * fed with it.
+ */
+export function fedFurnace(run: AtFurnace, item: ItemId): Furnace | null {
+  const furnace = furnaceHere(run);
+  const fuel = ITEMS[item].fuel;
+  if (furnace === undefined || !fuel || feedFurnaceRefusal(run) !== null)
+    return null;
+  return { ...furnace, minutesLeft: furnace.minutesLeft + fuel.burnMinutes };
+}

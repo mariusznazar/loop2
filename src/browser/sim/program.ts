@@ -21,6 +21,7 @@ import {
 } from "./combat-pieces.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import { FURNACE } from "./data/furnace.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
@@ -67,6 +68,11 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import {
+  feedFurnaceRefusal,
+  furnaceHere,
+  lightFurnaceRefusal,
+} from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import type {
@@ -166,7 +172,7 @@ export type ActionPrice = {
   /** The nature energy it takes; 0 for an action that costs none. */
   natureEnergy: number;
   /**
-   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj”,
+   * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj” and „Rozpal — piec”,
    * the uses of the pickaxe for „Odłup” in the main hand (D-953); absent for an action that takes none.
    */
   toolUse?: { item: ItemId; uses: number };
@@ -186,10 +192,10 @@ function extractionTool(): ItemId | undefined {
 
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
- * lighting a campfire use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
+ * lighting a campfire or a furnace use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
- * „Zasil”, „Zapal”, „Opatrz”, „Ucisk” and „Rzuć” by one piece of it, „Napraw” by the piece the mark
+ * „Zasil”, „Dołóż do pieca”, „Zapal”, „Opatrz”, „Ucisk” and „Rzuć” by one piece of it, „Napraw” by the piece the mark
  * of repair of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its
  * target, also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
  * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
@@ -259,10 +265,14 @@ export function actionPrice(
           ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
+    case "lightFurnace":
+      pieces.push(FURNACE.light);
+      break;
     case "drop":
     case "lightItem":
     case "flintItem":
     case "feedCampfire":
+    case "feedFurnace":
     case "eat":
     case "tend":
     case "pressure":
@@ -416,7 +426,7 @@ function kindHolds(
     case "furnaceLeftBelow":
       return (run.furnace?.minutesLeft ?? 0) < condition.value;
     case "awayFromFurnace":
-      return !run.furnace || !sameHex(run.furnace.at, run.character.at);
+      return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
   }
@@ -694,9 +704,16 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma tu pieca";
       return target.minutes > 0 ? null : "już przy piecu";
     }
-    // No action done at the furnace starts yet: each gives the reason that stands first at it.
     case "lightFurnace":
+      return (
+        lightFurnaceRefusal(run) ??
+        (holds(backpack, FURNACE.light)
+          ? lackingTool(run.character, action)
+          : lacking(backpack, FURNACE.light))
+      );
     case "feedFurnace":
+      return feedFurnaceRefusal(run) ?? shortOfOne(backpack, action.item);
+    // Neither starts yet: each gives the reason that stands first at the furnace.
     case "rekindleFurnace":
     case "reforge":
       return "nie ma tu pieca";

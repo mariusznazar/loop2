@@ -822,8 +822,12 @@ const ITEM_ROWS = {
       minutes: 10,
     },
     tool: { shortening: 0, uses: 20 },
-    // The one tool taken from the backpack (D-451), for both lightings whatever they light.
-    serves: { verb: ["flintCampfire", "flintItem"], from: "backpack" },
+    // The one tool taken from the backpack (D-451), for both lightings whatever they light and for
+    // the lighting of a furnace (D-560).
+    serves: {
+      verb: ["flintCampfire", "flintItem", "lightFurnace"],
+      from: "backpack",
+    },
     genitive: "krzesiwa",
     // The uses take the width and the bonus of the club's; the minutes draw nothing (D-472, D-18).
     drawn: {

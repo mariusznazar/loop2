@@ -47,6 +47,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/fault-marks.ts` | copy | — |
 | `src/browser/sim/first-rule.ts` | copy | — |
 | `src/browser/sim/former-names-lookup.ts` | copy | — |
+| `src/browser/sim/furnace.ts` | copy | — |
 | `src/browser/sim/game.ts` | exemplar | D-35 |
 | `src/browser/sim/gathering.ts` | copy | — |
 | `src/browser/sim/gear-places.ts` | copy | — |

@@ -190,6 +190,8 @@ function startActivity(
       case "flintCampfire":
       case "flintItem":
       case "feedCampfire":
+      case "lightFurnace":
+      case "feedFurnace":
       case "tend":
       case "equip":
       case "repair":
@@ -392,23 +394,21 @@ function extinguishedEvents(
 }
 
 /**
- * What an activity that ends leaves of its map run: the fields of a landing on the campfire or the
- * backpack, the tiles, the generators of gathering and of extraction and the practice. Each kind of
- * action gives it whole and new, so that no field stands in two copies of which one would go stale.
+ * What an activity that ends leaves of its map run: the fields of a landing on the campfire, the
+ * furnace or the backpack, the tiles, the generators of gathering and of extraction and the
+ * practice. Each kind of action gives it whole and new, so that no field stands in two copies of
+ * which one would go stale.
  */
 type ActivityLeft = Landing &
-  Pick<
-    MapRun,
-    "furnace" | "tiles" | "gatherRandom" | "extractionRandom" | "practice"
-  >;
+  Pick<MapRun, "tiles" | "gatherRandom" | "extractionRandom" | "practice">;
 
 /** What the landing of an action leaves, and the events of the landing in their order. */
 type Landed = { left: ActivityLeft; events: GameEvent[] };
 
 /**
  * The landing of `action` in `minute`, from what the minute left before it: a gathering, an
- * extraction, an exploring, „Wyczuj”, a move onto `stepTo`, or an action on the campfire or the backpack. Practice
- * is added only where the effect takes hold (D-193).
+ * extraction, an exploring, „Wyczuj”, a move onto `stepTo`, or an action on the campfire, the
+ * furnace or the backpack. Practice is added only where the effect takes hold (D-193).
  */
 function actionLanded(
   left: ActivityLeft,
