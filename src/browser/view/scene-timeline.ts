@@ -236,6 +236,19 @@ function fireThings(
   ];
 }
 
+/**
+ * The furnace, where the character stands on its tile: the second frame of its picture while it burns,
+ * the first one otherwise. It stands behind the figures by its place.
+ */
+function furnaceThings(drawing: SceneDrawing): SceneThing[] {
+  const { furnace } = drawing;
+  if (furnace === null) return [];
+  const look: Partial<SceneThing> = furnace.burning
+    ? { frame: 1, ownLight: true }
+    : { frame: 0 };
+  return [thingOf(furnace, look)];
+}
+
 /** The cloud of dust of a miss, played once through its time; nothing where no miss shows. */
 function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
   const { shown, start } = memory.effects;
@@ -676,6 +689,7 @@ export function sceneAt(
   return {
     things: [
       ...propThings(drawing),
+      ...furnaceThings(drawing),
       ...fireThings(drawing, instant),
       ...fight,
       ...creatureEndThings(memory, lying, instant),
