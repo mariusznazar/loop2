@@ -4,8 +4,15 @@ import {
   settleDeath,
   type GameResult,
 } from "../sim/game.js";
-import { catchUp, passLoops, startLoop } from "../sim/loop.js";
+import {
+  catchUpPart,
+  loopSpan,
+  passLoops,
+  startLoop,
+  type LoopPass,
+} from "../sim/loop.js";
 import { sendPlayer } from "../sim/tutorial.js";
+import type { GameEvent } from "../sim/run.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
 
@@ -29,6 +36,15 @@ export type Clock = {
    * time from it; the game state never holds it.
    */
   moment(): number;
+  /**
+   * The real date, in milliseconds, to stamp on a save of the state the store holds. It is that of the
+   * latest reading, except while a catch-up is still owed to the state the game was built on: until its
+   * last part is done, and for good where the clock was disposed before, it is the save time that state
+   * came with, so that the next load catches up every missed minute.
+   */
+  saveTime(): number;
+  /** Whether a catch-up goes on in parts, or was broken off by `dispose`: the store takes no result then. */
+  catchingUp(): boolean;
   /**
    * Sends a character as the player's „Wejdź” does, passing the real date of the reading it makes
    * first to the simulation as the send's real time; the program number, where given, goes to the
@@ -57,12 +73,98 @@ export type Clock = {
   /**
    * The catch-up after a load (D-247): makes a reading of the date and passes the whole minutes
    * of the camp and the earning loops from the game state's save time to it. The manual map run is
-   * not passed, and the loop clock goes on from where the catch-up leaves it.
+   * not passed, and the loop clock goes on from where the catch-up leaves it. A catch-up that has not
+   * ended in half a second goes on in parts, each from a timer (D-240); until the last is done the
+   * store keeps its state, no reading is made and no character is sent.
    */
   catchUp(): void;
 };
 
 const TICK_MS = 200;
+
+/** How long a catch-up goes on in one piece, and the least time its notice stands (D-240). */
+const HALF_SECOND_MS = 500;
+/** The real time one part of a catch-up aims at, short enough for the page to stay alive between parts. */
+const PART_MS = 30;
+/** The game minutes of the first part, before the speed of the computer is known. */
+const FIRST_PART_MINUTES = 60;
+
+type CatchUpOptions = {
+  readonly state: GameState;
+  readonly fromMs: number;
+  /** The one reading the missed minutes are measured to, however long the parts take. */
+  readonly nowMs: number;
+  /** Whether the game stands still (D-207): the parts wait, since the store would refuse the result. */
+  readonly stands: () => boolean;
+  readonly onNotice: (stands: boolean) => void;
+  readonly onDone: (passed: LoopPass) => void;
+};
+
+/**
+ * Passes a catch-up part after part: for half a second in one piece, then each part from a timer, so
+ * that the page draws between them, with the notice standing from then on for half a second at least
+ * (D-240). The size of a part follows the time the one before it took, so that a slow computer gets
+ * parts as short as a fast one. Returns the call that stops the parts and takes the notice away.
+ */
+function passCatchUp(options: CatchUpOptions): () => void {
+  const { nowMs } = options;
+  const startedAt = performance.now();
+  const events: GameEvent[] = [];
+  let state = options.state;
+  let clockMs = options.fromMs;
+  let minutes = FIRST_PART_MINUTES;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let noticeStands = false;
+  const showNotice = (stands: boolean): void => {
+    if (noticeStands === stands) return;
+    noticeStands = stands;
+    options.onNotice(stands);
+  };
+  /** Passes one part; true where it was the last. */
+  const passPart = (): boolean => {
+    const before = performance.now();
+    const part = catchUpPart(state, clockMs, nowMs, minutes);
+    state = part.state;
+    clockMs = part.clockMs;
+    events.push(...part.events);
+    const fitting = Math.floor(
+      (minutes * PART_MS) / (performance.now() - before),
+    );
+    minutes = Math.max(1, Math.min(minutes * 2, fitting));
+    return loopSpan(clockMs, nowMs).minutes === 0;
+  };
+  const done = (): void => options.onDone({ state, events, clockMs });
+
+  let last = passPart();
+  while (!last && performance.now() - startedAt < HALF_SECOND_MS)
+    last = passPart();
+  if (last) {
+    done();
+    return () => undefined;
+  }
+
+  showNotice(true);
+  const shownAt = performance.now();
+  const goOn = (): void => {
+    if (options.stands()) {
+      timer = setTimeout(goOn, TICK_MS);
+      return;
+    }
+    if (!passPart()) {
+      timer = setTimeout(goOn, 0);
+      return;
+    }
+    const left = HALF_SECOND_MS - (performance.now() - shownAt);
+    if (left > 0) timer = setTimeout(() => showNotice(false), left);
+    done();
+    if (left <= 0) showNotice(false);
+  };
+  timer = setTimeout(goOn, 0);
+  return () => {
+    clearTimeout(timer);
+    showNotice(false);
+  };
+}
 
 /**
  * Starts the clock: every 200 ms it makes a reading, of `performance.now()` for the real
@@ -81,18 +183,24 @@ const TICK_MS = 200;
  * reading's result has gone to the store, `onReading` is called, so the view can draw what the
  * passing of real time changes without a game state changing; a disposed clock calls nothing.
  * While `stands` says the game stands still (D-207) the clock makes no reading, and the first
- * reading after it passes the whole time that went by.
+ * reading after it passes the whole time that went by. `onCatchingUp` is told when the notice of a
+ * long catch-up comes and when it goes.
  */
 export function startClock(
   store: GameStore,
   onReading: () => void = () => undefined,
   stands: () => boolean = () => false,
+  onCatchingUp: (noticeStands: boolean) => void = () => undefined,
 ): Clock {
   let previous = performance.now();
   let moment = Date.now();
   let loopClock = moment;
   let running = true;
-  const reads = (): boolean => running && !stands();
+  let catchingUp = false;
+  let stopCatchUp: () => void = () => undefined;
+  // The save time of a loaded state until its catch-up is done; null where none is owed.
+  let owedFrom = store.get().saveTimeMs;
+  const reads = (): boolean => running && !catchingUp && !stands();
   const flush = (): void => {
     if (!reads()) return;
     const now = performance.now();
@@ -118,6 +226,8 @@ export function startClock(
   return {
     flush,
     moment: () => moment,
+    saveTime: () => owedFrom ?? moment,
+    catchingUp: () => catchingUp,
     send(ids) {
       if (!reads()) return;
       flush();
@@ -131,14 +241,28 @@ export function startClock(
     catchUp() {
       if (!reads()) return;
       moment = Date.now();
-      const caught = catchUp(store.get(), moment);
-      loopClock = caught.clockMs;
-      store.apply({ state: caught.state, events: caught.events });
-      onReading();
+      const state = store.get();
+      catchingUp = true;
+      stopCatchUp = passCatchUp({
+        state,
+        // A game never saved has no time away.
+        fromMs: state.saveTimeMs ?? moment,
+        nowMs: moment,
+        stands,
+        onNotice: onCatchingUp,
+        onDone(caught) {
+          catchingUp = false;
+          owedFrom = null;
+          loopClock = caught.clockMs;
+          store.apply({ state: caught.state, events: caught.events });
+          onReading();
+        },
+      });
     },
     dispose() {
       running = false;
       clearInterval(interval);
+      stopCatchUp();
     },
   };
 }

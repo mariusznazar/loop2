@@ -82,6 +82,8 @@ export type StateStoreOptions = {
   onTaken(taken: Taken): void;
   /** Called after each reading of the clock, whether or not it changed the state. */
   onReading(): void;
+  /** Called when the notice of a long catch-up comes, with true, and when it goes, with false (D-240). */
+  onCatchingUp?(noticeStands: boolean): void;
 };
 
 /** Takes the result of an act of the player into the game; an act on the copy says what it was. */
@@ -124,7 +126,11 @@ export type StateStore = {
     characterId: CharacterId;
     programId?: ProgramId;
   }): void;
-  /** The catch-up after a load, the last step of building (D-247). */
+  /**
+   * The catch-up after a load, the last step of building (D-247). While a long one goes on in parts the
+   * store takes no result, and a save or a kept state holds the state from before it with the save time
+   * that state came with, so no missed minute is lost (D-240).
+   */
   catchUp(): void;
   /** The current game state, real time passed first, as a document to keep in the page (D-211). */
   keep(): KeptGame;
@@ -198,11 +204,15 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   /** The saver is reading the state for a request it is about to send. */
   let readForSave = false;
 
+  /** Whether the store takes no result now. */
+  const refuses = (): boolean =>
+    halted || saver.standing() || clock.catchingUp();
+
   /**
    * Takes a result into the game: the one place every result passes, the clock's readings, a send, a
    * catch-up and every act of the player alike. A result after `halt()` and one that holds the very
    * state the store holds are ignored (D-323), and so is every result while the game stands still
-   * (D-207). `campDue` makes a moment of saving of a result that is taken. Returns whether the state
+   * (D-207) or a long catch-up goes on, whose own result comes once it is over (D-240). `campDue` makes a moment of saving of a result that is taken. Returns whether the state
    * was replaced.
    */
   function take(
@@ -210,7 +220,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     copyAct?: CopyAct,
     campDue = false,
   ): boolean {
-    if (halted || saver.standing() || result.state === state) return false;
+    if (refuses() || result.state === state) return false;
     const before = state;
     const endedRun =
       state.run !== null &&
@@ -245,6 +255,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     },
     () => options.onReading(),
     () => saver.standing(),
+    (noticeStands) => options.onCatchingUp?.(noticeStands),
   );
   const campRhythm = createCampRhythm(options.state, clock.moment());
   const saver = createGameSaver({
@@ -259,7 +270,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       campRhythm.sending(state);
       return state;
     },
-    moment: () => clock.moment(),
+    moment: () => clock.saveTime(),
     // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, ends and hiding.
     runPasses: () =>
       state.run !== null && !mapRunEnded(state.run) && !state.paused,
@@ -291,7 +302,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     get: () => state,
     act,
     // A hint due to count stays due while the store takes nothing, and counts once it goes on.
-    halted: () => halted || saver.standing(),
+    halted: refuses,
   });
 
   return {
@@ -320,7 +331,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     keep(): KeptGame {
       clock.flush();
       return {
-        document: savedGame(withSaveTime(state, clock.moment())),
+        document: savedGame(withSaveTime(state, clock.saveTime())),
         revision: saver.revision(),
         afterRefusedLoad: saver.marked(),
         unansweredSaves: saver.unansweredSaves(),

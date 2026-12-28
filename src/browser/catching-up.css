@@ -1,0 +1,32 @@
+/*
+ * The stylesheet of the notice of a long catch-up (D-240, D-421): the layer that covers the whole
+ * window and the block with „Przeliczam zdarzenia” in its middle, which `catching-up.tsx` draws. The
+ * page links it after styles.css, and it reads each value of appearance from the design tokens of
+ * tokens.css by var(--…).
+ */
+
+/*
+ * The layer has no look: it takes each press meant for the page under it. It stands over everything
+ * the page draws, a step or a window of the tutorial and what lies over them included, whose highest
+ * layer in styles.css is z-index 5, since none of it answers while the notice stands.
+ */
+.catching-up {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+}
+
+/* A block over the screen: on `panel`, framed in `accent`, with no shadow, as over-screen.css draws one (D-40, D-499). */
+.catching-up-line {
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--space-s));
+  margin: 0;
+  padding: var(--space-l) var(--space-xl);
+  color: var(--text);
+  background: var(--panel);
+  border: var(--frame-width) solid var(--accent);
+  border-radius: var(--radius-block);
+  text-align: center;
+}
