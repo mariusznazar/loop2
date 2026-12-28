@@ -59,8 +59,9 @@ names a map of another archetype, with a sentence that names the map.
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
   two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
   `slopeGully2` (Zbocze — żleb II);
-  the map with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which Zbocze — żleb
-  opens);
+  the three maps with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which
+  Zbocze — żleb opens), `slopeLong` (Zbocze — długi stok) and `slopeForge` (Zbocze — kuźnia pod
+  granią), both of which Zbocze — stary piec opens;
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
@@ -423,7 +424,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 40 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 42 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -827,7 +828,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 40 maps and 60 programs, so expect more. `progression` over every map of that set, on
+game now has 42 maps and 60 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
