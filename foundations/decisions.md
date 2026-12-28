@@ -9426,7 +9426,9 @@ An archetype whose work is the thing a wall asks for is met on a map that stands
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-541
-- **Verification:** none
+- **Verification:** No invariant and no test checks this order for a wall other than Zbocze — grań or for an archetype other than the craftsman. An agent compares a change with that part:
+  - complies: a new archetype whose work a wall asks for, met on a map whose row stands before that wall
+  - violates: a new archetype whose work a wall asks for, met on a map whose row stands after that wall; a new wall that asks for the craftsman's work, standing before Zbocze in the order of the rows
 - **Origin:** none
 
 *Rationale:* a wall that asks for the work of another archetype gets its answer from the cooperation of the archetypes, so the player meets that archetype before standing before the wall; the craftsman is met before Zbocze — grań, which asks for „kaftan ze skóry”. One rule for every archetype keeps the question from coming back with the hunter and the farmer.
