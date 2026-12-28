@@ -151,14 +151,14 @@ export function untouched(a, b) { return a - b; }
 });
 
 test("a test file that fails in the initial test run ends it with its name, and no process of a test stays", (t) => {
-  // The failing file fails only once another one runs beside it, and that one takes longer.
+  // The failing file fails only once another one runs beside it, and that one outlasts the run.
   const run = mutationRun(t, SUM, {
     failing: `
   for (let tries = 0; tries < 400 && !existsSync(note("beside")); tries += 1) await wait(50);
   assert.equal(code.sum(2, 3), 6);`,
     beside: `
   writeFileSync(note("beside"), String(process.pid));
-  await wait(3000);
+  await wait(30_000);
   assert.equal(code.sum(2, 3), 5);`,
   });
   assert.equal(run.code, 1, run.output);

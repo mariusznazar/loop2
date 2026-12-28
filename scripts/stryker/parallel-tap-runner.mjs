@@ -16,7 +16,8 @@ class ParallelTapTestRunner extends TapTestRunner {
   /**
    * The package's own loop still puts the result of the initial test run together: it awaits the
    * files in their order, which is the order the tests are later tried in on a mutant, and stops at
-   * the first failure. The files already started then run to their end, so that none is left behind.
+   * the first failure. No further file starts then, and the tool ends those that still run together
+   * with the process of this runner.
    */
   async run(testOptions, testFilesToRun, testFilter) {
     if (!testOptions.dryRun)
@@ -42,12 +43,11 @@ class ParallelTapTestRunner extends TapTestRunner {
         await promise.catch(() => {});
       }
     };
-    const working = Array.from({ length: concurrency }, work);
+    for (let place = 0; place < concurrency; place += 1) void work();
     try {
       return await super.run(testOptions, testFilesToRun);
     } finally {
       stopped = true;
-      await Promise.all(working);
     }
   }
 

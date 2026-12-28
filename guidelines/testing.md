@@ -339,8 +339,8 @@ drugim; na komputerze zajętym inną pracą cztery naraz trwały 8 minut, a jede
 drugim 26 minut. Każdą zepsutą wersję narzędzie sprawdza potem testami
 w swojej zwykłej kolejności, bo od tego, który plik padnie pierwszy, zależy wynik.
 Plik testów, który padnie na nieprzerobionej grze, kończy przebieg błędem z nazwą
-testu, gdy skończą się pliki już uruchomione. Limit pierwszego przebiegu, 60 minut, daje pole
-`dryRunTimeoutMinutes`; przy domyślnym, 5 minutach, przebieg kończył się błędem,
+testu, a pliki, które jeszcze trwają, narzędzie wtedy kończy. Limit pierwszego przebiegu,
+60 minut, daje pole `dryRunTimeoutMinutes`; przy domyślnym, 5 minutach, przebieg kończył się błędem,
 zanim sprawdził jakąkolwiek zmianę.
 Limit czasu jednej zepsutej wersji to 1,5 czasu jej testów i pole `timeoutMS`.
 Narzędzie dolicza do niego narzut pierwszego przebiegu, który przy kilku procesach
