@@ -72,7 +72,7 @@ test("the entrance is the fixed one and lies on the map", () => {
 test("Las — głębiej draws its entrance from every row-major tile after resources", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —"
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among them — and the map run draws its map's layout at its start, before the first game minute, in a fixed order"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among them — and the map run draws its map's layout at its start, before the first game minute, in a fixed order"
   const deep = MAPS.forestDeep;
   const seedOne = drawLayout(deep, 1);
   assert.ok(
@@ -168,7 +168,7 @@ test("drawLayout does not change the map", () => {
 // Fixed expected values (D-22: the generator, the seed mixing and the draw order are a contract).
 // Written out once from the code; a change to any of the three fails here.
 test("golden values: the layout stream of seed 1, mixSeed(1, 1000) and the stocks of Las for seed 1", () => {
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among them — and the map run draws its map's layout at its start, before the first game minute, in a fixed order"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among them — and the map run draws its map's layout at its start, before the first game minute, in a fixed order"
   let state = streamState(1, "layout");
   const values = [];
   for (let i = 0; i < 3; i += 1) {

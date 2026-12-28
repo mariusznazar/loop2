@@ -1,5 +1,6 @@
 // Invariant simulation-randomness: No file of the simulation draws a random number from any
-// source other than the generator seeded from the map run's state.
+// source other than a generator seeded from the map run's state or from the camp seed the game
+// state keeps for a character.
 //
 // The files of the simulation are the files under `src/browser/sim/` (the part `simulation`'s
 // source) and, for the run, the modules `npm run build` places under `dist/browser/sim/`.
@@ -37,8 +38,8 @@
 //   ones; the generator of extraction of a map run starts alike at two sends with the same real
 //   time, and at a state none of the map run's other generators starts from.
 //
-// Does NOT cover: a home-made generator seeded from something other than the map run's state that
-// uses none of the names above and not the mulberry32 constant; randomness reached through names
+// Does NOT cover: a home-made generator seeded from something other than the map run's state or
+// a camp seed that uses none of the names above and not the mulberry32 constant; randomness reached through names
 // built at run time; the view.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -633,7 +634,7 @@ test("control: the flint's generator starts from the seed of its map run, at eac
 // stream of another kind of draw.
 test("control: two map runs of one seed start the generator of extraction alike, apart from the others", async () => {
   // invariant: simulation-randomness
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
   const startOf = async () => {
     const result = await drive(pathSteps(T));
     assertCleanRun(result);

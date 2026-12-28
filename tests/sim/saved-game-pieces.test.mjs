@@ -1529,7 +1529,7 @@ test("the states of an earning loop's start and of the merge of its map run, and
 
 // Catches a map run whose generator of extraction starts from another stream or from no seed.
 test("a map run starts the generator of extraction from its seed", () => {
-  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
   for (const seed of [1, 77, 204219582]) {
     const { run } = newMapRun(MAPS.forest, seed, KICKING, {
       mapId: "forest",

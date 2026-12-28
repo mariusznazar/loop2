@@ -251,7 +251,6 @@ test("the advice of a common condition names the stock of a camp program as its 
 // Breaks: the sentence of a waiting map run above a camp program, a trip plan in its editor, the rule
 // read in the words of a map, and a map run that closes picks or changes prices of the camp.
 test("the editor of a camp program holds the sentence of the camp and no trip plan, also while a map run goes on", async () => {
-  // decision: D-166 "Above the editor of a camp program stands at all times, in place of that sentence, one that says that the characters do not work at the camp yet and that the program is to act after one of the next changes of the game."
   // decision: D-182 "The program of a new game and a newly created map program have both trip lists empty, and a camp program has no trip plan"
   for (const [state, note] of [
     [knowing(), undefined],
@@ -432,7 +431,7 @@ test("the header card of Postać ends with the lists of the two programs, and th
   // decision: D-170 "A character has two programs assigned to it, a map program and a camp program (D-991), and the player assigns both on the screen Postać, on the select lists „Program na mapę” and „Program w obozie” of its header card (D-446)"
   // decision: D-170 "The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329)"
   // decision: D-170 "„Program w obozie” holds „bez programu” first, which stands there until the player picks a camp program and again once that program is deleted."
-  // decision: D-446 "At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout. Under the second stands the sentence that stands above the editor of a camp program (D-166)."
+  // decision: D-446 "At the bottom of the header card stand the select lists „Program na mapę” and „Program w obozie” (D-170), side by side in the computer layout and one under the other in the phone layout."
   await onPage(async ({ root }) => {
     const address = await reloadedAt(heldClient(), "#/postac/1", knowing());
     const card = byClass(root, "character-header")[0];
