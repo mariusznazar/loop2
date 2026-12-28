@@ -31,12 +31,14 @@ test("the numbers of a lantern give its minutes alone, with no damage and no sho
 });
 
 test("a lantern that has burned all its minutes reads 0 left, never a negative count", () => {
-  // decision: D-467 "A lantern gives „Latarenka — {n}/360 min”"; a piece worn past its limit, which a loaded document may hold (D-386), reads 0.
+  // A piece worn past its limit, which a loaded document may hold (D-386), reads 0.
+  // decision: D-467 "A lantern gives „Latarenka — {n}/360 min”"
   assert.equal(pieceWords(lantern(400)), "Latarenka — 0/360 min");
 });
 
 test("the chest gives each lantern a tile of its own, named with its minutes", () => {
-  // decision: D-1012 "each lantern is a piece of its own with its own minutes"; D-467 "A lantern gives „Latarenka — {n}/360 min”"
+  // Each lantern has a tile of its own, named with its minutes (D-467).
+  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   const tiles = chestTiles({ pieces: {} }, [lantern(0), lantern(60)]);
   assert.deepEqual(
     tiles.map(({ label, title, count }) => ({ label, title, count })),
@@ -48,12 +50,14 @@ test("the chest gives each lantern a tile of its own, named with its minutes", (
 });
 
 test("the page of the lantern in Wiedza says its minutes among its facts", () => {
-  // decision: D-344 "a lantern in the backpack of a map run" and the page of the lantern in Wiedza with its minutes (D-1012)
+  // The page of the lantern in Wiedza states its minutes among its facts (D-1012).
+  // decision: D-1012 "It starts with 360 minutes, of which each game minute of a map run that carries it takes one."
   assert.match(itemBaseValues("lantern"), /pali się 360\u00a0min/);
 });
 
 test("the page of the lantern in Wiedza holds its price of 40 energii natury", () => {
-  // decision: D-1012 "the lantern ... costs 40 nature energy"; D-1004 "a thing whose recipe takes nature energy, as the lantern does"
+  // The price of the lantern is its recipe's nature energy, which a making takes (D-1004).
+  // decision: D-1004 "A thing whose recipe takes nature energy, as the lantern does, is begun only by a character that has that energy"
   const origins = itemOrigins("lantern");
   assert.ok(
     origins.some((line) => line.includes("40 energii natury")),
@@ -62,7 +66,7 @@ test("the page of the lantern in Wiedza holds its price of 40 energii natury", (
 });
 
 test("a lantern of the backpack that goes out is an entry of the kind „Świat”: „Latarenka zgasła”, in text", () => {
-  // decision: D-344 "„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1012)"
+  // decision: D-344 "„Latarenka zgasła” stands there too, in `text`, when a lantern in the backpack of a map run has no minutes left (D-1012)."
   assert.deepEqual(
     eventEntry({ kind: "lanternWentOut", minute: 61 }, null),
     { kind: "world", minute: 61, text: "Latarenka zgasła", role: "text" },
