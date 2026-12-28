@@ -35,7 +35,10 @@ const onlyMage = () => ({
   archetypes: ["elementalMage"],
 });
 
-/** A game with one mage, Zbocze open, the program „Zawsze → Eksploruj” and `understanding` held. */
+/**
+ * A game with one mage, Las — głębiej and Zbocze open and Las — głębiej solved, the program
+ * „Zawsze → Eksploruj” and `understanding` held.
+ */
 function beforeZbocze(understanding = onlyMage()) {
   const solved = {
     ...newGame(),
@@ -45,8 +48,8 @@ function beforeZbocze(understanding = onlyMage()) {
   return { ...state, understanding };
 }
 
-const sentOn = (state, realMs = T0) =>
-  send(state, { mapId: "slope", characterId: 1 }, realMs).state;
+const sentOn = (state, realMs = T0, mapId = "slope") =>
+  send(state, { mapId, characterId: 1 }, realMs).state;
 
 const discoveries = (result) =>
   result.events.filter((event) => event.kind === "discovered");
@@ -82,21 +85,24 @@ function about(state, at, action, skills = state.run.character.skills) {
 
 const beside = (run) => neighbours(run.tiles, run.figure.at)[0].at;
 
-/** The meeting held by `result`: the craftsman last in the Understanding and the map run stopped. */
-function assertMet(result) {
+/**
+ * The meeting held by `result`: `archetype` last in the Understanding and the map run stopped. The
+ * craftsman is the archetype of the meeting on Zbocze unless a case names another.
+ */
+function assertMet(result, archetype = "craftsman") {
   assert.deepEqual(
     discoveries(result).map((event) => event.archetypes),
-    [["craftsman"]],
+    [[archetype]],
   );
   assert.deepEqual(result.state.understanding.archetypes, [
     "elementalMage",
-    "craftsman",
+    archetype,
   ]);
-  assert.deepEqual(result.state.discovery.archetypes, ["craftsman"]);
+  assert.deepEqual(result.state.discovery.archetypes, [archetype]);
   assert.equal(result.state.paused, true);
 }
 
-test("the data of Zbocze, whose row stands before that of Zbocze — grań, place the figure of the craftsman at the entrance, and those of no other map, its rungs included, place any", () => {
+test("the data of Las — głębiej and of Zbocze place the figures of the cook and of the craftsman on the entrance, and none of their rungs places one", () => {
   // decision: D-542 "An archetype whose work is the thing a wall asks for is met on a map that stands before that wall in the order of the rows of the game maps' data"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — together with its layout of the landscape, its time of day and its weather, and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
   // decision: D-128 "What reveals an archetype stands in the data of the game map that places its figure (D-541), and an archetype the Understanding holds from the start of a new game stands on no map"
@@ -104,10 +110,14 @@ test("the data of Zbocze, whose row stands before that of Zbocze — grań, plac
     .filter(([, map]) => map.figure !== undefined)
     .map(([id, map]) => [id, map.figure]);
   assert.deepEqual(placing, [
+    ["forestDeep", { archetype: "cook", at: "entrance" }],
     ["slope", { archetype: "craftsman", at: "entrance" }],
   ]);
   const order = Object.keys(MAPS);
+  assert.ok(order.indexOf("forestDeep") < order.indexOf("forestDeep2"));
   assert.ok(order.indexOf("slope") < order.indexOf("slopeRidge"));
+  for (const rung of ["forestDeep2", "forestDeep3", "forestDeep4"])
+    assert.equal(Object.hasOwn(MAPS[rung], "figure"), false, rung);
   for (const rung of ["slope2", "slope3"])
     assert.equal(Object.hasOwn(MAPS[rung], "figure"), false, rung);
 });
@@ -119,7 +129,66 @@ test("a map has an unmet figure while the archetype of its figure is not among t
     at: "entrance",
   });
   assert.equal(unmetFigure(MAPS.slope, ["elementalMage", "craftsman"]), null);
+  assert.deepEqual(unmetFigure(MAPS.forestDeep, ["elementalMage"]), {
+    archetype: "cook",
+    at: "entrance",
+  });
+  assert.equal(unmetFigure(MAPS.forestDeep, ["elementalMage", "cook"]), null);
   assert.equal(unmetFigure(MAPS.forest, ["elementalMage"]), null);
+});
+
+test("a map run of Las — głębiej begun without the cook carries the figure on the tile it enters on, whichever tile the seed draws", () => {
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands, on a map whose data place the figure there"
+  const entrances = new Set();
+  for (let seed = 0; seed < 12; seed += 1) {
+    const { run } = sentOn(beforeZbocze(), T0 + seed * 7919, "forestDeep");
+    assert.deepEqual(run.figure, {
+      archetype: "cook",
+      at: run.character.at,
+    });
+    entrances.add(`${run.character.at.q},${run.character.at.r}`);
+  }
+  assert.ok(entrances.size > 1, "precondition: the seeds draw other tiles");
+});
+
+test("„Eksploruj” on the entrance of Las — głębiej brings the cook in the minute it reveals the tile, though the map is solved, and not before", () => {
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands, on a map whose data place the figure there; the map run stops as at every discovery (D-122)"
+  const sent = sentOn(beforeZbocze(), T0, "forestDeep");
+  const before = advanceMinutes(sent, 19);
+  assert.deepEqual(discoveries(before), []);
+  assert.deepEqual(before.state.understanding.archetypes, ["elementalMage"]);
+  const met = advanceMinutes(before.state, 30);
+  assertMet(met, "cook");
+  assert.equal(met.state.run.minute, 20);
+  assert.deepEqual(met.state.run.figure, sent.run.figure);
+});
+
+test("a loaded save of a player who solved Las — głębiej and does not know the cook meets him in the next manual run of that map", () => {
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands, on a map whose data place the figure there"
+  const saved = savedGame(withSaveTime(beforeZbocze(), T0));
+  const loaded = loadSavedGame(saved);
+  assert.equal(loaded.ok, true, "precondition: the saved game loads");
+  assert.deepEqual(loaded.state.solvedMaps, [
+    "forestEdge",
+    "forest",
+    "forestDeep",
+  ]);
+  const sent = sentOn(loaded.state, T0, "forestDeep");
+  assertMet(advanceMinutes(sent, 20), "cook");
+});
+
+test("a map run of Las — głębiej after the craftsman is met still carries the cook, whom the player does not know yet", () => {
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands, on a map whose data place the figure there"
+  const met = advanceMinutes(sentOn(beforeZbocze()), 20).state;
+  assert.deepEqual(met.understanding.archetypes, [
+    "elementalMage",
+    "craftsman",
+  ]);
+  const deep = sentOn(end(met).state, T0, "forestDeep");
+  assert.deepEqual(deep.run.figure, {
+    archetype: "cook",
+    at: deep.run.character.at,
+  });
 });
 
 test("a map run of Zbocze begun without the craftsman carries the figure on the tile it enters on, whichever tile the seed draws", () => {

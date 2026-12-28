@@ -116,6 +116,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
+    figure: { archetype: "cook", at: "entrance" },
   });
 });
 
