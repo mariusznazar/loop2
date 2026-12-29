@@ -1047,3 +1047,20 @@ test("a crafted list of the archetypes that left a tool keeps the known ones onc
     assert.deepEqual(state.toolsLeftBy, kept, JSON.stringify(given));
   }
 });
+
+test("a player of version 41 who knows the craftsman gets the flint, both „Skrzesaj” and their tree at the carrying", () => {
+  // invariant: saved-game-reader
+  // decision: D-1110 "The meeting of the craftsman (D-541) brings the flint, „Skrzesaj — ognisko” and „Skrzesaj”, and with them their tree, „Krzesanie ognia” (D-195), whether or not the flint it leaves found room in the chest."
+  const lit = ["flintCampfire", "flintItem"];
+  const document = edited(DOCUMENT_OF_41, (game) => {
+    const held = game.understanding;
+    assert.ok(held.archetypes.includes("craftsman"), "precondition");
+    held.items = held.items.filter((id) => id !== "flint");
+    held.actions = held.actions.filter((id) => !lit.includes(id));
+    held.trees = held.trees.filter((id) => id !== "fireStriking");
+  });
+  const { understanding } = carried(document).state;
+  assert.ok(understanding.items.includes("flint"));
+  for (const id of lit) assert.ok(understanding.actions.includes(id), id);
+  assert.ok(understanding.trees.includes("fireStriking"));
+});
