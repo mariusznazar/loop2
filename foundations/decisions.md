@@ -14441,7 +14441,7 @@ The fill of the bar, in `positive`, a role of the kind text, though it is no tex
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-291 · derives from D-316 · derives from D-349 · narrows D-39
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the background of the badge or the role of its words. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the background of the badge. An agent compares a change with that part:
   - complies: the mage gathering a stick with the badge on `panel` over its head
   - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
 - **Origin:** none
