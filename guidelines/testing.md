@@ -187,8 +187,8 @@ starszej wersji sprawdza te same pola, ale czyta dokument tylko bez tych miejsc,
 które czytnik w ogóle patrzy (`tests/sim/carried-reading.mjs`), a pole przenoszone
 kończy na pierwszym miejscu, które zmienia wynik; pozostałe miejsca wyjmuje po wiele
 naraz, nigdy dwóch miejsc jednego pola razem, i pilnuje tylko, że czytnik nie rzuca
-błędem. Nie wykryje więc błędu, który znika, gdy obok brakuje też innego pola. Nie kopiuj do niego pełnego
-przejścia: czas testów rósłby z każdą wersją. Każdą wartość w każdym miejscu
+błędem. Nie wykryje więc błędu, który znika, gdy obok brakuje też innego pola. Nie
+kopiuj do niego pełnego przejścia: czas testów rósłby z każdą wersją. Każdą wartość w każdym miejscu
 dokumentu sprawdzają pliki `tests/sim/carried-sweep-<część>.test.mjs`, na które
 dzieli je `tests/sim/carried-sweep-fixture.mjs`. Nazwy elementów usuniętych albo
 przemianowanych trzyma rejestr w `tests/sim/former-names.test.mjs`.
@@ -494,8 +494,8 @@ Nie uruchamia innych testów, kontroli fundamentu ani sprawdzenia plików instru
 plik niebędący testem i przebieg bez wykonanego testu kończą się porażką;
 pusty plik, pusta grupa i same pominięte testy nie są sukcesem.
 Chroni to `tests/quality/test_test_gate.py`. Przed scaleniem wymagany jest pełny
-przebieg, a jest nim przebieg na GitHubie; na komputerze, na którym powstaje
-zmiana, puszczaj pojedyncze pliki (D-77). Pliki testów symulacji dla narzędzia
+przebieg, a jest nim przebieg na GitHubie; pełnego przebiegu na komputerze, na
+którym powstaje zmiana, nikt nie wymaga (D-77). Pliki testów symulacji dla narzędzia
 mutacyjnego obejmuje wzorzec, więc nowego pliku testu nigdzie się nie dopisuje;
 że w konfiguracji stoi ten wzorzec, sprawdza
 `tests/quality/test_mutation_test_selection.py`.

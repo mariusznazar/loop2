@@ -4663,8 +4663,7 @@ Where two keys of the wear of a character stand for one weapon counted in pieces
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-547
-- **Verification:** invariants: former-identifiers. An agent compares a change with the parts no
-  invariant and no test holds:
+- **Verification:** invariants: former-identifiers. No invariant and no test checks that an element taken out leaves nothing of itself in the data, or that its former name stands in no other place of the code. An agent compares a change with that part:
   - complies: an element removed from the data with its entry among the former names, the data keeping nothing of it
   - violates: an item removed from the data but kept there with a flag that hides it; a former name written into the code of the reader
 - **Origin:** none
