@@ -18,7 +18,7 @@ const replaced = (item, minute = 12) => ({
 // Catches an entry missing for a replaced dish, or one in the wrong kind or role, or one at the wrong
 // minute.
 test("a feminine dish replaced while it works gives „Zupa jagodowa przestała działać” in the kind „Świat” and the role text", () => {
-  // decision: D-344 "when another dish takes the place of one still working (D-1022)"
+  // decision: D-344 "„Zupa jagodowa przestała działać” or „Gorący wywar z mchu przestał działać” stands there too, in `text`, when another dish takes the place of one still working (D-1022)"
   assert.deepEqual(eventEntry(replaced("berrySoup"), null), {
     kind: "world",
     minute: 12,
@@ -27,9 +27,9 @@ test("a feminine dish replaced while it works gives „Zupa jagodowa przestała 
   });
 });
 
-// Catches the feminine verb „przestała” given to the masculine name „wywar”.
+// Catches the feminine verb „przestała” given to the masculine name „wywar”, a gender mistake.
 test("a masculine dish replaced while it works gives „Gorący wywar z mchu przestał działać”", () => {
-  // decision: D-344 "when another dish takes the place of one still working (D-1022)"
+  // decision: D-344 "„Zupa jagodowa przestała działać” or „Gorący wywar z mchu przestał działać” stands there too, in `text`, when another dish takes the place of one still working (D-1022)"
   assert.deepEqual(eventEntry(replaced("mossBrew", 40), null), {
     kind: "world",
     minute: 40,
@@ -40,7 +40,7 @@ test("a masculine dish replaced while it works gives „Gorący wywar z mchu prz
 
 // Catches an entry given twice, or none, when the chronicle reads the event through `eventEntries`.
 test("the chronicle gives one entry for a replaced dish, in the same words", () => {
-  // decision: D-344 "when another dish takes the place of one still working (D-1022)"
+  // decision: D-344 "„Zupa jagodowa przestała działać” or „Gorący wywar z mchu przestał działać” stands there too, in `text`, when another dish takes the place of one still working (D-1022)"
   assert.deepEqual(eventEntries(replaced("berrySoup"), null), [
     {
       kind: "world",
