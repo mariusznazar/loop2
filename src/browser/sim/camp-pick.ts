@@ -206,8 +206,11 @@ export function lightingRefusal(
  * the big pot bought. Any other character passes the rule over (D-126, D-196).
  */
 export function cooksAt(character: Character, action: CookingAction): boolean {
-  // The cooking skill is the cook's alone (D-1026), so the archetype says who may cook.
-  if (character.archetypeId !== "cook") return false;
+  // Only an archetype that grows the skill of a cooking cooks (D-1026), which the data tell.
+  const own: readonly string[] =
+    ARCHETYPES[character.archetypeId].predispositions;
+  if (!skillsGrowing(action.kind).some((skill) => own.includes(skill)))
+    return false;
   return (
     action.kind === "cookDish" ||
     branchActionAvailable(character.skills, action.kind)

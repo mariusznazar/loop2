@@ -701,7 +701,7 @@ function documentWithSpellTurns(gustSpell) {
 // won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
 test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  assert.equal(SAVED_GAME_VERSION, 40, "no second raise of the version");
+  assert.equal(SAVED_GAME_VERSION, 41, "no second raise of the version");
   const document = documentWithSpellTurns(GALE_BOUGHT);
   assertLoads("the three turns", structuredClone(document));
   const { state } = loadSavedGame(structuredClone(document));
