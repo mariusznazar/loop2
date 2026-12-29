@@ -3,11 +3,11 @@
 // Cold does not act on them and they lose no health, so a hungry one only ends the count (D-136).
 import { satietyAfterMinute, satietyFallOf } from "./body.js";
 import { BALANCE } from "./data/balance.js";
-import type { FedPersonId } from "./data/fed-people.js";
+import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
 import { offsetToAxial, sameHex } from "./hex.js";
-import type { FedState, MapRun } from "./types.js";
+import type { FedState, Hex, MapRun } from "./types.js";
 import { dishMinute } from "./worn.js";
 
 /** One of those fed fell below the threshold of hunger in this game minute. */
@@ -65,13 +65,27 @@ export function countedFed(
   return { left: { fed, fedStreak }, events };
 }
 
+/** The tile those fed stand on; null on a map without them. */
+export function fedTile(run: Pick<MapRun, "fed" | "mapId">): Hex | null {
+  if (!run.fed) return null;
+  const { col, row } = MAPS[run.mapId].fed!.at;
+  return offsetToAxial(col, row);
+}
+
 /** Whether the character of the run stands on the tile of those fed; false on a map without them. */
 export function standsOnFedTile(
   run: Pick<MapRun, "fed" | "mapId" | "character">,
 ): boolean {
-  if (!run.fed) return false;
-  const { col, row } = MAPS[run.mapId].fed!.at;
-  return sameHex(offsetToAxial(col, row), run.character.at);
+  const tile = fedTile(run);
+  return tile !== null && sameHex(tile, run.character.at);
+}
+
+/** Why „Idź — wędrowcy” cannot start, in the words of the player; null where it can. */
+export function walkToFedRefusal(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+): string | null {
+  if (!run.fed) return FED_GROUP.absent;
+  return standsOnFedTile(run) ? FED_GROUP.atThem : null;
 }
 
 /** The lowest satiety among those fed; undefined on a map without them. */

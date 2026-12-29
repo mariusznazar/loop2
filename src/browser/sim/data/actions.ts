@@ -268,6 +268,17 @@ export const ACTIONS = {
     plate: "move",
     description: "Idzie do pieca na mapie.",
   },
+  walkToWanderers: {
+    label: "Idź — wędrowcy",
+    group: "move",
+    status: "Idzie do wędrowców",
+    minutes: null,
+    addsToBackpack: "none",
+    revealedBy: { kind: "fedEntered" },
+    icon: "walk-to-wanderers",
+    plate: "move",
+    description: "Idzie do wędrowców na mapie.",
+  },
   gather: {
     label: "Zbierz",
     question: "Co zebrać?",

@@ -1,12 +1,13 @@
 import type { ResourceId } from "./data/resources.js";
+import { fedTile } from "./fed.js";
 import { nearestTile, sameHex } from "./hex.js";
 import { actionMinutes } from "./skills.js";
 import type { Hex, MapRun, Tile } from "./types.js";
 
-/** The part of a map run a walk to a target reads: the tiles, the character, the campfires and the furnace. */
+/** The part of a map run a walk to a target reads: where the character is and what can be walked to. */
 export type WalkView = Pick<
   MapRun,
-  "tiles" | "character" | "campfires" | "furnace"
+  "tiles" | "character" | "campfires" | "furnace" | "fed" | "mapId"
 >;
 
 /**
@@ -56,6 +57,17 @@ export function furnaceTarget(
     run,
     (tile) => run.furnace !== null && sameHex(run.furnace.at, tile.at),
   );
+}
+
+/**
+ * The tile a walk to those fed heads for, revealed or not: the player sees them from the entry
+ * (D-1090). Null on a map without them.
+ */
+export function fedTarget(
+  run: WalkView,
+): { tile: Tile; minutes: number; next: Hex } | null {
+  const at = fedTile(run);
+  return nearestByWalking(run, (tile) => at !== null && sameHex(at, tile.at));
 }
 
 /** The nearest tile of the map that `predicate` takes, by the minutes of walking to it. */

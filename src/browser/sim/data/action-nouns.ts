@@ -12,6 +12,7 @@ export const ACTION_NOUNS: Record<Action["kind"], string | null> = {
   walkTo: null,
   walkToCampfire: null,
   walkToFurnace: null,
+  walkToWanderers: null,
   gather: null,
   patrol: null,
   chip: "Odłupanie",

@@ -78,6 +78,7 @@ import {
   reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
+import { lowestFedSatiety, walkToFedRefusal } from "./fed.js";
 import type {
   Action,
   Activity,
@@ -206,6 +207,10 @@ function kindHolds(
       return run.body.temperature < condition.value;
     case "satietyBelow":
       return run.body.satiety < condition.value;
+    case "fedSatietyBelow": {
+      const lowest = lowestFedSatiety(run);
+      return lowest === undefined ? null : lowest < condition.value;
+    }
     case "natureEnergyBelow":
       // A character without nature energy has no energy below any number or from it up (D-175).
       return run.hasNatureEnergy ? run.natureEnergy < condition.value : null;
@@ -425,6 +430,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma ogniska";
       return target.minutes > 0 ? null : "już przy ognisku";
     }
+    case "walkToWanderers":
+      return walkToFedRefusal(run);
     case "walkToFurnace": {
       const target = furnaceTarget(run);
       if (target === null) return "nie ma tu pieca";

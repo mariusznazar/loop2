@@ -42,6 +42,8 @@ export type Condition =
   | ({ kind: "hereBelow"; resource: ResourceId; value: number } & Reversible)
   | ({ kind: "temperatureBelow"; value: number } & Reversible)
   | ({ kind: "satietyBelow"; value: number } & Reversible)
+  /** „Sytość wędrowców”: compares the lowest satiety of those fed on the map (D-1095). */
+  | ({ kind: "fedSatietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
   /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
@@ -89,6 +91,7 @@ export type Action =
   | { kind: "walkTo"; resource: ResourceId }
   | { kind: "walkToCampfire" }
   | { kind: "walkToFurnace" }
+  | { kind: "walkToWanderers" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
   /** „Odłup — {materiał}”: takes a material from the tile by extraction (D-953). */
