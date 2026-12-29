@@ -1196,6 +1196,24 @@ The function `always()` in a condition of GitHub Actions returns true even when 
 
 - **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/expressions (archived: https://web.archive.org/web/20261211214803/https://docs.github.com/en/actions/reference/workflows-and-actions/expressions, 2026-12-11) § always — "Causes the step to always execute, and returns true, even when canceled."; read 2026-12-24
 
+## github-actions-job-time-limit
+
+GitHub Actions lets a job on a GitHub-hosted runner run for up to 6 hours, and a job that reaches this limit is terminated and fails.
+
+- **Source:** https://docs.github.com/en/actions/reference/limits (archived: https://web.archive.org/web/20261226171355/https://docs.github.com/en/actions/reference/limits, 2026-12-26) § Existing system limits, All GitHub-hosted runners, Job execution time — "Each job in a workflow can run for up to 6 hours of execution time. If a job reaches this limit, the job is terminated and fails."; read 2026-12-29
+
+## github-actions-public-linux-runner
+
+A job of a public repository with the label `ubuntu-24.04` runs on a standard GitHub-hosted x64 Linux runner with 4 processors and 16 GB of memory.
+
+- **Source:** https://docs.github.com/en/actions/reference/runners/github-hosted-runners (archived: https://web.archive.org/web/20261226055815/https://docs.github.com/en/actions/reference/runners/github-hosted-runners, 2026-12-26) § Standard GitHub-hosted runners for public repositories — "For public repositories, jobs using the workflow labels shown in the table below will run with the associated specifications." · § the same table, the row of x64 Linux with the label ubuntu-24.04 — "Linux" · "4" · "16 GB" · "x64" · "ubuntu-latest , ubuntu-24.04 , ubuntu-22.04 , ubuntu-26.04"; read 2026-12-29
+
+## npm-run-script-argument-quoting
+
+`@npmcli/promise-spawn` 9.0.1, with which npm 11.13.0 runs a package script and its arguments, adds an argument that holds a whitespace, a quotation mark, `$`, `&`, `;`, `|`, `(`, `)`, `<`, `>`, `*`, `?`, `#`, `~`, a backtick or a backslash to the script it gives `sh` in single quotes, and any other non-empty argument as it stands.
+
+- **Source:** https://raw.githubusercontent.com/npm/promise-spawn/86e51e76413d118397c75f2715ec1e0090a8cd3a/lib/escape.js § the function `sh` — “if (!/[\t\n\r "#$&'()*;<>?\\`|~]/.test(input)) {” · “return input” · “const result = `'${input.replace(/'/g, `'\\''`)}'`” · https://raw.githubusercontent.com/npm/promise-spawn/86e51e76413d118397c75f2715ec1e0090a8cd3a/lib/index.js § the function `spawnWithShell` — “script += ` ${escape.sh(arg)}`” · “realArgs.push('-c', script)”; read 2026-12-29
+
 ## docker-compose-down-volumes
 
 By default `docker compose down` removes the containers of the Compose file's services, the networks it defines and the default network, and no volume, and with `--volumes` it also removes the named volumes declared in the Compose file's `volumes` section and the anonymous volumes attached to containers, but never a volume defined as external.

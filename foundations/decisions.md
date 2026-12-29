@@ -15134,6 +15134,19 @@ The instrument makes a thing whose recipe names the furnace from the stock (D-47
 *Rationale:* A player can have a sword only from a map with a furnace, so a map before the first of them measured with one would count on a thing nobody could bring there, and on that first map a sword made for the character would take the place of the work it asks for.
 *Rejected:* unknown
 
+### D-1023 — How is the progression measurement of the balance instrument ordered on GitHub?
+
+The progression measurement of the balance instrument can be ordered by hand on GitHub. One machine counts a whole measurement, and its result comes back as a file.
+
+- **Scope:** agent-workflow, balance-tools
+- **Based on:** github-actions-public-runs-free · github-actions-public-linux-runner · github-actions-job-time-limit
+- **Relations:** none
+- **Verification:** invariants: measurement-workflow-input.
+- **Origin:** none
+
+*Rationale:* a long measurement on the computer where the work is made holds one of the places of the queue that the tests of other sessions wait for, and on a machine of GitHub it holds none and costs nothing in a public repository. One machine leaves the instrument as it is: it measures the maps one after another, since each takes what the maps before it gave. Accepted with it: a measurement there takes no saved result, since the saved results lie on the computer. The answers on the one machine and on what can be ordered are those of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* a rebuild of the instrument so that it counts on several machines — a large task, with the risk that the result silently starts to differ; two ready buttons alone, for the quick and for the full measurement of every map — the short measurement of changed maps, the most frequent one, stays on the computer; every command of the instrument — the check of maps from trial files would not work anyway, since those files lie outside git.
+
 ## Judging a program
 
 How the game judges a program on fixed seeds of a map before an earning loop, and what it remembers of a judging and where.
