@@ -419,6 +419,37 @@
   color: var(--text);
 }
 
+/*
+ * What a waiting character waits for (D-244): a line for each thing in `text`, in `warning` where nobody makes
+ * or brings it, with the sentence on the camp's use under it in `text-secondary` at the detail size. A long
+ * line breaks inside the card.
+ */
+.team-member-waited {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-member-waited li {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.team-member-waited li.warning {
+  color: var(--warning);
+}
+
+.team-member-waited-hint {
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
 .team-member-stopped {
   margin: 0;
   font-size: var(--font-size-detail);

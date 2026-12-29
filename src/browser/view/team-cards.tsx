@@ -1,10 +1,10 @@
 /**
  * The cards of the tab „Drużyna” of Siedziba (D-280, D-446, D-447, D-39, D-246, D-44, D-51, D-52): the card
- * of a character, with its picture and name, the dot and the line of what it does, the lines of the report
- * in it and, at its foot, the button that fits its state; and the tile „+ nowa postać” that ends the cards
+ * of a character, with its picture and name, the dot and the line of what it does, at a waiting character
+ * the lines of what it waits for, the lines of the report in it and, at its foot, the button that fits its state; and the tile „+ nowa postać” that ends the cards
  * and opens the field of a new name in its place. The screen, `headquarters.tsx`, places them in its grid
  * and holds the plaque of the resurrection above them. The texts come from the pure functions of
- * `team-lines.ts`, `character-status.ts` and `away-report.ts`, and every name of the game's content from
+ * `team-lines.ts`, `waiting-lines.ts`, `character-status.ts` and `away-report.ts`, and every name of the game's content from
  * the data. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
@@ -26,6 +26,7 @@ import { ReactTextField } from "./controls/react-text-field.js";
 import { screenAddress } from "./screen-address.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
+import { waitedLines, waitingLoopLine } from "./waiting-lines.js";
 
 /** The message under the name field when the name typed is empty once trimmed. */
 export const EMPTY_NAME_MESSAGE = "Wpisz imię postaci.";
@@ -44,6 +45,8 @@ function ArchetypeIcon({ icon }: { icon: string }) {
 type CardProps = {
   character: Character;
   state: GameState;
+  /** The real moment of the clock's last reading, to which the time waited counts (D-244). */
+  nowMs: number;
   /** The card carries the mark of „Wybierz mapę →” for the step of the first visit (D-482). */
   pickMark?: boolean;
   onStop: (characterId: CharacterId) => void;
@@ -62,15 +65,20 @@ type PartProps = {
  * of `campLine` for a character in the camp („W obozie”, followed by the action under way, the thing being
  * made, the reason the work stands, or hunger alone), „Przejście: …” or the line of its earning loop — with
  * „Zatrzymaj” under the line of an earning loop. A character whose loop waits is in the camp and has both:
- * the line of the loop and, under it and „Zatrzymaj”, the camp line. The dot stands in `positive` while
+ * the line of the loop with the time waited and, under it and „Zatrzymaj”, the lines of what it waits for
+ * (D-244) and the camp line. The dot stands in `positive` while
  * the character is not in the camp, and hides from a reader of the screen, since the line names the state.
  */
 function CardStatus({
   character,
   state,
+  nowMs,
   name,
   onStop,
-}: PartProps & { onStop: (characterId: CharacterId) => void }) {
+}: PartProps & {
+  nowMs: number;
+  onStop: (characterId: CharacterId) => void;
+}) {
   const stop = useRef<HTMLButtonElement>(null);
   const status = statusLine(state, character.id);
   const loop = state.loops[character.id];
@@ -88,7 +96,9 @@ function CardStatus({
         </span>
         {campLineUnderLoop ? null : stateLine}
         {loop === undefined ? null : (
-          <p className="team-member-loop">{loopLine(loop)}</p>
+          <p className="team-member-loop">
+            {waitingLoopLine(loop, nowMs) ?? loopLine(loop)}
+          </p>
         )}
       </div>
       {loop === undefined ? null : (
@@ -105,6 +115,7 @@ function CardStatus({
           }}
         />
       )}
+      <CardWaited state={state} characterId={character.id} />
       {campLineUnderLoop ? stateLine : null}
       {stoppedPractice === undefined ? null : (
         <p className="team-member-stopped">
@@ -112,6 +123,30 @@ function CardStatus({
         </p>
       )}
     </div>
+  );
+}
+
+/** What a waiting character waits for, a line for each thing with the hint on the camp's use (D-244). */
+function CardWaited({
+  state,
+  characterId,
+}: {
+  state: GameState;
+  characterId: CharacterId;
+}) {
+  const lines = waitedLines(state, characterId);
+  if (lines.length === 0) return null;
+  return (
+    <ul className="team-member-waited">
+      {lines.map(({ text, warning, hint }) => (
+        <li key={text} className={warning ? "warning" : undefined}>
+          <span className="team-member-waited-thing">{text}</span>
+          {hint === null ? null : (
+            <span className="team-member-waited-hint">{hint}</span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -199,6 +234,7 @@ function CardFoot({
 export function TeamCard({
   character,
   state,
+  nowMs,
   pickMark = false,
   onStop,
   onTake,
@@ -243,6 +279,7 @@ export function TeamCard({
       <CardStatus
         character={character}
         state={state}
+        nowMs={nowMs}
         name={name}
         onStop={onStop}
       />

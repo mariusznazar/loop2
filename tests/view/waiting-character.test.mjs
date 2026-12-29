@@ -136,7 +136,7 @@ test("the card of a waiting character has no green frame and no „Wybierz mapę
       const card = document.querySelector(".team-member");
       assert.equal(card.classList.contains("active"), false);
       assert.deepEqual(texts(document, ".team-member-loop"), [
-        "Pętla: Las · czeka na komplet",
+        "Pętla: Las · czeka na komplet od 0 min · domknięte 0",
       ]);
       assert.deepEqual(texts(document, ".team-member-state"), [
         "W obozie · robi: sznury",
