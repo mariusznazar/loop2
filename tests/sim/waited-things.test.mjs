@@ -262,3 +262,35 @@ test("the camp's use is said only while „zostaw co najmniej” is below the nu
   assert.equal(hint(9), true);
   assert.equal(hint(10), false);
 });
+
+// Catches any rule that names the thing, or any rule of making, taken for the making of the thing.
+test("a character at the camp makes a thing only by the rule that makes that very thing", () => {
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz” of it"
+  const take = [entry("stick", 2), entry("berry", 10)];
+  const rules = [
+    eat("berry"),
+    rule({ kind: "feedCampfire", item: "stick" }),
+    craft("rope"),
+  ];
+  const state = team([{ loop: waiting({ take }) }, { rules }]);
+  assert.deepEqual(
+    waitedThings(state, 1).map(({ item, makers }) => [item, makers]),
+    [
+      ["stick", []],
+      ["berry", []],
+    ],
+  );
+});
+
+// Catches the rule of eating passed over where nobody at the camp eats by itself.
+test("a rule of eating of a camp program uses the food it names", () => {
+  // decision: D-244 "The camp uses a thing that a rule of a character at the camp takes from the chest or wears out"
+  const take = [entry("berry", 10)];
+  const hint = (rules) =>
+    waitedThings(
+      team([{ loop: waiting({ take }), rules: [craft("rope")] }, { rules }]),
+      1,
+    )[0].hintLeave;
+  assert.equal(hint([craft("rope")]), false, "precondition");
+  assert.equal(hint([eat("berry")]), true);
+});

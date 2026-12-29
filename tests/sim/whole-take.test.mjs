@@ -200,3 +200,15 @@ test("„Restart” cuts the whole set by the backpack the next map run starts w
   sent.run.character.gear.back = "hideCarrier";
   assertRefused(restart(sent), sent);
 });
+
+test("„Restart” cuts the whole set by the backpack of the map run's own character, wherever it stands in the team", () => {
+  // decision: D-179 "„Restart” of a program with „Czekaj na komplet” asks for the whole set as a manual entry does"
+  const take = [entry("berry", 20)];
+  const team = createCharacter(game({ berry: 40 }, { take }), "Bo").state;
+  const sent = send(team, { mapId: "forest", characterId: 2 }, 23).state;
+  assert.equal(sent.run.character.id, 2, "precondition");
+  // Enough for the 15 of the first character, short of the 20 the second asks for with its „Plecy”.
+  sent.team.chest.pieces.berry = 19;
+  sent.run.character.gear.back = "hideCarrier";
+  assertRefused(restart(sent), sent);
+});
