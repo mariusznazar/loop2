@@ -24,6 +24,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 
 | File | Status | Decision |
 | --- | --- | --- |
+| `src/browser/sim/action-kinds.ts` | copy | — |
 | `src/browser/sim/action-price.ts` | copy | — |
 | `src/browser/sim/action-targets.ts` | copy | — |
 | `src/browser/sim/activity-start.ts` | copy | — |

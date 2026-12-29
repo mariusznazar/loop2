@@ -5,6 +5,7 @@
  * only then the pieces of the dish. Pure: nothing here draws or changes the run, except the functions
  * that name what a start or a landing changes, which the run applies.
  */
+import type { ActionsWith } from "./action-kinds.js";
 import { backpackRoom, holds, lacking } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
@@ -20,8 +21,14 @@ type CookingState = Pick<MapRun, "mapId" | "campfires" | "character">;
 /** The part of a map run a finished cooking changes: the character and the cooking generator. */
 export type CookingLanding = Pick<MapRun, "character" | "cookingRandom">;
 
-/** The actions that cook a dish: „Ugotuj” and „Ugotuj garnek”. */
-export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
+/** The actions that cook a dish, those whose target is a dish: „Ugotuj” and „Ugotuj garnek”. */
+export type CookingAction = ActionsWith<{ itemTargets: { property: "dish" } }>;
+
+/** Whether the action cooks, as the target its row names says. */
+export function cooksDish(action: Action): action is CookingAction {
+  const { itemTargets }: ActionDef = ACTIONS[action.kind];
+  return itemTargets?.property === "dish";
+}
 
 /**
  * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
@@ -32,7 +39,7 @@ export function cookingPieces(
   dish: ItemId,
 ): { item: ItemId; count: number } {
   const row = ITEMS[dish].dish!;
-  const { portions } = (ACTIONS[kind] as ActionDef).cooks!;
+  const { portions } = ACTIONS[kind].cooks;
   return { item: row.of.item, count: row.of.count * portions };
 }
 
@@ -93,8 +100,7 @@ export function campfiresStarted(
   run: CookingState,
   action: Action,
 ): MapRun["campfires"] {
-  if (action.kind !== "cookDish" && action.kind !== "cookPot")
-    return run.campfires;
+  if (!cooksDish(action)) return run.campfires;
   const fire = campfireHere(run);
   if (fire === undefined || fire.minutesLeft > 0) return run.campfires;
   return run.campfires.map((campfire) =>
@@ -118,7 +124,7 @@ export function cookingLanded<T extends CookingLanding>(
   const { character } = state;
   const need = cookingPieces(action.kind, action.item);
   if (!holds(character.backpack, need)) return null;
-  const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
+  const { portions } = ACTIONS[action.kind].cooks;
   const chance = skillBonus(skills, "extraPortion");
   let made = portions;
   let cookingRandom = state.cookingRandom;
