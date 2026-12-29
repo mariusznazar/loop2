@@ -1,10 +1,15 @@
 // The window „Autorzy grafiki” in a real browser, in both layouts: „✕” stands clear of the text of
-// the list wherever the list is scrolled. Only a browser lays the text out under the button.
+// the list wherever the list is scrolled. Only a browser lays the text out under the button. The credits
+// are few, so the list fits the window of a usual screen whole, and the page area here is a low one, as
+// that of a browser made low, in which the list scrolls.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { knownTeam } from "./known-game.mjs";
 import { LAYOUTS, openGame, settled, withLocalGame } from "./local-game.mjs";
 import { SCREENS } from "./screens.mjs";
+
+/** The height of the page area in px: low enough that the list of credits scrolls in both layouts. */
+const LOW_HEIGHT = 180;
 
 let player;
 const game = withLocalGame(async () => {
@@ -68,6 +73,8 @@ for (const layout of Object.keys(LAYOUTS))
   test(`the ✕ of „Autorzy grafiki” lies on no text of the list at its start, middle and end, ${layout} layout`, async () => {
     // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it"
     await game.onPage({ layout, player }, async ({ page }) => {
+      const { width } = LAYOUTS[layout].viewport;
+      await page.setViewportSize({ width, height: LOW_HEIGHT });
       await openGame(page, game.origin(), SCREENS.headquarters);
       const link = page
         .getByRole("button", { name: "Autorzy grafiki" })
