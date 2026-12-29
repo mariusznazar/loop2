@@ -1,0 +1,377 @@
+heavy: start after 0 s
+✔ the register, the data and the former names agree (2.7662ms)
+✔ the register holds every identifier of the data, and each of them answers itself (1.5006ms)
+✔ the removed tree of simple tools and its branch answer with the names the player read (0.3023ms)
+✔ the stock from a number up answers as „Zapas” in the direction „co najmniej” (0.1986ms)
+✔ control: a removal with no row fails, naming the identifier (0.836ms)
+✔ control: an identifier of the data that the register lacks fails (0.2947ms)
+✔ control: a row for an identifier still in the data, or missing from the register, fails (0.354ms)
+✔ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.384ms)
+✔ control: a chain that ends in the data or in a removal passes (1.1339ms)
+✔ the lookup answers today's identifier, as the data holds it (0.2668ms)
+✔ the lookup answers a removed identifier with its former name (0.3161ms)
+✔ the lookup follows became rows to today's identifier, through a chain (0.1622ms)
+✔ the lookup answers a successor with the direction its row names (0.1365ms)
+✔ the lookup combines the directions of a chain of became rows (0.4396ms)
+✔ the lookup answers the former name of a removal that a became row points to (0.284ms)
+✔ the lookup answers an identifier with no row with the raw identifier as the name (0.187ms)
+✔ the lookup answers an unknown identifier that a became row points to with that identifier (0.1596ms)
+✔ the lookup ends on a circle of became rows (0.1955ms)
+✔ the lookup reads own keys only, so an inherited name is no identifier (0.2111ms)
+✔ the lookup keeps the catalogues apart (0.1771ms)
+✖ „Zapas” writes the gathering of a thing of the ground and otherwise opens the group that fits the thing (53.5616ms)
+✔ an action the player could not pick now is not written and its group opens (103.676ms)
+✔ in a rule just added each pick in the condition writes its action in the same edit, and the pick of the action stays folded (programs) (424.3479ms)
+✔ in a rule just added each pick in the condition writes its action in the same edit, and the pick of the action stays folded (run) (366.7932ms)
+✔ the pick of the action opens on the group the condition suggests, and a condition that suggests nothing leaves it (691.0722ms)
+✔ an action the player picks starts from the thing of the condition, and no later pick in the condition changes it (353.3726ms)
+✔ the action the rule holds starts from the thing of the condition too, and so does an action clicked after another thing was picked (175.7016ms)
+✔ a pick of the action the rule already holds, or of its thing, ends the suggestions too (319.473ms)
+✔ of several conditions the one changed last decides, and the deletion of one changes neither the action nor the group (313.1655ms)
+✔ an action clicked after the condition changed last is deleted still starts from the thing of that condition (247.3117ms)
+✔ an action with a target on the map, clicked after a condition on a thing that lies on no map, starts from the first of its targets (programs) (266.4541ms)
+✔ an action with a target on the map, clicked after a condition on a thing that lies on no map, starts from the first of its targets (run) (470.4982ms)
+✔ a rule opened again, an old one, a moved one, a copied one and the condition of a group take no suggestion (703.7321ms)
+✔ groups append with monotonic numbers through rename and deletion, including the last group (7.179ms)
+✔ group conditions offer the same kinds and editable fields while preserving rules and counts (4.3236ms)
+✔ native drop targets place a rule before the target after removal, or append to a group (1.6714ms)
+✔ importing the editor touches no DOM: Node has no document and the import succeeded (0.1796ms)
+✔ the number field: empty or not a number keeps the previous value and commits nothing (0.3296ms)
+✔ the number field: a number is rounded to a whole number and committed when it differs (0.2486ms)
+✔ the number field: a number is clamped to the data's range 0–50 (0.3117ms)
+✔ the number field: the same value after rounding or clamping is written back but not committed (0.4145ms)
+✔ the number field: a temperature is rounded to the step of 0.1 and kept as the decimal the check keeps (1.1228ms)
+✔ the number field: a temperature is clamped to 30.0–37.0 (0.4466ms)
+✔ „Dodaj regułę” appends a fresh „Zawsze → Eksploruj” to the named group (0.363ms)
+✔ „Usuń” removes the rule at its position without reassigning identities (0.2626ms)
+✔ switching the condition to „Tu leży mniej niż” takes the map's first resource and the data's default N (0.2679ms)
+✔ switching the condition to a new kind puts in the kind's default number, and Patyk for „Zapas poniżej” (0.3211ms)
+✔ „Zapas poniżej” offers every item of the data, and its item and number can be chosen (0.2536ms)
+✔ the number of the body's and the campfire's conditions can be chosen; „Ognisko tutaj” takes none (0.2174ms)
+✔ switching the condition to „Zawsze” drops its resource and number; the same kind commits nothing (0.1479ms)
+✔ switching the action to „Idź” takes the map's first resource; other kinds carry none (0.3573ms)
+✔ switching the action to „Zbierz” takes the map's first resource, and its resource can be chosen (0.5585ms)
+✔ „Idź — ognisko” and the actions of the campfire that name nothing are offered without a target (0.3398ms)
+✔ „Zjedz”, „Zasil” and „Zapal” are offered with one of their targets, and with none while the items offer none (0.3781ms)
+✔ choosing a resource or a number changes only that rule; the same choice commits nothing (0.2924ms)
+✔ the resource lists offer the resources of every map before sending and the run's map's during a run, in order (17.7181ms)
+✔ the offer is the repertoire: a new game offers „Eksploruj” and no resource and no item, the first chill adds „Wędruj” (2.9737ms)
+✔ target lists follow the Understanding's items: resources of the shown map in the map's order, backpack items in the data's order, the campfire in neither (0.4866ms)
+✔ a condition switching to „Zapas poniżej” takes the first of the offered items where Patyk is not among them; with none offered nothing is committed (0.2002ms)
+✔ „Zapas poniżej” starts with Patyk wherever Patyk stands among the offered items, and with the first offered item where Patyk is not offered (0.2337ms)
+✖ every program the editor builds passes setProgram, before sending and during a run (2.5335ms)
+✔ rule edits preserve other groups, group boundaries and identities (1.1777ms)
+✖ the actions of the pick stand in seven named groups, in the order of D-290, the combat ones picked outside combat (9.0208ms)
+✔ the conditions of the pick stand in four named groups, in the order of D-290 (1.8462ms)
+✔ a group holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone (1.2723ms)
+✔ every action names one of the seven groups and every condition one of the four named groups of the data (0.4014ms)
+✔ a branch action known and not bought stands greyed: „gałąź niewykupiona” in a map run, „wybierzesz w przejściu…” with none (44.6454ms)
+✔ „Idź”, „Zbierz”, „Obchód”, „Tu leży” and „Zapas” with no target to name stand greyed: „nie znasz jeszcze celu” (28.142ms)
+✔ „Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” until the Understanding holds an item each takes as its target (91.1976ms)
+✖ a known resource the map of the map run lacks stands greyed: „nie ma go na tej mapie”; with no map run every known resource may be picked (9.7654ms)
+✔ a target is picked from the resources of the Understanding alone, and an action with no target has no target field (0.7232ms)
+✔ the pick of the target of „Wytwórz” and „Opatrz” holds the bandage by its name with its price in brackets, and no resource (3.8082ms)
+✔ the time of one making comes from the recipe of its target, the minutes of „Opatrz” are its own, and neither verb has a price or a time of the bare verb (2.0435ms)
+✔ during a map run the time of a making follows „Sprawne ręce” of the tree the item belongs to: the club by the weapons' tree, the rope by the tools' tree, the bandage by none (3.3195ms)
+✔ the sentence of a rule's row names the verb and its target, with no price and no time (0.7358ms)
+✔ the action field shows the verb, its target and its price; an action with no target shows its cell (0.6511ms)
+✔ picking the verb takes the first known target, picking a target changes the rule (0.6209ms)
+✔ a second item with a recipe and a healing property becomes a target of both verbs in the editor, and moss of neither, by a change of the data alone (8.0607ms)
+✔ a value the rule holds outside the pick stands chosen and greyed: with its reason where one fits, with none where none does (16.1689ms)
+✔ the offer follows the character of the map run: a bought branch opens its action in the pick (29.0193ms)
+✔ a „Obchód” with no target to name and its branch bought stands greyed „nie znasz jeszcze celu” (14.088ms)
+✔ the time of one execution: minutes from the data, „tura” in combat, a movement's step in a map run and nothing outside one (1.6833ms)
+✔ the price of an action: the pieces it uses up, then nature energy, each name in the form its count takes (0.2907ms)
+✔ an action that uses up nothing has no price: a strike leaves its stick in the backpack, and walking, gathering and combat take nothing (0.2477ms)
+✔ the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's (1.7882ms)
+✖ the pick of the target of „Zjedz”, „Zasil” and „Zapal” names each target with its price, and the verb names none (0.9003ms)
+✔ every resource of the data has the forms of its name that its count takes in a price (0.4918ms)
+✔ a cell of the action pick carries its price in brackets after its name, a greyed cell too, and the sentence of a rule's row never does (21.8867ms)
+✔ a rule is numbered by its group and its place in it, a group by its place in the program (0.2018ms)
+✔ a row reads as a sentence: the condition with its number and target, then the action with its target (0.3178ms)
+✔ a number with a fraction stands in the sentence of a rule and of a group with a decimal comma, a whole one without it (0.5411ms)
+✔ a group's summary: its name, condition, number of rules and the sum of their counts where counts stand (0.4314ms)
+✔ a rule group is dropped before another group or at the end, and a drop that changes nothing commits nothing (0.7702ms)
+✔ a rule dropped on a folded group, which shows no rule to go before, lands at the group's end (0.2638ms)
+✔ the editing of a rule and of a group opens with no pick open (256.341ms)
+✔ a click on the row of a condition unfolds under it the names of the four groups over the cells of the group the rule holds, its number and target where it has them, and „Gotowe z warunkiem” (274.1175ms)
+✔ the open pick of conditions holds no field over the conditions, no row „ostatnio” and no current value (140.1038ms)
+✔ a click on the name of a group shows its cells and changes no rule, and a pick of a cell changes the rule at once and moves to no other field (76.4157ms)
+✔ a click on the row of the action unfolds under it step „1 Czynność” with the names of the seven groups over the cells of the group of the action, and step „2” under the question of the data only where the action takes a target (103.4896ms)
+✔ the seven groups of the pick of an action hold the actions of D-290 in its order, with the price in brackets at the cells whose price the action has, and the time beside the cell (173.6516ms)
+✔ a pick of an action sets its first target at once, step „2” appears under it and the focus moves to no other field (206.1923ms)
+✔ one pick stands open at a time, and a second click on its row, „Gotowe z warunkiem” or „Gotowe z czynnością” folds it (246.3314ms)
+✔ a pick of the value the rule holds commits nothing and moves to no other field (92.506ms)
+✔ Enter or leaving the field confirms the number, Escape in it confirms it before the editing closes, and none of them moves to another field (80.4355ms)
+✔ the arrow keys go over the cells of a grid, a greyed one included, and Enter and a click on a greyed cell do nothing (248.0492ms)
+✔ in a map run the targets of „Idź”, „Zbierz”, „Obchód” and „Wyczuj” that may be picked carry „leży na tej mapie”, a greyed one none (293.7137ms)
+✔ in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” none (1120.2144ms)
+✔ outside a map run no target carries a note, and in a map run the notes stand with the switch „Objaśnienia” on and off, under the description where it stands (202.4408ms)
+✔ a cell that may not be picked stands greyed with its reason: „robi to rzemieślnik” in a map run of a mage, „wybierzesz w przejściu postaci, która ją kupiła” outside one (127.5166ms)
+✔ „+ reguła” opens the editing of the new rule with the pick of its condition open, „Zawsze” standing there (55.6341ms)
+✔ a click on the row of a rule opens its editing with no pick open (31.4464ms)
+✔ the conditions stand in four named groups, in the order of the data (7.2725ms)
+✔ the group of the held condition is the one shown (2.2565ms)
+✔ the actions stand in seven named groups, in the order of the data (11.6748ms)
+✔ an action's cell carries its price in brackets and its time beside it (6.3986ms)
+✔ a kind of action that takes no target says so in the second step (1.0094ms)
+✔ outside a map run no target of an action carries a note (1.5232ms)
+✔ in a map run a target a seeking action may pick is noted as lying on the map (13.0452ms)
+✔ in a map run a target taken from the backpack is noted with the pieces held, or as waiting (35.5116ms)
+✔ in a map run a target of „Skrzesaj — {rzecz}” taken from the backpack is noted with the pieces held (3.2179ms)
+✔ the pick of an action names „Skrzesaj” and the two „Naostrz” and „Załataj” with their prices, and the bare cells with none (99.3298ms)
+✔ the price of „Skrzesaj — ognisko” falls to one use of the flint with „Sucha hubka”, and „Oszczędne krzesanie” leaves it as it is (24.629ms)
+✔ in a map run the time of „Skrzesaj” counts the bought ranks and the minutes of the first flint of the backpack, outside one it is the data's (82.423ms)
+✔ „Naostrz” and „Załataj” stand greyed with the branch's reason until the branch is bought, then with „nie znasz jeszcze celu” while no tool to sharpen is known; „Napraw” stands greyed with its branch's reason (54.3285ms)
+✔ the note under a target of „Skrzesaj — {rzecz}” reads the backpack, and „Naostrz” and „Załataj” targets carry no note (15.78ms)
+✔ a target of a striking action or a crafting action carries no note in a map run (61.9468ms)
+ℹ tests 126
+ℹ suites 0
+ℹ pass 121
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6682.7844
+
+✖ failing tests:
+
+test at tests\view\action-suggestion.test.mjs:76:1
+✖ „Zapas” writes the gathering of a thing of the ground and otherwise opens the group that fits the thing (53.5616ms)
+  Error: expected {"gather":["stick","berry","moss","fiber","stone","mushroom","herb"],"chip":["ore"],"crafting":["rope","club","bandage",, got {"gather":["stick","berry","moss","fiber","stone","mushroom","herb"],"crafting":["rope","club","bandage","driedBerry","f
+      at refuse (file:///tests/view/page-document.mjs:236:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:286:5)
+      at TestContext.<anonymous> (file:///tests/view/action-suggestion.test.mjs:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at tests\view\program-editor.test.mjs:849:1
+✖ every program the editor builds passes setProgram, before sending and during a run (2.5335ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'explore',
+      'wander',
+      'walkTo',
+      'walkToCampfire',
+  ...
+      'eat',
+  +   'cookDish',
+  +   'cookPot',
+      'strike',
+      'throwWeapon',
+      'kick',
+      'kickPaw',
+      'dodge',
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:869:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'explore',         'wander',          'walkTo',
+      'walkToCampfire',  'walkToFurnace',   'gather',
+      'patrol',          'chip',            'split',
+      'drop',            'craftCampfire',   'lightCampfire',
+      'lightItem',       'flintCampfire',   'flintItem',
+      'lanternCampfire', 'feedCampfire',    'lightFurnace',
+      'feedFurnace',     'rekindleFurnace', 'dismantleCampfire',
+      'eat',             'cookDish',        'cookPot',
+      'strike',          'throwWeapon',     'kick',
+      'kickPaw',         'dodge',           'spark',
+      'gust',            'gale',            'ember',
+      'frost',           'pressure',        'tend',
+      'equip',           'craft',           'repair',
+      'sharpen',         'patch',           'reforge',
+      'wrap',            'sense',           'summon',
+      'renew',           'greatRenewal',    'enchantFlame',
+      'enchantEmber',    'enchantFrost',    'enchantWarmth'
+    ],
+    expected: [
+      'explore',         'wander',          'walkTo',
+      'walkToCampfire',  'walkToFurnace',   'gather',
+      'patrol',          'chip',            'split',
+      'drop',            'craftCampfire',   'lightCampfire',
+      'lightItem',       'flintCampfire',   'flintItem',
+      'lanternCampfire', 'feedCampfire',    'lightFurnace',
+      'feedFurnace',     'rekindleFurnace', 'dismantleCampfire',
+      'eat',             'strike',          'throwWeapon',
+      'kick',            'kickPaw',         'dodge',
+      'spark',           'gust',            'gale',
+      'ember',           'frost',           'pressure',
+      'tend',            'equip',           'craft',
+      'repair',          'sharpen',         'patch',
+      'reforge',         'wrap',            'sense',
+      'summon',          'renew',           'greatRenewal',
+      'enchantFlame',    'enchantEmber',    'enchantFrost',
+      'enchantWarmth'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1161:1
+✖ the actions of the pick stand in seven named groups, in the order of D-290, the combat ones picked outside combat (9.0208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Ruch',
+        [
+          'Eksploruj',
+  ...
+          'Zjedz',
+  +       'Ugotuj',
+  +       'Ugotuj garnek'
+        ]
+      ],
+      [
+        'Walka',
+        [
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1170:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Ruch', [Array] ], [ 'Zbieranie', [Array] ], [ 'Ogień', [Array] ], [ 'Żywność', [Array] ], [ 'Walka', [Array] ], [ 'Wytwarzanie', [Array] ], [ 'Czary', [Array] ] ],
+    expected: [ [ 'Ruch', [Array] ], [ 'Zbieranie', [Array] ], [ 'Ogień', [Array] ], [ 'Żywność', [Array] ], [ 'Walka', [Array] ], [ 'Wytwarzanie', [Array] ], [ 'Czary', [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1410:1
+✖ a known resource the map of the map run lacks stands greyed: „nie ma go na tej mapie”; with no map run every known resource may be picked (9.7654ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Patyk',
+        false,
+        null
+  ...
+      [
+  +     'Zupa jagodowa',
+  +     false,
+  +     null
+  +   ],
+  +   [
+  +     'Gorący wywar z mchu',
+  +     false,
+  +     null
+  +   ],
+  +   [
+        'Szczapa',
+        false,
+        null
+      ],
+      [
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1458:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      [ 'Patyk', false, null ],              [ 'Jagoda', false, null ],
+      [ 'Mech', false, null ],               [ 'Włókno', false, null ],
+      [ 'Kamień', false, null ],             [ 'Sznur', false, null ],
+      [ 'Tłuk', false, null ],               [ 'Opatrunek', false, null ],
+      [ 'Suszona jagoda', false, null ],     [ 'Grzyb', false, null ],
+      [ 'Zupa jagodowa', false, null ],      [ 'Gorący wywar z mchu', false, null ],
+      [ 'Szczapa', false, null ],            [ 'Pochodnia', false, null ],
+      [ 'Zioło', false, null ],              [ 'Okład z ziół', false, null ],
+      [ 'Skóra wilka', false, null ],        [ 'Kieł wilka', false, null ],
+      [ 'Futro niedźwiedzia', false, null ], [ 'Kamienny nóż', false, null ],
+      [ 'Włócznia', false, null ],           [ 'Nóż z kła', false, null ],
+      [ 'Miecz', false, null ],              [ 'Czapka z włókna', false, null ],
+      [ 'Kaftan z włókna', false, null ],    [ 'Nogawice z włókna', false, null ],
+      [ 'Kaftan ze skóry', false, null ],    [ 'Kaftan z futra', false, null ],
+      [ 'Tarcza ze skóry', false, null ],    [ 'Napierśnik', false, null ],
+      [ 'Toporek', false, null ],            [ 'Krzesiwo', false, null ],
+      [ 'Latarenka', false, null ],          [ 'Ruda', false, null ],
+      [ 'Kilof', false, null ],              [ 'Żelazny kilof', false, null ],
+      [ 'Osełka', false, null ],             [ 'Nosidło ze skóry', false, null ]
+    ],
+    expected: [
+      [ 'Patyk', false, null ],              [ 'Jagoda', false, null ],
+      [ 'Mech', false, null ],               [ 'Włókno', false, null ],
+      [ 'Kamień', false, null ],             [ 'Sznur', false, null ],
+      [ 'Tłuk', false, null ],               [ 'Opatrunek', false, null ],
+      [ 'Suszona jagoda', false, null ],     [ 'Grzyb', false, null ],
+      [ 'Szczapa', false, null ],            [ 'Pochodnia', false, null ],
+      [ 'Zioło', false, null ],              [ 'Okład z ziół', false, null ],
+      [ 'Skóra wilka', false, null ],        [ 'Kieł wilka', false, null ],
+      [ 'Futro niedźwiedzia', false, null ], [ 'Kamienny nóż', false, null ],
+      [ 'Włócznia', false, null ],           [ 'Nóż z kła', false, null ],
+      [ 'Miecz', false, null ],              [ 'Czapka z włókna', false, null ],
+      [ 'Kaftan z włókna', false, null ],    [ 'Nogawice z włókna', false, null ],
+      [ 'Kaftan ze skóry', false, null ],    [ 'Kaftan z futra', false, null ],
+      [ 'Tarcza ze skóry', false, null ],    [ 'Napierśnik', false, null ],
+      [ 'Toporek', false, null ],            [ 'Krzesiwo', false, null ],
+      [ 'Latarenka', false, null ],          [ 'Ruda', false, null ],
+      [ 'Kilof', false, null ],              [ 'Żelazny kilof', false, null ],
+      [ 'Osełka', false, null ],             [ 'Nosidło ze skóry', false, null ]
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:2094:1
+✖ the pick of the target of „Zjedz”, „Zasil” and „Zapal” names each target with its price, and the verb names none (0.9003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Jagoda (1 jagoda)',
+        false
+      ],
+  ...
+      ],
+  +   [
+  +     'Zupa jagodowa (1 zupa jagodowa)',
+  +     false
+  +   ],
+  +   [
+  +     'Gorący wywar z mchu (1 gorący wywar z mchu)',
+  +     false
+  +   ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:2098:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Jagoda (1 jagoda)', false ], [ 'Suszona jagoda (1 suszona jagoda)', false ], [ 'Grzyb (1 grzyb)', false ], [ 'Zupa jagodowa (1 zupa jagodowa)', false ], [ 'Gorący wywar z mchu (1 gorący wywar z mchu)', false ] ],
+    expected: [ [ 'Jagoda (1 jagoda)', false ], [ 'Suszona jagoda (1 suszona jagoda)', false ], [ 'Grzyb (1 grzyb)', false ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

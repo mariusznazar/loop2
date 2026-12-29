@@ -1,0 +1,5 @@
+heavy: start after 0 s
+Checking formatting...
+[[33mwarn[39m] tests/sim/data.test.mjs
+[[33mwarn[39m] tests/sim/dish-condition.test.mjs
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.

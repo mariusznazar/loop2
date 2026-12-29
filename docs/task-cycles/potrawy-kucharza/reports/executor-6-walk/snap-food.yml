@@ -1,0 +1,90 @@
+### Page
+- Page URL: https://127.0.0.1:64570/#/programy
+- Page Title: Loop
+### Snapshot
+```yaml
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - navigation "Nawigacja" [ref=f1e4]:
+      - generic [ref=f1e5]: Loop
+      - generic [ref=f1e6]:
+        - link "Siedziba" [ref=f1e7] [cursor=pointer]:
+          - /url: "#/"
+        - link "Mapy" [ref=f1e8] [cursor=pointer]:
+          - /url: "#/mapy"
+        - link "Programy" [ref=f1e9] [cursor=pointer]:
+          - /url: "#/programy"
+        - link "Wiedza" [ref=f1e10] [cursor=pointer]:
+          - /url: "#/wiedza"
+      - button "Konto" [ref=f1e12] [cursor=pointer]
+  - main [ref=f1e13]:
+    - generic [ref=f1e255]:
+      - generic [ref=f1e257]:
+        - list "Programy" [ref=f1e258]:
+          - listitem [ref=f1e259]:
+            - link "Program" [ref=f1e260] [cursor=pointer]:
+              - /url: "#/programy/1"
+        - generic [ref=f1e261]:
+          - button "Nowy program" [ref=f1e262] [cursor=pointer]
+          - button "Kopiuj" [ref=f1e263] [cursor=pointer]
+          - button "Zmień nazwę" [ref=f1e264] [cursor=pointer]
+          - button "Usuń" [disabled] [ref=f1e265]
+      - generic [ref=f1e266]:
+        - heading "Program" [level=2] [ref=f1e267]
+        - button "Objaśnienia" [pressed] [ref=f1e268] [cursor=pointer]
+        - generic [ref=f1e271]:
+          - region "Plan wyprawy" [ref=f1e272]:
+            - generic [ref=f1e273] [cursor=pointer]:
+              - 'button "Plan wyprawy: pusty" [ref=f1e274]'
+              - 'heading "Plan wyprawy: pusty" [level=3] [ref=f1e277]'
+          - region "Grupa 1 „Grupa 1” › Reguła 1.1" [ref=f1e300]:
+            - generic [ref=f1e301]:
+              - button "← Program" [ref=f1e302] [cursor=pointer]
+              - generic [ref=f1e303]: Grupa 1 „Grupa 1” › Reguła 1.1
+            - paragraph [ref=f1e304]: "Gdy zawsze, postać robi: eksploruj."
+            - generic [ref=f1e305]:
+              - heading "Kiedy" [level=4] [ref=f1e306]
+              - generic [ref=f1e308]:
+                - generic [ref=f1e309]:
+                  - button "Zawsze" [ref=f1e311] [cursor=pointer]
+                  - 'button "Działania warunku: Zawsze" [ref=f1e326] [cursor=pointer]': ⋯
+                - generic [ref=f1e327]:
+                  - button "+ warunek" [ref=f1e328] [cursor=pointer]
+                  - button "+ nawias" [ref=f1e329] [cursor=pointer]
+            - generic [ref=f1e330]:
+              - heading "Co robi" [level=4] [ref=f1e331]
+              - generic [ref=f1e332]:
+                - generic [ref=f1e334]:
+                  - generic [ref=f1e335]:
+                    - 'button "Czynność: Eksploruj" [expanded] [pressed] [ref=f1e337] [cursor=pointer]': Eksploruj zwiń ▴
+                    - generic [ref=f1e338]: 20 min
+                  - paragraph [ref=f1e339]: Odkrywa kafelek, na którym stoi postać, i to, co na nim leży.
+                - generic [ref=f1e344]:
+                  - paragraph [ref=f1e345]: 1 Czynność
+                  - group "Grupy czynności" [ref=f1e346]:
+                    - button "Ruch" [ref=f1e347] [cursor=pointer]
+                    - button "Zbieranie" [ref=f1e348] [cursor=pointer]
+                    - button "Ogień" [ref=f1e349] [cursor=pointer]
+                    - button "Żywność" [active] [pressed] [ref=f1e350] [cursor=pointer]
+                    - button "Walka" [ref=f1e351] [cursor=pointer]
+                    - button "Wytwarzanie" [ref=f1e352] [cursor=pointer]
+                    - button "Czary" [ref=f1e353] [cursor=pointer]
+                  - group "Czynność" [ref=f1e364]:
+                    - generic [ref=f1e365]:
+                      - generic [ref=f1e366]:
+                        - button "Ugotuj" [ref=f1e367] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f1e370]: Gotuje na płonącym ognisku porcję potrawy, bez garnka.
+                        - generic [ref=f1e371]: 15 min
+                      - generic [ref=f1e372]:
+                        - button "Ugotuj garnek wybierzesz w przejściu postaci, która ją kupiła" [disabled] [ref=f1e373]:
+                          - generic [ref=f1e375]: Ugotuj garnek
+                          - generic [aria-hidden] [ref=f1e376]: Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.
+                          - generic [ref=f1e377]: wybierzesz w przejściu postaci, która ją kupiła
+                        - generic [ref=f1e378]: 25 min
+                  - paragraph [ref=f1e362]: Ta czynność nie potrzebuje celu.
+                  - button "Gotowe z czynnością" [ref=f1e363] [cursor=pointer]
+            - generic [ref=f1e340]:
+              - button "Usuń regułę" [ref=f1e341] [cursor=pointer]
+              - button "Kopiuj regułę" [ref=f1e342] [cursor=pointer]
+              - button "Gotowe" [ref=f1e343] [cursor=pointer]
+```

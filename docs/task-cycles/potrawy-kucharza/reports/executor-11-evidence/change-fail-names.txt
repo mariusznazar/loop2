@@ -1,0 +1,73 @@
+✖ a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads
+✖ a character whose number is the next character number is refused as shape, the rest of the document sound
+✖ a character with an entry has that entry
+✖ a character with no entry is fresh, its generators seeded from a camp seed of its own
+✖ a chest holding exactly its capacity loads, and one piece beyond it loads as it stands
+✖ a completion depositing exactly the planned counts loads
+✖ a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape
+✖ a count of ore from 1 up to the ores of the backpack loads and saves back as it stands
+✖ a count of ore that the backpack cannot hold is refused
+✖ a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back
+✖ a crafted document of the current version is refused whole as shape
+✖ a death that spent a use keeps the uses spent after it, from one up to the data's count, and each loads
+✖ a document at the edges of what the earning loops, the report and the save time admit loads
+✖ a document at the edges of what the gear admits loads
+✖ a document of the current version loads into the state it describes
+✖ a document of the current version with the furnaces of its map runs loads with them
+✖ a document whose character's archetype the data lacks is refused as archetype
+✖ a full camp loads as it stands
+✖ a furnace in the map run of an earning loop of a document with no manual map run is refused as shape
+✖ a game with no map run and no faults loads, a fault with no map run and no outing is refused as shape, and a mark with its outing loads
+✖ a map run ended in death whose mark disagrees with its map's being solved is refused as shape
+✖ a map run loads with no mark and no made piece
+✖ a map run moving the character to a neighbouring tile loads with the move
+✖ a map run of a map its character has completed comes back marked, and its completion with the empty deposit
+✖ a map run that ended comes back as it ended
+✖ a map run that goes on comes back paused, at its game minute, pace and carried real time
+✖ a map run with no key of made pieces is refused
+✖ a mark on a piece of the chest or of a character's gear is a foreign key
+✖ a mark that is not true is refused at every place of a map run that may hold one
+✖ a marked and counted manual run and loop load and save back as they stand
+✖ a new game has an extinguished campfire, nothing to leave, no entry and no line
+✖ a number of made pieces that the run cannot hold is refused
+✖ a program whose number is not below the next program number is refused as shape
+✖ a program whose rule group's name is no text is refused as shape
+✖ a record at the edges of what it admits loads
+✖ a satiety, an energy and a number to leave above the limits of the data load as they stand
+✖ a saved walk to the furnace holds the target tile of its step
+✖ a warm meal badly formed, or no field of it, is refused in the manual map run
+✖ a warm meal badly formed, or no field of it, is refused in the map run of an earning loop
+✖ a warm meal of any whole minutes from 1, or none, loads back in the manual map run
+✖ a warm meal of any whole minutes from 1, or none, loads back in the map run of an earning loop
+✖ a weapon enchanted in a map run without a blow is enchanted after the run ends, saved and loaded
+✖ an action under way that no camp program may hold loads as it stands
+✖ an error of the code in the load is no refusal: it leaves the load as the error it is
+✖ each older version of the saved game from 26 up has its own file of the test of the fields
+✖ each other stop and each cause of hunger loads as it stands
+✖ each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads
+✖ each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads
+✖ every field of a full document of the current version is carried or listed as skipped
+✖ failing tests:
+✖ the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its one point, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges
+✖ the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost
+✖ the current version is the one the document of the current version is written with
+✖ the document of the current version holds an Otulina of minutes and one of blows, the energy a fight left, a flight and a lost turn, and the load gives them back
+✖ the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back
+✖ the document of the current version holds the tree of „Opatrywanie małych ran”, its bought ranks and two turns of „Ucisk”, and the load gives them back
+✖ the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back
+✖ the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing
+✖ the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+✖ the load changes nothing passed to it, and the state it gives shares nothing with it
+✖ the load reads an enchantment wherever it reads a piece and refuses a wrong one
+✖ the load refuses a power on a shield, a tool and a flint
+✖ the load refuses whole as shape a camp that breaks any one of its rules
+✖ the load shares none of the earning loops, the stopped earning loops or the report with the document
+✖ the record loads back whole from a map run that goes on, one that died and one that completed
+✖ the register, the data and the former names agree
+✖ the saved document of a state is the current version beside a copy of the state, shared nowhere
+✖ the server's save of the current version loads into the game it holds, its revision left out
+✖ the team's moment of the next return below zero loads, as it is a safe integer of any sign
+✖ the team's uses spent load at their edges: none with no moment, and all of the data's three with one
+✖ two characters of one number are refused as shape, the rest of the document sound
+✖ „Ucisk” with the bandage stands in a rule of a program, a copy, a base and an earning loop's program, and loads
+✖ „Uderz” with the stick or the club stands in a rule of each place, „Napraw” with the club in each place and as an activity, and they load

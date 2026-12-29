@@ -1,0 +1,153 @@
+### Page
+- Page URL: https://127.0.0.1:64570/#/postac/2/przejscie
+- Page Title: Loop
+### Snapshot
+```yaml
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - navigation "Nawigacja" [ref=f1e4]:
+      - generic [ref=f1e5]: Loop
+      - generic [ref=f1e6]:
+        - link "Siedziba" [ref=f1e7] [cursor=pointer]:
+          - /url: "#/"
+        - link "Mapy" [ref=f1e8] [cursor=pointer]:
+          - /url: "#/mapy"
+        - link "Programy" [ref=f1e9] [cursor=pointer]:
+          - /url: "#/programy"
+        - link "Wiedza" [ref=f1e10] [cursor=pointer]:
+          - /url: "#/wiedza"
+      - button "Konto" [ref=f1e12] [cursor=pointer]
+  - main [ref=f1e13]:
+    - generic [ref=f1e698]:
+      - generic [ref=f1e699]:
+        - heading [level=2] [ref=f1e700]:
+          - link "← Kucharz" [ref=f1e701] [cursor=pointer]:
+            - /url: "#/postac/2"
+        - paragraph [ref=f1e702]: Skraj lasu
+        - paragraph [ref=f1e703]: Minuta 0 (pauza)
+        - paragraph [ref=f1e706]: Passa 0/480
+        - button "Wznów" [ref=f1e708] [cursor=pointer]: ▶︎ Wznów
+        - group "Tempo" [ref=f1e709]:
+          - button "1×" [pressed] [ref=f1e710] [cursor=pointer]
+          - button "2×" [ref=f1e711] [cursor=pointer]
+          - button "4×" [ref=f1e712] [cursor=pointer]
+          - button "8×" [ref=f1e713] [cursor=pointer]
+          - button "16×" [ref=f1e714] [cursor=pointer]
+        - button "Restart" [ref=f1e715] [cursor=pointer]
+        - button "Zakończ" [ref=f1e716] [cursor=pointer]
+      - generic [ref=f1e717]:
+        - generic [ref=f1e719]:
+          - generic [ref=f1e720]:
+            - generic [ref=f1e721]: Eksploruj
+            - generic [ref=f1e730]:
+              - generic [ref=f1e731]: Teraz
+              - generic [ref=f1e732]: Czeka — pauza
+            - generic [ref=f1e734] [cursor=pointer]:
+              - generic [ref=f1e735]: Potem
+              - generic [ref=f1e736]: Eksploruj
+              - generic [ref=f1e739]: reguła 1.1
+          - generic [ref=f1e741]:
+            - generic [ref=f1e742]:
+              - button "Temperatura 37,0 °C bez ognia 83 min" [ref=f1e743] [cursor=pointer]:
+                - generic [ref=f1e744]:
+                  - generic [ref=f1e745]: Temperatura
+                  - generic [ref=f1e746]: 37,0 °C
+                - generic [ref=f1e753]: bez ognia 83 min
+              - button "Sytość 100 % bez jedzenia 116 min" [ref=f1e754] [cursor=pointer]:
+                - generic [ref=f1e755]:
+                  - generic [ref=f1e756]: Sytość
+                  - generic [ref=f1e757]: 100 %
+                - generic [ref=f1e760]: bez jedzenia 116 min
+            - button "Zdrowie 100" [ref=f1e762] [cursor=pointer]:
+              - generic [ref=f1e763]:
+                - generic [ref=f1e764]: Zdrowie
+                - generic [ref=f1e765]: "100"
+        - generic [ref=f1e770]:
+          - generic [ref=f1e771]:
+            - generic [ref=f1e772]: "Program:"
+            - combobox "Program:" [ref=f1e773]:
+              - option "Program — niezapisane zmiany" [selected]
+          - generic [ref=f1e774]:
+            - button "Nowy program" [ref=f1e775] [cursor=pointer]
+            - button "Objaśnienia" [pressed] [ref=f1e776] [cursor=pointer]
+          - region "Grupa 1 „Grupa 1” › Reguła 1.2" [ref=f1e913]:
+            - generic [ref=f1e914]:
+              - button "← Program" [ref=f1e915] [cursor=pointer]
+              - generic [ref=f1e916]: Grupa 1 „Grupa 1” › Reguła 1.2
+            - paragraph [ref=f1e917]: "Gdy zawsze, postać robi: eksploruj."
+            - generic [ref=f1e918]:
+              - heading "Kiedy" [level=4] [ref=f1e919]
+              - generic [ref=f1e921]:
+                - generic [ref=f1e922]:
+                  - img "spełniony teraz" [ref=f1e923]: ✓
+                  - button "Zawsze" [ref=f1e925] [cursor=pointer]
+                  - 'button "Działania warunku: Zawsze" [ref=f1e940] [cursor=pointer]': ⋯
+                - generic [ref=f1e941]:
+                  - button "+ warunek" [ref=f1e942] [cursor=pointer]
+                  - button "+ nawias" [ref=f1e943] [cursor=pointer]
+            - generic [ref=f1e944]:
+              - heading "Co robi" [level=4] [ref=f1e945]
+              - generic [ref=f1e946]:
+                - generic [ref=f1e948]:
+                  - generic [ref=f1e949]:
+                    - 'button "Czynność: Eksploruj" [expanded] [pressed] [ref=f1e951] [cursor=pointer]': Eksploruj zwiń ▴
+                    - generic [ref=f1e952]: 20 min
+                  - paragraph [ref=f1e953]: Odkrywa kafelek, na którym stoi postać, i to, co na nim leży.
+                - generic [ref=f1e962]:
+                  - paragraph [ref=f1e963]: 1 Czynność
+                  - group "Grupy czynności" [ref=f1e964]:
+                    - button "Ruch" [ref=f1e965] [cursor=pointer]
+                    - button "Zbieranie" [ref=f1e966] [cursor=pointer]
+                    - button "Ogień" [ref=f1e967] [cursor=pointer]
+                    - button "Żywność" [active] [pressed] [ref=f1e968] [cursor=pointer]
+                    - button "Walka" [ref=f1e969] [cursor=pointer]
+                    - button "Wytwarzanie" [ref=f1e970] [cursor=pointer]
+                    - button "Czary" [ref=f1e971] [cursor=pointer]
+                  - group "Czynność" [ref=f1e982]:
+                    - generic [ref=f1e983]:
+                      - generic [ref=f1e984]:
+                        - button "Ugotuj" [ref=f1e985] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f1e988]: Gotuje na płonącym ognisku porcję potrawy, bez garnka.
+                        - generic [ref=f1e989]: 13 min
+                      - generic [ref=f1e990]:
+                        - button "Ugotuj garnek" [ref=f1e991] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f1e994]: Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.
+                        - generic [ref=f1e995]: 23 min
+                  - paragraph [ref=f1e980]: Ta czynność nie potrzebuje celu.
+                  - button "Gotowe z czynnością" [ref=f1e981] [cursor=pointer]
+            - generic [ref=f1e954]:
+              - paragraph [ref=f1e955]: Zmiana zeruje passę tego przejścia.
+              - button "Usuń regułę" [ref=f1e956] [cursor=pointer]
+              - button "Kopiuj regułę" [ref=f1e957] [cursor=pointer]
+              - button "Gotowe" [ref=f1e958] [cursor=pointer]
+        - generic [ref=f1e834]:
+          - generic [ref=f1e835]:
+            - heading "Plecak 0/15" [level=3] [ref=f1e836]
+            - heading "Wyposażenie" [level=3] [ref=f1e837]
+            - paragraph [ref=f1e838]: nic
+          - generic [ref=f1e839]:
+            - heading "Rysunek mapy" [level=3] [ref=f1e840]
+            - paragraph [ref=f1e875]: (1, 1)
+        - generic [ref=f1e876]:
+          - generic [ref=f1e878]:
+            - button "Kronika" [pressed] [ref=f1e879] [cursor=pointer]
+            - button "Teren tabela odkrytych kafelków" [ref=f1e880] [cursor=pointer]:
+              - text: Teren
+              - generic [ref=f1e881]: tabela odkrytych kafelków
+          - generic [ref=f1e882]:
+            - generic [ref=f1e883]:
+              - button "Wszystko" [pressed] [ref=f1e884] [cursor=pointer]
+              - button "Odkrycia" [ref=f1e885] [cursor=pointer]
+              - button "Czynności" [ref=f1e886] [cursor=pointer]
+              - button "Walka" [ref=f1e887] [cursor=pointer]
+              - button "Moje zmiany" [ref=f1e888] [cursor=pointer]
+              - button "Passa" [ref=f1e889] [cursor=pointer]
+              - button "Świat" [ref=f1e890] [cursor=pointer]
+            - list [ref=f1e891]:
+              - listitem [ref=f1e959]:
+                - generic [ref=f1e960]: "0"
+                - generic [ref=f1e961]: "Dodano regułę 1.2: Zawsze → Eksploruj"
+              - listitem [ref=f1e892]:
+                - generic [ref=f1e893]: "0"
+                - generic [ref=f1e894]: Eksploruj
+```

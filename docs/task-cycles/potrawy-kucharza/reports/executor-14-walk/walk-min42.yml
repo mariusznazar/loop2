@@ -1,0 +1,166 @@
+### Snapshot
+```yaml
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - navigation "Nawigacja" [ref=f1e4]:
+      - generic [ref=f1e5]: Loop
+      - generic [ref=f1e6]:
+        - link "Siedziba" [ref=f1e7] [cursor=pointer]:
+          - /url: "#/"
+        - link "Mapy" [ref=f1e8] [cursor=pointer]:
+          - /url: "#/mapy"
+        - link "Programy" [ref=f1e9] [cursor=pointer]:
+          - /url: "#/programy"
+        - link "Wiedza" [ref=f1e10] [cursor=pointer]:
+          - /url: "#/wiedza"
+      - button "Konto" [ref=f1e13] [cursor=pointer]
+  - main [ref=f1e14]:
+    - generic [ref=f1e79]:
+      - generic [ref=f1e80]:
+        - heading [level=2] [ref=f1e81]:
+          - link "← Kucharz" [ref=f1e82] [cursor=pointer]:
+            - /url: "#/postac/1"
+        - paragraph [ref=f1e83]: Skraj lasu
+        - paragraph [ref=f1e84]: Minuta 43
+        - paragraph [ref=f1e87]: Passa 43/480
+        - button "Pauza" [active] [ref=f1e298] [cursor=pointer]: ❚❚ Pauza
+        - group "Tempo" [ref=f1e90]:
+          - button "1×" [pressed] [ref=f1e91] [cursor=pointer]
+          - button "2×" [ref=f1e92] [cursor=pointer]
+          - button "4×" [ref=f1e93] [cursor=pointer]
+          - button "8×" [ref=f1e94] [cursor=pointer]
+          - button "16×" [ref=f1e95] [cursor=pointer]
+        - button "Restart" [ref=f1e96] [cursor=pointer]
+        - button "Zakończ" [ref=f1e97] [cursor=pointer]
+      - generic [ref=f1e98]:
+        - generic [ref=f1e100]:
+          - generic [ref=f1e101]:
+            - generic [ref=f1e111]:
+              - generic [ref=f1e112]: Teraz
+              - generic [ref=f1e113]: Czeka — żadna reguła nie pasuje
+            - generic [ref=f1e115]:
+              - generic [ref=f1e116]: Potem
+              - generic [ref=f1e117]: żadna reguła nie pasuje — postać stanie
+          - generic [ref=f1e122]:
+            - generic [ref=f1e123]:
+              - button "Temperatura 37,0 °C przy ogniu" [ref=f1e124] [cursor=pointer]:
+                - generic [ref=f1e125]:
+                  - generic [ref=f1e126]: Temperatura
+                  - generic [ref=f1e127]: 37,0 °C
+                - generic [ref=f1e134]: przy ogniu
+              - button "Sytość 99 % bez jedzenia 203 min" [ref=f1e324] [cursor=pointer]:
+                - generic [ref=f1e136]:
+                  - generic [ref=f1e137]: Sytość
+                  - generic [ref=f1e138]: 99 %
+                - generic [ref=f1e141]: bez jedzenia 203 min
+            - button "Zdrowie 100" [ref=f1e143] [cursor=pointer]:
+              - generic [ref=f1e144]:
+                - generic [ref=f1e145]: Zdrowie
+                - generic [ref=f1e146]: "100"
+        - generic [ref=f1e151]:
+          - generic [ref=f1e152]:
+            - generic [ref=f1e153]: "Program:"
+            - combobox "Program:" [ref=f1e154]:
+              - option "Program — niezapisane zmiany" [selected]
+          - generic [ref=f1e155]:
+            - button "Nowy program" [ref=f1e156] [cursor=pointer]
+            - button "Objaśnienia" [pressed] [ref=f1e157] [cursor=pointer]
+            - button "▶ Jak Kucharz wybiera" [ref=f1e160] [cursor=pointer]
+          - generic [ref=f1e161]:
+            - heading "Program" [level=2] [ref=f1e162]
+            - paragraph [ref=f1e163]: Niezapisane zmiany.
+            - generic [ref=f1e164]:
+              - button "Zapisz w programie" [ref=f1e165] [cursor=pointer]
+              - button "Zapisz jako nowy program" [ref=f1e166] [cursor=pointer]
+              - button "Porzuć zmiany" [ref=f1e167] [cursor=pointer]
+          - generic [ref=f1e169]:
+            - paragraph [ref=f1e171]: sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony
+            - generic [ref=f1e172]:
+              - generic [ref=f1e173]: teraz — ta czynność trwa
+              - generic [ref=f1e175]: warunek spełniony; tło — ta reguła wygrywa i będzie następna
+              - generic [ref=f1e177]: spełniony, ale nie może ruszyć
+              - generic [ref=f1e179]: warunek niespełniony
+            - generic [ref=f1e181]:
+              - generic [ref=f1e182]:
+                - button "Zwiń grupę" [expanded] [ref=f1e184] [cursor=pointer]
+                - generic [ref=f1e187]:
+                  - generic [ref=f1e188]: "1"
+                  - generic [ref=f1e189]:
+                    - generic [ref=f1e190]:
+                      - generic [ref=f1e191]: Grupa 1
+                      - generic [ref=f1e192]:
+                        - generic [ref=f1e193]: 2 reguły
+                        - generic [ref=f1e194]: ·Wykonano 3×
+                    - generic [ref=f1e195]: Zawsze
+              - list [ref=f1e196]:
+                - listitem [ref=f1e197]:
+                  - generic [ref=f1e198]:
+                    - generic [ref=f1e199]: "1.1"
+                    - generic [ref=f1e200]:
+                      - generic [ref=f1e201]: Zawsze
+                      - generic [ref=f1e202]:
+                        - generic [ref=f1e203]: →
+                        - generic [ref=f1e204]:
+                          - generic [ref=f1e205]: Ugotuj — Zupa jagodowa
+                          - generic [ref=f1e325]: brakuje 3 × jagoda
+                    - generic [ref=f1e207]:
+                      - generic [ref=f1e210]: 15 min
+                      - generic [ref=f1e211]: Wykonano 1×
+                - listitem [ref=f1e212]:
+                  - generic [ref=f1e213]:
+                    - generic [ref=f1e214]: "1.2"
+                    - generic [ref=f1e215]:
+                      - generic [ref=f1e216]: Zawsze
+                      - generic [ref=f1e217]:
+                        - generic [ref=f1e218]: →
+                        - generic [ref=f1e219]:
+                          - generic [ref=f1e220]: Zjedz — Zupa jagodowa
+                          - generic [ref=f1e326]: brakuje 1 × zupa jagodowa
+                    - generic [ref=f1e223]:
+                      - generic [ref=f1e224]: 5 min
+                      - generic [ref=f1e225]: Wykonano 2×
+              - button "+ reguła" [ref=f1e227] [cursor=pointer]
+            - button "+ grupa" [ref=f1e229] [cursor=pointer]
+        - generic [ref=f1e230]:
+          - generic [ref=f1e231]:
+            - heading "Plecak 0/15" [level=3] [ref=f1e327]
+            - heading "Wyposażenie" [level=3] [ref=f1e236]
+            - paragraph [ref=f1e237]: nic
+            - paragraph [ref=f1e319]: "Wprawa w tym przejściu: Jedzenie +2 · Gotowanie +2"
+          - generic [ref=f1e238]:
+            - heading "Rysunek mapy" [level=3] [ref=f1e239]
+            - paragraph [ref=f1e274]: (1, 1)
+        - generic [ref=f1e275]:
+          - generic [ref=f1e277]:
+            - button "Kronika" [pressed] [ref=f1e278] [cursor=pointer]
+            - button "Teren tabela odkrytych kafelków" [ref=f1e279] [cursor=pointer]:
+              - text: Teren
+              - generic [ref=f1e280]: tabela odkrytych kafelków
+          - generic [ref=f1e281]:
+            - generic [ref=f1e282]:
+              - button "Wszystko" [pressed] [ref=f1e283] [cursor=pointer]
+              - button "Odkrycia" [ref=f1e284] [cursor=pointer]
+              - button "Czynności" [ref=f1e285] [cursor=pointer]
+              - button "Walka" [ref=f1e286] [cursor=pointer]
+              - button "Moje zmiany" [ref=f1e287] [cursor=pointer]
+              - button "Passa" [ref=f1e288] [cursor=pointer]
+              - button "Świat" [ref=f1e289] [cursor=pointer]
+            - list [ref=f1e320]:
+              - listitem [ref=f1e328]:
+                - generic [ref=f1e329]: "40"
+                - generic [ref=f1e330]: Czeka — żadna reguła nie pasuje
+              - listitem [ref=f1e331]:
+                - generic [ref=f1e332]: "35"
+                - generic [ref=f1e333]: Zjedz — Zupa jagodowa
+              - listitem [ref=f1e334]:
+                - generic [ref=f1e335]: "30"
+                - generic [ref=f1e336]: Zjedz — Zupa jagodowa
+              - listitem [ref=f1e321]:
+                - generic [ref=f1e322]: "15"
+                - generic [ref=f1e323]: Ugotuj — Zupa jagodowa
+  - region "Podpowiedź" [ref=f1e291]:
+    - paragraph [ref=f1e292]: Podpowiedź
+    - heading "Niezapisane zmiany" [level=2] [ref=f1e293]
+    - paragraph [ref=f1e294]: Zmiana działa już w tym przejściu. Zapisany program zmieni się dopiero po „Zapisz w programie”.
+    - button "Rozumiem" [ref=f1e297] [cursor=pointer]
+```

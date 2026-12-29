@@ -1,0 +1,76 @@
+heavy: start after 33 s
+== none: exit 0, # pass 134, # fail 0
+
+== M1 an event dishReplaced when the time of a dish has passed: exit 1, # pass 15, # fail 1
+not ok 10 - a dish whose time passed is replaced by no event
+== M2 a reset that takes the characters drops every rule cookPot: exit 1, # pass 11, # fail 1
+not ok 10 - a reset that takes the branches leaves the rule „Ugotuj garnek” in its camp program, passed over
+== M3 the check of a stored camp program refuses dishBelow: exit 1, # pass 67, # fail 33
+not ok 3 - a document of the current version loads into the state it describes
+not ok 4 - a document of the current version with the furnaces of its map runs loads with them
+not ok 6 - the server's save of the current version loads into the game it holds, its revision left out
+not ok 7 - a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back
+not ok 8 - a map run that goes on comes back paused, at its game minute, pace and carried real time
+not ok 11 - a map run that ended comes back as it ended
+not ok 12 - a map run of a map its character has completed comes back marked, and its completion with the empty deposit
+not ok 13 - a map run moving the character to a neighbouring tile loads with the move
+not ok 14 - the load changes nothing passed to it, and the state it gives shares nothing with it
+not ok 15 - the team's moment of the next return below zero loads, as it is a safe integer of any sign
+not ok 16 - the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing
+not ok 59 - the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back
+not ok 60 - a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads
+not ok 61 - the document of the current version holds an Otulina of minutes and one of blows, the energy a fight left, a flight and a lost turn, and the load gives them back
+not ok 62 - the team's uses spent load at their edges: none with no moment, and all of the data's three with one
+not ok 63 - a death that spent a use keeps the uses spent after it, from one up to the data's count, and each loads
+not ok 66 - each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads
+not ok 67 - each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads
+not ok 68 - „Ucisk” with the bandage stands in a rule of a program, a copy, a base and an earning loop's program, and loads
+not ok 69 - „Uderz” with the stick or the club stands in a rule of each place, „Napraw” with the club in each place and as an activity, and they load
+not ok 72 - a document at the edges of what the gear admits loads
+not ok 73 - the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost
+not ok 74 - the document of the current version holds the tree of „Opatrywanie małych ran”, its bought ranks and two turns of „Ucisk”, and the load gives them back
+not ok 75 - the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back
+not ok 76 - the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its one point, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges
+not ok 77 - the record loads back whole from a map run that goes on, one that died and one that completed
+not ok 78 - a record at the edges of what it admits loads
+not ok 79 - a chest holding exactly its capacity loads, and one piece beyond it loads as it stands
+not ok 80 - a completion depositing exactly the planned counts loads
+not ok 81 - a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape
+not ok 88 - an error of the code in the load is no refusal: it leaves the load as the error it is
+not ok 89 - a document at the edges of what the earning loops, the report and the save time admit loads
+not ok 90 - the load shares none of the earning loops, the stopped earning loops or the report with the document
+== M4 the check of a stored camp program refuses cookPot: exit 1, # pass 67, # fail 33
+not ok 3 - a document of the current version loads into the state it describes
+not ok 4 - a document of the current version with the furnaces of its map runs loads with them
+not ok 6 - the server's save of the current version loads into the game it holds, its revision left out
+not ok 7 - a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back
+not ok 8 - a map run that goes on comes back paused, at its game minute, pace and carried real time
+not ok 11 - a map run that ended comes back as it ended
+not ok 12 - a map run of a map its character has completed comes back marked, and its completion with the empty deposit
+not ok 13 - a map run moving the character to a neighbouring tile loads with the move
+not ok 14 - the load changes nothing passed to it, and the state it gives shares nothing with it
+not ok 15 - the team's moment of the next return below zero loads, as it is a safe integer of any sign
+not ok 16 - the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing
+not ok 59 - the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back
+not ok 60 - a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads
+not ok 61 - the document of the current version holds an Otulina of minutes and one of blows, the energy a fight left, a flight and a lost turn, and the load gives them back
+not ok 62 - the team's uses spent load at their edges: none with no moment, and all of the data's three with one
+not ok 63 - a death that spent a use keeps the uses spent after it, from one up to the data's count, and each loads
+not ok 66 - each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads
+not ok 67 - each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads
+not ok 68 - „Ucisk” with the bandage stands in a rule of a program, a copy, a base and an earning loop's program, and loads
+not ok 69 - „Uderz” with the stick or the club stands in a rule of each place, „Napraw” with the club in each place and as an activity, and they load
+not ok 72 - a document at the edges of what the gear admits loads
+not ok 73 - the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost
+not ok 74 - the document of the current version holds the tree of „Opatrywanie małych ran”, its bought ranks and two turns of „Ucisk”, and the load gives them back
+not ok 75 - the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back
+not ok 76 - the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its one point, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges
+not ok 77 - the record loads back whole from a map run that goes on, one that died and one that completed
+not ok 78 - a record at the edges of what it admits loads
+not ok 79 - a chest holding exactly its capacity loads, and one piece beyond it loads as it stands
+not ok 80 - a completion depositing exactly the planned counts loads
+not ok 81 - a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape
+not ok 88 - an error of the code in the load is no refusal: it leaves the load as the error it is
+not ok 89 - a document at the edges of what the earning loops, the report and the save time admit loads
+not ok 90 - the load shares none of the earning loops, the stopped earning loops or the report with the document
+done

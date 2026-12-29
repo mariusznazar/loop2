@@ -1,0 +1,28 @@
+{
+ "dishes": [
+  "berrySoup",
+  "mossBrew"
+ ],
+ "dishBelow": {
+  "open": "food"
+ },
+ "dishAtLeast": null,
+ "items": {
+  "berrySoup": {
+   "below": {
+    "open": "food"
+   },
+   "atLeast": {
+    "open": "food"
+   }
+  },
+  "mossBrew": {
+   "below": {
+    "open": "food"
+   },
+   "atLeast": {
+    "open": "food"
+   }
+  }
+ }
+}
