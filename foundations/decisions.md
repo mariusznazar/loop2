@@ -13795,7 +13795,8 @@ In the phone layout there is no button and no window: the drawing of the map tak
 - **Relations:** derives from D-19 · derives from D-311 · derives from D-396 · derives from D-368
 - **Verification:** No invariant and no test checks the place and the look of the button and of the window,
   the sizes of the window and of the drawings in both layouts, the pace of the map run with the window
-  open, or that a discovery leaves it open. An agent compares a change with that part:
+  open, that a discovery leaves it open, or that a click outside it acts where it lands. An agent compares
+  a change with that part:
   - complies: at a page area of 1280 × 720 px the window of a map of 6 × 6 tiles showing the whole drawing
     and the line of the tile under the cursor with nothing to scroll, and at a page area 360 px wide the
     drawing as wide as the content of its card

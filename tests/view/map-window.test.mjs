@@ -161,6 +161,7 @@ const escape = (document) =>
 // Catches no button, a window without the drawing or with the focus left behind it, and a window
 // that pauses or does not follow the map run.
 test("„Powiększ” opens a window with the drawing of the same map, which takes the focus", async () => {
+  // decision: D-1100 "In the computer layout (D-396) a small button „Powiększ”, at the right of the heading „Rysunek mapy”"
   // decision: D-1100 "The map run goes on at its pace, and the drawing and the line in the window follow it and share one marked tile"
   await withPage(async (page) => {
     const game = await screenAt(page);
@@ -186,11 +187,17 @@ test("„Powiększ” opens a window with the drawing of the same map, which tak
       game.small().innerHTML,
       "the large drawing follows the map run",
     );
+    assert.equal(
+      game.line(),
+      game.element.querySelector(".world-map .tile-line").textContent,
+      "the line of the window follows it too",
+    );
   });
 });
 
 // Catches two marked tiles held apart, and a window without the line of the marked tile.
 test("a tile hovered or tapped in the window is marked on both drawings and its line stands in the window", async () => {
+  // decision: D-1100 "In the computer layout (D-396) a small button „Powiększ”, at the right of the heading „Rysunek mapy”"
   // decision: D-1100 "The map run goes on at its pace, and the drawing and the line in the window follow it and share one marked tile"
   await withPage(async (page) => {
     const game = await screenAt(page);

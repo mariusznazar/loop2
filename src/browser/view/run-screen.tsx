@@ -27,8 +27,8 @@
  * no map run of the game state by itself (D-281): it draws from a game state holding the map run it
  * is given, and hands the program panel that state. The program panel keeps its own root; the screen
  * puts its element into the program's area. The screen holds the keys of the hovered tile and of the
- * tapped one, which the drawing, the line under it and the table share as one marked tile, and takes
- * the tapped tile's mark off at a tap with a finger anywhere but on the drawing (D-19), and hands the events of each update to the world
+ * tapped one, which the drawings of the map, their lines and the table share as one marked tile, and
+ * takes the tapped tile's mark off at a tap with a finger anywhere but on a drawing (D-19), and hands the events of each update to the world
  * area for its scene (D-04). A click on „Teraz” or „Potem” in the world area asks the program panel
  * to scroll to the rule the row names (D-336). The screen tells the host of the scene whether the
  * end-of-run window covers it and gives the game view the host's word that an effect has ended.
@@ -324,7 +324,7 @@ function RunScreenView({
     if (covering) document.documentElement.scrollTop = 0;
   }, [covering]);
 
-  // A tap with a finger anywhere but on the drawing takes the tapped tile's mark off; a tap on the
+  // A tap with a finger anywhere but on a drawing takes the tapped tile's mark off; a tap on a
   // drawing is the drawing's, which moves the mark or, beside every tile, takes it off (D-19).
   useEffect(() => {
     const takeOff = (event: PointerEvent) => {
