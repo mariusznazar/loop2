@@ -922,6 +922,11 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
+A full measurement on GitHub took 59 min 27 s, the time of the measurement command, the build
+included, and the run of the workflow from its start to its end 60 min 19 s: measured once, on
+2026-12-29, on the game of the commit `03cca193`, 39 maps and 59 reference programs, on the 4 threads
+of the workflow. The quick measurement was not measured there.
+
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
 game now has 42 maps and 63 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
