@@ -189,7 +189,7 @@ test("the bought branch „Ostrzenie” of „Wytwarzanie narzędzi” is tier 4
   assert.deepEqual(branch.effect, { kind: "action", action: "sharpen" });
   assert.equal(
     branch.description,
-    "Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa.",
+    "Kamień lub użycie osełki cofa 10 użyć zużycia toporka, 20 kilofa i żelaznego kilofa.",
   );
   assert.deepEqual(
     SKILLS.toolCrafting.grownBy.filter((pair) => pair.action === "sharpen"),
