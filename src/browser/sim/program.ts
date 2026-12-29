@@ -5,6 +5,7 @@ import {
   holds,
   itemName,
   lacking,
+  lackingFirst,
   shortOfOne,
   unknownPlace,
 } from "./character.js";
@@ -504,15 +505,11 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "cookDish":
     case "cookPot":
       return cookingRefusal(run, action);
-    case "craft": {
-      const piece = ITEMS[action.item].recipe!.uses.find(
-        (use) => !holds(backpack, use),
-      );
+    case "craft":
       return (
         workplaceRefusal(run, action.item) ??
-        (piece === undefined ? null : lacking(backpack, piece))
+        lackingFirst(backpack, ITEMS[action.item].recipe!.uses)
       );
-    }
     case "tend":
       if (run.body.health >= BALANCE.body.startHealth) return "zdrowie pełne";
       return shortOfOne(backpack, action.item);

@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
 import { chestRefusal } from "../../dist/browser/sim/camp-pick.js";
+import {
+  lackingFirst,
+  newBackpack,
+  takenFrom,
+} from "../../dist/browser/sim/character.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 
@@ -14,6 +19,27 @@ const TWO_ENTRIES = [
 const store = (pieces, leaveAtLeast = {}) => ({
   chest: { pieces },
   leaveAtLeast,
+});
+
+test("a backpack short of a list of pieces names the first entry it lacks", () => {
+  const holding = (pieces) => ({ ...newBackpack(), ...pieces });
+  assert.equal(lackingFirst(holding({ berry: 2, moss: 3 }), TWO_ENTRIES), null);
+  assert.equal(lackingFirst(holding({}), TWO_ENTRIES), "brakuje 2 × jagoda");
+  assert.equal(
+    lackingFirst(holding({ berry: 2, moss: 1 }), TWO_ENTRIES),
+    "brakuje 2 × mech",
+  );
+});
+
+test("a list of pieces leaves the backpack whole or not at all", () => {
+  const holding = (pieces) => ({ ...newBackpack(), ...pieces });
+  const backpack = holding({ berry: 5, moss: 3, stick: 1 });
+  assert.deepEqual(
+    takenFrom(backpack, TWO_ENTRIES),
+    holding({ berry: 3, stick: 1 }),
+  );
+  assert.deepEqual(backpack, holding({ berry: 5, moss: 3, stick: 1 }));
+  assert.equal(takenFrom(holding({ berry: 5, moss: 2 }), TWO_ENTRIES), null);
 });
 
 test("the chest refuses a list of pieces by the first entry it lacks", () => {

@@ -3,6 +3,7 @@
 // `run.ts`, which reaches them only through `finishUse`.
 import type { CombatVerb, MoveAction } from "./action-kinds.js";
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
+import { takenFrom } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { FURNACE } from "./data/furnace.js";
@@ -403,15 +404,12 @@ function landUse<T extends Landing>(
     }
     case "craft": {
       const recipe = ITEMS[action.item].recipe;
-      if (!recipe || recipe.uses.some((use) => backpack[use.item] < use.count))
-        return state;
+      if (!recipe) return state;
+      const crafted = takenFrom(backpack, recipe.uses);
+      if (crafted === null) return state;
       // The minutes of the furnace are asked at the start alone: it may go out in this very minute.
       if (recipe.workplace !== undefined && furnaceHere(state) === undefined)
         return state;
-      const crafted = recipe.uses.reduce(
-        (kept, use) => without(kept, use.item, use.count),
-        backpack,
-      );
       const made = madeInBackpack(
         crafted,
         character.backpackPieces,

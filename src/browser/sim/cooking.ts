@@ -6,7 +6,7 @@
  * that name what a start or a landing changes, which the run applies.
  */
 import type { ActionsWith } from "./action-kinds.js";
-import { backpackRoom, holds, lacking } from "./character.js";
+import { backpackRoom, lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -81,12 +81,10 @@ export function cookingRefusal(
   const burning = (fire?.minutesLeft ?? 0) > 0;
   if (!burning && !servesOnEmbers(fire, cookingSkills(run)))
     return "tu nie płonie ognisko";
-  const missing = cookingPieces(action.kind, action.item).find(
-    (need) => !holds(run.character.backpack, need),
+  return lackingFirst(
+    run.character.backpack,
+    cookingPieces(action.kind, action.item),
   );
-  return missing === undefined
-    ? null
-    : lacking(run.character.backpack, missing);
 }
 
 /** The fire whose embers a cooking has just started on: they serve no other (D-1024). */
@@ -127,8 +125,11 @@ export function cookingLanded<T extends CookingLanding>(
   roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
 ): T | null {
   const { character } = state;
-  const needs = cookingPieces(action.kind, action.item);
-  if (!needs.every((need) => holds(character.backpack, need))) return null;
+  const backpack = takenFrom(
+    character.backpack,
+    cookingPieces(action.kind, action.item),
+  );
+  if (backpack === null) return null;
   const { portions } = ACTIONS[action.kind].cooks;
   const chance = skillBonus(skills, "extraPortion");
   let made = portions;
@@ -138,8 +139,6 @@ export function cookingLanded<T extends CookingLanding>(
     cookingRandom = draw.state;
     if (draw.value < chance) made += 1;
   }
-  const backpack = { ...character.backpack };
-  for (const { item, count } of needs) backpack[item] -= count;
   const taken = { ...character, backpack };
   const kept = Math.min(made, roomFor(taken));
   return {
