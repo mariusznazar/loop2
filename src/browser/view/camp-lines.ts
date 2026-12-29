@@ -52,9 +52,17 @@ export function campLine(state: GameState, characterId: CharacterId): string {
   return dish ? `${work} · ${dishWords(dish)}` : work;
 }
 
-/** The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1022). */
+/** The no-break space that joins the words of a fact, so that a narrow line never breaks inside it. */
+const NO_BREAK_SPACE = "\u00a0";
+
+/**
+ * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1022). The three
+ * words are joined by no-break spaces, so the fact breaks nowhere inside on a narrow screen.
+ */
 function dishWords(dish: WorkingDish): string {
-  return `${ITEMS[dish.item].dish!.note} ${dish.minutesLeft} min`;
+  return [ITEMS[dish.item].dish!.note, dish.minutesLeft, "min"].join(
+    NO_BREAK_SPACE,
+  );
 }
 
 /** What the character does at the camp or why its work stands, without the working dish. */
