@@ -2005,18 +2005,33 @@ export const slopeFurnaceSword = program({
  * far for that: „Sucha hubka” lights it with no stick, and a berry eaten by it gives the warm meal. He
  * extracts only with a stone in the backpack, so that the pickaxe never breaks, and takes the six pieces
  * of one sword to the furnace at a time, since the way with twelve solves far fewer map runs.
+ *
+ * With `remakes` it is the program that sharpening is compared with (D-959): the places of the stones hold
+ * ropes and a berry, and he makes a new pickaxe whenever he has none left, gathering its stone and stick.
  */
-const longSlopeSwords = (pickaxe) => {
+const longSlopeSwords = (pickaxe, { remakes = false } = {}) => {
   const lacksSword = itemBelow("sword", 2);
   const forgeUnfuelled = all(furnaceLeftBelow(40), itemBelow("stick", 2));
+  const tools = [...new Set([pickaxe, ...(remakes ? ["pickaxe"] : [])])];
+  // No tool of extraction and no club to hand, so a new pickaxe is due.
+  const handless = all(
+    any(emptyPlace("mainHand"), itemBelow("club", 1)),
+    itemBelow("pickaxe", 1),
+    itemBelow("ironPickaxe", 1),
+  );
+  // The ropes the swords still need stay.
+  const ropeSpare = any(
+    itemAtLeast("rope", 3),
+    all(itemAtLeast("sword", 1), itemAtLeast("rope", 2)),
+  );
   return program({
     take: [
       ["flint", 1],
-      ["rope", 2],
+      ["rope", remakes ? 6 : 2],
       ["club", 1],
-      ["stone", 5],
+      ...(remakes ? [] : [["stone", 5]]),
       ["stick", 6],
-      ["berry", 5],
+      ["berry", remakes ? 6 : 5],
     ],
     groups: [
       {
@@ -2039,8 +2054,10 @@ const longSlopeSwords = (pickaxe) => {
         name: "Kilof",
         when: lacksSword,
         rules: [
-          [itemAtLeast(pickaxe, 1), equip(pickaxe)],
-          [always, sharpen(pickaxe)],
+          ...tools.map((tool) => [itemAtLeast(tool, 1), equip(tool)]),
+          remakes
+            ? [all(handless, ropeSpare), craft("pickaxe")]
+            : [always, sharpen(pickaxe)],
         ],
       },
       {
@@ -2084,10 +2101,19 @@ const longSlopeSwords = (pickaxe) => {
         when: all(lacksSword, itemBelow("ore", 6)),
         rules: [
           [itemBelow("stone", 2), gather("stone")],
-          [itemAtLeast("stone", 1), chip("ore")],
+          [remakes ? always : itemAtLeast("stone", 1), chip("ore")],
           [always, explore],
-          [itemBelow("stone", 1), walkTo("stone")],
-          [itemBelow("stone", 1), wander],
+          ...(remakes
+            ? [
+                [all(handless, itemBelow("stick", 1)), gather("stick")],
+                [all(handless, itemBelow("stone", 2)), walkTo("stone")],
+                [all(handless, itemBelow("stick", 1)), walkTo("stick")],
+                [handless, wander],
+              ]
+            : [
+                [itemBelow("stone", 1), walkTo("stone")],
+                [itemBelow("stone", 1), wander],
+              ]),
           [always, walkTo("ore")],
           [always, wander],
         ],
@@ -2110,6 +2136,10 @@ export const slopeLongSwords = longSlopeSwords("pickaxe");
 
 /** `longSlopeSwords` with the iron pickaxe, which only lasts longer (D-953). */
 export const slopeLongIronSwords = longSlopeSwords("ironPickaxe");
+
+/** The program that makes new pickaxes in place of sharpening `pickaxe`, for the comparison of D-959. */
+export const slopeLongNewPickaxes = (pickaxe) =>
+  longSlopeSwords(pickaxe, { remakes: true });
 
 /**
  * For „Zbocze — kuźnia pod granią”, which asks for a sword and a breastplate made at its furnace and holds

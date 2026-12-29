@@ -1,27 +1,20 @@
 // The two reference programs of „Zbocze — długi stok”, one for the pickaxe and one for the iron
 // pickaxe: a craftsman camps by the ore, sharpens the pickaxe and makes two swords at the furnace that
-// lies far from it (D-997).
+// lies far from it (D-997). On the map sharpening beats doing without it and making new pickaxes
+// (D-959), and the program of the first furnace map does not suffice for it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
-import {
-  advanceMinutes,
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
-import {
-  keptPieceByPiece,
-  pieceOfKind,
-} from "../../dist/browser/sim/pieces.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { advanceMinutes, send } from "../../dist/browser/sim/game.js";
+import { craftsmanGame } from "./furnace-fixture.mjs";
 import {
   REFERENCE_PROGRAM_NEEDS,
+  slopeFurnaceSword,
   slopeLongIronSwords,
+  slopeLongNewPickaxes,
   slopeLongSwords,
 } from "./reference-programs.mjs";
-import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
 const SENT = { mapId: "slopeLong", characterId: 1 };
 const FIRST_REAL_MS = 1_760_000_000_000;
@@ -29,6 +22,8 @@ const FIRST_REAL_MS = 1_760_000_000_000;
 const MINUTES = 4000;
 /** The seeds, each the send of one real time, named here: both programs solve the map on each. */
 const SEEDS = [5, 9, 14];
+/** The seeds of the comparisons, the same for every program compared. */
+const COMPARED_SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
 /** Practice near that which the maps before this one give a craftsman (D-438), in what the programs lean on. */
 const PRACTICE = {
   exploration: 40,
@@ -39,58 +34,18 @@ const PRACTICE = {
   fireStriking: 131,
 };
 
-/** The character with that practice, wearing `gear`, an item by its slot. */
-function prepared(character, gear) {
-  const skills = structuredClone(character.skills);
-  for (const [skill, practice] of Object.entries(PRACTICE))
-    skills[skill].practice = practice;
-  const slots = { ...character.gear };
-  const gearPieces = { ...character.gearPieces };
-  for (const [slot, item] of Object.entries(gear)) {
-    slots[slot] = item;
-    gearPieces[slot] = keptPieceByPiece(item) ? pieceOfKind(item) : null;
-  }
-  return { ...character, skills, gear: slots, gearPieces };
-}
-
 /**
- * A game whose craftsman holds „Ostrzenie” and the ranks his practice reaches of the branches the program
- * names, wears its gear and has in the chest what its trip plan takes.
+ * A craftsman who holds „Ostrzenie” and the ranks his practice reaches of the branches the program
+ * names, and wears its gear.
  */
-function ready(program, { branches, gear }) {
-  const [pickaxe, back, torso, head, legs] = gear;
-  let state = setProgram(newKnowingGame(), program).state;
-  state = createCharacter(state, "Kuba", "craftsman").state;
-  const take = program.tripPlan.take;
-  state = {
-    ...state,
+const ready = (program, { branches, gear }) =>
+  craftsmanGame({
+    program,
     solvedMaps: ["forestEdge", "slope", "slopeGully", "slopeFurnace"],
-    team: {
-      ...state.team,
-      chest: {
-        pieces: Object.fromEntries(
-          take.map(({ item, count }) => [item, count]),
-        ),
-      },
-      chestPieces: take
-        .filter(({ item }) => keptPieceByPiece(item))
-        .map(({ item }) => pieceOfKind(item)),
-      characters: [
-        prepared(state.team.characters[0], {
-          mainHand: pickaxe,
-          back,
-          torso,
-          head,
-          legs,
-        }),
-      ],
-    },
-  };
-  for (const branch of ["sharpening", ...branches])
-    for (let rank = 0; rank < BRANCHES[branch].costs.length; rank += 1)
-      state = buyBranch(state, 1, branch).state;
-  return completedByAll(state);
-}
+    practice: PRACTICE,
+    gear,
+    bought: ["sharpening", ...branches],
+  });
 
 for (const [pickaxe, id, program] of [
   ["pickaxe", "slopeLongSwords", slopeLongSwords],
@@ -116,4 +71,54 @@ for (const [pickaxe, id, program] of [
       assert.equal(run.character.backpack.sword, 2, `seed ${seed}: the swords`);
       assert.ok(run.minutesByAction.sharpen > 0, `seed ${seed}: sharpened`);
     }
+  });
+
+/** How many of the compared seeds `program` solves the map on, for the character of the needs `id`. */
+function solved(program, id) {
+  const state = ready(program, REFERENCE_PROGRAM_NEEDS[id]);
+  return COMPARED_SEEDS.filter((seed) => {
+    const sent = send(state, SENT, FIRST_REAL_MS + seed).state;
+    return advanceMinutes(sent, MINUTES).state.run.completion !== null;
+  }).length;
+}
+
+const withoutSharpening = (program) => ({
+  ...program,
+  groups: program.groups.map((group) => ({
+    ...group,
+    rules: group.rules.filter((rule) => rule.action.kind !== "sharpen"),
+  })),
+});
+
+/** The program of the first furnace map holding `pickaxe`, with only the number of swords changed to 2. */
+const firstMapForTwo = (pickaxe) =>
+  JSON.parse(
+    JSON.stringify(slopeFurnaceSword)
+      .replaceAll('"item":"sword","value":1', '"item":"sword","value":2')
+      .replaceAll('"item":"pickaxe"', `"item":"${pickaxe}"`),
+  );
+
+const places = (program) =>
+  program.tripPlan.take.reduce((sum, { count }) => sum + count, 0);
+
+for (const [pickaxe, id, program] of [
+  ["pickaxe", "slopeLongSwords", slopeLongSwords],
+  ["ironPickaxe", "slopeLongIronSwords", slopeLongIronSwords],
+])
+  test(`on Zbocze — długi stok sharpening the ${pickaxe} beats doing without and making new pickaxes, and the first furnace map's program wins at most half as much`, () => {
+    // decision: D-959 "On a map with ore, a program that sharpens the pickaxe solves a larger share of the map runs than the same program without sharpening, and than a program that makes new pickaxes instead and takes as many places of the backpack"
+    // decision: D-959 "All of this holds with the iron pickaxe as with the pickaxe, and no map with ore takes an iron pickaxe from the chest into a map run on it (D-187)."
+    const remaking = slopeLongNewPickaxes(pickaxe);
+    assert.equal(places(remaking), places(program), "precondition");
+    const own = solved(program, id);
+    const without = solved(withoutSharpening(program), id);
+    const remade = solved(remaking, id);
+    const first = solved(firstMapForTwo(pickaxe), id);
+    const of = `of ${COMPARED_SEEDS.length}`;
+    assert.ok(own > without, `${own} sharpening, ${without} without, ${of}`);
+    assert.ok(own > remade, `${own} sharpening, ${remade} remaking, ${of}`);
+    assert.ok(
+      2 * first <= own,
+      `${first} by the first map's program, ${own} by its own, ${of}`,
+    );
   });
