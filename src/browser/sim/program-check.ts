@@ -300,10 +300,11 @@ function checkKind(
     }
     // The body's conditions, nature energy's, that on the free places, those on the campfire and
     // the furnace and on the next attack name nothing: the simulation reads the character's body,
-    // energy and backpack, the campfire on its tile or the nearest one, the furnace of the map and
-    // the quiet of the map run.
+    // energy and backpack, the campfire on its tile or the nearest one, the furnace of the map, the
+    // quiet of the map run and the working dish.
     case "temperatureBelow":
     case "satietyBelow":
+    case "dishBelow":
     case "natureEnergyBelow":
     case "backpackRoomBelow":
     case "campfireLeftBelow":

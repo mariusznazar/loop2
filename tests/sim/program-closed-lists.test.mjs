@@ -133,6 +133,7 @@ const CONDITION_KINDS = [
   "healthBelow",
   "opponentHealthBelow",
   "emptyPlace",
+  "dishBelow",
   "attackPossibleWithin",
   "furnaceLeftBelow",
   "awayFromFurnace",

@@ -44,6 +44,7 @@ test("each condition names the group of the pick it stands in", () => {
     furnaceLeftBelow: "terrain",
     awayFromFurnace: "terrain",
     emptyPlace: "body",
+    dishBelow: "body",
     // D-290 places the condition „Czas do możliwej napaści” in „Inne”, last of that group.
     attackPossibleWithin: "other",
   });
@@ -67,6 +68,7 @@ test("each condition names what it points at: a resource, an item, a place of th
     furnaceLeftBelow: "none",
     awayFromFurnace: "none",
     emptyPlace: "gear",
+    dishBelow: "none",
     attackPossibleWithin: "none",
   };
   assert.deepEqual(fieldOf(CONDITIONS, "target"), expected);

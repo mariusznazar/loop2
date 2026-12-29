@@ -57,6 +57,8 @@ export type Condition =
   | ({ kind: "awayFromFurnace" } & Reversible)
   /** „Miejsce wyposażenia”: „puste” holds where the place of the gear it names holds nothing (D-459). */
   | ({ kind: "emptyPlace"; place: GearPlace } & Reversible)
+  /** „Działanie potrawy”: compares the minutes left to the working dish, 0 where none works (D-376, D-1022). */
+  | ({ kind: "dishBelow"; value: number } & Reversible)
   /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
   | ({ kind: "attackPossibleWithin"; value: number } & Reversible);
 

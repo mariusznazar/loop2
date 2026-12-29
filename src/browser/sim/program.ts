@@ -104,6 +104,7 @@ export type RunView = Pick<
   | "natureEnergy"
   | "hasNatureEnergy"
   | "wrap"
+  | "dish"
   | "mapId"
   | "minute"
   | "attackCooldownStart"
@@ -455,6 +456,9 @@ function kindHolds(
       return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
+    case "dishBelow":
+      // No working dish reads as 0 minutes, which every number from 1 up is above (D-1022).
+      return (run.dish?.minutesLeft ?? 0) < condition.value;
   }
 }
 

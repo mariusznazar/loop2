@@ -135,6 +135,7 @@ export function campView(
     natureEnergy: camp.natureEnergy,
     hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
     wrap: null,
+    dish: camp.dish,
     minute: 0,
     attackCooldownStart: 0,
     lastCombat: null,

@@ -1180,6 +1180,8 @@ test("each action names its group and each condition its group in the pick", () 
     furnaceLeftBelow: "terrain",
     awayFromFurnace: "terrain",
     emptyPlace: "body",
+    // D-290 places the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało.
+    dishBelow: "body",
     opponentHealthBelow: "other",
     attackPossibleWithin: "other",
   };
@@ -1210,6 +1212,7 @@ test("each condition carries its name, the words of its two directions and its g
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
     emptyPlace: ["Miejsce wyposażenia", "body", "puste", "zajęte", "plain"],
+    dishBelow: ["Działanie potrawy", "body", ...below],
     itemBelow: ["Zapas", "backpack", ...below],
     backpackRoomBelow: ["Wolne miejsca w plecaku", "backpack", ...below],
     hereBelow: ["Tu leży", "terrain", "mniej niż", "co najmniej", "plain"],
@@ -1254,7 +1257,13 @@ test("each condition suggests the action it writes or the group it opens in each
     satietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
     itemBelow: {
-      plain: ["gather", "chip", ["recipe", "crafting"], "combat"],
+      plain: [
+        "gather",
+        "chip",
+        ["dish", "food"],
+        ["recipe", "crafting"],
+        "combat",
+      ],
       opposite: [
         ["food", "food"],
         ["fuel", "fire"],
@@ -1271,6 +1280,8 @@ test("each condition suggests the action it writes or the group it opens in each
     furnaceLeftBelow: { plain: "fire" },
     awayFromFurnace: { plain: "fire", opposite: "fire" },
     emptyPlace: { plain: "combat" },
+    // D-988: „Działanie potrawy” below a number opens „Żywność”, and „co najmniej” suggests nothing.
+    dishBelow: { plain: "food" },
     attackPossibleWithin: { plain: "combat" },
   };
   const read = ({ writes = [], opens = [] }) => {
@@ -2845,11 +2856,11 @@ const ROWS = [
     items: [],
   },
   {
-    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes
-    // and the two cookings „Ugotuj” and „Ugotuj garnek” (D-1023).
+    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes,
+    // the two cookings „Ugotuj” and „Ugotuj garnek” (D-1023) and the condition „Działanie potrawy”.
     event: { kind: "met", archetype: "cook" },
     actions: ["lanternCampfire", "cookDish", "cookPot"],
-    conditions: [],
+    conditions: ["dishBelow"],
     items: ["berrySoup", "mossBrew", "lantern"],
   },
   ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
