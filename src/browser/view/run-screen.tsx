@@ -65,7 +65,11 @@ import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
 import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
-import { RunHeader, type RunHeaderControls } from "./run-header.js";
+import {
+  besideRestart,
+  RunHeader,
+  type RunHeaderControls,
+} from "./run-header.js";
 import type { SceneHost, SceneSnapshot } from "./scene-host.js";
 import { endEffectBegins } from "./scene-moments.js";
 import type { EndQuestionControls } from "./end-question.js";
@@ -174,7 +178,8 @@ export type RunScreen = {
   /**
    * Moves keyboard focus to the header's button named `name` where it stands and is shown: after
    * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”, or to „⋯” in the phone
-   * layout, where „Restart” stands in its menu.
+   * layout, where „Restart” stands in its menu. A „Restart” that stands off takes none, so the focus
+   * goes beside it, to „Pauza”.
    */
   focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
@@ -472,9 +477,13 @@ export function createRunScreen(
       more.focus();
       return;
     }
-    [...element.querySelectorAll<HTMLButtonElement>(".run-header button")]
-      .find((button) => button.textContent === name)
-      ?.focus();
+    const named = [
+      ...element.querySelectorAll<HTMLButtonElement>(".run-header button"),
+    ].find((button) => button.textContent === name);
+    if (named === undefined) return;
+    // „Restart” stands off once the map run it started took the whole set it waits for (D-179).
+    if (named.disabled) besideRestart(named)?.focus();
+    else named.focus();
   }
 
   const windowControls: EndWindowControls = {

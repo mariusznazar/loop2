@@ -31,7 +31,11 @@ import {
   teamProgram,
 } from "../../dist/browser/sim/programs.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
-import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import {
+  loadSavedGame,
+  SAVED_GAME_VERSION,
+  savedGame,
+} from "../../dist/browser/sim/saved-game.js";
 import {
   completedByAll,
   completeUnderstanding,
@@ -510,7 +514,7 @@ test("the kind of a program and both assignments stand in the save and come back
     saveTimeMs: T0,
   };
   const document = JSON.parse(JSON.stringify(savedGame(state)));
-  assert.equal(document.version, 40);
+  assert.equal(document.version, SAVED_GAME_VERSION);
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);
   assert.deepEqual(rowsOf(loaded.state), rowsOf(state));

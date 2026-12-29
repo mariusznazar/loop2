@@ -13,7 +13,8 @@
  * from the game state it was given, from the entries of „Ostatnie minuty” its chronicle memory
  * gives and from the controls that carry out each act. Every text is the one `end-window-lines.ts`
  * gives; the window adds no wording of its own. It imports pure functions only and builds no element
- * after a DOM module's pattern (D-265). Nothing runs when the module is imported.
+ * after a DOM module's pattern (D-265). „Restart” is the header's, with what is missing of a whole set
+ * under it (D-179). Nothing runs when the module is imported.
  */
 import {
   useEffect,
@@ -45,6 +46,7 @@ import {
   unfiredRules,
   wayOnButtons,
 } from "./end-window-lines.js";
+import { RestartEntry, restartMissing } from "./run-header.js";
 import { tripWarnings } from "./trip-lines.js";
 import { TripWarningBlock } from "./trip-warnings.js";
 
@@ -86,10 +88,13 @@ function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
 function EndWindowButtons({
   run,
   map,
+  missing,
   controls,
 }: {
   run: GameMapRun;
   map: MapDef;
+  /** What is missing of the whole set „Restart” waits for, or null where it works. */
+  missing: string | null;
   controls: EndWindowControls;
 }) {
   const warnings = tripWarnings(
@@ -100,11 +105,7 @@ function EndWindowButtons({
   const ways = wayOnButtons(run);
   return (
     <div className="end-window-buttons">
-      <ReactButton
-        text="Restart"
-        variant="dense"
-        onClick={() => controls.restart()}
-      />
+      <RestartEntry missing={missing} onRestart={() => controls.restart()} />
       <TripWarningBlock warnings={warnings} />
       <ReactButton
         text="Zakończ"
@@ -132,20 +133,24 @@ function EndWindowButtons({
  * Keeps on the window two properties the phone layout takes the window's height from (D-370), since the stylesheet
  * cannot know them: `--end-window-offset`, the distance from the top of the page to the window, under the menu bar
  * and the row of warnings, and `--end-window-fixed`, the height of what does not scroll in it. Measured when the
- * window appears and again when the header or the row of the page's sentences changes its size, or the window of the
- * browser does.
+ * window appears and again when the header, the row of the page's sentences or a part of the window that does not
+ * scroll changes its size, as when the missing things appear under „Restart”, or the window of the browser does.
  */
 function useWindowRoom(window: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const element = window.current;
     const view = element?.ownerDocument.defaultView;
     if (element === null || view === null || view === undefined) return;
+    const still = [
+      ...element.querySelectorAll(":scope > :not(.end-window-body)"),
+    ];
     const place = (): void => {
       const top = element.getBoundingClientRect().top + view.scrollY;
       element.style.setProperty("--end-window-offset", `${top}px`);
-      const fixed = [
-        ...element.querySelectorAll(":scope > :not(.end-window-body)"),
-      ].reduce((sum, part) => sum + part.getBoundingClientRect().height, 0);
+      const fixed = still.reduce(
+        (sum, part) => sum + part.getBoundingClientRect().height,
+        0,
+      );
       element.style.setProperty("--end-window-fixed", `${fixed}px`);
     };
     place();
@@ -155,6 +160,7 @@ function useWindowRoom(window: RefObject<HTMLElement | null>): void {
     const header = element.ownerDocument.querySelector("header");
     if (header !== null) observer?.observe(header);
     watchSentences(observer, element.ownerDocument);
+    for (const part of still) observer?.observe(part);
     view.addEventListener("resize", place);
     return () => {
       observer?.disconnect();
@@ -337,7 +343,12 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </ul>
         </section>
       </div>
-      <EndWindowButtons run={run} map={map} controls={controls} />
+      <EndWindowButtons
+        run={run}
+        map={map}
+        missing={restartMissing(state)}
+        controls={controls}
+      />
     </section>
   );
 }

@@ -279,7 +279,7 @@ test("passing minutes of a map run that does not end, and taking the practice wi
 });
 
 test("the numbers of one character's earning loop are its own: another character's loop stays at 0 and 0 through them", () => {
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   const both = startLoop(looping(), FOREST_OLA, T0).state;
   const after = endLoopRun(
     advanceLoopRun(oneShort(both), 1, 1).state,

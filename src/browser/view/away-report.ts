@@ -12,6 +12,7 @@ import { waitingPractice } from "../sim/loop.js";
 import { pieceCount } from "../sim/trip.js";
 import { campReportText } from "./camp-report.js";
 import { countedName } from "./counted-name.js";
+import { reportWaitedText } from "./waiting-lines.js";
 import type {
   AwayReportLine,
   CampReportLine,
@@ -75,9 +76,10 @@ function stoppedText(line: AwayReportLine, generation: number): string {
 }
 
 /**
- * The text of a line that went on: minutes, chest, the practice waiting, as data orders them, empty
- * parts out, and the loop record of the earning loop last. The minutes and the chest are those of
- * the return, the practice and the loop record are those of now.
+ * The text of a line that went on: minutes, the waiting of a loop that waited, chest, the practice
+ * waiting, as data orders them, empty parts out, and the loop record of the earning loop last. The
+ * minutes, the waiting and the chest are those of the return, the practice and the loop record are
+ * those of now.
  */
 function goingText(
   line: AwayReportLine,
@@ -91,6 +93,7 @@ function goingText(
     .filter((id) => (waiting[id] ?? 0) > 0)
     .map((id) => `${SKILLS[id].name} +${waiting[id]}`);
   const parts = [`${line.minutes} min`];
+  if (line.waited !== undefined) parts.push(reportWaitedText(line.waited));
   if (chest.length > 0) parts.push(`skrzynka: ${chest.join(", ")}`);
   if (practice.length > 0)
     parts.push(`wprawa do odebrania: ${practice.join(", ")}`);
@@ -162,10 +165,33 @@ function campSummary(lines: CampReportLine[]): ReportSummary | null {
     : { text: "Obóz pracował bez ciebie.", danger: false };
 }
 
+/** The verb of one kind of loop in the counting sentence, in the three forms a count takes. */
+type CountedVerb = Parameters<typeof countedName>[1];
+
+/** „2 pętle czekały” as the first part of the counting sentence, „2 czekały” after another one. */
+function countedLoops(
+  count: number,
+  verb: CountedVerb,
+  first: boolean,
+): string {
+  const form = countedName(
+    count,
+    first
+      ? {
+          one: `pętla ${verb.one}`,
+          few: `pętle ${verb.few}`,
+          many: `pętli ${verb.many}`,
+        }
+      : verb,
+  );
+  return `${count} ${form}`;
+}
+
 /**
  * The sentence above „Drużyna” that counts the lines of the report standing in the cards of the team
- * (D-246): a line of an earning loop a death stopped is a loop that stopped, every other line a loop
- * that went on; each count declined, a part of zero left out, „Bez ciebie” before it only where every
+ * (D-246): a line of an earning loop a death stopped is a loop that stopped, a line whose loop waited
+ * all its minutes a loop that waited, every other line a loop that went on, in that order; each count
+ * declined, a part of zero left out, the noun only at the first part, „Bez ciebie” before it only where every
  * line is one of a return — a line that went on or one stopped in a catch-up — and the sentence in
  * `danger` where a loop stopped. The lines of the camp are not counted; with them alone the sentence
  * is that of the camp. Null where no line stands. Pure.
@@ -178,31 +204,32 @@ export function reportSummary(
   const lines = state.awayReport.filter(inTeam);
   if (lines.length === 0) return campSummary(state.camp.report.filter(inTeam));
   const stopped = lines.filter((line) => line.stop !== null).length;
-  const went = lines.length - stopped;
-  const parts: string[] = [];
-  if (stopped > 0)
-    parts.push(
-      `${stopped} ${countedName(stopped, {
-        one: "pętla stanęła",
-        few: "pętle stanęły",
-        many: "pętli stanęło",
-      })}`,
+  const waited = lines.filter(
+    (line) => line.stop === null && line.waited?.minutes === line.minutes,
+  ).length;
+  const kinds = [
+    {
+      count: stopped,
+      verb: { one: "stanęła", few: "stanęły", many: "stanęło" },
+      rest: "",
+    },
+    {
+      count: waited,
+      verb: { one: "czekała", few: "czekały", many: "czekało" },
+      rest: " na komplet",
+    },
+    {
+      count: lines.length - stopped - waited,
+      verb: { one: "chodziła", few: "chodziły", many: "chodziło" },
+      rest: " bez przeszkód",
+    },
+  ];
+  const parts = kinds
+    .filter(({ count }) => count > 0)
+    .map(
+      ({ count, verb, rest }, at) =>
+        `${countedLoops(count, verb, at === 0)}${rest}`,
     );
-  if (went > 0) {
-    const verb =
-      stopped > 0
-        ? countedName(went, {
-            one: "chodziła",
-            few: "chodziły",
-            many: "chodziło",
-          })
-        : countedName(went, {
-            one: "pętla chodziła",
-            few: "pętle chodziły",
-            many: "pętli chodziło",
-          });
-    parts.push(`${went} ${verb} bez przeszkód`);
-  }
   const returned = lines.every((line) => line.stop === null || line.stop.away);
   return {
     text: `${returned ? "Bez ciebie " : ""}${parts.join(", ")}.`,

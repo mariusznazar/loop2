@@ -20,6 +20,7 @@ import { ARCHETYPES } from "./data/archetypes.js";
 import { sumPractice } from "./skills.js";
 import { campfireMinute } from "./world.js";
 import { dishMinute } from "./worn.js";
+import type { WholeSetCheck } from "./waiting-loop.js";
 import type {
   CampCharacter,
   CampReportLine,
@@ -96,13 +97,16 @@ export function campFrame(state: GameState): CampFrame {
 
 /**
  * The pass of `frame` going on over `state`, which something outside the camp, such as the end of an
- * earning loop, made of `campFrameState(frame)` with the team in the same order.
+ * earning loop, made of `campFrameState(frame)` with the team in the same order. A member goes on as it
+ * stood only where neither it nor its entry changed: a completed map run may change the entry alone.
  */
 export function campFrameOver(frame: CampFrame, state: GameState): CampFrame {
   const opened = campFrame(state);
   const members = opened.members.map((member, index) => {
     const before = frame.members[index];
-    return before.character === member.character ? before : member;
+    return before.character === member.character && before.camp === member.camp
+      ? before
+      : member;
   });
   return { ...opened, members };
 }
@@ -339,6 +343,21 @@ export function campCharacterMinute(
   index: number,
   counted: boolean,
 ): CampFrame {
+  return campWaitingMinute(frame, index, counted, () => false).frame;
+}
+
+/**
+ * The minute of `campCharacterMinute` for a character whose earning loop waits for its whole set.
+ * `isWhole` is asked only where no action is under way, after the end of one and before the next is
+ * picked (D-239). `setsOff` says that the set is whole: the character then begins nothing, and the
+ * minute is still one of the camp, with no stop of its work.
+ */
+export function campWaitingMinute(
+  frame: CampFrame,
+  index: number,
+  counted: boolean,
+  isWhole: WholeSetCheck,
+): { frame: CampFrame; setsOff: boolean } {
   let { store, report } = frame;
   const given = frame.members[index];
   const work = given.work ?? campWorkOf(frame.state, given.character);
@@ -356,7 +375,10 @@ export function campCharacterMinute(
     store = landed.store;
     member = { ...member, character: landed.character, camp: landed.camp };
   }
-  if (member.camp.current === null)
+  const setsOff =
+    member.camp.current === null && isWhole(store.chest, member.character);
+  if (setsOff) member = { ...member, camp: { ...member.camp, stop: null } };
+  else if (member.camp.current === null)
     ({ store, member } = pickedNext(store, member, work));
   if (counted && work.program !== null)
     report = withLine(report, member.character.id, (line) =>
@@ -364,5 +386,5 @@ export function campCharacterMinute(
     );
   const members = [...frame.members];
   members[index] = member;
-  return { ...frame, store, members, report };
+  return { frame: { ...frame, store, members, report }, setsOff };
 }

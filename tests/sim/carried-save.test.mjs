@@ -720,6 +720,7 @@ test("the archetype of a character and the tree of a skill it practised enter th
 });
 
 test("a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays", () => {
+  // decision: D-545 "The practice is counted with what the carrying pays (D-546), a branch that only took another identifier stays bought (D-549), and the notice names each emptied tree with its character (D-96)."
   const { state, report } = fromLoop((game) => {
     const { skills } = game.team.characters[0];
     skills.flameSpell = { practice: 6, ranks: { oldSpark: 1 } };

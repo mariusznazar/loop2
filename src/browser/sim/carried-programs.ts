@@ -388,24 +388,37 @@ function carriedTripList(
 }
 
 /**
+ * The trip plan of a map program as the document holds it. A switch the document lacks stays out, so
+ * the program enters with what there is (D-182); any other value of it stands for the check to refuse.
+ */
+function carriedTripPlan(
+  plan: unknown,
+  source: FormerSource | undefined,
+): object {
+  const waitForAll = ownField(plan, "waitForAll");
+  return {
+    take: carriedTripList(ownField(plan, "take"), source),
+    bring: carriedTripList(ownField(plan, "bring"), source),
+    ...(waitForAll === undefined ? {} : { waitForAll }),
+  };
+}
+
+/**
  * The content of one program built anew from what the document holds, for the check to read. A camp
- * program has no trip plan, so its lists come out empty whatever the document holds.
+ * program has no trip plan, so its lists come out empty, without the switch, whatever the document
+ * holds.
  */
 function rebuilt(value: unknown, reading: Reading): object {
   const plan = ownField(value, "tripPlan");
   const condition = (held: unknown) =>
     carriedCondition(ownField(held, "condition"), 1, reading);
-  const tripList = (list: "take" | "bring") =>
-    reading.kind === "camp"
-      ? []
-      : carriedTripList(ownField(plan, list), reading.source);
   return {
     nextGroupId: ownField(value, "nextGroupId"),
     nextRuleId: ownField(value, "nextRuleId"),
-    tripPlan: {
-      take: tripList("take"),
-      bring: tripList("bring"),
-    },
+    tripPlan:
+      reading.kind === "camp"
+        ? { take: [], bring: [] }
+        : carriedTripPlan(plan, reading.source),
     groups: listOf(ownField(value, "groups")).map((group) => ({
       id: ownField(group, "id"),
       name: ownField(group, "name"),

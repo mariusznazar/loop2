@@ -2,21 +2,30 @@ import { backpackCap, newBackpack } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES } from "./data/creatures.js";
+import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
-import { movedToBackpack } from "./pieces.js";
+import {
+  keptPieceByPiece,
+  movedToBackpack,
+  pieceOfKind,
+  type Piece,
+} from "./pieces.js";
 import { mapProgramById } from "./programs.js";
 import { newMapRun, stepMinute } from "./run.js";
 import { mapRunEnded } from "./run-end.js";
-import { sendTake } from "./trip.js";
+import { sendTake, tripKomplet } from "./trip.js";
 import type {
   CharacterId,
+  Chest,
   GameState,
   Judging,
   MapRun,
   ProgramId,
   SeedResult,
+  TripEntry,
+  TripPlan,
 } from "./types.js";
 
 /** How the map run of a judging ended, `undecided` where it neither solved the map nor ended in a death. */
@@ -39,6 +48,38 @@ function fightDamage(run: MapRun): number {
 }
 
 /**
+ * What each of the twelve runs of a judging enters with (D-439): what a send would take, and for a plan
+ * with „Czekaj na komplet” the whole set, since the earning loop does not start without it. There the
+ * pieces of the chest come first, in the order a send takes them, and each piece the chest lacks is a
+ * new one of its kind. The chest and its pieces are not changed.
+ */
+function judgingEntry(
+  plan: TripPlan,
+  chest: Chest,
+  chestPieces: readonly Piece[],
+  height: number,
+  map: MapDef,
+): { equipment: TripEntry[]; backpackPieces: Piece[] } {
+  const equipment = plan.waitForAll
+    ? tripKomplet(plan, height, map)
+    : sendTake(plan, chest, height, map);
+  let left = chestPieces;
+  const backpackPieces: Piece[] = [];
+  for (const entry of equipment) {
+    const { item, count } = entry;
+    if (!keptPieceByPiece(item)) continue;
+    const moved = movedToBackpack(left, [entry]);
+    left = moved.chestPieces;
+    const missing = count - moved.backpackPieces.length;
+    backpackPieces.push(
+      ...moved.backpackPieces,
+      ...Array.from({ length: missing }, () => pieceOfKind(item)),
+    );
+  }
+  return { equipment, backpackPieces };
+}
+
+/**
  * Judges the program numbered `ids.programId` for the team's character `ids.characterId` on the map
  * `ids.mapId` (D-439): a map run of that map from each of the data's twelve seeds, in their order, each
  * passed game minute by game minute to its end or to the data's cap, the minute of the cap itself
@@ -47,16 +88,17 @@ function fightDamage(run: MapRun): number {
  * traits as they stand, and the take list cut by the chest, the height of the character's backpack
  * (D-64) and the map's entry cap, without the items the map's list keeps out (D-187), the same for
  * all twelve, the pieces of the kinds kept piece by
- * piece that came first to the chest among them (D-179, D-474), and the gear the game keeps at the
- * character, the gear its manual map run entered with or its earning loop's next map run takes
- * (D-439), the same for all twelve, none of it
- * taken, and the character's counts of blows as they stand, from which its weapons wear on in each run
- * and which no run changes (D-145). It is no map run of the character: nothing leaves the chest, nothing is
- * paid, no death is settled, nothing is discovered and no rule is written, and no seed is drawn. The
- * character may be in an earning loop or in the manual map run; neither is touched. Throws an Error
- * on a map the data lacks or the player may not enter yet, a character the team lacks and a number
- * that is no map program's of the list, as `send` does. Each seed's most health taken from the map's creature in one fight is
- * read from the map run's state as the minutes pass (D-440). Inputs stay unchanged.
+ * piece that came first to the chest among them (D-179, D-474), or, for a program with „Czekaj na
+ * komplet”, that list whole whatever the chest lacks, as `judgingEntry` gives, and the gear the game keeps
+ * at the character, the gear its manual map run entered with or its earning loop's next map run takes
+ * (D-439), the same for all twelve, none of it taken, and the character's counts of blows as they stand,
+ * from which its weapons wear on in each run and which no run changes (D-145). It is no map run of the
+ * character: nothing leaves the chest, nothing is paid, no death is settled, nothing is discovered and no
+ * rule is written, and no seed is drawn. The character may be in an earning loop or in the manual map run;
+ * neither is touched. Throws an Error on a map the data lacks or the player may not enter yet, a character
+ * the team lacks and a number that is no map program's of the list, as `send` does. Each seed's most health
+ * taken from the map's creature in one fight is read from the map run's state as the minutes pass (D-440).
+ * Inputs stay unchanged.
  */
 export function judgeOnSeeds(
   state: GameState,
@@ -80,16 +122,17 @@ export function judgeOnSeeds(
       `judgeOnSeeds: no map program ${String(programId)} on the list`,
     );
   const map = MAPS[mapId];
-  const equipment = sendTake(
-    chosen.program.tripPlan,
+  const { tripPlan } = chosen.program;
+  // The same in each of the twelve runs; the chest keeps everything.
+  const { equipment, backpackPieces } = judgingEntry(
+    tripPlan,
     state.team.chest,
+    state.team.chestPieces,
     backpackCap(character),
     map,
   );
   const backpack = newBackpack();
   for (const { item, count } of equipment) backpack[item] = count;
-  // The pieces that came first to the chest, the same in each of the twelve runs; the chest keeps them.
-  const { backpackPieces } = movedToBackpack(state.team.chestPieces, equipment);
   const program = programOf(
     state,
     chosen.program,
@@ -125,6 +168,7 @@ export function judgeOnSeeds(
     results: seeds.map((seed) => seed.result),
     equipment,
     creatureDamage: seeds.map((seed) => seed.creatureDamage),
+    wholeTake: tripPlan.waitForAll === true,
   };
 }
 

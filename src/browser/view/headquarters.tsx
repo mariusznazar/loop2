@@ -14,10 +14,10 @@
  * in the page and the one not chosen is hidden, so what stands open in a tab, the tile with its typed name
  * among it, stays through a change of tab. The screen
  * sends nobody: a character is sent from the page of a map on the screen Mapy, which the bar's „Mapy” and
- * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
+ * „Wybierz mapę →” on the card of a character that can be sent open (D-53, D-330). It reads the manual map
  * run, whose character is not in the camp and whose minute its card shows. For the steps of the first visit (D-482)
  * the screen marks, with the attributes of the layer of the tutorial, the content of the tab „Drużyna”, the button of
- * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character at the camp, and its content for the
+ * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character that can be sent, and its content for the
  * windows of the archetypes met on a map, which stand over it at an entry (D-1019).
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the
@@ -26,7 +26,7 @@
  * handler or the continuation of an answer, never from render or an effect. The screen performs nothing
  * itself: its acts go to the page through `controls`, which turns them into the simulation's calls.
  * The texts come from the pure functions of `team-lines.ts`, `character-status.ts`, which takes the
- * line of a character at the camp from `camp-lines.ts`, and `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
+ * line of a character at the camp from `camp-lines.ts`, `waiting-lines.ts` and `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
  * is imported.
  *
  * Each entering of Siedziba opens „Drużyna”: the entry tells the screen of an entering with `enter()`,
@@ -70,6 +70,7 @@ import {
 import { firstPick } from "./send-lines.js";
 import { resurrectionPlaque } from "./team-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { waitedLines, waitingLoopLine } from "./waiting-lines.js";
 
 // The closers of the boundary stand in `tab-closers.ts`, so that the contents of the tabs take them from
 // there; the screen gives them on, as it always has, to those that import them from it.
@@ -382,6 +383,7 @@ function HeadquartersView({
                     key={character.id}
                     character={character}
                     state={state}
+                    nowMs={nowMs}
                     pickMark={character.id === pickCard}
                     onStop={controls.stop}
                     onTake={controls.takePractice}
@@ -431,6 +433,11 @@ type Drawn = {
    * where a card says something else (D-447).
    */
   campLines: string;
+  /**
+   * The lines of the waiting loops: the time waited changes with the moment, and who sees to a thing with a
+   * program or with another character's work (D-244).
+   */
+  waitingLines: string;
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
@@ -455,6 +462,14 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
       state.team.characters
         .filter(({ id }) => inCamp(state, id))
         .map(({ id }) => statusLine(state, id)),
+    ),
+    waitingLines: JSON.stringify(
+      state.team.characters.map(({ id }) => {
+        const loop = state.loops[id];
+        return loop === undefined
+          ? null
+          : [waitingLoopLine(loop, nowMs), waitedLines(state, id)];
+      }),
     ),
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
@@ -485,6 +500,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.runCharacter === other.runCharacter &&
     one.runLine === other.runLine &&
     one.campLines === other.campLines &&
+    one.waitingLines === other.waitingLines &&
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
@@ -500,8 +516,8 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the plaque of the resurrection, nor a line a card shows of the manual map run or of the camp,
- * draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
+ * nor the plaque of the resurrection, nor a line a card shows of the manual map run, of the camp or of a
+ * waiting loop, draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
  * the screen nothing. The element takes focus when the page gives it, and stands outside the
  * keyboard's order otherwise.
  */

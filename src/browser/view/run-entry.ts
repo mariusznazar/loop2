@@ -182,7 +182,8 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
         },
         // „Restart” of the window closes it with the map run it covers; the focus then goes where
         // the header's „Restart” leaves it, on that button, or on „⋯” where the menu holds it (D-62,
-        // D-368, D-515).
+        // D-368, D-515). Where the header's „Restart” then stands off, the set of the new run being
+        // taken, it goes to „Pauza” or „Wznów” instead (D-179).
         restart() {
           store.act((take) => {
             const fromWindow = screenState.windowShown();

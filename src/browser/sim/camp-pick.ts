@@ -205,7 +205,7 @@ export function lightingRefusal(
  * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj garnek” the cook with
  * the big pot bought. Any other character passes the rule over (D-126, D-196).
  */
-function cooksAt(character: Character, action: CookingAction): boolean {
+export function cooksAt(character: Character, action: CookingAction): boolean {
   // The cooking skill is the cook's alone (D-1026), so the archetype says who may cook.
   if (character.archetypeId !== "cook") return false;
   return (

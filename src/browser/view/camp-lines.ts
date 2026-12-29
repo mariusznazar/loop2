@@ -44,7 +44,7 @@ export function campStopText(
 /**
  * „W obozie”, followed by the action under way or by why the work stands; alone where the character
  * does neither. A making is named by the things it makes, as „suszone jagody”. A working dish comes
- * last, as „zupa 140 min” (D-447, D-1023).
+ * last, as „zupa 140 min” (D-1028, D-1023).
  */
 export function campLine(state: GameState, characterId: CharacterId): string {
   const { current, stop, dish } = state.camp.characters[characterId] ?? {};

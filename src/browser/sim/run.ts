@@ -90,6 +90,8 @@ export type GameEvent =
   | { kind: "mapRunEnded" }
   /** A map run of an earning loop of this character reached an end and was dealt with at once. */
   | { kind: "loopRunEnded"; characterId: CharacterId }
+  /** The waiting earning loop of this character found its whole set and set off with it (D-179). */
+  | { kind: "loopSetOff"; characterId: CharacterId }
   | ActivityStartedEvent
   | { kind: "activityFinished"; minute: number; activity: Activity }
   /**

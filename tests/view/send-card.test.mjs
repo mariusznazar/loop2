@@ -646,7 +646,7 @@ test("where the picked character stops taking a pick the pick passes to the firs
 // with no link or one that leads to the picked character, and a sentence that stays after „Zakończ”.
 test("while a manual map run waits or has ended „Wejdź jako {imię} →” stands inactive for the character picked and the sentence under it links to the screen of that map run", async () => {
   // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive and that map run's character takes no pick in the card „Wyślij na wyprawę” of the page of a map (D-329)."
-  // decision: D-287 "Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”"
+  // decision: D-287 "Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”, and in the tab „Umiejętności” of the screen Postać of that map run's character alone „Przejście na mapie {mapa} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.” Wherever the sentence under „Wejdź jako {imię} →” stands, „Wróć do niego i je zakończ, żeby wysłać postać.” in it is a link to the screen of that manual map run, `#/postac/{n}/przejscie` with {n} the number of the map run's character (D-281)."
   // decision: D-287 "„{imię}” in „Wejdź jako {imię} →” is the name of the character picked in the card."
   await withPage(async (page) => {
     const declared = styledBy(page);
@@ -768,7 +768,8 @@ test("the list „Program” is the picked character's, shows its program in the
   });
 });
 
-// D-180, D-329: „Wejdzie: …” stands always, for the picked character; it is what a send takes from the chest,
+// D-180, D-329: „Wejdzie: …” stands for the picked character, save while a program that waits for its whole
+// set lacks a part of it (D-1022); it is what a send takes from the chest,
 // at a map solved or not, and „nic” where it takes none. Catches a line that stands only where less enters,
 // one that reads the plan and not the chest, and one for another character than the picked one.
 test("„Wejdzie: …” is what a send takes from the chest for the picked character, at an unsolved map and at a solved one alike, and „nic” where it takes none", async () => {

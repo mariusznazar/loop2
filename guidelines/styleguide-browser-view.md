@@ -1114,7 +1114,9 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Karta postaci nie ma własnego tła i ma ramkę `control-border`; pod kursorem tło `highlight` przy tej samej ramce, bez tła, gdy urządzenie nie najeżdża. Powód: ramkę daje D-40, brak tła próg zielonej ramki (D-42).
 - Karty stoją w siatce kolumn 260–320 px (telefon: jedna), z odstępem kart sekcji, w rzędzie równej wysokości; przycisk karty stoi przy jej dole, w telefonie na całą szerokość. Powód: przyciski rzędu w jednej linii; wymiar poza D-43.
 - Imię jest jedynym odnośnikiem karty do ekranu Postać, z polem kliknięcia na całą kartę; przyciski stoją nad nim i go nie otwierają, a obwódka fokusu otacza imię. Powód: czytnik czyta odnośnik imieniem (D-280).
+- Karta postaci czekającej na komplet: pod linią pętli i „Zatrzymaj” stoją wiersze brakujących rzeczy (D-244), a pod nimi linia obozu; wiersz rzeczy, której nikt nie robi ani nie przynosi, w `warning`, inne w `text`, zdanie o użyciu przez obóz pod swoją rzeczą w `text-secondary` w rozmiarze szczegółu. Powód: rzeczy mówią, czemu pętla stoi, więc stoją przy niej, a podpowiedź to wyjaśnienie (D-40).
 - Wiersze raportu z nieobecności stoją pod linią stanu, za linią `divider`, nad przyciskiem. Powód: to nowa część karty (D-40).
+- Raport z nieobecności o pętli, która czekała na komplet: jej wiersz mówi po minutach, ile czekała, a gdy kończy nieobecność czekając, czego brakuje; zdanie nad zakładkami liczy pętle, które czekały całą nieobecność, osobno, po tych, które stanęły, a przed tymi, które chodziły, w tych samych rolach. Powód: czekająca pętla nic nie zarobiła, więc nie liczy się jako chodząca (D-246).
 - Objaśnienie plakietki ma 300 px, w telefonie też jako blok przy plakietce, nie arkusz; jeden akapit w `text-secondary` w rozmiarze szczegółu, a czas do wskrzeszenia odświeża się przy każdym odczycie zegara. Powód: gracz czyta aktualny czas.
 - Zamknięte „+ nowa postać” zajmuje pole karty, co najmniej 150 px (telefon 56 px); otwarte to kafelek w przerywanej ramce `control-border` z arkusza Siedziby, rosnący z treścią, z polem „Imię nowej postaci”, głównym „Załóż” i pod nimi akcją poboczną „Anuluj”. Powód: pole i „Załóż” nie są przyciskiem przerywanym.
 - „Załóż” i Enter zakładają postać (D-52), „Anuluj” i Escape zamykają kafelek i czyszczą pole, a fokus dostaje zamknięte „+ nowa postać”; imię puste po obcięciu daje stan błędu pola. Przy pustej drużynie kafelek stoi otwarty, bez „Anuluj”, a Escape go nie zamyka. Powód: pierwsza postać powstaje tu (D-51).
@@ -1149,6 +1151,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Obrazek w karcie nagłówka stoi w polu o promieniu 8 px, w skali 2,25. Powód: nieruchomy obrazek w skali ułamkowej nie drga (D-446).
 - Nazwa archetypu stoi w `text-secondary`, a plakietka wskrzeszeń pod linią stanu, po zatrzymaniu pętli pod „Pętla zatrzymana …”. Powód: plakietka jest jedna dla drużyny (D-217).
 - W telefonie „Wybierz mapę →” albo „Zatrzymaj” stoi pod faktami na całą szerokość karty, z celem `--touch-target-min`. Powód: to jedyne działanie karty (D-447).
+- Karta nagłówka postaci czekającej na komplet: pod linią faktów stoją wiersze brakujących rzeczy (D-244), a pod nimi linia pracy w obozie, przed plakietką, w rolach jak na karcie w Siedzibie; „Zatrzymaj” zostaje w miejscu przycisku karty nagłówka, w telefonie pod tymi wierszami. Powód: te same wiersze co na karcie postaci, a przycisk w jednym miejscu w każdym stanie (D-447).
 - Listy „Program na mapę” i „Program w obozie” stoją na dole karty w dwóch kolumnach równej szerokości, w telefonie jedna pod drugą. Nazwa listy stoi nad nią w `text-label` w rozmiarze podpisu, lista bierze całą szerokość kolumny. Pod listami nie stoi żadne zdanie (D-446). Plik: `src/browser/view/character-programs.tsx`. Powód: lista wygląda jak „Program” w karcie „Wyślij na wyprawę”, bo zmienia ten sam przydział (D-40, D-170).
 - Otwarty wybór miejsca i rozwinięte drzewa trwają przy zmianie zakładki, a znikają przy wejściu na ekran, też na inną postać. Powód: ekran buduje się od nowa dla każdej postaci.
 - Licznik drzew pod „Umiejętności” stoi w `text-label`, odmieniony: „1 drzewo”, „4 drzewa”, „5 drzew”. Powód: polska odmiana.
@@ -1172,7 +1175,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Mapy
 
-- **Decision:** D-1013 · D-1014 · D-1015 · D-1020 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
+- **Decision:** D-1013 · D-1014 · D-1015 · D-1020 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-1022 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
 - **Invariant:** none
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
@@ -1207,7 +1210,9 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „Odbiera” pisze „wnosisz najwyżej {n}”, „wynosisz najwyżej {n}”, na mapie z listą rzeczy, których się nie wnosi, „Na tę mapę nie wniesiesz: {rzeczy}.” z całą listą nazw z danych po przecinku, i „gasi: {umiejętność}” dla każdej w kolejności danych, w `warning`; stoi też na mapie z samą listą. Powód: każda linia mówi, co się nie wykona (D-39).
 - Za linią kafelka postaci nie stoi „ⓘ”. Powód: „ⓘ” ma tylko klikalna plakietka (D-217).
 - Wybrany kafelek postaci ma ramkę `selected` podwójnej grubości, z drugą linią w środku ramki. Powód: treść kafelka się nie przesuwa.
+- „Brakuje do kompletu: …” stoi w `text-secondary` w rozmiarze treści tuż pod nieaktywnym „Wejdź jako {imię} →”, o mniejszy odstęp niż inne wiersze karty, a w pasku telefonu w osobnej linii pod programem i liczbą reguł, w rozmiarze szczegółu; w obu miejscach jest opisem przycisku dla czytnika (`aria-describedby`), a „Wejdzie: …” wtedy nie stoi. Powód: gracz czyta przy wyłączonym przycisku, czego brakuje w skrzynce (D-1022).
 - Linia wprawy mapy w `text-secondary` w rozmiarze szczegółu stoi pod „Wejdź jako {imię} →”, w jednym wierszu z „Oceń na 12 ziarnach” i „Puść w pętlę”. Powód: dopisek (D-40) przy akcjach sekcji (D-274).
+- „Komplet nie jest gotowy: postać zacznie od czekania w obozie.” w `text-secondary` stoi przy „Puść w pętlę”, a „Oceniono z pełnym kompletem, bo postać na niego czeka.” z „Dziś brakuje: …” po nim, w `text-secondary`, ostatnie pod wynikiem oceny, liczone ze skrzynki przy każdym rysowaniu. Powód: to dopiski, nie ostrzeżenia (D-40), jak zdanie pod wyłączonym przyciskiem (D-243, D-1022).
 - Wynik oceny: nagłówek w `text-strong`, „rozwiązane” w `positive`, „{archetyp} zamarzł”, „{archetyp} umarł z głodu” albo „{archetyp} zginął w walce” „w {m}. minucie” w `danger`, gdzie {archetyp} to słowo archetypu ocenianej postaci z danych, małą literą (u maga „mag”, u rzemieślnika „rzemieślnik”), „bez rozstrzygnięcia po {pułap} minutach” w `warning`, zdanie, że ocena nic nie kosztuje, w `text-secondary`. Powód: znaczenia ról (D-39, D-40); śmierć w pętli grozi utratą postaci.
 - „oceniono z zapasem, którego dziś nie ma w skrzynce” obok „12 z 12” bez odznaki stoi w `warning`. Powód: coś nie zadziała tak, jak wynik obiecuje (D-39).
 - Po „Puść w pętlę” albo „Puść mimo to” fokus dostaje kafelek postaci, na którą przeszedł wybór, a bez takiej nagłówek „Wyślij na wyprawę”, który poza tym nie stoi w kolejności klawiatury. Powód: reguła Focus does not fall to the page.
@@ -1220,7 +1225,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Programy
 
-- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
+- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-179 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
 - **Invariant:** none
 - **Good:** Edytor po prawej listy programów, w telefonie pod nią.
 - **Bad:** Kopia przejścia w edytorze na ekranie Programy.
@@ -1229,6 +1234,7 @@ Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` �
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
+- Przełącznik „Wchodź z tym, co jest” / „Czekaj na komplet” stoi w rozwiniętej sekcji „Plan wyprawy”, między jej wierszem a listą „Zabierz”, a w wierszu zwiniętej sekcji „czeka na komplet” stoi w `text-secondary` za rzeczami. Powód: przełącznik mówi, jak ta lista wchodzi, więc stoi tuż nad nią, a słowa w wierszu są dopiskiem do planu.
 - Znak „obóz” stoi za nazwą programu obozowego w `text-label` w rozmiarze podpisu, a w telefonie, gdy nazwa się łamie, obok niej, nie pod nią. Powód: nazwę wpisuje gracz i może brzmieć tak samo jak znak (D-991).
 - Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
 - Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Okno jest nie wyższe niż ekran bez 8 px z góry i z dołu i po otwarciu oraz po każdym zaznaczeniu stoi na nim całe. Tytuł, czerwone zdania o skutkach i przyciski stoją w miejscu, a pola z objaśnieniami i szare zdanie pod nimi przewijają się między nimi, tak samo w układzie telefonu. Powód: pola zostają wspólnymi kontrolkami, niszczący przycisk potwierdza tylko to, co gracz zaznaczył, a skutki i oba przyciski widać przy każdym wyborze.
@@ -1260,7 +1266,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835
+- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-179 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
 - **Bad:** Szron pod ciepłem i złotem sceny.
@@ -1270,6 +1276,7 @@ Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obsza
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
+- „Restart”, przy którym brakuje kompletu (D-179), jest nieaktywny w nagłówku, w oknie końca i w „⋯”; „Brakuje do kompletu: …” stoi w `text-secondary` pod przyciskiem, a w „⋯” w linii zaraz za akcją, i opisuje go czytnikowi ekranu. Powód: gracz czyta przy przycisku, czego brakuje w skrzynce.
 - Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
 - W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).

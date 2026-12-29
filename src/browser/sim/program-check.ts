@@ -28,6 +28,7 @@ import type {
   ProgramKind,
   ProgramRule,
   TripEntry,
+  TripPlan,
 } from "./types.js";
 import type { ResourceId } from "./data/resources.js";
 
@@ -609,6 +610,21 @@ function checkTripList(value: unknown): (TripEntry | GoneEntry)[] {
   });
 }
 
+/** A copy of a trip plan. The key `waitForAll` is its switch (D-179), and `true` is its one value. */
+function checkTripPlan(value: unknown): TripPlan {
+  if (!isObject(value)) throw new ProgramCheckError("program: no trip plan");
+  const plan = {
+    take: checkTripList(value.take),
+    bring: checkTripList(value.bring),
+  };
+  if (!Object.hasOwn(value, "waitForAll")) return plan;
+  if (value.waitForAll !== true)
+    throw new ProgramCheckError(
+      `program: ${shown(value.waitForAll)} is not a setting of the switch of a trip plan`,
+    );
+  return { ...plan, waitForAll: true };
+}
+
 /**
  * Throws where `program` holds more gone parts of one name in one kind of place (action, condition,
  * „Zabierz”, „Wynieś”) than `previous`, the program before the edit, held: an edit moves them and
@@ -635,7 +651,7 @@ function refuseAddedGoneParts(
 
 /**
  * Throws where a camp program holds what only a map program may: an action or a condition outside the
- * camp's closed lists, or a trip plan with a thing in it.
+ * camp's closed lists, or a trip plan with a thing in it or its switch set.
  */
 function refuseOutsideKind(program: Program, programKind: ProgramKind): void {
   if (programKind === "camp" && !fitsCamp(program))
@@ -719,11 +735,6 @@ function checkProgramBy(value: unknown, reading: ConditionReading): Program {
     });
     return { id, name: group.name, condition, rules };
   });
-  if (!isObject(value.tripPlan))
-    throw new ProgramCheckError("program: no trip plan");
-  const tripPlan = {
-    take: checkTripList(value.tripPlan.take),
-    bring: checkTripList(value.tripPlan.bring),
-  };
+  const tripPlan = checkTripPlan(value.tripPlan);
   return { groups, nextGroupId, nextRuleId, tripPlan };
 }

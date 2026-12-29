@@ -10,7 +10,8 @@ import type { MapId } from "./data/maps.js";
  * stands at its first game minute in the same pause as after „Pauza”, until the player resumes it
  * (D-519), marked as begun so, so that a reload, which brings every map run back paused (D-212), still
  * tells it from a later one. Every other start begins running; „Restart” keeps calling `restart`, which
- * does.
+ * does. A send that starts no map run, the whole set of „Czekaj na komplet” not ready, changes nothing
+ * here either.
  */
 export function sendPlayer(
   state: GameState,
@@ -18,6 +19,7 @@ export function sendPlayer(
   realMs: number,
 ): GameResult {
   const sent = send(state, ids, realMs);
+  if (sent.state === state) return sent;
   if (sent.state.hints.shown.includes("firstRunWindow")) return sent;
   const paused = setPaused(sent.state, true).state;
   // `send` has just started the map run, so the state holds one.

@@ -414,6 +414,20 @@
   color: var(--positive);
 }
 
+/*
+ * What a waiting character waits for, its lines drawn by `waiting-block.css`, and its work at the camp, under
+ * the line of facts (D-244). A long line breaks inside the card.
+ */
+.character-screen-waited {
+  margin-bottom: var(--space-xs);
+}
+
+.character-screen-camp {
+  margin: 0 0 var(--space-xs);
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
 /* The line of a stopped earning loop, right under the line of what the character does, in `text-secondary` (D-245). */
 .character-screen-stopped {
   margin: 0 0 var(--space-xs);
