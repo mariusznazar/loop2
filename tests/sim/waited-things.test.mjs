@@ -115,6 +115,27 @@ test("the things are those of the set as the backpack cuts it, in the order of t
   ]);
 });
 
+// Catches the set cut by the backpack of another character than the waiting one.
+test("the set of a waiting character is cut by its own backpack, wherever it stands in the team", () => {
+  const take = [entry("berry", 30)];
+  const state = team([{}, { loop: waiting({ take }) }]);
+  const [first, second] = state.team.characters;
+  const worn = {
+    ...state,
+    team: {
+      ...state.team,
+      characters: [
+        first,
+        { ...second, gear: { ...second.gear, back: "hideCarrier" } },
+      ],
+    },
+  };
+  // A backpack of 15, raised by 5 by the carrier the second character wears.
+  assert.deepEqual(waitedThings(worn, 2), [
+    thing("berry", 0, 20, { hintLeave: true }),
+  ]);
+});
+
 // Catches the wrong order of names, a name said twice, a flag left out and the waiting one passed over.
 test("makers then bringers stand in the order of the team, each once, with who stands or waits", () => {
   const brings = { bring: [entry("flint", 1)] };
