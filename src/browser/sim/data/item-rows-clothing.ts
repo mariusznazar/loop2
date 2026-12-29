@@ -137,7 +137,7 @@ export const CLOTHING_ROWS = {
       blows: { width: 6, bonus: 2 },
     },
   },
-  // Armour and no clothing: it wears at blows, not at minutes, and its protection is fixed (D-1019).
+  // Armour and no clothing: it wears at blows, not at minutes, and its protection is fixed (D-1021).
   breastplate: {
     group: "clothing",
     name: "napierśnik",

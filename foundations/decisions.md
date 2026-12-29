@@ -15620,7 +15620,7 @@ silence; for the mending of a shield, the ways weighed stand in D-773; for the b
 breastplate: no entry, as at a shield — the player learns of it only from the screen Postać or from
 the counter of an order.
 
-### D-1019 — How does the breastplate protect, warm and wear?
+### D-1021 — How does the breastplate protect, warm and wear?
 
 The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it. It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58). Neither chance nor its maker changes its protection, and the mage does not enchant it.
 

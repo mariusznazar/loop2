@@ -2146,7 +2146,7 @@ export const slopeLongNewPickaxes = (pickaxe) =>
  * no ore: he brings the twelve pieces of ore and the rope from home. He makes the sword at once and the
  * breastplate as soon as two wolves have left their hides, which he keeps until then. He strikes with a
  * club, so that no blow wears the sword, and keeps his leather tunic on in the frost, since the breastplate
- * would take its place and warms only weakly (D-1019).
+ * would take its place and warms only weakly (D-1021).
  */
 export const slopeForgeArms = program({
   take: [

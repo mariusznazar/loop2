@@ -110,7 +110,7 @@ export type GameEvent =
    * sharpening did or the tool an extraction wore out or split with, after the activity that ends in
    * that minute (D-145, D-561, D-953, D-955), a piece of clothing worn through its minutes, after
    * that activity and before a death (D-340, D-481), or armour broken by a blow, after the turn of
-   * combat that broke it (D-481, D-1019).
+   * combat that broke it (D-481, D-1021).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1016). */

@@ -7,7 +7,7 @@
 // pieces with numbers of their own), D-471 (the numbers and the wear of a piece), D-22 (a generator of
 // its own for the draw of a piece's numbers, seeded by the map run's seed), D-206 (a document of another
 // version is discarded whole) and D-213 (a crafted document is refused, and no value a document can hold
-// makes the load throw), D-456 (a piece is refused in a slot whose place its kind does not fit), D-1019
+// makes the load throw), D-456 (a piece is refused in a slot whose place its kind does not fit), D-1021
 // (the breastplate is armour that wears at blows and takes no enchantment) and D-953 (the iron pickaxe is
 // a pickaxe that only withstands more uses) in foundations/decisions.md. The pieces are written out by hand.
 import assert from "node:assert/strict";
@@ -782,7 +782,7 @@ function plateChanged(read, change) {
 // Catches a load that reads no numbers of armour, or reads them as those of clothing or of a shield, so
 // that the first save of a character holding a breastplate is discarded whole at the next load.
 test("a breastplate loads with its reduction, insulation and blows, in the chest, the backpack, the torso and a combat result", () => {
-  // decision: D-1019 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn"
+  // decision: D-1021 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn"
   const document = documentWithPlates();
   assert.deepEqual(loadSavedGame(structuredClone(document)), {
     ok: true,
@@ -821,7 +821,7 @@ test("a breastplate loads with its reduction, insulation and blows, in the chest
 // Catches a load that admits on a breastplate the numbers of another kind, a number outside its range, a
 // wear that has reached its blows, an enchantment or a slot of another place.
 test("a breastplate with other numbers, a number outside its range, a wear at its blows, an enchantment or a slot it does not fit is refused whole as shape, at each place", () => {
-  // decision: D-1019 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
+  // decision: D-1021 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
   // decision: D-456 "The data of each item name the place it fits"
   const numbers = (given) => (piece) => {
     piece.numbers = given;
