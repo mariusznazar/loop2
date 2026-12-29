@@ -31,7 +31,7 @@ import {
   type KeptTrees,
 } from "./carried-trees.js";
 import { completedUnderstanding } from "./completed-understanding.js";
-import type { ArchetypeId } from "./data/archetypes.js";
+import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { HINTS, type HintId } from "./data/hints.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -431,6 +431,24 @@ function carriedCamp(
 }
 
 /**
+ * The archetypes that left their first tool and that the data still hold, each once; the rest is
+ * dropped in silence, and a version with no such list leaves none.
+ */
+function carriedToolsLeftBy(
+  value: unknown,
+  source?: FormerSource,
+): ArchetypeId[] {
+  const held = (listWithoutHoles(value) ?? []).flatMap((raw): ArchetypeId[] => {
+    if (typeof raw !== "string") return [];
+    const answer = formerIdentifier("archetypes", raw, source);
+    return answer.kind === "today" && Object.hasOwn(ARCHETYPES, answer.id)
+      ? [answer.id as ArchetypeId]
+      : [];
+  });
+  return [...new Set(held)];
+}
+
+/**
  * The losses in the notice's order, equal ones added up. An item is named without its character, as
  * the notice has no place for it, and a map or a discovery is one thing however many fields named it.
  */
@@ -535,6 +553,7 @@ function carriedGame(
       ? (field("pace") as Pace)
       : base.pace,
     hints: carriedHints(field("hints")),
+    toolsLeftBy: carriedToolsLeftBy(field("toolsLeftBy"), source),
     camp: carriedReturn(
       carriedCamp(field("camp"), team, nowMs, source),
       game,

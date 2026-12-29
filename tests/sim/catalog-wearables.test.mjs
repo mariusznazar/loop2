@@ -97,7 +97,7 @@ const centres = (item) => ITEMS[item].clothing ?? ITEMS[item].shield;
 // backpack a count with no piece.
 for (const item of WEARABLES) {
   test(`a ${item} made puts into the backpack a piece with the numbers of its kind, drawn across the whole interval of its row`, () => {
-    // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is"
+    // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe, the whetstone and the lantern — are kept piece by piece, as the club is"
     // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
     const seen = Object.fromEntries(NUMBERS[item].map((name) => [name, []]));
     for (let pieceRandom = 1; pieceRandom <= 2000; pieceRandom += 1) {

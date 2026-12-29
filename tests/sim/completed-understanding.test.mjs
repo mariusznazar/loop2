@@ -365,8 +365,6 @@ test("the actions today's data reveal by the crafting of one named item are thos
       .map(([id, action]) => [id, action.revealedBy]),
   );
   assert.deepEqual(byNamedCrafting, {
-    flintCampfire: { kind: "crafted", item: "flint" },
-    flintItem: { kind: "crafted", item: "flint" },
     tend: { kind: "crafted", item: "bandage" },
     renew: { kind: "crafted", item: "club" },
   });

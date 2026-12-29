@@ -237,7 +237,9 @@ test("the names Plecak, Wyposażenie and Rysunek mapy stand in text-label at the
       assert.equal(declared(name, "color"), "var(--text-label)");
       assert.equal(declared(name, "font-size"), "var(--font-size-label)");
       assert.equal(declared(name, "border-left"), null, "no belt");
-      assert.equal(declared(name, "margin-bottom"), "var(--space-xs)");
+      // The name of the drawing shares its row with „Powiększ”, so the row holds the step under it.
+      const row = name.closest(".world-map-heading") ?? name;
+      assert.equal(declared(row, "margin-bottom"), "var(--space-xs)");
     }
     assert.equal(declared(names[1], "margin-top"), "var(--space-m)");
   });
@@ -245,7 +247,7 @@ test("the names Plecak, Wyposażenie and Rysunek mapy stand in text-label at the
 
 // Catches a drawing that keeps its own size and crosses its column, one that shrinks by a width alone so
 // its tiles would be squeezed, or one stuck to the left of a card wider than it.
-test("the drawing shrinks evenly to its column as an image with its viewBox, and a narrower one stands in the middle of its card", async () => {
+test("on a computer the drawing shrinks evenly to its column as an image with its viewBox, and a narrower one stands in the middle of its card", async () => {
   // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async ({ document }) => {
     const container = await draw(document, wearing());

@@ -10,7 +10,8 @@
 // page's modules into a staging directory; the data of the game and the list of what the page shows
 // are read from there, and esbuild joins the page into one file. A command that stops leaves no
 // dist/drawings/, so no half-made or outdated page is there to copy anywhere.
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { existsSync, realpathSync } from "node:fs";
 import {
   copyFile,
   mkdir,
@@ -21,6 +22,7 @@ import {
 } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readDrawingVariants } from "./drawing-variants.mjs";
+import { openInBrowser } from "./open-in-browser.mjs";
 import {
   checkPictureFiles,
   checkSpriteFiles,
@@ -199,24 +201,12 @@ export async function serveDrawings(directory) {
   });
 }
 
-// A launch that fails is no error: the address printed above stays.
-function openInBrowser(url) {
-  const [command, args] =
-    process.platform === "win32"
-      ? ["cmd", ["/c", "start", "", url]]
-      : process.platform === "darwin"
-        ? ["open", [url]]
-        : ["xdg-open", [url]];
-  try {
-    const child = spawn(command, args, { stdio: "ignore", windowsHide: true });
-    child.on("error", () => {});
-    child.unref();
-  } catch {
-    // The address stays printed for the developer to open.
-  }
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   let options;
   try {
     options = parseArguments(process.argv.slice(2));

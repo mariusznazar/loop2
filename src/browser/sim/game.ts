@@ -82,6 +82,7 @@ import type {
   Understanding,
 } from "./types.js";
 import type { Traits } from "./data/traits.js";
+import { withFirstTools } from "./first-tools.js";
 
 /** What every state-changing function of the game returns. */
 export type GameResult = { state: GameState; events: GameEvent[] };
@@ -303,6 +304,7 @@ export function newGame(madeAtMs = 0): GameState {
     saveTimeMs: null,
     madeAtMs,
     hints: { shown: [], restored: false },
+    toolsLeftBy: [],
     camp: newCamp(),
   };
 }
@@ -810,6 +812,15 @@ function passMinutes(
     events.push(...ending);
     record = nextRecord(record, run, finished.run);
     run = finished.run;
+    if (revealed) {
+      const left = withFirstTools(
+        current,
+        revealed.archetypes,
+        run.pieceRandom,
+      );
+      current = left.state;
+      run = { ...run, pieceRandom: left.pieceRandom };
+    }
     const counted = countStarts(current.ruleCounts, [
       ...stepped.events,
       ...finished.events,

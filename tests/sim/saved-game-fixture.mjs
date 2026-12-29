@@ -76,11 +76,12 @@ export const SEEN = {
  * the counts of the iron pickaxe and the breastplate of version 39, the switch „Czekaj na komplet” and a
  * report line of a loop that waited of version 40 included, and of version 41 the two dishes, the working
  * dish of a map run and of the camp, the cooking's generators, the embers of the campfires and of the
- * camp, and a program holding the cooking and „Działanie potrawy”. Every change of the shape raises the
+ * camp, and a program holding the cooking and „Działanie potrawy”, and of version 42 the lanterns with
+ * uses and the archetypes that left their first tool. Every change of the shape raises the
  * version (D-206).
  */
 export const DOCUMENT = {
-  version: 41,
+  version: 42,
   game: {
     programs: [
       {
@@ -694,7 +695,7 @@ export const DOCUMENT = {
         },
         { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
         { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
-        { kind: "lantern", numbers: { minutes: 340 }, wear: 25 },
+        { kind: "lantern", numbers: { uses: 20 }, wear: 5 },
       ],
     },
     nextCharacterId: 5,
@@ -1001,7 +1002,7 @@ export const DOCUMENT = {
             numbers: { shortening: 4, uses: 30 },
             wear: 9,
           },
-          { kind: "lantern", numbers: { minutes: 300 }, wear: 17 },
+          { kind: "lantern", numbers: { uses: 20 }, wear: 17 },
         ],
         gearPieces: {
           mainHand: null,
@@ -2043,6 +2044,7 @@ export const DOCUMENT = {
     saveTimeMs: 1760000000000,
     madeAtMs: 1759900000000,
     hints: { shown: ["headquartersSteps", "pickAnimation"], restored: true },
+    toolsLeftBy: ["cook", "craftsman"],
     camp: {
       campfireMinutes: 95,
       emberMinutesLeft: 0,
@@ -2118,7 +2120,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 41,
+  version: 42,
   game: {
     programs: [
       {
@@ -2552,6 +2554,7 @@ export const HEADQUARTERS = {
     saveTimeMs: 1760000000000,
     madeAtMs: 0,
     hints: { shown: [], restored: false },
+    toolsLeftBy: [],
     camp: {
       campfireMinutes: 0,
       emberMinutesLeft: 12,

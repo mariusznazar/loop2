@@ -18,7 +18,12 @@ export type HintRole = "running" | "positive" | "warning" | "strong";
 export const NAME_PLACE = "{imię}";
 
 /** A run of a text with one role; the name of the character stands in it as `{imię}`, nominative alone (D-530). */
-export type HintPart = { text: string; role?: HintRole };
+export type HintPart = {
+  text: string;
+  role?: HintRole;
+  /** In the window of an archetype: the run stands only where its first tool reached the chest (D-1019). */
+  whereToolLeft?: true;
+};
 
 /** A text of the tutorial: the parts one after another. */
 export type HintText = readonly HintPart[];
@@ -539,8 +544,10 @@ export const HINTS = {
     [
       { text: "Nie rzuca czarów", role: "strong" },
       {
-        text: " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką od maga.",
+        text: " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką.",
       },
+      { text: " Pierwszą zostawia w skrzynce.", whereToolLeft: true },
+      { text: " Latarenki robi mag, z patyków i włókna." },
     ],
     [
       { text: "Zakładasz go w Siedzibie:", role: "strong" },
@@ -562,7 +569,11 @@ export const HINTS = {
       [
         { text: "Nie rzuca czarów.", role: "strong" },
         {
-          text: " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
+          text: " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem.",
+        },
+        { text: " Pierwsze zostawia w skrzynce.", whereToolLeft: true },
+        {
+          text: " Krzesiwo robi z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
         },
       ],
       [

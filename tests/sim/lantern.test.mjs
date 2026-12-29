@@ -1,6 +1,6 @@
 // The lantern the mage makes (D-1016): its price with the nature energy, the refusal and the end of
 // „Wytwórz”, the piece it gives and the skill its making grows (D-479). Every number below is written
-// out by hand: 6 sticks, 2 fibres, 10 game minutes, 40 nature energy and 360 minutes of the lantern.
+// out by hand: 6 sticks, 2 fibres, 10 game minutes, 40 nature energy and 20 uses of the lantern.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -74,7 +74,7 @@ function madeAfter(run) {
 }
 
 test("the price of the lantern is 6 sticks, 2 fibres and 40 nature energy, and no branch changes it or its 10 minutes", () => {
-  // decision: D-1016 "The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has minutes left."
+  // decision: D-1016 "The lantern is a thing the mage makes for 6 sticks, 2 fibres and nature energy, and with which a character that has no nature energy lights campfires while it has uses left."
   for (const skills of [
     { practice: {}, ranks: {} },
     { practice: {}, ...RANKS },
@@ -116,7 +116,7 @@ test("the making of a lantern lasts 10 game minutes", () => {
   assert.equal(run.current.endMinute - run.current.startMinute, 10);
 });
 
-test("the end of the making takes the pieces and the energy together and gives a lantern of 360 minutes", () => {
+test("the end of the making takes the pieces and the energy together and gives a lantern of 20 uses", () => {
   // decision: D-479 "The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
   const run = at({ energy: 50 });
   const { run: after } = madeAfter(run);
@@ -124,7 +124,7 @@ test("the end of the making takes the pieces and the energy together and gives a
   assert.equal(after.character.backpack.stick, 0);
   assert.equal(after.character.backpack.fiber, 0);
   assert.deepEqual(after.character.backpackPieces, [
-    { kind: "lantern", numbers: { minutes: 360 }, wear: 0 },
+    { kind: "lantern", numbers: { uses: 20 }, wear: 0 },
   ]);
   // The minute regains a little energy, far less than the 40 taken.
   assert.ok(after.natureEnergy < 12, `energy left: ${after.natureEnergy}`);
@@ -143,16 +143,16 @@ test("where a part of the price is lacking at the end, nothing is made and nothi
 });
 
 test("a lantern is drawn with no step of chance and no bonus of a maker's level", () => {
-  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the minutes of a lantern, which are the same for every new lantern whoever made it."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands, save a number the data mark as fixed (D-472), such as the uses of a lantern, which are the same for every new lantern whoever made it."
   const maker = { practice: { flameSpell: 1000 }, ...RANKS };
   const { piece, state } = drawPiece("lantern", maker, 1234);
   assert.deepEqual(piece, {
     kind: "lantern",
-    numbers: { minutes: 360 },
+    numbers: { uses: 20 },
     wear: 0,
   });
   assert.equal(state, 1234);
-  assert.equal(wearLimit(piece), 360);
+  assert.equal(wearLimit(piece), 20);
 });
 
 test("the craftsman and the cook read „robi to mag” at the making of the lantern, and the mage does not", () => {

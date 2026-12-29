@@ -17,13 +17,15 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import {
+  hasExactKeys,
   isPlainObject,
   listWithoutHoles,
   ownField,
+  textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
-import type { Piece } from "./pieces.js";
+import { pieceOfKind, type Piece } from "./pieces.js";
 import {
   count,
   givenName,
@@ -144,14 +146,34 @@ function held(
 }
 
 /**
- * A piece with its kind under today's identifier; its wear counts as a new piece's where unreadable
- * (D-469). A wrong enchantment loses the piece, as a wrong number does.
+ * Whether `numbers` are those a piece of the kind held before today's: the one number its row names,
+ * readable and above 0 (D-1016).
+ */
+function heldBefore(item: string, numbers: unknown): boolean {
+  const before = Object.hasOwn(ITEMS, item)
+    ? ITEMS[item as ItemId].renewedFrom
+    : undefined;
+  return (
+    before !== undefined &&
+    isPlainObject(numbers) &&
+    hasExactKeys(numbers, [before]) &&
+    orNothing(() => identity(ownField(numbers, before))) !== undefined
+  );
+}
+
+/**
+ * A piece with its kind under today's identifier; a piece saved with the number its kind held before
+ * comes as a new one (D-1016); its wear counts as a new piece's where unreadable (D-469). A wrong
+ * enchantment loses the piece, as a wrong number does.
  */
 function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
   const kind = held("items", ownField(raw, "kind"), source);
   if (kind === undefined) return { lost: UNREADABLE };
   if ("gone" in kind) return { lost: kind.gone };
-  const numbers = ownField(raw, "numbers");
+  const renewed = heldBefore(kind.id, ownField(raw, "numbers"));
+  const numbers = renewed
+    ? pieceOfKind(kind.id as ItemId).numbers
+    : ownField(raw, "numbers");
   const enchantment = ownField(raw, "enchantment");
   const whole = (wear: unknown) =>
     orNothing(() =>
@@ -162,7 +184,7 @@ function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
         ...(enchantment !== undefined && { enchantment }),
       }),
     );
-  const kept = whole(ownField(raw, "wear")) ?? whole(0);
+  const kept = (renewed ? undefined : whole(ownField(raw, "wear"))) ?? whole(0);
   return kept ? { value: kept } : { lost: NAMES.items(kind.id) };
 }
 
@@ -362,6 +384,16 @@ type Skills = {
 };
 
 /**
+ * Holds `key` of a document as the one that is read for `id`, its identifier today, and tells whether
+ * another key was held for it before: the key under today's identifier stays, else the first.
+ */
+function heldKey(keys: Map<string, string>, id: string, key: string): boolean {
+  const before = keys.has(id);
+  if (!before || key === id) keys.set(id, key);
+  return before;
+}
+
+/**
  * A character's skills: a skill the archetype does not teach today is lost and named; a gone skill is
  * dropped, and its name given where the character had practice in it (D-563); of two keys with one identifier the one under today's identifier stays. A skill the
  * archetype teaches and the document lacks comes with practice 0. Where the skills cannot be read at
@@ -389,9 +421,7 @@ function carriedSkills(
           gone.push(answer.gone);
         continue;
       }
-      const prior = keys.get(answer.id);
-      if (prior === undefined || key === answer.id) keys.set(answer.id, key);
-      if (prior !== undefined)
+      if (heldKey(keys, answer.id, key))
         lost.push({ kind: "skill", name: NAMES.skills(answer.id), of });
     }
   } else
@@ -455,11 +485,21 @@ function carriedTraits(raw: unknown): Traits {
   };
 }
 
-/** The blows lost by each counted weapon; an unreadable count is a new weapon's, 0. */
-function wearOf(raw: unknown): Wear {
+/**
+ * The blows lost by each counted weapon; of two keys with one identifier the one under today's
+ * identifier stays, else the first. An unreadable count is a new weapon's, 0.
+ */
+function wearOf(raw: unknown, source?: FormerSource): Wear {
+  const keys = new Map<string, string>();
+  for (const key of textKeys(raw)) {
+    const weapon = held("items", key, source);
+    if (weapon && "id" in weapon) heldKey(keys, weapon.id, key);
+  }
   const wear = {} as Wear;
-  for (const weapon of countedWeaponItems())
-    wear[weapon] = orNothing(() => count(ownField(raw, weapon))) ?? 0;
+  for (const weapon of countedWeaponItems()) {
+    const key = keys.get(weapon) ?? weapon;
+    wear[weapon] = orNothing(() => count(ownField(raw, key))) ?? 0;
+  }
   return wear;
 }
 
@@ -525,7 +565,7 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
       changedSlots: changedSlotsOf(ownField(raw, "changedSlots")),
       judgingResets:
         orNothing(() => count(ownField(raw, "judgingResets"))) ?? 0,
-      wear: wearOf(ownField(raw, "wear")),
+      wear: wearOf(ownField(raw, "wear"), source),
       completedMaps: maps.maps,
     },
     lost: [

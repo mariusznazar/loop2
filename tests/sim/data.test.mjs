@@ -1683,8 +1683,6 @@ test("every kind kept piece by piece draws each number of its row from an interv
     shield: ["reduction", "blows"],
     armour: ["reduction", "insulation", "blows"],
     tool: ["shortening", "uses"],
-    // The lantern's minutes are a starting value that no draw changes (D-1016, D-469).
-    lamp: ["minutes"],
   };
   for (const [id, item] of Object.entries(ITEMS)) {
     if (item.keeping === "counted") {
@@ -1754,7 +1752,7 @@ test("the clothing and the shield are rows of the data with their words, their r
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-456 "The data of each item name the place it fits."
-  // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe and the whetstone — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
+  // decision: D-469 "Clothing, shields and the tools — the hatchet, the flint, the pickaxe, the whetstone and the lantern — are kept piece by piece, as the club is, and loot, food, fuel, poultices and ore are counted."
   const fromFibre = { kind: "gathered", item: "fiber" };
   const fromWolf = { kind: "beaten", creature: "wolf" };
   const rows = {
@@ -2768,11 +2766,11 @@ const ROWS = [
     items: [],
   },
   {
-    // D-560: the first flint made brings „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”.
-    event: { kind: "crafted", item: "flint" },
+    // D-1110: the meeting of the craftsman brings the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”.
+    event: { kind: "met", archetype: "craftsman" },
     actions: ["flintCampfire", "flintItem"],
     conditions: [],
-    items: [],
+    items: ["flint"],
   },
   {
     // D-195: „Naostrz”, which a branch of the tree of tools opens, is discovered with its tree.

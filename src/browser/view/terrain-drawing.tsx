@@ -5,7 +5,7 @@
  * handling, hovering with a mouse and tapping with a finger its only interactions, and it writes no
  * number of stock on itself (invariant `terrain-drawing-numbers`) — the numbers stand in the line
  * under it and in the table. The marked tile's key is not the drawing's: the screen holds it and
- * gives it with its setters, so one marked tile links the drawing, the line under it and the table
+ * gives it with its setters, so one marked tile links each drawing of the map, its line and the table
  * standing in another area. A pointer of the kind touch hovers nothing: it comes over a tile when
  * the finger comes down and leaves when it is lifted, which would undo a mark at the lift, so the
  * finger marks by its lift, the tap, and the mark stays until the screen takes it off. It imports the

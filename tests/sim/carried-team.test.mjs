@@ -80,7 +80,11 @@ const FORMER = {
     conditions: {},
     connectives: {},
     gearPlaces: {},
-    items: { oldHide: { became: "bandage" } },
+    items: {
+      oldHide: { became: "bandage" },
+      oldStick: { became: "stick" },
+      oldBranch: { became: "stick" },
+    },
     skills: { oldFlame: { became: "flameSpell" } },
     branches: { oldClean: { became: "cleanFlame" } },
     maps: {},
@@ -216,6 +220,29 @@ test("two keys of one branch keep the rank under today's identifier, whichever k
     { kind: "branch", name: "Czysty płomień", of: "Ola" },
     { kind: "branch", name: "Czysty płomień", of: "Ania" },
   ]);
+});
+
+test("the wear of a renamed weapon is kept, of two keys of one weapon that under today's identifier, else the first", () => {
+  // decision: D-549 "Where two keys of the wear of a character stand for one weapon counted in pieces, the one under today's identifier stays, else the first of them in the document."
+  const wears = [
+    { oldStick: 3 },
+    { oldStick: 3, stick: 1 },
+    { stick: 1, oldStick: 3 },
+    { oldBranch: 2, oldStick: 3 },
+    // A stick breaks at its blow 8: the count is carried as it stands (D-386).
+    { oldStick: 9 },
+  ];
+  const read = carriedTeam(
+    team(wears.map((wear, at) => character({ id: at + 1, wear }))),
+    wears.length + 1,
+    NOW,
+    FORMER,
+  );
+  assert.deepEqual(
+    read.team.characters.map(({ wear }) => wear.stick),
+    [3, 1, 1, 2, 9],
+  );
+  assert.deepEqual(read.lost, []);
 });
 
 test("an unreadable name becomes the word of the archetype", () => {

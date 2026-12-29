@@ -1,11 +1,12 @@
-// The carried versions: one full document each of versions 24 to 40 carried into a new game,
+// The carried versions: one full document each of versions 24 to 41 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
 // versions 30 to 40 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
-// `carried-document-38.mjs`, `carried-document-39.mjs` and `carried-document-40.mjs`.
+// `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs` and
+// `carried-document-41.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -34,6 +35,8 @@ import {
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
 } from "./carried-documents.mjs";
+import { DOCUMENT } from "./saved-game-fixture.mjs";
+import { DOCUMENT_OF_41 } from "./carried-document-41.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -223,7 +226,7 @@ for (const document of [DOCUMENT_OF_35, DOCUMENT_OF_36])
 test("the document of version 37 is carried with its camp and nothing lost, no lantern in it, and the strict load refuses it as of another version", () => {
   // invariant: save-version
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the pace, the counters of numbers and, of the camp, the minutes its campfire still burns, how many pieces of each item it leaves in the chest and the satiety and nature energy of each character"
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans, the programs assigned to the characters, the hints shown, the archetypes that left a tool (D-541), the pace, the counters of numbers and, of the camp, the minutes its campfire still burns, how many pieces of each item it leaves in the chest and the satiety and nature energy of each character"
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_37)), {
     ok: false,
     reason: "version",
@@ -415,6 +418,9 @@ test("a second mage with practice in the gone skill is named once beside the fir
   ]);
 });
 
+/** A lantern as every lantern of an older version comes (D-1016). */
+const NEW_LANTERN = { kind: "lantern", numbers: { uses: 20 }, wear: 0 };
+
 /**
  * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and from version 28
  * on the 1 of the loop's run too.
@@ -545,21 +551,18 @@ for (const older of [
     const [ownClub, runClub] = ENCHANTED[older.version] ?? [{}, {}];
     // From version 38 on the chest and the backpack of the manual run each hold a lantern too, and
     // from version 39 on the chest holds a breastplate and an iron pickaxe.
-    const lantern = (minutes, wear) =>
-      older.version >= 38
-        ? [{ kind: "lantern", numbers: { minutes }, wear }]
-        : [];
+    const lantern = () => (older.version >= 38 ? [NEW_LANTERN] : []);
     assert.deepEqual(state.team.chestPieces, [
       { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4, ...ownClub },
       { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
       { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
       { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
-      ...lantern(340, 25),
+      ...lantern(),
       ...(older.version >= 39 ? FURNACE_THINGS : []),
       { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
       { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0, ...runClub },
       { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
-      ...lantern(300, 17),
+      ...lantern(),
     ]);
     assert.equal(state.team.chest.pieces.club, 3);
     assert.equal(state.team.chest.pieces.stoneHatchet, 1);
@@ -967,4 +970,116 @@ test("„Zaklnij płomykiem” held without „Odnów” brings no „Odnów”"
   const { actions } = carried(document).state.understanding;
   assert.ok(actions.includes("enchantFlame"), "precondition: it is held");
   assert.equal(actions.includes("renew"), false);
+});
+
+test("every lantern of version 41, partly burnt or not, is carried as a new one of 20 uses, in the chest and in the backpack of the manual run, with no tool left by any archetype", () => {
+  // invariant: saved-game-reader
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
+  const burnt = DOCUMENT_OF_41.game.team.chestPieces.filter(
+    ({ kind }) => kind === "lantern",
+  );
+  assert.deepEqual(burnt, [
+    { kind: "lantern", numbers: { minutes: 340 }, wear: 25 },
+  ]);
+  const { state, report } = carried(DOCUMENT_OF_41);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(
+    state.team.chestPieces.filter(({ kind }) => kind === "lantern"),
+    [NEW_LANTERN, NEW_LANTERN],
+  );
+  assert.equal(state.team.chest.pieces.lantern, 2);
+  assert.deepEqual(state.toolsLeftBy, []);
+});
+
+test("a lantern whose minutes cannot be read is lost and named, the rest carried", () => {
+  // invariant: saved-game-reader
+  // decision: D-206 "A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it"
+  for (const numbers of [
+    { minutes: "340" },
+    { minutes: 0 },
+    { minutes: -5 },
+    { minutes: 2.5 },
+    { minutes: null },
+    { minutes: 340, uses: 20 },
+    { seconds: 340 },
+    {},
+    340,
+  ]) {
+    const name = JSON.stringify(numbers);
+    const document = edited(DOCUMENT_OF_41, (game) => {
+      game.team.chestPieces.find(({ kind }) => kind === "lantern").numbers =
+        numbers;
+    });
+    const { state, report } = carried(document);
+    assert.equal(state.team.chest.pieces.lantern, 1, name);
+    assert.equal(report.lost.length, 1, name);
+    assert.ok(state.team.chest.pieces.club > 0, name);
+  }
+});
+
+test("a lantern with uses keeps its uses and its wear, and the archetypes that left a tool are kept", () => {
+  // invariant: saved-game-reader
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans"
+  const { state } = carried(DOCUMENT);
+  assert.ok(
+    state.team.chestPieces.some(
+      (piece) =>
+        piece.kind === "lantern" &&
+        piece.numbers.uses === 20 &&
+        piece.wear === 5,
+    ),
+  );
+  assert.deepEqual(state.toolsLeftBy, ["cook", "craftsman"]);
+});
+
+test("a crafted list of the archetypes that left a tool keeps the known ones once and drops the rest", () => {
+  // invariant: saved-game-reader
+  for (const [given, kept] of [
+    [["cook", "cook", "__proto__", "constructor", 5, null, "nobody"], ["cook"]],
+    ["cook", []],
+    [{ length: 2, 0: "cook" }, []],
+    [undefined, []],
+  ]) {
+    const document = edited(DOCUMENT, (game) => {
+      game.toolsLeftBy = given;
+    });
+    const { state } = carried(document);
+    assert.deepEqual(state.toolsLeftBy, kept, JSON.stringify(given));
+  }
+});
+
+test("a player of version 41 who knows the craftsman gets the flint, both „Skrzesaj” and their tree at the carrying", () => {
+  // invariant: saved-game-reader
+  // decision: D-1110 "The meeting of the craftsman (D-541) brings the flint, „Skrzesaj — ognisko” and „Skrzesaj”, and with them their tree, „Krzesanie ognia” (D-195), whether or not the flint it leaves found room in the chest."
+  const lit = ["flintCampfire", "flintItem"];
+  const document = edited(DOCUMENT_OF_41, (game) => {
+    const held = game.understanding;
+    assert.ok(held.archetypes.includes("craftsman"), "precondition");
+    held.items = held.items.filter((id) => id !== "flint");
+    held.actions = held.actions.filter((id) => !lit.includes(id));
+    held.trees = held.trees.filter((id) => id !== "fireStriking");
+  });
+  const { understanding } = carried(document).state;
+  assert.ok(understanding.items.includes("flint"));
+  for (const id of lit) assert.ok(understanding.actions.includes(id), id);
+  assert.ok(understanding.trees.includes("fireStriking"));
+});
+
+test("a lantern of version 41 in the backpack of a loop's run comes back to the chest as a new one", () => {
+  // invariant: saved-game-reader
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
+  const document = edited(DOCUMENT_OF_41, (game) => {
+    const { character } = game.loops[2].run;
+    character.backpack.lantern = 1;
+    character.backpackPieces = [
+      ...character.backpackPieces,
+      { kind: "lantern", numbers: { minutes: 12 }, wear: 3 },
+    ];
+  });
+  const { state, report } = carried(document);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(
+    state.team.chestPieces.filter(({ kind }) => kind === "lantern"),
+    [NEW_LANTERN, NEW_LANTERN, NEW_LANTERN],
+  );
 });

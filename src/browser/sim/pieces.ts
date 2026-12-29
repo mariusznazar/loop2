@@ -71,7 +71,6 @@ const NUMBERED = {
   shield: { names: ["reduction", "blows"], limit: "blows" },
   armour: { names: ["reduction", "insulation", "blows"], limit: "blows" },
   tool: { names: ["shortening", "uses"], limit: "uses" },
-  lamp: { names: ["minutes"], limit: "minutes" },
 } as const satisfies Record<
   string,
   { names: readonly PieceNumberName[]; limit: PieceNumberName }
@@ -152,7 +151,7 @@ export function pieceNumberNames(item: ItemId): readonly PieceNumberName[] {
 
 /**
  * The number of a piece that its wear reaches when it breaks (D-145, D-471): the blows of a weapon,
- * of a shield and of armour, the minutes of a piece of clothing and of a lamp, the uses of a tool.
+ * of a shield and of armour, the minutes of a piece of clothing, the uses of a tool.
  */
 export function wearLimit({
   kind,

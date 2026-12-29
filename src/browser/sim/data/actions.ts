@@ -393,7 +393,7 @@ export const ACTIONS = {
     minutes: 5,
     lights: "campfire",
     addsToBackpack: "none",
-    revealedBy: { kind: "crafted", item: "flint" },
+    revealedBy: { kind: "met", archetype: "craftsman" },
     icon: "flint-item",
     plate: "fire",
     description: "Zapala ognisko na kafelku postaci krzesiwem.",
@@ -407,14 +407,14 @@ export const ACTIONS = {
     lights: "item",
     addsToBackpack: "none",
     itemTargets: { property: "lightable" },
-    revealedBy: { kind: "crafted", item: "flint" },
+    revealedBy: { kind: "met", archetype: "craftsman" },
     icon: "flint-item",
     plate: "fire",
     description:
       "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
   },
   // The lighting with the lantern of the mage, for an archetype with no nature energy (D-560). It takes
-  // no use of a tool: on a map the lantern is only asked for, and at the camp it loses minutes (D-1004).
+  // a use of the lantern at its end, on a map and at the camp alike (D-1004).
   lanternCampfire: {
     label: "Rozpal latarenką — ognisko",
     group: "fire",

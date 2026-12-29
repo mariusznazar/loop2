@@ -1168,6 +1168,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
+  // decision: D-1111 "The price of „Rozpal latarenką — ognisko” names after its sticks the use of the lantern"
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   const sections = actionPickGroups(newKnowingGame(), EXPLORE);
@@ -1187,7 +1188,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Zapal",
           "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
           "Skrzesaj",
-          "Rozpal latarenką — ognisko (2 patyki)",
+          "Rozpal latarenką — ognisko (2 patyki, 1 użycie latarenki)",
           "Zasil",
           "Rozpal — piec (2 patyki, 1 użycie krzesiwa)",
           "Dołóż do pieca",

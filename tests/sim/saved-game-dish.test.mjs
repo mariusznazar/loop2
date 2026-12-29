@@ -19,10 +19,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const NOW = 1_760_000_100_000;
 
-/** A copy of `source` as version 41 writes it: the fields the version adds, at their empty values. */
+/** A copy of `source` as the current version writes it: the fields the version adds, at their empty values. */
 function current(source) {
   const document = structuredClone(source);
-  document.version = 41;
+  document.version = 42;
   const { run, loops, camp } = document.game;
   for (const mapRun of [run, ...Object.values(loops).map((loop) => loop.run)]) {
     if (mapRun === null) continue;

@@ -1,3 +1,4 @@
+import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
 import type { SkillId } from "./skills.js";
 
@@ -16,6 +17,8 @@ export type ArchetypeDef = {
   predispositions: readonly SkillId[];
   /** The event that brings the archetype into the Understanding; none where a new game holds it. */
   revealedBy?: Revelation;
+  /** The tool a figure of the archetype leaves in the chest as the player meets it (D-541). */
+  firstTool?: ItemId;
 };
 
 const archetypes = {
@@ -62,6 +65,7 @@ const archetypes = {
       "cooking",
     ],
     revealedBy: { kind: "met", archetype: "cook" },
+    firstTool: "lantern",
   },
   craftsman: {
     name: "Rzemieślnik",
@@ -88,6 +92,7 @@ const archetypes = {
       "furnaceWork",
     ],
     revealedBy: { kind: "met", archetype: "craftsman" },
+    firstTool: "flint",
   },
 } as const;
 

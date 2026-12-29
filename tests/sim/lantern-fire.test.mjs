@@ -1,6 +1,6 @@
 // „Rozpal latarenką — ognisko”, the lighting of a campfire with the lantern of the mage, on a map
 // (D-560, D-1017, D-380, D-290, D-120). Every number below is written out by hand: the lighting lasts
-// 5 game minutes and takes 2 sticks, a campfire burns 60 minutes, a lantern holds 360.
+// 5 game minutes and takes 2 sticks, a campfire burns 60 minutes, a lantern holds 20 uses.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
@@ -35,11 +35,11 @@ const LIGHT = { kind: "lanternCampfire" };
 const ALWAYS = { kind: "always" };
 const IDLE = programFromRules();
 
-/** A piece of the lantern with all its minutes. */
-const lantern = () => ({
+/** A piece of the lantern that has borne `wear` of its 20 uses. */
+const lantern = (wear = 0) => ({
   kind: "lantern",
-  numbers: { minutes: 360 },
-  wear: 0,
+  numbers: { uses: 20 },
+  wear,
 });
 
 /** A flint of the data with all its uses. */
@@ -99,7 +99,7 @@ test("„Rozpal latarenką — ognisko” stands right after both „Skrzesaj”
   assert.equal(def.onlyWithoutNatureEnergy, true);
 });
 
-test("it takes 2 sticks, no tool and no energy, and no branch of any tree changes its time or its sticks", () => {
+test("it takes 2 sticks and no energy, and no branch of any tree changes its time or its sticks", () => {
   // decision: D-560 "It is carried out outside combat on a campfire on the tile of the character, lasts 5 game minutes, uses up 2 sticks"
   const skills = {};
   for (const [id, branch] of Object.entries(BRANCHES)) {
@@ -109,6 +109,7 @@ test("it takes 2 sticks, no tool and no energy, and no branch of any tree change
   assert.deepEqual(actionPrice("lanternCampfire", skills), {
     pieces: [{ item: "stick", count: 2 }],
     natureEnergy: 0,
+    toolUse: { item: "lantern", uses: 1 },
   });
   const run = at({ pieces: [lantern(), flint()] });
   const picked = pickActivity(
@@ -120,7 +121,7 @@ test("it takes 2 sticks, no tool and no energy, and no branch of any tree change
 });
 
 test("it refuses for the campfire, its fire, the sticks and then the lantern", () => {
-  // decision: D-451 "Besides these, only „Rozpal latarenką — ognisko”, which needs a lantern there as it starts (D-560), and the two actions at a furnace below use such a piece of the backpack."
+  // decision: D-451 "Besides these, only „Rozpal latarenką — ognisko”, which takes a use of a lantern there (D-560), and the two actions at a furnace below use such a piece of the backpack."
   // decision: D-380 "„Rozpal latarenką — ognisko” names its reasons in the order of „Skrzesaj — ognisko”, the lack of a lantern, „brakuje 1 × latarenka”, in the place of that of the flint."
   const nothing = { sticks: 0, pieces: [] };
   const reason = (state) => actionRefusal(at(state), LIGHT);
@@ -134,28 +135,45 @@ test("it refuses for the campfire, its fire, the sticks and then the lantern", (
   assert.equal(reason({}), null);
 });
 
-test("its end lights the campfire for 60 minutes, takes the 2 sticks and nothing of the lantern or a flint", () => {
-  // decision: D-560 "It is carried out outside combat on a campfire on the tile of the character, lasts 5 game minutes, uses up 2 sticks, which leave when the lighting finishes, and grows „Wytwarzanie ogniska”"
-  const start = at({ sticks: 3, pieces: [lantern(), flint()] });
+test("its end lights the campfire for 60 minutes, takes the 2 sticks and one use of the first lantern, none of a flint", () => {
+  // decision: D-560 "It needs a lantern (D-1016) in the backpack, one use of which leaves with the sticks as the lighting finishes, and a lighting an attack interrupts takes neither."
+  const start = at({ sticks: 3, pieces: [lantern(4), lantern(), flint()] });
   const lit = step(endingNext(start)).run;
-  const idle = step(start).run;
   assert.equal(lit.campfires[0].minutesLeft, 60);
   assert.equal(lit.character.backpack.stick, 1);
-  assert.deepEqual(lit.character.backpackPieces, idle.character.backpackPieces);
+  assert.deepEqual(lit.character.backpackPieces, [
+    lantern(5),
+    lantern(),
+    flint(),
+  ]);
   assert.deepEqual(lit.practice, { campfireCrafting: 1 });
 });
 
-test("a lantern gone during the lighting does not break it off", () => {
-  // decision: D-560 "It needs a lantern (D-1016) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off"
-  const lit = step(endingNext(at({ pieces: [] }))).run;
-  assert.equal(lit.campfires[0].minutesLeft, 60);
-  assert.equal(lit.character.backpack.stick, 0);
+// Catches minutes of a map run that take uses of a lantern, as they took its minutes before.
+test("the minutes of a map run take no use of a lantern", () => {
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
+  let run = at({ pieces: [lantern(4)] });
+  for (let minute = 0; minute < 30; minute += 1) run = step(run).run;
+  assert.deepEqual(run.character.backpackPieces, [lantern(4)]);
+});
+
+test("the lighting that takes the last use breaks the lantern, and the run tells of the break", () => {
+  // decision: D-340 "That of a lantern (D-1016) reads „Latarenka pękła” likewise."
+  const { run, events } = step(endingNext(at({ pieces: [lantern(19)] })));
+  assert.deepEqual(run.character.backpackPieces, []);
+  assert.equal(run.character.backpack.lantern, 0);
+  assert.deepEqual(
+    events
+      .filter((event) => event.kind === "pieceBroke")
+      .map((event) => event.item),
+    ["lantern"],
+  );
 });
 
 // Catches a lighting an attack interrupts that takes its sticks all the same: the attack of Las —
 // głębiej comes in the next minute, past the cooldown of its attacker.
-test("an attack that interrupts it takes no sticks and lights nothing", () => {
-  // decision: D-560 "It needs a lantern (D-1016) in the backpack only as it starts, so a lantern that goes out meanwhile does not break it off, and a lighting an attack interrupts takes no sticks."
+test("an attack that interrupts it takes no sticks and no use, and lights nothing", () => {
+  // decision: D-560 "It needs a lantern (D-1016) in the backpack, one use of which leaves with the sticks as the lighting finishes, and a lighting an attack interrupts takes neither."
   const start = endingNext({ ...at(), minute: 200 });
   // This generator state draws 0.0074537..., below the map's 0.01 chance of an attack in a minute.
   let run = {
@@ -169,6 +187,7 @@ test("an attack that interrupts it takes no sticks and lights nothing", () => {
     run = stepMinute(run, MAPS.forestDeep, IDLE).run;
   assert.equal(run.character.backpack.stick, 2);
   assert.equal(run.campfires[0].minutesLeft, 0);
+  assert.deepEqual(run.character.backpackPieces, [lantern()]);
 });
 
 test("its first finish reveals „Zasil” and not the condition „Energia natury”, and one that lights nothing reveals nothing", () => {

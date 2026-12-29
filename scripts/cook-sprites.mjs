@@ -13,6 +13,7 @@
 //
 // The steps of a new worn thing are in the header of `scripts/mage-sprites.mjs`, the same for every
 // character.
+import { existsSync, realpathSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makePictures, reportOf } from "./mage-sprites.mjs";
 
@@ -31,7 +32,12 @@ export function readArguments(argv) {
     throw new UsageError(`expected no argument, got ${argv.length}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   try {
     readArguments(process.argv.slice(2));
   } catch (error) {
