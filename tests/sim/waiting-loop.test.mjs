@@ -233,6 +233,7 @@ test("a covered death leads to waiting too, the character back with what it left
 
 test("a waiting character works on at the camp as one with no loop does", () => {
   // decision: D-179 "A character whose earning loop waits so works at the camp by its camp program"
+  // decision: D-244 "Where the camp uses a missing thing and „Zostaw co najmniej” (D-1008) is below its number in the whole set, „obóz też tego używa — możesz ustawić „zostaw co najmniej 10”” stands at it, with that number, or, with none of it in the chest, „obóz też tego używa — gdy rzecz będzie w skrzynce, ustaw „zostaw co najmniej 10””, and the game puts nothing aside by itself."
   const feed = { kind: "feedCampfire", item: "stick" };
   const short = game(SHORT);
   const before = {

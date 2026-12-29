@@ -118,6 +118,7 @@ test("a branch whose tier the practice does not reach empties the tree", () => {
 });
 
 test("a branch that a former name points at stays bought under its new identifier", () => {
+  // decision: D-545 "The practice is counted with what the carrying pays (D-546), a branch that only took another identifier stays bought (D-549), and the notice names each emptied tree with its character (D-96)."
   const source = {
     ...SOURCE,
     former: formerSource(BRANCHES_DATA, { oldCheap: { became: "cheap" } }),

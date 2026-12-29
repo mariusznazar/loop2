@@ -4586,9 +4586,7 @@ The tree of a skill of a carried character (D-206) comes back empty, its points 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206
-- **Verification:** tests: a tree with a branch gone from the data, or whose ranks cost more points than the practice has earned, coming back empty whole. An agent compares a change with the part no test holds:
-  - complies: a tree whose branch gives a smaller value than before staying bought
-  - violates: every tree emptied because its data changed
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a purchase stays where it still can be held, so that the player does not buy the same branches again without need. A tree goes back whole, since the branches of one tree share its points and the player bought them as one choice. The points follow from the practice and the ranks bought, so an emptied tree gives them back by itself.
@@ -10215,21 +10213,8 @@ The copy of a map run and the program of an earning loop hold content alone and 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-441
-- **Verification:** tests: the content revision 0 of the first program of a new game, of a program
-  created, of a program appended, of a program „Kopiuj” appends from a program of another content
-  revision, and of a copy saved as a new program, the programs of an account of the balance
-  instrument's campaign included; one higher after a save by the program editor, by the program set
-  for a send and by a save of the copy into its program, each of a rule's action changed, a rule
-  added or removed, two rules or two rule groups swapped, a group's condition changed or the take or
-  bring list changed, and after the rule the game writes at the first chill and the rule the step of
-  the first rule of the tutorial writes, each in that program alone; raised twice by a change to
-  another content and back; left as it is by a rename, by a save of the content the program holds or
-  with the counters that number new rules and groups alone changed, by a save of a copy whose
-  content differs only in the order of its keys or in those counters, and by a pick, a send and the
-  deletion of another program; a content revision on the copy of a map run or on the program of an
-  earning loop refused by the load; a carried program starting at content revision 0 whatever its
-  document held. For what the server does with the content revision, an agent compares a change with
-  the part no test holds:
+- **Verification:** No invariant and no test checks what the server does with the content revision.
+  An agent compares a change with that part:
   - complies: a save the server accepts leaving the content revision of each program as the browser
     wrote it
   - violates: the server raising it at an accepted save
@@ -11115,11 +11100,7 @@ A character runs an earning loop only on a map it has completed itself.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-489
-- **Verification:** tests: an earning loop starting for a character on a map that character has
-  completed and refused on one it has not, one another character of the account completed included,
-  also as a saved game state admits it; the maps a character completed kept through its death, one
-  that takes its practice included; „Puść w pętlę” standing in the card „Wyślij na wyprawę” of the page of a map while
-  a character that completed it is picked, and while no other is.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Each character goes through the maps on its own account: it solves a map by hand first,
@@ -12795,25 +12776,8 @@ The name of a tab is the heading of the section that stands in it, and no sectio
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
-- **Verification:** tests: on the screen Mapy, while a manual map run goes on, waits or has ended,
-  „Wejdź jako {imię} →” and „Wejdź →” inactive whichever character is picked, that map run's
-  character taking no pick in the card „Wyślij na wyprawę”, and „Puść w pętlę” of another character
-  staying active; „Kup” on the screen Postać active while the map run waits and after its end; under
-  „Wejdź jako {imię} →” the sentence naming the map from the data, gone after „Zakończ”, and with no
-  character picked in the card the same sentence under the inactive „Wejdź →” of the card; in the
-  tab „Umiejętności” of the map run's character the sentence that a rank bought acts, and one taken
-  back stops acting, from its next map run, in a loop too, and that „Restart” starts without these
-  changes, and no such sentence at another character; while the map run waits and after its end,
-  „Wróć do niego i je zakończ, żeby wysłać postać.” of the sentence under „Wejdź jako {imię} →” a
-  link to the screen of that map run, `#/postac/{n}/przejscie` of the map run's character and not of
-  the character picked, the rest of the sentence standing before it as text, and the link gone after
-  „Zakończ”; the tiles
-  of the gear of that map run's character not selectable, with its sentence under „Wyposażenie”,
-  and those of another character selectable; that sentence at the top of the tab „Wyposażenie”,
-  right under its name and over all of its content, and that of „Umiejętności” at the top of its
-  tab, with no heading of a section inside a tab of Siedziba or of the screen Postać. For what
-  Siedziba and the screen Postać keep active, an agent compares a change with the part no test
-  holds:
+- **Verification:** No invariant and no test checks what Siedziba and the screen Postać keep active.
+  An agent compares a change with that part:
   - complies: while a map run of Las waits in a pause, „Załóż” on Siedziba creating a character and
     „Zatrzymaj” on the screen Postać stopping another character's earning loop
   - violates: Siedziba or the screen Postać blocking an act the simulation allows, such as „Załóż”

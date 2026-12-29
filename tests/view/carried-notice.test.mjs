@@ -45,6 +45,7 @@ test("the outings and loops that ended get their sentence after the first one", 
 
 // decision: D-96 "After it stand, in this order, only those sentences that are true:"
 test("an emptied tree is named with its character, the trees of several characters in one sentence", () => {
+  // decision: D-545 "The practice is counted with what the carrying pays (D-546), a branch that only took another identifier stays bought (D-549), and the notice names each emptied tree with its character (D-96)."
   const emptiedTrees = [
     {
       characterId: 1,
