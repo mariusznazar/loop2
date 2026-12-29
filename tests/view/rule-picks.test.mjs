@@ -74,6 +74,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "healthBelow",
     "natureEnergyBelow",
     "emptyPlace",
+    "dishBelow",
   ]);
   assert.deepEqual(valuesOf(groups, "backpack"), [
     "itemBelow",
@@ -148,6 +149,8 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "rekindleFurnace",
     "dismantleCampfire",
   ]);
+  // decision: D-290 "„Ugotuj” and „Ugotuj garnek” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  assert.deepEqual(valuesOf(groups, "food"), ["eat", "cookDish", "cookPot"]);
   assert.deepEqual(valuesOf(groups, "combat"), [
     "strike",
     "throwWeapon",

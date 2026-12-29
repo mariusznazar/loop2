@@ -161,7 +161,16 @@ test("a click on the name of a kind shows its things and changes no rule", async
     const at = await panel(page, stockOf("stick"), EXPLORE);
     await at.openCondition();
     for (const [kind, things] of [
-      ["Jedzenie", ["Jagoda", "Suszona jagoda", "Grzyb"]],
+      [
+        "Jedzenie",
+        [
+          "Jagoda",
+          "Suszona jagoda",
+          "Grzyb",
+          "Zupa jagodowa",
+          "Gorący wywar z mchu",
+        ],
+      ],
       ["Leczenie", ["Opatrunek", "Okład z ziół"]],
       ["Broń", ["Tłuk", "Kamienny nóż", "Włócznia", "Nóż z kła", "Miecz"]],
       [
