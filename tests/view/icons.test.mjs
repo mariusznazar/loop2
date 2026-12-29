@@ -197,6 +197,7 @@ test("every icon file but the three signs of the interface is an own drawing on 
 });
 
 test("each of the three signs of the interface is a light shape without a background: svg and path elements, allowed attributes only", () => {
+  // decision: D-27 "The magnifying glass, the padlock and the bust of the interface are single-colour signs from game-icons.net."
   const allowed = ["xmlns", "viewBox", "d", "fill"];
   for (const stem of SIGNS) {
     const svg = svgOf(stem);
@@ -345,6 +346,7 @@ const reservedPictures = Object.entries(RESERVED).map(([name, grid]) => [
 
 test("one picture has one meaning: no two things the game shows share a drawing beyond the allowed list, and none takes a drawing reserved for a planned thing", () => {
   // decision: D-1060 "One picture has one meaning"
+  // decision: D-1060 "No two things, creatures, archetypes, buildings, actions or signs of the interface share an icon (D-27), and none takes a picture reserved for a planned thing."
   assert.deepEqual(
     repeatsBeyond(
       [
@@ -358,7 +360,7 @@ test("one picture has one meaning: no two things the game shows share a drawing 
 });
 
 test("each allowed repeat has its reason and names meanings that do share one picture", () => {
-  // decision: D-1060 "One picture has one meaning"
+  // decision: D-1060 "A repeat stands on a list of the allowed ones with its reason, such as one action with another target."
   const iconOf = Object.fromEntries(MEANINGS);
   for (const { meanings, reason } of ALLOWED_REPEATS) {
     assert.ok(reason.length > 0, meanings.join(", "));

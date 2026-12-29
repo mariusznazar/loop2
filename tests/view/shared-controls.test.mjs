@@ -1241,12 +1241,11 @@ test("a click on a tile reaches the screen's handler, and a disabled tile gives 
   });
 });
 
-// Breaks: an icon in a colour of its own rather than `text-strong` where no text stands beside it; a
-// pale name in another role than `text-label`; a disabled tile whose icon or name keeps its colour;
+// Breaks: a pale name in another role than `text-label`; a disabled tile whose name keeps its colour;
 // a chosen tile whose content changes its role (the frame alone changes); a tile that takes no
 // `highlight` under the pointer; a tile without a frame in `control-border` at rest; one that is
 // not square.
-test("the stylesheets draw a tile square with its icon in text-strong and its pale name in text-label, a chosen one with the frame in selected, a disabled one in text-disabled", async () => {
+test("the stylesheets draw a tile square with its pale name in text-label, a chosen one with the frame in selected, a disabled one with its name in text-disabled", async () => {
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");

@@ -5335,12 +5335,11 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
 - **Based on:** game-icons-licence · cc-by-3-adaptation-credit · cc-by-3-licence-copy
 - **Relations:** none
 - **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. No invariant and no test checks where the icons’ source files stand and where the game draws its icons from, or the list the window of Siedziba shows, or that a human chose an own drawing. An agent compares a change with that part:
-  - complies: the icon of a new thing drawn on the grid of 16 × 16 in `assets/icons/`, reaching the
+  - complies: the icon of a new thing in `assets/icons/`, reaching the
     directory the server serves only through the build's copy; the window of Siedziba showing the
     section of credits of the login card; an own drawing that a human chose standing in
     `assets/icons/` with no credit
-  - violates: an icon file placed straight in the directory the server serves; the icon of a new thing taken
-    from game-icons.net; an icon drawn from
+  - violates: an icon file placed straight in the directory the server serves; an icon drawn from
     an emoji, or loaded from another site while the game runs; a second list of credits for
     Siedziba apart from the section of the login card; a credit that names game-icons.net for an own
     drawing; an own drawing that no human chose
@@ -5438,7 +5437,7 @@ A block over the screen, a step and a window of the tutorial (D-482) among them,
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the block of a hint on `panel` with its text in `text` and its frame in `accent`, through the real stylesheet; the bar of the button of a cell of the body row on a track in `highlight` and its fill in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet; the switch of a setting in the roles of its states, off, on and disabled, changing its background alone under the pointer, through the real stylesheet; the window of the end of a run on `panel` framed in `accent`, casting the shadow of its own; the tile of the chest, the tile of a slot of the gear and the plaque of the resurrection on `highlight` framed in `control-border`, unchanged under the pointer and on a device that cannot hover, the pick of a slot on `highlight` with no frame, the field of the picture in the header card of the screen Postać on `highlight`, and the square of the icon in the details of an item on `highlight` framed in `divider`, through the real stylesheet; the tile of a character in the card „Wyślij na wyprawę” on `highlight` framed in `control-border`, unchanged under the pointer and on a device that cannot hover, and the badge of an item on `highlight` framed in `divider`, unchanged under the pointer, through the real stylesheet; the button in force of a switch of joined buttons filled with `selected` under its text in `on-accent`, the others with their text in `text`, the button in force keeping its fill and its text under the pointer, through the real stylesheet; a bracket of a condition on `bracket` as a frame set in the frame of the whole condition on `highlight`, its edge dashed in `bracket-border`; the shared controls reading the frame their place gives and falling back to `control-border` where no place gives one. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks that every screen uses each of these roles in its meaning alone. An agent compares a change with that part:
   - complies: the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`, and the cell chosen in a picker framed in `selected`, the tile of the character picked in the card „Wyślij na wyprawę” among them; the tab chosen in its group shown by a line in `accent` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; on `highlight` at rest and under the pointer alike, lighter than the block it stands in, the clock in the header of the screen of a map run with no frame; in a bracket of a condition the frame of a row of a condition in the frame of a bracket, and that row on `highlight` under the pointer, darker than the bracket.
   - violates: the cell chosen in a picker framed in `accent`; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the clock of the screen of a map run with no background of its own; a control in a bracket of a condition framed in `control-border`; the frame of a bracket used for a control outside a bracket; the background of a plate under the icon of a thing or behind a text.
 - **Origin:** none
@@ -5491,9 +5490,9 @@ A coloured icon (D-27) has its own colours and does not take the colour of the t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-38
-- **Verification:** invariants: browser-view-token-values. For values the text of a file does not show and for the colour of a sign beside a text, an agent compares a change with the part no invariant and no test holds:
-  - complies: the icon of a creature in the colours of its file beside its name in `danger`; the magnifying glass of a search field in `text-label`, as the hint of the field beside it;
-  - violates: a TypeScript module that builds a colour from numbers it computes and writes it into a style; an icon of a thing drawn as a mask in the colour of its name; a colour of an icon written in a style.
+- **Verification:** invariants: browser-view-token-values. For values the text of a file does not show and for a sign of the interface, its drawing as a mask and its colour, an agent compares a change with the part no invariant and no test holds:
+  - complies: the magnifying glass of a search field in `text-label`, as the hint of the field beside it;
+  - violates: a TypeScript module that builds a colour from numbers it computes and writes it into a style; a colour of an icon written in a style.
 - **Origin:** none
 
 *Rationale:* A value each screen writes for itself drifts from the same value elsewhere — the highlight changed in one place leaves a tile and its row of the list in two colours — so every colour, length, font and value of appearance is read from one place. What stays outside carries no meaning of the styleguide: layout, the geometry of the drawing, the frames and positions of a sprite, and the icon files. The colours of a coloured icon are part of its picture, as those of a picture of the scene are, so they stand in its file, and the player knows the thing by them wherever it stands. A sign of the interface belongs to the text it stands with, so it takes the role of that text. Accepted with it: two ways of drawing an icon, one for the pictures and one for the signs; a change of a role of the kind text reaches no picture.
@@ -7542,11 +7541,7 @@ A campfire shows on the drawing of the game map as an icon on its tile, one icon
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-19
-- **Verification:** tests: the campfire's icon on its tile and on no other, within the tile beside
-  the icons of the resources; one icon for a burning campfire and another, in the same place, for
-  an extinguished one, a campfire crafted and not yet lit and one with no minutes left included;
-  its minutes left in its tile's row of the list of revealed tiles, and no number of them on the
-  drawing.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The minutes of burning are a number, and the numbers of a tile stand in its row of the list, which hovering ties to the tile; the icon shows where a campfire stands, and the choice between two icons shows whether it burns, so the player reads the state of a fire from the drawing and not only from the list. A campfire crafted and not yet lit is extinguished, which a new player does not expect, so the drawing tells the player that too. Both icons are drawings in their own colours, like the other icons of the map (D-512), so the two states differ by shape and by colour, and the scene of a map run already tells an extinguished campfire from a burning one, by the same picture without colour and motion.
@@ -9569,9 +9564,9 @@ In a map run that starts with the archetype already in the Understanding the til
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-446 · derives from D-512 · derives from D-541
-- **Verification:** tests: the icon of the craftsman on the tile of its figure from the minute that reveals it to the end of the map run of the meeting, also after a load in that map run; no icon on that tile before it is revealed; in the next map run of the map the same tile revealed with no icon, no discovery and no stop. An agent compares a change with the part no test holds:
-  - complies: the icon of the craftsman after the icons of the items on its tile, in its own colours and never dimmed
-  - violates: a picture of the figure of the craftsman on the tile; the icon standing on the tile of the entrance of Zbocze in every later map run; the icon gone from the tile after a reload in the map run of the meeting; a mark on a tile not yet revealed that tells where the craftsman stands
+- **Verification:** No invariant and no test checks that the icon stays on the tile after a load. An agent compares a change with that part:
+  - complies: the icon of the craftsman still on its tile after a reload in the map run of the meeting
+  - violates: the icon gone from the tile after a reload in the map run of the meeting
 - **Origin:** none
 
 *Rationale:* the player meets somebody on a tile, so the drawing says on which one, in the way it says what lies on a tile, with the icon the player finds again at every character of that archetype. After the meeting the archetype has gone to the camp, where the player creates its characters, so the tile is a tile like any other. Accepted with it: a player who wants to visit the craftsman on its tile does not find it there.
@@ -11889,14 +11884,13 @@ the same way only in a disabled button, and beside a text of another colour it k
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-288
 - **Verification:** No invariant and no test checks the icon of a rule's row whose action has a
-  target, the icon in a cell of the pick being its action's own, or that no place of the view draws the icon of an
-  action without its plate.
+  target, the icon in a cell of the pick being its action's own, that a place
+  which draws the icon of an action hands on its plate too, or that the plate fills the plaque of a discovery.
   An agent compares a change with that part:
   - complies: the icon of „Zbierz” in the row „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk” and in
-    the cell „Zbierz”, each on the plate `plate-move`; a greyed cell keeping its icon, grey on a grey plate
+    the cell „Zbierz”, each on the plate `plate-move`
   - violates: the icon of a stick in the row of „Zbierz — Patyk”; a cell drawing an icon other than
-    its action's; a greyed cell drawn with no icon while a cell that may be picked has one; the icon of an
-    unavailable action dimmed by an opacity; a berry on a plate
+    its action's; the icon of an action on a plaque of a discovery with `panel` around its plate
 - **Origin:** none
 
 *Rationale:* the sign of the action tells „Idź — patyk” from „Zbierz — patyk”, which a sign of the
@@ -12474,11 +12468,11 @@ touch of that sign is 48 px high and takes the tap also where it lies over a cir
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-134 · derives from D-281 · derives from D-325 · derives from D-466 · derives from D-541 · narrows D-39 · narrows D-499
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles of the
-  circles, the measures and the colours of the badge and of the sign at an edge, or the field of the
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the
+  measures and the colours of the badge and of the sign at an edge, or the field of the
   touch of that sign. An agent compares a change with that part:
-  - complies: the circle of Skraj lasu, once solved, with „✓” and its frame in `positive`; the circle of Las — głębiej, while it waits, with the wolf's head in its own colours, outlined in `accent`, and its frame in `accent`
-  - violates: a waiting circle framed in `positive` or in `discovery`; a solved circle framed in `accent`; a badge on a padlock, or given to a map by its name or by the archetype of its figure; the circles placed by a position written in the data of each map
+  - complies: the badge of the circle of Zbocze 22 px across in the computer layout, in `text-strong` with a dark bust
+  - violates: a badge in `accent`; a badge given to a map by its name or by the archetype of its figure; the circles placed by a position written in the data of each map
 - **Origin:** none
 
 *Rationale:* a new player did not see at a glance where the maps were, so a region stands as a strip with its way through it, as the choice of a level in games: the amber of a map that waits leads the eye to where the player acts, the green of a solved map says that it is in order (D-39), and the icon of the attacker tells before a click what waits on the map. The circle of a solved map and the bar of the solved maps of a region take the green that says a thing is in order, as the bar of a met requirement does (D-133). The game places the circles from the order of the data, so a new map needs no place of its own in the data and stands where D-466 puts it; a region with many maps scrolls sideways rather than wrapping, so that its way reads as one line, and the strip opens at the first map that waits, so the player does not look for it. A strip keeps its place while the screen Mapy stands, as the tab and the text typed do (D-325), so a player who looked at the maps further along it does not look for the place again after each return, and a strip where no map waits opens at its last solved map, so the player sees at once how far the region is solved and what stands locked after it, as the padlocks are there to show (D-149). Accepted with it: the path draws no branch, so the maps one map opens stand one after another as if each opened the next, and several circles behind one may open at once; most of a long strip stands out of sight on a phone; the name of a map stands on a picture (D-272); the screen remembers the scroll of each strip while it stands, and a strip opens in one of two ways. A player who has not been to the map of a figure does not learn that somebody waits there and plays without that archetype, so its circle says so until they meet, told from the data, so that a later figure needs no change of the screen; the badge stands beside the mark of the state and takes none of its place. A strip opens as before, since a player who puts the meeting off would else scroll back at each entry to the map they play, and the sign at the edge shows a player far along a strip what lies out of sight. Accepted with these: the badge looks somewhat like a notification of an application, and the sign stands out at each entry to the screen until the meeting.
@@ -13725,7 +13719,7 @@ The icons of the drawing of the game map (D-19), which stand on `tile-revealed` 
 - **Relations:** derives from D-27 · derives from D-41 · derives from D-43
 - **Verification:** No invariant and no test checks how well an icon stands out from `tile-revealed` or `tile-hidden`. An agent compares a change with that part:
   - complies: a new drawing of a resource looked at on a tile of the map, in both layouts, before the human chooses it
-  - violates: a plate or an outline put under an icon of the map with this decision unchanged
+  - violates: an outline put round an icon of the map with this decision unchanged
 - **Origin:** none
 
 *Rationale:* The colours of an icon belong to its picture, so the player finds on the map the thing known from the chest. The squares of a drawing take whole pixels at a multiple of 16 px, so it stays sharp, and a place smaller than 16 px still shows the whole drawing. Accepted with it: the drawing on a tile smaller than 16 px loses the evenness of its squares; no threshold of contrast holds between a drawing and its tile, so a dark drawing can stand out little.
@@ -14447,7 +14441,7 @@ The fill of the bar, in `positive`, a role of the kind text, though it is no tex
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-291 · derives from D-316 · derives from D-349 · narrows D-39
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the background of the badge. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the background of the badge or the role of its words. An agent compares a change with that part:
   - complies: the mage gathering a stick with the badge on `panel` over its head
   - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
 - **Origin:** none

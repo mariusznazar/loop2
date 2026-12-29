@@ -64,6 +64,14 @@ test("the icon of a thing stands on no plate, that of an action on the plate of 
   });
 });
 
+// Breaks: a drawing shown as a mask or tinted by the colour of the text beside it.
+test("the stylesheet shows a drawing as the picture of its file, with no mask and no colour of a text", () => {
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
+  const rule = ruleOf(".game-icon::after");
+  assert.match(rule, /background: var\(--icon\) center/);
+  assert.doesNotMatch(rule, /mask|currentColor/);
+});
+
 // Breaks: a second place of the view that draws an icon file, or one that takes the icon of an action
 // past the look that carries its plate. That one place draws them is the rule „An icon keeps its own
 // colours” of the styleguide; that the icon of an action comes with its plate is D-291.
@@ -114,6 +122,7 @@ test("the plate of each kind of action takes the role of its kind, and no two ro
 // opacity, and a grey that reaches an icon outside a button that cannot be used.
 test("in a button that cannot be used the drawing takes the grey filter and the plate the grey plate, and nowhere else", async () => {
   // decision: D-291 "Where an action is unavailable, its drawing and its plate are both grey."
+  // decision: D-291 "The icon of a thing is grey in the same way only in a disabled button, and beside a text of another colour it keeps its own."
   // decision: D-40 "The background `plate-unavailable` means that the action is unavailable now, and none of the six stands for anything else."
   assert.match(
     ruleOf(

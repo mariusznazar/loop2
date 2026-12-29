@@ -727,6 +727,7 @@ test("a manual run of a map another character completed shows the plain line of 
 // (D-41). The values are those of the stylesheet's rules, read as the tokens they name.
 test("the icons of the drawing keep their own colours, the icon of a stock of 0 dimmed by depleted", async () => {
   // decision: D-512 "The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-993), stand in their own colours (D-43) and take no role"
+  // decision: D-512 "The icon of a depleted resource is dimmed by `depleted`."
   // decision: D-41 "`link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone"
   // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   await withPage(async ({ document }) => {
