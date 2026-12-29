@@ -12,7 +12,7 @@ import {
 import { needsOf } from "../../balance/program-needs.mjs";
 import { REFERENCE_PROGRAMS } from "../sim/reference-programs.mjs";
 
-// The dishes of the game (D-1022, D-1024) are no thing of the balance instrument. A dish holds the
+// The dishes of the game (D-1023, D-1025) are no thing of the balance instrument. A dish holds the
 // property `dish` and no `recipe`, so the craftsman's things, the raw lists and the programs the
 // instrument measures pass it by. The instrument learns to measure dishes in another task (task 5),
 // so until then no reference program holds one and a dish changes no result of a measurement.
@@ -30,7 +30,7 @@ function stringsOf(value, found = []) {
 }
 
 test("the game has its two dishes, each with the property dish and no recipe", () => {
-  // Precondition: the two dishes of the cook (D-1022) are the items the rest of the test reads.
+  // Precondition: the two dishes of the cook (D-1023) are the items the rest of the test reads.
   assert.deepEqual(DISHES.sort(), ["berrySoup", "mossBrew"]);
   for (const dish of DISHES) assert.equal(ITEMS[dish].recipe, undefined, dish);
 });

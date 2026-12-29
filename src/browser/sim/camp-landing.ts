@@ -118,7 +118,7 @@ function landedUse(
 /**
  * The burning time and the embers of the campfire of the camp after the action, by the camp's numbers
  * (D-1007). A lighting and a feeding leave no embers, and a lighting renews the try on them, as at a
- * campfire of a map (D-1023).
+ * campfire of a map (D-1024).
  */
 function campfireAfter(
   store: CampStore,

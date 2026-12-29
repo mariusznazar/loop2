@@ -1,4 +1,4 @@
-// The working dish of a map run (D-1022, D-58, D-71): the dish a character ate last works from the
+// The working dish of a map run (D-1023, D-58, D-71): the dish a character ate last works from the
 // end of its eating. „Zupa jagodowa” (berrySoup) halves the fall of satiety for 180 game minutes;
 // „Gorący wywar z mchu” (mossBrew) slows the cooling by 25 points for 240, under the one cap of 70 %
 // that it shares with worn clothing and a warm meal. Every number below is written out by hand: a
@@ -91,8 +91,8 @@ const replacements = (events) =>
   events.filter((event) => event.kind === "dishReplaced");
 
 test("„Zjedz” of the soup or the brew sets the working dish with its whole minutes", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower. „Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower. „Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
   const soup = after(eating(runWith(), "berrySoup"), 1);
   assert.deepEqual(soup.dish, { item: "berrySoup", minutesLeft: 180 });
   const brew = after(eating(runWith(), "mossBrew"), 1);
@@ -100,7 +100,7 @@ test("„Zjedz” of the soup or the brew sets the working dish with its whole m
 });
 
 test("the satiety of a body falls 50 % slower while the soup works", () => {
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
   // 0.6 a minute falls to 0.3: 100 − 0.3 = 99.7; without the soup 100 − 0.6 = 99.4.
   const working = after(runWith({ dish: SOUP }), 1);
   assert.equal(working.body.satiety, 99.7);
@@ -108,7 +108,7 @@ test("the satiety of a body falls 50 % slower while the soup works", () => {
 });
 
 test("the cooling of a body is 25 points lower while the brew works", () => {
-  // decision: D-1022 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
+  // decision: D-1023 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
   // 0.06 × (100 − 25) / 100 = 0.045: 36 − 0.045 = 35.955; without the brew 36 − 0.06 = 35.94.
   const brewed = after(runWith({ temperature: 36, dish: BREW }), 1);
   assert.equal(brewed.body.temperature, 35.955);
@@ -116,13 +116,13 @@ test("the cooling of a body is 25 points lower while the brew works", () => {
 });
 
 test("the soup does not slow the cooling and the brew does not slow the satiety", () => {
-  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1022), the cooling of its body is slowed by 25 % more"
+  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more"
   assert.equal(after(runWith({ dish: SOUP }), 1).body.temperature, 36.94);
   assert.equal(after(runWith({ dish: BREW }), 1).body.satiety, 99.4);
 });
 
 test("the brew's 25 points share the cap of 70 % with the clothing and the warm meal", () => {
-  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1022), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
+  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
   const worn = { torso: pieceOfKind("leatherTunic") };
   // The tunic and the brew: 26 + 25 = 51 percent, so 0.06 × 49 / 100 = 0.0294: 37 − 0.0294 = 36.9706.
   assert.equal(
@@ -142,7 +142,7 @@ test("the brew's 25 points share the cap of 70 % with the clothing and the warm 
 });
 
 test("the minutes until the character starves count the soup's slowed fall", () => {
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
   // 100 falls 0.3 in each of the 180 minutes of the soup to 46; then 0.6 a minute, and 26 more minutes
   // keep it at 30 or above (46 − 15.6 = 30.4), the 27th falls it below. 180 + 26 = 206; without the soup 116.
   assert.equal(needNotes(runWith({ dish: SOUP }), deep).satiety.minutes, 206);
@@ -150,7 +150,7 @@ test("the minutes until the character starves count the soup's slowed fall", () 
 });
 
 test("the minutes until the character is chilled count the brew's slowed cooling", () => {
-  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1022), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
+  // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
   // 37 − 0.045 n stays at 35 or above up to n = 44 (37 − 1.98 = 35.02); without the brew, up to 33.
   assert.equal(
     needNotes(runWith({ dish: BREW }), deep).temperature.minutes,
@@ -160,7 +160,7 @@ test("the minutes until the character is chilled count the brew's slowed cooling
 });
 
 test("the same dish eaten again sets its minutes anew and gives no event", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const run = runWith({ dish: { item: "berrySoup", minutesLeft: 50 } });
   const result = oneMinute(eating(run, "berrySoup"));
   assert.deepEqual(result.run.dish, { item: "berrySoup", minutesLeft: 180 });
@@ -168,7 +168,7 @@ test("the same dish eaten again sets its minutes anew and gives no event", () =>
 });
 
 test("another dish takes the place of the one working and names it in an event", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const run = runWith({ dish: { item: "berrySoup", minutesLeft: 50 } });
   const result = oneMinute(eating(run, "mossBrew"));
   assert.deepEqual(result.run.dish, { item: "mossBrew", minutesLeft: 240 });
@@ -178,14 +178,14 @@ test("another dish takes the place of the one working and names it in an event",
 });
 
 test("a dish whose time passed is replaced by no event", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const result = oneMinute(eating(runWith(), "mossBrew"));
   assert.deepEqual(result.run.dish, { item: "mossBrew", minutesLeft: 240 });
   assert.deepEqual(replacements(result.events), []);
 });
 
 test("ordinary food leaves the working dish as it is", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const result = oneMinute(
     eating(runWith({ dish: { item: "berrySoup", minutesLeft: 50 } }), "berry"),
   );
@@ -194,7 +194,7 @@ test("ordinary food leaves the working dish as it is", () => {
 });
 
 test("the dish stands still through a fight", () => {
-  // decision: D-1022 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat, and the dish ends with the map run."
+  // decision: D-1023 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat, and the dish ends with the map run."
   const fighting = runWith({
     dish: SOUP,
     fields: {
@@ -206,7 +206,7 @@ test("the dish stands still through a fight", () => {
 });
 
 test("the dish counts down one minute a step and ends with its last minute", () => {
-  // decision: D-1022 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71)"
+  // decision: D-1023 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71)"
   assert.deepEqual(
     after(runWith({ dish: { item: "mossBrew", minutesLeft: 2 } }), 1).dish,
     {
@@ -235,7 +235,7 @@ test("a soup eaten at a burning campfire works and slows the cooling of the meal
 });
 
 test("the soup's 50 satiety is added on top of the fall of the minute it is eaten in", () => {
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
   // 10 − 0.6 = 9.4 in the body's step of the minute, then 9.4 + 50 = 59.4.
   const run = runWith();
   const eaten = after(
@@ -246,7 +246,7 @@ test("the soup's 50 satiety is added on top of the fall of the minute it is eate
 });
 
 test("the working dish ends with the map run", () => {
-  // decision: D-1022 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat, and the dish ends with the map run."
+  // decision: D-1023 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat, and the dish ends with the map run."
   const created = createCharacter(withEdgeSolved(newKnowingGame()), "Ala");
   const sent = send(created.state, { mapId: "forest", characterId: 1 }, 1000);
   const warmed = {

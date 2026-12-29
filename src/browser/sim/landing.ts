@@ -181,7 +181,7 @@ function mealEaten(
 
 /**
  * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
- * before, and ordinary food leaves the dish as it was (D-1022).
+ * before, and ordinary food leaves the dish as it was (D-1023).
  */
 function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
   const row = ITEMS[item].dish;
@@ -289,7 +289,7 @@ function campfireUse<T extends Landing>(
                   campfire.minutesLeft +
                   fuel.burnMinutes +
                   skillBonus(skills, "fuel"),
-                // A fire that burns again has no embers; whether they were used stays as it was (D-1023).
+                // A fire that burns again has no embers; whether they were used stays as it was (D-1024).
                 emberMinutesLeft: 0,
               }
             : campfire,

@@ -4,9 +4,9 @@ import { itemTargets } from "../../dist/browser/sim/action-targets.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 
 test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and satiety slower by 50 % for 180 minutes", () => {
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower"
-  // decision: D-1022 "Either is eaten in 5 game minutes"
-  // decision: D-1024 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower"
+  // decision: D-1023 "Either is eaten in 5 game minutes"
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
   const row = ITEMS.berrySoup;
   assert.deepEqual(
     {
@@ -43,9 +43,9 @@ test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and 
 });
 
 test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minutes and cooling slower by 25 % for 240 minutes", () => {
-  // decision: D-1022 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower"
-  // decision: D-1022 "Either is eaten in 5 game minutes"
-  // decision: D-1024 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
+  // decision: D-1023 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower"
+  // decision: D-1023 "Either is eaten in 5 game minutes"
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
   const row = ITEMS.mossBrew;
   assert.deepEqual(
     {
@@ -82,7 +82,7 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
 });
 
 test("a dish holds no number of its own beyond its food and its dish, so no branch of a cook changes it", () => {
-  // decision: D-1024 "A dish is counted in pieces, each taking one place, and holds no numbers of its own, so the branches of the cook change the cooking and not the dish"
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own, so the branches of the cook change the cooking and not the dish"
   for (const id of ["berrySoup", "mossBrew"]) {
     assert.deepEqual(Object.keys(ITEMS[id]).sort(), [
       "accusative",
@@ -112,7 +112,7 @@ test("„Wytwórz” offers no dish: neither dish has a recipe, and the targets 
 });
 
 test("„Zjedz” takes both dishes as any food", () => {
-  // decision: D-1022 "Either is eaten in 5 game minutes"
+  // decision: D-1023 "Either is eaten in 5 game minutes"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
   const eats = itemTargets("eat");
   assert.ok(eats.includes("berrySoup"));

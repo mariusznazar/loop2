@@ -24,7 +24,7 @@ export type CampfireDef = {
   burnMinutes: number;
   /** Degrees Celsius a minute it warms the character standing on its tile. */
   warmth: number;
-  /** Minutes its embers last from the moment it goes out, unless a cooking has used them (D-1023). */
+  /** Minutes its embers last from the moment it goes out, unless a cooking has used them (D-1024). */
   emberMinutes: number;
   /** File name in assets/icons, without the extension. */
   icon: string;

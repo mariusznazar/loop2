@@ -457,7 +457,7 @@ function kindHolds(
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
     case "dishBelow":
-      // No working dish reads as 0 minutes, which every number from 1 up is above (D-1022).
+      // No working dish reads as 0 minutes, which every number from 1 up is above (D-1023).
       return (run.dish?.minutesLeft ?? 0) < condition.value;
   }
 }

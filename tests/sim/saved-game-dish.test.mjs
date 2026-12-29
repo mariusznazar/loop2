@@ -1,5 +1,5 @@
 // The working dish, the embers of the campfires and the stream of cooking in the saved game state
-// (D-1023, D-1005): a map run and the camp hold them, and the load reads each strictly (D-213).
+// (D-1024, D-1005): a map run and the camp hold them, and the load reads each strictly (D-213).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campCharacterOf, newCamp } from "../../dist/browser/sim/camp-state.js";
@@ -186,7 +186,7 @@ for (const [place, source, pick, burning] of EMBER_PLACES) {
   test(`a burning campfire and one with embers load and save in ${place}`, () => {
     for (const values of [
       [41, 0, false],
-      // A feeding brings a used fire back and leaves the embers used (D-1023).
+      // A feeding brings a used fire back and leaves the embers used (D-1024).
       [41, 0, true],
       [0, 37, false],
       [0, 100_000, false],

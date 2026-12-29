@@ -206,7 +206,7 @@ export function lightingRefusal(
  * the big pot bought. Any other character passes the rule over (D-126, D-196).
  */
 function cooksAt(character: Character, action: CookingAction): boolean {
-  // The cooking skill is the cook's alone (D-1025), so the archetype says who may cook.
+  // The cooking skill is the cook's alone (D-1026), so the archetype says who may cook.
   if (character.archetypeId !== "cook") return false;
   return (
     action.kind === "cookDish" ||
@@ -239,7 +239,7 @@ export function cookingMaterialsRefusal(
 
 /**
  * Why a camp cooking cannot start: the campfire of the camp has to burn, or its embers serve once
- * (D-1023), asked before the pieces; hunger is no reason (D-1004).
+ * (D-1024), asked before the pieces; hunger is no reason (D-1004).
  */
 function cookingRefusalAt(
   store: CampStore,

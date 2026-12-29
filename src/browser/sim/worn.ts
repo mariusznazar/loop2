@@ -67,7 +67,7 @@ export function wornInsulation(worn: Worn): number {
 
 /**
  * The percent that a working dish slows `need` by, 0 where none works or it slows the other need
- * (D-1022): the brew slows the cooling, the soup the fall of satiety.
+ * (D-1023): the brew slows the cooling, the soup the fall of satiety.
  */
 export function dishSlows(dish: WorkingDish | null, need: DishNeed): number {
   const slows = dish === null ? undefined : ITEMS[dish.item].dish?.slows;
@@ -76,7 +76,7 @@ export function dishSlows(dish: WorkingDish | null, need: DishNeed): number {
 
 /**
  * The share of the cooling of the body, in whole percents, that what is worn, a warm meal that
- * lasts and a working dish take away together, up to the one cap of the body's data (D-58, D-1022).
+ * lasts and a working dish take away together, up to the one cap of the body's data (D-58, D-1023).
  */
 export function coolingTakenAway(
   worn: Worn,
@@ -96,7 +96,7 @@ export function mealMinute(meal: WarmMeal | null): WarmMeal | null {
   return { minutesLeft: meal.minutesLeft - 1 };
 }
 
-/** The working dish after a game minute in which the step of the body runs; none once its last passed (D-1022). */
+/** The working dish after a game minute in which the step of the body runs; none once its last passed (D-1023). */
 export function dishMinute(dish: WorkingDish | null): WorkingDish | null {
   if (dish === null || dish.minutesLeft <= 1) return null;
   return { ...dish, minutesLeft: dish.minutesLeft - 1 };

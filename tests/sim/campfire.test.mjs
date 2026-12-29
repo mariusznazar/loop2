@@ -145,7 +145,7 @@ function warmMinutes(run, minutes) {
 const range = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-/** A campfire on the given tile with no embers and none used, unless its embers are given (D-1023). */
+/** A campfire on the given tile with no embers and none used, unless its embers are given (D-1024). */
 const fire = (at, minutesLeft) => ({
   at,
   minutesLeft,
@@ -153,7 +153,7 @@ const fire = (at, minutesLeft) => ({
   embersUsed: false,
 });
 
-/** A campfire on the entrance; its embers are none unless given, and unused (D-1023). */
+/** A campfire on the entrance; its embers are none unless given, and unused (D-1024). */
 const burning = (minutesLeft, emberMinutesLeft = 0, embersUsed = false) => [
   { at: entrance, minutesLeft, emberMinutesLeft, embersUsed },
 ];

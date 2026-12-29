@@ -141,7 +141,7 @@ export type ActionDef = {
   };
   /**
    * Present for a cooking of a dish: the portions one finished cooking makes, which multiply the pieces
-   * the dish's row names as its price (D-1022). Absent for an action that cooks nothing.
+   * the dish's row names as its price (D-1023). Absent for an action that cooks nothing.
    */
   cooks?: { portions: number };
   /** The power the action puts into its target (D-792); absent for an action that enchants nothing. */
@@ -503,8 +503,8 @@ export const ACTIONS = {
     description: "Zjada przedmiot, który syci postać.",
   },
   // „Ugotuj” and „Ugotuj garnek” take a dish as their target and make its portions from the pieces the
-  // dish's row names, on a burning campfire of the tile (D-1023); the pot makes three times the portions
-  // of the bare cooking, and its price is three times that of the dish (D-1022).
+  // dish's row names, on a burning campfire of the tile (D-1024); the pot makes three times the portions
+  // of the bare cooking, and its price is three times that of the dish (D-1023).
   cookDish: {
     label: "Ugotuj",
     question: "Co ugotować?",

@@ -1,5 +1,5 @@
 /**
- * The branches of the tree of the cook, „Gotowanie” (D-1025). `BRANCHES` in `skills.ts` spreads them in
+ * The branches of the tree of the cook, „Gotowanie” (D-1026). `BRANCHES` in `skills.ts` spreads them in
  * its place, so their order there is the order on the screen Wiedza.
  */
 export const BRANCHES_OF_COOKING = {

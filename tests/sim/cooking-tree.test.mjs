@@ -1,4 +1,4 @@
-// „Gotowanie” (D-1025, D-479, D-495, D-496, D-1023, D-1017): what grows the cook's tree, its levels,
+// „Gotowanie” (D-1026, D-479, D-495, D-496, D-1024, D-1017): what grows the cook's tree, its levels,
 // its prices and tiers, what its branches give, the minutes of a cooking by rank, and how the tree
 // enters the Understanding at the meeting of the cook. Every expected value is written out here by
 // hand: a cooking takes 15 game minutes and a pot 25.
@@ -35,7 +35,7 @@ const EXPLORE = programFromRules({
 const cooking = (practice, ranks = {}) => ({ cooking: { practice, ranks } });
 
 test("each finished cooking grows „Gotowanie”, whatever its portions, and no other action grows it", () => {
-  // decision: D-479 "The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotuj garnek” grows „Gotowanie” (D-1025), whatever the number of portions, and not „Jedzenie”."
+  // decision: D-479 "The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotuj garnek” grows „Gotowanie” (D-1026), whatever the number of portions, and not „Jedzenie”."
   assert.ok(SKILLS.cooking, "the tree is in the data");
   assert.equal(SKILLS.cooking.name, "Gotowanie");
   assert.deepEqual(SKILLS.cooking.grownBy, [
@@ -64,7 +64,7 @@ test("the levels of „Gotowanie” come at 3, 8, 15, 25, 40, 60, 85 and 115 pra
   assert.equal(skillProgress(cooking(2), "cooking").level, 1);
 });
 
-test("the four branches of „Gotowanie” stand in the tiers 1, 2, 4 and 5 at the prices of D-1025", () => {
+test("the four branches of „Gotowanie” stand in the tiers 1, 2, 4 and 5 at the prices of D-1026", () => {
   assert.deepEqual(
     Object.entries(BRANCHES)
       .filter(([, branch]) => branch.skill === "cooking")
@@ -80,7 +80,7 @@ test("the four branches of „Gotowanie” stand in the tiers 1, 2, 4 and 5 at t
 
 test("each rank of „Szybkie gotowanie” takes 2 minutes off every cooking, and no other action", () => {
   const quick = (ranks) => cooking(3, { quickCooking: ranks });
-  // A cooking is 15 minutes and a pot 25; a cook with two ranks cooks a soup in 11 minutes (D-1025).
+  // A cooking is 15 minutes and a pot 25; a cook with two ranks cooks a soup in 11 minutes (D-1026).
   assert.equal(actionMinutes(15, "cookDish", quick(0), "berrySoup"), 15);
   assert.equal(actionMinutes(15, "cookDish", quick(2), "berrySoup"), 11);
   assert.equal(actionMinutes(25, "cookPot", quick(2), "mossBrew"), 21);

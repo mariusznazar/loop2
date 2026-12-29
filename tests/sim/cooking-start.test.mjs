@@ -1,7 +1,7 @@
 // The start of a cooking: why „Ugotuj” and „Ugotuj garnek” cannot start, what a cooking takes, and
-// which target the program check takes for them. Expectations come from D-1023 (a cooking starts only
+// which target the program check takes for them. Expectations come from D-1024 (a cooking starts only
 // where a campfire burns on the character's tile in that game minute, and a burning stick or torch is
-// no campfire; the reason about the fire stands first), D-1022 (the portions of the pot are three times
+// no campfire; the reason about the fire stands first), D-1023 (the portions of the pot are three times
 // those of the bare cooking, so its pieces are three times the dish's) and D-289 and D-290 (the two
 // actions and their target: a dish of the data). Every expected value is written out here.
 //
@@ -119,7 +119,7 @@ test("a cooking starts with a campfire burning on the character's tile and the p
   assert.equal(cookingRefusal(run, cookDish("berrySoup")), null);
 });
 
-// decision: D-1023 "A cooking starts only where a campfire burns in that game minute on the character's tile, at the camp the common campfire, asked anew at each cooking, and a burning stick or torch is no campfire."
+// decision: D-1024 "A cooking starts only where a campfire burns in that game minute on the character's tile, at the camp the common campfire, asked anew at each cooking, and a burning stick or torch is no campfire."
 test("no campfire on the tile refuses a cooking with „tu nie płonie ognisko”", () => {
   const run = runWith({ berry: 3 }, []);
   assert.equal(

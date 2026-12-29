@@ -1,6 +1,6 @@
 // What a cooking and a dish do at the camp: the end of a cooking, the embers of the common campfire,
 // the dish that works on a character there and what an absence reports of it (D-1004, D-1005, D-1009,
-// D-1022, D-1023, D-58). Every expected value is written out here.
+// D-1023, D-1024, D-58). Every expected value is written out here.
 import {
   campCharacter,
   campEntry,
@@ -161,7 +161,7 @@ test("a campfire of the camp leaves embers for 60 minutes after it goes out", ()
 });
 
 test("one cooking starts on the embers for all cooks together, by one that has „Gotowanie na żarze”", () => {
-  // decision: D-1023 "The start uses the try up, also that of a cooking an attack then breaks off, and the try belongs to the campfire and not to the cook, so the common campfire of the camp has one for all characters."
+  // decision: D-1024 "The start uses the try up, also that of a cooking an attack then breaks off, and the try belongs to the campfire and not to the cook, so the common campfire of the camp has one for all characters."
   // Catches a try for each cook, and a start that leaves the embers to the next one.
   const rules = [rule(COOK)];
   const state = passed(
@@ -195,7 +195,7 @@ test("a waiting cook looks again when the embers run out", () => {
 });
 
 test("feeding the campfire brings the fire back without renewing the try on the embers, lighting renews it", () => {
-  // decision: D-1023 "Only a lighting renews it, and a feeding that brings the fire back does not."
+  // decision: D-1024 "Only a lighting renews it, and a feeding that brings the fire back does not."
   const spent = {
     ...campStore({ stick: 5 }, { fire: 1 }),
     emberMinutesLeft: 0,
@@ -229,7 +229,7 @@ test("the embers and their use load as the camp left them", () => {
 });
 
 test("a soup eaten at the camp slows the fall of satiety by half and passes with every minute", () => {
-  // decision: D-1022 "At the camp they pass with every game minute of the camp, where the brew gives its satiety alone, since the camp has no cold."
+  // decision: D-1023 "At the camp they pass with every game minute of the camp, where the brew gives its satiety alone, since the camp has no cold."
   const eaten = campLanded(
     campStore({ berrySoup: 1 }),
     cook(),

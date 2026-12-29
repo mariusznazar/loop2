@@ -1013,7 +1013,7 @@ function workingDish(value: unknown): WorkingDish | null {
 
 /**
  * The embers of a campfire, of a map or of the camp, that has `minutesLeft` of burning: their whole
- * minutes, from 0 and none while it burns, and whether a cooking has used them (D-1023).
+ * minutes, from 0 and none while it burns, and whether a cooking has used them (D-1024).
  */
 function embers(
   read: Record<"emberMinutesLeft" | "embersUsed", unknown>,

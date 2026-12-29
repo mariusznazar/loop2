@@ -32,7 +32,7 @@ export type NumberRule = NumberDraw | "fixed";
  * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
  * clothing's and the one number of a lamp.
  */
-/** What a dish slows: the fall of satiety, or the cooling of the body (D-1022). */
+/** What a dish slows: the fall of satiety, or the cooling of the body (D-1023). */
 export type DishNeed = "satiety" | "cooling";
 
 export type PieceNumberName =
@@ -100,9 +100,9 @@ export type ItemDef = {
     minutes: number;
   };
   /**
-   * Present for a dish (D-1022): what one piece is cooked of, the one thing it slows and by how much
+   * Present for a dish (D-1023): what one piece is cooked of, the one thing it slows and by how much
    * for how many game minutes, and the short word of its note. `dish` stands beside `recipe` and is not
-   * one, so „Wytwórz” does not offer a dish (D-1024).
+   * one, so „Wytwórz” does not offer a dish (D-1025).
    */
   dish?: {
     /** The pieces one cooking of a dish takes. */

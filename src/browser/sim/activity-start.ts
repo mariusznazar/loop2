@@ -110,7 +110,7 @@ export function startActivity(
         break;
       case "cookDish":
       case "cookPot":
-        // A start on the embers of a campfire that does not burn uses them here, not at the landing (D-1023).
+        // A start on the embers of a campfire that does not burn uses them here, not at the landing (D-1024).
         campfires = campfiresStarted(acting, action);
         minutes = dataMinutes(action)!;
         break;

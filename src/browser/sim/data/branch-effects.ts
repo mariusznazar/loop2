@@ -28,7 +28,7 @@ export type BranchEffect =
   | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
   /**
    * Adds `amount` to the chance, for each rank, that a finished cooking makes one portion more, with
-   * „Dodatkowa porcja” (D-1025); the cooking draws it, and a portion with no room is lost.
+   * „Dodatkowa porcja” (D-1026); the cooking draws it, and a portion with no room is lost.
    */
   | {
       kind:
@@ -110,7 +110,7 @@ export type BranchEffect =
   | { kind: "cleanFlint" }
   /**
    * Lets one cooking start within 60 game minutes after the campfire went out, the try on the embers of
-   * the campfire (D-1023, D-1025).
+   * the campfire (D-1024, D-1026).
    */
   | { kind: "embers" }
   | { kind: "action"; action: ActionId }

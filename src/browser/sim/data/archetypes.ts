@@ -62,7 +62,7 @@ const archetypes = {
       "kicking",
       "dodging",
       "tending",
-      // The cook's alone (D-1025).
+      // The cook's alone (D-1026).
       "cooking",
     ],
     revealedBy: { kind: "met", archetype: "cook" },

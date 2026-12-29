@@ -170,8 +170,8 @@ test("an item and the campfire give their base values from the data, saying they
 // Catches a dish whose line of where it comes from leaves out the cooking at a burning campfire or its pieces,
 // and a dish whose base values leave out how long it works or by how much it slows the need it slows.
 test("a dish says it is cooked of its pieces at a burning campfire, and its base values give how long it works and by how much it slows", () => {
-  // decision: D-1022 "Only the dish a character ate last works on it, from the moment it finishes eating it"
-  // decision: D-1022 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it"
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
   assert.deepEqual(itemOrigins("berrySoup"), [
     "Skąd: Ugotuj (3 jagody) przy płonącym ognisku",
   ]);

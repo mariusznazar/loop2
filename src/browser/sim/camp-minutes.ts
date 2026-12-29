@@ -222,7 +222,7 @@ function sameSeen(one: SeenByPick, other: SeenByPick): boolean {
  * The member with no action under way after it looked for the next one. One that stands looks again
  * only where its last pick could now give something else, since a pick each minute would make up a
  * long absence many times slower. A cooking that starts with no fire burning uses up the embers of the
- * campfire for every character (D-1023).
+ * campfire for every character (D-1024).
  */
 function pickedNext(
   store: CampStore,

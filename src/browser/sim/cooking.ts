@@ -1,5 +1,5 @@
 /**
- * Why a cooking cannot start, what a cooking takes and leaves (D-1023, D-1022, D-1025). A cooking starts
+ * Why a cooking cannot start, what a cooking takes and leaves (D-1024, D-1023, D-1026). A cooking starts
  * only where a campfire burns on the character's tile in that game minute, or, for a character with
  * „Gotowanie na żarze”, once on the embers of a campfire that does not burn. The fire is asked first, and
  * only then the pieces of the dish. Pure: nothing here draws or changes the run, except the functions
@@ -25,7 +25,7 @@ export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
 
 /**
  * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
- * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1022).
+ * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1023).
  */
 export function cookingPieces(
   kind: CookingAction["kind"],
@@ -43,7 +43,7 @@ function cookingSkills(run: CookingState): CharacterSkills {
 
 /**
  * Whether the embers of `fire` serve one cooking: the campfire does not burn, its embers still last and
- * no cooking has used them, and the character bought „Gotowanie na żarze” (D-1023).
+ * no cooking has used them, and the character bought „Gotowanie na żarze” (D-1024).
  */
 export function servesOnEmbers(
   fire: Pick<Campfire, "emberMinutesLeft" | "embersUsed"> | undefined,
@@ -77,7 +77,7 @@ export function cookingRefusal(
     : lacking(run.character.backpack, need);
 }
 
-/** The fire whose embers a cooking has just started on: they serve no other (D-1023). */
+/** The fire whose embers a cooking has just started on: they serve no other (D-1024). */
 export function embersSpent<
   T extends Pick<Campfire, "emberMinutesLeft" | "embersUsed">,
 >(fire: T): T {

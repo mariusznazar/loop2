@@ -1,4 +1,4 @@
-// What the body row and its explanations say of a working dish (D-1026, D-450, D-337, D-1022): the second
+// What the body row and its explanations say of a working dish (D-1027, D-450, D-337, D-1023): the second
 // line under the note of satiety while the soup works, „zupa {n} min”, and under the note of temperature
 // while the brew works, „wywar {n} min”; the note above it keeps counting the slowed fall or cooling; the
 // explanations name the dish, its minutes left and by how much it slows; and the brew's share of the
@@ -67,7 +67,7 @@ const cellOf = (run, id, map = LAS) =>
 // Catches the second line missing under satiety while the soup works, or under temperature while the
 // brew works, and a line that lands under the other value.
 test("the soup's line stands under satiety and the brew's under temperature, with the minutes left", () => {
-  // decision: D-1026 "While a dish works in a map run (D-1022), a second line stands under the note of its value: „zupa {n} min” under satiety and „wywar {n} min” under temperature, {n} being the minutes it has left."
+  // decision: D-1027 "While a dish works in a map run (D-1023), a second line stands under the note of its value: „zupa {n} min” under satiety and „wywar {n} min” under temperature, {n} being the minutes it has left."
   const soup = runOf({ dish: SOUP });
   assert.equal(cellOf(soup, "satiety").dish, "zupa 140 min");
   assert.equal(cellOf(soup, "temperature").dish, null);
@@ -80,7 +80,7 @@ test("the soup's line stands under satiety and the brew's under temperature, wit
 
 // Catches a cell with no dish that still shows a line, and a dish that is not in its run.
 test("no working dish, no second line under any cell", () => {
-  // decision: D-1026 "While a dish works in a map run (D-1022), a second line stands under the note of its value"
+  // decision: D-1027 "While a dish works in a map run (D-1023), a second line stands under the note of its value"
   const run = runOf();
   for (const cell of bodyRowCells(run, LAS)) assert.equal(cell.dish, null);
 });
@@ -89,7 +89,7 @@ test("no working dish, no second line under any cell", () => {
 // a minute, lasts 20 / 0,6 = 33,3 minutes to starving, and 66,7 minutes with the soup slowing the fall by
 // half.
 test("the note of satiety keeps counting the slowed fall under the soup's line", () => {
-  // decision: D-1026 "The note above it stays, counting the slower fall"
+  // decision: D-1027 "The note above it stays, counting the slower fall"
   const body = { temperature: 36.5, satiety: 50, health: 100 };
   const plain = cellOf(runOf({ fields: { body } }), "satiety").note.text;
   const slowed = cellOf(runOf({ dish: SOUP, fields: { body } }), "satiety");
@@ -102,7 +102,7 @@ test("the note of satiety keeps counting the slowed fall under the soup's line",
 // Catches the line drawn in the note's colour lost where the note stands in danger, the line taken
 // as the note's danger, and the line shown where the cell has none.
 test("the row draws the line under its note, in the note's colour even where the note is in danger", async () => {
-  // decision: D-1026 "The note above it stays, counting the slower fall, and the second line keeps the look of a note also where the note stands in red."
+  // decision: D-1027 "The note above it stays, counting the slower fall, and the second line keeps the look of a note also where the note stands in red."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -149,7 +149,7 @@ test("the row draws the line under its note, in the note's colour even where the
 
 // Catches an explanation of satiety that does not name the soup, its minutes left and its 50 %.
 test("the explanation of satiety names the soup, its minutes left and that it slows hunger by 50 %", () => {
-  // decision: D-450 "While a dish works (D-1022), the explanation of satiety for the soup and that of temperature for the brew name it, its minutes left and by how much it slows hunger or cooling."
+  // decision: D-450 "While a dish works (D-1023), the explanation of satiety for the soup and that of temperature for the brew name it, its minutes left and by how much it slows hunger or cooling."
   const text = bodyExplanation(
     "satiety",
     LAS,

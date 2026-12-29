@@ -1,4 +1,4 @@
-// A cooking that ends on a map (D-1022, D-1023, D-1024, D-1025): it takes its pieces from the backpack
+// A cooking that ends on a map (D-1023, D-1024, D-1025, D-1026): it takes its pieces from the backpack
 // and puts the portions there; the campfire burns at the start, or one try on the embers of a campfire
 // that does not burn; an attack breaks it with no piece lost; a rank of „Dodatkowa porcja” draws one
 // more portion from the cooking generator, and a portion with no room is lost. Every number below is

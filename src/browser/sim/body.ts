@@ -79,7 +79,7 @@ export function satietyAfterMinute(
 
 /**
  * The fall of satiety in one game minute on a map run whose working dish is `dish`: the data's fall
- * less the percent the dish slows it by, for as long as it works (D-1022).
+ * less the percent the dish slows it by, for as long as it works (D-1023).
  */
 export function satietyFallOf(dish: WorkingDish | null): number {
   const { satietyLossPerMinute } = BALANCE.body;
@@ -124,7 +124,7 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
  * was chilled or starving after the step; `healthLoss` gives the cause of that loss from the same
  * two readings, null where there was none. Where neither, the health regained is `healthRegain`,
  * the data's number by default (D-387), and the sum is kept at the body's decimal places. Satiety
- * falls by `satietyFall`, the data's fall by default (D-1022).
+ * falls by `satietyFall`, the data's fall by default (D-1023).
  */
 export function bodyMinute(
   body: Body,
@@ -210,7 +210,7 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
  * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
  * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
  * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58), and a
- * working `dish` the same way (D-1022). Null where the map does not cool the body below the
+ * working `dish` the same way (D-1023). Null where the map does not cool the body below the
  * threshold at all (D-333).
  */
 export function minutesUntilChilled(
@@ -249,7 +249,7 @@ export function minutesUntilChilled(
  * The game minutes the satiety of `body` lasts before the game minute in which the character first
  * starves, counted as `bodyMinute` lets satiety fall: the minutes whose end leaves it at or above
  * the threshold of hunger, so a body already starving lasts 0. Satiety falls whatever the map, and
- * `map` serves only the step; a working `dish` slows the fall for the minutes it works (D-1022).
+ * `map` serves only the step; a working `dish` slows the fall for the minutes it works (D-1023).
  */
 export function minutesUntilStarving(
   body: Body,

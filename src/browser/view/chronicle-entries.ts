@@ -357,7 +357,7 @@ function revealed(
  * The entry one event of the simulation gives (D-340, D-341, D-344, D-345): the start of a program
  * rule's action in the words of its row, the start of a wait in the words of „Teraz”, a discovery as
  * the band's text for the state returned with it, a loss of the streak, a campfire or the furnace
- * going out, a dish that another one replaced while it still worked (D-344, D-1022), a death in the
+ * going out, a dish that another one replaced while it still worked (D-344, D-1023), a death in the
  * words of „Teraz”, a completion in the map's text, the break of a piece
  * outside combat,
  * „{Przedmiot} pękł” with no actor, at the minute it breaks (D-340, D-145, D-481), the
@@ -483,7 +483,7 @@ const STOPPED_WORKING: Record<Gender, string> = {
 
 /**
  * The entry's words of a dish that another dish replaced while it still worked: the dish's name with
- * its verb, as the chronicle writes it (D-344, D-1022).
+ * its verb, as the chronicle writes it (D-344, D-1023).
  */
 function replacedDishWords(item: ItemId): string {
   const { name, gender }: ItemDef = ITEMS[item];

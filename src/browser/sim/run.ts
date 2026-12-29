@@ -104,7 +104,7 @@ export type GameEvent =
   | { kind: "lanternWentOut"; minute: number; item: ItemId }
   /**
    * A dish that still worked was replaced by another dish eaten in this game minute; `item` names the
-   * one replaced. A dish whose time passed, and the same dish eaten again, give none (D-1022).
+   * one replaced. A dish whose time passed, and the same dish eaten again, give none (D-1023).
    */
   | { kind: "dishReplaced"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
@@ -355,7 +355,7 @@ function actionLanded(
   const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
   // A dish eaten now takes the place of one that still works; the same dish, or none working, is no
-  // replacement (D-1022).
+  // replacement (D-1023).
   const replaced =
     action.kind === "eat" &&
     left.dish !== null &&
@@ -553,7 +553,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     satietyFallOf(run.dish),
   );
   // A minute of the warm meal and of the working dish passes in the body's step, as the clothing
-  // wears (D-71, D-1022).
+  // wears (D-71, D-1023).
   const warmMeal = mealMinute(run.warmMeal);
   const dish = dishMinute(run.dish);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).

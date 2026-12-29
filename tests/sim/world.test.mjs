@@ -28,7 +28,7 @@ const lightable = Object.keys(ITEMS).find((id) => ITEMS[id].lightable);
 /** A program with no rules: the character waits on its tile every minute. */
 const IDLE = programFromRules();
 
-/** A campfire on the tile `at`, with the minutes of its embers and whether they were used (D-1023). */
+/** A campfire on the tile `at`, with the minutes of its embers and whether they were used (D-1024). */
 const fire = (at, minutesLeft, emberMinutesLeft = 0, embersUsed = false) => ({
   at,
   minutesLeft,

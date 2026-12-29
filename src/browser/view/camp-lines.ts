@@ -44,7 +44,7 @@ export function campStopText(
 /**
  * „W obozie”, followed by the action under way or by why the work stands; alone where the character
  * does neither. A making is named by the things it makes, as „suszone jagody”. A working dish comes
- * last, as „zupa 140 min” (D-447, D-1022).
+ * last, as „zupa 140 min” (D-447, D-1023).
  */
 export function campLine(state: GameState, characterId: CharacterId): string {
   const { current, stop, dish } = state.camp.characters[characterId] ?? {};
@@ -56,7 +56,7 @@ export function campLine(state: GameState, characterId: CharacterId): string {
 const NO_BREAK_SPACE = "\u00a0";
 
 /**
- * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1022). The three
+ * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1023). The three
  * words are joined by no-break spaces, so the fact breaks nowhere inside on a narrow screen.
  */
 function dishWords(dish: WorkingDish): string {

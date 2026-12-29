@@ -51,7 +51,7 @@ function actionCell(state, kind, programKind = "camp") {
 }
 
 test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a camp program while no character bought „Duży garnek”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(teamOf("craftsman", "cook"), "cookPot");
   assert.ok(cell, "the cell of „Ugotuj garnek” stands in the camp pick");
   assert.equal(cell.greyed, true);
@@ -59,7 +59,7 @@ test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a ca
 });
 
 test("„Ugotuj garnek” stands open in a camp program once the first character bought „Duży garnek”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 0),
     "cookPot",
@@ -69,7 +69,7 @@ test("„Ugotuj garnek” stands open in a camp program once the first character
 });
 
 test("„Ugotuj garnek” stands open in a camp program once the second character bought „Duży garnek”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 1),
     "cookPot",

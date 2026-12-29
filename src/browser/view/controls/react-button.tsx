@@ -96,7 +96,7 @@ export type CellBar =
  * states that a class does not name, each set as a data attribute of the button; and `overlay` is
  * what the screen lays over the cell, drawn after its parts and placed by the screen's stylesheet.
  * `dish` is a second line under the note, such as „zupa 140 min”, which the screen gives while a dish
- * works on the value (D-1026); it keeps the note's look even where the note stands in danger.
+ * works on the value (D-1027); it keeps the note's look even where the note stands in danger.
  * The control gives none of these a look and knows no screen (D-395).
  */
 export type CellParts = {

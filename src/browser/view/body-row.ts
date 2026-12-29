@@ -142,14 +142,14 @@ export type BodyRowCell = {
   meter: BodyMeter;
   note: BodyNote | null;
   frame: TemperatureFrame | null;
-  /** The line under the note while a dish works on this value, such as „zupa 140 min” (D-1026). */
+  /** The line under the note while a dish works on this value, such as „zupa 140 min” (D-1027). */
   dish: string | null;
 };
 
 /**
  * The line under the note of a value while a working dish slows it: „zupa {n} min” under satiety
  * while the soup works, „wywar {n} min” under temperature while the brew works, with {n} the minutes
- * the dish has left (D-1026). Null where no dish works on this value. Pure.
+ * the dish has left (D-1027). Null where no dish works on this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   const need: DishNeed | null =
@@ -339,7 +339,7 @@ function upperFirst(text: string): string {
 
 /**
  * The dish that works and slows `need`, with its name as a sentence writes it, its minutes left and
- * the percent it slows by; null where no dish works on that need (D-1022).
+ * the percent it slows by; null where no dish works on that need (D-1023).
  */
 function slowedBy(
   dish: WorkingDish | null,
@@ -357,7 +357,7 @@ function slowedBy(
 
 /**
  * The sentence of the working soup under the explanation of satiety, led by its space; empty where
- * no soup works (D-450, D-1026).
+ * no soup works (D-450, D-1027).
  */
 function soupSentence(dish: WorkingDish | null): string {
   const soup = slowedBy(dish, "satiety");
@@ -369,7 +369,7 @@ function soupSentence(dish: WorkingDish | null): string {
 /**
  * The sentence of the working brew, led by its space; empty where none works, and where the clothing
  * `worn` and the warm `meal` take away the cap of D-58 with it or without it, so that the brew slows
- * nothing (D-450, D-1026). It stands before the sentence of the warm meal.
+ * nothing (D-450, D-1027). It stands before the sentence of the warm meal.
  */
 function brewSentence(
   worn: Worn,

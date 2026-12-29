@@ -143,7 +143,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
 test("„Działanie potrawy” below N opens „Żywność” and at least N suggests nothing; „Zapas” of a dish below N opens „Żywność”", () => {
   // decision: D-988 "„Działanie potrawy” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
   // decision: D-988 "„Zapas” below a number of a dish opens „Żywność” too."
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1022), 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   assert.deepEqual(suggestedBy(knowing(), { kind: "dishBelow", value: 1 }), {
     open: "food",
   });
