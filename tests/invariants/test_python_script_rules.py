@@ -3,9 +3,8 @@ output, and a direct run with an unknown argument ends, for a command, with 2 an
 error output, for a module with 0 and no output; both leave the copy as it was. Python runs with
 `-B`, as in the gate, or it would write its cache into the copy.
 
-The rule case is an expected failure while a script of the kind breaks a rule. An expected failure
-also swallows an error of the check itself, so the control case runs the same check on made-up
-scripts."""
+The control case runs the same check on made-up scripts, which shows that the rule case can
+report a break."""
 
 import os
 from pathlib import Path
@@ -68,7 +67,6 @@ CONTROL = {
 
 
 class PythonScriptRules(unittest.TestCase):
-    @unittest.expectedFailure
     def test_every_script_keeps_the_rules_of_an_import_and_of_an_unknown_argument(self):
         # invariant: python-script-rules
         scripts = [

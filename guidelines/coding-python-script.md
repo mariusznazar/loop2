@@ -22,10 +22,6 @@ Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopi
 też do listy `MODULES` w `tests/invariants/test_python_script_rules.py`; każdy
 plik spoza tej listy test sprawdza jak polecenie.
 
-Test obu reguł niżej jest oczekiwaną porażką, dopóki plik „do not copy” je
-łamie (niezmiennik jest oznaczony jako naruszony), więc nie zatrzyma nowego ani
-poprawianego pliku, który je łamie: porównuje go z regułami przegląd zmiany.
-
 ## Rules
 
 ### Import niczego nie robi
