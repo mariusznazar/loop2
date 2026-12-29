@@ -620,6 +620,15 @@ pushed.
 
    It ends with a code other than 0 where the run failed; `gh run view <id> --log-failed` shows the
    message of the instrument.
+
+   An agent of a task cycle that makes the change or a slice of it waits for a measurement only where
+   it picks numbers by the result; the ordinary short check of a new or changed map before a merge is
+   no such tuning. Otherwise the agent does not order the measurement: its report gives the flags and
+   what the result has to show. The session that leads the work orders one measurement after the last
+   slice that changes numbers, with the maps of all the reports in one `--maps` where the other flags
+   are the same, and takes its result before the review of the whole change. Where a later fix
+   changes these numbers, the measurement is made anew. What to do with a result stays as "The short
+   check of a new or changed map" gives it.
 3. Take the result:
 
    ```sh

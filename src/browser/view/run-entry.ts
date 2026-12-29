@@ -303,7 +303,8 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
       return {
         element: runScreen.element,
         // Leaving the screen of a map run that goes on pauses it as „Pauza” does, a moment of saving
-        // (D-283, D-207); a paused or an ended map run is left as it is.
+        // (D-283, D-207); a paused or an ended map run is left as it is. The window of the large map,
+        // which stands over the page and not in the screen, closes (D-1100).
         leave() {
           closeQuestion();
           store.act((take) => {
@@ -312,6 +313,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
               take(setPaused(state, true));
           });
           screenState.left();
+          runScreen.leave();
           scene.host.leave();
           here = false;
         },

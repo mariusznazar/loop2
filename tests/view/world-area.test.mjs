@@ -270,7 +270,7 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
       "trip-result",
       "run-practice unpaid",
       "trip-result",
-      "part-name",
+      "world-map-heading",
       "world-drawing",
       "tile-line",
     ]);
@@ -302,7 +302,7 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
       "part-name",
       "gear-nothing",
       "trip-result",
-      "part-name",
+      "world-map-heading",
       "world-drawing",
       "tile-line",
     ]);
@@ -328,7 +328,7 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
       "part-name",
       "gear-nothing",
       "run-practice",
-      "part-name",
+      "world-map-heading",
       "world-drawing",
       "tile-line",
     ]);
