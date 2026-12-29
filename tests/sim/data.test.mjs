@@ -2271,6 +2271,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "enchantWarmth" },
         ],
       ],
+      ["Gotowanie", [{ action: "cookDish" }, { action: "cookPot" }]],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -2288,8 +2289,6 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkToCampfire",
     "walkToFurnace",
     "drop",
-    "cookDish",
-    "cookPot",
     "equip",
   ]);
 });
@@ -2317,17 +2316,20 @@ test("the sentence of the branch „Ostrzenie” states the uses a sharpening gi
 });
 
 // Catches a tree added to the data between the trees of another group, or one no archetype holds.
-test("the trees stand in three groups read from the archetypes: the shared, the craftsman's alone and the mage's alone", () => {
+test("the trees stand in four groups read from the archetypes: the shared, the craftsman's alone, the mage's alone and the cook's alone", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
   const mage = ARCHETYPES.elementalMage.predispositions;
   const craftsman = ARCHETYPES.craftsman.predispositions;
+  const cook = ARCHETYPES.cook.predispositions;
   const groupOf = (id) => {
     assert.ok(
-      mage.includes(id) || craftsman.includes(id),
+      mage.includes(id) || craftsman.includes(id) || cook.includes(id),
       `${id}: held by no archetype`,
     );
     if (mage.includes(id) && craftsman.includes(id)) return 0;
-    return craftsman.includes(id) ? 1 : 2;
+    if (craftsman.includes(id)) return 1;
+    if (mage.includes(id)) return 2;
+    return 3;
   };
   const groups = Object.keys(SKILLS).map(groupOf);
   assert.deepEqual(
@@ -2345,6 +2347,11 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
       "extraction",
       "furnaceWork",
     ],
+  );
+  // The cook's alone, „Gotowanie” (D-1022), at the end of the data.
+  assert.deepEqual(
+    Object.keys(SKILLS).filter((id) => groupOf(id) === 3),
+    ["cooking"],
   );
 });
 
@@ -2370,7 +2377,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 23);
+  assert.equal(Object.keys(SKILLS).length, 24);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {

@@ -68,6 +68,8 @@ const archetypes = {
       "kicking",
       "dodging",
       "tending",
+      // The cook's alone (D-1022).
+      "cooking",
     ],
     revealedBy: { kind: "met", archetype: "cook" },
     note: "Kucharz jeszcze nie gotuje. Potrawy dojdą w jednej z następnych zmian gry.",

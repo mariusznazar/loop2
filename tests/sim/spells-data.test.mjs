@@ -205,7 +205,7 @@ test("the combat spells stand in Walka after Odskocz and before Ucisk and Opatrz
   );
 });
 
-test("the seven spell trees stand after „Płomyk” and before „Zaklinanie przedmiotów”, which is last, with their thresholds and pairs", () => {
+test("the seven spell trees stand after „Płomyk” and before „Zaklinanie przedmiotów”, which is the last of the mage's, with their thresholds and pairs", () => {
   // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   const spellTrees = [
@@ -217,11 +217,13 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
     "emberSpell",
     "frostSpell",
   ];
-  assert.deepEqual(ids.slice(-8, -1), spellTrees);
-  assert.equal(ids.at(-1), "enchanting");
+  assert.deepEqual(ids.slice(-9, -2), spellTrees);
+  assert.equal(ids.at(-2), "enchanting");
+  // The cook's tree „Gotowanie” (D-1022) stands after the trees of all three archetypes.
+  assert.equal(ids.at(-1), "cooking");
   // The character skills of D-495, the trees of the craftsman „Krzesanie ognia” (D-560),
   // „Wydobycie” (D-953) and „Praca przy piecu” (D-995) among them.
-  assert.equal(ids.length, 23);
+  assert.equal(ids.length, 24);
   assert.deepEqual(
     spellTrees.map((id) => [SKILLS[id].name, SKILLS[id].thresholds]),
     [

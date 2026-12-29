@@ -180,6 +180,7 @@ const REGISTER = {
     "enchanting",
     "extraction",
     "furnaceWork",
+    "cooking",
   ],
   branches: [
     "keenEye",
@@ -268,6 +269,10 @@ const REGISTER = {
     "tempering",
     "embersUnderAsh",
     "reforging",
+    "quickCooking",
+    "extraPortion",
+    "bigPot",
+    "embersCooking",
   ],
   maps: [
     "forestEdge",
