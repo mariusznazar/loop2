@@ -7,10 +7,11 @@ import type {
   RungRow,
   MapRow,
 } from "./map-defs.js";
-import { ITEMS, type ItemId } from "./items.js";
+import type { ItemId } from "./items.js";
 import { FURNACE_ROWS } from "./map-rows-furnace.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
+import { checkAsked, checkFurnace } from "./map-checks.js";
 
 function isRung(row: MapRow): row is RungRow {
   return !("name" in row);
@@ -189,30 +190,6 @@ function romanNumeral(place: number): string {
       rest -= value;
     }
   return numeral;
-}
-
-/**
- * Refuses a map whose solving condition holds both made and extracted pieces, or asks for extracted
- * pieces of an item that no extraction takes (D-136).
- */
-function checkAsked(id: string, { solving }: MapDef): void {
-  const { madeHere, extractedHere } = solving;
-  if (extractedHere === undefined) return;
-  if (madeHere !== undefined)
-    throw new Error(`the map ${id} asks for both made and extracted pieces`);
-  if (ITEMS[extractedHere.item].extraction === undefined)
-    throw new Error(
-      `the map ${id} asks to extract ${extractedHere.item}, which no extraction takes`,
-    );
-}
-
-/** Refuses a map whose furnace stands on no tile of it (D-993). */
-function checkFurnace(id: string, { furnace, width, height }: MapDef): void {
-  if (furnace === undefined) return;
-  const within = (place: number, size: number) =>
-    Number.isInteger(place) && place >= 0 && place < size;
-  if (!within(furnace.col, width) || !within(furnace.row, height))
-    throw new Error(`the furnace of the map ${id} does not lie on it`);
 }
 
 /**

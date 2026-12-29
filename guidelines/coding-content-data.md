@@ -14,6 +14,7 @@ Czytaj również ogólne wytyczne kodowania.
 |---|---|---|
 | `src/browser/sim/data/resources.ts` | exemplar | D-34 |
 | `src/browser/sim/data/about.ts` | copy | — |
+| `src/browser/sim/data/action-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/actions.ts` | copy | — |
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
@@ -53,6 +54,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-slope.ts` | copy | — |
 | `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
+| `src/browser/sim/data/map-checks.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
 | `src/browser/sim/data/map-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/map-rows-ore.ts` | copy | — |
