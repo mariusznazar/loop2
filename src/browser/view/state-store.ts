@@ -272,7 +272,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       return state;
     },
     moment: () => clock.saveTime(),
-    // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, ends and hiding.
+    // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, at the end of a
+    // map run, when a waiting one sets off and at a hidden page.
     runPasses: () =>
       state.run !== null && !mapRunEnded(state.run) && !state.paused,
     state,
