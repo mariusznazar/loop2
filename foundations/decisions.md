@@ -1788,7 +1788,7 @@ The same tests can also be ordered by hand on a branch, with or without a pull r
 The actions stand at the commits of their releases. A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit. The steps before the one command only set the machine up.
 
 - **Scope:** agent-workflow, build-tools
-- **Based on:** github-ubuntu-runner-docker
+- **Based on:** github-ubuntu-runner-docker · github-actions-dispatch-commit · github-actions-pull-request-merge-branch · github-dispatch-checks-not-required
 - **Relations:** derives from D-77
 - **Verification:** No invariant and no test checks that no other workflow file checks the code of a pull request beside the one command, nor that GitHub does not take the result of a run ordered by hand for the required check. An agent compares a change with that part:
   - complies: a change that adds a step setting up a tool the one command needs, with the list of set-up commands and of actions in the test extended in the same change

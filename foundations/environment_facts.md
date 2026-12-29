@@ -1065,6 +1065,24 @@ Unless its option `proseWrap`, whose default is `preserve`, is `never`, Prettier
 
 - **Source:** https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/language-markdown/print/table.js § printTable — “if (options.proseWrap !== "never") {” · “return [breakParent, alignedTable];” · “const spaces = columnMaxWidths[columnIndex] - width;” · “return `${" ".repeat(before)}${text}${" ".repeat(after)}`;” · https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/common/common-options.evaluate.js § options, proseWrap — “default: "preserve",”; read 2026-12-26
 
+## github-actions-dispatch-commit
+
+A run of GitHub Actions that the event `workflow_dispatch` starts has as `GITHUB_SHA` the last commit of the branch or tag that received the dispatch.
+
+- **Source:** https://github.com/github/docs/blob/4810584fb4e8cbac9a162cda0bdcad0b35de0dea/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md § `workflow_dispatch` — "Last commit on the GITHUB_REF branch or tag" · "Branch or tag that received dispatch"; read 2026-12-29
+
+## github-actions-pull-request-merge-branch
+
+For an open, mergeable pull request, a workflow of GitHub Actions that the event `pull_request` triggers checks out by default the merge branch, so that its tests run against the merged result and not the head branch alone.
+
+- **Source:** https://github.com/github/docs/blob/4810584fb4e8cbac9a162cda0bdcad0b35de0dea/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md § `pull_request`, How the merge branch affects your workflow — "For open, mergeable pull requests, workflows triggered by the pull_request event set GITHUB_REF to the merge branch. Because actions/checkout uses GITHUB_REF by default, it checks out the merge branch. Your CI tests run against the merged result, not just the head branch alone:"; read 2026-12-29
+
+## github-dispatch-checks-not-required
+
+The checks of a workflow run that `workflow_dispatch` triggers on a pull request's head branch do not satisfy a required status check in a branch ruleset of GitHub.
+
+- **Source:** https://github.com/github/docs/blob/4810584fb4e8cbac9a162cda0bdcad0b35de0dea/content/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks.md § Checks from some workflow jobs are not evaluated — "For example, if a workflow is triggered by workflow_dispatch on a pull request's head branch, checks reported by its jobs do not appear in the pull request's checks section. Even if the checks pass for the head commit, they do not satisfy a required status check in a branch ruleset."; read 2026-12-29
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
