@@ -55,19 +55,37 @@ function furnaceMinute(furnace: Furnace): Furnace {
 }
 
 /**
+ * The campfire after a game minute: a burning one loses a minute and, going out with its embers
+ * unused, leaves them for CAMPFIRE.emberMinutes; a campfire that is out keeps its embers and loses
+ * one of them. Embers a cooking has used stay used and last no minutes (D-1024).
+ */
+export function campfireMinute<
+  T extends Pick<Campfire, "minutesLeft" | "emberMinutesLeft" | "embersUsed">,
+>(campfire: T): T {
+  if (campfire.minutesLeft === 0)
+    return {
+      ...campfire,
+      emberMinutesLeft: Math.max(campfire.emberMinutesLeft - 1, 0),
+    };
+  const minutesLeft = campfire.minutesLeft - 1;
+  return {
+    ...campfire,
+    minutesLeft,
+    emberMinutesLeft:
+      minutesLeft === 0 && !campfire.embersUsed ? CAMPFIRE.emberMinutes : 0,
+  };
+}
+
+/**
  * The world in game minute `minute`, steps 3–4 of D-71. What burns loses a minute: a campfire at
- * 0 minutes is extinguished and stays on its tile, an item at 0 minutes is gone, and the furnace
- * burns or its embers pass (`furnaceMinute`). Then, for each
+ * 0 minutes is extinguished and stays on its tile (`campfireMinute`), an item at 0 minutes is gone,
+ * and the furnace burns or its embers pass (`furnaceMinute`). Then, for each
  * resource of the map whose renewal time `minute` is a whole multiple of, every tile holding that
  * resource below the map's stock per tile gains one piece; a tile at 0 pieces keeps its resource.
  * A resource the map gives no renewal time does not renew.
  */
 export function worldMinute(world: World, map: MapDef, minute: number): World {
-  const campfires = world.campfires.map((campfire) =>
-    campfire.minutesLeft > 0
-      ? { ...campfire, minutesLeft: campfire.minutesLeft - 1 }
-      : campfire,
-  );
+  const campfires = world.campfires.map(campfireMinute);
   const burningItems = world.burningItems
     .map((burning) => ({ ...burning, minutesLeft: burning.minutesLeft - 1 }))
     .filter((burning) => burning.minutesLeft > 0);

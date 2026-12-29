@@ -25,6 +25,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | File | Status | Decision |
 | --- | --- | --- |
 | `src/browser/sim/action-targets.ts` | copy | — |
+| `src/browser/sim/activity-start.ts` | copy | — |
 | `src/browser/sim/attack-cooldown.ts` | copy | — |
 | `src/browser/sim/body.ts` | copy | — |
 | `src/browser/sim/branch-actions.ts` | copy | — |
@@ -48,6 +49,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/combat-spells.ts` | copy | — |
 | `src/browser/sim/combat.ts` | copy | — |
 | `src/browser/sim/completed-understanding.ts` | copy | — |
+| `src/browser/sim/cooking.ts` | copy | — |
 | `src/browser/sim/document-checks.ts` | copy | — |
 | `src/browser/sim/element-words.ts` | copy | — |
 | `src/browser/sim/enchanting.ts` | copy | — |
@@ -105,6 +107,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/unusable-rules.ts` | copy | — |
 | `src/browser/sim/waited-things.ts` | copy | — |
 | `src/browser/sim/waiting-loop.ts` | copy | — |
+| `src/browser/sim/walk-targets.ts` | copy | — |
 | `src/browser/sim/wear.ts` | copy | — |
 | `src/browser/sim/world.ts` | copy | — |
 | `src/browser/sim/worn.ts` | copy | — |

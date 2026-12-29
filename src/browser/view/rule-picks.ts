@@ -108,8 +108,8 @@ const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
 /**
  * The actions that take their targets from the backpack, whose notes say how many pieces it holds
- * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk”, „Wytwórz”, „Przekuj”
- * and the four „Zaklnij” take none of the notes.
+ * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk”, „Wytwórz”, „Przekuj”,
+ * the two cookings and the four „Zaklnij” take none of the notes.
  */
 const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "drop",
@@ -291,6 +291,26 @@ function heldTargets(
 }
 
 /**
+ * Whether the branch that opens the action of `kind` is bought: by the character of the map run, or in a
+ * camp program by any character of the team, since the camp's pot serves all of them (D-196). An action
+ * no branch opens counts as bought, as `branchActionAvailable` gives it.
+ */
+function actionBranchBought(
+  state: GameState,
+  programKind: ProgramKind,
+  kind: ActionKind,
+): boolean {
+  if (programKind !== "camp")
+    return branchActionAvailable(state.run?.character.skills ?? {}, kind);
+  return (
+    branchActionAvailable({}, kind) ||
+    state.team.characters.some((character) =>
+      branchActionAvailable(character.skills, kind),
+    )
+  );
+}
+
+/**
  * The reason of an action's cell that is not „robi to {archetyp}”: a branch not bought, a target the
  * map or the Understanding lacks, a suppressed skill (D-289). Null where none of them holds.
  */
@@ -301,9 +321,10 @@ function ownCellReason(
   closed: boolean,
   resources: readonly KnownResource[],
 ): string | null {
-  const skills = state.run?.character.skills ?? {};
-  if (closed && !branchActionAvailable(skills, kind))
-    return branchReason(state);
+  if (closed && !actionBranchBought(state, programKind, kind))
+    return programKind === "camp"
+      ? PICK_REASONS.branchNotBought
+      : branchReason(state);
   if (takesResource(kind) && !namesOnMap(kind, resources))
     return PICK_REASONS.noTarget;
   if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)

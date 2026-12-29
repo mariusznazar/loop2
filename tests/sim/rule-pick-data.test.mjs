@@ -44,6 +44,7 @@ test("each condition names the group of the pick it stands in", () => {
     furnaceLeftBelow: "terrain",
     awayFromFurnace: "terrain",
     emptyPlace: "body",
+    dishBelow: "body",
     // D-290 places the condition „Czas do możliwej napaści” in „Inne”, last of that group.
     attackPossibleWithin: "other",
   });
@@ -67,6 +68,7 @@ test("each condition names what it points at: a resource, an item, a place of th
     furnaceLeftBelow: "none",
     awayFromFurnace: "none",
     emptyPlace: "gear",
+    dishBelow: "none",
     attackPossibleWithin: "none",
   };
   assert.deepEqual(fieldOf(CONDITIONS, "target"), expected);
@@ -75,7 +77,7 @@ test("each condition names what it points at: a resource, an item, a place of th
   }
 });
 
-test("the twenty-eight actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
+test("the thirty actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // The question of step „2” is the data's own text; a slice of the view repeats none of it.
   const expected = {
@@ -91,6 +93,8 @@ test("the twenty-eight actions that take a target hold the question of step 2 of
     feedFurnace: "Co dołożyć?",
     reforge: "Co przekuć?",
     eat: "Co zjeść?",
+    cookDish: "Co ugotować?",
+    cookPot: "Co ugotować?",
     tend: "Czym opatrzyć?",
     strike: "Czym uderzyć?",
     pressure: "Czym ucisnąć ranę?",

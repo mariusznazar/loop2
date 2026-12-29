@@ -329,7 +329,9 @@ test("on Martwa strefa, what only a suppressed skill gives loads as it stands", 
     base,
     (game) => {
       const { at } = game.run.character;
-      game.run.campfires = [{ at, minutesLeft: 10 }];
+      game.run.campfires = [
+        { at, minutesLeft: 10, emberMinutesLeft: 0, embersUsed: false },
+      ];
       game.run.burningItems = [{ item: "stick", at, minutesLeft: 3 }];
     },
   );

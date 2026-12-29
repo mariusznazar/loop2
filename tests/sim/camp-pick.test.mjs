@@ -617,10 +617,12 @@ test("the reads are every number the pick compares satiety, nature energy and th
     satiety: [30, 70],
     natureEnergy: [7, 55],
     campfireMinutes: [1, 15, 90],
+    dishMinutes: [],
   });
   assert.deepEqual(sorted(campPickReads(null, cheaper)), {
     satiety: [30],
     natureEnergy: [],
     campfireMinutes: [1],
+    dishMinutes: [],
   });
 });

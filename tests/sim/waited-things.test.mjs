@@ -37,7 +37,7 @@ const running = (lists) => ({ program: mapProgram(lists), run: {} });
 function team(people, { chest = {}, leave = {}, run = null } = {}) {
   const game = newKnowingGame();
   const characters = people.map(({ archetype = "craftsman" }, index) => ({
-    ...campCharacter(archetype),
+    ...campCharacter(archetype, people[index].ranks),
     id: index + 1,
   }));
   const { programs, campPrograms } = campProgramsOf(people);
@@ -263,9 +263,65 @@ test("the camp's use is said only while „zostaw co najmniej” is below the nu
   assert.equal(hint(10), false);
 });
 
+const cookDish = (item) => rule({ kind: "cookDish", item });
+const cookPot = (item) => rule({ kind: "cookPot", item });
+
+// Catches the ingredients of a cooking left out of the camp's use, or counted for a character that cannot cook.
+test("the camp uses the pieces that „Ugotuj” and „Ugotuj garnek” of a cook take from the chest", () => {
+  // decision: D-244 "The camp uses a thing that a rule of a character at the camp takes from the chest or wears out"
+  const pot = { cooking: { bigPot: 1 } };
+  const rows = [
+    [cookDish("berrySoup"), "berry", { archetype: "cook" }, true],
+    [cookDish("mossBrew"), "moss", { archetype: "cook" }, true],
+    [cookPot("mossBrew"), "moss", { archetype: "cook", ranks: pot }, true],
+    [cookPot("mossBrew"), "moss", { archetype: "cook" }, false],
+    [cookDish("mossBrew"), "moss", { archetype: "craftsman" }, false],
+    [cookDish("berrySoup"), "moss", { archetype: "cook" }, false],
+  ];
+  for (const [used, item, person, hint] of rows) {
+    const take = [entry(item, 2)];
+    const state = team([
+      { loop: waiting({ take }) },
+      { ...person, rules: [used] },
+    ]);
+    assert.equal(
+      waitedThings(state, 1)[0].hintLeave,
+      hint,
+      `${used.action.kind} ${used.action.item} ${person.archetype} ${item}`,
+    );
+  }
+});
+
+// Catches a dish cooked at the camp said to be made by nobody, or made by one who cannot cook it.
+test("a cook whose camp program cooks a waited dish makes it", () => {
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj garnek” of it that the character can carry out"
+  const take = [entry("berrySoup", 1), entry("mossBrew", 1)];
+  const state = team([
+    { loop: waiting({ take }) },
+    { archetype: "cook", rules: [cookDish("berrySoup")] },
+    { archetype: "cook", rules: [cookPot("mossBrew")] },
+    {
+      archetype: "cook",
+      ranks: { cooking: { bigPot: 1 } },
+      rules: [cookPot("mossBrew")],
+    },
+    { rules: [cookDish("berrySoup")] },
+  ]);
+  assert.deepEqual(
+    waitedThings(state, 1).map(({ item, makers }) => [
+      item,
+      makers.map(({ characterId }) => characterId),
+    ]),
+    [
+      ["berrySoup", [2]],
+      ["mossBrew", [4]],
+    ],
+  );
+});
+
 // Catches any rule that names the thing, or any rule of making, taken for the making of the thing.
 test("a character at the camp makes a thing only by the rule that makes that very thing", () => {
-  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz” of it"
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj garnek” of it that the character can carry out"
   const take = [entry("stick", 2), entry("berry", 10)];
   const rules = [
     eat("berry"),

@@ -250,6 +250,9 @@ const TITLES = {
   sun: "Sun icon",
   "edge-crack": "Edge crack icon",
   character: "Character icon",
+  "camp-cooking-pot": "Camp cooking pot icon",
+  cauldron: "Cauldron icon",
+  "teapot-leaves": "Teapot leaves icon",
 };
 
 /** The icon files that are the product's own drawings, which take no credit (D-27). */
@@ -257,8 +260,9 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
 
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
- * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
- * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
+ * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, then
+ * those of the dried berry, the mushroom, the two dishes of the cook, the log, the torch, the herb and
+ * the poultice, then the loot of the beaten creatures, the four weapons, the five pieces of
  * clothing, the shield, the breastplate, the hatchet, the flint and the lantern, and last the item of
  * „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
@@ -274,6 +278,8 @@ const ITEM_ICONS = [
   { name: "opatrunek", icon: "first-aid-kit" },
   { name: "suszona jagoda", icon: "berries-bowl" },
   { name: "grzyb", icon: "mushrooms" },
+  { name: "zupa jagodowa", icon: "cauldron" },
+  { name: "gorący wywar z mchu", icon: "teapot-leaves" },
   { name: "szczapa", icon: "log" },
   { name: "pochodnia", icon: "primitive-torch" },
   { name: "zioło", icon: "herbs-bundle" },
@@ -325,6 +331,7 @@ const ACTION_ICONS = [
   { name: "Zasil, Dołóż do pieca", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
+  { name: "Ugotuj, Ugotuj garnek", icon: "camp-cooking-pot" },
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Rzuć", icon: "thrown-knife" },
   { name: "Kopnij", icon: "boot-kick" },
@@ -916,6 +923,7 @@ const PACK_OF_SPRITE = {
   "held-dowsing-rod.png": OWN_DRAWING,
   "held-dry-grass.png": OWN_DRAWING,
   "held-fire-steel.png": OWN_DRAWING,
+  "held-ladle.png": OWN_DRAWING,
   "held-lantern.png": OWN_DRAWING,
   "held-hammer.png": OWN_DRAWING,
   "held-hatchet.png": OWN_DRAWING,
@@ -929,6 +937,7 @@ const PACK_OF_SPRITE = {
   "held-palm-flame.png": OWN_DRAWING,
   "held-pickaxe.png": OWN_DRAWING,
   "held-plain-handle.png": OWN_DRAWING,
+  "held-pot.png": OWN_DRAWING,
   "held-poultice.png": OWN_DRAWING,
   "held-sack.png": OWN_DRAWING,
   "held-split-log.png": OWN_DRAWING,

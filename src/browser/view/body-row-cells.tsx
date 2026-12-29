@@ -160,6 +160,7 @@ function cellParts(cell: BodyRowCell): CellParts {
     number: cell.number,
     bar: cellBar(cell.id, cell.meter),
     note: cell.note === null ? null : cell.note.text,
+    dish: cell.dish,
     marks,
     ...(cell.id === "temperature"
       ? { data: { [TUTORIAL_MARKS.element]: CHILL_MARK } }

@@ -87,6 +87,7 @@ const NUMBERED = [
   ["temperatureBelow"],
   ["satietyBelow"],
   ["natureEnergyBelow"],
+  ["dishBelow"],
   ["opponentHealthBelow"],
   ["campfireLeftBelow"],
   ["attackPossibleWithin"],
@@ -173,11 +174,14 @@ test("„Zapas” from a number up is the opposite of „Zapas” below a number
 test("a count from 0 up holds always: it switches no rule off", () => {
   const program = oneGroup(wander(ALWAYS), rule(from("satietyBelow", 0)));
   assert.deepEqual(faultOf(program, 2), { kind: "covered", by: 1 });
-  const off = oneGroup(
-    wander(ALWAYS),
-    rule(all(below("satietyBelow", 0), from("satietyBelow", 0))),
-  );
-  assert.equal(faultOf(off, 2), null);
+  // Nothing is below 0, so such a condition switches its rule off and is no contradiction.
+  for (const kind of ["satietyBelow", "dishBelow"]) {
+    const off = oneGroup(
+      wander(ALWAYS),
+      rule(all(below(kind, 0), from(kind, 0))),
+    );
+    assert.equal(faultOf(off, 2), null, kind);
+  }
 });
 
 test("a „Wędruj” above covers by the direction of a condition", async (t) => {
