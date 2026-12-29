@@ -1,8 +1,0 @@
-heavy: start after 0 s
-base                                  68%  med 1938  deaths {"hunger":3,"combat":7,"cold":19} cap 3
-forge3                                68%  med 1914  deaths {"hunger":3,"combat":7,"cold":19} cap 3
-forge2                                71%  med 2114  deaths {"hunger":4,"combat":9,"cold":12} cap 4
-iR4st2                                49%  med 2102  deaths {"cold":25,"combat":9,"hunger":13} cap 4
-nR5st2                                45%  med 2184  deaths {"hunger":9,"cold":25,"combat":10} cap 11
-nsR4st2                               45%  med 2104  deaths {"hunger":6,"cold":32,"combat":13} cap 4
-nsR3st2                               38%  med 1986  deaths {"hunger":6,"cold":29,"combat":11} cap 16
