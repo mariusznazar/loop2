@@ -184,6 +184,7 @@ export function newMapRun(
     figure: figure && { ...figure, at: { ...figure.at } },
     wrap: null,
     warmMeal: null,
+    dish: null,
     campfires: [],
     burningItems: [],
     furnace: map.furnace
@@ -198,6 +199,7 @@ export function newMapRun(
     pieceRandom: streamState(seed, "piece"),
     flintRandom: streamState(seed, "sparing"),
     extractionRandom: streamState(seed, "extraction"),
+    cookingRandom: streamState(seed, "cooking"),
     attackRandom: streamState(seed, "attack"),
     attackCooldownStart: 0,
     activeCombat: null,

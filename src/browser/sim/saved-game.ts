@@ -107,6 +107,7 @@ import type {
   WarmMeal,
   WeaponPower,
   Wear,
+  WorkingDish,
   Wrap,
 } from "./types.js";
 import type { Traits } from "./data/traits.js";
@@ -121,7 +122,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 38;
+export const SAVED_GAME_VERSION = 39;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -998,6 +999,31 @@ function warmMeal(value: unknown): WarmMeal | null {
   };
 }
 
+/**
+ * The dish that works, or none: a thing the data give a `dish` and its whole minutes left, from 1.
+ * How long the data let a dish last is not compared (D-213, D-386).
+ */
+function workingDish(value: unknown): WorkingDish | null {
+  if (value === null) return null;
+  const read = fields(value, ["item", "minutesLeft"]);
+  const item = oneOf(read.item, ITEMS);
+  if (!("dish" in ITEMS[item])) refuse();
+  return { item, minutesLeft: identity(read.minutesLeft) };
+}
+
+/**
+ * The embers of a campfire, of a map or of the camp, that has `minutesLeft` of burning: their whole
+ * minutes, from 0 and none while it burns, and whether a cooking has used them (D-1020).
+ */
+function embers(
+  read: Record<"emberMinutesLeft" | "embersUsed", unknown>,
+  minutesLeft: number,
+): Pick<Campfire, "emberMinutesLeft" | "embersUsed"> {
+  const emberMinutesLeft = count(read.emberMinutesLeft);
+  if (minutesLeft > 0 && emberMinutesLeft > 0) refuse();
+  return { emberMinutesLeft, embersUsed: flag(read.embersUsed) };
+}
+
 /** Nature energy from 0; above the cap of the data it reads as full (D-386). */
 function natureEnergy(value: unknown): number {
   return finite(value, 0);
@@ -1476,6 +1502,7 @@ const MAP_RUN_KEYS = [
   "figure",
   "wrap",
   "warmMeal",
+  "dish",
   "campfires",
   "burningItems",
   "furnace",
@@ -1489,6 +1516,7 @@ const MAP_RUN_KEYS = [
   "pieceRandom",
   "flintRandom",
   "extractionRandom",
+  "cookingRandom",
   "streak",
   "defeatedAttacks",
   "death",
@@ -1613,13 +1641,15 @@ function plainMapRun(
   };
 
   const campfires = list(read.campfires).map((item): Campfire => {
-    const fire = fields(item, ["at", "minutesLeft"]);
-    return {
-      at: onMap(fire.at),
-      minutesLeft: count(fire.minutesLeft),
-      emberMinutesLeft: 0,
-      embersUsed: false,
-    };
+    const fire = fields(item, [
+      "at",
+      "minutesLeft",
+      "emberMinutesLeft",
+      "embersUsed",
+    ]);
+    const at = onMap(fire.at);
+    const minutesLeft = count(fire.minutesLeft);
+    return { at, minutesLeft, ...embers(fire, minutesLeft) };
   });
   if (
     campfires.some((fire, index) =>
@@ -1677,6 +1707,7 @@ function plainMapRun(
     figure: archetypeFigure(read.figure, onMap),
     wrap: wrap(read.wrap),
     warmMeal: warmMeal(read.warmMeal),
+    dish: workingDish(read.dish),
     campfires,
     burningItems,
     furnace: furnace(read.furnace, MAPS[mapId]),
@@ -1691,6 +1722,7 @@ function plainMapRun(
     pieceRandom: uint32(read.pieceRandom),
     flintRandom: uint32(read.flintRandom),
     extractionRandom: uint32(read.extractionRandom),
+    cookingRandom: uint32(read.cookingRandom),
     streak,
     defeatedAttacks: count(read.defeatedAttacks),
     ...ended,
@@ -1975,6 +2007,8 @@ function campCharacter(value: unknown): CampCharacter {
     "seed",
     "pieceRandom",
     "flintRandom",
+    "cookingRandom",
+    "dish",
     "current",
     "stop",
   ]);
@@ -1984,6 +2018,8 @@ function campCharacter(value: unknown): CampCharacter {
     seed: uint32(read.seed),
     pieceRandom: uint32(read.pieceRandom),
     flintRandom: uint32(read.flintRandom),
+    cookingRandom: uint32(read.cookingRandom),
+    dish: workingDish(read.dish),
     current: campAction(read.current),
     stop: read.stop === null ? null : campStop(read.stop),
   };
@@ -2036,6 +2072,8 @@ function campReportLine(value: unknown, records: Records): CampReportLine {
 function camp(value: unknown, records: Records): Camp {
   const read = fields(value, [
     "campfireMinutes",
+    "emberMinutesLeft",
+    "embersUsed",
     "leaveAtLeast",
     "characters",
     "report",
@@ -2046,8 +2084,10 @@ function camp(value: unknown, records: Records): Camp {
   const report = list(read.report).map((line) => campReportLine(line, records));
   if (new Set(report.map((line) => line.characterId)).size !== report.length)
     refuse();
+  const campfireMinutes = count(read.campfireMinutes);
   return {
-    campfireMinutes: count(read.campfireMinutes),
+    campfireMinutes,
+    ...embers(read, campfireMinutes),
     leaveAtLeast: byItem(read.leaveAtLeast, identity),
     characters,
     report,

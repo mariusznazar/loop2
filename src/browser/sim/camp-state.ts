@@ -10,9 +10,16 @@ import type {
   MapRun,
 } from "./types.js";
 
-/** An extinguished campfire, nothing left in the chest, no entry and no line of the report. */
+/** An extinguished campfire with no embers, nothing left in the chest, no entry and no line of the report. */
 export function newCamp(): Camp {
-  return { campfireMinutes: 0, leaveAtLeast: {}, characters: {}, report: [] };
+  return {
+    campfireMinutes: 0,
+    emberMinutesLeft: 0,
+    embersUsed: false,
+    leaveAtLeast: {},
+    characters: {},
+    report: [],
+  };
 }
 
 /**
@@ -33,6 +40,8 @@ export function campCharacterOf(
     seed,
     pieceRandom: streamState(seed, "piece"),
     flintRandom: streamState(seed, "sparing"),
+    cookingRandom: streamState(seed, "cooking"),
+    dish: null,
     current: null,
     stop: null,
   };

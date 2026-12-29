@@ -502,6 +502,12 @@ export type RunCharacter = {
   wear: Wear;
 };
 
+/**
+ * The thing whose dish works on a character and the minutes it still works, from 1 (D-1020). A map
+ * run and the camp each hold their own, since no dish of the camp goes into a map run (D-1005).
+ */
+export type WorkingDish = { item: ItemId; minutesLeft: number };
+
 /** A campfire standing on its tile; a tile holds at most one. */
 export type Campfire = {
   at: Hex;
@@ -576,6 +582,8 @@ export type MapRun = {
   wrap: Wrap | null;
   /** The warm meal that lasts; none at the start of every map run, as no Otulina is (D-58). */
   warmMeal: WarmMeal | null;
+  /** The dish that works; none at the start of every map run (D-1005). */
+  dish: WorkingDish | null;
   /** None at start. */
   campfires: Campfire[];
   /** None at start. */
@@ -614,6 +622,11 @@ export type MapRun = {
    * seed at the start.
    */
   extractionRandom: number;
+  /**
+   * Generator state of the stream of cooking, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  cookingRandom: number;
   /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
@@ -951,6 +964,10 @@ export type CampCharacter = {
   pieceRandom: number;
   /** Generator state of the flint's uses at the camp. */
   flintRandom: number;
+  /** Generator state of the stream of cooking at the camp (D-22). */
+  cookingRandom: number;
+  /** The dish that works at the camp, or none. */
+  dish: WorkingDish | null;
   /** The action under way, or none; `minutesLeft` from 1 up to `minutes`. */
   current: { action: Action; minutes: number; minutesLeft: number } | null;
   stop: CampStop | null;
@@ -971,6 +988,10 @@ export type CampReportLine = {
 export type Camp = {
   /** Minutes of burning left; 0 is an extinguished campfire. */
   campfireMinutes: number;
+  /** Minutes the embers of the campfire last yet, as a campfire of a map holds them (D-1020). */
+  emberMinutesLeft: number;
+  /** Whether a cooking has started on the embers since the campfire's last lighting (D-1020). */
+  embersUsed: boolean;
   /** The pieces the camp leaves in the chest of an item, from 1; an item with no entry leaves 0. */
   leaveAtLeast: Partial<Record<ItemId, number>>;
   characters: Record<CharacterId, CampCharacter>;

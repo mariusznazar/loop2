@@ -7,7 +7,8 @@ export type Stream =
   | "next"
   | "piece"
   | "sparing"
-  | "extraction";
+  | "extraction"
+  | "cooking";
 
 /** A fixed distinct constant per stream: adding a stream changes no existing one. */
 const STREAM_CONSTANT: Record<Stream, number> = {
@@ -19,6 +20,7 @@ const STREAM_CONSTANT: Record<Stream, number> = {
   piece: 0x50494543,
   sparing: 0x464c4e54,
   extraction: 0x45585452,
+  cooking: 0x434f4f4b,
 };
 
 /** MurmurHash3's 32-bit finaliser. */
