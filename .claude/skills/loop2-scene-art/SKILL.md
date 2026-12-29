@@ -251,8 +251,9 @@ with no line of the view changed (D-18). The movements of gathering stand in
 `src/browser/sim/data/movements-gathering.ts` and those of the other actions outside a fight in
 `src/browser/sim/data/movements-doings.ts`, and those of a fight in
 `src/browser/sim/data/movements-fight.ts`, each with its plays; those of the actions that a branch with no
-number opens (D-772), outside a fight and in it, stand in `src/browser/sim/data/movements-branches.ts`.
-`src/browser/sim/data/movements.ts` takes all four in. The stances they share are in
+number opens (D-772), outside a fight and in it, stand in `src/browser/sim/data/movements-branches.ts`,
+and that of the two cookings in `src/browser/sim/data/movements-cooking.ts`, with its plays.
+`src/browser/sim/data/movements.ts` takes all five in. The stances they share are in
 `src/browser/sim/data/movement-legs.ts`.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
