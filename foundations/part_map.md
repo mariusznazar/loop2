@@ -44,6 +44,7 @@ The part computes the game: the game state, the map run, the character's program
   tests/invariants/test_simulation_isolation.py
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
+  src/browser/sim/carried-closing.ts
   src/browser/sim/carried-numbers.ts
   src/browser/sim/carried-outings.ts
   src/browser/sim/carried-programs.ts

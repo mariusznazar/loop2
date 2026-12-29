@@ -20,6 +20,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/carried-team.ts` | reader | D-206 |
 | `src/browser/sim/carried-programs.ts` | reader | D-206 |
 | `src/browser/sim/carried-outings.ts` | reader | D-546 |
+| `src/browser/sim/carried-closing.ts` | reader | D-546 |
 | `src/browser/sim/carried-trees.ts` | reader | D-545 |
 | `src/browser/sim/carried-numbers.ts` | reader | D-206 |
 | `src/browser/sim/closed-outings.ts` | reader | D-546 |
