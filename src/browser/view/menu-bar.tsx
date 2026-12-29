@@ -26,6 +26,7 @@ import type {
 } from "../account-api.js";
 import { ABOUT } from "../sim/data/about.js";
 import { ReactButton } from "./controls/react-button.js";
+import { onHint } from "./controls/tutorial-reach.js";
 import { messageSentence, UNCONFIRMED_SENTENCE } from "./email-status.js";
 import type { Sentence } from "./email-status.js";
 import { markedMenuItem, screenAddress } from "./screen-address.js";
@@ -187,7 +188,8 @@ function AccountMenu({
   );
   const wasLoggingOut = useRef(logout.waiting);
 
-  // The document's own events while the menu stands open: Escape, and a click outside it.
+  // The document's own events while the menu stands open: Escape, and a click outside it, which a press on
+  // a hint of the tutorial is not (D-1130).
   useEffect(() => {
     if (!open) return;
     function close(): void {
@@ -200,6 +202,7 @@ function AccountMenu({
     function onClick(event: MouseEvent): void {
       const inside = container.current;
       if (inside !== null && event.composedPath().includes(inside)) return;
+      if (onHint(event)) return;
       setOpen(false);
       // The click has already moved the focus to the place it landed on, and it stays there. Where that
       // place takes none, the focus is on the body or on a control of the menu, which is going, so it

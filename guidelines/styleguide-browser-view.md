@@ -924,12 +924,14 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 ### A block over the screen closes where the click lands
 
-- **Decision:** D-503 · D-217 · D-27 · D-285 · D-499 · D-40 · D-396 · D-416 · D-1100
+- **Decision:** D-503 · D-217 · D-27 · D-285 · D-499 · D-40 · D-396 · D-416 · D-1100 · D-1130
 - **Invariant:** none
 - **Good:** none
 - **Bad:** Kliknięcie poza otwartym blokiem, które tylko go zamyka, tak że gracz klika drugi raz.
 
 Blok, który leży nad ekranem bez warstwy pod sobą — menu „Konto” (reguła Menu bar, the menu „Konto” and the list of programs), objaśnienie plakietki wskrzeszeń w obu układach, okienko szczegółów przedmiotu oraz okna „Autorzy grafiki” i dużej mapy w układzie komputera — zamyka kliknięcie albo dotknięcie poza nim, a to kliknięcie albo dotknięcie działa tam, gdzie trafiło: kliknięcie innego kafla od razu pokazuje jego szczegóły, kliknięcie zakładki ją przełącza, kliknięcie karty postaci otwiera ekran Postać. Powód: gracz nie powtarza kliknięcia, żeby zrobić to, w co trafił.
+
+Naciśnięcie kroku albo okienka samouczka nie jest kliknięciem poza blokiem ani poza menu „⋯” (D-1130); każde nasłuchiwanie kliknięcia poza blokiem pyta o to `onHint` z `src/browser/view/controls/tutorial-reach.ts`.
 
 Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło (reguła Focus does not fall to the page).
 

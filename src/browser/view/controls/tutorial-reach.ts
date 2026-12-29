@@ -1,6 +1,7 @@
 /**
  * The reach, the keys and the focus of a hint of the tutorial, which both its shared controls, the step and the
- * window, take (D-529, D-482, D-501). Nothing runs when the module is imported.
+ * window, take (D-529, D-482, D-501), and what tells a press on a hint from a click outside what the player opened
+ * (D-1130). Nothing runs when the module is imported.
  *
  * A step of a first visit or of the first map run and a window are modal: while one stands, the parts of the page it
  * is given — the header with the menu bar and the block of the screens — are out of the reach of a click, a touch and
@@ -60,6 +61,21 @@ const ACTIVATIONS: ReadonlySet<string> = new Set([
  * (`react-more-menu.tsx`), the block over the screen (`over-screen.tsx`) and the menu „Konto” (`menu-bar.tsx`).
  */
 const OPENED_BLOCKS = ".more-menu-block, .over-screen, .account-menu-block";
+
+/** The frames of the two shared controls of a hint, the step and the window, which both stand in the body. */
+const HINT_FRAMES = ".tutorial-step, .tutorial-window";
+
+/**
+ * Whether `event` is a press on a hint. A hint stands outside every block and menu, yet such a press is no click
+ * outside what the player opened (D-1130), so whatever closes at a click outside asks this first.
+ */
+export function onHint(event: Event): boolean {
+  return event
+    .composedPath()
+    .some(
+      (node) => "matches" in node && (node as Element).matches(HINT_FRAMES),
+    );
+}
 
 /** What takes the focus by the keyboard or a click; a container with `tabindex` -1 takes it only from a script. */
 const TAKES_FOCUS =
