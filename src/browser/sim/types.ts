@@ -728,13 +728,15 @@ export type SeedResult =
  * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of
  * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
  * height of the character's backpack (D-64), the map's list of items that do not go in (D-187) and
- * its entry cap, none of which leaves the chest), and for each seed the most health its runs took from the map's creature in one fight
+ * its entry cap, none of which leaves the chest), `wholeTake` where the program waits for the whole
+ * set (D-179) and so the chest cut nothing, and for each seed the most health its runs took from the map's creature in one fight
  * (D-440), 0 where no fight resolved.
  */
 export type Judging = {
   results: SeedResult[];
   equipment: TripEntry[];
   creatureDamage: number[];
+  wholeTake: boolean;
 };
 
 /**
