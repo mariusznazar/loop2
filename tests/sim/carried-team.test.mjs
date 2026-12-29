@@ -297,6 +297,38 @@ test("a gear item in a slot it does not fit goes to the pile; a piece kept in it
   assert.deepEqual(read.lost, []);
 });
 
+test("a slot whose piece is of another kind than its item loses the item, named, and keeps the piece for the chest", () => {
+  // decision: D-206 "A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it"
+  const flint = (wear) => ({
+    kind: "flint",
+    numbers: { shortening: 0, uses: 18 },
+    wear,
+  });
+  // A club fits the hand and does not fit the head; neither slot has a piece of a club.
+  for (const slot of ["mainHand", "head"]) {
+    const read = carriedTeam(
+      team([
+        character({
+          gear: { ...emptyGear(), [slot]: "club" },
+          gearPieces: { ...emptyGear(), [slot]: flint(6) },
+        }),
+      ]),
+      2,
+      NOW,
+    );
+    const [kept] = read.team.characters;
+    assert.equal(kept.gear[slot], null, slot);
+    assert.equal(kept.gearPieces[slot], null, slot);
+    assert.deepEqual(read.pile.pieces, [flint(6)], slot);
+    assert.deepEqual(read.pile.counts, {}, slot);
+    assert.deepEqual(
+      read.lost,
+      [{ kind: "item", name: "tłuk", of: "Ola" }],
+      slot,
+    );
+  }
+});
+
 test("gear in a slot the data no longer has goes to the pile under the item's name, its piece with it", () => {
   const read = carriedTeam(
     team([

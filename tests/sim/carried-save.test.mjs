@@ -419,6 +419,22 @@ test("of two characters of one number the loop is of the one still carried, and 
   assert.equal(byName(state, "Ala").gear.mainHand, "stick");
 });
 
+test("of two characters of one number both still carried, the loop is of the first, and the second keeps its own gear", () => {
+  // decision: D-206 "A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it"
+  const { state } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.changedSlots = [];
+    const bea = { ...structuredClone(ala), name: "Bea" };
+    bea.gear.mainHand = "club";
+    bea.gearPieces.mainHand = club(17);
+    game.team.characters = [ala, bea];
+  });
+  // The loop went out with a stick in the hand.
+  assert.equal(byName(state, "Ala").gear.mainHand, "stick");
+  assert.equal(byName(state, "Bea").gear.mainHand, "club");
+  assert.deepEqual(byName(state, "Bea").gearPieces.mainHand, club(17));
+});
+
 test("a loop is of the character its key names, or its run where the key names none, so no gear is doubled", () => {
   const beltsAfter = (change) =>
     fromLoop((game) => {
