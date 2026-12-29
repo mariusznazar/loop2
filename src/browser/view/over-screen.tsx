@@ -1,8 +1,8 @@
 /**
  * The block over the screen, a shared part of the view (D-499, D-40, D-503, D-396, D-217, D-27): what
  * lies over a screen on `panel` with its frame in `accent`, with no shadow and nothing dimmed under it.
- * The details of an item, the explanation of the plaque of the resurrections and the window „Autorzy
- * grafiki” each take it; the look stands in `src/browser/over-screen.css`.
+ * The details of an item, the explanation of the plaque of the resurrections, the window „Autorzy
+ * grafiki” and the window of the large map each take it; the look stands in `src/browser/over-screen.css`.
  *
  * It has three forms. The window beside its anchor stands in the page, so it moves with its anchor, 8 px
  * under it or, where the room below does not hold it and the room above does, 8 px above it, and no
