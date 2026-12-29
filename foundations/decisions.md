@@ -6886,7 +6886,7 @@ The picture of a map shows what happens in the game: the ambient temperature of 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-58 · derives from D-314 · derives from D-620
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** tests: snow lies and falls only in the picture of a map of 0 °C or colder, for each map of the data. An agent compares a change with the part no test holds:
   - complies: a new map deep in the forest given nearly the temperature of the maps beside it, a little lower since it stands in a blizzard at night, and made harder by its wolves
   - violates: a forest map given the temperature of the ridge so that it measures harder than the map that opens it; two maps of one region, one hour and one weather far apart in temperature
 - **Origin:** none
