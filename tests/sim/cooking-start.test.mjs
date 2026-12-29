@@ -51,6 +51,7 @@ const cookDish = (item) => ({ kind: "cookDish", item });
 const cookPot = (item) => ({ kind: "cookPot", item });
 
 test("„Ugotuj” and „Ugotuj garnek” are foods' actions that take a dish, for 15 and 25 minutes, and make one and three portions", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(
     {
       label: ACTIONS.cookDish.label,
@@ -90,6 +91,7 @@ test("„Ugotuj” and „Ugotuj garnek” are foods' actions that take a dish, 
 });
 
 test("„Ugotuj” takes three berries for the soup and three moss for the brew, one portion", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(cookingPieces("cookDish", "berrySoup"), {
     item: "berry",
     count: 3,
@@ -101,6 +103,7 @@ test("„Ugotuj” takes three berries for the soup and three moss for the brew,
 });
 
 test("„Ugotuj garnek” takes three times the pieces of the bare cooking, nine of each dish's stuff", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(cookingPieces("cookPot", "berrySoup"), {
     item: "berry",
     count: 9,
@@ -183,6 +186,7 @@ test("the pot's nine pieces missing name the lack of nine, not of three", () => 
 });
 
 test("no fire and no pieces at once name the fire first", () => {
+  // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
   const run = runWith({}, []);
   assert.equal(
     cookingRefusal(run, cookDish("berrySoup")),

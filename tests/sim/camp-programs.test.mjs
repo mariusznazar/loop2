@@ -175,6 +175,8 @@ test("a copy has the kind of its original", () => {
 });
 
 test("the cooking actions close the camp's action list after „Wytwórz”, and „Działanie potrawy” joins the body group", () => {
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish, last on its list of actions, after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”; the program check takes them, and the load counts them among these lists."
+  // decision: D-992 "The descriptions of the two actions in this pick name the chest and the campfire of the camp."
   // The cooking actions of a camp program come from D-992 (the closed lists) and D-196; the words of
   // the descriptions name the chest and the campfire of the camp.
   assert.deepEqual(Object.keys(CAMP_ACTIONS).slice(-3), [

@@ -51,6 +51,7 @@ function actionCell(state, kind, programKind = "camp") {
 }
 
 test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a camp program while no character bought „Duży garnek”", () => {
+  // decision: D-289 "In the pick of a camp program „Ugotuj garnek”, while it may not be picked there (D-196), stands greyed with „gałąź niewykupiona” and not with „wybierzesz w przejściu postaci, która ją kupiła”."
   // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(teamOf("craftsman", "cook"), "cookPot");
   assert.ok(cell, "the cell of „Ugotuj garnek” stands in the camp pick");

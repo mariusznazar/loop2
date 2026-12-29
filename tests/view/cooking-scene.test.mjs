@@ -25,6 +25,7 @@ const chosen = (action) =>
 
 // Catches a cooking that stands where the character stood, away from the fire it cooks at.
 test("„Ugotuj” and „Ugotuj garnek” lead the character to the campfire, facing it", () => {
+  // decision: D-318 "With „Ugotuj” and „Ugotuj garnek” it goes to the place of the campfire too."
   // decision: D-720 "At an action done at the campfire the character faces the campfire"
   for (const action of [COOK_DISH, COOK_POT]) {
     assert.deepEqual(sceneDrawing(doing(action)).mage.goal, {

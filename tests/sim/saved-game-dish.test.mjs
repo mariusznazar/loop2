@@ -11,6 +11,7 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { campEntry } from "./camp-fixture.mjs";
 import { DOCUMENT_OF_39 } from "./carried-document-39.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
@@ -231,7 +232,17 @@ test("a new map run starts with no dish and with a stream of cooking of its own"
     setProgram(withEdgeSolved(newKnowingGame()), program).state,
     "Ala",
   ).state;
-  const { run } = send(ready, { mapId: "forest", characterId: 1 }, NOW).state;
+  // A dish that works on the character at the camp when it leaves for the map.
+  const dish = { item: "berrySoup", minutesLeft: 100 };
+  const fed = {
+    ...ready,
+    camp: {
+      ...ready.camp,
+      characters: { ...ready.camp.characters, 1: campEntry({ dish }) },
+    },
+  };
+  // decision: D-1005 "The effect of a dish eaten at the camp does not go with it into a map run, so a dish that is to act on a map is carried there."
+  const { run } = send(fed, { mapId: "forest", characterId: 1 }, NOW).state;
   assert.equal(run.dish, null);
   assert.equal(run.cookingRandom, streamState(run.seed, "cooking"));
 });

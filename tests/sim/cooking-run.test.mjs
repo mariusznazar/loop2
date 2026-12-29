@@ -101,6 +101,7 @@ function started(run, action) {
 }
 
 test("„Ugotuj” takes three berries and gives one berry soup after fifteen minutes, and grows Gotowanie by one", () => {
+  // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   const run = cookRun({
     fire: { minutesLeft: 60 },
     pieces: { berry: 3 },
@@ -113,6 +114,7 @@ test("„Ugotuj” takes three berries and gives one berry soup after fifteen mi
 });
 
 test("„Ugotuj garnek” takes nine moss and gives three moss brews after twenty-five minutes", () => {
+  // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   const run = cookRun({
     fire: { minutesLeft: 60 },
     pieces: { moss: 9 },
@@ -136,6 +138,7 @@ test("with no rank of „Dodatkowa porcja” a cooking draws nothing from its ge
 });
 
 test("a rank of „Dodatkowa porcja” gives a second portion exactly when its draw falls under 15 percent", () => {
+  // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   const outcomes = new Set();
   for (let seed = 1; seed <= 30; seed += 1) {
     const run = cookRun({
@@ -155,6 +158,7 @@ test("a rank of „Dodatkowa porcja” gives a second portion exactly when its d
 });
 
 test("a pot with a rank of „Dodatkowa porcja” gives three portions, or four when its draw falls under 15 percent", () => {
+  // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   const outcomes = new Set();
   for (let seed = 1; seed <= 30; seed += 1) {
     const run = cookRun({
@@ -175,6 +179,7 @@ test("a pot with a rank of „Dodatkowa porcja” gives three portions, or four 
 });
 
 test("a second portion with no room in the backpack is lost", () => {
+  // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   // Backpack of height 3 holding three berries and two sticks: full at the start. The cooking takes
   // the three berries, leaving room for one portion, so the bare portion fits and an extra one does not.
   for (let seed = 1; seed <= 30; seed += 1) {
@@ -241,6 +246,7 @@ test("a cooking an attack breaks loses no piece, and the next one takes the whol
 });
 
 test("a fire that goes out during a cooking does not stop it", () => {
+  // decision: D-1024 "A campfire that goes out meanwhile does not break the cooking off, and an attack breaks it off with no ingredient lost, the next one taking its whole time again."
   const run = cookRun({
     fire: { minutesLeft: 5 },
     pieces: { berry: 3 },

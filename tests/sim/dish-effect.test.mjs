@@ -100,6 +100,7 @@ test("„Zjedz” of the soup or the brew sets the working dish with its whole m
 });
 
 test("the satiety of a body falls 50 % slower while the soup works", () => {
+  // decision: D-387 "That cooling and that fall of satiety are those of a body with no working dish too (D-1023)."
   // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
   // 0.6 a minute falls to 0.3: 100 − 0.3 = 99.7; without the soup 100 − 0.6 = 99.4.
   const working = after(runWith({ dish: SOUP }), 1);
@@ -108,6 +109,7 @@ test("the satiety of a body falls 50 % slower while the soup works", () => {
 });
 
 test("the cooling of a body is 25 points lower while the brew works", () => {
+  // decision: D-387 "That cooling and that fall of satiety are those of a body with no working dish too (D-1023)."
   // decision: D-1023 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
   // 0.06 × (100 − 25) / 100 = 0.045: 36 − 0.045 = 35.955; without the brew 36 − 0.06 = 35.94.
   const brewed = after(runWith({ temperature: 36, dish: BREW }), 1);
@@ -160,6 +162,7 @@ test("the minutes until the character is chilled count the brew's slowed cooling
 });
 
 test("the same dish eaten again sets its minutes anew and gives no event", () => {
+  // decision: D-344 "„Zupa jagodowa przestała działać” or „Gorący wywar z mchu przestał działać” stands there too, in `text`, when another dish takes the place of one still working (D-1023); a dish whose time passed writes no entry, and neither does the same dish eaten again."
   // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const run = runWith({ dish: { item: "berrySoup", minutesLeft: 50 } });
   const result = oneMinute(eating(run, "berrySoup"));
@@ -178,6 +181,7 @@ test("another dish takes the place of the one working and names it in an event",
 });
 
 test("a dish whose time passed is replaced by no event", () => {
+  // decision: D-344 "„Zupa jagodowa przestała działać” or „Gorący wywar z mchu przestał działać” stands there too, in `text`, when another dish takes the place of one still working (D-1023); a dish whose time passed writes no entry, and neither does the same dish eaten again."
   // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it: a second portion of the same dish sets its time anew and adds nothing, another dish takes its place, and ordinary food leaves it working."
   const result = oneMinute(eating(runWith(), "mossBrew"));
   assert.deepEqual(result.run.dish, { item: "mossBrew", minutesLeft: 240 });

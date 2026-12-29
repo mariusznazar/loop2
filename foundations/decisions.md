@@ -5262,8 +5262,8 @@ While a dish works on the character at the camp (D-1023), the line of D-447 that
 - **Relations:** derives from D-447 · derives from D-1023
 - **Verification:** No invariant and no test checks that the line of a character on a screen names a
   working dish. An agent compares a change with that part:
-  - complies: „W obozie · zupa 140 min” at a character with nothing to do and a working soup
-  - violates: a working dish of the camp shown nowhere
+  - complies: the card on Siedziba and the header card of the screen Postać showing the working soup at the end of the line of D-447
+  - violates: a screen that writes what a character with a working soup does at the camp and leaves the soup out
 - **Origin:** none
 
 *Rationale:* A rule on „Działanie potrawy” reacts at the camp to a number, so the player sees it at the character. Accepted with it: a longer line on a phone. The place of the dish is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7016,9 +7016,9 @@ While „Gorący wywar z mchu” works on a character (D-1023), the cooling of i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-994 · derives from D-1023
-- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. Nor does any check what the brew adds to the slowing. An agent compares a change with that part:
-  - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does; a brew and a warm meal together slowing the cooling by 70 % and not by 75 %
-  - violates: a furnace warming the character in a game minute of combat; a brew slowing the cooling past the cap of the worn clothing
+- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. An agent compares a change with that part:
+  - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does
+  - violates: a furnace warming the character in a game minute of combat
 - **Origin:** none
 
 *Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. A warm meal slows the cooling as clothing does and does not warm, so it stands under the cap of clothing and apart from Otulina, and a body never almost stops cooling by the two together. Accepted with it: by a reckoning a good program with this branch alone, with fire and no clothing, can pass all five maps of Pustkowie, where the fire has still to be lit and berries found; no measurement of the maps sees it, so play shows whether they stay hard, and where they do not, the time of the meal is the first number to change. The warmth of enchanted clothing equals that of Otulina and lasts for the first part of a map run alone, so on every cold map the character still needs fire. A furnace is a fire, so a program may plan its warmth, while the meal stays a gain of the campfire. The brew slows the cooling as clothing and a warm meal do, so it stands under their cap, and a body never almost stops cooling by all of them together.
@@ -7324,9 +7324,9 @@ That cooling and that fall of satiety are those of a body with no working dish t
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-58 · derives from D-60 · derives from D-472 · derives from D-1023
-- **Verification:** No invariant and no test checks the chance and the pieces of a gathering with a hatchet, or the effects of „Wprawne oko” and „Pełna garść” on it. Nor does any check that the two numbers are those of a body with no working dish. An agent compares a change with that part:
-  - complies: „Zbierz — Patyk” with a hatchet in a pocket succeeding with the chance 0.7 and, with „Pełna garść” bought, bringing the two pieces it brings with no hatchet; satiety falling by 0.3 in a game minute outside combat while the soup works
-  - violates: a hatchet raising the chance of a gathering or its pieces; the soup written into the game's data as another fall of satiety of every body
+- **Verification:** No invariant and no test checks the chance and the pieces of a gathering with a hatchet, or the effects of „Wprawne oko” and „Pełna garść” on it. An agent compares a change with that part:
+  - complies: „Zbierz — Patyk” with a hatchet in a pocket succeeding with the chance 0.7 and, with „Pełna garść” bought, bringing the two pieces it brings with no hatchet
+  - violates: a hatchet raising the chance of a gathering or its pieces
 - **Origin:** none
 
 *Rationale:* the numbers of the body, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). Cooling is counted for each degree the air lies below the body, so the cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
@@ -7339,9 +7339,7 @@ A character enters every map run with full satiety, body temperature and health,
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-387
-- **Verification:** No invariant and no test checks that a dish of the camp does not go into a map run. An agent compares a change with that part:
-  - complies: a character that ate a soup at the camp entering a map run with no working dish
-  - violates: the minutes left of a dish of the camp carried into a map run
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the difficulty of a map stays its own and does not hang on the state of the camp, so a map can be measured without the camp.
@@ -7712,9 +7710,9 @@ The minutes of a working dish pass in the step of the body, as those of a warm m
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-71
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a brew eaten while a soup works leaving the brew alone working, for 240 game minutes
-  - violates: the soup and the brew working on one character together
+- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own. An agent compares a change with that part:
+  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere
+  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients
 - **Origin:** none
 
 *Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them.
@@ -7729,9 +7727,7 @@ The one exception is a try on the embers: a character with „Gotowanie na żarz
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-68
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a cook with „Gotowanie na żarze” starting one cooking 30 game minutes after its campfire went out, and no second one
-  - violates: a second cooking started on the same embers after the campfire was fed and went out again
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Cooking differs from making by its fire, so a program has to plan the fire, and a try on embers with no end would let one lighting cook for ever. A fire that had to burn to the end of a cooking would often cost a program a quarter of an hour. The one try on embers was chosen by the author of the game; that the fire is asked for at the start of each cooking, and what breaks a cooking off, is an answer of the agent that advises him, given in his name, which he has not confirmed.
@@ -7744,9 +7740,7 @@ A dish is counted in pieces, each taking one place, and holds no numbers of its 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the portions of two cooks of different ranks counted together as one stock of soup
-  - violates: a portion that keeps a longer time of working from the ranks of its cook
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A portion is a count, as a berry is, so it can be eaten, carried and given to another character with nothing of its maker kept in it.
@@ -8452,9 +8446,9 @@ In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-119 · derives from D-164 · derives from D-1026
-- **Verification:** No invariant and no test checks the copy editor of a map run that waits in a pause or has ended, a map run ended by its completion, the predispositions of the archetypes narrowing the offer outside a map run, or when „Ugotuj garnek” may be picked in a camp program. An agent compares a change with that part:
-  - complies: „Obchód” offered in the copy editor of a paused map run of its buyer, and in the editor of Programy after that map run's completion until „Restart” or „Zakończ”; „Otul” offered in Programy outside a map run where the Understanding holds the mage and the craftsman, though the program is meant for a craftsman; „Ugotuj garnek” picked in a camp program of any character once one character bought „Duży garnek”
-  - violates: the copy editor of an ended map run turning to the offer outside a map run; an action offered outside a map run whose character skill no archetype in the Understanding predisposes; a switch in the editor that says for which archetype the program is written; „Ugotuj garnek” open in a camp program only for the character that bought the branch
+- **Verification:** No invariant and no test checks the copy editor of a map run that waits in a pause or has ended, a map run ended by its completion, or the predispositions of the archetypes narrowing the offer outside a map run. An agent compares a change with that part:
+  - complies: „Obchód” offered in the copy editor of a paused map run of its buyer, and in the editor of Programy after that map run's completion until „Restart” or „Zakończ”; „Otul” offered in Programy outside a map run where the Understanding holds the mage and the craftsman, though the program is meant for a craftsman
+  - violates: the copy editor of an ended map run turning to the offer outside a map run; an action offered outside a map run whose character skill no archetype in the Understanding predisposes; a switch in the editor that says for which archetype the program is written
 - **Origin:** none
 
 *Rationale:* A program is shared, while a branch belongs to its buyer. A program belongs to the player and to no archetype, so outside a map run the editor offers what any archetype the player knows can do. A manual map run that waits or has ended still stands until „Restart” or „Zakończ” and keeps the skills of its start, without a rank bought in that wait (D-200), so the offer does not change while it stands; the code already took the repertoire of the character in the map run for as long as the map run stood in the game state. A character without the branch passes over a rule with „Obchód” and the rule stays in the program (D-126). Accepted with it: the player may write a spell of the mage into a program and send a craftsman with it, and learns only in the map run that the rule is passed over; the editor of Programy outside a map run cannot add a branch action; editing the copy's rules or rule groups resets progress (D-131), whereas editing a saved program prepares the next send, and a rule with „Obchód” can be written without losing the streak at game minute zero or in a saved program edited during a map run, which acts from the next entry onto a map other than a „Restart”; a fix made in the editor of Programy does not reach a waiting map run unless the player switches the character to that program, which sets the streak to zero; and the player sees in the Understanding an action that no character yet can carry out. A camp program belongs to one character, while the pot of the camp is one that any character with the branch cooks in, so a branch bought by one opens the action in every camp program. Accepted with it: an exception to a branch action being picked only for the character that bought it. It is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8653,9 +8647,9 @@ The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotu
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953 · derives from D-1026
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. Nor does any check that cooking grows „Gotowanie” alone. An agent compares a change with that part:
-  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; a pot of three portions adding one practice to „Gotowanie”
-  - violates: a strike of the sword adding practice to „Praca przy piecu”; a finished „Ugotuj” adding practice to „Jedzenie”
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage makes simple food, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The lantern holds the flame of the mage, and „Płomyk” is among the predispositions of the mage alone, so no ban is needed for the others; that too is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8760,9 +8754,9 @@ A twenty-fourth character skill, „Gotowanie” (D-1026), gives a level and a p
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493 · derives from D-953
-- **Verification:** No invariant and no test checks where the thresholds stand, the curve of „Praca przy piecu”, or that the sword is the one weapon whose making grows another skill than the three. Nor does any check the curve of „Gotowanie”. An agent compares a change with that part:
-  - complies: the thresholds read by the simulation from the data of the character skills; 4 practice of „Praca przy piecu” giving a point; 3 practice of „Gotowanie” giving a point
-  - violates: a threshold written into the code of the simulation rather than into the data; the making of a sword counted to „Wytwarzanie broni”; 8 points of „Gotowanie” bought out of fewer than 115 practice
+- **Verification:** No invariant and no test checks where the thresholds stand, the curve of „Praca przy piecu”, or that the sword is the one weapon whose making grows another skill than the three. An agent compares a change with that part:
+  - complies: the thresholds read by the simulation from the data of the character skills; 4 practice of „Praca przy piecu” giving a point
+  - violates: a threshold written into the code of the simulation rather than into the data; the making of a sword counted to „Wytwarzanie broni”
 - **Origin:** none
 
 *Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. Each of the seven trees has two thresholds more for its branch that is no number, which costs 3 points (D-772), each further from the one before it than that one is from its own, so that the points still buy about two thirds of the tree. Accepted with it: the new thresholds are far, so the player reaches them late. The thresholds of „Zaklinanie przedmiotów” are low, since each enchanting is a long action with a price and one thing gives at most two practices. Accepted with it: full practice takes 24 enchantings, with as many fangs and hours. „Wydobycie” is as deep as „Wytwarzanie narzędzi”, and its nine points buy about two thirds of its tree (D-493). „Praca przy piecu” starts with the thresholds of „Wydobycie”, the other trade of the craftsman, and its nine points buy about two thirds of a tree of 14 (D-493). „Gotowanie” has the thresholds of „Wytwarzanie broni”, and its 8 points buy about two thirds of its tree of 12 (D-493).
@@ -8785,9 +8779,7 @@ Each of the seven branches of D-772 stands in the tier of level 4 of its skill: 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-494 · derives from D-954
-- **Verification:** No invariant and no test checks the tiers of „Gotowanie”. An agent compares a change with that part:
-  - complies: a rank of „Duży garnek” bought at level 4 of „Gotowanie”
-  - violates: „Gotowanie na żarze” bought at level 1
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow. In „Praca przy piecu” the two branches that change a program, „Żar pod popiołem” and „Przekucie”, stand above the first tier too. In „Gotowanie” the two branches that change a program stand above the first tiers.
@@ -9045,9 +9037,7 @@ These numbers stand in the game's data and are starting values (D-18).
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-22 · derives from D-479 · derives from D-493 · derives from D-770 · derives from D-1024
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a cook with two ranks of „Szybkie gotowanie” cooking a soup in 11 game minutes
-  - violates: a pot drawing the chance of one portion more for each of its portions
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The tree costs 12 points and its levels give 8, so a cook chooses (D-493). „Duży garnek” and „Gotowanie na żarze” are no numbers (D-770). Until meat the cook has one tree of its own.
@@ -9498,16 +9488,18 @@ The line of where a thing comes from names the actions, items and creatures the 
 
 The furnace holds such a description in its own row too, and its lighting, its minutes and its warmth the game computes from the data as well (D-994).
 
+A dish comes from „Ugotuj” on a burning campfire too, with the pieces of its dish (D-1023), and the game computes this from the game's data as well.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-953
+- **Relations:** derives from D-18 · derives from D-953 · derives from D-1023
 - **Verification:** No invariant and no test checks the words of a description, or that the furnace holds one. An agent compares a change with that part:
   - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
   - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
 *Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it. The furnace is made of nothing, since it stands on its map, so its numbers are what the data say of it.
-*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data; for the furnace, what was weighed is unknown.
+*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data; for the furnace, what was weighed is unknown; for the cooking of a dish, what was weighed is unknown.
 
 ### D-541 — How does an archetype come into the game?
 
@@ -9608,9 +9600,7 @@ The meeting brings the cooking too, „Ugotuj”, the two dishes known from the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-541 · derives from D-195
-- **Verification:** No invariant and no test checks what the meeting of the cook brings for cooking. An agent compares a change with that part:
-  - complies: both dishes standing in the Understanding in the game minute of the meeting, before a berry is gathered
-  - violates: the brew coming with the first gathered moss
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* work at the camp discovers nothing (D-1006), and lanterns are made there too, so the meeting itself brings the lighting, and not the first lantern made, as the first flint does. A character that has lit a fire has to know how to feed it, while a condition on nature energy would never hold for one that has none. What the meeting brings is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -9961,9 +9951,9 @@ Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-23 · derives from D-175 · derives from D-213 · derives from D-1023
-- **Verification:** No invariant and no test checks the number field of the rule panel taking the range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, or the number either of the two starts with in the program editor. Nor does any check that every character has „Działanie potrawy”, or its range, step and first number. An agent compares a change with that part:
-  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places; a mage's rule reading „Działanie potrawy poniżej 1” while no dish works on it
-  - violates: a number field that takes 51 places; „Działanie potrawy” offered to the cook alone
+- **Verification:** No invariant and no test checks the number field of the rule panel taking the range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, or the number either of the two starts with in the program editor. An agent compares a change with that part:
+  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places
+  - violates: a number field that takes 51 places
 - **Origin:** none
 
 *Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for. The furnace burns by the fuel and the minutes of the campfire, so its condition takes the same numbers. A rule such as eating a brew once the last one stopped working asks for the minutes of the dish, and every character can eat one. That every character has it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10075,9 +10065,9 @@ Besides the actions and conditions above, a camp program holds „Ugotuj — {po
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks that a camp program holds the two cookings and „Działanie potrawy”. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that the load of a saved game state takes a camp program that holds a cooking or „Działanie potrawy”. An agent compares a change with that part:
   - complies: a saved game state with a camp rule „Ugotuj — zupa jagodowa” loading
-  - violates: the program check of a camp program refusing „Działanie potrawy”
+  - violates: the load refusing that document
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint. A character at the camp cooks into the chest and eats from it, so its program holds the cooking and the condition on a working dish.
@@ -11266,9 +11256,7 @@ Cooking is work that brings food back too: hunger does not stop it, and a campfi
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · narrows D-23 · narrows D-60 · derives from D-1024
-- **Verification:** No invariant and no test checks that hunger does not stop cooking or that a character with no camp program eats a dish last. An agent compares a change with that part:
-  - complies: a starving cook cooking at a burning campfire of the camp; a character with no camp program eating a berry while more portions of soup lie in the chest
-  - violates: a cook whose work stops for hunger; a character with no camp program eating a soup beside berries
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player gives the camp work for food and warmth, a fair trade. It makes what the characters bring from the maps matter every day, while a player who was away loses time and not a character. The work that brings fire back goes on, so the camp raises itself where the materials lie there. A character that has a camp program eats by it, as on a map, so the player chooses who eats what, and one with none still eats, so that taking the program away saves no food. Ingredients that leave at the end cost nothing where a making is broken off, and an action that hunger does not break off loses none of its time. Accepted with it: a character without a program starts to eat from the chest with no word of the player, and one whose program names no food in the chest stands hungry beside it. A making that lacks nature energy says so in words of its own, since the campfire may be burning beside it. Accepted with it: a cook cooks hungry too, so the penalty of hunger is milder. A dish is what a character takes to a map, so one with no camp program leaves it while other food lies in the chest. Accepted with it: an exception to eating what there is most of. That a dish is eaten last is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -11313,9 +11301,7 @@ A cooking counts in what that line says the character made by the portions it ga
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-1003 · derives from D-1004 · narrows D-246
-- **Verification:** No invariant and no test checks that cooking counts by its portions. An agent compares a change with that part:
-  - complies: a pot of 3 portions adding 3 to „zrobione” of the soup
-  - violates: a pot counted as one thing made
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the line of the camp tells after a night what came of the work and what stopped it, at the character it was about. Its practice is already added (D-1003), so the line has nothing to take, and the sentence above the tabs goes on counting the loops, which ask for the player's hand.
@@ -11803,9 +11789,9 @@ In the pick of a camp program „Ugotuj garnek”, while it may not be picked th
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-120 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119 · derives from D-953
-- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or that „Odłup” and „Rozłup” with no known target stand greyed with „nie znasz jeszcze celu”. Nor does any check the reason of „Ugotuj garnek” in the pick of a camp program. An agent compares a change with that part:
-  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” with no known ore greyed with „nie znasz jeszcze celu”; „Ugotuj garnek” greyed with „gałąź niewykupiona” in a camp program before any character bought „Duży garnek”
-  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met; it reading there „wybierzesz w przejściu postaci, która ją kupiła”
+- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or that „Odłup” and „Rozłup” with no known target stand greyed with „nie znasz jeszcze celu”. An agent compares a change with that part:
+  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” with no known ore greyed with „nie znasz jeszcze celu”
+  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -11842,9 +11828,9 @@ The pick of an action sets the actions in seven named groups: Ruch — „Eksplo
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick. Nor does any check the places of the two cookings and of „Działanie potrawy”. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Ugotuj” standing under Żywność beside „Zjedz”
-  - violates: two columns of cells at a page area 360 px wide; „Ugotuj” standing under Wytwarzanie
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -12214,9 +12200,7 @@ A condition suggests an action only in a rule just added by „+ reguła” (D-1
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-124 · derives from D-306
-- **Verification:** No invariant and no test checks what „Działanie potrawy” and „Zapas” of a dish suggest. An agent compares a change with that part:
-  - complies: a new rule on „Zapas” of soup below 2 opening „Żywność”
-  - violates: that rule opening „Walka”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* most conditions ask of a thing or of a need that a few actions answer, so the game takes the player to those actions, and in a new rule the action standing there is one nobody chose, so nothing of the player's is lost. Once the player has picked an action it is the player's, and no condition changes it. Accepted with it: during a map run the rule acts at once, before the player has finished it, as „Eksploruj” acted before; in a copied rule a change of the thing in the condition leaves the action as it was. A dish that stops working, or runs out, is answered by eating or cooking, and both stand in „Żywność”.
@@ -13619,9 +13603,7 @@ While a dish works (D-1023), the explanation of satiety for the soup and that of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-04 · derives from D-1023
-- **Verification:** No invariant and no test checks what the explanations say of a working dish. An agent compares a change with that part:
-  - complies: the explanation of satiety naming the soup, its minutes left and that it slows hunger by 50 %
-  - violates: the explanation of temperature naming a brew where the worn clothing alone reaches the cap
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the explanations and the blow are what loop's cells do besides their bars, and the cells
@@ -13749,9 +13731,7 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „bez jedzenia 90 min” with „zupa 40 min” in a line under it
-  - violates: „zupa 40 min” standing in place of „bez jedzenia {n} min”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -14034,9 +14014,7 @@ entries of a death and of „Ognisko wygasło” in `text`.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39 · derives from D-1023
-- **Verification:** No invariant and no test checks the entry of a replaced dish. An agent compares a change with that part:
-  - complies: a brew eaten while the soup works writing „Zupa jagodowa przestała działać”
-  - violates: an entry written when the time of a soup has passed
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a chronicle with no entry of a campfire going out is worse than loop's, which had one,
@@ -14350,6 +14328,8 @@ other action, and in a fight, it stays where it stands.
 
 With „Rozbierz — ognisko” it goes to the place of the campfire too. So it does with „Rozpal latarenką — ognisko”.
 
+With „Ugotuj” and „Ugotuj garnek” it goes to the place of the campfire too.
+
 At „Rozpal — piec”, „Dołóż do pieca”, „Rozdmuchaj — piec”, „Przekuj” and the making of a thing of the furnace it goes to the furnace, and with „Idź — piec” to the right edge of the scene.
 
 - **Scope:** browser-view
@@ -14374,7 +14354,7 @@ campfire. The staying is one rule for every action the decision gives no place, 
 *Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
-of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown; for the actions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown.
+of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown; for the actions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown; for the place of the two cookings, what was weighed is unknown.
 
 ### D-319 — How does the mage walk to its place?
 

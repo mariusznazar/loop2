@@ -49,6 +49,7 @@ test("each finished cooking grows „Gotowanie”, whatever its portions, and no
 });
 
 test("the levels of „Gotowanie” come at 3, 8, 15, 25, 40, 60, 85 and 115 practice, and its 8 points buy two thirds of its 12", () => {
+  // decision: D-495 "A twenty-fourth character skill, „Gotowanie” (D-1026), gives a level and a point at 3, 8, 15, 25, 40, 60, 85 and 115, in the same data."
   assert.ok(SKILLS.cooking, "the tree is in the data");
   assert.deepEqual(SKILLS.cooking.thresholds, [3, 8, 15, 25, 40, 60, 85, 115]);
   const costs = Object.values(BRANCHES)
@@ -65,6 +66,8 @@ test("the levels of „Gotowanie” come at 3, 8, 15, 25, 40, 60, 85 and 115 pra
 });
 
 test("the four branches of „Gotowanie” stand in the tiers 1, 2, 4 and 5 at the prices of D-1026", () => {
+  // decision: D-496 "„Gotowanie” holds „Szybkie gotowanie” 1, „Dodatkowa porcja” 2, „Duży garnek” 4 and „Gotowanie na żarze” 5, in the same data."
+  // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.deepEqual(
     Object.entries(BRANCHES)
       .filter(([, branch]) => branch.skill === "cooking")
@@ -79,6 +82,7 @@ test("the four branches of „Gotowanie” stand in the tiers 1, 2, 4 and 5 at t
 });
 
 test("each rank of „Szybkie gotowanie” takes 2 minutes off every cooking, and no other action", () => {
+  // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const quick = (ranks) => cooking(3, { quickCooking: ranks });
   // A cooking is 15 minutes and a pot 25; a cook with two ranks cooks a soup in 11 minutes (D-1026).
   assert.equal(actionMinutes(15, "cookDish", quick(0), "berrySoup"), 15);
@@ -90,6 +94,7 @@ test("each rank of „Szybkie gotowanie” takes 2 minutes off every cooking, an
 });
 
 test("each rank of „Dodatkowa porcja” adds 15 percentage points to the chance of one portion more", () => {
+  // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const extra = (ranks) => cooking(8, { extraPortion: ranks });
   assert.equal(skillBonus(extra(0), "extraPortion"), 0);
   assert.ok(Math.abs(skillBonus(extra(1), "extraPortion") - 0.15) < 1e-9);
@@ -97,6 +102,7 @@ test("each rank of „Dodatkowa porcja” adds 15 percentage points to the chanc
 });
 
 test("„Duży garnek” opens „Ugotuj garnek” for a cook that bought it, and „Ugotuj” needs no branch", () => {
+  // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(branchActionAvailable(cooking(15), "cookPot"), false);
   assert.equal(
     branchActionAvailable(cooking(15, { bigPot: 1 }), "cookPot"),
@@ -106,10 +112,12 @@ test("„Duży garnek” opens „Ugotuj garnek” for a cook that bought it, an
 });
 
 test("„Gotowanie na żarze” is the branch of one try on the embers", () => {
+  // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.deepEqual(BRANCHES.embersCooking.effect, { kind: "embers" });
 });
 
 test("„Gotowanie” stands among the cook's predispositions alone, at the end of the data", () => {
+  // decision: D-1026 "„Gotowanie”, a character skill among the predispositions of the cook alone that grows as D-479 gives, has one tree, whose levels D-495 gives and whose tiers D-496 gives."
   assert.ok(ARCHETYPES.cook.predispositions.includes("cooking"));
   assert.equal(
     ARCHETYPES.elementalMage.predispositions.includes("cooking"),
@@ -128,6 +136,9 @@ test("the meeting of the cook brings the cooking, both dishes and the tree „Go
     actions: Object.keys(ACTIONS).filter(
       (kind) => kind !== "cookDish" && kind !== "cookPot",
     ),
+    conditions: fullUnderstanding().conditions.filter(
+      (kind) => kind !== "dishBelow",
+    ),
     items: fullUnderstanding().items.filter(
       (id) => id !== "berrySoup" && id !== "mossBrew",
     ),
@@ -143,9 +154,11 @@ test("the meeting of the cook brings the cooking, both dishes and the tree „Go
   const sent = send(state, { mapId: "forestDeep", characterId: 1 }, T0).state;
   const before = advanceMinutes(sent, 19).state;
   assert.equal(before.understanding.trees.includes("cooking"), false);
+  assert.equal(before.understanding.conditions.includes("dishBelow"), false);
   const met = advanceMinutes(sent, 20).state;
   assert.deepEqual(met.discovery.archetypes, ["cook"]);
   assert.ok(met.understanding.trees.includes("cooking"));
+  assert.ok(met.understanding.conditions.includes("dishBelow"));
   for (const kind of ["cookDish", "cookPot"])
     assert.ok(met.understanding.actions.includes(kind), kind);
   for (const item of ["berrySoup", "mossBrew"])

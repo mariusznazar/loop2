@@ -55,6 +55,7 @@ test("„Ugotuj garnek” starts for a cook with the big pot, with nine berries,
 });
 
 test("a cooking asks for a burning campfire of the camp before any piece, and names the fire as the stop", () => {
+  // decision: D-1004 "Cooking is work that brings food back too: hunger does not stop it, and a campfire that does not burn stops it only as far as a cooking itself asks for the fire (D-1024)."
   // Catches a cooking that takes its pieces or looks at hunger before the fire.
   const cook = campCharacter("cook");
   assert.deepEqual(
@@ -72,6 +73,7 @@ test("a cooking asks for a burning campfire of the camp before any piece, and na
 });
 
 test("hunger is no reason to refuse a cooking, though it refuses a making", () => {
+  // decision: D-1004 "Cooking is work that brings food back too: hunger does not stop it, and a campfire that does not burn stops it only as far as a cooking itself asks for the fire (D-1024)."
   // Catches a cooking refused by the starving rule that holds back a making.
   const hungry = { satiety: BALANCE.body.starvingBelow - 1 };
   assert.deepEqual(
@@ -143,6 +145,7 @@ test("the chest needs room for the portions counted after the pieces left", () =
 });
 
 test("a character that cannot cook passes the cooking over and the next rule starts", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   // Catches a cook's rule refused for a non-cook instead of passed over (D-126).
   const mage = campCharacter("elementalMage");
   assert.deepEqual(
