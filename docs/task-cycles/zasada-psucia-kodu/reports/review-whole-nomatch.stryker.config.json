@@ -1,1 +1,0 @@
-{"testRunner":"tap-parallel","plugins":["@stryker-mutator/tap-runner","../../../scripts/stryker/parallel-tap-runner.mjs"],"mutate":["code.mjs"],"concurrency":2,"reporters":["clear-text"],"tap":{"testFiles":["t/*.test.mjs"]},"allowEmpty":true}

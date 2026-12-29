@@ -1,4 +1,0 @@
-clean code: build 0, test exit 0, ['ℹ pass 5', 'ℹ fail 0']
-count + moved: build 0, test exit 1, ['ℹ pass 4', 'ℹ fail 1']
-clean code, 1 stick: build 0, test exit 1, ['ℹ pass 4', 'ℹ fail 1', '  AssertionError [ERR_ASSERTION]: precondition']
-count + moved, 1 stick: build 0, test exit 1, ['ℹ pass 4', 'ℹ fail 1', '  AssertionError [ERR_ASSERTION]: precondition']
