@@ -87,7 +87,7 @@ function idleMinutes(run, minutes) {
 }
 
 test("a campfire going out with its embers unused keeps 60 of them, one less each later minute", () => {
-  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const start = { minutesLeft: 1, emberMinutesLeft: 0, embersUsed: false };
   const out = afterMinutes(start, 1);
   assert.equal(out.minutesLeft, 0, "precondition: the campfire went out");
@@ -100,7 +100,7 @@ test("a campfire going out with its embers unused keeps 60 of them, one less eac
 });
 
 test("a burning campfire holds no embers", () => {
-  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const burning = afterMinutes(
     { minutesLeft: 5, emberMinutesLeft: 9, embersUsed: false },
     1,
@@ -110,7 +110,7 @@ test("a burning campfire holds no embers", () => {
 });
 
 test("a campfire that never burned has no embers", () => {
-  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const unlit = afterMinutes(
     { minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
     10,

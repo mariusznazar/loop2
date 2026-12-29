@@ -46,7 +46,7 @@ import {
 } from "./programs.js";
 import type { SkillId } from "./data/skills.js";
 import { givenName, identity, orNothing } from "./saved-game.js";
-import { skillsGrowing } from "./skills.js";
+import { skillsGrowing, targetItem } from "./skills.js";
 import type {
   Action,
   Condition,
@@ -68,11 +68,16 @@ const otherSkills: readonly SkillId[] = otherArchetypes.flatMap(
 
 /**
  * The words of the mage and of the maker in the notice's sentence, as the data gives them (D-563). The
- * maker is the other archetype that teaches a skill the mage does not, which is the craftsman.
+ * maker is the archetype holding a skill of a making the mage passes over; a skill of its own that
+ * makes nothing, such as the cooking, does not count.
  */
 export function passedOverWords(): { mageWord: string; makerWord: string } {
+  const passedOver = (Object.keys(ITEMS) as ItemId[])
+    .map((item) => ({ kind: "craft" as const, item }))
+    .filter(mageSkipsRule)
+    .flatMap((action) => skillsGrowing(action.kind, targetItem(action)));
   const maker = otherArchetypes.find((id) =>
-    ARCHETYPES[id].predispositions.some((skill) => !mageSkills.includes(skill)),
+    ARCHETYPES[id].predispositions.some((skill) => passedOver.includes(skill)),
   );
   if (maker === undefined)
     throw new Error("passedOverWords: no archetype besides the mage makes");

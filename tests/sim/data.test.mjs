@@ -1962,6 +1962,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
     craft: { item: "stick", count: 6 },
     light: { item: "stick", count: 2 },
     burnMinutes: 60,
+    emberMinutes: 60,
     warmth: 0.5,
     icon: "campfire",
     iconTitle: "Campfire icon",
