@@ -35,6 +35,8 @@ import {
   fallenFed,
   startingFed,
   type FedHungryEvent,
+  type FedPortionEvent,
+  fedPortionEvent,
 } from "./fed.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
@@ -140,6 +142,8 @@ export type GameEvent =
   /** The loot of a beaten attack, after the events of its turns (D-480). */
   | LootEvent
   | FedHungryEvent
+  /** A portion given with „Nakarm” went to one of those fed (D-479, D-1091). */
+  | FedPortionEvent
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
 
@@ -322,6 +326,7 @@ function actionLanded(
   skills: CharacterSkills,
   minute: number,
   asked: readonly ItemId[],
+  map: MapDef,
 ): Landed {
   if (movesCharacter(action)) return moved(left, stepTo!, minute);
   // An action of combat never starts outside a fight.
@@ -340,7 +345,7 @@ function actionLanded(
     case "summon":
       return summonedHere(left, action, skills);
     default:
-      return usedHere(left, action, skills, minute, asked);
+      return usedHere(left, action, skills, minute, asked, map);
   }
 }
 
@@ -402,6 +407,7 @@ function usedHere(
   skills: CharacterSkills,
   minute: number,
   asked: readonly ItemId[],
+  map: MapDef,
 ): Landed {
   const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
@@ -419,6 +425,12 @@ function usedHere(
     events.push({ kind: "pieceBroke", minute, item: broken });
   if (replaced !== null)
     events.push({ kind: "dishReplaced", minute, item: replaced });
+  // A portion that was given, not one that found nobody to feed or no portion in the backpack (D-1091).
+  const portion =
+    action.kind === "feed" && used !== left
+      ? fedPortionEvent(left.fed, map, action.item, minute)
+      : null;
+  if (portion !== null) events.push(portion);
   return {
     left:
       used === left
@@ -696,6 +708,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
           skills,
           minute,
           askedItems(map),
+          map,
         )
       : { left: before, events: [] };
   // A portion given at this end counts for this minute: those fed are read once more after it.

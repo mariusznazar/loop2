@@ -74,7 +74,12 @@ const skills = {
   eating: {
     name: "Jedzenie",
     // „Zjedz” with every food, and the making of dried berries (D-479).
-    grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
+    grownBy: [
+      { action: "eat" },
+      { action: "craft", item: "driedBerry" },
+      // „Nakarm”, a portion given to those fed on a map, with every food (D-479, D-1091).
+      { action: "feed" },
+    ],
     thresholds: [15, 40, 80, 140, 230, 360, 540],
   },
   oneHandedCombat: {
@@ -393,7 +398,13 @@ export const BRANCHES = {
     costs: [1, 2],
     effect: {
       kind: "duration",
-      actions: ["wander", "walkTo", "walkToCampfire", "walkToFurnace"],
+      actions: [
+        "wander",
+        "walkTo",
+        "walkToCampfire",
+        "walkToFurnace",
+        "walkToWanderers",
+      ],
       amount: 2,
     },
     preview: { base: 0, step: 2, unit: "min skrócenia" },

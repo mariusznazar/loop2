@@ -21,6 +21,14 @@ export type FedHungryEvent = {
   person: FedPersonId;
 };
 
+/** A portion given with „Nakarm” went to one of those fed: who got it and what it was (D-479, D-1091). */
+export type FedPortionEvent = {
+  kind: "fedPortion";
+  minute: number;
+  person: FedPersonId;
+  item: ItemId;
+};
+
 const isHungry = ({ satiety }: FedState): boolean =>
   satiety < BALANCE.body.starvingBelow;
 
@@ -109,6 +117,12 @@ export function feedRefusal(
   return shortOfOne(run.character.backpack, item);
 }
 
+/** The place in `fed` of the one of the lowest satiety, the first of them in the order of the data. */
+function hungriestIndex(fed: FedState[]): number {
+  const lowest = lowestFedSatiety({ fed });
+  return fed.findIndex((person) => person.satiety === lowest);
+}
+
 /**
  * Those fed after a portion of the food `item` goes to the one of the lowest satiety, at equal satiety
  * the first in the order of the data. A dish takes the place of the one that works on them. No branch
@@ -116,11 +130,29 @@ export function feedRefusal(
  */
 export function fedPortion(fed: FedState[], item: ItemId): FedState[] {
   const { satiety } = ITEMS[item].food!;
-  const lowest = lowestFedSatiety({ fed });
-  const hungriest = fed.findIndex((person) => person.satiety === lowest);
+  const hungriest = hungriestIndex(fed);
   return fed.map((person, index) =>
     index === hungriest
       ? { ...eatenBody(person, satiety), dish: dishEaten(person.dish, item) }
       : person,
   );
+}
+
+/**
+ * The event of a portion `item` given on `map` in `minute`, read from `fed` as the portion finds it: the
+ * one of the lowest satiety gets it, as `fedPortion` gives it. Null where nobody is fed on the map.
+ */
+export function fedPortionEvent(
+  fed: MapRun["fed"],
+  map: MapDef,
+  item: ItemId,
+  minute: number,
+): FedPortionEvent | null {
+  if (!fed) return null;
+  return {
+    kind: "fedPortion",
+    minute,
+    person: map.fed!.people[hungriestIndex(fed)],
+    item,
+  };
 }
