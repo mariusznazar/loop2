@@ -29,7 +29,8 @@ import {
   tripChoices,
 } from "./trip-editor.js";
 
-type Side = keyof TripPlan;
+/** The two lists of the plan; named here, not as `keyof TripPlan`, so a key of the plan that is no list stays out. */
+type Side = "take" | "bring";
 /** The positions of one list: an item with its count, or a gone thing (D-547). */
 type Positions = TripPlan[Side];
 

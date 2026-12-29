@@ -70,6 +70,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/knowledge-seen.ts` | copy | — |
 | `src/browser/sim/landing.ts` | copy | — |
 | `src/browser/sim/layout.ts` | copy | — |
+| `src/browser/sim/loop-state.ts` | copy | — |
 | `src/browser/sim/loop.ts` | do not copy | — |
 | `src/browser/sim/loot.ts` | copy | — |
 | `src/browser/sim/made-here.ts` | copy | — |

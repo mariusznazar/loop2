@@ -2,6 +2,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import { programsOfKind } from "../sim/programs.js";
+import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type {
   EarningLoop,
@@ -96,9 +97,15 @@ export function generationLabel(generation: number): string | null {
   return generation >= 2 ? `pokolenie ${generation}` : null;
 }
 
-/** The line of a character in an earning loop (D-244): the map, the run, its minute, runs completed. Pure. */
+/**
+ * The line of a character in an earning loop (D-244): the map, the run, its minute, runs completed. A loop
+ * with no run waits for its komplet, so its line says that instead of the run. Pure.
+ */
 export function loopLine(loop: EarningLoop): string {
-  return `Pętla: ${MAPS[loop.run.mapId].name} · przejście ${loop.runNumber} · minuta ${loop.run.minute} · domknięte ${loop.completed}`;
+  const name = MAPS[mapOfLoop(loop)].name;
+  const run = runOfLoop(loop);
+  if (run === null) return `Pętla: ${name} · czeka na komplet`;
+  return `Pętla: ${name} · przejście ${loop.runNumber} · minuta ${run.minute} · domknięte ${loop.completed}`;
 }
 
 /**

@@ -3,6 +3,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { couldEverExtract, couldEverMake } from "../sim/understanding.js";
@@ -93,15 +94,19 @@ export function tileLine(
 
 /**
  * The state of a character that takes no pick, cut down to the map: „Pętla: {mapa}” in an earning loop,
- * otherwise the map run of the character with „ · postać zginęła” or „ · mapa rozwiązana” once it has
- * ended. Null where the character is the character of no map run. Pure.
+ * with „ · czeka na komplet” where the loop holds no run, otherwise the map run of the character with
+ * „ · postać zginęła” or „ · mapa rozwiązana” once it has ended. Null where the character is the character
+ * of no map run. Pure.
  */
 function stateOutsideCamp(
   state: GameState,
   characterId: CharacterId,
 ): string | null {
   const loop = state.loops[characterId];
-  if (loop !== undefined) return `Pętla: ${MAPS[loop.run.mapId].name}`;
+  if (loop !== undefined) {
+    const line = `Pętla: ${MAPS[mapOfLoop(loop)].name}`;
+    return runOfLoop(loop) === null ? `${line} · czeka na komplet` : line;
+  }
   const run = state.run;
   if (run === null) return null;
   const line = `Przejście: ${MAPS[run.mapId].name}`;
