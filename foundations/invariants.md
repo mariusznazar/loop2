@@ -1615,6 +1615,16 @@ No files of the simulation outside `tests/`, the files of game data among them, 
 - **Part:** simulation · build-tools
 - **Violated:** no
 
+## new-mechanic-entries
+
+A new kind of action or of program condition without its case fails the type check of the simulation at each place that the rule „Gdzie dochodzi nowa mechanika” of `guidelines/coding-simulation-module.md` lists.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-1070
+- **Part:** simulation · agent-workflow · build-tools
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

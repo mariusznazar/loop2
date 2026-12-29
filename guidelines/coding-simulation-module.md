@@ -165,23 +165,53 @@ export function copyValue(value: object): object {
 
 ### Gdzie dochodzi nowa mechanika
 
-- **Decision:** D-1040
-- **Invariant:** simulation-import-cycles
+- **Decision:** D-1040 · D-1070
+- **Invariant:** simulation-import-cycles · new-mechanic-entries
 - **Good:** Nowa czynność ma swój plik z odmową, ceną i skutkiem, a `program.ts` ma dla niej gałąź, która tylko woła funkcję z tego pliku, jak `return cookingRefusal(run, action);`.
 - **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts` albo w `landing.ts`, albo plik mechaniki importujący plik, który pośrednio importuje jego.
 
 Zasady mechaniki — kiedy odmawia, ile kosztuje, co zmienia — leżą w jej własnym
 pliku, a pliki wspólne dostają tylko wpis, który do niego odsyła: gałąź, która
-woła funkcję z pliku mechaniki. Dla nowej czynności są to `types.ts` (jej
-kształt), `program.ts` (odmowa i cena), `program-check.ts` (sprawdzenie reguły),
-`activity-start.ts` (start) i `landing.ts` (skutek), a do tego dane gry
-w `data/`. Mechanika, która nie jest czynnością, trzyma się tej samej zasady:
+woła funkcję z pliku mechaniki. Nowa czynność i nowy warunek programu mają
+kształt w `types.ts` i dane gry w `data/`, a do tego wpis w każdym miejscu
+z listy pod tą regułą, które ich dotyczy; bez niego kompilator zgłasza błąd.
+Mechanika, która nie jest czynnością, trzyma się tej samej zasady:
 pliki, w których musi zadziałać, tylko ją wołają. Plik mechaniki nie importuje
 pliku, który pośrednio importuje jego; liczy się tylko import, który zostaje
 w działającym kodzie, a import samych typów, także zapisany jako `type` przy
 pojedynczej nazwie, kółka nie zamyka. Reguła nie każe przepisywać istniejących
 czynności. Powód: zasady zebrane w jednym pliku zmienia się w jednym miejscu,
 a pliki wspólne nie obrastają w zależności, które zamykają się w kółko.
+
+Miejsca, które wymagają wpisu, jako plik w `src/browser/sim/` i nazwa funkcji
+albo tabeli w nim:
+
+- `program.ts`, `worldRefusal` — odmowa czynności na mapie
+- `action-price.ts`, `priceOfKind` — cena czynności
+- `program-check.ts`, `checkAction` — sprawdzenie czynności w regule
+- `activity-start.ts`, `stepOf` — pierwszy krok czynności, która przesuwa postać
+- `landing.ts`, `landUse` — skutek czynności
+- `revealing-events.ts`, `revealedByEnd` — co gracz odkrywa na końcu czynności
+- `rule-faults.ts`, `gatheredAtOnce` — ile sztuk daje naraz czynność zbierania
+- `camp-pick.ts`, `refusalOf` — odmowa startu czynności w obozie
+- `camp-landing.ts`, `endRefusal` — odmowa końca czynności w obozie
+- `camp-landing.ts`, `landedUse` — skutek czynności w obozie
+- `waited-things.ts`, `takenBy` — rzeczy, które czynność zabiera ze skrzynki
+- `program.ts`, `kindHolds` — kiedy warunek jest spełniony
+- `program-check.ts`, `checkKind` — sprawdzenie warunku w regule
+- `rule-conditions.ts`, `LOWEST_READ` — najmniejsza liczba, którą warunek czyta
+- `camp-pick.ts`, `READ_BY_CONDITION` — liczba, która w obozie budzi stojącą postać
+
+O czynność albo warunek miejsca obozu pytają dopiero wtedy, gdy są w tabelach
+`data/camp-programs.ts`. Miejsce, w którym odpowiedź da się odczytać z danych gry
+albo z kształtu czynności czy warunku, odczytuje ją i na listę nie wchodzi: ile
+czynność trwa, czy przesuwa postać, co dokłada do plecaka, jaką rzecz albo zasób
+nazywa. Czytaj ją przez `action-kinds.ts` albo z kształtu (`"resource" in
+action`), a nie przez wpis „nic” powtórzony dla wielu czynności; odczyt opiera
+się na polu, które wiersz danych musi mieć. W miejscu z listy nie dopisuj gałęzi
+`default`, która odpowiada za resztę: nowa czynność dostałaby jej odpowiedź po
+cichu. Lista stoi tylko tutaj: test niezmiennika `new-mechanic-entries` czyta ją
+stąd, więc nowe miejsce, które wymaga wpisu, dopisz do niej.
 
 ## Examples
 
