@@ -1,0 +1,13 @@
+heavy: start after 0 s
+Tue Dec 29 00:16:45     2026
+balance: counting on 2 threads
+Fingerprint of the game: c2c9c485d1981e87479daad534c98e80102b539a58f2d784bfd86ceb468e6ccd
+Fingerprint of the instrument: 7e750504a32a644eaccd39c96b8e6a402a2c904cbabfdb70c52bbe1c02121b0e
+balance: saved results: map runs 72580 taken, 15410 counted, 0 of those not saved; stock attempts 2629 taken, 713 counted, 0 of those not saved
+wrote 1 file, the first .runs/executor-20/second.md
+
+real	13m19.062s
+user	0m0.060s
+sys	0m0.120s
+exit=0
+Tue Dec 29 00:30:04     2026

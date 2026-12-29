@@ -1,0 +1,26 @@
+heavy: start after 11 s
+{"size":"computer","mapId":"slopeFurnace","state":"streak 0","hex":"#8a8ea0","contrast":3.105521981218174,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeFurnace","state":"the full streak","hex":"#a28888","contrast":3.12683407439401,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeFurnace","state":"completion","hex":"#b3873d","contrast":3.109255259353389,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeFurnace","state":"after a death of cold","hex":"#758ecf","contrast":3.0973683840637802,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeLong","state":"streak 0","hex":"#8f8da0","contrast":3.0921032193909617,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeLong","state":"the full streak","hex":"#a68889","contrast":3.08678995095429,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeLong","state":"completion","hex":"#b5873d","contrast":3.086281659316426,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeLong","state":"after a death of cold","hex":"#6f8fcb","contrast":3.100827167284394,"place":"away","fire":false,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeForge","state":"streak 0","hex":"#ab83a2","contrast":3.085281078661055,"place":"away","fire":true,"frame":1,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeForge","state":"the full streak","hex":"#bf7e7e","contrast":3.0851745210904378,"place":"away","fire":true,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeForge","state":"completion","hex":"#bc843c","contrast":3.086665237582115,"place":"away","fire":true,"frame":0,"canvas":"672x304"}
+{"size":"computer","mapId":"slopeForge","state":"after a death of cold","hex":"#868aca","contrast":3.085660981600661,"place":"away","fire":true,"frame":0,"canvas":"672x304"}
+{"size":"phone","mapId":"slopeFurnace","state":"streak 0","hex":"#8a8da0","contrast":3.1342802455040375,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeFurnace","state":"the full streak","hex":"#a28888","contrast":3.12683407439401,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeFurnace","state":"completion","hex":"#b3863c","contrast":3.137315181174752,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeFurnace","state":"after a death of cold","hex":"#758ecf","contrast":3.0973683840637802,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeLong","state":"streak 0","hex":"#809097","contrast":3.1560844210322827,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeLong","state":"the full streak","hex":"#9a8b82","contrast":3.1386091641046265,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeLong","state":"completion","hex":"#b08739","contrast":3.147822785960584,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeLong","state":"after a death of cold","hex":"#6f8fcb","contrast":3.100827167284394,"place":"away","fire":false,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeForge","state":"streak 0","hex":"#ac839f","contrast":3.0853667706736534,"place":"away","fire":true,"frame":1,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeForge","state":"the full streak","hex":"#bf7e7e","contrast":3.0851745210904378,"place":"away","fire":true,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeForge","state":"completion","hex":"#bc843d","contrast":3.087678700463569,"place":"burning","fire":true,"frame":0,"canvas":"336x152"}
+{"size":"phone","mapId":"slopeForge","state":"after a death of cold","hex":"#8689d0","contrast":3.086055946858636,"place":"burning","fire":true,"frame":0,"canvas":"336x152"}
+["ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"] retaken 36

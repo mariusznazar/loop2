@@ -1,0 +1,24 @@
+pickaxe sureBlow sharpen | 1-200 | 138/200 | 69 % | 1923 | hunger 6, combat 13, cold 36 | cap 7
+  command: node balance/cli.mjs sweep --map slopeLong --program .runs/executor-17/m/pickaxe-sureBlow-sharpen.json --seeds 1-200 --chest flint=1,rope=2,club=1,stone=5,stick=6,berry=5 --practice exploration=40,smallItemGathering=691,campfireCrafting=11,eating=282,oneHandedCombat=111,toolCrafting=49,fireStriking=131,clothingCrafting=10,weaponCrafting=11,extraction=23,furnaceWork=7 --ranks sharpening=1,longStep=1,keenEye=3,fullHand=1,warmMeal=1,strongerStrike=3,slowFlint=2,dryTinder=1,sureBlow=3 --gear mainHand=pickaxe,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings
+pickaxe sureBlow no sharpening | 1-200 | 0/200 | 0 % | - | cold 107, hunger 3, combat 3 | cap 87
+pickaxe quickBlow sharpen | 1-200 | 145/200 | 72.5 % | 1875 | hunger 7, combat 15, cold 29 | cap 4
+pickaxe quickBlow no sharpening | 1-200 | 0/200 | 0 % | - | cold 98, hunger 4, combat 4 | cap 94
+pickaxe lightHand sharpen | 1-200 | 134/200 | 67 % | 1879 | hunger 8, cold 34, combat 18 | cap 6
+pickaxe lightHand no sharpening | 1-200 | 0/200 | 0 % | - | cold 110, hunger 5, combat 6 | cap 79
+pickaxe richVein sharpen | 1-200 | 146/200 | 73 % | 1725 | hunger 4, cold 34, combat 11 | cap 5
+pickaxe richVein no sharpening | 1-200 | 0/200 | 0 % | - | hunger 6, cold 105, combat 5 | cap 84
+pickaxe richVein sturdyTools sharpen | 1-200 | 146/200 | 73 % | 1725 | hunger 4, cold 34, combat 11 | cap 5
+pickaxe richVein sturdyTools no sharpening | 1-200 | 0/200 | 0 % | - | cold 126, hunger 4, combat 9 | cap 61
+ironPickaxe sureBlow sharpen | 1-200 | 138/200 | 69 % | 1923 | hunger 6, combat 13, cold 36 | cap 7
+ironPickaxe sureBlow no sharpening | 1-200 | 0/200 | 0 % | - | cold 110, hunger 4, combat 8 | cap 78
+ironPickaxe quickBlow sharpen | 1-200 | 145/200 | 72.5 % | 1875 | hunger 7, combat 15, cold 29 | cap 4
+ironPickaxe quickBlow no sharpening | 1-200 | 0/200 | 0 % | - | cold 107, combat 6, hunger 2 | cap 85
+ironPickaxe lightHand sharpen | 1-200 | 134/200 | 67 % | 1879 | hunger 8, cold 34, combat 18 | cap 6
+ironPickaxe lightHand no sharpening | 1-200 | 0/200 | 0 % | - | hunger 4, combat 11, cold 127 | cap 58
+ironPickaxe richVein sharpen | 1-200 | 146/200 | 73 % | 1725 | hunger 4, cold 34, combat 11 | cap 5
+ironPickaxe richVein no sharpening | 1-200 | 0/200 | 0 % | - | cold 126, hunger 4, combat 9 | cap 61
+ironPickaxe richVein sturdyTools sharpen | 1-200 | 146/200 | 73 % | 1725 | hunger 4, cold 34, combat 11 | cap 5
+ironPickaxe richVein sturdyTools no sharpening | 1-200 | 0/200 | 0 % | - | hunger 4, combat 16, cold 127 | cap 53
+ironPickaxe tempering sharpen | 1-200 | 134/200 | 67 % | 2029 | hunger 11, combat 14, cold 35 | cap 6
+ironPickaxe tempering no sharpening | 1-200 | 0/200 | 0 % | - | cold 110, hunger 1, combat 14 | cap 75
+done
