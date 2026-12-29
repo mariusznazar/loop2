@@ -51,7 +51,7 @@ function actionCell(state, kind, programKind = "camp") {
 }
 
 test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a camp program while no character bought „Duży garnek”", () => {
-  // decision: D-196 "„Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek”, and not before"
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
   const cell = actionCell(teamOf("craftsman", "cook"), "cookPot");
   assert.ok(cell, "the cell of „Ugotuj garnek” stands in the camp pick");
   assert.equal(cell.greyed, true);
@@ -59,7 +59,7 @@ test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a ca
 });
 
 test("„Ugotuj garnek” stands open in a camp program once the first character bought „Duży garnek”", () => {
-  // decision: D-196 "„Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek”"
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 0),
     "cookPot",
@@ -69,7 +69,7 @@ test("„Ugotuj garnek” stands open in a camp program once the first character
 });
 
 test("„Ugotuj garnek” stands open in a camp program once the second character bought „Duży garnek”", () => {
-  // decision: D-196 "once any character of the player has bought „Duży garnek”"
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1025), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 1),
     "cookPot",
@@ -79,7 +79,7 @@ test("„Ugotuj garnek” stands open in a camp program once the second characte
 });
 
 test("after the branches are taken, „Ugotuj garnek” stands greyed again with „gałąź niewykupiona”", () => {
-  // decision: D-196 "A rule that holds it stays in the program after a reset of the game has taken the branches"
+  // decision: D-196 "A rule that holds it stays in the program after a reset of the game has taken the branches, and is passed over (D-126)."
   const reset = withCookingRanks(withBigPot(teamOf("cook"), 0), 0, {});
   const cell = actionCell(reset, "cookPot");
   assert.equal(cell.greyed, true);
@@ -87,7 +87,7 @@ test("after the branches are taken, „Ugotuj garnek” stands greyed again with
 });
 
 test("„Ugotuj” stands open in a camp program whoever the characters are, as „Wytwórz” does", () => {
-  // decision: D-992 "„Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish" and D-196 "whoever the characters are"
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish"
   const craftsmanOnly = actionCell(teamOf("craftsman"), "cookDish");
   assert.equal(craftsmanOnly.greyed, false);
   assert.equal(craftsmanOnly.reason, null);
