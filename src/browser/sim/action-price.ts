@@ -7,8 +7,8 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import { FURNACE } from "./data/furnace.js";
 import { WIELDING_SLOT } from "./data/gear.js";
-import { ITEMS, type ItemId } from "./data/items.js";
-import { branchActionAvailable, skillBonus } from "./skills.js";
+import { ITEMS, type ItemDef, type ItemId } from "./data/items.js";
+import { branchActionAvailable, skillBonus, targetItem } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
 import type { Action, CharacterSkills } from "./types.js";
 
@@ -29,6 +29,11 @@ function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   return Math.max(0, price - cheaper);
 }
 
+/** Whether the price of a kind in nature energy stands in the recipe of its target (D-1016). */
+function pricedByRecipe(kind: Action["kind"]): boolean {
+  return (ACTIONS[kind] as ActionDef).itemTargets?.property === "recipe";
+}
+
 /** The nature energy the making of `item` takes, from its recipe; no branch changes it (D-1016). */
 function makingEnergy(item: ItemId): number {
   return ITEMS[item].recipe?.natureEnergy ?? 0;
@@ -42,8 +47,8 @@ export function natureEnergyCost(
   action: Action,
   skills: CharacterSkills,
 ): number {
-  return action.kind === "craft"
-    ? makingEnergy(action.item)
+  return pricedByRecipe(action.kind)
+    ? makingEnergy(targetItem(action)!)
     : energyPrice(action.kind, skills);
 }
 
@@ -110,6 +115,105 @@ function extractionTool(held?: ItemId | null): ItemId | undefined {
 }
 
 /**
+ * What `actionPrice` takes from the backpack and the main hand, by the kind of the action: the pieces,
+ * some perhaps of a count of 0, and what an extraction does to its tool. `target` is a target of the
+ * kind, undefined for the bare verb. The use of a tool of the backpack stands in that tool's row.
+ */
+function priceOfKind(
+  kind: Action["kind"],
+  target: ItemId | undefined,
+  skills: CharacterSkills,
+  held?: ItemId | null,
+): Omit<ActionPrice, "natureEnergy"> {
+  const row: ItemDef | undefined =
+    target === undefined ? undefined : ITEMS[target];
+  switch (kind) {
+    case "chip": {
+      const tool = extractionTool(held);
+      const uses = row?.extraction?.uses;
+      if (tool === undefined || uses === undefined) return { pieces: [] };
+      const spared = skillBonus(skills, "extractionUses");
+      return {
+        pieces: [],
+        toolUse: { item: tool, uses: Math.max(0, uses - spared) },
+      };
+    }
+    case "split":
+      return {
+        pieces: [],
+        breaks: target === undefined ? undefined : extractionTool(held),
+      };
+    case "craftCampfire":
+      return { pieces: [CAMPFIRE.craft] };
+    case "lightCampfire":
+    case "flintCampfire":
+    case "lanternCampfire": {
+      const count = campfireSticks(kind, skills);
+      return { pieces: [{ item: CAMPFIRE.light.item, count }] };
+    }
+    case "craft":
+      return { pieces: (row?.recipe?.uses ?? []).map((use) => ({ ...use })) };
+    case "cookDish":
+    case "cookPot":
+      return {
+        pieces: target === undefined ? [] : [cookingPieces(kind, target)],
+      };
+    case "lightFurnace":
+    case "rekindleFurnace":
+      return { pieces: [FURNACE.light] };
+    case "drop":
+    case "lightItem":
+    case "flintItem":
+    case "feedCampfire":
+    case "feedFurnace":
+    case "eat":
+    case "tend":
+    case "pressure":
+    case "throwWeapon":
+    case "reforge":
+      return {
+        pieces: target === undefined ? [] : [{ item: target, count: 1 }],
+      };
+    case "repair":
+      return { pieces: row?.repair ? [{ ...row.repair.uses }] : [] };
+    case "sharpen":
+      return { pieces: row?.sharpen ? [{ ...row.sharpen.uses }] : [] };
+    case "patch":
+      return { pieces: row?.patch ? [{ ...row.patch.uses }] : [] };
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth":
+      return { pieces: [{ ...ENCHANTING_PIECE }] };
+    // These use up no piece, which nothing in their rows says.
+    case "explore":
+    case "wander":
+    case "walkTo":
+    case "walkToCampfire":
+    case "walkToFurnace":
+    case "gather":
+    case "patrol":
+    case "dismantleCampfire":
+    case "strike":
+    case "kick":
+    case "kickPaw":
+    case "dodge":
+    case "spark":
+    case "gust":
+    case "gale":
+    case "ember":
+    case "frost":
+    case "equip":
+    case "wrap":
+    case "sense":
+    case "summon":
+    case "renew":
+    case "greatRenewal":
+      return { pieces: [] };
+  }
+}
+
+/**
  * The price of an action for a character of `skills`, as the data gives it: what crafting and lighting
  * a campfire or a furnace use up, the nature energy of a making whose recipe names it (D-1016), and
  * that of a spell (D-175) with the ranks of „Tańsza otulina” of the character taken off „Otul” (D-363).
@@ -135,7 +239,8 @@ export function actionPrice(
 ): ActionPrice {
   // „Odłup” and „Rozłup” take a material by its mark of extraction, whether a map of the data holds it
   // or not, so the price of a material reads from its row alone (D-953).
-  const extracts = kind === "chip" || kind === "split";
+  const extracts =
+    (ACTIONS[kind] as ActionDef).resourceTargets?.extraction === true;
   const target =
     item !== undefined &&
     (itemTargets(kind).includes(item) ||
@@ -143,100 +248,23 @@ export function actionPrice(
       ? item
       : undefined;
   const natureEnergy =
-    kind === "craft" && target !== undefined
+    pricedByRecipe(kind) && target !== undefined
       ? makingEnergy(target)
       : kind === "lightItem" && target === undefined
         ? 0
         : energyPrice(kind, skills);
-  const pieces: ActionPrice["pieces"] = [];
-  let breaks: ItemId | undefined;
-  let extractionUse: ActionPrice["toolUse"];
-  switch (kind) {
-    case "chip": {
-      const tool = extractionTool(held);
-      const uses = target === undefined ? undefined : ITEMS[target].extraction;
-      if (tool !== undefined && uses !== undefined)
-        extractionUse = {
-          item: tool,
-          uses: Math.max(0, uses.uses - skillBonus(skills, "extractionUses")),
-        };
-      break;
-    }
-    case "split":
-      if (target !== undefined) breaks = extractionTool(held);
-      break;
-    case "craftCampfire":
-      pieces.push(CAMPFIRE.craft);
-      break;
-    case "lightCampfire":
-    case "flintCampfire":
-    case "lanternCampfire":
-      pieces.push({
-        item: CAMPFIRE.light.item,
-        count: campfireSticks(kind, skills),
-      });
-      break;
-    case "craft":
-      if (target !== undefined)
-        pieces.push(
-          ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
-        );
-      break;
-    case "cookDish":
-    case "cookPot":
-      if (target !== undefined) pieces.push(cookingPieces(kind, target));
-      break;
-    case "lightFurnace":
-    case "rekindleFurnace":
-      pieces.push(FURNACE.light);
-      break;
-    case "drop":
-    case "lightItem":
-    case "flintItem":
-    case "feedCampfire":
-    case "feedFurnace":
-    case "eat":
-    case "tend":
-    case "pressure":
-    case "throwWeapon":
-    case "reforge":
-      if (target !== undefined) pieces.push({ item: target, count: 1 });
-      break;
-    case "repair": {
-      const repair = target === undefined ? undefined : ITEMS[target].repair;
-      if (repair !== undefined) pieces.push({ ...repair.uses });
-      break;
-    }
-    case "sharpen": {
-      const sharpen = target === undefined ? undefined : ITEMS[target].sharpen;
-      if (sharpen !== undefined) pieces.push({ ...sharpen.uses });
-      break;
-    }
-    case "patch": {
-      const patch = target === undefined ? undefined : ITEMS[target].patch;
-      if (patch !== undefined) pieces.push({ ...patch.uses });
-      break;
-    }
-    case "enchantFlame":
-    case "enchantEmber":
-    case "enchantFrost":
-    case "enchantWarmth":
-      pieces.push({ ...ENCHANTING_PIECE });
-      break;
-    default:
-      break;
-  }
+  const own = priceOfKind(kind, target, skills, held);
   const backpackUse =
     takesItem(kind) && target === undefined
       ? null
       : backpackToolKind(kind, target);
   const toolUse =
-    extractionUse ??
+    own.toolUse ??
     (backpackUse === null ? undefined : { item: backpackUse, uses: 1 });
   return {
-    pieces: pieces.filter((piece) => piece.count > 0),
+    pieces: own.pieces.filter((piece) => piece.count > 0),
     natureEnergy,
     ...(toolUse === undefined ? {} : { toolUse }),
-    ...(breaks === undefined ? {} : { breaks }),
+    ...(own.breaks === undefined ? {} : { breaks: own.breaks }),
   };
 }
