@@ -1509,6 +1509,24 @@ The page of Lorc's icon `lantern-flame` on game-icons.net names the icon "Lanter
 
 - **Source:** https://game-icons.net/1x1/lorc/lantern-flame.html (archived: https://web.archive.org/web/20260924202634/https://game-icons.net/1x1/lorc/lantern-flame.html, 2026-09-24) § heading — "Lantern flame icon"; read 2026-12-28
 
+## game-icons-camp-cooking-pot-title
+
+The page of Delapouite's icon `camp-cooking-pot` on game-icons.net names the icon "Camp cooking pot icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/camp-cooking-pot.html (archived: https://web.archive.org/web/20251212065006/https://game-icons.net/1x1/delapouite/camp-cooking-pot.html, 2025-12-12) § heading — "Camp cooking pot icon"; read 2026-12-29
+
+## game-icons-cauldron-title
+
+The page of Lorc's icon `cauldron` on game-icons.net names the icon "Cauldron icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/cauldron.html (archived: https://web.archive.org/web/20261027171623/https://game-icons.net/1x1/lorc/cauldron.html, 2026-10-27) § heading — "Cauldron icon"; read 2026-12-29
+
+## game-icons-teapot-leaves-title
+
+The page of Delapouite's icon `teapot-leaves` on game-icons.net names the icon "Teapot leaves icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/teapot-leaves.html (archived: https://web.archive.org/web/20260928013812/https://game-icons.net/1x1/delapouite/teapot-leaves.html, 2026-09-28) § heading — "Teapot leaves icon"; read 2026-12-29
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
