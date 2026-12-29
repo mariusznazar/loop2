@@ -8702,7 +8702,7 @@ The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotu
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953 · derives from D-1026
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows, or that eating a dish grows „Jedzenie”. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
   - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
   - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
