@@ -119,7 +119,7 @@ export type MapDef = {
   entrance: { col: number; row: number } | null;
   /** The tile of the one furnace of the map (D-993); left out, the map has none. */
   furnace?: { col: number; row: number };
-  /** Degrees Celsius; a body cools the further this lies below its starting temperature. */
+  /** Degrees Celsius; a body cools the faster, the further this lies below `coolsBelow` (D-58). */
   ambientTemperature: number;
   /** Game minutes to enter a tile. */
   stepMinutes: number;

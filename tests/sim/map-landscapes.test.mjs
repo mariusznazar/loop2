@@ -16,7 +16,9 @@ import {
 } from "../../dist/browser/sim/data/scene-landscape.js";
 
 const FALLING_SNOW = ["lightSnow", "heavySnow", "blizzard"];
-const WARMEST_SNOW = 7;
+const WARMEST_SNOW = 0;
+/** The kinds of place whose ground bears no snow; on every other kind, one added later too, snow lies. */
+const KINDS_WITHOUT_SNOW = ["wasteland", "den", "deadZone"];
 
 const OWN_WORDS = [
   ["layout", LANDSCAPE_LAYOUTS],
@@ -85,16 +87,20 @@ function repeatedLooks(maps) {
     .map(([id]) => id);
 }
 
-/** The maps on which snow falls although it is too warm for it. */
-function warmSnow(maps) {
+/** The maps too warm for snow among those `snowy` picks. */
+function warmMaps(maps, snowy) {
   return Object.entries(maps)
-    .filter(
-      ([, map]) =>
-        FALLING_SNOW.includes(map.weather) &&
-        map.ambientTemperature > WARMEST_SNOW,
-    )
+    .filter(([, map]) => snowy(map) && map.ambientTemperature > WARMEST_SNOW)
     .map(([id]) => id);
 }
+
+/** The maps on which snow falls although it is too warm for it. */
+const warmFallingSnow = (maps) =>
+  warmMaps(maps, ({ weather }) => FALLING_SNOW.includes(weather));
+
+/** The maps on which snow lies although it is too warm for it. */
+const warmLyingSnow = (maps) =>
+  warmMaps(maps, ({ kind }) => !KINDS_WITHOUT_SNOW.includes(kind));
 
 /** The names of the checks that find a fault in the rows or in the maps composed from them. */
 function failing(rows, maps = composeMaps(rows)) {
@@ -103,7 +109,8 @@ function failing(rows, maps = composeMaps(rows)) {
     kind: rowsOfWrongKind(rows),
     mapWords: mapsOfUnknownWords(maps),
     looks: repeatedLooks(maps),
-    snow: warmSnow(maps),
+    fallingSnow: warmFallingSnow(maps),
+    lyingSnow: warmLyingSnow(maps),
   };
   return Object.keys(found).filter((check) => found[check].length > 0);
 }
@@ -148,8 +155,16 @@ test("no two maps of one kind of the game have the same time together with the s
   assert.deepEqual(repeatedLooks(MAPS), []);
 });
 
-test("snow falls only on maps of the game at 7 °C or less", () => {
-  assert.deepEqual(warmSnow(MAPS), []);
+test("snow falls only on maps of the game at 0 °C or less", () => {
+  // decision: D-1029 "The picture of a map shows what happens in the game"
+  assert.deepEqual(warmFallingSnow(MAPS), []);
+});
+
+test("snow lies only on maps of the game at 0 °C or less", () => {
+  // decision: D-1029 "The picture of a map shows what happens in the game"
+  for (const kind of KINDS_WITHOUT_SNOW)
+    assert.ok(LANDSCAPE_KINDS.includes(kind), `${kind} is a kind of the data`);
+  assert.deepEqual(warmLyingSnow(MAPS), []);
 });
 
 const FIRST = {
@@ -158,7 +173,7 @@ const FIRST = {
   layout: "forest1",
   time: "noon",
   weather: "clear",
-  ambientTemperature: 5,
+  ambientTemperature: -5,
   resources: [],
   solving: { streak: 1 },
 };
@@ -224,21 +239,33 @@ test("the same time and weather fail on two maps of one kind and pass on maps of
   assert.deepEqual(failing({ field: FIRST, grove: other }), []);
 });
 
-test("falling snow fails above 7 °C and passes at 7 °C, and other weather passes when warm", () => {
+test("falling snow fails above 0 °C and passes at 0 °C, and other weather passes when warm", () => {
+  const bare = (weather, ambientTemperature) =>
+    failing(madeUp({ kind: "wasteland", weather, ambientTemperature }));
   for (const weather of ["lightSnow", "heavySnow", "blizzard"]) {
+    assert.deepEqual(bare(weather, 1), ["fallingSnow"], weather);
+    assert.deepEqual(bare(weather, 0), [], weather);
+  }
+  assert.deepEqual(bare("dust", 37), []);
+});
+
+test("a rung whose own temperature is above 0 °C fails where its opener's snow falls or lies", () => {
+  const rung = { weather: "lightSnow", ambientTemperature: 1 };
+  assert.deepEqual(failing(madeUp({}, rung)), ["fallingSnow", "lyingSnow"]);
+});
+
+test("lying snow fails above 0 °C and passes at 0 °C on every kind of place but Pustkowie, legowisko and Martwa strefa", () => {
+  const snowless = ["wasteland", "den", "deadZone"];
+  for (const kind of LANDSCAPE_KINDS) {
     assert.deepEqual(
-      failing(madeUp({ weather, ambientTemperature: 8 })),
-      ["snow"],
-      weather,
+      failing(madeUp({ kind, ambientTemperature: 1 })),
+      snowless.includes(kind) ? [] : ["lyingSnow"],
+      kind,
     );
     assert.deepEqual(
-      failing(madeUp({ weather, ambientTemperature: 7 })),
+      failing(madeUp({ kind, ambientTemperature: 0 })),
       [],
-      weather,
+      kind,
     );
   }
-  assert.deepEqual(
-    failing(madeUp({ weather: "dust", ambientTemperature: 37 })),
-    [],
-  );
 });

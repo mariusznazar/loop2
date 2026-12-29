@@ -1,8 +1,8 @@
 // What the temperature cell of the body row says while worn clothing enchanted with „ciepło” warms
 // (D-58, D-337, D-509, D-450): the note „ciepłe ubranie {n} min” under temperature, the frame in
 // `warming` and the sentence of the explanation. The cases read `bodyRowCells` and `bodyExplanation`,
-// and one draws the row in React on jsdom (D-264). Las is at 25 °C and cools the body, Las — głębiej
-// at 7 °C; a copy of Las at 37 °C does not cool it. The warmth lasts 60 minutes of the map run.
+// and one draws the row in React on jsdom (D-264). Las is at −1 °C and cools the body, Las — głębiej
+// at −6 °C; a copy of Las at 37 °C does not cool it. The warmth lasts 60 minutes of the map run.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

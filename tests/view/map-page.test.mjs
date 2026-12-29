@@ -282,14 +282,14 @@ test("„Teren” holds the grid, the entry, the step with its note and the minu
       ["siatka", "4 × 4"],
       ["wejście", "stałe"],
       ["krok", "5 min"],
-      ["bez ognia", "83 min — otoczenie 25 °C"],
+      ["bez ognia", "83 min — otoczenie 0 °C"],
     ]);
     await inAct(() => screen.update(propsOf("forestDeep")));
     assert.deepEqual(tableRows(part(page.root, "Teren")), [
       ["siatka", "5 × 5"],
       ["wejście", "losowe"],
       ["krok", "5 min"],
-      ["bez ognia", "33 min — otoczenie 7 °C"],
+      ["bez ognia", "53 min — otoczenie \u22126 °C"],
     ]);
     await inAct(() => screen.update(propsOf("slope")));
     const step = all(part(page.root, "Teren"), ".map-page-row").find(
@@ -328,7 +328,7 @@ test("„Co tu jest” holds the resources with their icons and then the wolf wi
     const listed = entries(here);
     assert.deepEqual(listed[0], [
       "patyk",
-      "≈ 18 z 25 kafelków · po 12 · +1 co 30 min",
+      "≈ 15 z 25 kafelków · po 12 · +1 co 30 min",
     ]);
     assert.deepEqual(listed[listed.length - 1], [
       "wilk",

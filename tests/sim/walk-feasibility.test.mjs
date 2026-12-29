@@ -29,7 +29,7 @@
 //   GOING_SECOND(R): "fewer than 0 sticks here -> explore", "always -> go to R", "always ->
 //   wander", where the going rule is the first whose condition holds though not the first rule.
 //   Each alternates every 40 game minutes with ROAM ("always -> explore", "always -> wander"), so
-//   that the character roams away before it goes again; 240 game minutes. Free minutes under ROAM
+//   that the character roams away before it goes again; 235 game minutes. Free minutes under ROAM
 //   are checked too: there no rule goes to R, so none may be started;
 // - a stock of 0, which the programs above, gathering nothing, never reach: in the runs of
 //   GOING_FIRST(R) above, on the first of the seeds T, T_OTHER and MORE that holds each case, the
@@ -108,7 +108,7 @@ const ROAM = programWithRules([
   rule(ALWAYS, { kind: "explore" }),
   rule(ALWAYS, { kind: "wander" }),
 ]);
-const LONG_MINUTES = 240;
+const LONG_MINUTES = 235;
 const SPELL_MINUTES = 40;
 
 /** [steps, for each game minute whether `program` was in force when it began]. */

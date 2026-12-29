@@ -35,7 +35,7 @@ const MADE = 1_000;
 const LAIR = "forestLair";
 const BEAR = CREATURES.bear;
 const OPEN_LAIR = ["forestEdge", "forest", "forestDeep", "forestPack"];
-const LAIR_FACTS = "10 h · 1 do pokonania · ⊘ wnosisz 0 · bez ognia 33 min";
+const LAIR_FACTS = "10 h · 1 do pokonania · ⊘ wnosisz 0 · bez ognia 53 min";
 const LIST = { kind: "maps" };
 const LAIR_PAGE = { kind: "map", mapId: LAIR };
 

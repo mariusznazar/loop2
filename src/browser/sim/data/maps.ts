@@ -266,7 +266,7 @@ export const ROWS = {
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
-    ambientTemperature: 25,
+    ambientTemperature: 0,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
@@ -288,7 +288,7 @@ export const ROWS = {
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
-    ambientTemperature: 25,
+    ambientTemperature: -1,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
@@ -303,6 +303,8 @@ export const ROWS = {
     completionText: "Las rozwiązany",
     opensAfter: "forestEdge",
   },
+  // Sticks lie on fewer tiles than on Las, 0.6 of them against 0.7: the frost that fits the place does not
+  // by itself make this map harder than Las, which opens it (D-448, D-1029).
   forestDeep: {
     name: "Las — głębiej",
     region: "Las",
@@ -313,10 +315,10 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -6,
     stepMinutes: 5,
     resources: [
-      { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
+      { id: "stick", density: 0.6, stock: 12, renewMinutes: 30 },
       { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
@@ -341,7 +343,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -6,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
@@ -365,6 +367,7 @@ export const ROWS = {
     layout: "deepForest2",
     time: "morning",
     weather: "fog",
+    ambientTemperature: -7,
     attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 150 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
@@ -377,6 +380,7 @@ export const ROWS = {
     layout: "deepForest3",
     time: "sunset",
     weather: "lightSnow",
+    ambientTemperature: -8,
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
@@ -389,6 +393,7 @@ export const ROWS = {
     layout: "deepForest4",
     time: "dusk",
     weather: "heavySnow",
+    ambientTemperature: -9,
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
@@ -398,8 +403,8 @@ export const ROWS = {
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
   // stays on one field runs out of its stock and must go on to the next. Its wolves come back after 40
-  // game minutes of calm, against 100 on Las — głębiej IV, which opens this map; with its longer streak
-  // and more attacks to beat, that makes it harder than Las — głębiej IV (D-448).
+  // game minutes of calm, against 100 on Las — głębiej IV, which opens this map, and come oftener; with its
+  // longer streak and more attacks to beat, that makes it harder than Las — głębiej IV (D-448).
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
@@ -410,7 +415,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -7,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12 },
@@ -418,7 +423,7 @@ export const ROWS = {
       { id: "moss", density: 0.4, stock: 6 },
       { id: "fiber", density: 0.4, stock: 6 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 40 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.018, cooldownMinutes: 40 }],
     solving: { streak: 780, defeatedAttacks: 6 },
     solvingText:
       "780 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
@@ -436,7 +441,8 @@ export const ROWS = {
     layout: "clearcut2",
     time: "morning",
     weather: "blizzard",
-    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],
+    ambientTemperature: -9,
+    attackers: [{ id: "wolf", chancePerMinute: 0.018, cooldownMinutes: 38 }],
     solving: { streak: 840, defeatedAttacks: 7 },
     solvingText:
       "840 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
@@ -447,7 +453,7 @@ export const ROWS = {
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
   // there is no cap carried out. The map lays no stone, which lies on maps of the region Zbocze alone,
-  // and its streak, 196 game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees,
+  // and its streak, 196 game minutes, is shorter than the predecessor game's 480. Its frost, -21 degrees,
   // is what makes it harder than Las, which opens it: the best program with Otul, played with the
   // character built for Las, solves fewer of its map runs than the best program of Las solves of Las
   // (D-448).
@@ -462,7 +468,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: -5,
+    ambientTemperature: -21,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
     solving: { streak: 196 },
@@ -488,7 +494,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 5,
+    ambientTemperature: -13,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
     attackers: [{ id: "bear", chancePerMinute: 0.02, cooldownMinutes: 50 }],
@@ -501,15 +507,16 @@ export const ROWS = {
     opensAfter: "wasteland",
   },
   // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
-  // the character of Zbocze over the third threshold of that spell, with the line of Pustkowie as it stands
-  // here, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
-  // fell to 1 run of 500 in the measurement of a second rung. Its bears come oftener and sooner than the
-  // legowisko's, and its streak is longer.
+  // the character of Zbocze over the third threshold of that spell, on the data of that moment, and the margin
+  // by which Zbocze — grań, which stands after this line, measures harder than Zbocze fell to 1 run of
+  // 500 in the measurement of a second rung. Its bears come oftener and sooner than the legowisko's, and
+  // its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
     layout: "den2",
     time: "night",
     weather: "dust",
+    ambientTemperature: -15,
     attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
     solving: { streak: 250 },
     solvingText:
@@ -518,21 +525,21 @@ export const ROWS = {
       "Cztery godziny i dziesięć minut bez jednej zmiany programu, na mrozie, z niedźwiedziem w legowisku.",
     completionText: "Pustkowie — legowisko II rozwiązane",
   },
-  // The rungs of Pustkowie grow colder, one degree each: at -8 degrees the best program with „Otul” solves
-  // fewer map runs than at -5, and at -9 the best program is the one that carries wood in and lights a
-  // fire, which solves fewer than the best does at -8 (D-448). They stand after the line of the legowisko
-  // (D-466).
+  // The rungs of Pustkowie grow harder by the streak: at -22 degrees, the coldest air of the region
+  // (D-1029), „Otul” still warms more than the air cools, so the frost alone takes no map run from the
+  // character built for them, while on a longer streak hunger does (D-448). They stand after the line of
+  // the legowisko (D-466).
   wasteland2: {
     opensAfter: "wasteland",
     layout: "wasteland2",
     time: "sunset",
     weather: "clear",
-    ambientTemperature: -8,
-    solving: { streak: 210 },
+    ambientTemperature: -22,
+    solving: { streak: 270 },
     solvingText:
-      "210 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+      "270 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
     goalText:
-      "Trzy godziny i trzydzieści minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+      "Cztery i pół godziny bez jednej zmiany programu, na mrozie i bez jednego patyka.",
     completionText: "Pustkowie II rozwiązane",
   },
   wasteland3: {
@@ -540,12 +547,12 @@ export const ROWS = {
     layout: "wasteland3",
     time: "dawn",
     weather: "dust",
-    ambientTemperature: -9,
-    solving: { streak: 225 },
+    ambientTemperature: -22,
+    solving: { streak: 360 },
     solvingText:
-      "225 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+      "360 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
     goalText:
-      "Trzy godziny i czterdzieści pięć minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+      "Sześć godzin bez jednej zmiany programu, na mrozie i bez jednego patyka.",
     completionText: "Pustkowie III rozwiązane",
   },
   slope: {
@@ -558,7 +565,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -10,
     stepMinutes: 8,
     resources: [
       { id: "stone", density: 0.3, stock: 15 },
@@ -578,9 +585,9 @@ export const ROWS = {
     // Met before Zbocze — grań, which asks for his work (D-542).
     figure: { archetype: "craftsman", at: "entrance" },
   },
-  // The wall of clothing (question 1.1): a map with few sticks and a frost so deep that „Otul” alone does
-  // not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the cooling
-  // (D-58), it does. It never refuses a character without clothing (D-448), and the frost makes it
+  // The wall of clothing (question 1.1): a map with few sticks and a frost so deep, -26 degrees, that „Otul”
+  // alone does not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the
+  // cooling (D-58), it does. It never refuses a character without clothing (D-448), and the frost makes it
   // harder than Zbocze, which opens it (D-448). It holds no stone, so no club can be made here.
   slopeRidge: {
     name: "Zbocze — grań",
@@ -592,7 +599,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: -20,
+    ambientTemperature: -26,
     stepMinutes: 8,
     resources: [
       { id: "stick", density: 0.2, stock: 4, renewMinutes: 40 },
@@ -615,7 +622,7 @@ export const ROWS = {
     layout: "ridge2",
     time: "noon",
     weather: "blizzard",
-    ambientTemperature: -25,
+    ambientTemperature: -28,
     solving: { streak: 570 },
     solvingText:
       "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
@@ -628,7 +635,7 @@ export const ROWS = {
     layout: "ridge3",
     time: "night",
     weather: "blizzard",
-    ambientTemperature: -28,
+    ambientTemperature: -31,
     solving: { streak: 600 },
     solvingText:
       "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
@@ -645,7 +652,7 @@ export const ROWS = {
     layout: "slope2",
     time: "afternoon",
     weather: "overcast",
-    ambientTemperature: 0,
+    ambientTemperature: -11,
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
     solvingText:
@@ -659,7 +666,7 @@ export const ROWS = {
     layout: "slope3",
     time: "noon",
     weather: "heavySnow",
-    ambientTemperature: -2,
+    ambientTemperature: -13,
     attackers: [{ id: "wolf", chancePerMinute: 0.02, cooldownMinutes: 100 }],
     solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
     solvingText:
@@ -685,7 +692,7 @@ export const ROWS = {
     width: 6,
     height: 6,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -6,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.5, stock: 12, renewMinutes: 30 },
@@ -714,7 +721,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -7,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
@@ -849,6 +856,7 @@ export const ROWS = {
     layout: "ravine3",
     time: "dusk",
     weather: "fog",
+    ambientTemperature: -8,
     attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
     solving: { streak: 600, defeatedAttacks: 4 },
     solvingText:
@@ -864,7 +872,7 @@ export const ROWS = {
     layout: "packGround2",
     time: "sunset",
     weather: "fog",
-    attackers: [{ id: "wolf", chancePerMinute: 0.017, cooldownMinutes: 80 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.024, cooldownMinutes: 60 }],
     solving: { streak: 570, defeatedAttacks: 7 },
     solvingText:
       "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
@@ -877,7 +885,8 @@ export const ROWS = {
     layout: "packGround3",
     time: "night",
     weather: "clear",
-    attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
+    ambientTemperature: -9,
+    attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 35 }],
     solving: { streak: 630, defeatedAttacks: 10 },
     solvingText:
       "630 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dziesięć pokonanych napaści wilka",

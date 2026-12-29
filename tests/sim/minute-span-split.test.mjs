@@ -34,22 +34,22 @@
 //   discovery is the first chill, a call whose span reaches past that game minute ends in it, and
 //   the comparison covers the game minutes up to and including it; each split, called with spans
 //   or real time that reach past it, must have ended a call in that game minute, with the
-//   reference's state and events there (the game minute of the first chill is 84, D-121).
+//   reference's state and events there (the game minute of the first chill is 77, D-121).
 //
 // Scenarios (the program ACCEPTANCE is the one of `tests/sim/acceptance.test.mjs`):
 // - ALIVE: ACCEPTANCE sent at ALIVE_REAL_MS, 480 game minutes; it gathers, eats, builds, lights
 //   and feeds a campfire and stays alive;
-// - DIES_IDLE: the empty program sent at ALIVE_REAL_MS, 300 game minutes; it dies in minute 243;
+// - DIES_IDLE: the empty program sent at ALIVE_REAL_MS, 300 game minutes; it dies in minute 239;
 // - DIES_BUSY: ACCEPTANCE sent at T, 400 game minutes; it gathers, eats and builds a campfire and
 //   dies before minute 400;
 // - COMPLETES: ACCEPTANCE sent at ALIVE_REAL_MS with the streak of its map run replaced by 460 in
 //   the game state at game minute 0 (explicit state: the scenarios above reach 480 minutes
-//   without a loss in none), 40 game minutes; no loss to cold or hunger happens before minute 84,
+//   without a loss in none), 40 game minutes; no loss to cold or hunger happens before minute 77,
 //   so the streak reaches 480, the solving condition of Las (D-133, D-136), in game minute 20,
 //   where the map run completes;
 // - DISCOVERS: the program of a new game (one empty group) sent at ALIVE_REAL_MS from
 //   `newGame()`, a game that knows only the start, 100 game minutes; its first chill, in game
-//   minute 84, is a discovery.
+//   minute 77, is a discovery.
 //
 // Splits, written out below: one call for the whole span; calls of 2 minutes, 1 then 2 minutes, 3,
 // 7 and 60 minutes; calls of growing sizes 1, 2, 3, 5, 8, ...; passRealTime in whole seconds of
@@ -59,10 +59,10 @@
 // the state, an event left out, two events swapped, an event added and a changed carry where the
 // carry is compared; the splits together end a call at every game minute of each span; ALIVE ends
 // a gathering, an eating, a crafting, a lighting and a feeding of a campfire and is alive at its
-// last minute; DIES_IDLE dies in minute 243 and DIES_BUSY before its span ends, after a gathering,
-// an eating and a crafting; in DISCOVERS the reference's state in game minute 84 is paused and
+// last minute; DIES_IDLE dies in minute 239 and DIES_BUSY before its span ends, after a gathering,
+// an eating and a crafting; in DISCOVERS the reference's state in game minute 77 is paused and
 // holds a discovery, every split ends a call there, and one call of the whole span, which is 100
-// minutes, reaches game minute 84 and no further; in COMPLETES the reference completes once, in
+// minutes, reaches game minute 77 and no further; in COMPLETES the reference completes once, in
 // game minute 20, unpaused, adds Las to the solved maps and stands from there on, every split
 // ends a call at each game minute up to 20, and one call of the whole span, which is 40 minutes,
 // reaches game minute 20 and no further.
@@ -138,14 +138,14 @@ const SCENARIOS = {
   DIES_IDLE: [EMPTY, ALIVE_REAL_MS, 300],
   DIES_BUSY: [ACCEPTANCE, T, 400],
 };
-const IDLE_DEATH_MINUTE = 243;
+const IDLE_DEATH_MINUTE = 239;
 // The scenario of a new game that knows only the start: the real time of the send, the span in
 // game minutes, the game minute of its first discovery, the first chill.
 const DISCOVERS = {
   name: "DISCOVERS",
   realMs: ALIVE_REAL_MS,
   span: 100,
-  discoveryMinute: 84,
+  discoveryMinute: 77,
 };
 // The scenario whose map run completes: the program, the real time of the send, the span in game
 // minutes, the fields of the map run replaced at game minute 0, the game minute of the completion.

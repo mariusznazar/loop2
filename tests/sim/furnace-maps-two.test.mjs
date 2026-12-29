@@ -37,7 +37,7 @@ test("Zbocze — długi stok is larger than 5 × 5, keeps ore 3 tiles from its f
     height: 6,
     entrance: null,
     furnace: { col: 1, row: 1 },
-    ambientTemperature: 7,
+    ambientTemperature: -13,
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.5, stock: 3, minFurnaceDistance: 3 },
@@ -71,10 +71,10 @@ test("Zbocze — kuźnia pod granią is cold, has no ore, has the wolf of Las �
     height: 5,
     entrance: null,
     furnace: { col: 2, row: 2 },
-    ambientTemperature: -5,
+    ambientTemperature: -14,
     stepMinutes: 8,
     resources: [
-      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "stick", density: 0.3, stock: 8, renewMinutes: 40 },
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.05, cooldownMinutes: 40 }],

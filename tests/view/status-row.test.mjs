@@ -146,7 +146,7 @@ test("a paused map run gets „ (pauza)” appended, and loses it when resumed",
 });
 
 // D-122: the stop at a discovery is the same pause, so its clock reads „ (pauza)” too. The game is
-// stopped by the simulation at the first chill, game minute 84 (the minute the case of the screen
+// stopped by the simulation at the first chill, game minute 77 (the minute the case of the screen
 // of a map run, tests/view/run-screen.test.mjs, relies on).
 test("at a stop at a discovery the clock reads „ (pauza)” as at the player's pause, and loses it at „Wznów”", () => {
   // decision: D-122 "When something is discovered in a map run the player starts, the map run stops in the same pause as after „Pauza”: the clock in the header reads „Minuta {game minute} (pauza)”, and the player goes on with „Wznów”"
@@ -156,11 +156,11 @@ test("at a stop at a discovery the clock reads „ (pauza)” as at the player's
     1760000000000,
   );
   const stopped = advanceMinutes(started.state, 100).state;
-  assert.equal(stopped.run.minute, 84, "precondition: the first chill");
+  assert.equal(stopped.run.minute, 77, "precondition: the first chill");
   assert.ok(stopped.discovery !== null, "precondition: a discovery is held");
-  assert.equal(clockText(stopped.run, stopped.paused), "Minuta 84 (pauza)");
+  assert.equal(clockText(stopped.run, stopped.paused), "Minuta 77 (pauza)");
   const resumed = setPaused(stopped, false).state;
-  assert.equal(clockText(resumed.run, resumed.paused), "Minuta 84");
+  assert.equal(clockText(resumed.run, resumed.paused), "Minuta 77");
 });
 
 // D-62, D-334: the cause of the death is „Teraz”'s (tests/view/now-lines.test.mjs), the clock only

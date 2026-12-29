@@ -268,11 +268,11 @@ const completed = (state) =>
     solvedMaps: [...state.solvedMaps, state.run.mapId],
     run: { ...state.run, minute: 480, completion: { minute: 480 } },
   });
-/** The map run of the first discovery (minute 84 of a seed whose first chill is there), paused at it. */
+/** The map run of the first discovery (minute 77, the first chill on Las at −1 °C), paused at it. */
 const atDiscovery = () => {
   const start = send(twoPrograms(), SENT, 1760000003).state;
   const state = advanceMinutes(start, 100).state;
-  assert.equal(state.run.minute, 84, "precondition: stopped at the discovery");
+  assert.equal(state.run.minute, 77, "precondition: stopped at the discovery");
   assert.notEqual(state.discovery, null, "precondition: a discovery stands");
   return state;
 };

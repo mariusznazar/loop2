@@ -20,12 +20,12 @@ import {
 // D-378: on Las a program drawn from the closed lists solves the map on a seed named here, and the
 // empty program dies there. The program is the best program of Las of the reference programs. The
 // send with the real time SOLVING_REAL_MS, which takes the seed SOLVING_SEED, is one on which it
-// solves the map; the moment was found by trying moments. The empty program's death in minute 243,
-// of cold, is worked out by hand from the numbers of D-387 and D-388: on Las, at 25 °C, the body
-// cools by 0.024 °C a minute, so it is chilled from minute 84 (37 − 0.024 × 84 = 34.984), and
-// starving from minute 117 (100 − 0.6 × 117 = 29.8); health, full at 100, falls by 0.35 a minute
-// from 84 to 116 (33 minutes, 11.55) and by 0.7 from 117 on, so 88.45 − 0.7 × 126 = 0.25 at minute
-// 242 and below zero in minute 243, while chilled.
+// solves the map; the moment was found by trying moments. The empty program's death in minute 239,
+// of cold, is worked out by hand from the numbers of D-387 and D-388: on Las, at −1 °C, the body
+// cools by 0.0004 × 21 + 0.00004 × 21² = 0.02604 °C a minute, so it is chilled from minute 77
+// (37 − 0.02604 × 77 = 34.99492), and starving from minute 117 (100 − 0.6 × 117 = 29.8); health,
+// full at 100, falls by 0.35 a minute from 77 to 116 (40 minutes, 14) and by 0.7 from 117 on, so
+// 86 − 0.7 × 122 = 0.6 at minute 238 and below zero in minute 239, while chilled.
 //
 // With „Zapal” the spell Płomyk of D-63, paid with 10 nature energy besides its sticks (D-177), the
 // program lights its campfire on the same seed and pays for its lightings with nature energy.
@@ -160,17 +160,17 @@ test("on Las the program solves the map on the named seed, lighting with „Zapa
   );
 });
 
-test("on the same seed the empty program dies in game minute 243, of cold", () => {
+test("on the same seed the empty program dies in game minute 239, of cold", () => {
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger"
   // decision: D-61 "A character dies in the game minute in which its health reaches zero, also during the character's action in progress, and the map run then ends in death with its cause"
   // decision: D-61 "For a death of cold or hunger, the cause is cold where the character's body is chilled in that game minute, and hunger otherwise"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   // decision: D-378 "On Las a program built of the closed lists of conditions and actions solves the map, paying nature energy for its lightings, on at least one seed that a test of the simulation names, and the empty program dies there"
   const { state, events } = played(emptyProgram);
-  assert.deepEqual(state.run.death, { minute: 243, cause: "cold" });
-  assert.equal(state.run.minute, 243);
+  assert.deepEqual(state.run.death, { minute: 239, cause: "cold" });
+  assert.equal(state.run.minute, 239);
   assert.deepEqual(
     events.filter((e) => e.kind === "characterDied"),
-    [{ kind: "characterDied", minute: 243, cause: "cold" }],
+    [{ kind: "characterDied", minute: 239, cause: "cold" }],
   );
 });

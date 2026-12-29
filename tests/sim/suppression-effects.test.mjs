@@ -475,10 +475,10 @@ test("a craftsman's warm tunic warms nothing on Martwa strefa and 0.1 °C a minu
   assert.equal(clothingWarmthLeft(enchantedThings(DEAD_ZONE)), null);
   assert.equal(clothingWarmthLeft(enchantedThings("forest")), 60);
   assert.equal(after(DEAD_ZONE).body.temperature, 34);
-  // Las, at 25 °C, cools a tunic of 20 percent by 0.0192 a minute, and the warmth adds 0.1.
+  // Las, at −1 °C, cools a tunic of 20 percent by 0.0208 a minute, and the warmth adds 0.1.
   assert.equal(
     Math.round(after("forest").body.temperature * 1e4) / 1e4,
-    34.0808,
+    34.0792,
   );
   assert.deepEqual(
     after(DEAD_ZONE).character.gearPieces.torso.enchantment,

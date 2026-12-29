@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { mapCooling } from "../../dist/browser/sim/body.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 
 const TOKENS = readFileSync(
@@ -122,9 +123,7 @@ test("the outline or the fill of the frost stands out from the measured ground o
 });
 
 test("every map on which a body cools has its measured ground", () => {
-  const cooling = Object.keys(MAPS).filter(
-    (map) => MAPS[map].ambientTemperature < 37,
-  );
+  const cooling = Object.keys(MAPS).filter((map) => mapCooling(MAPS[map]) > 0);
   assert.deepEqual(Object.keys(WORST_GROUND).sort(), cooling.sort());
 });
 

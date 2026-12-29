@@ -39,7 +39,7 @@
 // - order: "always -> wander, always -> explore" starts rule 1 (wander) at minute 0, "always ->
 //   explore, always -> wander" starts rule 1 (explore), and "fewer than 0 sticks here -> wander,
 //   always -> explore" starts rule 2 (explore);
-// - P_LONG, 240 game minutes on two seeds (T and T_OTHER) and two resources (berry, moss): rule 1
+// - P_LONG, 235 game minutes on two seeds (T and T_OTHER) and two resources (berry, moss): rule 1
 //   "fewer than 0 sticks here -> wander", rule 2 "always -> go to the resource", rule 3 "always ->
 //   explore", rule 4 "always -> wander"; at every free minute the rule started must be 2 where
 //   going is possible, else 3 where the tile is not revealed, else 4; every minute at which the
@@ -147,7 +147,7 @@ function pLong(resource) {
   ]);
 }
 
-const LONG_MINUTES = 240;
+const LONG_MINUTES = 235;
 
 const EXPLORING_FROM_0_BY_3 = {
   activity: { kind: "rule", ruleId: 3, action: EXPLORE },

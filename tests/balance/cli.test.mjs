@@ -541,7 +541,7 @@ test("two overlays are both laid for one command, whichever comes first, and bot
             width: 3,
             height: 3,
             entrance: null,
-            ambientTemperature: 15,
+            ambientTemperature: -8,
             stepMinutes: 5,
             resources: [
               { id: "stick", density: 0.5, stock: 6, renewMinutes: 30 },

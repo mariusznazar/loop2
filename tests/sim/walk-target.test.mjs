@@ -27,7 +27,7 @@
 // `walk-feasibility.test.mjs`; this check reads only the goings that were started.
 //
 // Scenarios on the map Las (`forest`) with the archetype `elementalMage`: for each resource R of
-// stick, berry, moss and fiber, 240 game minutes on the seeds of the real times T, T_OTHER and
+// stick, berry, moss and fiber, 235 game minutes on the seeds of the real times T, T_OTHER and
 // MORE, in which the program "always -> go to R", "always -> explore", "always -> wander"
 // alternates every 40 game minutes with "always -> explore", "always -> wander", so that the
 // character roams away before it goes again. Every going to the resource the runs start is
@@ -90,7 +90,7 @@ const ROAM = programWithRules([
   rule(ALWAYS, { kind: "explore" }),
   rule(ALWAYS, { kind: "wander" }),
 ]);
-const LONG_MINUTES = 240;
+const LONG_MINUTES = 235;
 const SPELL_MINUTES = 40; // the programs alternate: going for 40 game minutes, roaming for 40
 
 /**

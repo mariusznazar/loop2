@@ -63,7 +63,7 @@ test("Skraj lasu has the map data of D-398, no opening map, and opens Las", () =
   // decision: D-398 "Skraj lasu is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1"
   // decision: D-398 "Its resources are sticks, with density 1, a stock of 12 per tile"
   // decision: D-398 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature, and the ambient temperature stands in the game map's data"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
   assert.deepEqual(MAPS.forestEdge, {
@@ -76,7 +76,7 @@ test("Skraj lasu has the map data of D-398, no opening map, and opens Las", () =
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
-    ambientTemperature: 25,
+    ambientTemperature: 0,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
@@ -95,7 +95,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-388 "The resources of both maps, each with its density, its stock per tile and the game minutes to renew one piece"
   // decision: D-388 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature, and the ambient temperature stands in the game map's data"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
   // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
@@ -109,9 +109,12 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -6,
     stepMinutes: 5,
-    resources: MAPS.forest.resources,
+    resources: [
+      { id: "stick", density: 0.6, stock: 12, renewMinutes: 30 },
+      ...MAPS.forest.resources.slice(1),
+    ],
     attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
@@ -1393,14 +1396,25 @@ test("health conditions use the approved thresholds, „Zdrowie” revealed by t
   });
 });
 
-test("Las has an ambient temperature of 25 degrees in its map data", () => {
+test("Las has an ambient temperature of −1 degree in its map data", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-388 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature, and the ambient temperature stands in the game map's data"
-  assert.equal(MAPS.forest.ambientTemperature, 25);
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
+  assert.equal(MAPS.forest.ambientTemperature, -1);
   for (const [id, map] of Object.entries(MAPS)) {
     assert.equal(typeof map.ambientTemperature, "number", id);
   }
+});
+
+test("a solving sentence that names the air of its map gives the ambient temperature of its data", () => {
+  // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
+  const named = Object.values(MAPS).flatMap((map) => {
+    const found = /otoczeniu (−?)(\d+) °C/.exec(map.solvingText);
+    return found ? [[map, Number(`${found[1] ? "-" : ""}${found[2]}`)]] : [];
+  });
+  assert.ok(named.length > 0, "precondition: a sentence names the air");
+  for (const [map, degrees] of named)
+    assert.equal(degrees, map.ambientTemperature, map.name);
 });
 
 test("the body starts at its caps, with the rates and thresholds of D-387", () => {
@@ -1414,7 +1428,9 @@ test("the body starts at its caps, with the rates and thresholds of D-387", () =
     startTemperature: 37.0,
     startSatiety: 100,
     startHealth: 100,
-    coolingPerDegreeBelow: 0.002,
+    coolsBelow: 20,
+    coolingPerDegreeBelow: 0.0004,
+    coolingPerSquaredDegreeBelow: 0.00004,
     satietyLossPerMinute: 0.6,
     chilledBelow: 35.0,
     starvingBelow: 30,
@@ -1423,14 +1439,6 @@ test("the body starts at its caps, with the rates and thresholds of D-387", () =
     healthRegain: 0.05,
   });
   assert.equal(BALANCE.gatherChance, 0.7);
-});
-
-test("the cooling in Las is 0.024 degrees a minute: 0.002 × (37 − 25)", () => {
-  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  const { startTemperature, coolingPerDegreeBelow } = BALANCE.body;
-  const perMinute =
-    (startTemperature - MAPS.forest.ambientTemperature) * coolingPerDegreeBelow;
-  assert.ok(Math.abs(perMinute - 0.024) < 1e-9, String(perMinute));
 });
 
 test("a new character's traits hold carrying capacity 15, apart from the archetype", () => {

@@ -8,7 +8,7 @@ import {
   needNotes,
 } from "../../dist/browser/sim/body.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 import {
   advanceMinutes,
   createCharacter,
@@ -20,13 +20,13 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { frozen as deepFreeze } from "./frozen.mjs";
 
-// Every expected number below is worked out by hand from the numbers of D-387 and D-388: on Las,
-// at 25 °C, the body cools by 0.002 × (37 − 25) = 0.024 °C a minute, satiety falls by 0.6 a
+// Every expected number below is worked out by hand from the numbers of D-387 and D-398: on Skraj lasu,
+// at 0 °C, the body cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute, satiety falls by 0.6 a
 // minute, health falls by 0.35 for chilled (below 35.0 °C) and 0.35 for starving (below 30), and
 // rises by 0.05 otherwise.
 
-const mapId = "forest";
-const forest = MAPS[mapId];
+const mapId = "forestEdge";
+const edge = MAPS[mapId];
 // The first character a new game creates takes the id 1.
 const characterId = 1;
 const SENT = { mapId, characterId };
@@ -34,7 +34,7 @@ const REAL_MS = 1760000000000;
 
 const ALWAYS = { kind: "always" };
 const rule = (action) => ({ condition: ALWAYS, action });
-const [stick] = forest.resources.map((resource) => resource.id);
+const [stick] = edge.resources.map((resource) => resource.id);
 /** A program of today's closed list: explore, walk to sticks, otherwise wander. */
 const MIXED = programFromRules(
   rule({ kind: "explore" }),
@@ -43,19 +43,16 @@ const MIXED = programFromRules(
 );
 const EXPLORING = programFromRules(rule({ kind: "explore" }));
 
-/** A game sent to Las with the program; the run stands at minute 0. */
+/** A game sent to Skraj lasu with the program; the run stands at minute 0. */
 function sent(program = MIXED) {
   return send(
-    createCharacter(
-      setProgram(withEdgeSolved(newKnowingGame()), program).state,
-      "Ala",
-    ).state,
+    createCharacter(setProgram(newKnowingGame(), program).state, "Ala").state,
     SENT,
     REAL_MS,
   ).state;
 }
 
-/** A game sent to Las whose body is replaced at minute 0 (explore runs until minute 20). */
+/** A game sent to Skraj lasu whose body is replaced at minute 0 (explore runs until minute 20). */
 function withBody(body) {
   const state = sent(EXPLORING);
   return { ...state, run: { ...state.run, body } };
@@ -67,9 +64,9 @@ const body = (temperature, satiety, health) => ({
   health,
 });
 
-test("Las is the map these numbers are worked out for", () => {
-  assert.equal(forest.name, "Las");
-  assert.equal(forest.ambientTemperature, 25);
+test("Skraj lasu is the map these numbers are worked out for", () => {
+  assert.equal(edge.name, "Skraj lasu");
+  assert.equal(edge.ambientTemperature, 0);
 });
 
 test("a map run starts at 37.0 °C, satiety 100, health 100, alive", () => {
@@ -80,7 +77,7 @@ test("a map run starts at 37.0 °C, satiety 100, health 100, alive", () => {
   assert.equal(run.death, null);
 });
 
-test("on Las the body at named minutes is the one worked out by hand", () => {
+test("on Skraj lasu the body at named minutes is the one worked out by hand", () => {
   // decision: D-58 "A character's body cools in each game minute outside combat"
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
@@ -102,7 +99,7 @@ test("on Las the body at named minutes is the one worked out by hand", () => {
   }
 });
 
-test("on Las a program of today's closed list is alive in minute 242 and dies of cold in minute 243", () => {
+test("on Skraj lasu a program of today's closed list is alive in minute 242 and dies of cold in minute 243", () => {
   // decision: D-61 "A character dies in the game minute in which its health reaches zero, also during the character's action in progress, and the map run then ends in death with its cause"
   // decision: D-61 "For a death of cold or hunger, the cause is cold where the character's body is chilled in that game minute, and hunger otherwise"
   const at242 = advanceMinutes(sent(), 242).state;
@@ -184,7 +181,7 @@ test("health rises by 0.05 where neither chilled nor starving, not above 100", (
   assert.equal(state.run.body.health, 100);
 });
 
-/** A game sent to Las whose body is set at minute 0, its character holding `ranks` of „Szybkie gojenie”. */
+/** A game sent to Skraj lasu whose body is set at minute 0, its character holding `ranks` of „Szybkie gojenie”. */
 function withQuickHealing(bodyNow, ranks) {
   const state = withBody(bodyNow);
   const skills = { tending: { practice: 0, ranks: { quickHealing: ranks } } };
@@ -195,7 +192,7 @@ function withQuickHealing(bodyNow, ranks) {
 }
 
 test("each bought rank of „Szybkie gojenie” adds 0.05 to the health regained in a game minute neither chilled nor starving", () => {
-  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.002 °C for each degree its map's ambient temperature lies below 37.0, loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C (D-58), loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger; in a game minute in which it is neither, its health comes back by itself, up to full health"
   const cases = [
     [0, 99.05],
@@ -210,7 +207,7 @@ test("each bought rank of „Szybkie gojenie” adds 0.05 to the health regained
 
 test("the health regained with bought ranks of „Szybkie gojenie” stops at full health", () => {
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger; in a game minute in which it is neither, its health comes back by itself, up to full health"
-  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.002 °C for each degree its map's ambient temperature lies below 37.0, loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C (D-58), loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
   const near = advanceMinutes(withQuickHealing(body(37, 100, 99.95), 2), 1);
   assert.equal(near.state.run.body.health, 100);
   const full = advanceMinutes(withQuickHealing(body(37, 100, 100), 3), 1);
@@ -219,7 +216,7 @@ test("the health regained with bought ranks of „Szybkie gojenie” stops at fu
 
 test("a minute of combat leaves the body standing still, whatever the bought ranks of „Szybkie gojenie”", () => {
   // decision: D-60 "During the game minutes of combat the character's needs and health stand still until the combat actions change its health."
-  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.002 °C for each degree its map's ambient temperature lies below 37.0, loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C (D-58), loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it"
   const state = withQuickHealing(body(37, 100, 99), 2);
   const fighting = {
     ...state,
@@ -254,7 +251,7 @@ test("the warmth on the tile warms the body, capped at 37.0 °C on the sum", () 
     [body(36.98, 100, 100), 0.03, body(36.986, 99.4, 100)],
   ];
   for (const [before, warmth, after] of cases) {
-    const result = bodyMinute(before, warmth, forest);
+    const result = bodyMinute(before, warmth, edge);
     assert.deepEqual(result.body, after, `${before.temperature} + ${warmth}`);
     assert.equal(result.death, null);
   }
@@ -368,7 +365,7 @@ test("restart and end take a map run ended in death as one in progress", () => {
 test("the body step reports a loss only when the character is chilled or starving after it", () => {
   // decision: D-71 "Outside combat a game minute takes effect in this order"
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger"
-  // Worked by hand: Las cools the body by 0.024 °C and satiety falls by 0.6 in a minute.
+  // Worked by hand: Skraj lasu cools the body by 0.024 °C and satiety falls by 0.6 in a minute.
   const cases = [
     [body(37, 100, 100), false, "warm and fed"],
     [body(35.02, 100, 100), true, "35.02 − 0.024 = 34.996, below 35.0"],
@@ -379,14 +376,14 @@ test("the body step reports a loss only when the character is chilled or starvin
     [body(34, 50, 0.2), true, "chilled to death in this minute"],
   ];
   for (const [before, lost, why] of cases) {
-    assert.equal(bodyMinute(before, 0, forest).lostHealth, lost, why);
+    assert.equal(bodyMinute(before, 0, edge).lostHealth, lost, why);
   }
 });
 
 test("the body step names the cause of its loss from the same reading: cold, hunger, both, or none", () => {
   // decision: D-71 "Outside combat a game minute takes effect in this order"
   // decision: D-60 "Outside combat, a character loses health in each game minute in which it is chilled — its body temperature below the threshold of chill — and loses it again, apart, in each game minute in which it is starving — its satiety below the threshold of hunger"
-  // Worked by hand as in the case above: Las cools by 0.024 °C and satiety falls by 0.6 in a minute.
+  // Worked by hand as in the case above: Skraj lasu cools by 0.024 °C and satiety falls by 0.6 in a minute.
   const cases = [
     [body(37, 100, 100), null, "warm and fed"],
     [body(35.02, 100, 100), "cold", "35.02 − 0.024 = 34.996, below 35.0"],
@@ -396,7 +393,7 @@ test("the body step names the cause of its loss from the same reading: cold, hun
     [body(37, 30.5, 0.2), "hunger", "starved to death in this minute"],
   ];
   for (const [before, cause, why] of cases) {
-    assert.equal(bodyMinute(before, 0, forest).healthLoss, cause, why);
+    assert.equal(bodyMinute(before, 0, edge).healthLoss, cause, why);
   }
 });
 
@@ -404,7 +401,7 @@ test("the body step names the cause of its loss from the same reading: cold, hun
 // outside combat a game minute whose satiety after its fall of 0.6 is 60 or above gives back 0.5,
 // not above the cap.
 
-/** A game sent to Las with the program, its run's fields replaced at minute 0. */
+/** A game sent to Skraj lasu with the program, its run's fields replaced at minute 0. */
 function sentWith(fields, program = EXPLORING) {
   const state = sent(program);
   return { ...state, run: { ...state.run, ...fields } };
@@ -471,7 +468,7 @@ test("nature energy above its cap of 100 is raised by no game minute", () => {
 });
 
 // Invariant nature-energy-range: from a start within its cap in the data, 100, the mage's nature
-// energy lies between 0 and that cap at every game minute. Two map runs on Las are read minute by
+// energy lies between 0 and that cap at every game minute. Two map runs on Skraj lasu are read minute by
 // minute: one well fed from a full energy, where every game minute gives energy back at the cap, and
 // one hungry, lighting a stick as long as it can, so that its energy reaches 0 and the program goes
 // on picking.
@@ -544,41 +541,41 @@ test("nature energy stays between 0 and its cap of 100 at every game minute", ()
 });
 
 // The minutes each need lasts (D-337). Each expected number is worked out by hand from the numbers
-// of D-387 and D-388: Las cools the body by 0.002 × (37 − 25) = 0.024 °C a minute, Las — głębiej by
-// 0.002 × (37 − 7) = 0.06 °C, satiety falls by 0.6 a minute, chilled is below 35.0 °C and starving
-// below 30.
+// of D-387, D-388 and D-398: Skraj lasu cools the body by 0.024 °C a minute, Las, at −1 °C, by
+// 0.0004 × 21 + 0.00004 × 21² = 0.02604 °C, satiety falls by 0.6 a minute, chilled is below 35.0 °C and
+// starving below 30.
 
-const { forestDeep } = MAPS;
-/** A map as warm as the body's start: it never cools the body. */
-const warm = { ...forest, ambientTemperature: 37 };
+const { forest } = MAPS;
+/** A map as warm as the body's start, above the 20 °C from which no map cools it. */
+const warm = { ...edge, ambientTemperature: 37 };
 
-test("from the starting temperature a body lasts 83 game minutes on Las and 33 on Las — głębiej before it is chilled", () => {
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+test("from the starting temperature a body lasts 83 game minutes on Skraj lasu and 76 on Las before it is chilled", () => {
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
-  // Las: the 83rd minute ends at 37 − 83 × 0.024 = 35.008 °C, the 84th at 34.984 °C.
-  // Las — głębiej: the 33rd ends at 37 − 33 × 0.06 = 35.02 °C, the 34th at 34.96 °C.
-  assert.equal(minutesUntilChilled(body(37, 100, 100), forest), 83);
-  assert.equal(minutesUntilChilled(body(37, 100, 100), forestDeep), 33);
+  // Skraj lasu: the 83rd minute ends at 37 − 83 × 0.024 = 35.008 °C, the 84th at 34.984 °C.
+  // Las: the 76th ends at 37 − 76 × 0.02604 = 35.02096 °C, the 77th at 34.99492 °C.
+  assert.equal(minutesUntilChilled(body(37, 100, 100), edge), 83);
+  assert.equal(minutesUntilChilled(body(37, 100, 100), forest), 76);
 });
 
-test("from 36.9 °C a body lasts 79 game minutes on Las, the whole minutes of 79.2", () => {
+test("from 36.9 °C a body lasts 79 game minutes on Skraj lasu, the whole minutes of 79.2", () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // (36.9 − 35) / 0.024 = 79.17: the 79th minute ends at 36.9 − 1.896 = 35.004 °C, the 80th at
   // 34.98 °C.
-  assert.equal(minutesUntilChilled(body(36.9, 100, 100), forest), 79);
+  assert.equal(minutesUntilChilled(body(36.9, 100, 100), edge), 79);
 });
 
 test("a body at exactly 35.0 °C is not chilled but lasts no minute, and a chilled body lasts none either", () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // 35.0 − 0.024 = 34.976 °C, below the threshold in the first minute.
-  assert.equal(minutesUntilChilled(body(35, 100, 100), forest), 0);
-  assert.equal(minutesUntilChilled(body(34, 100, 100), forest), 0);
+  assert.equal(minutesUntilChilled(body(35, 100, 100), edge), 0);
+  assert.equal(minutesUntilChilled(body(34, 100, 100), edge), 0);
 });
 
 test("a map that does not cool the body below the threshold gives no minutes until chilled", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-337 "The note under temperature reads the first of these that holds"
   // Ambient 37 °C: no cooling at all, the body keeps the temperature it has.
   assert.equal(minutesUntilChilled(body(37, 100, 100), warm), null);
@@ -589,25 +586,25 @@ test("from full satiety a body lasts 116 game minutes before it starves, from 82
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // 100 − 116 × 0.6 = 30.4, the 117th minute ends at 29.8 (below 30);
   // 82 − 86 × 0.6 = 30.4, the 87th minute ends at 29.8.
-  assert.equal(minutesUntilStarving(body(37, 100, 100), forest), 116);
-  assert.equal(minutesUntilStarving(body(37, 82, 100), forest), 86);
+  assert.equal(minutesUntilStarving(body(37, 100, 100), edge), 116);
+  assert.equal(minutesUntilStarving(body(37, 82, 100), edge), 86);
 });
 
 test("satiety lasts the same on a map of another ambient temperature", () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
-  assert.equal(minutesUntilStarving(body(37, 100, 100), forestDeep), 116);
+  assert.equal(minutesUntilStarving(body(37, 100, 100), forest), 116);
 });
 
 test("satiety that falls to exactly 30 is not starving, and one below 30 lasts no minute", () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // 30.6 − 0.6 = 30 exactly: not starving; the next minute ends at 29.4.
-  assert.equal(minutesUntilStarving(body(37, 30.6, 100), forest), 1);
+  assert.equal(minutesUntilStarving(body(37, 30.6, 100), edge), 1);
   // 30 − 0.6 = 29.4 and 29.9 − 0.6 = 29.3: starving in the first minute.
-  assert.equal(minutesUntilStarving(body(37, 30, 100), forest), 0);
-  assert.equal(minutesUntilStarving(body(37, 29.9, 100), forest), 0);
+  assert.equal(minutesUntilStarving(body(37, 30, 100), edge), 0);
+  assert.equal(minutesUntilStarving(body(37, 29.9, 100), edge), 0);
 });
 
-/** The run of a game sent to Las, its body replaced and its fields set. */
+/** The run of a game sent to Skraj lasu, its body replaced and its fields set. */
 function noteRun(runBody, fields = {}) {
   const { run } = sent();
   return { ...run, body: runBody, ...fields };
@@ -616,11 +613,11 @@ function noteRun(runBody, fields = {}) {
 test("the notes at minute zero read the minutes of both needs", () => {
   // decision: D-337 "The note under temperature reads the first of these that holds"
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
-  assert.deepEqual(needNotes(noteRun(body(37, 100, 100)), forest), {
+  assert.deepEqual(needNotes(noteRun(body(37, 100, 100)), edge), {
     temperature: { kind: "minutes", minutes: 83 },
     satiety: { kind: "minutes", minutes: 116 },
   });
-  assert.deepEqual(needNotes(noteRun(body(36.9, 82, 100)), forest), {
+  assert.deepEqual(needNotes(noteRun(body(36.9, 82, 100)), edge), {
     temperature: { kind: "minutes", minutes: 79 },
     satiety: { kind: "minutes", minutes: 86 },
   });
@@ -629,7 +626,7 @@ test("the notes at minute zero read the minutes of both needs", () => {
 test("the note of temperature reads chilled below 35.0 °C and minutes at 35.0 °C", () => {
   // decision: D-337 "The note under temperature reads the first of these that holds"
   const at = (temperature) =>
-    needNotes(noteRun(body(temperature, 100, 100)), forest).temperature;
+    needNotes(noteRun(body(temperature, 100, 100)), edge).temperature;
   assert.deepEqual(at(35), { kind: "minutes", minutes: 0 });
   assert.deepEqual(at(34.99), { kind: "chilled" });
 });
@@ -637,7 +634,7 @@ test("the note of temperature reads chilled below 35.0 °C and minutes at 35.0 �
 test("the note of satiety reads starving below 30 and minutes at 30", () => {
   // decision: D-337 "The note under temperature reads the first of these that holds"
   const at = (satiety) =>
-    needNotes(noteRun(body(37, satiety, 100)), forest).satiety;
+    needNotes(noteRun(body(37, satiety, 100)), edge).satiety;
   assert.deepEqual(at(30), { kind: "minutes", minutes: 0 });
   assert.deepEqual(at(29.99), { kind: "starving" });
 });
@@ -648,7 +645,7 @@ test("a stick or a campfire burning on the character's tile gives by fire", () =
   const stick = { item: "stick", at, minutesLeft: 3 };
   const campfire = { at, minutesLeft: 40 };
   for (const fields of [{ burningItems: [stick] }, { campfires: [campfire] }]) {
-    const notes = needNotes(noteRun(body(36.5, 100, 100), fields), forest);
+    const notes = needNotes(noteRun(body(36.5, 100, 100), fields), edge);
     assert.deepEqual(notes.temperature, { kind: "fire" });
     assert.deepEqual(notes.satiety, { kind: "minutes", minutes: 116 });
   }
@@ -670,7 +667,7 @@ test("what does not warm the character's tile gives minutes, not fire", () => {
     ],
   ];
   for (const [why, fields] of cases) {
-    const notes = needNotes(noteRun(body(37, 100, 100), fields), forest);
+    const notes = needNotes(noteRun(body(37, 100, 100), fields), edge);
     assert.deepEqual(notes.temperature, { kind: "minutes", minutes: 83 }, why);
   }
 });
@@ -680,14 +677,14 @@ test("a chilled body by the fire still reads chilled", () => {
   const at = noteRun(body(37, 100, 100)).character.at;
   const notes = needNotes(
     noteRun(body(34.5, 100, 100), { campfires: [{ at, minutesLeft: 40 }] }),
-    forest,
+    edge,
   );
   assert.deepEqual(notes.temperature, { kind: "chilled" });
 });
 
 test("a map at the body's starting temperature gives not cooling, and fire is read before it", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-337 "The note under temperature reads the first of these that holds"
   const at = noteRun(body(37, 100, 100)).character.at;
   assert.deepEqual(needNotes(noteRun(body(37, 100, 100)), warm).temperature, {
@@ -709,8 +706,8 @@ test("the notes read the run they are given and change none of its values", () =
     burningItems: [{ item: "stick", at, minutesLeft: 3 }],
   });
   const before = structuredClone(run);
-  needNotes(deepFreeze(run), forest);
-  minutesUntilChilled(run.body, forest);
-  minutesUntilStarving(run.body, forest);
+  needNotes(deepFreeze(run), edge);
+  minutesUntilChilled(run.body, edge);
+  minutesUntilStarving(run.body, edge);
   assert.deepEqual(run, before);
 });
