@@ -5,7 +5,7 @@
 // built as the game view builds it, with a real state of the screen Przejście. Every comparison is of
 // plain data or of a handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
@@ -357,5 +357,73 @@ test("the end-of-run window closes the window of the map and takes the focus, an
     assert.equal(game.window(), null);
     assert.deepEqual(marked(game.small()), []);
     await game.open();
+  });
+});
+
+/** An address of the page that a case follows to another screen, as a link or „wstecz” changes it. */
+function fakeAddress(start) {
+  const listeners = new Set();
+  let hash = start;
+  const address = {
+    hash: () => hash,
+    go(next) {
+      hash = next;
+    },
+    replace(next) {
+      hash = next;
+    },
+    reload: noop,
+    onChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    follow(next) {
+      address.go(next);
+      for (const listener of listeners) listener();
+    },
+  };
+  return address;
+}
+
+// Catches a game that hides the screen of the map run and does not tell it that the player has left:
+// the window stands over the page, not in the screen, so it would stay over the next screen.
+test("in the game the window goes when the address leads to another screen, and the way back opens none", async () => {
+  // decision: D-1100 "The window closes by „✕”, by Escape, by a second press of „Powiększ” and by a click outside it, which acts where it lands, and it closes too when the player leaves the screen of the map run"
+  await withPage(async ({ root, document, window }) => {
+    setWidth(window, 1300);
+    mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+    try {
+      const { createGameView } =
+        await import("../../dist/browser/view/game-view.js");
+      const address = fakeAddress("#/postac/1/przejscie");
+      const view = await inAct(() =>
+        createGameView({
+          client: { saveGame: () => new Promise(noop) },
+          state: pausedRun(),
+          revision: 1,
+          address,
+          entry: "address",
+          onScreen: noop,
+          onConflict: noop,
+          onOutdated: noop,
+          onSignedOut: noop,
+        }),
+      );
+      root.append(view.element);
+      const opener = [...root.querySelectorAll("button")].find(
+        (button) => button.textContent === "Powiększ",
+      );
+      const window = () => document.querySelector('[role="dialog"].map-window');
+      await inAct(() => press(opener));
+      assert.ok(window(), "precondition: the window stands");
+
+      await inAct(() => address.follow("#/"));
+      assert.equal(window(), null);
+      await inAct(() => address.follow("#/postac/1/przejscie"));
+      assert.equal(window(), null);
+      await inAct(() => view.dispose());
+    } finally {
+      mock.timers.reset();
+    }
   });
 });

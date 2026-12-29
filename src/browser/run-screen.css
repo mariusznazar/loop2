@@ -1595,9 +1595,9 @@
 }
 
 /*
- * The phone layout has no window of the large map (D-1100): the drawing takes the width of its card,
- * in its proportions, up to the height at which it stands whole in the window of the browser with the
- * line of a tile under it and the bar of the tabs, which sticks to the top, over it.
+ * The phone layout (D-396) has no window of the large map (D-1100): the drawing takes the width of its
+ * card, in its proportions, up to the height at which it stands whole in the window of the browser with
+ * the line of a tile under it and the bar of the tabs, which sticks to the top, over it.
  */
 @media (width < 1280px) {
   .world-drawing .terrain-drawing {
