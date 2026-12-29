@@ -1125,6 +1125,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["rekindleFurnace", "fire"],
       ["dismantleCampfire", "fire"],
       ["eat", "food"],
+      ["cookDish", "food"],
+      ["cookPot", "food"],
       ["strike", "combat"],
       ["throwWeapon", "combat"],
       ["kick", "combat"],
@@ -2286,6 +2288,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkToCampfire",
     "walkToFurnace",
     "drop",
+    "cookDish",
+    "cookPot",
     "equip",
   ]);
 });
@@ -2808,9 +2812,10 @@ const ROWS = [
     items: [],
   },
   {
-    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, and the two dishes.
+    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes
+    // and the two cookings „Ugotuj” and „Ugotuj garnek” (D-1020).
     event: { kind: "met", archetype: "cook" },
-    actions: ["lanternCampfire"],
+    actions: ["lanternCampfire", "cookDish", "cookPot"],
     conditions: [],
     items: ["berrySoup", "mossBrew", "lantern"],
   },

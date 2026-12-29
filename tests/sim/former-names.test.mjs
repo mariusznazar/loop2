@@ -52,6 +52,8 @@ const REGISTER = {
     "lanternCampfire",
     "feedCampfire",
     "eat",
+    "cookDish",
+    "cookPot",
     "tend",
     "strike",
     "kick",

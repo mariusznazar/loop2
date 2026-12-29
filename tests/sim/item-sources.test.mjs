@@ -10,6 +10,8 @@ const SOURCES = {
   chip: "gathers",
   split: "gathers",
   craft: "makes",
+  cookDish: "makes",
+  cookPot: "makes",
   equip: "putsBack",
   dismantleCampfire: "returns",
   reforge: "returns",

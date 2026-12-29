@@ -496,6 +496,8 @@ export function checkAction(
     case "feedFurnace":
     case "reforge":
     case "eat":
+    case "cookDish":
+    case "cookPot":
     case "craft":
     case "tend":
     case "pressure":
