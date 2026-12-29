@@ -24,8 +24,14 @@ export const BALANCE = {
     startTemperature: 37.0,
     startSatiety: 100,
     startHealth: 100,
-    /** Degrees Celsius lost a minute for each degree the ambient temperature lies below the start. */
-    coolingPerDegreeBelow: 0.002,
+    /** The body cools only on a map whose ambient temperature lies below this one, in degrees Celsius. */
+    coolsBelow: 20,
+    /**
+     * Degrees Celsius lost a minute for each degree the ambient temperature lies below `coolsBelow`,
+     * and for the square of those degrees, so that each further degree of cold counts for more.
+     */
+    coolingPerDegreeBelow: 0.0004,
+    coolingPerSquaredDegreeBelow: 0.00004,
     /**
      * The most of that cooling, in whole percents, that worn clothing and armour and a warm meal
      * take away together, however much is worn; below 100, so such a body cools wherever a bare

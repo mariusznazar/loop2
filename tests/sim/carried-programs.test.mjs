@@ -256,6 +256,16 @@ test("a gone trip position keeps its count, and two of one name in a list become
   assert.equal(loaded(carried).ok, true);
 });
 
+test("a gone trip position named as an item's identifier stays apart from that item", () => {
+  // decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version: it holds its former name alone, in the trip plan with its count"
+  const take = [
+    { item: "stick", count: 1 },
+    { gone: "stick", count: 2 },
+  ];
+  const [saved] = carriedOne(program({ take })).programs;
+  assert.deepEqual(saved.program.tripPlan.take, take);
+});
+
 test("a program that cannot be kept is lost by its name and the others stay", () => {
   // decision: D-547 "An element that can be given no such name, and an item of the trip plan with a count that cannot be read, cost their program, which is lost and named (D-96)."
   let deep = ALWAYS;

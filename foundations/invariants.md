@@ -329,15 +329,14 @@ namespace declarations.
 
 ## icon-credits
 
-For each SVG icon file directly in `assets/icons/` other than the product's own drawings
-`split-rock.svg` and `whetstone.svg`, the game's section of credits holds a credit that names the
-icon's title as its page on game-icons.net gives it, the icon's author, that page and the licence CC
-BY 3.0, and says how the icon file differs from its source.
+For each SVG icon file directly in `assets/icons/` that comes from game-icons.net, the game's section
+of credits holds a credit that names the icon's title as its page on game-icons.net gives it, the
+icon's author, that page and the licence CC BY 3.0, and says how the icon file differs from its source.
 
 - **Method:** test
-- **Rests on:** game-icons-licence · game-icons-wood-stick-title · game-icons-berry-bush-title · game-icons-fern-title · game-icons-flax-title · game-icons-campfire-title · game-icons-binoculars-title · game-icons-hiking-title · game-icons-direction-sign-title · game-icons-grab-title · game-icons-claw-hammer-title · game-icons-match-tip-title · game-icons-logging-title · game-icons-meal-title · game-icons-deadly-strike-title · game-icons-boot-kick-title · game-icons-dodge-title · game-icons-wood-pile-title · game-icons-wolf-head-title · game-icons-bear-head-title · game-icons-bandage-roll-title · game-icons-first-aid-kit-title · game-icons-cultist-title · game-icons-magnifying-glass-title · game-icons-gloves-title · game-icons-rock-title · game-icons-rope-coil-title · game-icons-wood-club-title · game-icons-fox-head-title · game-icons-auto-repair-title · game-icons-heat-haze-title · game-icons-spark-spirit-title · game-icons-wind-slap-title · game-icons-whirlwind-title · game-icons-radar-sweep-title · game-icons-glowing-hands-title · game-icons-berries-bowl-title · game-icons-mushrooms-title · game-icons-log-title · game-icons-primitive-torch-title · game-icons-herbs-bundle-title · game-icons-arm-bandage-title · game-icons-animal-hide-title · game-icons-saber-tooth-title · game-icons-plain-dagger-title · game-icons-stone-spear-title · game-icons-bone-knife-title · game-icons-winter-hat-title · game-icons-poncho-title · game-icons-leather-vest-title · game-icons-fur-shirt-title · game-icons-trousers-title · game-icons-tribal-shield-title · game-icons-paw-title · game-icons-hatchet-title · game-icons-trash-can-title · game-icons-knapsack-title · game-icons-padlock-title · game-icons-anvil-title · game-icons-flint-spark-title · game-icons-sparkles-title · game-icons-stone-wheel-title · game-icons-sewing-needle-title · game-icons-burning-embers-title · game-icons-frozen-orb-title · game-icons-crowbar-title · game-icons-foot-trip-title · game-icons-anvil-impact-title · game-icons-thrown-knife-title · game-icons-magnet-title · game-icons-candle-flame-title · game-icons-flaming-arrow-title · game-icons-ice-spear-title · game-icons-sun-title · game-icons-ore-title · game-icons-mining-title · game-icons-edge-crack-title · game-icons-character-title · game-icons-furnace-title · game-icons-broadsword-title · game-icons-breastplate-title · game-icons-war-pick-title · game-icons-chef-toque-title · game-icons-lantern-flame-title · game-icons-camp-cooking-pot-title · game-icons-cauldron-title · game-icons-teapot-leaves-title
+- **Rests on:** game-icons-licence · game-icons-magnifying-glass-title · game-icons-padlock-title · game-icons-character-title
 - **Derives from:** D-27
-- **Part:** browser-view · simulation
+- **Part:** browser-view
 - **Violated:** no
 
 ## loop2-container-icons
@@ -407,7 +406,7 @@ whatever their amounts, at every game minute, whatever programs they run under.
 
 ## eslint-source-rules
 
-Every TypeScript and JavaScript file of browser-view, simulation, account-server, build-tools, balance-tools and deployment, according to the part map, and every JavaScript file under `.claude/hooks/`, `.claude/skills/loop2-play/` and `.agents/skills/loop2-play/`, receives from `eslint.config.mjs` the rules of the sets @eslint/js and typescript-eslint publish and neither breaks a rule that configuration applies nor carries an inline configuration comment, as ESLint 10.12.0 reports them at error or warning, whatever bulk-suppressions file stands in the repository.
+Every TypeScript and JavaScript file of browser-view, simulation, account-server, build-tools, balance-tools and deployment, according to the part map, and every JavaScript file under `.claude/hooks/`, `.claude/skills/loop2-play/`, `.agents/skills/loop2-play/`, `.claude/skills/loop2-scene-art/` and `.agents/skills/loop2-scene-art/`, receives from `eslint.config.mjs` the rules of the sets @eslint/js and typescript-eslint publish and neither breaks a rule that configuration applies nor carries an inline configuration comment, as ESLint 10.12.0 reports them at error or warning, whatever bulk-suppressions file stands in the repository.
 
 - **Method:** test
 - **Rests on:** eslint-recommended-rules · typescript-eslint-typechecked-rules
@@ -422,7 +421,7 @@ No `.py` or `.pyi` file Ruff 0.17.1 finds under `ruff.toml` breaks a rule that f
 - **Method:** test
 - **Rests on:** ruff-default-rules
 - **Derives from:** D-30
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow · test-helpers
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow · test-helpers
 - **Violated:** no
 
 ## shellcheck-source-rules
@@ -452,7 +451,7 @@ Every `.py` and `.pyi` file Ruff 0.17.1 finds under `ruff.toml` stands as `ruff 
 - **Method:** test
 - **Rests on:** none
 - **Derives from:** D-433
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow · test-helpers
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow · test-helpers
 - **Violated:** no
 
 ## shfmt-source-format
@@ -497,7 +496,7 @@ In the stylesheets of the part browser-view, `outline` and the `outline-*` prope
 
 ## design-token-contrast
 
-In `src/browser/tokens.css`, each of `text-strong`, `text`, `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery`, `player-change` and `running` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running` and against the background of a bracket of a condition, the role of that background D-40 gives, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`, `on-accent` has at least 4.5:1 against `accent` and against `selected`, `control-border` has at least 3:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, `focus` has at least 3:1 against each of those five backgrounds and against the background of a bracket of a condition, the frame of a bracket of a condition, the role of the frames in a bracket D-40 gives, has at least 3:1 against the background of a bracket of a condition, against `highlight` and against `panel`, `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed` has at least 3:1 against `tile-hidden`, `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1 against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `text-secondary`, the knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each of `chill-zone`, `safe-zone` and `danger`, and `accent`, `positive` and `text-secondary`, each mixed with `panel` at the share that file gives the frame and the icon of the circle of a map the search of the screen Mapy does not find, each sRGB channel of the mix being that share of the channel of the role and the rest of the channel of `panel` with no rounding, have at least 4.5:1 against `panel`, each ratio computed from the values of those roles as WCAG 2.2 defines the contrast ratio.
+In `src/browser/tokens.css`, each of `text-strong`, `text`, `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery`, `player-change` and `running` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running` and against the background of a bracket of a condition, the role of that background D-40 gives, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`, `on-accent` has at least 4.5:1 against `accent` and against `selected`, `control-border` has at least 3:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, `focus` has at least 3:1 against each of those five backgrounds and against the background of a bracket of a condition, the frame of a bracket of a condition, the role of the frames in a bracket D-40 gives, has at least 3:1 against the background of a bracket of a condition, against `highlight` and against `panel`, `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed` has at least 3:1 against `tile-hidden`, `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1 against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `text-secondary`, the knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each of `chill-zone`, `safe-zone` and `danger`, `discovery`, the frame of the plaque of a discovery, has at least 3:1 against each of `plate-move`, `plate-fire`, `plate-combat`, `plate-crafting` and `plate-spells`, the plates that fill the plaque, and `accent`, `positive` and `text-secondary`, each mixed with `panel` at the share that file gives the frame and the icon of the circle of a map the search of the screen Mapy does not find, each sRGB channel of the mix being that share of the channel of the role and the rest of the channel of `panel` with no rounding, have at least 4.5:1 against `panel`, each ratio computed from the values of those roles as WCAG 2.2 defines the contrast ratio.
 
 - **Method:** test
 - **Rests on:** wcag-text-contrast · wcag-non-text-contrast · wcag-contrast-ratio
@@ -969,7 +968,7 @@ The account server hands no account message to the mail service once 30 account 
 
 The Compose file of loop2 gives the `app` service, for the messages it sends to players, a sender address under `mariusznazar.com` (`LOOP2_MAIL_FROM`) and the SMTP server `outsider.mikr.us` (`LOOP2_SMTP_HOST`).
 
-- **Method:** review
+- **Method:** test
 - **Rests on:** mikrus-outsider-mail
 - **Derives from:** D-153
 - **Part:** account-server · deployment
@@ -1242,7 +1241,7 @@ Under `tests/` only `tests/view/page-document.mjs` loads jsdom or happy-dom, a t
 - **Method:** test
 - **Rests on:** none
 - **Derives from:** D-268
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow
 - **Violated:** no
 
 ## sprite-file-content
@@ -1573,7 +1572,7 @@ Each `.mjs` file directly in `scripts/`, in a copy of the repository's files it 
 - **Rests on:** none
 - **Derives from:** D-537
 - **Part:** build-tools
-- **Violated:** yes
+- **Violated:** no
 
 ## python-script-rules
 
@@ -1583,7 +1582,7 @@ Each Python script in `scripts/`, run with `-B` in a copy of the repository's fi
 - **Rests on:** none
 - **Derives from:** D-538
 - **Part:** build-tools
-- **Violated:** yes
+- **Violated:** no
 
 ## craftsman-first-maps
 

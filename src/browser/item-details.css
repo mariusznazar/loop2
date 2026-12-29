@@ -3,9 +3,7 @@
  * of the item in the chest where the card gives one, the plaque „nowe” where the thing is new, then the description,
  * the numbers of a piece, the pairs of the facts and the closing sentence. The part draws the content only; the
  * window or the sheet around it stands in the stylesheet of the screen that shows
- * it. Every value of appearance is read from tokens.css by var(--…) (D-43). The icon is a mask in the colour
- * of the name beside it, as every icon of the view is (D-43).
- */
+ * it. Every value of appearance is read from tokens.css by var(--…) (D-43). */
 
 .item-details-head {
   display: flex;
@@ -13,7 +11,7 @@
   gap: var(--space-m);
 }
 
-/* The square of the icon, 40 px in all: the frame and the padding of its own are counted inside the size, so the icon in it is 28 px. */
+/* The square of the icon, 40 px in all: the frame and the padding of its own are counted inside the size, so the icon in it is 32 px and the plate of an action fills it to the frame (D-291). */
 .item-details-icon {
   box-sizing: border-box;
   flex: none;
@@ -25,13 +23,9 @@
   background-color: var(--highlight);
 }
 
-.item-details-picture {
+.item-details-icon .game-icon {
   display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--text-strong);
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
+  margin: 0;
 }
 
 /* The name and the plaque „nowe” beside it on one line, the plaque wrapping under the name only when the name is long. */

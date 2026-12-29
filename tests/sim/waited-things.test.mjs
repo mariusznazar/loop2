@@ -267,7 +267,7 @@ const cookDish = (item) => rule({ kind: "cookDish", item });
 const cookPot = (item) => rule({ kind: "cookPot", item });
 
 // Catches the ingredients of a cooking left out of the camp's use, or counted for a character that cannot cook.
-test("the camp uses the pieces that „Ugotuj” and „Ugotuj garnek” of a cook take from the chest", () => {
+test("the camp uses the pieces that „Ugotuj” and „Ugotuj w garnku” of a cook take from the chest", () => {
   // decision: D-244 "The camp uses a thing that a rule of a character at the camp takes from the chest or wears out"
   const pot = { cooking: { bigPot: 1 } };
   const rows = [
@@ -294,7 +294,7 @@ test("the camp uses the pieces that „Ugotuj” and „Ugotuj garnek” of a co
 
 // Catches a dish cooked at the camp said to be made by nobody, or made by one who cannot cook it.
 test("a cook whose camp program cooks a waited dish makes it", () => {
-  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj garnek” of it that the character can carry out"
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj w garnku” of it that the character can carry out"
   const take = [entry("berrySoup", 1), entry("mossBrew", 1)];
   const state = team([
     { loop: waiting({ take }) },
@@ -321,7 +321,7 @@ test("a cook whose camp program cooks a waited dish makes it", () => {
 
 // Catches any rule that names the thing, or any rule of making, taken for the making of the thing.
 test("a character at the camp makes a thing only by the rule that makes that very thing", () => {
-  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj garnek” of it that the character can carry out"
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz”, „Ugotuj” or „Ugotuj w garnku” of it that the character can carry out"
   const take = [entry("stick", 2), entry("berry", 10)];
   const rules = [
     eat("berry"),

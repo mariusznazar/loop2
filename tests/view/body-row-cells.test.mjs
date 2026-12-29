@@ -27,14 +27,14 @@ import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 
 /** What the world area gives the row besides the run, at a reading with no blow: no events, 1×, going. */
 const STILL = { events: [], pace: 1, standing: "going" };
 const entry = (item, count) => ({ item, count });
 const PLAN = { take: [entry("stick", 5)], bring: [entry("stick", 3)] };
 
-/** A map run of the character „Ala” on Las under the given trip plan, a chest of ten sticks. */
+/** A map run of the character „Ala” on Skraj lasu under the given trip plan, a chest of ten sticks. */
 function sent(tripPlan = PLAN, practice = true) {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   if (practice) {
@@ -440,11 +440,11 @@ test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker a
 });
 
 // Catches a frame of the temperature cell that does not follow what acts on the character: amber at a
-// fire on its tile, at 37,0 °C too, where the temperature cannot rise; bluish away from fire on Las,
-// colder than the body; and a frame of another cell taking either colour.
+// fire on its tile, at 37,0 °C too, where the temperature cannot rise; bluish away from fire on
+// Skraj lasu, which cools the body; and a frame of another cell taking either colour.
 test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body", async () => {
-  // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
-  // decision: D-509 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` while nothing warms the character and its map is colder than its body"
+  // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map cools the body (D-58)"
+  // decision: D-509 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` while nothing warms the character and its map cools the body"
   await withPage(async ({ document }) => {
     const base = sent();
     assert.equal(base.run.body.temperature, 37, "precondition: 37,0 °C");
@@ -466,7 +466,7 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
       PLAIN,
       PLAIN,
     ]);
-    // The fire gone, Las at 25 °C cools the body.
+    // The fire gone, Skraj lasu at 0 °C cools the body.
     await show(base);
     assert.deepEqual(frames(container), [
       "var(--chill-zone)",
@@ -479,7 +479,7 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
 
 // Catches a note in the same line as its value (D-337 rejects it), a note under health or nature
 // energy, notes missing at game minute zero before anything is discovered (D-125), or minutes that
-// differ from the game's: on Las from the starting body (37 °C, 100 %) the 83rd minute ends at
+// differ from the game's: on Skraj lasu from the starting body (37 °C, 100 %) the 83rd minute ends at
 // 37 − 83 × 0.024 = 35.008 °C and the 116th at 100 − 116 × 0.6 = 30.4 %, worked out by hand as in
 // tests/sim/body.test.mjs.
 test("the body row stands in cells with the minutes of the needs under temperature and satiety from game minute zero, none under health and nature energy", async () => {
@@ -563,8 +563,8 @@ test("by a fire the note under temperature reads „przy ogniu”, and the notes
 
 // Catches notes, bars and the frame dropped after the end of a map run (D-337): after a death the
 // notes read the state at the stopped minute — „marznie” after a death of cold, „głoduje” after one of
-// hunger —, the frame stays bluish on Las and the health bar stands empty; after a completion the
-// minutes of the body at game minute 480.
+// hunger —, the frame stays bluish on Skraj lasu and the health bar stands empty; after a completion
+// the minutes of the body at game minute 480.
 test("the notes, the bars and the frame stand after the end of a map run, on the state at the stopped minute", async () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile"

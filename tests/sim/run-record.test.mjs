@@ -1,7 +1,7 @@
 // The record a manual map run keeps for its end (D-135, D-368,
 // D-212): the longest streak it reached, its game minutes by what the character was doing, and what
 // the character entered with. Expectations are written out by hand from the data and the decisions:
-// the cooling of Las (streak.test.mjs: no loss through game minute 83, the first chilled one is 84),
+// the cooling of Skraj lasu (streak.test.mjs: no loss through game minute 83, the first chilled one is 84),
 // the explore duration of 20 game minutes (data/actions.ts), the 5 game minutes of a fight
 // (data/balance.ts, combatMinutes; D-71), and the items in the order of data/items.ts.
 import assert from "node:assert/strict";
@@ -166,21 +166,19 @@ test("the game minute of a completion counts like any other, on counts the map r
 test("the longest streak stays after the streak falls to 0 in the cold, and the same whichever way the span is split", () => {
   // decision: D-135 "A manual map run keeps the longest streak it reached"
   // decision: D-369 "A manual map run keeps, in the map run of the game state and so in the saved game state"
-  // No loss through game minute 83, so the streak is 83 there; game minute 84 is chilled.
-  const whole = advanceMinutes(sentWith(EXPLORING), 90).state;
+  // On Skraj lasu, at 0 °C, no loss through game minute 83, so the streak is 83 there; game minute 84 is chilled.
+  const onEdge = () => sentWith(EXPLORING, { mapId: "forestEdge" });
+  const whole = advanceMinutes(onEdge(), 90).state;
   assert.equal(whole.run.streak, 0);
   assert.equal(whole.run.longestStreak, 83);
-  let split = sentWith(EXPLORING);
+  let split = onEdge();
   for (let minute = 0; minute < 90; minute += 1)
     split = advanceMinutes(split, 1).state;
   assert.deepEqual(recordOf(split.run), recordOf(whole.run));
-  const halves = advanceMinutes(
-    advanceMinutes(sentWith(EXPLORING), 83).state,
-    7,
-  );
+  const halves = advanceMinutes(advanceMinutes(onEdge(), 83).state, 7);
   assert.deepEqual(recordOf(halves.state.run), recordOf(whole.run));
   assert.equal(
-    advanceMinutes(sentWith(EXPLORING), 83).state.run.longestStreak,
+    advanceMinutes(onEdge(), 83).state.run.longestStreak,
     83,
     "the streak at its greatest is the longest",
   );
@@ -258,7 +256,7 @@ test("the minutes of a fight count to the fight, the minute of the attack to wha
   });
   assert.equal(seen.attackedAt, 214);
   assert.equal(run.minute, 219);
-  assert.equal(run.longestStreak, 33);
+  assert.equal(run.longestStreak, 53);
   assert.equal(run.longestStreak, seen.longest);
 });
 

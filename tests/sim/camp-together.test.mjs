@@ -26,7 +26,7 @@ import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
 
 const MIN = 60_000;
-/** A map run started at this moment with the empty program dies of cold in game minute 243. */
+/** A map run started at this moment with the empty program dies of cold in game minute 239. */
 const S = 1_760_000_800_000;
 const FAR = S + 100_000 * MIN;
 
@@ -256,7 +256,7 @@ test("the character of a manual map run does nothing at the camp until the playe
     send(state, { mapId: "forest", characterId: 1 }, S).state,
     1,
   ).state;
-  const ended = advanceMinutes({ ...going, paused: false }, 243).state;
+  const ended = advanceMinutes({ ...going, paused: false }, 239).state;
   assert.equal(mapRunEnded(going.run), false, "precondition: going");
   assert.equal(mapRunEnded(ended.run), true, "precondition: ended");
   for (const run of [going, { ...going, paused: true }, ended])

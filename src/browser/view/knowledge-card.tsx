@@ -22,6 +22,7 @@ import {
 } from "./knowledge-card-facts.js";
 import { BASE_NUMBERS_SENTENCE } from "./knowledge-facts.js";
 import { ThingDetails } from "./item-details.js";
+import { actionLook, type IconLook } from "./icon-look.js";
 
 /** The thing a card shows: an action, an item, the campfire, the furnace or a creature, by its identifier in the data. */
 export type CardThing =
@@ -41,7 +42,7 @@ export type KnowledgeCardProps = {
 
 /** The values a card draws, taken from the data of the thing's kind. */
 type CardValues = {
-  icon: string;
+  look: IconLook;
   name: string;
   description: string;
   facts: CardFacts;
@@ -55,7 +56,7 @@ function cardValues(
     case "action": {
       const def = ACTIONS[thing.id];
       return {
-        icon: def.icon,
+        look: actionLook(thing.id),
         name: capitalized(def.label),
         description: def.description,
         facts: actionFacts(thing.id),
@@ -64,7 +65,7 @@ function cardValues(
     case "item": {
       const row = ITEMS[thing.id];
       return {
-        icon: row.icon,
+        look: { icon: row.icon },
         name: capitalized(row.name),
         description: row.description,
         facts: itemFacts(thing.id),
@@ -72,14 +73,14 @@ function cardValues(
     }
     case "campfire":
       return {
-        icon: CAMPFIRE.icon,
+        look: { icon: CAMPFIRE.icon },
         name: capitalized(CAMPFIRE.name),
         description: CAMPFIRE.description,
         facts: campfireFacts(),
       };
     case "furnace":
       return {
-        icon: FURNACE.icon,
+        look: { icon: FURNACE.icon },
         name: capitalized(FURNACE.name),
         description: FURNACE.description,
         facts: furnaceFacts(),
@@ -87,7 +88,7 @@ function cardValues(
     case "creature": {
       const row = CREATURES[thing.id];
       return {
-        icon: row.icon,
+        look: { icon: row.icon },
         name: capitalized(row.name),
         description: row.description,
         facts: creatureFacts(thing.id, solvedMaps),
@@ -105,7 +106,7 @@ export function KnowledgeCard({
   const values = cardValues(thing, solvedMaps);
   return (
     <ThingDetails
-      icon={values.icon}
+      {...values.look}
       name={values.name}
       description={values.description}
       piece={null}

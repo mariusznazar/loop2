@@ -223,7 +223,7 @@ const pausedRun = () =>
   setPaused(send(twoPrograms(), { ...SENT, programId: 1 }, 0).state, true)
     .state;
 
-/** The game stopped at the first chill, game minute 84, where the game wrote its rule. */
+/** The game stopped at the first chill, game minute 77, where the game wrote its rule. */
 function firstChill() {
   const sent = send(
     createCharacter(withEdgeSolved(newGame()), "Ala").state,
@@ -231,7 +231,7 @@ function firstChill() {
     REAL_MS,
   );
   const state = advanceMinutes(sent.state, 100).state;
-  assert.equal(state.run.minute, 84, "precondition: the first chill");
+  assert.equal(state.run.minute, 77, "precondition: the first chill");
   assert.deepEqual(
     state.discovery?.actions,
     ["wander", "wrap"],

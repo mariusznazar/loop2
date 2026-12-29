@@ -15,16 +15,12 @@ rodzaju nie należą. Czytaj również ogólne wytyczne kodowania.
 | File | Status | Decision | Polecenie czy moduł |
 | --- | --- | --- | --- |
 | `scripts/test.py` | exemplar | D-538 | polecenie |
-| `scripts/audit_dependencies.py` | do not copy | — | polecenie |
+| `scripts/audit_dependencies.py` | copy | — | polecenie |
 | `scripts/docker_gate.py` | copy | — | moduł |
 
 Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopisz
 też do listy `MODULES` w `tests/invariants/test_python_script_rules.py`; każdy
 plik spoza tej listy test sprawdza jak polecenie.
-
-Test obu reguł niżej jest oczekiwaną porażką, dopóki plik „do not copy” je
-łamie (niezmiennik jest oznaczony jako naruszony), więc nie zatrzyma nowego ani
-poprawianego pliku, który je łamie: porównuje go z regułami przegląd zmiany.
 
 ## Rules
 

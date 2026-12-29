@@ -1,18 +1,12 @@
-import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
-import { ARCHETYPES } from "../sim/data/archetypes.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
-import { CREATURES } from "../sim/data/creatures.js";
-import { FURNACE } from "../sim/data/furnace.js";
-import { ITEMS } from "../sim/data/items.js";
 import { ICON_CREDITS, ICON_LICENCE, INTERFACE_ICONS } from "./credits.js";
 
 const SOURCE_SITE = "game-icons.net";
 
-/** One line of the section of credits: the credit of the icon of something the data names or of the interface. */
+/** One line of the section of credits: the credit of an icon of the interface. */
 export type CreditLine = {
-  /** Name of what the icon shows, from the data, or of the place of an icon of the interface. */
+  /** What the icon stands for in the interface. */
   name: string;
-  /** Title of the icon, as its page on game-icons.net gives it; from the data. */
+  /** Title of the icon, as its page on game-icons.net gives it. */
   title: string;
   author: string;
   /** The site of the source page, as the line's text names it. */
@@ -24,68 +18,21 @@ export type CreditLine = {
   changes: string;
 };
 
-/**
- * Something the data gives an icon: its name, its icon file and the icon's title, null for a drawing of
- * the product's own, which takes no credit (D-27). For an icon of
- * actions the name lists the actions that show it, so each icon file is credited once.
- */
-type WithIcon = { name: string; icon: string; iconTitle: string | null };
-
-/** The icons of the actions, one entry per icon file, in the order of the data. */
-function actionIcons(): WithIcon[] {
-  const byIcon = new Map<string, WithIcon>();
-  for (const action of Object.values<ActionDef>(ACTIONS)) {
-    const seen = byIcon.get(action.icon);
-    if (!seen) {
-      byIcon.set(action.icon, {
-        name: action.label,
-        icon: action.icon,
-        iconTitle: action.iconTitle,
-      });
-    } else {
-      if (seen.iconTitle !== action.iconTitle)
-        throw new Error(`credit-lines: two titles for the icon ${action.icon}`);
-      seen.name = `${seen.name}, ${action.label}`;
-    }
-  }
-  return [...byIcon.values()];
-}
-
-/**
- * Everything the data gives an icon, in the section's order: the items (the resources among them),
- * then the campfire and the extinguished campfire, then the furnace, then the actions, then the
- * creatures, then the archetypes; and after them the icons of the interface, which stand for no thing of the data.
- */
-const WITH_ICONS: readonly WithIcon[] = [
-  ...Object.values(ITEMS),
-  CAMPFIRE,
-  CAMPFIRE.extinguished,
-  FURNACE,
-  ...actionIcons(),
-  ...Object.values(CREATURES),
-  ...Object.values(ARCHETYPES),
-  ...INTERFACE_ICONS,
-];
-
-/** The credits, one per icon from game-icons.net the data names, in the order of WITH_ICONS. Pure. */
+/** The credits, one per icon from game-icons.net the interface shows, in the order of INTERFACE_ICONS. Pure. */
 export function creditLines(): CreditLine[] {
-  return WITH_ICONS.flatMap((named): CreditLine[] => {
-    const { iconTitle } = named;
-    if (iconTitle === null) return [];
+  return INTERFACE_ICONS.map((named): CreditLine => {
     const credit = ICON_CREDITS[named.icon];
     if (!credit)
       throw new Error(`credit-lines: no credit for the icon ${named.icon}`);
-    return [
-      {
-        name: named.name,
-        title: iconTitle,
-        author: credit.author,
-        sourceSite: SOURCE_SITE,
-        sourceUrl: credit.sourceUrl,
-        licenceName: ICON_LICENCE.name,
-        licenceUrl: ICON_LICENCE.url,
-        changes: credit.changes,
-      },
-    ];
+    return {
+      name: named.name,
+      title: named.iconTitle,
+      author: credit.author,
+      sourceSite: SOURCE_SITE,
+      sourceUrl: credit.sourceUrl,
+      licenceName: ICON_LICENCE.name,
+      licenceUrl: ICON_LICENCE.url,
+      changes: credit.changes,
+    };
   });
 }

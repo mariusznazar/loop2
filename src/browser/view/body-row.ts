@@ -1,5 +1,5 @@
 import {
-  bodyMinute,
+  mapCooling,
   needNotes,
   type SatietyNote,
   type TemperatureNote,
@@ -204,9 +204,9 @@ function zoneOf(temperature: number): TemperatureZone {
  * What acts on the character, for the frame of the temperature cell (D-509): warming while
  * something burns on the character's tile, Otulina lasts or worn enchanted clothing warms, whatever
  * the temperature, otherwise
- * cooling where the map is colder than its body, and plain where it is not. The frame speaks of the
- * map, so the step of the body it asks is given no warmth and nothing worn, though the step of a map
- * run cools by what the clothing worn leaves of the map's cooling (D-58). Pure.
+ * cooling where the map cools a body, and plain where it does not. The frame speaks of the map, so it
+ * reads the cooling of a body with nothing worn, though the step of a map run cools by what the
+ * clothing worn leaves of it (D-58). Pure.
  */
 function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
   if (
@@ -215,8 +215,7 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
     clothingWarmthLeft(run) !== null
   )
     return "warming";
-  const cooled = bodyMinute(run.body, 0, map).body.temperature;
-  return cooled < run.body.temperature ? "cooling" : "plain";
+  return mapCooling(map) > 0 ? "cooling" : "plain";
 }
 
 /**
@@ -435,14 +434,8 @@ export function bodyExplanation(
     case "temperature": {
       const meal = run?.warmMeal ?? null;
       const dish = run?.dish ?? null;
-      const mapCooling = Number(
-        (
-          rules.coolingPerDegreeBelow *
-          Math.max(0, rules.startTemperature - map.ambientTemperature)
-        ).toFixed(6),
-      );
       const cooling = insulatedCooling(
-        mapCooling,
+        mapCooling(map),
         coolingTakenAway(character, meal, dish),
       );
       const clothed = wearsInsulation(character)

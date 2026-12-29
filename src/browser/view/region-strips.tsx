@@ -49,6 +49,8 @@ import type { Viewer } from "./viewer-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
 import { foldName, nameHolds } from "./name-search.js";
+import { GameIcon } from "./controls/react-game-icon.js";
+import { IconMask } from "./controls/react-button.js";
 
 export type RegionStripsProps = {
   /** The maps the player has solved, from the game state. */
@@ -218,17 +220,6 @@ function useStripScroll(
 /** How far the strip can be scrolled, from its start to its end. */
 const reachOf = ({ width, content }: Reading) => Math.max(0, content - width);
 
-/** An icon of the icon directory drawn as a mask in the colour of the element that holds it (D-43). */
-function IconMask({ name }: { name: string }) {
-  return (
-    <span
-      className="icon-mask"
-      aria-hidden="true"
-      style={{ "--icon": `url("/icons/${name}.svg")` } as CSSProperties}
-    />
-  );
-}
-
 /**
  * Whether the search finds an open map: the name of the map or the name of one of its resources holds
  * the text typed, compared as `foldName` compares (D-325); no text finds every map.
@@ -267,11 +258,11 @@ function Disc({ circle }: { circle: StripCircle }) {
       ) : circle.icon === null ? (
         "●"
       ) : (
-        <IconMask name={circle.icon} />
+        <GameIcon icon={circle.icon} />
       )}
       {circle.somebody ? (
         <span className="region-somebody" aria-hidden="true">
-          <IconMask name={SOMEBODY_ICON.icon} />
+          <IconMask icon={SOMEBODY_ICON.icon} />
         </span>
       ) : null}
     </span>
@@ -289,7 +280,7 @@ function Circle({ circle, query }: { circle: StripCircle; query: string }) {
     return (
       <div className="region-circle padlock" style={place}>
         <span className="region-disc" aria-hidden="true">
-          <IconMask name={PADLOCK_ICON.icon} />
+          <IconMask icon={PADLOCK_ICON.icon} />
         </span>
         <span className="region-condition">{circle.condition}</span>
       </div>

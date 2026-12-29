@@ -22,7 +22,8 @@ import {
 import { wornInsulation } from "../../dist/browser/sim/worn.js";
 import { programFromRules } from "./program-fixture.mjs";
 
-const forest = MAPS.forest;
+/** Las with an air of 0 °C, whatever air its data gives. */
+const forest = { ...MAPS.forest, ambientTemperature: 0 };
 const ALWAYS = { kind: "always" };
 const rules = (...actions) =>
   programFromRules(...actions.map((action) => ({ condition: ALWAYS, action })));
@@ -217,7 +218,7 @@ test("a breastplate takes 10 percent of the cooling, added to the other clothing
 test("the minutes of a map run slow the cooling under a breastplate and take no blow from it", () => {
   // decision: D-71 "The breastplate (D-1021) wears by blows alone and bears no minute in that step."
   // decision: D-1021 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
-  // Las cools a bare body by 0.024 a minute, of which the breastplate takes a tenth.
+  // An air of 0 °C cools a bare body by 0.024 a minute, of which the breastplate takes a tenth.
   let run = wearing({ torso: breastplate() });
   run = stepMinute(run, forest, IDLE).run;
   assert.ok(Math.abs(run.body.temperature - 36.9784) < 5e-7);

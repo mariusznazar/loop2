@@ -14,7 +14,7 @@ const plain = (text) => ({ text, warning: false });
 const warn = (text) => ({ text, warning: true });
 
 // The rows of Las — the open maps' facts as the data gives them: the minutes without fire come from
-// the ambient temperature (25 °C on Skraj lasu and Las, 7 °C on the others, which gives 33).
+// the ambient temperature (0 °C on Skraj lasu gives 83, −1 °C on Las 76, −6 °C on Las — głębiej, wataha and matecznik 53).
 const edgeRow = {
   id: "forestEdge",
   name: "Skraj lasu",
@@ -26,12 +26,12 @@ const lairRow = {
   id: "forestLair",
   name: "Las — matecznik",
   solved: false,
-  icons: ["bear-head"],
+  icons: ["bear"],
   facts: [
     plain("10 h"),
     plain("1 do pokonania"),
     warn("⊘ wnosisz 0"),
-    plain("bez ognia 33 min"),
+    plain("bez ognia 53 min"),
   ],
 };
 // The row of the map whose id is given, among the rows of a region: a case names its map by identifier,
@@ -74,11 +74,11 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         id: "slope",
         name: "Zbocze",
         solved: false,
-        icons: ["wolf-head"],
+        icons: ["wolf"],
         facts: [
           plain("8 h"),
           plain("10 × Kamień"),
-          plain("bez ognia 33 min"),
+          plain("bez ognia 41 min"),
           plain("krok 8 min"),
         ],
       },
@@ -112,7 +112,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
     plain("1 do pokonania"),
     plain("3 × Sznur"),
     warn("⊘ wnosisz 0"),
-    plain("bez ognia 33 min"),
+    plain("bez ognia 53 min"),
     { text: "niedźwiedź: 24 z 70", warning: false, role: "text" },
   ]);
 });
@@ -196,12 +196,12 @@ test("the facts of a row keep the old order: the demand, what the map takes with
     ),
     [
       [plain("8 h"), plain("bez ognia 83 min")],
-      [plain("8 h"), plain("bez ognia 83 min")],
-      [plain("9 h"), plain("2 do pokonania"), plain("bez ognia 33 min")],
-      [plain("9 h"), plain("6 do pokonania"), plain("bez ognia 33 min")],
+      [plain("8 h"), plain("bez ognia 76 min")],
+      [plain("9 h"), plain("2 do pokonania"), plain("bez ognia 53 min")],
+      [plain("9 h"), plain("6 do pokonania"), plain("bez ognia 53 min")],
     ],
   );
-  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf-head"]);
+  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf"]);
   assert.deepEqual(
     ["forestEdge", "forest", "forestDeep", "forestPack"].map(
       (id) => rowOf(las, id).solved,
@@ -245,7 +245,7 @@ test("„Co daje” gives the tiles that hold a resource, its stock, and „nie 
     {
       resource: "stick",
       name: "patyk",
-      icon: "wood-stick",
+      icon: "stick",
       count: "1 mapa",
       rows: [
         {
@@ -274,10 +274,10 @@ test("„Co daje” lists the resource the fewest open maps give first, the solv
   assert.deepEqual(
     result.groups.map((group) => [group.name, group.icon, group.count]),
     [
-      ["mech", "fern", "1 mapa"],
-      ["włókno", "flax", "1 mapa"],
-      ["patyk", "wood-stick", "2 mapy"],
-      ["jagoda", "berry-bush", "2 mapy"],
+      ["mech", "moss", "1 mapa"],
+      ["włókno", "fiber", "1 mapa"],
+      ["patyk", "stick", "2 mapy"],
+      ["jagoda", "berry", "2 mapy"],
     ],
   );
   assert.deepEqual(result.groups[0].rows, [
@@ -286,7 +286,7 @@ test("„Co daje” lists the resource the fewest open maps give first, the solv
       name: "Las",
       solved: false,
       icons: [],
-      facts: [plain("8 h"), plain("bez ognia 83 min")],
+      facts: [plain("8 h"), plain("bez ognia 76 min")],
       spread: "≈ 6 z 16 · po 6",
       renewal: { text: "+1 co 60 min", warning: false },
     },
@@ -707,7 +707,7 @@ test("the counter of „Postęp” declines the open maps and the solved ones by
 // extracted on the map, and its rung Zbocze — żleb II, opened by it, asks nine of them with the same streak.
 // Both stand in Zbocze's region, the rung after its opener. Their rows read the ore as „{n} × Ruda do
 // wydobycia”, after the streak and before the terrain, as the other pieces do; the terrain is the opener's
-// (7 °C gives 33 minutes without fire, the step of 8 minutes is the opener's). Catches the count of the
+// (−11 °C and, on the rung, −12 °C give 39 and 37 minutes without fire, the step of 8 minutes is the opener's). Catches the count of the
 // other map, the ore fact put before the streak or after the terrain, and a rung row that keeps the count of
 // its opener.
 test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do wydobycia” among their facts, after the streak and before the terrain", () => {
@@ -719,7 +719,7 @@ test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do w
   assert.deepEqual(gully.facts, [
     plain("4 h"),
     plain("8 × Ruda do wydobycia"),
-    plain("bez ognia 33 min"),
+    plain("bez ognia 39 min"),
     plain("krok 8 min"),
   ]);
   const rung = input({
@@ -729,7 +729,7 @@ test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do w
   assert.deepEqual(rungRow.facts, [
     plain("4 h"),
     plain("9 × Ruda do wydobycia"),
-    plain("bez ognia 33 min"),
+    plain("bez ognia 37 min"),
     plain("krok 8 min"),
   ]);
   assert.equal(rungRow.name, "Zbocze — żleb II");
@@ -737,7 +737,7 @@ test("Zbocze — żleb and its rung Zbocze — żleb II hold „{n} × Ruda do w
 
 // D-997, D-325: Zbocze — stary piec, which Zbocze — żleb opens, asks a streak of 240 minutes and one sword made
 // there. Its row stands in Zbocze after the rung Zbocze — żleb II and reads the streak as 4 h, then the sword,
-// then the terrain, which is that of Zbocze (7 °C, a step of 8 minutes), with the wolf's icon. Catches the map
+// then the terrain, its own air of −10 °C and Zbocze's step of 8 minutes, with the wolf's icon. Catches the map
 // open before Zbocze — żleb is solved, the row put before the rung, a streak of another length, and the sword
 // left out of the row or read as pieces to hold.
 test("Zbocze — stary piec opens with Zbocze — żleb and its row reads the streak of 4 h and the sword to make", () => {
@@ -756,11 +756,11 @@ test("Zbocze — stary piec opens with Zbocze — żleb and its row reads the st
     id: "slopeFurnace",
     name: "Zbocze — stary piec",
     solved: false,
-    icons: ["wolf-head"],
+    icons: ["wolf"],
     facts: [
       plain("4 h"),
       plain("1 × Miecz do zrobienia"),
-      plain("bez ognia 33 min"),
+      plain("bez ognia 41 min"),
       plain("krok 8 min"),
     ],
   });

@@ -116,7 +116,7 @@ test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal�
     assert.equal(def.description, description);
     assert.equal(def.group, "fire");
     assert.equal(def.minutes, 5);
-    assert.equal(def.icon, "sparkles");
+    assert.equal(def.icon, "flint-item");
     assert.equal(def.natureEnergy, undefined);
   }
 });

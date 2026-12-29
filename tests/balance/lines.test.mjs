@@ -260,7 +260,7 @@ test("the attempts of a stock stand each under its take list, from an empty ches
     { at: 0, take: [STICKS, HIDE], ownItems: [HIDE] },
     { at: 1, take: [HIDE], ownItems: [HIDE] },
   ];
-  const takes = [[STICK], [STICK, HIDE]];
+  const takes = [[STICK], [STICK, { ...HIDE, count: 6 }]];
   const cases = [
     ["stockAttempts", { ...STOCK, takes }, takes, stockAttempts],
     ["fedAttempts", { ...STOCK, entries }, entries, fedAttempts],

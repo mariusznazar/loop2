@@ -1,7 +1,7 @@
 // What the screens tell of the breastplate that the tests of the words of pieces and of the facts of
 // Wiedza do not hold: the explanation of temperature (D-450) counting its share of the cooling, on
 // jsdom through tests/view/page-document.mjs (D-264). Every expected number is worked out by hand: on
-// Las, at 25 °C, a body with nothing on cools by 0.002 × (37 − 25) = 0.024 °C a minute, the breastplate
+// Skraj lasu, at 0 °C, a body with nothing on cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute, the breastplate
 // takes 10 percent of that away, and the breastplate with a cap of 9 percent takes 19.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -29,15 +29,19 @@ const CAP = {
 };
 
 const fall = (degrees) =>
-  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 25 °C:" +
+  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 0 °C:" +
   ` temperatura spada tu o ${degrees} °C na minutę w tym, co postać ma na sobie,` +
   " a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 
-/** A map run of the character „Ala” on Las wearing `worn`, pieces by their slots. */
+/** A map run of the character „Ala” on Skraj lasu wearing `worn`, pieces by their slots. */
 function sentWearing(worn) {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   state = setProgram(state, emptyProgram()).state;
-  state = send(state, { mapId: "forest", characterId: 1 }, 1760000000000).state;
+  state = send(
+    state,
+    { mapId: "forestEdge", characterId: 1 },
+    1760000000000,
+  ).state;
   const gear = { ...state.run.character.gear };
   const gearPieces = { ...state.run.character.gearPieces };
   for (const [slot, piece] of Object.entries(worn)) {

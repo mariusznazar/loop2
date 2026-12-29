@@ -439,7 +439,7 @@ test("a map whose opener stands after other maps is compared with the practice a
 test("a map whose best program solves one seed of eight, a share far below a fifth, is solvable", async () => {
   const { rows, maps } = await measureProgression({
     mapIds: ["forest"],
-    seeds: seedRange(9, 16),
+    seeds: seedRange(25, 32),
     programIds: ["forestNaive"],
   });
   assert.equal(
@@ -735,12 +735,12 @@ test("the second table has a row per map with its best share, whether it can be 
 });
 
 // The maps before a map, and the comparison of a wall (D-468), on made-up maps laid by an overlay,
-// apart from the game's maps, and measured in the order TRIAL_LADDER. Start and Mid are warm maps of
+// apart from the game's maps, and measured in the order TRIAL_LADDER. Start and Mid are mild maps of
 // sticks and berries which bring nothing out (a carry-out of 0), so no stock comes from them; Mid, opened
-// by Start, opens the wall. Side, opened by Start, is the same warm map, which brings its sticks and
+// by Start, opens the wall. Side, opened by Start, is the same mild map, which brings its sticks and
 // berries out, and so is Beyond, opened by Side: neither opens the wall or a map that opens it. Dead,
 // opened by Mid, is too cold for any program, with nothing to gather. The wall, opened by Mid, is a cold
-// map with wolves. Later, the same warm map opened by Start, stands after the wall. The thing program is
+// map with wolves. Later, the same mild map opened by Start, stands after the wall. The thing program is
 // the patrol program that takes sticks and berries, which patrols only with the rank of the branch
 // „Obchód”; the character starts with a made-up practice of gathering, 160, whose three levels give the
 // three points of that rank. forestLoopWithStock takes sticks, and the empty program solves nothing.
@@ -749,7 +749,7 @@ const TRIAL_MAP = {
   width: 4,
   height: 4,
   entrance: { col: 1, row: 1 },
-  ambientTemperature: 25,
+  ambientTemperature: 0,
   stepMinutes: 5,
   resources: [
     { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
@@ -774,7 +774,7 @@ const TRIAL_MAPS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -14,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
       { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },

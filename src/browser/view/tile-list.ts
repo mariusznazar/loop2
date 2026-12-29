@@ -16,8 +16,8 @@ export type TileListColumn = {
   resource: ResourceId;
   /** Name shown to the player, from the resources' data. */
   name: string;
-  /** URL of the resource's icon file. */
-  href: string;
+  /** The file name of the resource's icon, without the extension. */
+  icon: string;
 };
 
 export type TileListRow = {
@@ -77,7 +77,7 @@ export function tileList(state: GameState): TileList {
   const columns = MAPS[run.mapId].resources.map(({ id }): TileListColumn => ({
     resource: id,
     name: RESOURCES[id].name,
-    href: `/icons/${RESOURCES[id].icon}.svg`,
+    icon: RESOURCES[id].icon,
   }));
   const rows = run.tiles
     .filter((tile) => tile.revealed)

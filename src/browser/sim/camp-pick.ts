@@ -207,7 +207,7 @@ export function lightingRefusal(
 }
 
 /**
- * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj garnek” the cook with
+ * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj w garnku” the cook with
  * the big pot bought. Any other character passes the rule over (D-126, D-196).
  */
 export function cooksAt(character: Character, action: CookingAction): boolean {

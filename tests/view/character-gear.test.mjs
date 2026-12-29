@@ -134,7 +134,7 @@ const everyTile = (root) => all(root, ".character-screen-gear .button.tile");
 
 /** What a tile shows: the file of its icon, or the pale name of its slot, and its name for a reader. */
 function faceOf(tile) {
-  const icon = tile.querySelector(".icon-mask");
+  const icon = tile.querySelector(".game-icon");
   return {
     shown:
       icon === null ? tile.textContent : icon.style.getPropertyValue("--icon"),
@@ -172,9 +172,8 @@ function computed(element, property) {
   return getComputedStyle(element).getPropertyValue(property);
 }
 
-// Catches a slot left off the screen, a slot that nothing fits (the second hand, the head, the torso, the
-// legs, the back) standing only once an item for it exists, tiles standing in another order or on another side
-// of the figure than the decisions give, and a pocket shown as one tile.
+// Catches a slot left off the screen, a slot standing only once it holds a piece, tiles standing in another
+// order or on another side of the figure than the decisions give, and a pocket shown as one tile.
 test("nine tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right with „Plecy” under the second hand, and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character"
   // decision: D-454 "The screen Postać shows every slot of the gear, a slot that no item of the game fits yet included: it stands there and is empty."
@@ -208,7 +207,7 @@ test("nine tiles stand around the figure from the creation of the character: hea
     assert.equal(everyTile(page.root).length, 9);
     for (const tile of everyTile(page.root)) {
       assert.equal(
-        tile.querySelector(".icon-mask"),
+        tile.querySelector(".game-icon"),
         null,
         "no icon on a tile of an empty slot",
       );
@@ -241,18 +240,18 @@ test("the tile „Plecy” stands on the right under „Druga ręka”: empty wi
     );
     assert.equal(back().textContent, "Plecy", "empty, it shows its pale name");
     assert.equal(back().getAttribute("aria-label"), null);
-    assert.equal(back().querySelector(".icon-mask"), null);
+    assert.equal(back().querySelector(".game-icon"), null);
 
     const worn = stateWith({ gear: { ...NOTHING, back: "hideCarrier" } });
     await inAct(() => screen.update(propsOf(worn)));
     assert.equal(back().textContent, "", "no name and no count on the tile");
     assert.equal(back().getAttribute("aria-label"), "Plecy: nosidło ze skóry");
     assert.equal(
-      back().querySelector(".icon-mask").style.getPropertyValue("--icon"),
-      iconOf("knapsack"),
+      back().querySelector(".game-icon").style.getPropertyValue("--icon"),
+      iconOf("hide-carrier"),
     );
     assert.equal(
-      back().querySelector(".icon-mask").getAttribute("aria-hidden"),
+      back().querySelector(".game-icon").getAttribute("aria-hidden"),
       "true",
     );
   });
@@ -307,7 +306,7 @@ test("the pick of „Plecy” offers the items of the chest that fit it, each wi
       all(page.root, ".character-gear-pick .pick-cell").map((cell) => ({
         name: cell.querySelector(".pick-cell-name").textContent,
         icon:
-          cell.querySelector(".icon-mask")?.style.getPropertyValue("--icon") ??
+          cell.querySelector(".game-icon")?.style.getPropertyValue("--icon") ??
           null,
       }));
 
@@ -324,7 +323,7 @@ test("the pick of „Plecy” offers the items of the chest that fit it, each wi
     );
     assert.deepEqual(
       cellsOf(),
-      [{ name: "2 × nosidło ze skóry", icon: iconOf("knapsack") }],
+      [{ name: "2 × nosidło ze skóry", icon: iconOf("hide-carrier") }],
       "the chest's one item that fits, and the stick the chest holds stays out",
     );
     await inAct(() => empty.dispose());
@@ -348,7 +347,7 @@ test("the pick of „Plecy” offers the items of the chest that fit it, each wi
       "Plecy: nosidło ze skóry",
     );
     assert.deepEqual(cellsOf(), [
-      { name: "2 × nosidło ze skóry", icon: iconOf("knapsack") },
+      { name: "2 × nosidło ze skóry", icon: iconOf("hide-carrier") },
       { name: "Zdejmij", icon: null },
     ]);
   });
@@ -370,12 +369,12 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
       "Głowa",
       "Tułów",
       "Nogi",
-      iconOf("wood-stick"),
+      iconOf("stick"),
       "Druga ręka",
       "Plecy",
-      iconOf("first-aid-kit"),
+      iconOf("bandage"),
       "Kieszeń",
-      iconOf("first-aid-kit"),
+      iconOf("bandage"),
     ]);
     const { right, pockets } = tilesOf(page.root);
     const stick = right[0];
@@ -386,7 +385,7 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
     );
     assert.equal(stick.textContent, "", "no name and no count on the tile");
     assert.equal(
-      stick.querySelector(".icon-mask").getAttribute("aria-hidden"),
+      stick.querySelector(".game-icon").getAttribute("aria-hidden"),
       "true",
     );
     assert.equal(pockets[0].getAttribute("aria-label"), "Kieszeń 1: opatrunek");
@@ -432,8 +431,8 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
     );
     assert.equal(hand.textContent, "", "no name and no count on the tile");
     assert.equal(
-      hand.querySelector(".icon-mask").style.getPropertyValue("--icon"),
-      iconOf("wood-club"),
+      hand.querySelector(".game-icon").style.getPropertyValue("--icon"),
+      iconOf("club"),
     );
 
     await press(hand);
@@ -458,8 +457,8 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
 
 // Catches a limit of a club read from the character's skills instead of from its own piece, which the bought
 // rank of „Mocne wiązanie” must not move (D-471, D-473), and a count that a new reading of the state does
-// not move. The stick, counted by the character, still follows the character's ranks.
-test("the blows left of a club are its piece's own limit and wear at each reading of the state, while the stick's limit follows the character's skills", async () => {
+// not move. The stick, counted by the character, shows the limit its data give.
+test("the blows left of a club are its piece's own limit and wear at each reading of the state, while the stick's limit is the one its data give", async () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   await withPage(async (page) => {
     const state = stateWith({
@@ -642,7 +641,7 @@ test("a character in an earning loop has the tiles of the gear set for its next 
       "the main hand's tile is empty, as the gear set for the next map run is",
     );
     assert.equal(
-      all(page.root, ".icon-mask").filter((mask) => section.contains(mask))
+      all(page.root, ".game-icon").filter((icon) => section.contains(icon))
         .length,
       0,
       "no tile shows the stick of the map run going on, and no second row of icons stands",
@@ -708,7 +707,7 @@ test("the tiles of the character of a manual map run, going, paused or ended, ca
       );
       assert.equal(
         shown(page.root)[3],
-        iconOf("wood-stick"),
+        iconOf("stick"),
         `${name}: the tile of the main hand shows the stick the character entered with`,
       );
       const section = page.root.querySelector(".character-screen-gear");
@@ -748,7 +747,7 @@ test("beside the manual map run of another character the tiles are open to choos
       everyTile(page.root).every((tile) => !tile.disabled),
       true,
     );
-    assert.equal(shown(page.root)[3], iconOf("wood-stick"));
+    assert.equal(shown(page.root)[3], iconOf("stick"));
     await press(tilesOf(page.root).right[0]);
     assert.equal(
       tilesOf(page.root).right[0].getAttribute("aria-pressed"),
@@ -967,11 +966,11 @@ test("a line of wear shows the icon of its item, the slot's name in text-seconda
     );
     const line = page.root.querySelector(".character-gear-wear");
     assert.ok(line, "the line of the club stands");
-    const icon = line.querySelector(".icon-mask");
+    const icon = line.querySelector(".game-icon");
     assert.ok(icon, "the line holds the icon of the club");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
-    assert.equal(icon.style.getPropertyValue("--icon"), iconOf("wood-club"));
-    assert.equal(computed(icon, "width"), "var(--gear-wear-icon-size)");
+    assert.equal(icon.style.getPropertyValue("--icon"), iconOf("club"));
+    assert.equal(computed(icon, "width"), "var(--icon-size-small)");
     const slot = line.querySelector(".character-gear-wear-slot");
     assert.equal(slot.textContent, "Ręka główna");
     assert.equal(computed(slot, "color"), "var(--text-secondary)");

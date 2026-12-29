@@ -7,14 +7,12 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 // (D-175, D-541).
 
 test("the mage stands in the game's sentences as „mag” and has nature energy", () => {
-  // decision: D-175 "Each spell costs the mage nature energy"
   assert.ok(ARCHETYPES.elementalMage, "the mage is in the data");
   assert.equal(ARCHETYPES.elementalMage.word, "mag");
   assert.equal(ARCHETYPES.elementalMage.hasNatureEnergy, true);
 });
 
 test("the craftsman is named „Rzemieślnik” and stands in the sentences as „rzemieślnik”", () => {
-  // decision: D-541 "The mage stands in the Understanding from the start of a new game"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.name, "Rzemieślnik");
   assert.equal(ARCHETYPES.craftsman.word, "rzemieślnik");
@@ -26,11 +24,10 @@ test("the craftsman has no nature energy, so it has no spell and pays nothing fo
   assert.equal(ARCHETYPES.craftsman.hasNatureEnergy, false);
 });
 
-test("the craftsman's icon is the anvil of game-icons.net, with its title, not the hammer", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
+test("the craftsman's data name its own icon", () => {
+  // decision: D-27 "The icon of a thing, a creature, an archetype, a building or an action is the product's own coloured drawing in pixels on a grid of 16 × 16"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
-  assert.equal(ARCHETYPES.craftsman.icon, "anvil");
-  assert.equal(ARCHETYPES.craftsman.iconTitle, "Anvil icon");
+  assert.equal(ARCHETYPES.craftsman.icon, "craftsman");
 });
 
 test("the craftsman's predispositions are the fourteen skills of its work, and no spell", () => {
@@ -71,17 +68,15 @@ test("the data hold the mage, the cook and the craftsman in this order", () => {
 });
 
 test("the cook is named „Kucharz”, stands in the sentences as „kucharz” and has no nature energy", () => {
-  // decision: D-175 "A character without nature energy has no spells and pays nothing for them"
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.equal(ARCHETYPES.cook.name, "Kucharz");
   assert.equal(ARCHETYPES.cook.word, "kucharz");
   assert.equal(ARCHETYPES.cook.hasNatureEnergy, false);
 });
 
-test("the cook's icon is the chef's toque of game-icons.net, with its title", () => {
+test("the cook's icon is the file named after the cook", () => {
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
-  assert.equal(ARCHETYPES.cook.icon, "chef-toque");
-  assert.equal(ARCHETYPES.cook.iconTitle, "Chef toque icon");
+  assert.equal(ARCHETYPES.cook.icon, "cook");
 });
 
 test("the cook's predispositions are the eight skills of survival and the cooking, with no spell and no striking of a fire", () => {

@@ -29,14 +29,14 @@ const CLOCK_MS = 1_760_000_000_000;
 const REAL_MS = 1_760_000_000_003;
 const RUN = { kind: "run", characterId: 1 };
 
-/** The game stopped at the first chill, game minute 84: the band of a discovery stands and the body is chilled. */
+/** The game stopped at the first chill, game minute 77: the band of a discovery stands and the body is chilled. */
 function chilled() {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   state = send(state, { mapId: "forest", characterId: 1 }, REAL_MS).state;
   state = advanceMinutes(state, 100).state;
   assert.equal(
     state.run.minute,
-    84,
+    77,
     "precondition: stopped at the first chill",
   );
   assert.ok(state.discovery !== null, "precondition: a discovery stands");

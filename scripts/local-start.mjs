@@ -39,6 +39,7 @@ import {
   lstatSync,
   mkdirSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -475,22 +476,29 @@ async function stop() {
   return left.length === 0 ? 0 : EXIT_FAILED;
 }
 
-const options = process.argv.slice(2);
-if (options.length > 1 || (options.length === 1 && options[0] !== "--stop")) {
-  console.error(USAGE);
-  process.exit(EXIT_REFUSED);
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
+  const options = process.argv.slice(2);
+  if (options.length > 1 || (options.length === 1 && options[0] !== "--stop")) {
+    console.error(USAGE);
+    process.exit(EXIT_REFUSED);
+  }
+  let stopped;
+  try {
+    if (options.length === 1) stopped = await stop();
+    else await start();
+  } catch (error) {
+    // Of any other error the line takes only its kind and code: its message may
+    // quote a value.
+    if (error instanceof StartFailure)
+      await recordReason(error.code, error.message, "local-start.start");
+    else await recordFailure("local-start", "local-start.start", error);
+    stopped = EXIT_FAILED;
+  }
+  if (writerLoadFailure !== undefined) throw writerLoadFailure;
+  if (stopped !== undefined) process.exit(stopped);
 }
-let stopped;
-try {
-  if (options.length === 1) stopped = await stop();
-  else await start();
-} catch (error) {
-  // Of any other error the line takes only its kind and code: its message may
-  // quote a value.
-  if (error instanceof StartFailure)
-    await recordReason(error.code, error.message, "local-start.start");
-  else await recordFailure("local-start", "local-start.start", error);
-  stopped = EXIT_FAILED;
-}
-if (writerLoadFailure !== undefined) throw writerLoadFailure;
-if (stopped !== undefined) process.exit(stopped);

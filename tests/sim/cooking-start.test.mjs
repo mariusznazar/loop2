@@ -1,4 +1,4 @@
-// The start of a cooking: why „Ugotuj” and „Ugotuj garnek” cannot start, what a cooking takes, and
+// The start of a cooking: why „Ugotuj” and „Ugotuj w garnku” cannot start, what a cooking takes, and
 // which target the program check takes for them. Expectations come from D-1024 (a cooking starts only
 // where a campfire burns on the character's tile in that game minute, and a burning stick or torch is
 // no campfire; the reason about the fire stands first), D-1026 (the portions of the pot are three times
@@ -50,8 +50,8 @@ const neighbourTile = (run) => ({
 const cookDish = (item) => ({ kind: "cookDish", item });
 const cookPot = (item) => ({ kind: "cookPot", item });
 
-test("„Ugotuj” and „Ugotuj garnek” are foods' actions that take a dish, for 15 and 25 minutes, and make one and three portions", () => {
-  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
+test("„Ugotuj” and „Ugotuj w garnku” are foods' actions that take a dish, for 15 and 25 minutes, and make one and three portions", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(
     {
       label: ACTIONS.cookDish.label,
@@ -80,7 +80,7 @@ test("„Ugotuj” and „Ugotuj garnek” are foods' actions that take a dish, 
       addsToBackpack: ACTIONS.cookPot.addsToBackpack,
     },
     {
-      label: "Ugotuj garnek",
+      label: "Ugotuj w garnku",
       group: "food",
       minutes: 25,
       itemTargets: { property: "dish" },
@@ -91,7 +91,7 @@ test("„Ugotuj” and „Ugotuj garnek” are foods' actions that take a dish, 
 });
 
 test("„Ugotuj” takes three berries for the soup and three moss for the brew, one portion", () => {
-  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(cookingPieces("cookDish", "berrySoup"), {
     item: "berry",
     count: 3,
@@ -102,8 +102,8 @@ test("„Ugotuj” takes three berries for the soup and three moss for the brew,
   });
 });
 
-test("„Ugotuj garnek” takes three times the pieces of the bare cooking, nine of each dish's stuff", () => {
-  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
+test("„Ugotuj w garnku” takes three times the pieces of the bare cooking, nine of each dish's stuff", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   assert.deepEqual(cookingPieces("cookPot", "berrySoup"), {
     item: "berry",
     count: 9,

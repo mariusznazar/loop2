@@ -135,7 +135,7 @@ function cellFace(cell) {
   return {
     name: cell.querySelector(".pick-cell-name").textContent,
     icon:
-      cell.querySelector(".icon-mask")?.style.getPropertyValue("--icon") ??
+      cell.querySelector(".game-icon")?.style.getPropertyValue("--icon") ??
       null,
     greyed: cell.getAttribute("aria-disabled") === "true",
   };
@@ -163,12 +163,12 @@ test("two clubs of different numbers in the chest give two cells in the order th
     assert.deepEqual(facesOf(page.root), [
       {
         name: "Tłuk — 22/22 ciosów, 14 obrażeń",
-        icon: iconOf("wood-club"),
+        icon: iconOf("club"),
         greyed: false,
       },
       {
         name: "Tłuk — 15/18 ciosów, 10 obrażeń",
-        icon: iconOf("wood-club"),
+        icon: iconOf("club"),
         greyed: false,
       },
     ]);
@@ -242,7 +242,7 @@ test("a stick of the chest keeps one cell with its count, and a touch on it send
     );
     await press(tile(page.root, "mainHand"));
     assert.deepEqual(facesOf(page.root), [
-      { name: "2 × patyk", icon: iconOf("wood-stick"), greyed: false },
+      { name: "2 × patyk", icon: iconOf("stick"), greyed: false },
     ]);
     await press(cellsOf(page.root)[0]);
     assert.deepEqual(sent, [["putOn", "mainHand", "stick"]]);
@@ -312,8 +312,8 @@ test("the tile of a pocket with a toporek keeps its icon alone and names the top
     );
     assert.equal(pocket.textContent, "", "no words stand on the tile");
     assert.equal(
-      pocket.querySelector(".icon-mask")?.style.getPropertyValue("--icon"),
-      iconOf("hatchet"),
+      pocket.querySelector(".game-icon")?.style.getPropertyValue("--icon"),
+      iconOf("stone-hatchet"),
     );
     await press(pocket);
     assert.equal(

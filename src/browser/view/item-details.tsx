@@ -8,13 +8,15 @@
  * `src/browser/item-details.css`.
  * Nothing runs when the module is imported.
  */
-import { type CSSProperties, Fragment } from "react";
+import { Fragment } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { Piece } from "../sim/pieces.js";
 import { capitalized } from "./capitalized.js";
 import { itemFacts, type Fact } from "./knowledge-card-facts.js";
 import { pieceNumbers } from "./gear-lines.js";
 import { NEW_PLAQUE_WORD } from "./controls/react-button.js";
+import { GameIcon } from "./controls/react-game-icon.js";
+import type { IconLook } from "./icon-look.js";
 
 export type ItemDetailsProps = {
   item: ItemId;
@@ -28,6 +30,8 @@ export type ItemDetailsProps = {
 export type ThingDetailsProps = {
   /** File name in `assets/icons`, without the extension: the icon in the square. */
   icon: string;
+  /** The kind of the action the content names, whose plate its icon stands on; left out for a thing. */
+  plate?: IconLook["plate"];
   /** The name as the content shows it, its first letter capital. */
   name: string;
   /** The description from the game's data. */
@@ -52,6 +56,7 @@ export type ThingDetailsProps = {
  */
 export function ThingDetails({
   icon,
+  plate,
   name,
   description,
   piece,
@@ -64,11 +69,7 @@ export function ThingDetails({
     <div className="item-details">
       <div className="item-details-head">
         <span className="item-details-icon">
-          <span
-            className="item-details-picture"
-            aria-hidden="true"
-            style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
-          />
+          <GameIcon icon={icon} plate={plate} large />
         </span>
         <div>
           <div className="item-details-title">

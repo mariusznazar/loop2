@@ -268,11 +268,11 @@ const completed = (state) =>
     solvedMaps: [...state.solvedMaps, state.run.mapId],
     run: { ...state.run, minute: 480, completion: { minute: 480 } },
   });
-/** The map run of the first discovery (minute 84 of a seed whose first chill is there), paused at it. */
+/** The map run of the first discovery (minute 77, the first chill on Las at −1 °C), paused at it. */
 const atDiscovery = () => {
   const start = send(twoPrograms(), SENT, 1760000003).state;
   const state = advanceMinutes(start, 100).state;
-  assert.equal(state.run.minute, 84, "precondition: stopped at the discovery");
+  assert.equal(state.run.minute, 77, "precondition: stopped at the discovery");
   assert.notEqual(state.discovery, null, "precondition: a discovery stands");
   return state;
 };
@@ -1335,12 +1335,15 @@ test("a reload of the screen of an ended map run holds the line of a death with 
   });
 });
 
-// D-323. Catches a window that still closes after an error nothing handled: „✕” leaves it standing.
-test("after halt() the window's buttons change nothing", async () => {
+// D-323. Catches a window that still closes after an error nothing handled: Escape and „✕” leave it standing.
+test("after halt() Escape and the window's buttons change nothing", async () => {
+  // decision: D-323 "„✕” and Escape of the window close nothing after the error"
   await onPage(async (page) => {
     const { root } = page;
     const { view } = await dieOnTheScreen(page);
     await inAct(() => view.halt());
+    await escape(expectWindow(root));
+    assert.ok(windowOf(root), "Escape leaves the window");
     await press(windowButton(root, "✕"));
     assert.ok(windowOf(root), "„✕” leaves the window");
     await inAct(() => view.dispose());

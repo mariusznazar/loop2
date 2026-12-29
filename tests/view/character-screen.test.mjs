@@ -264,7 +264,7 @@ const inOrder = (first, second) =>
 // frame of the character's state standing on.
 test("under „← Siedziba” stands the header card: the picture, the name as the title of the screen, the line of the generation from 2 up, the archetype's icon from its data, the archetype's name and what the character does, and the plaque under it", async () => {
   // decision: D-446 "At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character: the character's picture, cut from the frames of its figure (D-445), beside it the character's name as the heading of the screen, under the name one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype, the archetype's name and what the character does (D-447), under that line the plaque of the resurrection (D-217), and at the right of the card, under the facts in the phone layout, the button of D-447."
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name."
+  // decision: D-446 "The icon of an archetype is a drawing of the product's own (D-27) whose file the archetype's data names, and it stands before the archetype's name in its own colours."
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(stateWith()));
@@ -313,7 +313,10 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
     const archetype = page.root.querySelector(".character-screen-archetype");
     assert.equal(archetype.textContent, ARCHETYPES[CREATED_ARCHETYPE].name);
     const icon = archetype.firstElementChild;
-    assert.ok(icon.classList.contains("icon-mask"), "the icon is a mask");
+    assert.ok(
+      icon.classList.contains("game-icon"),
+      "the icon is an icon of the game",
+    );
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),
@@ -1129,7 +1132,7 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
+test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run going, paused or ended, and in an earning loop, a picture with no control and no text", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
@@ -1183,6 +1186,10 @@ test("the figure stands in the tab „Wyposażenie”, in the frames the picture
     check();
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
     await inAct(() => screen.update(propsOf(started)));
+    check();
+    const paused = setPaused(started, true).state;
+    assert.equal(paused.paused, true, "precondition: the map run waits");
+    await inAct(() => screen.update(propsOf(paused)));
     check();
     const dead = {
       ...started,

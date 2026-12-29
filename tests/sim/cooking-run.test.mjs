@@ -113,7 +113,7 @@ test("„Ugotuj” takes three berries and gives one berry soup after fifteen mi
   assert.equal(done.practice.cooking, 1);
 });
 
-test("„Ugotuj garnek” takes nine moss and gives three moss brews after twenty-five minutes", () => {
+test("„Ugotuj w garnku” takes nine moss and gives three moss brews after twenty-five minutes", () => {
   // decision: D-1026 "The ingredients leave when the cooking ends, the chance of „Dodatkowa porcja” is drawn once for a cooking, of a pot too, from a random generator of its own (D-22), and a portion with no room is lost."
   const run = cookRun({
     fire: { minutesLeft: 60 },

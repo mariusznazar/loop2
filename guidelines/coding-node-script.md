@@ -16,28 +16,29 @@ Czytaj również ogólne wytyczne kodowania.
 | File | Status | Decision | Polecenie czy moduł |
 | --- | --- | --- | --- |
 | `scripts/measure-passwords.mjs` | exemplar | D-537 | polecenie |
-| `scripts/build.mjs` | do not copy | — | polecenie |
+| `scripts/build.mjs` | copy | — | polecenie |
 | `scripts/kitchen-sink.mjs` | do not copy | — | polecenie |
-| `scripts/local-start.mjs` | do not copy | — | polecenie |
+| `scripts/local-start.mjs` | copy | — | polecenie |
 | `scripts/cook-sprites.mjs` | copy | — | polecenie |
 | `scripts/craftsman-sprites.mjs` | copy | — | polecenie |
 | `scripts/drawing-variants.mjs` | copy | — | moduł |
-| `scripts/drawings.mjs` | copy | — | polecenie |
+| `scripts/drawings.mjs` | do not copy | — | polecenie |
 | `scripts/mage-materials.mjs` | copy | — | moduł |
 | `scripts/mage-sprites.mjs` | copy | — | polecenie |
 | `scripts/scene-stills.mjs` | copy | — | polecenie |
 | `scripts/restore-trial.mjs` | copy | — | polecenie |
 | `scripts/png-check.mjs` | copy | — | moduł |
 | `scripts/static-files.mjs` | copy | — | moduł |
-| `scripts/test-node-file.mjs` | do not copy | — | polecenie |
+| `scripts/test-node-file.mjs` | copy | — | polecenie |
 
 Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopisz
 też do listy `MODULES` w `tests/invariants/test_node_script_rules.py`; każdy
 plik spoza tej listy test sprawdza jak polecenie.
 
-Test obu reguł niżej jest oczekiwaną porażką, dopóki pliki „do not copy” je
-łamią (niezmiennik jest oznaczony jako naruszony), więc nie zatrzyma nowego ani
-poprawianego pliku, który je łamie: porównuje go z regułami przegląd zmiany.
+`kitchen-sink.mjs` i `drawings.mjs` mają `do not copy`, bo ich `openInBrowser`
+gubi błąd uruchomienia przeglądarki (`child.on("error", …)` i `catch` nic
+z nim nie robią), a reguła *Recording a failure* z `guidelines/coding.md` chce
+awarii zapisanej z przyczyną.
 
 ## Rules
 
@@ -95,8 +96,16 @@ w skrypcie, który może dostać sekret.
 
 ### Strażnik a dowiązanie symboliczne
 
-Strażnik porównuje `import.meta.url` z `process.argv[1]`, więc start przez
-dowiązanie symboliczne może go ominąć. Tego nie sprawdzono.
+Node.js ładuje skrypt po rzeczywistej ścieżce, więc strażnik, który porównuje
+`import.meta.url` z samym `process.argv[1]`, przy starcie przez dowiązanie,
+także windowsową junction, nic nie robi i kończy się kodem 0. Nowe polecenie
+bierze więc strażnik ze `scripts/build.mjs`, a nie ze wzorca: porównuje ścieżkę
+po `realpathSync`, a najpierw przez `existsSync` sprawdza, że `process.argv[1]`
+coś wskazuje, bo import obok argumentu, który nie nazywa pliku, też niczego nie
+robi. Dopisz je do listy `GUARDED_BY_REAL_PATH`
+w `tests/invariants/test_node_script_rules.py`, który oba przypadki sprawdza
+u `build.mjs`, `kitchen-sink.mjs`, `local-start.mjs` i `test-node-file.mjs`.
+Wzorzec i pozostałe polecenia porównują samo `process.argv[1]`.
 
 ## Where in code
 

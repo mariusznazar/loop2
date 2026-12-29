@@ -3,7 +3,7 @@
 // D-22 (the seeds), D-179 and D-189 (what the equipment is cut by), D-249 (nothing is discovered), D-04
 // (no argument is changed) and from relations the code does not compute: the judging of a seed is the map
 // run of that seed passed minute by minute with the engine's own steps, and an empty program of Las dies of
-// cold in game minute 243 on every seed (`tests/sim/acceptance.test.mjs`, worked out by hand there).
+// cold in game minute 239 on every seed (`tests/sim/acceptance.test.mjs`, worked out by hand there).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -162,13 +162,13 @@ test("the game's data holds the cap of 4000 game minutes and the twelve seeds 1 
   assert.deepEqual(BALANCE.judgingSeeds, SEEDS);
 });
 
-test("an empty program on Las is twelve deaths of cold in game minute 243, in twelve lines, and takes nothing", () => {
+test("an empty program on Las is twelve deaths of cold in game minute 239, in twelve lines, and takes nothing", () => {
   // decision: D-439 "The game runs a program on twelve fixed seeds of a map, the same seeds each time, and shows the result seed by seed: solved, a death with its cause and game minute, or undecided"
   const judging = judgeOnSeeds(game(), asked("forest"));
   assert.equal(judging.results.length, 12);
   assert.deepEqual(
     judging.results,
-    SEEDS.map(() => dead("cold", 243)),
+    SEEDS.map(() => dead("cold", 239)),
   );
   assert.deepEqual(judging.equipment, []);
 });
@@ -202,14 +202,14 @@ test("each seed's line is the map run of that seed, in the order 1 to 12, whethe
 
 test("a run that solves the map or dies in the very minute of the cap counts, and one still going there is undecided", () => {
   // decision: D-439 "The game runs a program on twelve fixed seeds of a map, the same seeds each time, and shows the result seed by seed: solved, a death with its cause and game minute, or undecided where the program has neither solved the map nor died within a cap of game minutes set in the game's data, 4000 to start"
-  // The empty program dies of cold in game minute 243 on every seed.
+  // The empty program dies of cold in game minute 239 on every seed.
   const empty = game();
   assert.deepEqual(
-    withCap(243, () => judgeOnSeeds(empty, asked("forest"))).results,
-    SEEDS.map(() => dead("cold", 243)),
+    withCap(239, () => judgeOnSeeds(empty, asked("forest"))).results,
+    SEEDS.map(() => dead("cold", 239)),
   );
   assert.deepEqual(
-    withCap(242, () => judgeOnSeeds(empty, asked("forest"))).results,
+    withCap(238, () => judgeOnSeeds(empty, asked("forest"))).results,
     SEEDS.map(() => ({ kind: "undecided" })),
   );
   // A program that solves Las on some seeds and dies on others: each seed is solved from the game minute
@@ -409,7 +409,7 @@ test("a map not solved yet can be judged, and the program asked for by its numbe
   assert.deepEqual(
     judgeOnSeeds(second, { mapId: "forest", characterId: 1, programId: 2 })
       .results,
-    SEEDS.map(() => dead("cold", 243)),
+    SEEDS.map(() => dead("cold", 239)),
   );
   assert.notDeepEqual(
     judgeOnSeeds(second, asked("forestEdge")).results,
@@ -431,7 +431,7 @@ test("a program the character cannot carry out yet is judged as the program it c
   const before = structuredClone(best);
   assert.deepEqual(
     judgeOnSeeds(frozen(best), asked("forest")).results,
-    SEEDS.map(() => dead("cold", 243)),
+    SEEDS.map(() => dead("cold", 239)),
   );
   assert.deepEqual(best, before);
 });
@@ -585,8 +585,6 @@ test("a fight in which the character died counts by the health the creature lost
   const reference = SEEDS.map((seed) => passed(state, ids, seed));
   let died = 0;
   reference.forEach((run, index) => {
-    // Seed 11 fights twice, wins the first and dies in the second; its most is the first fight's, see below.
-    if (index === 10) return;
     if (run.lastCombat === null) {
       assert.equal(
         judging.creatureDamage[index],
@@ -596,6 +594,8 @@ test("a fight in which the character died counts by the health the creature lost
       return;
     }
     if (run.lastCombat.result.outcome !== "characterDied") return;
+    // A seed that won a fight before the one it dies in has its most from the won one, see below.
+    if (run.defeatedAttacks > 0) return;
     died += 1;
     assert.equal(
       judging.creatureDamage[index],
@@ -685,7 +685,7 @@ test("a judging gives a craftsman no nature energy: a rule of „Energia natury 
   );
   assert.deepEqual(
     judged.results,
-    SEEDS.map(() => dead("cold", 243)),
+    SEEDS.map(() => dead("cold", 239)),
   );
   const control = judgeOnSeeds(
     craftsmanGame(EATER, { berry: 10 }),
@@ -694,7 +694,7 @@ test("a judging gives a craftsman no nature energy: a rule of „Energia natury 
   control.results.forEach((result, index) => {
     assert.equal(result.kind, "death", `seed ${index + 1}`);
     assert.ok(
-      result.minute > 243,
+      result.minute > 239,
       `seed ${index + 1}, the eating holds the cold back`,
     );
   });

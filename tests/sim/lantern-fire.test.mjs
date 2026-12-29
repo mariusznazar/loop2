@@ -95,7 +95,7 @@ test("„Rozpal latarenką — ognisko” stands right after both „Skrzesaj”
   assert.equal(def.group, "fire");
   assert.equal(def.status, ACTIONS.flintCampfire.status);
   assert.equal(def.minutes, 5);
-  assert.equal(def.icon, "lantern-flame");
+  assert.equal(def.icon, "lantern-campfire");
   assert.equal(def.onlyWithoutNatureEnergy, true);
 });
 

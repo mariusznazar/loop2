@@ -2,8 +2,9 @@
 // end of its eating. „Zupa jagodowa” (berrySoup) halves the fall of satiety for 180 game minutes;
 // „Gorący wywar z mchu” (mossBrew) slows the cooling by 25 points for 240, under the one cap of 70 %
 // that it shares with worn clothing and a warm meal. Every number below is written out by hand: a
-// body cools by 0.002 × (37 − the map's air) °C a minute, forestDeep has its air at 7 °C, so 0.06 °C
-// a minute; satiety falls 0.6 a minute; the leather tunic takes 26 % and a warm meal 50 %.
+// body cools by 0.0004 × d + 0.00004 × d² °C a minute, d being the degrees the map's air lies below
+// 20 °C (D-387); forestDeep has its air at −6 °C, so 0.0104 + 0.02704 = 0.03744 °C a minute; satiety
+// falls 0.6 a minute; the leather tunic takes 26 % and a warm meal 50 %.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { needNotes } from "../../dist/browser/sim/body.js";
@@ -111,35 +112,39 @@ test("the satiety of a body falls 50 % slower while the soup works", () => {
 test("the cooling of a body is 25 points lower while the brew works", () => {
   // decision: D-387 "That cooling and that fall of satiety are those of a body with no working dish too (D-1023)."
   // decision: D-1023 "„Gorący wywar z mchu” is cooked of 3 pieces of moss, gives 10 satiety, and for 240 game minutes the body cools 25 % slower (D-58)."
-  // 0.06 × (100 − 25) / 100 = 0.045: 36 − 0.045 = 35.955; without the brew 36 − 0.06 = 35.94.
+  // 0.03744 × (100 − 25) / 100 = 0.02808: 36 − 0.02808 = 35.97192; without the brew 36 − 0.03744 = 35.96256.
   const brewed = after(runWith({ temperature: 36, dish: BREW }), 1);
-  assert.equal(brewed.body.temperature, 35.955);
-  assert.equal(after(runWith({ temperature: 36 }), 1).body.temperature, 35.94);
+  assert.equal(brewed.body.temperature, 35.97192);
+  assert.equal(
+    after(runWith({ temperature: 36 }), 1).body.temperature,
+    35.96256,
+  );
 });
 
 test("the soup does not slow the cooling and the brew does not slow the satiety", () => {
   // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more"
-  assert.equal(after(runWith({ dish: SOUP }), 1).body.temperature, 36.94);
+  assert.equal(after(runWith({ dish: SOUP }), 1).body.temperature, 36.96256);
   assert.equal(after(runWith({ dish: BREW }), 1).body.satiety, 99.4);
 });
 
 test("the brew's 25 points share the cap of 70 % with the clothing and the warm meal", () => {
   // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
   const worn = { torso: pieceOfKind("leatherTunic") };
-  // The tunic and the brew: 26 + 25 = 51 percent, so 0.06 × 49 / 100 = 0.0294: 37 − 0.0294 = 36.9706.
+  // The tunic and the brew: 26 + 25 = 51 percent, so 0.03744 × 49 / 100 = 0.0183456, kept at
+  // six places as 0.018346: 37 − 0.018346 = 36.981654.
   assert.equal(
     after(runWith({ worn, dish: BREW }), 1).body.temperature,
-    36.9706,
+    36.981654,
   );
-  // The brew and a warm meal: 25 + 50 = 75 percent, held at 70: 0.06 × 30 / 100 = 0.018.
+  // The brew and a warm meal: 25 + 50 = 75 percent, held at 70: 0.03744 × 30 / 100 = 0.011232.
   assert.equal(
     after(runWith({ meal: 60, dish: BREW }), 1).body.temperature,
-    36.982,
+    36.988768,
   );
   // The tunic, the meal and the brew: 26 + 50 + 25 = 101 percent, held at 70 as well.
   assert.equal(
     after(runWith({ worn, meal: 60, dish: BREW }), 1).body.temperature,
-    36.982,
+    36.988768,
   );
 });
 
@@ -153,12 +158,12 @@ test("the minutes until the character starves count the soup's slowed fall", () 
 
 test("the minutes until the character is chilled count the brew's slowed cooling", () => {
   // decision: D-58 "While „Gorący wywar z mchu” works on a character (D-1023), the cooling of its body is slowed by 25 % more, and those 25 percent add to the insulation of the worn clothing and to a warm meal under the same cap."
-  // 37 − 0.045 n stays at 35 or above up to n = 44 (37 − 1.98 = 35.02); without the brew, up to 33.
+  // 37 − 0.02808 n stays at 35 or above up to n = 71 (37 − 1.99368 = 35.00632); without the brew, up to 53.
   assert.equal(
     needNotes(runWith({ dish: BREW }), deep).temperature.minutes,
-    44,
+    71,
   );
-  assert.equal(needNotes(runWith(), deep).temperature.minutes, 33);
+  assert.equal(needNotes(runWith(), deep).temperature.minutes, 53);
 });
 
 test("the same dish eaten again sets its minutes anew and gives no event", () => {

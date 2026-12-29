@@ -4,12 +4,13 @@
  * it, a text on each of the backgrounds, or a swatch. Like every module of the page, it stands in
  * `src/browser/kitchen-sink/`, so nothing of it is compiled into what `npm run build` writes.
  */
-import { ICONS, IconMask, Section } from "./sample-parts.js";
+import { ICONS, Section } from "./sample-parts.js";
+import { GameIcon } from "../view/controls/react-game-icon.js";
 
 /** The kinds of the table Roles, by their names on the page. */
 type Kind = "tło" | "tekst" | "inne";
 
-/** The 36 roles of the styleguide's table Roles, in its order, with their kinds. */
+/** The 42 roles of the styleguide's table Roles, in its order, with their kinds. */
 const ROLES: readonly (readonly [string, Kind])[] = [
   ["page", "tło"],
   ["panel", "tło"],
@@ -47,6 +48,12 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["safe-zone", "inne"],
   ["scale-marker", "inne"],
   ["warming-frame", "inne"],
+  ["plate-move", "inne"],
+  ["plate-fire", "inne"],
+  ["plate-combat", "inne"],
+  ["plate-crafting", "inne"],
+  ["plate-spells", "inne"],
+  ["plate-unavailable", "inne"],
 ];
 
 /** The six roles of the kind background, on which every role of the kind text stands. */
@@ -87,12 +94,12 @@ function RoleSample({ name, kind }: { name: string; kind: Kind }) {
     );
   }
   if (name === "depleted") {
-    // The role holds an opacity, not a colour: an icon as the drawing of the map draws it, in
-    // `text-strong`, as it stands and dimmed by the role.
+    // The role holds an opacity, not a colour: an icon as it stands and dimmed by the
+    // role, as the drawing of the map dims it.
     return (
       <span className="role-sample">
-        <IconMask href={ICONS[0]} tag="span" className="role-icon" />
-        <IconMask href={ICONS[0]} tag="span" className="role-icon dimmed" />
+        <GameIcon icon={ICONS[0]} large />
+        <GameIcon icon={ICONS[0]} large className="sample-depleted" />
       </span>
     );
   }

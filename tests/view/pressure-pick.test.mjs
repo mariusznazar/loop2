@@ -1,10 +1,9 @@
-// „Ucisk — {rzecz}” in the pick of the rule panel: its group and its place in it, its icon, its price
+// „Ucisk — {rzecz}” in the pick of the rule panel: its group and its place in it, its price
 // at the cell and at its target, the chosen action's field, its time, its greyed reasons, and its amber
 // sign outside the minutes of an attack. The view computes these from the data; the expected words are
 // written out here, not read from the code under test.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import {
   createCharacter,
   send,
@@ -70,7 +69,7 @@ function withPressureBought(state) {
   };
 }
 
-test("„Ucisk” stands in „Walka” after the spells of combat and before „Opatrz” and „Załóż”, with the icon of „Opatrz”", () => {
+test("„Ucisk” stands in „Walka” after the spells of combat and before „Opatrz” and „Załóż”", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”."
   const groups = actionPickGroups(newKnowingGame(), EXPLORE);
   const combat = groups.find((group) => group.label === "Walka");
@@ -89,8 +88,6 @@ test("„Ucisk” stands in „Walka” after the spells of combat and before �
     "Opatrz",
     "Załóż",
   ]);
-  // The view draws the icon from the action's data; the pick's cell carries none (see the report).
-  assert.equal(ACTIONS.pressure.icon, ACTIONS.tend.icon);
 });
 
 test("„Ucisk” has no price at its cell, and its cell is picked once the branch is bought", () => {

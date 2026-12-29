@@ -10,7 +10,7 @@ import { assert, inAct, withPage } from "./page-document.mjs";
 import {
   all,
   bars,
-  maskIcons,
+  iconFiles,
   maybePart,
   mountPage,
   part,
@@ -248,7 +248,7 @@ test("„Cel” of Zbocze holds the bar of the stones and the row „10 × kamie
       "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
       "the sentence stands under the words of the row",
     );
-    assert.deepEqual(maskIcons(hold), ['url("/icons/rock.svg")']);
+    assert.deepEqual(iconFiles(hold), ['url("/icons/stone.svg")']);
     assert.equal(hold.querySelector("img"), null, "the icon is no picture");
     assert.deepEqual(
       [...goal.children].map((child) => child.className.split(" ")[0]),
@@ -282,14 +282,14 @@ test("„Teren” holds the grid, the entry, the step with its note and the minu
       ["siatka", "4 × 4"],
       ["wejście", "stałe"],
       ["krok", "5 min"],
-      ["bez ognia", "83 min — otoczenie 25 °C"],
+      ["bez ognia", "83 min — otoczenie 0 °C"],
     ]);
     await inAct(() => screen.update(propsOf("forestDeep")));
     assert.deepEqual(tableRows(part(page.root, "Teren")), [
       ["siatka", "5 × 5"],
       ["wejście", "losowe"],
       ["krok", "5 min"],
-      ["bez ognia", "33 min — otoczenie 7 °C"],
+      ["bez ognia", "53 min — otoczenie \u22126 °C"],
     ]);
     await inAct(() => screen.update(propsOf("slope")));
     const step = all(part(page.root, "Teren"), ".map-page-row").find(
@@ -328,17 +328,17 @@ test("„Co tu jest” holds the resources with their icons and then the wolf wi
     const listed = entries(here);
     assert.deepEqual(listed[0], [
       "patyk",
-      "≈ 18 z 25 kafelków · po 12 · +1 co 30 min",
+      "≈ 15 z 25 kafelków · po 12 · +1 co 30 min",
     ]);
     assert.deepEqual(listed[listed.length - 1], [
       "wilk",
       "24 zdrowia · cios 7 | 1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
     ]);
-    const icons = maskIcons(here);
-    assert.equal(icons[0], 'url("/icons/wood-stick.svg")');
+    const icons = iconFiles(here);
+    assert.equal(icons[0], 'url("/icons/stick.svg")');
     assert.equal(
       icons[icons.length - 1],
-      'url("/icons/wolf-head.svg")',
+      'url("/icons/wolf.svg")',
       "the attacker stands after the resources with the icon its data name",
     );
     assert.equal(here.querySelector("img"), null, "no icon is a picture");

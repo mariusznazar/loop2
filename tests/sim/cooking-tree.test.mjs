@@ -35,7 +35,7 @@ const EXPLORE = programFromRules({
 const cooking = (practice, ranks = {}) => ({ cooking: { practice, ranks } });
 
 test("each finished cooking grows „Gotowanie”, whatever its portions, and no other action grows it", () => {
-  // decision: D-479 "The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotuj garnek” grows „Gotowanie” (D-1026), whatever the number of portions, and not „Jedzenie”."
+  // decision: D-479 "The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotuj w garnku” grows „Gotowanie” (D-1026), whatever the number of portions, and not „Jedzenie”."
   assert.ok(SKILLS.cooking, "the tree is in the data");
   assert.equal(SKILLS.cooking.name, "Gotowanie");
   assert.deepEqual(SKILLS.cooking.grownBy, [
@@ -101,7 +101,7 @@ test("each rank of „Dodatkowa porcja” adds 15 percentage points to the chanc
   assert.ok(Math.abs(skillBonus(extra(2), "extraPortion") - 0.3) < 1e-9);
 });
 
-test("„Duży garnek” opens „Ugotuj garnek” for a cook that bought it, and „Ugotuj” needs no branch", () => {
+test("„Duży garnek” opens „Ugotuj w garnku” for a cook that bought it, and „Ugotuj” needs no branch", () => {
   // decision: D-1026 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(branchActionAvailable(cooking(15), "cookPot"), false);
   assert.equal(

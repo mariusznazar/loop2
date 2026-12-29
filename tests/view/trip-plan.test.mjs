@@ -80,7 +80,7 @@ test("an empty trip plan folds to the line „Plan wyprawy: pusty” with no ico
     assert.equal(button.getAttribute("aria-label"), "Plan wyprawy: pusty");
     assert.equal(button.getAttribute("aria-expanded"), "false");
     assert.equal(
-      root.querySelectorAll(".icon-mask").length,
+      root.querySelectorAll(".game-icon").length,
       0,
       "no icon stands",
     );
@@ -89,7 +89,7 @@ test("an empty trip plan folds to the line „Plan wyprawy: pusty” with no ico
 });
 
 test("a folded line shows each position's item icon and count, with Zabierz and Wynieś, and no list", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-180 "The screen Programy shows for a map program a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
   await withPage(async ({ document }) => {
     const { root } = await draw(
@@ -102,15 +102,15 @@ test("a folded line shows each position's item icon and count, with Zabierz and 
         ],
       ),
     );
-    const icons = [...root.querySelectorAll(".icon-mask")];
+    const icons = [...root.querySelectorAll(".game-icon")];
     assert.deepEqual(
       icons.map((icon) => icon.style.getPropertyValue("--icon")),
       [
-        'url("/icons/wood-stick.svg")',
-        'url("/icons/berry-bush.svg")',
-        'url("/icons/fern.svg")',
+        'url("/icons/stick.svg")',
+        'url("/icons/berry.svg")',
+        'url("/icons/moss.svg")',
       ],
-      "each position's icon is the mask of its resource's file, in its order",
+      "each position's icon is its resource's file, in its order",
     );
     assert.deepEqual(
       icons.map((icon) => [
@@ -213,7 +213,7 @@ test("the line of icons stands while folded alone, „Zabierz” and „Wynieś�
 
     await click(lineButton(root));
     assert.equal(
-      line(root).querySelectorAll(".icon-mask").length,
+      line(root).querySelectorAll(".game-icon").length,
       0,
       "the open section holds no line of icons",
     );

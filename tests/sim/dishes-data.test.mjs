@@ -19,7 +19,6 @@ test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and 
       food: row.food,
       dish: row.dish,
       icon: row.icon,
-      iconTitle: row.iconTitle,
       revealedBy: row.revealedBy,
     },
     {
@@ -35,8 +34,7 @@ test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and 
         slows: { need: "satiety", percent: 50, minutes: 180 },
         note: "zupa",
       },
-      icon: "cauldron",
-      iconTitle: "Cauldron icon",
+      icon: "berry-soup",
       revealedBy: { kind: "met", archetype: "cook" },
     },
   );
@@ -58,7 +56,6 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
       food: row.food,
       dish: row.dish,
       icon: row.icon,
-      iconTitle: row.iconTitle,
       revealedBy: row.revealedBy,
     },
     {
@@ -74,8 +71,7 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
         slows: { need: "cooling", percent: 25, minutes: 240 },
         note: "wywar",
       },
-      icon: "teapot-leaves",
-      iconTitle: "Teapot leaves icon",
+      icon: "moss-brew",
       revealedBy: { kind: "met", archetype: "cook" },
     },
   );
@@ -92,7 +88,6 @@ test("a dish holds no number of its own beyond its food and its dish, so no bran
       "gender",
       "group",
       "icon",
-      "iconTitle",
       "instrumental",
       "keeping",
       "name",

@@ -26,7 +26,7 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 import { frozen as deepFreeze } from "./frozen.mjs";
 
-const MAP_ID = "forest";
+const MAP_ID = "forestEdge";
 const REAL_MS = 1760000000000;
 const ALWAYS = { kind: "always" };
 const HEALTH_BELOW_8 = { kind: "healthBelow", value: 8 };
@@ -136,7 +136,7 @@ function seeded(extra = {}) {
   };
 }
 
-/** `seeded()` with Ala sent to Las with program 1, so a copy of it is carried out. */
+/** `seeded()` with Ala sent to Skraj lasu with program 1, so a copy of it is carried out. */
 function sent(extra = {}) {
   return send(
     seeded(extra),

@@ -479,7 +479,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
   // the hatchet for „Naostrz” and the tunic for „Załataj” and „Zaklnij ciepłem”, the club for the other three
   // „Zaklnij”, „Dołóż do pieca” takes the stick and „Przekuj” the sword; „Przywołaj” takes the berry as the food it brings (a resource, not an item); „Ugotuj” and
-  // „Ugotuj garnek” take the soup, a dish the cook cooks; the words of the
+  // „Ugotuj w garnku” take the soup, a dish the cook cooks; the words of the
   // badge read the target of every action that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
@@ -515,19 +515,23 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
             ? { kind, item: TARGETS[kind] }
             : { kind };
     const badge = sceneDrawing(doing(action)).badge;
-    assert.equal(badge.href, `/icons/${ACTIONS[kind].icon}.svg`, kind);
+    assert.deepEqual(
+      badge.look,
+      { icon: ACTIONS[kind].icon, plate: ACTIONS[kind].plate },
+      kind,
+    );
   }
   assert.equal(
-    sceneDrawing(doing({ kind: "explore" })).badge.href,
-    "/icons/binoculars.svg",
+    sceneDrawing(doing({ kind: "explore" })).badge.look.icon,
+    "explore",
   );
   assert.equal(
-    sceneDrawing(doing({ kind: "gather", resource: "stick" })).badge.href,
-    "/icons/grab.svg",
+    sceneDrawing(doing({ kind: "gather", resource: "stick" })).badge.look.icon,
+    "gather",
   );
   assert.equal(
-    sceneDrawing(doing({ kind: "lightItem", item: "stick" })).badge.href,
-    "/icons/match-tip.svg",
+    sceneDrawing(doing({ kind: "lightItem", item: "stick" })).badge.look.icon,
+    "light-item",
   );
 });
 
@@ -535,10 +539,10 @@ test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and 
   // decision: D-320 "Over the mage's head stands a badge"
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
-  assert.equal(craft.badge.href, "/icons/claw-hammer.svg");
+  assert.equal(craft.badge.look.icon, "craft");
   assert.equal(gathers(doing({ kind: "craft", item: "bandage" })), false);
   const tend = sceneDrawing(doing({ kind: "tend", item: "bandage" }));
-  assert.equal(tend.badge.href, "/icons/bandage-roll.svg");
+  assert.equal(tend.badge.look.icon, "tend");
   assert.equal(gathers(doing({ kind: "tend", item: "bandage" })), false);
 });
 
@@ -832,7 +836,7 @@ test("a hit flies the resource's icon from the middle of its prop to the mage's 
   // Sticks at 80 × 132, 22 × 14: their middle is 91 and 125. The mage's frame at 42: body 74, line 136.
   assert.deepEqual(effectOf("stick", 0, 1, [finished(STICK)]), {
     kind: "flight",
-    href: "/icons/wood-stick.svg",
+    look: { icon: "stick" },
     from: { x: 91, y: 125 },
     to: { x: 74, y: 118 },
   });
@@ -847,7 +851,7 @@ test("a hit flies the resource's icon from the middle of its prop to the mage's 
     ),
     {
       kind: "flight",
-      href: "/icons/berry-bush.svg",
+      look: { icon: "berry" },
       from: { x: 266.5, y: 108.5 },
       to: { x: 256, y: 118 },
     },
@@ -859,7 +863,7 @@ test("a hit flies from the prop also where the mage has not reached it", () => {
   // The fibre at 17 × 126, 18 × 24: its middle is 26 and 114; the mage still in the clearing, at 144.
   assert.deepEqual(effectOf("fiber", 0, 1, [finished(FIBER)], 144), {
     kind: "flight",
-    href: "/icons/flax.svg",
+    look: { icon: "fiber" },
     from: { x: 26, y: 114 },
     to: { x: 176, y: 118 },
   });
@@ -871,7 +875,7 @@ test("„Obchód” flies one icon whatever it brought, and shows nothing when i
   const patrol = { kind: "patrol", resource: "moss" };
   const brought = effectOf("moss", 0, 9, [finished(patrol)], 32);
   assert.equal(brought.kind, "flight");
-  assert.equal(brought.href, "/icons/fern.svg");
+  assert.deepEqual(brought.look, { icon: "moss" });
   assert.equal(effectOf("moss", 4, 4, [finished(patrol)], 32), null);
 });
 
@@ -1012,7 +1016,7 @@ test("the end of „Przywołaj” flies the thing from its prop to the mage, as 
   // The bush at 252 × 122, 29 × 27, the mage at 224: as in the gathering of the berry.
   assert.deepEqual(effectOf("berry", 1, 2, [finished(summon("berry"))], 224), {
     kind: "flight",
-    href: "/icons/berry-bush.svg",
+    look: { icon: "berry" },
     from: { x: 266.5, y: 108.5 },
     to: { x: 256, y: 118 },
   });
@@ -1021,7 +1025,7 @@ test("the end of „Przywołaj” flies the thing from its prop to the mage, as 
     effectOf("mushroom", 0, 1, [finished(summon("mushroom"))], 191),
     {
       kind: "flight",
-      href: "/icons/mushrooms.svg",
+      look: { icon: "mushroom" },
       from: { x: 241, y: 124 },
       to: { x: 223, y: 118 },
     },
@@ -1457,32 +1461,32 @@ test("a discovery shows the icon of each thing it revealed that has one, in a ce
   const left = { x: 120, y: 50 };
   const right = { x: 265, y: 50 };
   assert.deepEqual(
-    moment.plaques.map((p) => [p.href, p.x, p.y, p.from]),
+    moment.plaques.map((p) => [p.look.icon, p.x, p.y, p.from]),
     [
-      ["/icons/binoculars.svg", 132, 56, left],
-      ["/icons/hiking.svg", 154, 56, left],
-      ["/icons/wood-stick.svg", 176, 56, right],
-      ["/icons/campfire.svg", 198, 56, right],
-      ["/icons/wolf-head.svg", 220, 56, right],
+      ["explore", 132, 56, left],
+      ["wander", 154, 56, left],
+      ["stick", 176, 56, right],
+      ["campfire", 198, 56, right],
+      ["wolf", 220, 56, right],
     ],
   );
   assert.equal(moment.key, "discovery:" + sent().run.minute);
 });
 
-// Catches two plaques of one icon: „Idź” and „Idź — ognisko” share the direction sign, „Zbierz” and
-// „Obchód” the grab; one discovery shows each picture once.
+// Catches two plaques of one icon: „Idź” and „Idź — ognisko” share an icon, and so do „Wytwórz” and
+// „Wytwórz — ognisko”; one discovery shows each picture once.
 test("a discovery shows an icon once, however many of the things it revealed share it", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const moment = momentOf(
     discovering({
-      actions: ["walkTo", "walkToCampfire", "gather", "patrol"],
+      actions: ["walkTo", "walkToCampfire", "craft", "craftCampfire"],
     }),
   );
   assert.deepEqual(
-    moment.plaques.map((p) => [p.href, p.x]),
+    moment.plaques.map((p) => [p.look.icon, p.x]),
     [
-      ["/icons/direction-sign.svg", 165],
-      ["/icons/grab.svg", 187],
+      ["walk-to", 165],
+      ["craft", 187],
     ],
   );
 });
@@ -1507,8 +1511,8 @@ test("a discovery of the wolf alone shows its head on one plaque in the middle o
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const moment = momentOf(discovering({ creatures: ["wolf"] }));
   assert.deepEqual(
-    moment.plaques.map((p) => [p.href, p.x, p.y, p.from]),
-    [["/icons/wolf-head.svg", 176, 56, { x: 265, y: 50 }]],
+    moment.plaques.map((p) => [p.look.icon, p.x, p.y, p.from]),
+    [["wolf", 176, 56, { x: 265, y: 50 }]],
   );
 });
 
@@ -1519,10 +1523,10 @@ test("a meeting shows the icon of the archetype on one plaque after the things i
     discovering({ creatures: ["wolf"], archetypes: ["craftsman"] }),
   );
   assert.deepEqual(
-    moment.plaques.map((p) => [p.href, p.x]),
+    moment.plaques.map((p) => [p.look.icon, p.x]),
     [
-      ["/icons/wolf-head.svg", 165],
-      ["/icons/anvil.svg", 187],
+      ["wolf", 165],
+      ["craftsman", 187],
     ],
   );
 });
@@ -1564,10 +1568,10 @@ test("a discovery of „Opatrz” and of the bandage shows the verb's icon and t
     discovering({ actions: ["tend"], items: ["bandage"] }),
   );
   assert.deepEqual(
-    moment.plaques.map((p) => [p.href, p.x]),
+    moment.plaques.map((p) => [p.look.icon, p.x]),
     [
-      ["/icons/bandage-roll.svg", 165],
-      ["/icons/first-aid-kit.svg", 187],
+      ["tend", 165],
+      ["bandage", 187],
     ],
   );
 });

@@ -14,7 +14,6 @@
  * another's. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import type { ConditionNumber } from "../sim/program.js";
@@ -30,6 +29,7 @@ import {
   rowKey,
   tripChoices,
 } from "./trip-editor.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** The two lists of the plan; named here, not as `keyof TripPlan`, so a key of the plan that is no list stays out. */
 type Side = "take" | "bring";
@@ -121,15 +121,9 @@ function TripPlanLine({
                   {isGonePart(entry) ? (
                     <span className="trip-gone">{goneWords(entry.gone)}</span>
                   ) : (
-                    <span
-                      className="icon-mask"
-                      role="img"
-                      aria-label={ITEMS[entry.item].name}
-                      style={
-                        {
-                          "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
-                        } as CSSProperties
-                      }
+                    <GameIcon
+                      icon={ITEMS[entry.item].icon}
+                      label={ITEMS[entry.item].name}
                     />
                   )}
                   {entry.count}

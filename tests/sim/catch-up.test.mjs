@@ -37,12 +37,12 @@ const MIN = 60_000;
 /** The renewal of one used use of the resurrection, 240 real minutes in ms: 240 × 60 000 (D-190). */
 const RENEWAL_MS = 14_400_000;
 /**
- * The start at this real moment seeds a map run on which the empty program dies in game minute 243,
- * of cold (`tests/sim/acceptance.test.mjs`, `tests/sim/minute-span-split.test.mjs`).
+ * The start at this real moment seeds a map run of Skraj lasu on which the empty program dies in minute 243,
+ * of cold (`tests/sim/body.test.mjs`).
  */
 const S = 1_760_000_800_000;
 const COLD_DEATH_MINUTE = 243;
-const FOREST = { mapId: "forest", characterId: 1 };
+const EDGE = { mapId: "forestEdge", characterId: 1 };
 const FOREST_DEEP = { mapId: "forestDeep", characterId: 1 };
 /**
  * A state of the attack generator whose next draw is below the 0.01 chance of the wolf of Las —
@@ -79,8 +79,9 @@ function practised(skills) {
 }
 
 /**
- * A knowing game with Ala (1) and Ola (2) in the team, each with a practice of 1 in each skill, Las
- * solved, the first program the empty one, all three uses of the team's resurrection left and the chest holding `chest`.
+ * A knowing game with Ala (1) and Ola (2) in the team, each with a practice of 1 in each skill, Skraj
+ * lasu and Las solved, the first program the empty one, all three uses of the team's resurrection left
+ * and the chest holding `chest`.
  */
 function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
@@ -102,8 +103,8 @@ function game(chest = {}) {
 
 /** The game with the earning loops of Ala and Ola started, Ola's first, and saved at `S`. */
 function looping(chest = {}) {
-  let state = startLoop(game(chest), { ...FOREST, characterId: 2 }, S).state;
-  state = startLoop(state, FOREST, S).state;
+  let state = startLoop(game(chest), { ...EDGE, characterId: 2 }, S).state;
+  state = startLoop(state, EDGE, S).state;
   return withSaveTime(state, S);
 }
 
@@ -220,7 +221,7 @@ function withoutPractice(state, id) {
 
 /** The game with the earning loop of Ala alone started and saved at `S`: Ola, in the team, has none. */
 function aloneLooping(chest = {}) {
-  return withSaveTime(startLoop(game(chest), FOREST, S).state, S);
+  return withSaveTime(startLoop(game(chest), EDGE, S).state, S);
 }
 
 const withProgram = (state, id, program) =>
@@ -394,9 +395,9 @@ test("the catch-up and the open game read neither the manual map run nor the pau
   // decision: D-212 "No time that passed between the save and the load advances it, the computing of time away included"
   // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters and the work at the camp go on through them"
-  const manual = send(game(), FOREST, S).state;
+  const manual = send(game(), EDGE, S).state;
   // Ola has an earning loop beside Ala's manual map run, which sits paused one minute in.
-  let state = startLoop(manual, { ...FOREST, characterId: 2 }, S).state;
+  let state = startLoop(manual, { ...EDGE, characterId: 2 }, S).state;
   state = advanceMinutes(state, 1).state;
   // Ela stays at the camp, where her satiety falls 0.6 a game minute.
   state = createCharacter(state, "Ela").state;
@@ -564,12 +565,12 @@ test("a catch-up across the first chill leaves the Understanding and the program
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forestEdge", "forest"],
   });
-  const manual = advanceMinutes(send(state, FOREST, S).state, 100);
+  const manual = advanceMinutes(send(state, EDGE, S).state, 100);
   assert.ok(
     manual.events.some((event) => event.kind === "discovered"),
     "precondition: a manual map run discovers within these minutes",
   );
-  const started = withSaveTime(startLoop(state, FOREST, S).state, S);
+  const started = withSaveTime(startLoop(state, EDGE, S).state, S);
   const result = catchUp(started, S + 100 * MIN);
   assert.equal(result.state.loops[1].run.minute, 100);
   assert.deepEqual(result.state.understanding, state.understanding);
@@ -708,7 +709,7 @@ test("in the catch-up a character takes from the chest what another brought in a
 });
 
 /**
- * The game with Ala, Ola and Ela in earning loops with `program` on Las, saved at `S`, each started at a
+ * The game with Ala, Ola and Ela in earning loops with `program` on Skraj lasu, saved at `S`, each started at a
  * moment of its own, so that their map runs differ and end apart.
  */
 function threeLooping(program, chest) {
@@ -727,7 +728,7 @@ function threeLooping(program, chest) {
   for (const characterId of [1, 2, 3])
     state = startLoop(
       state,
-      { ...FOREST, characterId },
+      { ...EDGE, characterId },
       S + characterId * 7919,
     ).state;
   return withSaveTime(state, S);
@@ -827,7 +828,7 @@ test("a covered death in the catch-up gives the earning loop its next map run wi
   // Ala's earning loop starts on a program that takes 2 sticks, so the chest holds 3 at the save.
   let taking = game({ stick: 5 });
   taking = setProgram(taking, withTrip(EMPTY, [entry("stick", 2)], [])).state;
-  taking = withSaveTime(startLoop(taking, FOREST, S).state, S);
+  taking = withSaveTime(startLoop(taking, EDGE, S).state, S);
   assert.deepEqual(taking.team.chest.pieces, { stick: 3 });
   const result = catchUp(taking, S + 300 * MIN);
   // The first map run died in minute 243 (covered) with its 2 sticks; the next took 2 more.

@@ -139,6 +139,27 @@ function keyframesOf(document, name, properties) {
   return null;
 }
 
+/**
+ * Every declaration of every keyframe of the keyframes `name` that hold for `setting`, as the offset of the
+ * keyframe, the property and its value.
+ */
+function declarationsOf(document, setting, name) {
+  // `rulesUnder` holds the style rules alone, so the keyframes are looked for here.
+  return [...document.styleSheets[0].cssRules]
+    .flatMap((rule) =>
+      rule.media?.mediaText === setting ? [...rule.cssRules] : [rule],
+    )
+    .filter((rule) => rule.name === name)
+    .flatMap((rule) => [...rule.cssRules])
+    .flatMap((frame) =>
+      [...frame.style].map((property) => [
+        frame.keyText,
+        property,
+        frame.style.getPropertyValue(property),
+      ]),
+    );
+}
+
 /** The elements of a drawn row that pulse where a value is in alarm: the fills, the marker and its zone. */
 const pulsing = (container) => [
   ...container.querySelectorAll(
@@ -257,7 +278,7 @@ test("the fills of satiety and health below their thresholds pulse from full to 
 // frame of the temperature cell, and a pulse under reduced motion.
 test("below its threshold the marker of the scale pulses together with the zone it stands in and no other, the frame of the temperature cell never pulses", async () => {
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red and its fill pulses in its own colour, on the scale the marker together with the zone it stands in"
-  // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame on a map that does not cool it, with no pulse"
+  // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map cools the body (D-58), and the plain frame on a map that does not cool it, with no pulse"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(
       document,
@@ -524,8 +545,9 @@ test("a blow that comes while game time stands shows its marker held, and the sa
 });
 
 // Catches a health cell that shakes under reduced motion, a text that moves under it or never goes, a
-// shake that is not one shake of a third of a second, a text that is not one fading of 1.3 s, and a text
-// that moves from its place under the bar as it fades. The text does not rise, as loop's does: rising in
+// shake that is not one shake of a third of a second, a text that is not one fading of 1.3 s, a text that
+// moves from its place under the bar as it fades, by whatever property, since its keyframes change its
+// opacity alone, and a text that fades in jumps, by the timing of its rule or of a keyframe. The text does not rise, as loop's does: rising in
 // the health cell it ran across the bar and its end, where the number of the blow read badly, so it stands
 // still under the bar and fades there, as decision D-450 gives it; the styleguide's section "The screen
 // of a map run" holds that decision for the body row.
@@ -573,24 +595,40 @@ test("under reduced motion the cell does not shake and the text stands still and
       under(text, NO_PREFERENCE, "animation-iteration-count"),
       "infinite",
     );
-    assert.notEqual(
+    assert.doesNotMatch(
       under(text, NO_PREFERENCE, "animation-timing-function"),
-      "step-end",
-      "it fades smoothly, not in one step",
+      /step/,
+      "it fades smoothly, not in jumps",
     );
-    const frames = keyframesOf(document, fading, [
-      "opacity",
-      "translate",
-      "transform",
-      "bottom",
-      "top",
-    ]);
+    const frames = keyframesOf(document, fading, ["opacity"]);
     assert.equal(frames["100%"].opacity, "0", "it fades out");
-    for (const [offset, frame] of Object.entries(frames))
+
+    for (const [setting, name] of [
+      [REDUCED, still],
+      [NO_PREFERENCE, fading],
+    ]) {
+      // The longhands above are all the case reads, so a shorthand would slip its timing past them.
+      assert.equal(under(text, setting, "animation"), "", setting);
+      const declared = declarationsOf(document, setting, name);
+      assert.ok(declared.length > 0, `the keyframes of ${name} are read`);
       assert.deepEqual(
-        [frame.translate, frame.transform, frame.bottom, frame.top],
-        ["", "", "", ""],
-        `it stays at its place under the bar, at ${offset}`,
+        declared.filter(
+          ([, property]) =>
+            property !== "opacity" && property !== "animation-timing-function",
+        ),
+        [],
+        `it stays at its place under the bar, ${setting}`,
       );
+      const timings = declared
+        .filter(([, property]) => property === "animation-timing-function")
+        .map(([, , value]) => value);
+      assert.deepEqual(
+        timings.filter((value) =>
+          setting === REDUCED ? value !== "step-end" : /step/.test(value),
+        ),
+        [],
+        `no keyframe changes how it goes, ${setting}`,
+      );
+    }
   });
 });

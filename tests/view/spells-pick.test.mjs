@@ -251,7 +251,7 @@ test("choosing „Wyczuj” with no resource to name gives no action, and with o
   });
 });
 
-test("the spells' icons are the names of the game-icons.net pictures the task gives", () => {
+test("each spell's icon is the file named after the spell", () => {
   assert.deepEqual(
     [
       ACTIONS.wrap.icon,
@@ -268,18 +268,18 @@ test("the spells' icons are the names of the game-icons.net pictures the task gi
       ACTIONS.enchantWarmth.icon,
     ],
     [
-      "heat-haze",
-      "radar-sweep",
-      "glowing-hands",
-      "spark-spirit",
-      "wind-slap",
-      "whirlwind",
-      "burning-embers",
-      "frozen-orb",
-      "candle-flame",
-      "flaming-arrow",
-      "ice-spear",
-      "sun",
+      "wrap",
+      "sense",
+      "renew",
+      "spark",
+      "gust",
+      "gale",
+      "ember",
+      "frost",
+      "enchant-flame",
+      "enchant-ember",
+      "enchant-frost",
+      "enchant-warmth",
     ],
   );
 });

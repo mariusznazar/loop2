@@ -216,8 +216,7 @@ const SPLINT_OVERLAY = {
     splint: {
       name: "szyna",
       plural: { few: "szyny", many: "szyn" },
-      icon: "first-aid-kit",
-      iconTitle: "First aid kit icon",
+      icon: "bandage",
       revealedBy: { kind: "gathered", item: "moss" },
       recipe: {
         uses: [

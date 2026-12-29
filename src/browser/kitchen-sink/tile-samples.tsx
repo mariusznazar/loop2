@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 import { hexCenter, hexCorners, tileLabel } from "../sim/hex.js";
 import type { Hex } from "../sim/types.js";
 import { ICON_SQUARE, iconPlaces, TILE_SIZE } from "../view/terrain-picture.js";
-import { ICONS, IconMask, reason, Section } from "./sample-parts.js";
+import { ICONS, reason, Section } from "./sample-parts.js";
+import { GameIcon } from "../view/controls/react-game-icon.js";
 
 /** Room around the tiles for the outlines' stroke, as in `terrain-drawing.tsx`. */
 const MARGIN = 4;
@@ -57,10 +58,10 @@ function TileDrawing({ tiles }: { tiles: readonly SampleTile[] }) {
         return (
           <g key={index} className={tile.revealed ? "tile revealed" : "tile"}>
             <polygon points={pointsOf(index)} />
-            {icons.map((href, i) => (
-              // As the drawing of the game draws an icon: the mask in the square of a foreign object.
+            {icons.map((icon, i) => (
+              // As the drawing of the game draws an icon, in the square of a foreign object.
               <foreignObject
-                key={href}
+                key={icon}
                 x={places[i].x}
                 y={places[i].y}
                 width={places[i].size}
@@ -71,7 +72,7 @@ function TileDrawing({ tiles }: { tiles: readonly SampleTile[] }) {
                     : "icon"
                 }
               >
-                <IconMask href={href} tag="div" />
+                <GameIcon icon={icon} />
               </foreignObject>
             ))}
           </g>

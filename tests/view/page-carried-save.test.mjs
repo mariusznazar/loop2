@@ -156,7 +156,11 @@ test("the notice stands through a change of screen until „Zamknij”, which ta
     assert.deepEqual(noticeTexts(root), [], "the confirmation sentence left");
     assert.equal(carriedParagraphs(root)[0], NEW_VERSION);
 
-    await press(buttonNamed(mainOf(root), "Zamknij"));
+    // The focus stands on the button before the press, as a browser leaves it: the change of screen has
+    // put it on the screen already, so that without this the focus would be there whatever the close did.
+    const close = buttonNamed(mainOf(root), "Zamknij");
+    close.focus();
+    await press(close);
     await settle();
     assert.deepEqual(carriedParagraphs(root), []);
     assert.equal(

@@ -17,7 +17,7 @@
  * lines. Nothing here runs when the module is imported.
  */
 import { useEffect, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import type { MapId } from "../sim/data/maps.js";
 import { catalogLines } from "./catalog-lines.js";
@@ -40,6 +40,7 @@ import { stripLines } from "./strip-lines.js";
 import type { StripLayout } from "./strip-lines.js";
 import { PRACTICE_WORDS, SOLVED_BY_OTHER_WORDS } from "./viewer-lines.js";
 import type { Viewer } from "./viewer-lines.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** The three tabs of the catalog, in the order the screen shows them (D-325). */
 export type CatalogTab = "krainy" | "coDaje" | "postep";
@@ -65,23 +66,6 @@ export type MapCatalogProps = {
    */
   who?: MapsWhoProps;
 };
-
-/** An icon of the icon directory drawn as a mask in the colour of the text beside it (D-43). */
-function IconMask({
-  name,
-  className = "maps-catalog-icon",
-}: {
-  name: string;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`icon-mask ${className}`}
-      aria-hidden="true"
-      style={{ "--icon": `url("/icons/${name}.svg")` } as CSSProperties}
-    />
-  );
-}
 
 /**
  * The state circle of a map: filled where the map is solved, empty where it is open, and empty in the
@@ -166,7 +150,7 @@ function MapRowItem({
         </span>
         <span className="maps-catalog-icons">
           {row.icons.map((icon, index) => (
-            <IconMask key={`${icon}|${index}`} name={icon} />
+            <GameIcon key={`${icon}|${index}`} icon={icon} />
           ))}
         </span>
       </a>
@@ -216,7 +200,7 @@ function ResourceGroupItem({ group }: { group: ResourceGroup }) {
   return (
     <section className="maps-catalog-region">
       <h3 className="maps-catalog-region-header section-heading">
-        <IconMask name={group.icon} />
+        <GameIcon icon={group.icon} />
         <span className="maps-catalog-group-name">{group.name}</span>
         <span className="maps-catalog-group-count">{group.count}</span>
       </h3>

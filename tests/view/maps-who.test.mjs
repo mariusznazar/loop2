@@ -198,8 +198,8 @@ test("with a character picked a map only somebody else solved says so on its str
   });
 });
 
-test("the pick of the switch lives while the screen stands, under the address of a map too, and a screen built anew shows „Cała drużyna”", async () => {
-  // decision: D-325 "The screen opens with „Cała drużyna” picked, and the pick of the switch lives while the screen Mapy stands"
+test("the pick lives while the screen stands, under the address of a map too, and a screen built anew shows „Cała drużyna”", async () => {
+  // decision: D-325 "The screen opens with „Cała drużyna” picked, and the pick lives while the screen Mapy stands"
   await withPage(async (page) => {
     const screen = await mount(page, propsOf(STATE));
     await pressWho(page.root, "Ola");
@@ -434,7 +434,7 @@ const tabNamed = (root, name) =>
 
 test("with a character picked the bar of a region and the counter of a region in „Postęp” count its completions, and the counters of the tabs and of the resources stay the team's", async () => {
   // decision: D-325 "With a character picked in the switch of D-1013, the counter and the bar of a region in „Krainy” count the maps of the region that character has completed, and the counters of „Postęp”, at a region and over its list, count its completed maps among those they count for the team"
-  // decision: D-325 "The counters under the names of the tabs and the counter of the resources of „Co daje” stay the team's."
+  // decision: D-325 "The counters under the names of the tabs and of the resources of „Co daje” stay the team's."
   await withPage(async (page) => {
     await mount(page, propsOf(STATE));
     const bar = () =>

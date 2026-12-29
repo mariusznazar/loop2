@@ -2,7 +2,8 @@
 and the audit of the lockfile at the fork point does not (D-33).
 
 Exit code: 0 when the lockfile equals the one at the fork point, or brings in no advisory; 1 when
-it brings one in, or when git or the audit gives no complete answer.
+it brings one in, or when git or the audit gives no complete answer; 2 when it is given an argument,
+since it takes none.
 """
 
 import json
@@ -55,7 +56,10 @@ def audit(directory):
     return advisories(json.loads(result.stdout))
 
 
-def main():
+def main(arguments=()):
+    if arguments:
+        print(f"expected no argument, got {len(arguments)}", file=sys.stderr)
+        return 2
     fork_point = git("merge-base", "HEAD", "origin/HEAD").decode().strip()
     if not git("diff", fork_point, "--", "package-lock.json"):
         print("package-lock.json equals the one at " + fork_point + "; nothing to audit")
@@ -71,4 +75,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

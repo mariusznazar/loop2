@@ -76,7 +76,7 @@ test("the furnace's icon stands on its tile not revealed, with no resource shown
     .map((pair) => pair.split(",").map(Number));
   const cx = corners.reduce((sum, [x]) => sum + x, 0) / 6;
   const cy = corners.reduce((sum, [, y]) => sum + y, 0) / 6;
-  assert.equal(own.furnace.href, "/icons/furnace.svg");
+  assert.equal(own.furnace.icon, "furnace");
   assert.equal(own.furnace.size, 7);
   assert.ok(Math.abs(own.furnace.x - (cx - 3.5)) < 1e-9);
   assert.ok(Math.abs(own.furnace.y - (cy - 3.5)) < 1e-9);

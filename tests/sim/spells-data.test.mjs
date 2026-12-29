@@ -53,26 +53,14 @@ test("the eight spells stand in the data with their labels, prices and times", (
   );
 });
 
-test("each spell has its icon and the title its game-icons.net page gives", () => {
+test("each spell has its icon", () => {
   assert.deepEqual(
-    [...SPELLS, "ember", "frost"].map((id) => [
-      ACTIONS[id].icon,
-      ACTIONS[id].iconTitle,
-    ]),
-    [
-      ["heat-haze", "Heat haze icon"],
-      ["spark-spirit", "Spark spirit icon"],
-      ["wind-slap", "Wind slap icon"],
-      ["whirlwind", "Whirlwind icon"],
-      ["radar-sweep", "Radar sweep icon"],
-      ["glowing-hands", "Glowing hands icon"],
-      ["burning-embers", "Burning embers icon"],
-      ["frozen-orb", "Frozen orb icon"],
-    ],
+    [...SPELLS, "ember", "frost"].map((id) => ACTIONS[id].icon),
+    ["wrap", "spark", "gust", "gale", "sense", "renew", "ember", "frost"],
   );
 });
 
-test("the five actions name their own icon file and the title its game-icons.net page gives", () => {
+test("the five actions name their own icon file", () => {
   assert.deepEqual(
     [
       "dismantleCampfire",
@@ -80,13 +68,13 @@ test("the five actions name their own icon file and the title its game-icons.net
       "greatRenewal",
       "throwWeapon",
       "summon",
-    ].map((id) => [ACTIONS[id].icon, ACTIONS[id].iconTitle]),
+    ].map((id) => ACTIONS[id].icon),
     [
-      ["crowbar", "Crowbar icon"],
-      ["foot-trip", "Foot trip icon"],
-      ["anvil-impact", "Anvil impact icon"],
-      ["thrown-knife", "Thrown knife icon"],
-      ["magnet", "Magnet icon"],
+      "dismantle-campfire",
+      "kick-paw",
+      "great-renewal",
+      "throw-weapon",
+      "summon",
     ],
   );
 });

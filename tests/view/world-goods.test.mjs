@@ -96,7 +96,7 @@ const cardsOf = (container) => [...goodsOf(container).children];
 const namesOf = (card) =>
   [...card.querySelectorAll(".part-name")].map((name) => name.textContent);
 const iconOf = (badge) =>
-  badge.querySelector(".icon-mask").style.getPropertyValue("--icon");
+  badge.querySelector(".game-icon").style.getPropertyValue("--icon");
 
 /** The badges that stand right under the part name with this text, as [text, icon] pairs. */
 function badgesUnder(card, name) {
@@ -123,8 +123,8 @@ test("the backpack stands under „Plecak 3/15” as one badge for each kind, wi
     const [pack] = cardsOf(container);
     assert.equal(namesOf(pack)[0], "Plecak 3/15");
     assert.deepEqual(badgesUnder(pack, "Plecak 3/15"), [
-      ["1 × patyk", 'url("/icons/wood-stick.svg")'],
-      ["2 × tłuk", 'url("/icons/wood-club.svg")'],
+      ["1 × patyk", 'url("/icons/stick.svg")'],
+      ["2 × tłuk", 'url("/icons/club.svg")'],
     ]);
   });
 });
@@ -160,8 +160,8 @@ test("the gear stands under „Wyposażenie” as badges, the main hand first an
     assert.deepEqual(namesOf(pack), ["Plecak 0/15", "Wyposażenie"]);
     assert.deepEqual(badgesUnder(pack, "Plecak 0/15"), []);
     assert.deepEqual(badgesUnder(pack, "Wyposażenie"), [
-      ["patyk w ręku (Patyk — 8/8 ciosów)", 'url("/icons/wood-stick.svg")'],
-      ["2 × opatrunek pod ręką", 'url("/icons/first-aid-kit.svg")'],
+      ["patyk w ręku (Patyk — 8/8 ciosów)", 'url("/icons/stick.svg")'],
+      ["2 × opatrunek pod ręką", 'url("/icons/bandage.svg")'],
     ]);
     assert.equal(pack.querySelector(".gear-nothing"), null);
   });
@@ -191,11 +191,17 @@ test("a club in the hand gives its damage beside its wear, and each toporek of t
     assert.deepEqual(badgesUnder(pack, "Wyposażenie"), [
       [
         "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
-        'url("/icons/wood-club.svg")',
+        'url("/icons/club.svg")',
       ],
-      ["toporek pod ręką (Toporek — 24/30 użyć)", 'url("/icons/hatchet.svg")'],
-      ["opatrunek pod ręką", 'url("/icons/first-aid-kit.svg")'],
-      ["toporek pod ręką (Toporek — 20/30 użyć)", 'url("/icons/hatchet.svg")'],
+      [
+        "toporek pod ręką (Toporek — 24/30 użyć)",
+        'url("/icons/stone-hatchet.svg")',
+      ],
+      ["opatrunek pod ręką", 'url("/icons/bandage.svg")'],
+      [
+        "toporek pod ręką (Toporek — 20/30 użyć)",
+        'url("/icons/stone-hatchet.svg")',
+      ],
     ]);
   });
 });

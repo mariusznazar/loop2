@@ -15,8 +15,6 @@ export type CreatureDef = {
   nameWith: string;
   /** File name in assets/icons, without the extension. */
   icon: string;
-  /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
-  iconTitle: string;
   /** One short sentence of what the creature is, with no number its other fields hold (D-487). */
   description: string;
   /** The event that reveals the creature to the player. */
@@ -34,8 +32,7 @@ export const CREATURES = {
     name: "wilk",
     accusative: "wilka",
     nameWith: "wilkiem",
-    icon: "wolf-head",
-    iconTitle: "Wolf head icon",
+    icon: "wolf",
     description: "Zwinny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
@@ -56,8 +53,7 @@ export const CREATURES = {
     name: "niedźwiedź",
     accusative: "niedźwiedzia",
     nameWith: "niedźwiedziem",
-    icon: "bear-head",
-    iconTitle: "Bear head icon",
+    icon: "bear",
     description: "Ciężki i groźny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "bear" },
     // Weaker than in the predecessor game (120 health, strike 20), so that Las — matecznik can be solved
@@ -72,8 +68,7 @@ export const CREATURES = {
     name: "lis",
     accusative: "lisa",
     nameWith: "lisem",
-    icon: "fox-head",
-    iconTitle: "Fox head icon",
+    icon: "fox",
     description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
     health: 36,

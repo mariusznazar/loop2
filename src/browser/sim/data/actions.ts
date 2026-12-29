@@ -156,12 +156,23 @@ export type ActionDef = {
   alsoInCombat?: true;
   /** File name in assets/icons, without the extension: the icon the action shows wherever it stands. */
   icon: string;
-  /**
-   * Title of the icon, as its page on game-icons.net gives it, which the section of credits names; null
-   * for a drawing of the product's own, which takes no credit (D-27).
-   */
-  iconTitle: string | null;
+  /** The kind of the action, whose colour the plate under its icon has (D-291, D-40). */
+  plate: ActionPlateId;
 };
+
+/**
+ * The kinds of action the plate under an icon tells apart by its colour (D-40): going and gathering,
+ * fire and food, fighting and healing, making, and spells.
+ */
+export const ACTION_PLATES = [
+  "move",
+  "fire",
+  "combat",
+  "crafting",
+  "spells",
+] as const;
+
+export type ActionPlateId = (typeof ACTION_PLATES)[number];
 
 /**
  * The name of the nature energy that a spell costs, or a making whose recipe names it (D-1016), in the
@@ -204,8 +215,8 @@ export const ACTIONS = {
     status: "Eksploruje",
     minutes: 20,
     addsToBackpack: "none",
-    icon: "binoculars",
-    iconTitle: "Binoculars icon",
+    icon: "explore",
+    plate: "move",
     description:
       "Odkrywa kafelek, na którym stoi postać, i to, co na nim leży.",
   },
@@ -216,8 +227,8 @@ export const ACTIONS = {
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "chilled" },
-    icon: "hiking",
-    iconTitle: "Hiking icon",
+    icon: "wander",
+    plate: "move",
     description:
       "Przechodzi na sąsiedni kafelek, najchętniej jeszcze nieodkryty.",
   },
@@ -229,8 +240,8 @@ export const ACTIONS = {
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "explored" },
-    icon: "direction-sign",
-    iconTitle: "Direction sign icon",
+    icon: "walk-to",
+    plate: "move",
     description:
       "Idzie do najbliższego znanego kafelka, na którym leży wybrany zasób.",
   },
@@ -241,8 +252,8 @@ export const ACTIONS = {
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "campfireCrafted" },
-    icon: "direction-sign",
-    iconTitle: "Direction sign icon",
+    icon: "walk-to",
+    plate: "move",
     description: "Idzie do najbliższego ogniska.",
   },
   walkToFurnace: {
@@ -252,8 +263,8 @@ export const ACTIONS = {
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "furnaceEntered" },
-    icon: "direction-sign",
-    iconTitle: "Direction sign icon",
+    icon: "walk-to",
+    plate: "move",
     description: "Idzie do pieca na mapie.",
   },
   gather: {
@@ -265,8 +276,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: false },
     revealedBy: { kind: "explored" },
-    icon: "grab",
-    iconTitle: "Grab icon",
+    icon: "gather",
+    plate: "move",
     description:
       "Zbiera z kafelka postaci wybrany zasób do plecaka, czasem chybiając.",
   },
@@ -279,8 +290,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: false },
     revealedBy: { kind: "treeDiscovered", skill: "smallItemGathering" },
-    icon: "grab",
-    iconTitle: "Grab icon",
+    icon: "patrol",
+    plate: "move",
     description:
       "Zbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.",
   },
@@ -294,8 +305,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "tileHolds", item: "ore" },
-    icon: "edge-crack",
-    iconTitle: "Edge crack icon",
+    icon: "chip",
+    plate: "move",
     description:
       "Odłupuje kilofem z kafelka postaci wybrany materiał do plecaka, czasem chybiając.",
   },
@@ -308,8 +319,8 @@ export const ACTIONS = {
     addsToBackpack: "gathers",
     resourceTargets: { extraction: true },
     revealedBy: { kind: "treeDiscovered", skill: "extraction" },
-    icon: "split-rock",
-    iconTitle: null,
+    icon: "split",
+    plate: "move",
     description:
       "Rozłupuje kilofem z kafelka postaci wybrany materiał na więcej sztuk naraz; kilof przy tym pęka.",
   },
@@ -324,8 +335,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "keeping" },
     revealedBy: { kind: "backpackFull" },
-    icon: "trash-can",
-    iconTitle: "Trash can icon",
+    icon: "drop",
+    plate: "move",
     description: "Wyrzuca sztukę przedmiotu z plecaka; wyrzucona przepada.",
   },
   craftCampfire: {
@@ -335,8 +346,8 @@ export const ACTIONS = {
     minutes: 20,
     addsToBackpack: "none",
     revealedBy: { kind: "gathered", item: "stick" },
-    icon: "claw-hammer",
-    iconTitle: "Claw hammer icon",
+    icon: "craft",
+    plate: "crafting",
     description: "Stawia ognisko na kafelku postaci.",
   },
   // „Zapal — ognisko” and „Zapal” with a thing as its target are the spell Płomyk, paid with nature
@@ -350,8 +361,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "light-item",
+    plate: "fire",
     description: "Zapala ognisko na kafelku postaci czarem Płomyk.",
   },
   // „Zapal” takes the targets of the items that can be lit, and uses up a piece of its target.
@@ -366,8 +377,8 @@ export const ACTIONS = {
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "light-item",
+    plate: "fire",
     description:
       "Zapala czarem Płomyk przedmiot, który potem pali się sam i grzeje postać.",
   },
@@ -382,8 +393,8 @@ export const ACTIONS = {
     lights: "campfire",
     addsToBackpack: "none",
     revealedBy: { kind: "crafted", item: "flint" },
-    icon: "sparkles",
-    iconTitle: "Sparkles icon",
+    icon: "flint-item",
+    plate: "fire",
     description: "Zapala ognisko na kafelku postaci krzesiwem.",
   },
   flintItem: {
@@ -396,8 +407,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "crafted", item: "flint" },
-    icon: "sparkles",
-    iconTitle: "Sparkles icon",
+    icon: "flint-item",
+    plate: "fire",
     description:
       "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
   },
@@ -413,8 +424,8 @@ export const ACTIONS = {
     revealedBy: { kind: "met", archetype: "cook" },
     onlyWithoutNatureEnergy: true,
     needsInBackpack: "lantern",
-    icon: "lantern-flame",
-    iconTitle: "Lantern flame icon",
+    icon: "lantern-campfire",
+    plate: "fire",
     description: "Zapala ognisko na kafelku postaci latarenką.",
   },
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
@@ -427,8 +438,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "fuel" },
     revealedBy: { kind: "kindled" },
-    icon: "logging",
-    iconTitle: "Logging icon",
+    icon: "feed-campfire",
+    plate: "fire",
     description:
       "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
   },
@@ -441,8 +452,8 @@ export const ACTIONS = {
     minutes: 5,
     addsToBackpack: "none",
     revealedBy: { kind: "furnaceEntered" },
-    icon: "sparkles",
-    iconTitle: "Sparkles icon",
+    icon: "flint-item",
+    plate: "fire",
     description:
       "Rozpala krzesiwem piec na kafelku postaci; gałęzie „Krzesania ognia” i „Wytwarzania ogniska” przy nim nie działają.",
   },
@@ -455,8 +466,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "fuel" },
     revealedBy: { kind: "furnaceLit" },
-    icon: "logging",
-    iconTitle: "Logging icon",
+    icon: "feed-campfire",
+    plate: "fire",
     description:
       "Dokłada do płonącego pieca paliwo, które przedłuża jego palenie; gałęzie „Krzesania ognia” i „Wytwarzania ogniska” przy nim nie działają.",
   },
@@ -467,8 +478,8 @@ export const ACTIONS = {
     minutes: 5,
     addsToBackpack: "none",
     revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "rekindle-furnace",
+    plate: "fire",
     description:
       "Rozpala bez krzesiwa piec, który po wygaśnięciu trzyma jeszcze żar.",
   },
@@ -482,8 +493,8 @@ export const ACTIONS = {
     addsToBackpack: "returns",
     returns: { item: "stick", count: 3 },
     revealedBy: { kind: "treeDiscovered", skill: "campfireCrafting" },
-    icon: "crowbar",
-    iconTitle: "Crowbar icon",
+    icon: "dismantle-campfire",
+    plate: "fire",
     description:
       "Rozbiera na kafelku postaci ognisko, które się nie pali, i odzyskuje część patyków.",
   },
@@ -498,11 +509,11 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "food" },
     revealedBy: { kind: "gathered", item: "berry" },
-    icon: "meal",
-    iconTitle: "Meal icon",
+    icon: "eat",
+    plate: "fire",
     description: "Zjada przedmiot, który syci postać.",
   },
-  // „Ugotuj” and „Ugotuj garnek” take a dish as their target and make its portions from the pieces the
+  // „Ugotuj” and „Ugotuj w garnku” take a dish as their target and make its portions from the pieces the
   // dish's row names, on a burning campfire of the tile (D-1024); the pot makes three times the portions
   // of the bare cooking, and its price is three times that of the dish (D-1026).
   cookDish: {
@@ -515,12 +526,12 @@ export const ACTIONS = {
     itemTargets: { property: "dish" },
     cooks: { portions: 1 },
     revealedBy: { kind: "met", archetype: "cook" },
-    icon: "camp-cooking-pot",
-    iconTitle: "Camp cooking pot icon",
+    icon: "cook-dish",
+    plate: "fire",
     description: "Gotuje na płonącym ognisku porcję potrawy, bez garnka.",
   },
   cookPot: {
-    label: "Ugotuj garnek",
+    label: "Ugotuj w garnku",
     question: "Co ugotować?",
     group: "food",
     status: "Gotuje w garnku",
@@ -529,8 +540,8 @@ export const ACTIONS = {
     itemTargets: { property: "dish" },
     cooks: { portions: 3 },
     revealedBy: { kind: "met", archetype: "cook" },
-    icon: "camp-cooking-pot",
-    iconTitle: "Camp cooking pot icon",
+    icon: "cook-pot",
+    plate: "fire",
     description:
       "Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.",
   },
@@ -546,8 +557,8 @@ export const ACTIONS = {
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
-    icon: "deadly-strike",
-    iconTitle: "Deadly strike icon",
+    icon: "strike",
+    plate: "combat",
     description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
   },
   // „Rzuć”, which the branch „Rzut bronią” opens, throws a weapon kept piece by piece for the damage
@@ -562,8 +573,8 @@ export const ACTIONS = {
     itemTargets: { property: "weapon", keptPieceByPiece: true },
     revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
     combat: { throws: "target", multiplier: 3 },
-    icon: "thrown-knife",
-    iconTitle: "Thrown knife icon",
+    icon: "throw-weapon",
+    plate: "combat",
     description:
       "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
   },
@@ -575,8 +586,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
-    icon: "boot-kick",
-    iconTitle: "Boot kick icon",
+    icon: "kick",
+    plate: "combat",
     description: "W walce kopie stworzenie, bez żadnej broni.",
   },
   // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
@@ -591,8 +602,8 @@ export const ACTIONS = {
     combat: {
       leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
     },
-    icon: "foot-trip",
-    iconTitle: "Foot trip icon",
+    icon: "kick-paw",
+    plate: "combat",
     description:
       "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
   },
@@ -605,7 +616,7 @@ export const ACTIONS = {
     revealedBy: { kind: "attackedByAny" },
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
-    iconTitle: "Dodge icon",
+    plate: "combat",
     description: "W walce odskakuje, osłabiając następny cios stworzenia.",
   },
   // The spells of combat (D-144): „Iskra” deals its own damage; „Podmuch” ends the encounter in flight
@@ -619,8 +630,8 @@ export const ACTIONS = {
     natureEnergy: 10,
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 6 },
-    icon: "spark-spirit",
-    iconTitle: "Spark spirit icon",
+    icon: "spark",
+    plate: "spells",
     description: "Czar walki, który rani stworzenie iskrą.",
   },
   gust: {
@@ -632,8 +643,8 @@ export const ACTIONS = {
     natureEnergy: 20,
     revealedBy: { kind: "attackedByAny" },
     combat: { endsInFlight: true },
-    icon: "wind-slap",
-    iconTitle: "Wind slap icon",
+    icon: "gust",
+    plate: "spells",
     description:
       "Czar walki, który kończy starcie ucieczką, bez pokonania stworzenia.",
   },
@@ -646,8 +657,8 @@ export const ACTIONS = {
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
     combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
-    icon: "whirlwind",
-    iconTitle: "Whirlwind icon",
+    icon: "gale",
+    plate: "spells",
     description:
       "Czar walki, który na chwilę odbiera stworzeniu ruch, a rzucony znowu, zanim stworzenie się pozbiera, odbiera mu go od nowa.",
   },
@@ -663,8 +674,8 @@ export const ACTIONS = {
     combat: {
       leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
     },
-    icon: "burning-embers",
-    iconTitle: "Burning embers icon",
+    icon: "ember",
+    plate: "spells",
     description:
       "Czar walki, który podpala stworzenie, tak że przez kilka jego tur traci zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
   },
@@ -677,8 +688,8 @@ export const ACTIONS = {
     natureEnergy: 25,
     revealedBy: { kind: "attacked", creature: "bear" },
     combat: { leaves: { kind: "slow", turns: 2, recast: "refused" } },
-    icon: "frozen-orb",
-    iconTitle: "Frozen orb icon",
+    icon: "frost",
+    plate: "spells",
     description:
       "Czar walki, który spowalnia stworzenie, tak że przez kilka jego tur traci co drugą, a póki szron trzyma, nie da się go rzucić znowu.",
   },
@@ -694,8 +705,8 @@ export const ACTIONS = {
     itemTargets: { property: "healing" },
     revealedBy: { kind: "treeDiscovered", skill: "tending" },
     combat: { heals: "target", place: "pocket" },
-    icon: "bandage-roll",
-    iconTitle: "Bandage roll icon",
+    icon: "pressure",
+    plate: "combat",
     description:
       "W walce uciska ranę przedmiotem z kieszeni pasa, przywracając zdrowie.",
   },
@@ -709,8 +720,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "healing" },
     revealedBy: { kind: "crafted", item: "bandage" },
-    icon: "bandage-roll",
-    iconTitle: "Bandage roll icon",
+    icon: "tend",
+    plate: "combat",
     description:
       "Poza walką opatruje rany przedmiotem, który przywraca zdrowie.",
   },
@@ -725,8 +736,8 @@ export const ACTIONS = {
     itemTargets: { property: "fits" },
     revealedBy: { kind: "attackedByAny" },
     alsoInCombat: true,
-    icon: "gloves",
-    iconTitle: "Gloves icon",
+    icon: "equip",
+    plate: "combat",
     description:
       "Zakłada przedmiot z plecaka na jego miejsce wyposażenia, także w walce.",
   },
@@ -741,8 +752,8 @@ export const ACTIONS = {
     addsToBackpack: "makes",
     itemTargets: { property: "recipe" },
     revealedBy: { kind: "ingredientCollected" },
-    icon: "claw-hammer",
-    iconTitle: "Claw hammer icon",
+    icon: "craft",
+    plate: "crafting",
     description: "Wytwarza przedmiot z rzeczy w plecaku według jego przepisu.",
   },
   // „Napraw” takes the targets of the items that carry the mark of repair, and in the main hand gives
@@ -756,8 +767,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "repair" },
     revealedBy: { kind: "treeDiscovered", skill: "weaponCrafting" },
-    icon: "auto-repair",
-    iconTitle: "Auto repair icon",
+    icon: "repair",
+    plate: "crafting",
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
   },
   // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
@@ -772,8 +783,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "sharpen" },
     revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
-    icon: "stone-wheel",
-    iconTitle: "Stone wheel icon",
+    icon: "sharpen",
+    plate: "crafting",
     description:
       "Ostrzy toporek w kieszeni pasa albo kilof w ręce, kamieniem lub osełką, oddając część zużycia.",
   },
@@ -789,8 +800,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "patch" },
     revealedBy: { kind: "treeDiscovered", skill: "clothingCrafting" },
-    icon: "sewing-needle",
-    iconTitle: "Sewing needle icon",
+    icon: "patch",
+    plate: "crafting",
     description: "Łata noszone ubranie, oddając mu część zużycia.",
   },
   // „Przekuj” takes the targets of the items whose row holds what reforging gives back.
@@ -803,8 +814,8 @@ export const ACTIONS = {
     addsToBackpack: "returns",
     itemTargets: { property: "reforge" },
     revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
-    icon: "claw-hammer",
-    iconTitle: "Claw hammer icon",
+    icon: "reforge",
+    plate: "crafting",
     description:
       "Przy płonącym piecu przekuwa mocno zużyty miecz, żelazny kilof albo napierśnik z plecaka z powrotem w materiał, a jego zaklęcie przepada.",
   },
@@ -819,8 +830,8 @@ export const ACTIONS = {
     natureEnergy: 25,
     spell: { lastingMinutes: 60, warmth: 0.1 },
     revealedBy: { kind: "chilled" },
-    icon: "heat-haze",
-    iconTitle: "Heat haze icon",
+    icon: "wrap",
+    plate: "spells",
     description: "Czar, który na pewien czas otula ciało ciepłem.",
   },
   sense: {
@@ -833,8 +844,8 @@ export const ACTIONS = {
     natureEnergy: 10,
     spell: { radius: 2, tiles: 1 },
     revealedBy: { kind: "explored" },
-    icon: "radar-sweep",
-    iconTitle: "Radar sweep icon",
+    icon: "sense",
+    plate: "spells",
     description: "Czar, który odkrywa w pobliżu kafelek z wybraną rzeczą.",
   },
   // „Przywołaj”, which the branch „Przywołanie” opens, takes a food of the maps and brings a piece of
@@ -849,8 +860,8 @@ export const ACTIONS = {
     natureEnergy: 35,
     resourceTargets: { food: true },
     revealedBy: { kind: "treeDiscovered", skill: "senseSpell" },
-    icon: "magnet",
-    iconTitle: "Magnet icon",
+    icon: "summon",
+    plate: "spells",
     description:
       "Czar, który sprowadza do plecaka jedzenie ze znanego kafelka w pobliżu.",
   },
@@ -865,8 +876,8 @@ export const ACTIONS = {
     natureEnergy: 15,
     spell: { blows: 4 },
     revealedBy: { kind: "crafted", item: "club" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "renew",
+    plate: "spells",
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
   // „Wielka odnowa”, which the branch of the same name opens, takes nothing and names nothing (D-773).
@@ -878,8 +889,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "renewSpell" },
-    icon: "anvil-impact",
-    iconTitle: "Anvil impact icon",
+    icon: "great-renewal",
+    plate: "spells",
     description:
       "Długi czar, który naprawia naraz broń i tarczę w rękach postaci, ale tylko do połowy zużycia.",
   },
@@ -896,8 +907,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "flame",
     revealedBy: { kind: "craftedAny", property: "enchantable" },
-    icon: "candle-flame",
-    iconTitle: "Candle flame icon",
+    icon: "enchant-flame",
+    plate: "spells",
     description:
       "Długi czar, który wkłada w broń płomyk: raz na walkę oślepia on stworzenie i osłabia jego cios.",
   },
@@ -912,8 +923,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "ember",
     revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
-    icon: "flaming-arrow",
-    iconTitle: "Flaming arrow icon",
+    icon: "enchant-ember",
+    plate: "spells",
     description:
       "Długi czar, który wkłada w broń żar: raz na walkę podpala on stworzenie.",
   },
@@ -928,8 +939,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "frost",
     revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
-    icon: "ice-spear",
-    iconTitle: "Ice spear icon",
+    icon: "enchant-frost",
+    plate: "spells",
     description:
       "Długi czar, który wkłada w broń szron: raz na walkę zabiera on stworzeniu turę.",
   },
@@ -944,8 +955,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "warmth",
     revealedBy: { kind: "craftedAny", property: "clothing" },
-    icon: "sun",
-    iconTitle: "Sun icon",
+    icon: "enchant-warmth",
+    plate: "spells",
     description:
       "Długi czar, który wkłada w ubranie ciepło: grzeje ono na początku wyprawy.",
   },

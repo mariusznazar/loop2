@@ -1,4 +1,4 @@
-// What the scene shows of „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}”: the character walks to the
+// What the scene shows of „Ugotuj — {potrawa}” and „Ugotuj w garnku — {potrawa}”: the character walks to the
 // campfire and faces it, it stirs the pot with the ladle in the movement the data name, and a reading in
 // which a cooking took the pieces of the backpack shows no effect of a gathering. Every expected value is
 // written out here.
@@ -24,8 +24,8 @@ const chosen = (action) =>
   );
 
 // Catches a cooking that stands where the character stood, away from the fire it cooks at.
-test("„Ugotuj” and „Ugotuj garnek” lead the character to the campfire, facing it", () => {
-  // decision: D-318 "With „Ugotuj” and „Ugotuj garnek” it goes to the place of the campfire too."
+test("„Ugotuj” and „Ugotuj w garnku” lead the character to the campfire, facing it", () => {
+  // decision: D-318 "With „Ugotuj” and „Ugotuj w garnku” it goes to the place of the campfire too."
   // decision: D-720 "At an action done at the campfire the character faces the campfire"
   for (const action of [COOK_DISH, COOK_POT]) {
     assert.deepEqual(sceneDrawing(doing(action)).mage.goal, {

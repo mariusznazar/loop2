@@ -16,7 +16,7 @@
 //   those at its start minute by one of the six offsets written out below; and the character's
 //   tile changes only at the end minute of a move.
 //
-// Scenarios on the map Las (`forest`) with the archetype `elementalMage`, 240 game minutes each:
+// Scenarios on the map Las (`forest`) with the archetype `elementalMage`, 235 game minutes each:
 // "always -> wander" on the seeds of two real times T and T_OTHER, and "always -> go to berry",
 // "always -> explore", "always -> wander" on the seed of T.
 //
@@ -61,7 +61,7 @@ const P_GO = programWithRules([
   rule(ALWAYS, { kind: "wander" }),
 ]);
 const P_EXPLORE = programWithRules([rule(ALWAYS, { kind: "explore" })]);
-const LONG_MINUTES = 240;
+const LONG_MINUTES = 235;
 
 /** The map run after the send and after each of `minutes` game minutes, by minute. */
 function drive(program, minutes, realMs = T) {

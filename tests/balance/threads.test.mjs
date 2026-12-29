@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,21 +30,60 @@ import { REFERENCE_PROGRAMS } from "../sim/reference-programs.mjs";
 // The threads of the modes progression and check-map of the balance instrument: how many they count
 // on, the lines they write about them, and the result they give on one thread and on several, which
 // is to be the same. The measurements here are small, a few maps, programs and seeds, so that the
-// comparison stays in the gate.
+// comparison stays in the gate. The command runs here as a process too, on the built game, for what
+// only the process does: the lines about its threads, the computer it takes their default number from
+// and the file of `--out` it writes.
 
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 
-// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
-test("by default a measurement counts on the parallelism less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
-  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves 19.
+const CLI = fileURLToPath(new URL("../../balance/cli.mjs", import.meta.url));
+
+/** The command of the instrument with `args`, run as a process of Node.js with `nodeFlags`, ended well. */
+function commandRun(args, nodeFlags = [], timeout = 60_000) {
+  const result = spawnSync(process.execPath, [...nodeFlags, CLI, ...args], {
+    encoding: "utf8",
+    timeout,
+  });
+  assert.equal(result.error, undefined, "the command ended within its limit");
+  assert.equal(result.status, 0, result.stderr);
+  return result;
+}
+
+/**
+ * The flags of Node.js under which a process sees a computer of that parallelism and that free memory
+ * in place of this one's, so that what the command takes from the computer is known to the test.
+ */
+function computerOf({ processors, freeBytes }) {
+  const code = [
+    'import os from "node:os";',
+    'import { syncBuiltinESMExports } from "node:module";',
+    `os.availableParallelism = () => ${processors};`,
+    `os.freemem = () => ${freeBytes};`,
+    "syncBuiltinESMExports();",
+  ].join(" ");
+  return ["--import", `data:text/javascript,${encodeURIComponent(code)}`];
+}
+
+// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smallest of three numbers"
+test("by default a measurement counts on the smallest of the parallelism less one, the threads the free memory holds beyond 4 GB at 300 MB a thread and 8, and on one at least", () => {
+  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves
+  // 19, and the default stops at 8.
   assert.deepEqual(threadPlan({ processors: 20, freeBytes: 13 * GIB }), {
-    threads: 19,
+    threads: 8,
     fits: 30,
     overBudget: false,
   });
-  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 a parallelism of 20 leaves.
-  assert.equal(threadPlan({ processors: 20, freeBytes: 8 * GIB }).threads, 13);
+  // A parallelism of 9 leaves 8, and one of 10 leaves 9, which is one too many.
+  assert.equal(threadPlan({ processors: 9, freeBytes: 13 * GIB }).threads, 8);
+  assert.equal(threadPlan({ processors: 10, freeBytes: 13 * GIB }).threads, 8);
+  // A parallelism of 6 leaves 5 threads, fewer than 8 and than the 30 the memory holds.
+  assert.equal(threadPlan({ processors: 6, freeBytes: 13 * GIB }).threads, 5);
+  // 1500 MB beyond the reserve hold 5 threads, fewer than 8 and than the 19 of a parallelism of 20.
+  assert.equal(
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 1500 * MIB }).threads,
+    5,
+  );
   // One thread of 300 MB more than the reserve holds exactly one; a byte less holds none.
   assert.equal(
     threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }).threads,
@@ -104,26 +149,18 @@ test("a measurement names the threads it counts on in one line, after a warning 
   ]);
 });
 
-// The command line as a process, on the built game the gate has made, so that standard error and
-// standard output are read apart.
+// The command line as a process, so that standard error and standard output are read apart.
 // decision: D-483 "Each of the two modes writes on standard error one line with the number of threads it counts on."
 test("the command writes on standard error the line of the threads it counts on, and on standard output the result alone, the one it gives on one thread", async () => {
   const flags = ["--maps", "forestEdge", "--seeds", "1-2"];
-  const result = spawnSync(
-    process.execPath,
-    [
-      fileURLToPath(new URL("../../balance/cli.mjs", import.meta.url)),
-      "progression",
-      ...flags,
-      "--programs",
-      "forestBest,emptyProgram",
-      "--jobs",
-      "2",
-    ],
-    { encoding: "utf8", timeout: 60_000 },
-  );
-  assert.equal(result.error, undefined, "the command ended within its limit");
-  assert.equal(result.status, 0, result.stderr);
+  const result = commandRun([
+    "progression",
+    ...flags,
+    "--programs",
+    "forestBest,emptyProgram",
+    "--jobs",
+    "2",
+  ]);
   const lines = result.stderr.trimEnd().split("\n");
   // The quick measurement writes its two lines of fingerprints after the line of the threads. A warning
   // stands before that line only where the free memory holds fewer than two threads.
@@ -141,6 +178,93 @@ test("the command writes on standard error the line of the threads it counts on,
     ]).options,
   );
   assert.equal(result.stdout, printed);
+});
+
+// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smallest of three numbers"
+test("without --jobs the command counts on the number of threads that the parallelism and the free memory of the computer give", () => {
+  const computers = [
+    // A parallelism of 4 leaves 3 threads, and 13 GB free hold 30.
+    { processors: 4, freeBytes: 13 * GIB, threads: 3 },
+    // A parallelism of 20 leaves 19 threads, and 600 MB beyond the reserve hold 2.
+    { processors: 20, freeBytes: 4 * GIB + 600 * MIB, threads: 2 },
+  ];
+  for (const { threads, ...computer } of computers) {
+    // Enough runs that the threads have all started before the command ends them.
+    const { stderr } = commandRun(
+      [
+        "progression",
+        "--maps",
+        "forestEdge",
+        "--seeds",
+        "1-200",
+        "--programs",
+        "forestBest,emptyProgram",
+      ],
+      computerOf(computer),
+    );
+    assert.equal(
+      stderr.split("\n")[0],
+      `balance: counting on ${threads} threads`,
+    );
+  }
+});
+
+// decision: D-483 "The flag `--jobs N` of either mode sets exactly N threads, above the default number too, and where N is more than the threads the memory budget holds, the mode counts on N threads and writes on standard error a warning of how many threads the budget holds and how many were given."
+// decision: D-483 "Each of the two modes writes on standard error one line with the number of threads it counts on."
+test("check-map writes on standard error the warning for a --jobs above the memory budget and then the line of its threads", () => {
+  const { stderr } = commandRun(
+    [
+      "check-map",
+      "--overlay",
+      fileURLToPath(
+        new URL("../../balance/overlays/example.json", import.meta.url),
+      ),
+      "--programs",
+      "emptyProgram",
+      "--jobs",
+      "2",
+    ],
+    // 300 MB beyond the reserve hold one thread.
+    computerOf({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }),
+    // check-map takes no flag that lessens its runs, so it needs more than the other commands.
+    120_000,
+  );
+  const lines = stderr.trimEnd().split("\n");
+  assert.equal(lines.length, 2, stderr);
+  assert.match(
+    lines[0],
+    /^balance: warning: --jobs 2 is more than the memory budget holds, 1 thread /,
+  );
+  assert.equal(lines[1], "balance: counting on 2 threads");
+});
+
+// decision: D-429 "The instrument prints each result, or writes it to the file that a flag of its command names, and writes no file into the repository of its own accord"
+test("a command run with --out writes its result to the named file on disk and prints none of it", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "balance-out-"));
+  try {
+    const target = path.join(directory, "result.json");
+    const { stdout } = commandRun([
+      "sweep",
+      "--map",
+      "forest",
+      "--program",
+      "forestBest",
+      "--seeds",
+      "7",
+      "--out",
+      target,
+    ]);
+    assert.equal(stdout, "");
+    assert.ok(existsSync(target), "the named file is on disk");
+    const written = JSON.parse(readFileSync(target, "utf8"));
+    assert.equal(written.header.command, "sweep");
+    assert.deepEqual(
+      written.results.map((row) => row.seed),
+      [7],
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("--jobs is a whole number of 1 or more, taken by progression and check-map alone", () => {
@@ -243,12 +367,12 @@ const OVERLAY = {
     threadsEdge: {
       ...MAPS.forestEdge,
       name: "Skraj próby",
-      ambientTemperature: 12,
+      ambientTemperature: -11,
     },
     threadsForest: {
       ...MAPS.forest,
       name: "Las próby",
-      ambientTemperature: 18,
+      ambientTemperature: -6,
     },
   },
 };
@@ -311,7 +435,7 @@ const FIRST_OVERLAY = {
     },
   },
 };
-const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: 5 } } };
+const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: -15 } } };
 
 // invariant: balance-instrument-threads
 test("the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds", async () => {

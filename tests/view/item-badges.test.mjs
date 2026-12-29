@@ -71,15 +71,15 @@ test("a backpack of two kinds gives one badge for each, „{n} × {nazwa}” wit
   assert.deepEqual(backpackBadges(carrying({ berry: 2, stick: 5 })), {
     heading: "Plecak 7/15",
     badges: [
-      { icon: "wood-stick", text: "5 × patyk" },
-      { icon: "berry-bush", text: "2 × jagoda" },
+      { icon: "stick", text: "5 × patyk" },
+      { icon: "berry", text: "2 × jagoda" },
     ],
   });
   assert.deepEqual(backpackBadges(carrying({ fiber: 1, berry: 3 })), {
     heading: "Plecak 4/15",
     badges: [
-      { icon: "berry-bush", text: "3 × jagoda" },
-      { icon: "flax", text: "1 × włókno" },
+      { icon: "berry", text: "3 × jagoda" },
+      { icon: "fiber", text: "1 × włókno" },
     ],
   });
 });
@@ -89,7 +89,7 @@ test("a backpack of two kinds gives one badge for each, „{n} × {nazwa}” wit
 test("one piece of a kind reads „1 × patyk”, the count written too", () => {
   // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count"
   assert.deepEqual(backpackBadges(carrying({ stick: 1 })).badges, [
-    { icon: "wood-stick", text: "1 × patyk" },
+    { icon: "stick", text: "1 × patyk" },
   ]);
 });
 
@@ -101,7 +101,7 @@ test("the cap in the heading is the character's carrying capacity", () => {
     "Plecak 2/20",
   );
   assert.deepEqual(backpackBadges(carrying({ moss: 2 }, 20)).badges, [
-    { icon: "fern", text: "2 × mech" },
+    { icon: "moss", text: "2 × mech" },
   ]);
 });
 
@@ -110,7 +110,7 @@ test("two clubs of the backpack are one badge „2 × tłuk”", () => {
   // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds"
   assert.deepEqual(backpackBadges(carrying({ club: 2 })), {
     heading: "Plecak 2/15",
-    badges: [{ icon: "wood-club", text: "2 × tłuk" }],
+    badges: [{ icon: "club", text: "2 × tłuk" }],
   });
 });
 
@@ -144,10 +144,10 @@ test("a character with nothing on its gear has no badge of it, whatever blows it
 test("a new stick in the main hand is the badge „patyk w ręku (Patyk — 8/8 ciosów)”", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give, in the form „{Przedmiot} — {n}/{limit} ciosów”, such as „Tłuk — 14/20 ciosów”."
   assert.deepEqual(gearBadges(holding({ mainHand: "stick" })), [
-    { icon: "wood-stick", text: "patyk w ręku (Patyk — 8/8 ciosów)" },
+    { icon: "stick", text: "patyk w ręku (Patyk — 8/8 ciosów)" },
   ]);
   assert.deepEqual(gearBadges(holding({ mainHand: "stick" }, { stick: 3 })), [
-    { icon: "wood-stick", text: "patyk w ręku (Patyk — 5/8 ciosów)" },
+    { icon: "stick", text: "patyk w ręku (Patyk — 5/8 ciosów)" },
   ]);
 });
 
@@ -168,7 +168,7 @@ test("a club worn by 6 blows is the badge „tłuk w ręku (Tłuk — 14/20 cios
     ),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
       },
     ],
@@ -187,7 +187,7 @@ test("a club worn by 6 blows is the badge „tłuk w ręku (Tłuk — 14/20 cios
     ),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
       },
     ],
@@ -198,7 +198,7 @@ test("a club worn by 6 blows is the badge „tłuk w ręku (Tłuk — 14/20 cios
 test("a counted item that is no weapon in the main hand has its place and no words of wear", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   assert.deepEqual(gearBadges(holding({ mainHand: "bandage" })), [
-    { icon: "first-aid-kit", text: "opatrunek w ręku" },
+    { icon: "bandage", text: "opatrunek w ręku" },
   ]);
 });
 
@@ -208,20 +208,20 @@ test("bandages of the pockets stand in one badge with their count, „2 × opatr
   // decision: D-930 "The gear stands under the heading „Wyposażenie” as badges with the icons of their items, the main hand first, the pockets after it and then the other hand, the head, the torso, the legs and the back, each naming its piece and its place, such as „tłuk w ręku”, „2 × opatrunek pod ręką” or „kaftan z włókna na tułowiu”, with „nic” under the heading where the character has nothing on its gear."
   assert.deepEqual(
     gearBadges(holding({ pocket1: "bandage", pocket2: "bandage" })),
-    [{ icon: "first-aid-kit", text: "2 × opatrunek pod ręką" }],
+    [{ icon: "bandage", text: "2 × opatrunek pod ręką" }],
   );
   assert.deepEqual(gearBadges(holding({ pocket3: "bandage" })), [
-    { icon: "first-aid-kit", text: "opatrunek pod ręką" },
+    { icon: "bandage", text: "opatrunek pod ręką" },
   ]);
   assert.deepEqual(
     gearBadges(
       holding({ pocket1: "bandage", pocket2: "bandage", pocket3: "bandage" }),
     ),
-    [{ icon: "first-aid-kit", text: "3 × opatrunek pod ręką" }],
+    [{ icon: "bandage", text: "3 × opatrunek pod ręką" }],
   );
   assert.deepEqual(
     gearBadges(holding({ pocket1: "bandage", pocket3: "bandage" })),
-    [{ icon: "first-aid-kit", text: "2 × opatrunek pod ręką" }],
+    [{ icon: "bandage", text: "2 × opatrunek pod ręką" }],
   );
 });
 
@@ -239,10 +239,10 @@ test("the main hand comes first, then the pockets, whatever the order of the slo
     ),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
       },
-      { icon: "first-aid-kit", text: "2 × opatrunek pod ręką" },
+      { icon: "bandage", text: "2 × opatrunek pod ręką" },
     ],
   );
 });
@@ -297,8 +297,11 @@ test("a toporek of a pocket is the badge „toporek pod ręką (Toporek — 24/3
       }),
     ),
     [
-      { icon: "wood-stick", text: "patyk w ręku (Patyk — 8/8 ciosów)" },
-      { icon: "hatchet", text: "toporek pod ręką (Toporek — 24/30 użyć)" },
+      { icon: "stick", text: "patyk w ręku (Patyk — 8/8 ciosów)" },
+      {
+        icon: "stone-hatchet",
+        text: "toporek pod ręką (Toporek — 24/30 użyć)",
+      },
     ],
   );
 });
@@ -324,9 +327,15 @@ test("each toporek of the pockets stands in a badge of its own in the order of t
       ),
     ),
     [
-      { icon: "hatchet", text: "toporek pod ręką (Toporek — 24/30 użyć)" },
-      { icon: "first-aid-kit", text: "opatrunek pod ręką" },
-      { icon: "hatchet", text: "toporek pod ręką (Toporek — 33/33 użyć)" },
+      {
+        icon: "stone-hatchet",
+        text: "toporek pod ręką (Toporek — 24/30 użyć)",
+      },
+      { icon: "bandage", text: "opatrunek pod ręką" },
+      {
+        icon: "stone-hatchet",
+        text: "toporek pod ręką (Toporek — 33/33 użyć)",
+      },
     ],
   );
   assert.deepEqual(
@@ -342,8 +351,8 @@ test("each toporek of the pockets stands in a badge of its own in the order of t
       ),
     ),
     [
-      { icon: "first-aid-kit", text: "2 × opatrunek pod ręką" },
-      { icon: "hatchet", text: "toporek pod ręką (Toporek — 1/30 użyć)" },
+      { icon: "bandage", text: "2 × opatrunek pod ręką" },
+      { icon: "stone-hatchet", text: "toporek pod ręką (Toporek — 1/30 użyć)" },
     ],
   );
 });
@@ -379,14 +388,14 @@ test("a club's limit is its piece's own blows, whatever ranks of binding the cha
     }),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
       },
     ],
   );
   assert.deepEqual(
     gearBadges({ ...holding({ mainHand: "stick" }, { stick: 3 }), skills }),
-    [{ icon: "wood-stick", text: "patyk w ręku (Patyk — 5/8 ciosów)" }],
+    [{ icon: "stick", text: "patyk w ręku (Patyk — 5/8 ciosów)" }],
   );
 });
 
@@ -409,7 +418,7 @@ test("the blows of a club in the hand are its piece's, whatever counts the chara
     ),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
       },
     ],
@@ -458,12 +467,12 @@ test("the badges of a map run give the numbers of the weapon and none of a shiel
     ),
     [
       {
-        icon: "wood-club",
+        icon: "club",
         text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
       },
-      { icon: "first-aid-kit", text: "opatrunek pod ręką" },
-      { icon: "tribal-shield", text: "tarcza ze skóry w drugiej ręce" },
-      { icon: "winter-hat", text: "czapka z włókna na głowie" },
+      { icon: "bandage", text: "opatrunek pod ręką" },
+      { icon: "hide-shield", text: "tarcza ze skóry w drugiej ręce" },
+      { icon: "fiber-cap", text: "czapka z włókna na głowie" },
     ],
   );
 });

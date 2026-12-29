@@ -513,8 +513,7 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
   ITEMS.mace = {
     name: "maczuga",
     plural: { few: "maczugi", many: "maczug" },
-    icon: "wood-club",
-    iconTitle: "Wood club icon",
+    icon: "club",
     revealedBy: { kind: "gathered", item: "stone" },
     fits: "mainHand",
     weapon: { damage: 20 },

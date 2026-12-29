@@ -160,7 +160,7 @@ test("a revealed tile carries one icon per resource present, dimmed only at stoc
       drawn.revealed ? [...present].sort() : [],
     );
     for (const icon of drawn.icons) {
-      assert.equal(icon.href, `/icons/${RESOURCES[icon.resource].icon}.svg`);
+      assert.equal(icon.icon, RESOURCES[icon.resource].icon);
       assert.equal(icon.dimmed, source.stock[icon.resource] === 0);
       assert.ok(
         Number.isFinite(icon.x) && Number.isFinite(icon.y) && icon.size > 0,
@@ -290,13 +290,13 @@ test("the campfire's icon stands on its tile, burning and extinguished, and on n
 });
 
 // D-70: one icon for a burning campfire and one for an extinguished one, the same place and size.
-test("a burning campfire is drawn with campfire.svg and an extinguished one with wood-pile.svg, in the same place", () => {
+test("a burning campfire is drawn with its icon and an extinguished one with another, in the same place", () => {
   // decision: D-70 "A campfire shows on the drawing of the game map as an icon on its tile, one icon for a burning campfire and one for an extinguished one"
   const [burning, extinguished] = fireRun(63, 110);
   const lit = atEntrance(terrainPicture(burning)).campfire;
   const out = atEntrance(terrainPicture(extinguished)).campfire;
-  assert.equal(lit.href, "/icons/campfire.svg");
-  assert.equal(out.href, "/icons/wood-pile.svg");
+  assert.equal(lit.icon, "campfire");
+  assert.equal(out.icon, "campfire-extinguished");
   const place = ({ x, y, size }) => ({ x, y, size });
   assert.deepEqual(place(out), place(lit));
 });
@@ -310,8 +310,8 @@ test("a campfire crafted and never lit is drawn with the extinguished campfire's
     [0],
   );
   assert.equal(
-    atEntrance(terrainPicture(crafted)).campfire.href,
-    "/icons/wood-pile.svg",
+    atEntrance(terrainPicture(crafted)).campfire.icon,
+    "campfire-extinguished",
   );
 });
 
@@ -326,12 +326,12 @@ test("the icon follows the minutes left: one minute is a burning campfire, none 
     },
   });
   assert.equal(
-    atEntrance(terrainPicture(withMinutes(1))).campfire.href,
-    "/icons/campfire.svg",
+    atEntrance(terrainPicture(withMinutes(1))).campfire.icon,
+    "campfire",
   );
   assert.equal(
-    atEntrance(terrainPicture(withMinutes(0))).campfire.href,
-    "/icons/wood-pile.svg",
+    atEntrance(terrainPicture(withMinutes(0))).campfire.icon,
+    "campfire-extinguished",
   );
 });
 
@@ -432,38 +432,61 @@ test("a tile's icons follow the order of the resources in the run's map data", (
   }
 });
 
-// The placement of icons on a tile, from its rule: two icons a row, centred on the tile, each half
-// the side of the square the icons share, a third of it where the icons take three rows. The
-// numbers are written out from that rule for a square of side 12 centred at 100,50.
+/** Compares the places of icons with the written ones, each as [x, y, size]. */
+function assertPlaces(places, expected) {
+  assert.equal(places.length, expected.length);
+  expected.forEach(([x, y, size], index) => {
+    assert.ok(Math.abs(places[index].x - x) < 1e-9, `x of ${index}`);
+    assert.ok(Math.abs(places[index].y - y) < 1e-9, `y of ${index}`);
+    assert.ok(Math.abs(places[index].size - size) < 1e-9, `size of ${index}`);
+  });
+}
+
+// The placement of icons on a tile, from its rule: two icons a row, centred on the tile, each with a
+// place of half the side of the square the icons share, a third of it where the icons take three rows.
+// The numbers are written out from that rule for a square of side 12 centred at 100,50, whose places
+// are smaller than 16 px, so each icon fills its place.
 test("two, four and five icons on a tile are placed as the rule says", () => {
-  const check = (places, expected) => {
-    assert.equal(places.length, expected.length);
-    expected.forEach(([x, y, size], index) => {
-      assert.ok(Math.abs(places[index].x - x) < 1e-9, `x of ${index}`);
-      assert.ok(Math.abs(places[index].y - y) < 1e-9, `y of ${index}`);
-      assert.ok(Math.abs(places[index].size - size) < 1e-9, `size of ${index}`);
-    });
-  };
+  // decision: D-512 "An icon there takes the largest multiple of 16 px that fits its place, and where none fits, 16 px made smaller to the place."
   // Two icons: one row of side 6, the row centred vertically at 47 to 53 and horizontally 94 to 106.
-  check(iconPlaces(2, 100, 50, 12), [
+  assertPlaces(iconPlaces(2, 100, 50, 12), [
     [94, 47, 6],
     [100, 47, 6],
   ]);
   // Four icons: two rows of side 6, the block of 2 by 2 centred on 44 to 56 and 94 to 106.
-  check(iconPlaces(4, 100, 50, 12), [
+  assertPlaces(iconPlaces(4, 100, 50, 12), [
     [94, 44, 6],
     [100, 44, 6],
     [94, 50, 6],
     [100, 50, 6],
   ]);
   // Five icons: three rows of side 4, the block centred on 44 to 56; the fifth alone, centred.
-  check(iconPlaces(5, 100, 50, 12), [
+  assertPlaces(iconPlaces(5, 100, 50, 12), [
     [96, 44, 4],
     [100, 44, 4],
     [96, 48, 4],
     [100, 48, 4],
     [98, 52, 4],
   ]);
+});
+
+// Breaks: an icon as large as its place where that is no multiple of 16 px, or one whose corner stands
+// between two pixels: either blurs the squares of its drawing.
+test("an icon whose place holds 16 px takes the largest multiple of 16 px, its corner on a whole pixel", () => {
+  // decision: D-512 "An icon there takes the largest multiple of 16 px that fits its place, and where none fits, 16 px made smaller to the place."
+  // A square of 33.6 gives places of 16.8; the block of 32 by 32 round 100.3,50.4 starts at 84.3,34.4.
+  assertPlaces(iconPlaces(4, 100.3, 50.4, 33.6), [
+    [84, 34, 16],
+    [100, 34, 16],
+    [84, 50, 16],
+    [100, 50, 16],
+  ]);
+  // Places of exactly 16, of 31.9 and of 32.
+  assertPlaces(iconPlaces(1, 100, 50, 32), [[92, 42, 16]]);
+  assertPlaces(iconPlaces(1, 100, 50, 63.8), [[92, 42, 16]]);
+  assertPlaces(iconPlaces(1, 100, 50, 64), [[84, 34, 32]]);
+  // A place of 15.9 holds no 16, so the icon shrinks to it and keeps its corner between the pixels.
+  assertPlaces(iconPlaces(1, 100, 50, 31.8), [[92.05, 42.05, 15.9]]);
 });
 
 // The figure of an archetype on the drawing (D-543): the icon of the archetype on the revealed tile
@@ -493,7 +516,7 @@ test("a revealed tile with an archetype's figure shows the archetype's icon", ()
   });
   const picture = terrainPicture(state);
   const drawn = atEntrance(picture);
-  assert.equal(drawn.archetype?.href, "/icons/anvil.svg");
+  assert.equal(drawn.archetype?.icon, "craftsman");
   assert.ok(drawn.archetype.size > 0);
   // The other tiles show no figure.
   for (const tile of picture.tiles)
@@ -508,8 +531,8 @@ test("another archetype's figure shows that archetype's own icon", () => {
     revealed: true,
   });
   assert.equal(
-    atEntrance(terrainPicture(state)).archetype?.href,
-    "/icons/cultist.svg",
+    atEntrance(terrainPicture(state)).archetype?.icon,
+    "elemental-mage",
   );
 });
 

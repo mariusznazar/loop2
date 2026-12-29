@@ -101,8 +101,7 @@ function withRows(table, rows, body) {
 const SPLINT = {
   name: "szyna",
   plural: { few: "szyny", many: "szyn" },
-  icon: "first-aid-kit",
-  iconTitle: "First aid kit icon",
+  icon: "bandage",
   revealedBy: { kind: "gathered", item: "moss" },
   healing: { health: 10 },
 };
@@ -131,8 +130,7 @@ test("„Ucisk” stands in „Walka” after „Odskocz” and before „Opatrz
   const pressure = ACTIONS.pressure;
   assert.equal(pressure.label, "Ucisk");
   assert.equal(pressure.status, "Uciska ranę");
-  assert.equal(pressure.icon, ACTIONS.tend.icon);
-  assert.equal(pressure.iconTitle, ACTIONS.tend.iconTitle);
+  assert.equal(pressure.icon, "pressure");
   assert.equal(pressure.minutes, null);
   assert.ok(pressure.combat !== undefined, "an action of combat");
   assert.deepEqual(pressure.revealedBy, {

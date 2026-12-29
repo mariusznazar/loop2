@@ -18,12 +18,9 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { DiscoveryBand } from "../../dist/browser/view/discovery-band.js";
-import {
-  completeRevelation,
-  withEdgeSolved,
-} from "../sim/understanding-fixture.mjs";
+import { completeRevelation } from "../sim/understanding-fixture.mjs";
 
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
 const REAL_MS = 1760000000003;
 const SENTENCE = "Gra dopisała regułę w grupie „Grupa 1”: Zawsze → Eksploruj.";
@@ -60,7 +57,7 @@ function programOfGroups(...groups) {
 
 /** A new game with one character sent, its program the given one or the empty group of a new game. */
 function sentNew(program) {
-  let state = withEdgeSolved(newGame());
+  let state = newGame();
   if (program) state = setProgram(state, program).state;
   state = createCharacter(state, "Ala").state;
   return send(state, SENT, REAL_MS).state;

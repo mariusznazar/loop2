@@ -119,8 +119,7 @@ function withRows(table, rows, body) {
 
 const WORDS = {
   plural: { few: "x", many: "y" },
-  icon: "first-aid-kit",
-  iconTitle: "First aid kit icon",
+  icon: "bandage",
 };
 /** A second item with a recipe of two pieces in a given order and a healing property. */
 const SPLINT = {

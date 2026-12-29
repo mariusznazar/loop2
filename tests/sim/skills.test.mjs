@@ -1002,8 +1002,7 @@ test("„Mocne wiązanie” gives the club 5 blows more for each rank and the st
 const TWIG = {
   name: "witka",
   plural: { few: "witki", many: "witek" },
-  icon: "rope-coil",
-  iconTitle: "Rope coil icon",
+  icon: "rope",
   revealedBy: { kind: "gathered", item: "fiber" },
   recipe: { uses: [{ item: "fiber", count: 1 }], minutes: 3 },
   weapon: { damage: 1 },

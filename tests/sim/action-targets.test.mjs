@@ -59,8 +59,7 @@ const rule = (condition, action) => ({ condition, action });
 /** The words and the revealing event every row laid on the data in these tests holds. */
 const WORDS = {
   plural: { few: "x", many: "y" },
-  icon: "first-aid-kit",
-  iconTitle: "First aid kit icon",
+  icon: "bandage",
   revealedBy: { kind: "gathered", item: "moss" },
 };
 const RECIPE = { uses: [{ item: "moss", count: 1 }], minutes: 5 };
@@ -918,8 +917,7 @@ const NUT_RESOURCE = {
   accusative: "orzecha",
   instrumental: "orzechem",
   plural: { few: "orzechy", many: "orzechów" },
-  icon: "mushrooms",
-  iconTitle: "Mushrooms icon",
+  icon: "mushroom",
   description: "Orzech z krzaka.",
 };
 const GROVE = { resources: [{ id: "probeNut", density: 1, stock: 3 }] };

@@ -111,8 +111,13 @@ CONTROL_FILES = {
     # the scripts, the code of the balance instrument and the agent-workflow directories the linter
     # of D-29 reaches
     "scripts/over-file.mjs": file_source(801),
+    "scripts/over-function.mjs": function_source("overScriptFunction", 201),
     "balance/over-function.mjs": function_source("overBalanceFunction", 201),
     ".claude/hooks/over-hook.js": function_source("overHook", 201),
+    ".claude/skills/loop2-play/over-play.js": function_source("overPlay", 201),
+    ".agents/skills/loop2-play/over-play-copy.js": function_source("overPlayCopy", 201),
+    ".claude/skills/loop2-scene-art/over-art.mjs": function_source("overArt", 201),
+    ".agents/skills/loop2-scene-art/over-art-copy.mjs": function_source("overArtCopy", 201),
     # no inline comment and no suppressions file hides a report
     "src/browser/view/hidden.ts": (
         "/* eslint-disable max-lines-per-function */\n" + function_source("hiddenFunction", 201)
@@ -155,12 +160,32 @@ CONTROL_REPORTS = {
     ),
     ("scripts/over-file.mjs", "File has too many lines (801). Maximum allowed is 800."),
     (
+        "scripts/over-function.mjs",
+        "Function 'overScriptFunction' has too many lines (201). Maximum allowed is 200.",
+    ),
+    (
         "balance/over-function.mjs",
         "Function 'overBalanceFunction' has too many lines (201). Maximum allowed is 200.",
     ),
     (
         ".claude/hooks/over-hook.js",
         "Function 'overHook' has too many lines (201). Maximum allowed is 200.",
+    ),
+    (
+        ".claude/skills/loop2-play/over-play.js",
+        "Function 'overPlay' has too many lines (201). Maximum allowed is 200.",
+    ),
+    (
+        ".agents/skills/loop2-play/over-play-copy.js",
+        "Function 'overPlayCopy' has too many lines (201). Maximum allowed is 200.",
+    ),
+    (
+        ".claude/skills/loop2-scene-art/over-art.mjs",
+        "Function 'overArt' has too many lines (201). Maximum allowed is 200.",
+    ),
+    (
+        ".agents/skills/loop2-scene-art/over-art-copy.mjs",
+        "Function 'overArtCopy' has too many lines (201). Maximum allowed is 200.",
     ),
     (
         "src/browser/view/hidden.ts",

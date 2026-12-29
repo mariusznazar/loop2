@@ -11,9 +11,9 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 
-// Las is 4 × 4 tiles with an ambient of 25 °C, so a body cools by 0.024 °C a minute (D-387), and a
+// Skraj lasu is 4 × 4 tiles with an ambient of 0 °C, so a body cools by 0.024 °C a minute (D-387), and a
 // burning furnace warms by 0.5 °C a minute (D-58).
-const withFurnace = { ...MAPS.forest, furnace: { col: 2, row: 1 } };
+const withFurnace = { ...MAPS.forestEdge, furnace: { col: 2, row: 1 } };
 const furnaceAt = offsetToAxial(2, 1);
 const IDLE = programFromRules();
 
