@@ -507,9 +507,10 @@ export const ROWS = {
     opensAfter: "wasteland",
   },
   // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
-  // the character of Zbocze over the third threshold of that spell, on the data of that moment, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
-  // fell to 1 run of 500 in the measurement of a second rung. Its bears come oftener and sooner than the
-  // legowisko's, and its streak is longer.
+  // the character of Zbocze over the third threshold of that spell, on the data of that moment, and the margin
+  // by which Zbocze — grań, which stands after this line, measures harder than Zbocze fell to 1 run of
+  // 500 in the measurement of a second rung. Its bears come oftener and sooner than the legowisko's, and
+  // its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
     layout: "den2",

@@ -440,8 +440,8 @@ test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker a
 });
 
 // Catches a frame of the temperature cell that does not follow what acts on the character: amber at a
-// fire on its tile, at 37,0 °C too, where the temperature cannot rise; bluish away from fire on Las,
-// colder than the body; and a frame of another cell taking either colour.
+// fire on its tile, at 37,0 °C too, where the temperature cannot rise; bluish away from fire on
+// Skraj lasu, which cools the body; and a frame of another cell taking either colour.
 test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body", async () => {
   // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, Otulina lasts or worn enchanted clothing warms the body (D-58), also at 37.0 °C, bluish while nothing warms the character and its map cools the body (D-58)"
   // decision: D-509 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` while nothing warms the character and its map cools the body"

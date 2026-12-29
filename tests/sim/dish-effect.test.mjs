@@ -2,8 +2,9 @@
 // end of its eating. „Zupa jagodowa” (berrySoup) halves the fall of satiety for 180 game minutes;
 // „Gorący wywar z mchu” (mossBrew) slows the cooling by 25 points for 240, under the one cap of 70 %
 // that it shares with worn clothing and a warm meal. Every number below is written out by hand: a
-// body cools by 0.0004 × d + 0.00004 × d² °C a minute, d being the degrees the map's air lies below 20 °C
-// (D-387); forestDeep has its air at −6 °C, so 0.0104 + 0.02704 = 0.03744 °C a minute; satiety falls 0.6 a minute; the leather tunic takes 26 % and a warm meal 50 %.
+// body cools by 0.0004 × d + 0.00004 × d² °C a minute, d being the degrees the map's air lies below
+// 20 °C (D-387); forestDeep has its air at −6 °C, so 0.0104 + 0.02704 = 0.03744 °C a minute; satiety
+// falls 0.6 a minute; the leather tunic takes 26 % and a warm meal 50 %.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { needNotes } from "../../dist/browser/sim/body.js";
