@@ -175,7 +175,9 @@ kształt), `program.ts` (odmowa i cena), `program-check.ts` (sprawdzenie reguły
 `activity-start.ts` (start) i `landing.ts` (skutek), a do tego dane gry
 w `data/`. Mechanika, która nie jest czynnością, trzyma się tej samej zasady:
 pliki, w których musi zadziałać, tylko ją wołają. Plik mechaniki nie importuje
-pliku, który pośrednio importuje jego. Reguła nie każe przepisywać istniejących
+pliku, który pośrednio importuje jego; liczy się tylko import, który zostaje
+w działającym kodzie, a import samych typów, także zapisany jako `type` przy
+pojedynczej nazwie, kółka nie zamyka. Reguła nie każe przepisywać istniejących
 czynności. Powód: zasady zebrane w jednym pliku zmienia się w jednym miejscu,
 a pliki wspólne nie obrastają w zależności, które zamykają się w kółko.
 
