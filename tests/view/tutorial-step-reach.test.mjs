@@ -5,6 +5,7 @@
 // later moment leaves everything in reach, stands as a region named „Podpowiedź”, takes no focus and presses
 // „Rozumiem” at Escape, save that an Escape first closes a block the player opened. When a step closes, the focus
 // goes to the element it lit where that takes focus, else to the screen's container, never to the page.
+// A press on a step or a window is no click outside a block over the screen or the menu „⋯” the player opened (D-1130).
 //
 // jsdom lays nothing out and scrolls nothing, so the cases show which events the page lets through and which it
 // stops; that the wheel, a finger and the keys scroll the page and the strip of a region, that Space and Enter press
