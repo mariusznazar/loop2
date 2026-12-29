@@ -84,10 +84,12 @@ test("the cook's icon is the chef's toque of game-icons.net, with its title", ()
   assert.equal(ARCHETYPES.cook.iconTitle, "Chef toque icon");
 });
 
-test("the cook's predispositions are the eight skills of survival, with no spell and no striking of a fire", () => {
+test("the cook's predispositions are the eight skills of survival and the cooking, with no spell and no striking of a fire", () => {
+  // decision: D-479 "„Gotowanie” stands among the predispositions of the cook alone and not among those of the mage or the craftsman, while eating a dish grows „Jedzenie”, as eating anything does."
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.deepEqual([...ARCHETYPES.cook.predispositions].sort(), [
     "campfireCrafting",
+    "cooking",
     "dodging",
     "eating",
     "exploration",

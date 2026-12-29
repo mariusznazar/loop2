@@ -114,6 +114,7 @@ const pillsOf = (root, label) =>
 test("the picks of a camp program hold the closed lists of the camp alone, in the groups that hold any of them", () => {
   // decision: D-992 "Of these the player picks what the player has discovered, a map run going on narrowing nothing of it, in the groups of the pick (D-290) that hold any of them, and the rest of the game's actions and conditions does not stand in the pick, greyed or otherwise"
   // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60"
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish, last on its list of actions, after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”"
   const state = knowing();
   const actions = read(actionPickGroups(state, { kind: "eat" }, "camp"));
   assert.deepEqual(Object.keys(actions), ["Ogień", "Żywność", "Wytwarzanie"]);
@@ -128,12 +129,13 @@ test("the picks of a camp program hold the closed lists of the camp alone, in th
         "Rozpal latarenką — ognisko",
         "Zasil",
       ],
-      ["Zjedz"],
+      // "Ugotuj garnek" stays greyed: no character of this game has bought "Duży garnek" (D-196).
+      ["Zjedz", "Ugotuj", "(Ugotuj garnek)"],
       ["Wytwórz"],
     ],
   );
   assert.deepEqual(read(conditionPickGroups(state, ALWAYS, "camp")), {
-    Ciało: ["Sytość", "Energia natury"],
+    Ciało: ["Sytość", "Energia natury", "Działanie potrawy"],
     Skrzynka: ["Zapas w skrzynce"],
     Teren: ["Czas palenia ogniska"],
     Inne: ["Zawsze"],

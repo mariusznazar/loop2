@@ -68,7 +68,14 @@ function goingOn(game) {
     },
   ];
   run.figure = { archetype: "craftsman", at: { q: 1, r: 1 } };
-  run.campfires = [{ at: { q: 1, r: 1 }, minutesLeft: 7 }];
+  run.campfires = [
+    {
+      at: { q: 1, r: 1 },
+      minutesLeft: 7,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+    },
+  ];
   run.burningItems = [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }];
 }
 

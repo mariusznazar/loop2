@@ -80,6 +80,8 @@ const withCatalogItems = (counts) => ({
   furTunic: 0,
   hideShield: 0,
   breastplate: 0,
+  berrySoup: 0,
+  mossBrew: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
@@ -102,7 +104,9 @@ const withCarrierCount = (backpack) => ({
 // a map run with a campfire, a burning item, a combat record, a copy whose program was deleted, a
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
-// as shown and brought back, and counts of the screen Wiedza. `HEADQUARTERS` holds the counts beside a
+// as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
+// at the camp, the stream of cooking of each, the two dishes counted at none in each backpack, and the embers of a
+// campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
 // program of the list, which a game state holds only outside a map run, and an earning loop in a combat
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
@@ -217,6 +221,7 @@ test("a map run the game starts, told nothing else, has a character with nature 
 });
 
 test("a document of the current version loads into the state it describes", () => {
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish, last on its list of actions, after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”; the program check takes them, and the load counts them among these lists."
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
@@ -319,8 +324,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 40 is the current version since the raise, so 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 41 is the current version since the raise, so 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 40 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 39 }), {
     ok: false,
     reason: "version",
@@ -809,11 +818,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 40 is the current version, so 39 and the earlier ones stand in for another one.
+  // D-206: 41 is the current version, so 40 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    -1,
+    40, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -951,6 +960,10 @@ const DOCUMENT_OF_VERSION = {
   },
   39: {
     version: 39,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  40: {
+    version: 40,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -3892,7 +3905,7 @@ test("the document of the current version holds counts of blows, a strike that b
   const { state } = loaded;
   assert.deepEqual(
     state.team.characters.map((character) => character.wear),
-    [{ stick: 7 }, { stick: 2 }, { stick: 0 }],
+    [{ stick: 7 }, { stick: 2 }, { stick: 0 }, { stick: 0 }],
   );
   assert.deepEqual(state.run.character.wear, { stick: 1 });
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });

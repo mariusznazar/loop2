@@ -12,7 +12,7 @@ const at = (ambientTemperature) => ({ ...MAPS.forest, ambientTemperature });
 const BODY = { temperature: 37, satiety: 100, health: 100 };
 
 test("the colder the map, the faster the body cools, by more for each further degree", () => {
-  // decision: D-387 "it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C"
   for (const [ambient, temperature] of [
     // d = 1: 0.0004 + 0.00004 = 0.00044.
     [19, 36.99956],
@@ -33,7 +33,7 @@ test("the colder the map, the faster the body cools, by more for each further de
 });
 
 test("a body with nothing worn lasts without fire 250, 83, 41 and 20 game minutes at 10, 0, −10 and −25 °C", () => {
-  // decision: D-387 "a body with nothing worn that slows the cooling lasts without fire about 4 hours at 10 °C, 1.5 hours at 0 °C, 45 minutes at −10 °C and 20 minutes at −25 °C"
+  // decision: D-387 "The colder the map, the faster the body cools, and the numbers of the cooling are fitted to how long a body with nothing worn that slows it lasts without fire before it is chilled: about 4 hours at 10 °C, 1.5 hours at 0 °C, 45 minutes at −10 °C and 20 minutes at −25 °C"
   // 2 / 0.008 = 250, whose last minute ends at exactly 35.0 °C; 2 / 0.024 = 83.3; 2 / 0.048 = 41.7;
   // 2 / 0.099 = 20.2.
   for (const [ambient, minutes] of [

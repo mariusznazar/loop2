@@ -1,10 +1,11 @@
 // What a waiting earning loop lacks of its whole set, who sees to each thing and whether the camp
 // uses it (D-244). All of it is read from programs, never from what a character does at the moment,
 // which changes all the time. It changes nothing given.
-import { campProgramFor } from "./camp-pick.js";
+import { campProgramFor, cooksAt } from "./camp-pick.js";
 import { programMayHold } from "./camp-programs.js";
 import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
+import { cookingPieces } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -22,7 +23,7 @@ export type WaitedThing = {
   /** How many the chest holds, fewer than `needed`. */
   held: number;
   needed: number;
-  /** Characters at the camp whose camp program makes it, the waiting one included; team order. */
+  /** Characters at the camp whose camp program makes or cooks it, the waiting one included; team order. */
   makers: { characterId: CharacterId; stands: boolean }[];
   /** Other characters in an earning loop that brings it and who are no makers; team order. */
   bringers: { characterId: CharacterId; waits: boolean }[];
@@ -47,7 +48,11 @@ function atCamp(state: GameState): AtCamp[] {
         program &&
         program.groups.flatMap(({ rules }) =>
           rules.flatMap(({ action }) =>
-            !isGonePart(action) && programMayHold("camp", action)
+            !isGonePart(action) &&
+            programMayHold("camp", action) &&
+            // The cut to the repertoire keeps a cooking the character still passes over (D-126).
+            ((action.kind !== "cookDish" && action.kind !== "cookPot") ||
+              cooksAt(character, action))
               ? [action]
               : [],
           ),
@@ -64,6 +69,9 @@ function takenBy(action: Action, skills: Character["skills"]): ItemId[] {
       return [action.item];
     case "craft":
       return ITEMS[action.item].recipe!.uses.map(({ item }) => item);
+    case "cookDish":
+    case "cookPot":
+      return [cookingPieces(action.kind, action.item).item];
     case "lightCampfire":
     case "flintCampfire":
     case "lanternCampfire": {
@@ -99,7 +107,11 @@ function makersOf(
   return camp
     .filter(({ actions }) =>
       actions?.some(
-        (action) => action.kind === "craft" && action.item === item,
+        (action) =>
+          (action.kind === "craft" ||
+            action.kind === "cookDish" ||
+            action.kind === "cookPot") &&
+          action.item === item,
       ),
     )
     .map(({ character: { id } }) => ({

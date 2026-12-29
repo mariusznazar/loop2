@@ -26,18 +26,11 @@ import { WIELDING_SLOT } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { equipRefusal } from "./equipping.js";
 import { keptPieceByPiece, type Piece } from "./pieces.js";
-import {
-  hexDistance,
-  nearestTile,
-  neighbours,
-  sameHex,
-  tileAt,
-} from "./hex.js";
+import { hexDistance, neighbours, tileAt } from "./hex.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { wrapLeft } from "./spells.js";
 import { placeHasEmptySlot } from "./gear-places.js";
 import {
-  actionMinutes,
   branchActionAvailable,
   branchConditionAvailable,
   skillBonus,
@@ -58,6 +51,12 @@ import {
   isGonePart,
 } from "./gone-parts.js";
 import { isOpposite } from "./rule-conditions.js";
+import {
+  campfireTarget,
+  furnaceTarget,
+  nearestCampfireMinutes,
+  walkTarget,
+} from "./walk-targets.js";
 import { blowsLostIn } from "./wear.js";
 import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
@@ -67,6 +66,7 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import { cookingPieces, cookingRefusal } from "./cooking.js";
 import {
   feedFurnaceRefusal,
   furnaceHere,
@@ -84,7 +84,6 @@ import type {
   Condition,
   ConditionContext,
   GroupId,
-  Hex,
   JoinedCondition,
   MapRun,
   Program,
@@ -92,7 +91,6 @@ import type {
   ProgramRule,
   RuleId,
   RunCharacter,
-  Tile,
 } from "./types.js";
 
 /** The part of a map run the program reads: never the generator, never the current activity. */
@@ -106,6 +104,7 @@ export type RunView = Pick<
   | "natureEnergy"
   | "hasNatureEnergy"
   | "wrap"
+  | "dish"
   | "mapId"
   | "minute"
   | "attackCooldownStart"
@@ -296,6 +295,10 @@ export function actionPrice(
           ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
+    case "cookDish":
+    case "cookPot":
+      if (target !== undefined) pieces.push(cookingPieces(kind, target));
+      break;
     case "lightFurnace":
     case "rekindleFurnace":
       pieces.push(FURNACE.light);
@@ -411,19 +414,6 @@ export function stockHere(run: RunView, resource: ResourceId): number {
 }
 
 /**
- * Minutes of burning left to the nearest campfire by game minutes of walking, the one on the
- * character's tile included; 0 where there is none or it is extinguished.
- */
-function nearestCampfireMinutes(run: RunView): number {
-  const target = campfireTarget(run);
-  if (!target) return 0;
-  const campfire = run.campfires.find((each) =>
-    sameHex(each.at, target.tile.at),
-  );
-  return campfire?.minutesLeft ?? 0;
-}
-
-/**
  * Whether a condition holds in the direction its kind names, and `null` where there is nothing
  * to ask about, so that it holds in neither direction (D-376).
  */
@@ -466,6 +456,9 @@ function kindHolds(
       return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
+    case "dishBelow":
+      // No working dish reads as 0 minutes, which every number from 1 up is above (D-376).
+      return (run.dish?.minutesLeft ?? 0) < condition.value;
   }
 }
 
@@ -529,58 +522,6 @@ export function joinedConditionMark(
       joinedConditionMark(run, part, context),
     ),
   };
-}
-
-/** The tile a walk to a resource heads for: the nearest revealed tile holding some of it. */
-export function walkTarget(
-  run: RunView,
-  resource: ResourceId,
-): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestByWalking(
-    run,
-    (tile) => tile.revealed && (tile.stock[resource] ?? 0) > 0,
-  );
-}
-
-/**
- * The tile a walk to a campfire heads for: the nearest by minutes of walking holding a campfire,
- * burning or not. Every campfire of the map run is known: the character made each one.
- */
-export function campfireTarget(
-  run: RunView,
-): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestByWalking(run, (tile) =>
-    run.campfires.some((campfire) => sameHex(campfire.at, tile.at)),
-  );
-}
-
-/**
- * The tile a walk to the furnace heads for, revealed or not: the player sees the furnace from the
- * entry (D-993). Null on a map without one.
- */
-export function furnaceTarget(
-  run: RunView,
-): { tile: Tile; minutes: number; next: Hex } | null {
-  return nearestByWalking(
-    run,
-    (tile) => run.furnace !== null && sameHex(run.furnace.at, tile.at),
-  );
-}
-
-/** The nearest tile of the map that `predicate` takes, by the minutes of walking to it. */
-function nearestByWalking(
-  run: RunView,
-  predicate: (tile: Tile) => boolean,
-): { tile: Tile; minutes: number; next: Hex } | null {
-  const tiles = run.tiles.map((tile) => ({
-    ...tile,
-    stepMinutes: actionMinutes(
-      tile.stepMinutes,
-      "walkTo",
-      run.character.skills,
-    ),
-  }));
-  return nearestTile(tiles, run.character.at, predicate);
 }
 
 /** The name of a resource on a map as the game writes it, in lower case: read from its row. */
@@ -789,6 +730,9 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "drop":
     case "eat":
       return shortOfOne(backpack, action.item);
+    case "cookDish":
+    case "cookPot":
+      return cookingRefusal(run, action);
     case "craft": {
       const piece = ITEMS[action.item].recipe!.uses.find(
         (use) => !holds(backpack, use),

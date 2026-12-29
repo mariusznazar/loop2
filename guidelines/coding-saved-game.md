@@ -110,8 +110,9 @@ passa nie mniejsza od bieżącej i nie większa od minuty, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
-trzyma to samo Zrozumienie, żar pieca tylko w piecu, który się nie pali — a dokument, którego pola tak się nie
-zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
+trzyma to samo Zrozumienie, żar pieca tylko w piecu, który się nie pali, i żar
+ogniska, na mapie i w obozie, tylko przy ognisku, które się nie pali — a
+dokument, którego pola tak się nie zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
 ruchu (D-386). Wyjątkiem jest odmowa stanu, w którym gra nie może iść

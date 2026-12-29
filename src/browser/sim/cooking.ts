@@ -1,0 +1,149 @@
+/**
+ * Why a cooking cannot start, what a cooking takes and leaves (D-1024, D-1023, D-1026). A cooking starts
+ * only where a campfire burns on the character's tile in that game minute, or, for a character with
+ * „Gotowanie na żarze”, once on the embers of a campfire that does not burn. The fire is asked first, and
+ * only then the pieces of the dish. Pure: nothing here draws or changes the run, except the functions
+ * that name what a start or a landing changes, which the run applies.
+ */
+import { backpackRoom, holds, lacking } from "./character.js";
+import { campfireHere } from "./branch-actions.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { nextRandom } from "./random.js";
+import { skillBonus } from "./skills.js";
+import { skillsOn } from "./understanding.js";
+import type { Action, Campfire, CharacterSkills, MapRun } from "./types.js";
+
+/** The part of a map run a cooking reads: its map, campfires and character. */
+type CookingState = Pick<MapRun, "mapId" | "campfires" | "character">;
+
+/** The part of a map run a finished cooking changes: the character and the cooking generator. */
+export type CookingLanding = Pick<MapRun, "character" | "cookingRandom">;
+
+/** The actions that cook a dish: „Ugotuj” and „Ugotuj garnek”. */
+export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
+
+/**
+ * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
+ * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1026).
+ */
+export function cookingPieces(
+  kind: CookingAction["kind"],
+  dish: ItemId,
+): { item: ItemId; count: number } {
+  const row = ITEMS[dish].dish!;
+  const { portions } = (ACTIONS[kind] as ActionDef).cooks!;
+  return { item: row.of.item, count: row.of.count * portions };
+}
+
+/** The bought ranks of the cook that the map lets act, as a cooking reads them. */
+function cookingSkills(run: CookingState): CharacterSkills {
+  return skillsOn(run.character.skills, run.mapId);
+}
+
+/**
+ * Whether the embers of `fire` serve one cooking: the campfire does not burn, its embers still last and
+ * no cooking has used them, and the character bought „Gotowanie na żarze” (D-1024).
+ */
+export function servesOnEmbers(
+  fire: Pick<Campfire, "emberMinutesLeft" | "embersUsed"> | undefined,
+  skills: CharacterSkills,
+): boolean {
+  return (
+    fire !== undefined &&
+    fire.emberMinutesLeft > 0 &&
+    !fire.embersUsed &&
+    skillBonus(skills, "embers") > 0
+  );
+}
+
+/**
+ * Why a cooking cannot start now, null where it can. The fire comes first, as the reason "tu nie płonie
+ * ognisko": a burning campfire on the tile serves, or the embers of one that does not burn, once, with
+ * „Gotowanie na żarze”; a stick or a torch is no campfire. Then the pieces of the dish that the backpack
+ * lacks, since a reason about the state of things stands before one about the backpack (D-380).
+ */
+export function cookingRefusal(
+  run: CookingState,
+  action: CookingAction,
+): string | null {
+  const fire = campfireHere(run);
+  const burning = (fire?.minutesLeft ?? 0) > 0;
+  if (!burning && !servesOnEmbers(fire, cookingSkills(run)))
+    return "tu nie płonie ognisko";
+  const need = cookingPieces(action.kind, action.item);
+  return holds(run.character.backpack, need)
+    ? null
+    : lacking(run.character.backpack, need);
+}
+
+/** The fire whose embers a cooking has just started on: they serve no other (D-1024). */
+export function embersSpent<
+  T extends Pick<Campfire, "emberMinutesLeft" | "embersUsed">,
+>(fire: T): T {
+  return { ...fire, emberMinutesLeft: 0, embersUsed: true };
+}
+
+/**
+ * The campfires after a cooking starts in `run`: a start at a campfire that does not burn uses its
+ * embers, so that no later cooking uses them again; a start at a burning fire leaves them as they
+ * are. Whatever the action does not cook, `run.campfires` comes back as it is. Inputs are not changed.
+ */
+export function campfiresStarted(
+  run: CookingState,
+  action: Action,
+): MapRun["campfires"] {
+  if (action.kind !== "cookDish" && action.kind !== "cookPot")
+    return run.campfires;
+  const fire = campfireHere(run);
+  if (fire === undefined || fire.minutesLeft > 0) return run.campfires;
+  return run.campfires.map((campfire) =>
+    campfire === fire ? embersSpent(campfire) : campfire,
+  );
+}
+
+/**
+ * The character and the cooking generator after a finished cooking of `action`: its pieces gone, and its
+ * portions in the backpack, one for each portion of the action and one more where the draw of „Dodatkowa
+ * porcja” falls under its chance. The draw is made once for the cooking, and only where a rank is bought;
+ * a portion with no room is lost, `roomFor` telling the room once the pieces left: that of the backpack,
+ * or at the camp that of the chest. Null where the pieces are no longer there. Inputs are not changed.
+ */
+export function cookingLanded<T extends CookingLanding>(
+  state: T,
+  action: CookingAction,
+  skills: CharacterSkills,
+  roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
+): T | null {
+  const { character } = state;
+  const need = cookingPieces(action.kind, action.item);
+  if (!holds(character.backpack, need)) return null;
+  const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
+  const chance = skillBonus(skills, "extraPortion");
+  let made = portions;
+  let cookingRandom = state.cookingRandom;
+  if (chance > 0) {
+    const draw = nextRandom(state.cookingRandom);
+    cookingRandom = draw.state;
+    if (draw.value < chance) made += 1;
+  }
+  const taken = {
+    ...character,
+    backpack: {
+      ...character.backpack,
+      [need.item]: character.backpack[need.item] - need.count,
+    },
+  };
+  const kept = Math.min(made, roomFor(taken));
+  return {
+    ...state,
+    character: {
+      ...taken,
+      backpack: {
+        ...taken.backpack,
+        [action.item]: taken.backpack[action.item] + kept,
+      },
+    },
+    cookingRandom,
+  };
+}

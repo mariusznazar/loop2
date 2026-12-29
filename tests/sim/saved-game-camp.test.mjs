@@ -17,6 +17,8 @@ const NOW = 1_760_000_100_000;
 /** A camp with an action going on, stops and a line of the report. */
 const CAMP = {
   campfireMinutes: 95,
+  emberMinutesLeft: 0,
+  embersUsed: false,
   leaveAtLeast: { stick: 3, berry: 60 },
   characters: {
     1: {
@@ -25,6 +27,8 @@ const CAMP = {
       seed: 4294967295,
       pieceRandom: 7,
       flintRandom: 8,
+      cookingRandom: 9,
+      dish: { item: "berrySoup", minutesLeft: 60 },
       current: {
         action: { kind: "eat", item: "berry" },
         minutes: 5,
@@ -38,6 +42,8 @@ const CAMP = {
       seed: 1,
       pieceRandom: 2,
       flintRandom: 3,
+      cookingRandom: 10,
+      dish: null,
       current: null,
       stop: { kind: "hunger", cause: "noRule" },
     },
@@ -47,6 +53,8 @@ const CAMP = {
       seed: 0,
       pieceRandom: 0,
       flintRandom: 0,
+      cookingRandom: 0,
+      dish: null,
       current: null,
       stop: { kind: "fire", noEnergy: true },
     },
@@ -374,9 +382,11 @@ test("a completed manual run of a saved game state from before the camp starts i
   assert.equal(entry.natureEnergy, 100);
 });
 
-test("a new game has an extinguished campfire, nothing to leave, no entry and no line", () => {
+test("a new game has an extinguished campfire with no embers, nothing to leave, no entry and no line", () => {
   assert.deepEqual(newGame(NOW).camp, {
     campfireMinutes: 0,
+    emberMinutesLeft: 0,
+    embersUsed: false,
     leaveAtLeast: {},
     characters: {},
     report: [],
@@ -387,15 +397,17 @@ test("a character with no entry is fresh, its generators seeded from a camp seed
   // decision: D-22 "Every random draw of a character's work at the camp comes from generators seeded by the camp seed the game state keeps for that character, one generator for each kind of draw"
   const game = newGame(NOW);
   const entry = campCharacterOf(game, 1);
-  const { seed, pieceRandom, flintRandom, ...rest } = entry;
+  const { seed, pieceRandom, flintRandom, cookingRandom, ...rest } = entry;
   assert.deepEqual(rest, {
     satiety: 100,
     natureEnergy: 100,
+    dish: null,
     current: null,
     stop: null,
   });
   assert.equal(pieceRandom, streamState(seed, "piece"));
   assert.equal(flintRandom, streamState(seed, "sparing"));
+  assert.equal(cookingRandom, streamState(seed, "cooking"));
   assert.notEqual(campCharacterOf(game, 2).seed, seed);
   assert.notEqual(campCharacterOf(newGame(NOW + 1), 1).seed, seed);
   assert.deepEqual(campCharacterOf(game, 1), entry);

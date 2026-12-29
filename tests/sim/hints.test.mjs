@@ -161,10 +161,7 @@ const ARCHETYPE_TEXTS = {
     "cook",
     "Kucharz",
     "Od teraz możesz grać też kucharzem.",
-    [
-      "Tylko on",
-      " będzie gotował. Potrawy dojdą w jednej z następnych zmian gry.",
-    ],
+    ["Tylko on", " gotuje."],
     [
       "Nie rzuca czarów",
       " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką od maga.",

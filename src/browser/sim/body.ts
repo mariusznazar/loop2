@@ -2,10 +2,18 @@ import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
 import { wrapLeft } from "./spells.js";
-import type { Body, DeathCause, MapRun, WarmMeal } from "./types.js";
+import type {
+  Body,
+  DeathCause,
+  MapRun,
+  WarmMeal,
+  WorkingDish,
+} from "./types.js";
 import { warmthAt } from "./world.js";
 import {
   coolingTakenAway,
+  dishMinute,
+  dishSlows,
   insulatedCooling,
   mealMinute,
   nothingWorn,
@@ -58,9 +66,25 @@ export function paidNatureEnergy(energy: number, cost: number): number {
   return decimal(energy - cost);
 }
 
-/** The satiety after its fall of one game minute, on a map and at the camp alike; not below 0. */
-export function satietyAfterMinute(satiety: number): number {
-  return Math.max(0, decimal(satiety - BALANCE.body.satietyLossPerMinute));
+/**
+ * The satiety after its fall of one game minute, on a map and at the camp alike; not below 0. The
+ * fall is the data's by default, and a working dish gives the slowed one (`satietyFallOf`).
+ */
+export function satietyAfterMinute(
+  satiety: number,
+  fall: number = BALANCE.body.satietyLossPerMinute,
+): number {
+  return Math.max(0, decimal(satiety - fall));
+}
+
+/**
+ * The fall of satiety in one game minute on a map run whose working dish is `dish`: the data's fall
+ * less the percent the dish slows it by, for as long as it works (D-1023).
+ */
+export function satietyFallOf(dish: WorkingDish | null): number {
+  const { satietyLossPerMinute } = BALANCE.body;
+  const percent = dishSlows(dish, "satiety");
+  return decimal((satietyLossPerMinute * (100 - percent)) / 100);
 }
 
 /** The body after eating a piece that gives `satiety`: satiety rises, not above the starting one. */
@@ -112,7 +136,8 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
  * `lostHealth` says whether the character lost health to cold or hunger in this minute, that is,
  * was chilled or starving after the step; `healthLoss` gives the cause of that loss from the same
  * two readings, null where there was none. Where neither, the health regained is `healthRegain`,
- * the data's number by default (D-387), and the sum is kept at the body's decimal places.
+ * the data's number by default (D-387), and the sum is kept at the body's decimal places. Satiety
+ * falls by `satietyFall`, the data's fall by default (D-1023).
  */
 export function bodyMinute(
   body: Body,
@@ -120,6 +145,7 @@ export function bodyMinute(
   map: MapDef,
   healthRegain: number = BALANCE.body.healthRegain,
   insulation: number = 0,
+  satietyFall: number = BALANCE.body.satietyLossPerMinute,
 ): {
   body: Body;
   death: DeathCause | null;
@@ -132,7 +158,7 @@ export function bodyMinute(
     rules.startTemperature,
     decimal(body.temperature + warmth - cooling),
   );
-  const satiety = satietyAfterMinute(body.satiety);
+  const satiety = satietyAfterMinute(body.satiety, satietyFall);
   const chilled = temperature < rules.chilledBelow;
   const starving = satiety < rules.starvingBelow;
   const lostHealth = chilled || starving;
@@ -192,18 +218,21 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
  * chilled, counted as `bodyMinute` cools it: the minutes whose end leaves it at or above the
  * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
  * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
- * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58). Null
- * where the map does not cool the body below the threshold at all (D-333).
+ * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58), and a
+ * working `dish` the same way (D-1023). Null where the map does not cool the body below the
+ * threshold at all (D-333).
  */
 export function minutesUntilChilled(
   body: Body,
   map: MapDef,
   worn: Worn = nothingWorn(),
   meal: WarmMeal | null = null,
+  dish: WorkingDish | null = null,
 ): number | null {
   let current = body;
   let clothed = worn;
   let warmed = meal;
+  let working = dish;
   let minutes = 0;
   for (;;) {
     const next = bodyMinute(
@@ -211,7 +240,8 @@ export function minutesUntilChilled(
       0,
       map,
       BALANCE.body.healthRegain,
-      coolingTakenAway(clothed, warmed),
+      coolingTakenAway(clothed, warmed, working),
+      satietyFallOf(working),
     ).body;
     if (next.temperature < BALANCE.body.chilledBelow) return minutes;
     // Stops where the body no longer cools, also on a value that is not a number, so it cannot loop.
@@ -219,6 +249,7 @@ export function minutesUntilChilled(
     current = next;
     clothed = wornMinute(clothed);
     warmed = mealMinute(warmed);
+    working = dishMinute(working);
     minutes += 1;
   }
 }
@@ -227,16 +258,29 @@ export function minutesUntilChilled(
  * The game minutes the satiety of `body` lasts before the game minute in which the character first
  * starves, counted as `bodyMinute` lets satiety fall: the minutes whose end leaves it at or above
  * the threshold of hunger, so a body already starving lasts 0. Satiety falls whatever the map, and
- * `map` serves only the step.
+ * `map` serves only the step; a working `dish` slows the fall for the minutes it works (D-1023).
  */
-export function minutesUntilStarving(body: Body, map: MapDef): number {
+export function minutesUntilStarving(
+  body: Body,
+  map: MapDef,
+  dish: WorkingDish | null = null,
+): number {
   let current = body;
+  let working = dish;
   let minutes = 0;
   for (;;) {
-    const next = bodyMinute(current, 0, map).body;
+    const next = bodyMinute(
+      current,
+      0,
+      map,
+      BALANCE.body.healthRegain,
+      0,
+      satietyFallOf(working),
+    ).body;
     // Written as `>=` so that a value that is not a number stops the count instead of looping.
     if (!(next.satiety >= BALANCE.body.starvingBelow)) return minutes;
     current = next;
+    working = dishMinute(working);
     minutes += 1;
   }
 }
@@ -264,6 +308,7 @@ export function needNotes(
     | "furnace"
     | "wrap"
     | "warmMeal"
+    | "dish"
   >,
   map: MapDef,
 ): NeedNotes {
@@ -279,6 +324,7 @@ export function needNotes(
       map,
       run.character,
       run.warmMeal,
+      run.dish,
     );
     const wrap = wrapLeft(run);
     const clothing = clothingWarmthLeft(run);
@@ -294,6 +340,9 @@ export function needNotes(
   const satiety: SatietyNote =
     run.body.satiety < rules.starvingBelow
       ? { kind: "starving" }
-      : { kind: "minutes", minutes: minutesUntilStarving(run.body, map) };
+      : {
+          kind: "minutes",
+          minutes: minutesUntilStarving(run.body, map, run.dish),
+        };
   return { temperature, satiety };
 }

@@ -218,7 +218,12 @@ export const CONDITIONS = {
     suggests: {
       plain: {
         writes: TAKEN_FROM_TILE,
-        opens: [{ holds: "recipe", group: "crafting" }, { group: "combat" }],
+        // A dish that runs out is cooked again, so the cooking stands first (D-988).
+        opens: [
+          { holds: "dish", group: "food" },
+          { holds: "recipe", group: "crafting" },
+          { group: "combat" },
+        ],
       },
       opposite: {
         opens: [
@@ -359,6 +364,22 @@ export const CONDITIONS = {
       "Sprawdza, czy wybrane miejsce wyposażenia jest puste, czy zajęte.",
     place: 5,
     revealedBy: { kind: "attackedByAny" },
+  },
+  dishBelow: {
+    label: "Działanie potrawy",
+    directions: BELOW,
+    suggests: { plain: opens("food") },
+    group: "body",
+    target: "none",
+    description:
+      "Porównuje z liczbą minuty, które zostały działającej potrawie; gdy żadna nie działa, jest to zero minut.",
+    place: 6,
+    revealedBy: { kind: "met", archetype: "cook" },
+    unit: "min",
+    defaultValue: 1,
+    min: 0,
+    max: 240,
+    step: 1,
   },
   attackPossibleWithin: {
     label: "Czas do możliwej napaści",

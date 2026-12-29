@@ -71,6 +71,8 @@ const DOING_NOUN: Record<Action["kind"], string | null> = {
   reforge: "Przekucie",
   dismantleCampfire: null,
   eat: "Zjedzenie",
+  cookDish: "Gotowanie",
+  cookPot: "Gotowanie",
   tend: "Opatrzenie",
   strike: null,
   throwWeapon: null,

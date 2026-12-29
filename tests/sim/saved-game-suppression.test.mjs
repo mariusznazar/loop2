@@ -400,7 +400,12 @@ const SPELL_LEAVES = {
   "an Otulina of blows": (run) =>
     (run.wrap = { kind: "lasting", blowsLeft: 2 }),
   "a campfire that burns": (run) =>
-    run.campfires.push({ at: { ...run.character.at }, minutesLeft: 10 }),
+    run.campfires.push({
+      at: { ...run.character.at },
+      minutesLeft: 10,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+    }),
   "a burning item": (run) =>
     run.burningItems.push({
       item: "stick",
@@ -550,7 +555,12 @@ test("no value a document can hold, at any place the load compares with the supp
   const manual = changed(
     documentOf(passed(sent(LIVING, DEAD_ZONE), fought)),
     ({ run }) => {
-      run.campfires.push({ at: { ...run.character.at }, minutesLeft: 0 });
+      run.campfires.push({
+        at: { ...run.character.at },
+        minutesLeft: 0,
+        emberMinutesLeft: 0,
+        embersUsed: false,
+      });
     },
   );
   const loop = documentOf(
