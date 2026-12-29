@@ -1,5 +1,0 @@
-heavy: start after 11 s
-=== P1 slot takes a piece of another kind: exit 0, 0 failing, 250 s
-=== P2 unfit slot piles by a piece of another kind: exit 0, 0 failing, 225 s
-=== J1 judgingResets not carried: exit 1, 1 failing, 269 s
-    not ok 2 - every field of a full document of the current version is carried or listed as skipped

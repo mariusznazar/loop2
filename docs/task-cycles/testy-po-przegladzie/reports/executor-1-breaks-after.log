@@ -1,6 +1,0 @@
-=== O3 ownerPlace last kept: exit 1, 1 failing, 1 s
-    not ok 17 - of two characters of one number both still carried, the loop is of the first, and the second keeps its own gear
-=== P1 slot takes a piece of another kind: exit 1, 1 failing, 1 s
-    not ok 65 - a slot whose piece is of another kind than its item loses the item, named, and keeps the piece for the chest
-=== P2 unfit slot piles by a piece of another kind: exit 1, 1 failing, 1 s
-    not ok 65 - a slot whose piece is of another kind than its item loses the item, named, and keeps the piece for the chest

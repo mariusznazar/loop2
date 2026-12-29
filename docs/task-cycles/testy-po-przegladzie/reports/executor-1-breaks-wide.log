@@ -1,5 +1,0 @@
-heavy: start after 26 s
-=== O3 ownerPlace last kept: exit 0, 0 failing, 9 s
-=== P1 slot takes a piece of another kind: exit 0, 0 failing, 9 s
-=== P2 unfit slot piles by a piece of another kind: exit 0, 0 failing, 8 s
-=== J2 unreadable judgingResets is 1: exit 0, 0 failing, 9 s
