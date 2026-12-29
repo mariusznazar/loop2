@@ -121,7 +121,7 @@ export type ActionDef = {
   /**
    * Present for an action that lights a campfire, or an item that then burns on its own: the actions
    * of one mark light the same thing with the means of different archetypes, so the card „Wyślij na
-   * wyprawę” gives one for another a character does not do (D-1019). The lighting of a furnace has
+   * wyprawę” gives one for another a character does not do (D-1020). The lighting of a furnace has
    * none, since every archetype that uses a furnace lights it alike.
    */
   lights?: "campfire" | "item";

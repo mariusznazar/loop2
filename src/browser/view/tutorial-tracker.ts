@@ -130,7 +130,7 @@ export type StepCounter = { readonly number: number; readonly of: number };
 /**
  * A moment of a hint at one of its places: the first, at the moment the data name, the second of the step
  * on the campfire, or the entry to Siedziba at which the window of an archetype met on a map stands where it
- * has not stood at the meeting (D-1018).
+ * has not stood at the meeting (D-1019).
  */
 type Occasion = {
   readonly key: string;
@@ -307,7 +307,7 @@ function visitLets(
 /**
  * Whether the visit of `place` is an entry to Siedziba at which the window of the archetype stands: the player
  * knew the archetype when the visit began, so one met while Siedziba stands open waits for the next entry, as
- * the windows do after the hints were brought back in that visit (D-1018, D-528).
+ * the windows do after the hints were brought back in that visit (D-1019, D-528).
  */
 function entryLets(archetype: ArchetypeId, place: Place | null): boolean {
   return (
@@ -358,7 +358,7 @@ function screenLets(
 /**
  * The occasions a tracker built on `state` takes as spent. Once the hints were brought back, a meeting that
  * already stands may be the one they were brought back at, which a reload does not tell from a fresh one, so its
- * window waits for the next entry to Siedziba (D-528), where a window not closed at its meeting stands too (D-1018).
+ * window waits for the next entry to Siedziba (D-528), where a window not closed at its meeting stands too (D-1019).
  */
 function spentAtLoad(state: GameState): string[] {
   if (!state.hints.restored) return [];
@@ -439,7 +439,7 @@ function stepsOf(
  * The hint that stands of those that wait, in the order their moments began (D-526), save two windows that
  * yield to the steps of a first visit waiting with them, whichever was reported first: that of the first
  * skills to the steps of Postać (D-523), and that of an archetype met on a map to the steps of Siedziba. The
- * windows of several archetypes stand in the order of the data (D-1018).
+ * windows of several archetypes stand in the order of the data (D-1019).
  */
 function firstOf(waiting: readonly Occasion[]): Occasion | null {
   const head = waiting[0];

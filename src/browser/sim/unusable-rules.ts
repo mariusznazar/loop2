@@ -1,5 +1,5 @@
 /**
- * The program rules a character will certainly not carry out on a map (D-1019), judged before the entry by
+ * The program rules a character will certainly not carry out on a map (D-1020), judged before the entry by
  * the function the map run judges by, so both give the same reason (D-310). A lack that can pass — of an
  * item, of energy, a condition that does not hold — is none of them. Pure.
  */

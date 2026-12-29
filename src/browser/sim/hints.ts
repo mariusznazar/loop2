@@ -7,7 +7,7 @@ import {
 } from "./data/hints.js";
 import type { GameState } from "./types.js";
 
-/** The windows that introduce the archetypes met on a map, in the order of the data (D-1018). */
+/** The windows that introduce the archetypes met on a map, in the order of the data (D-1019). */
 export const ARCHETYPE_WINDOWS: readonly HintId[] = (
   Object.keys(HINTS) as HintId[]
 ).filter((id) => (HINTS[id] as HintDef).moment.kind === "archetypeMet");

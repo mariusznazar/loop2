@@ -1,4 +1,4 @@
-// The program rules a character will not carry out on a map (D-1019), counted before the entry: which rules
+// The program rules a character will not carry out on a map (D-1020), counted before the entry: which rules
 // count, the reason of each beside the one its map run gives, the part of a rule a line names, a line that
 // repeats, a rule group, and the lightings that stand in for one another. The words of a line are
 // tests/view/unusable-rules-card.test.mjs's.
@@ -123,7 +123,7 @@ function reasonsInRun(archetypeId, program, mapId, understanding) {
 // that passes; the rules are the actions of every
 // reference program, for each archetype, each judged alone.
 test("the reason of each rule is the one the map run of the same character, program and map gives, and no other rule counts", () => {
-  // decision: D-1019 "The reason stands in the same words, and by the same order of causes, as at the rule in the map run (D-310)"
+  // decision: D-1020 "The reason stands in the same words, and by the same order of causes, as at the rule in the map run (D-310)"
   const seen = new Set();
   const actions = new Map();
   for (const { groups } of Object.values(REFERENCE_PROGRAMS))
@@ -173,7 +173,7 @@ test("the reason of each rule is the one the map run of the same character, prog
 
 // Breaks: a line for a rule that only waits, as for a stick, nature energy or its condition.
 test("A lack that can pass adds nothing: a program the character can carry out gives null", () => {
-  // decision: D-1019 "A lack that can pass — of an item, of energy, or a condition that does not hold — adds nothing"
+  // decision: D-1020 "A lack that can pass — of an item, of energy, or a condition that does not hold — adds nothing"
   const program = rulesOf(
     [always, lightFire],
     [temperatureBelow(1), wrap],
@@ -206,7 +206,7 @@ test("the lines stand in the order of the program, an action with the same targe
 // Breaks: a line that names the action where its condition is what the character lacks, that quotes a whole condition of
 // several for its one part, or that names the condition where the action lacks the same.
 test("a line names the action or the part of the condition its reason concerns, and the action where both have the reason", () => {
-  // decision: D-1019 "Each line names what its reason concerns: the action with its target, or, of a condition of several, the part the character cannot use"
+  // decision: D-1020 "Each line names what its reason concerns: the action with its target, or, of a condition of several, the part the character cannot use"
   const part = vigilance;
   const joined = all(always, any(temperatureBelow(36), part));
   const lineOfRule = (condition, action) => {
@@ -265,7 +265,7 @@ test("of several causes the first in their order is given, wherever it stands, a
 
 // Breaks: a rule group outside the skills whose rules each get a line, or do not count.
 test("a rule group whose condition the character cannot use has one line, and all its rules count", () => {
-  // decision: D-1019 "A rule group whose condition the character cannot use has one line, and each of its rules counts"
+  // decision: D-1020 "A rule group whose condition the character cannot use has one line, and each of its rules counts"
   const found = unusableOf(
     CRAFTSMAN,
     programOf(
@@ -283,7 +283,7 @@ test("a rule group whose condition the character cannot use has one line, and al
 
 // Breaks: two rule groups the player gave one name, whose equal lines stand twice.
 test("two rule groups with the same name and reason have one line, and the rules of both count", () => {
-  // decision: D-1019 "The lines stand in the order of the program, a line that repeats another once, while the sentence counts every rule."
+  // decision: D-1020 "The lines stand in the order of the program, a line that repeats another once, while the sentence counts every rule."
   const found = unusableOf(
     MAGE,
     programOf(
@@ -320,7 +320,7 @@ const LIGHTINGS = [
 ];
 
 test("a lighting another archetype does stands with the lightings the character does, in the order of the data, and no other action has one", () => {
-  // decision: D-1019 "A lighting of a campfire or of an item that another archetype does stands with the lightings the character does in its place"
+  // decision: D-1020 "A lighting of a campfire or of an item that another archetype does stands with the lightings the character does in its place"
   for (const [action, archetype, expected] of LIGHTINGS)
     assert.deepEqual(
       lineOf(archetype, action).substitutes,
@@ -352,7 +352,7 @@ test("a lighting stands in also where the player has not discovered it, and only
 // Breaks: advice to add what the program already does, or none where the rule it holds cannot be carried out or lights
 // another thing.
 test("no lighting stands in where the program holds a rule with one the character can carry out", () => {
-  // decision: D-1019 "No such lighting stands where the program already holds a rule with one of them that the character can carry out"
+  // decision: D-1020 "No such lighting stands where the program already holds a rule with one of them that the character can carry out"
   assert.deepEqual(
     lineOf(CRAFTSMAN, lightFire, {}, lanternFire).substitutes,
     [],
@@ -373,7 +373,7 @@ test("no lighting stands in where the program holds a rule with one the characte
 });
 
 test("a lighting whose item the map does not let in, or that the map suppresses, does not stand in", () => {
-  // decision: D-1019 "No such lighting stands where the program already holds a rule with one of them that the character can carry out, and one the map suppresses or whose item cannot be brought in does not stand"
+  // decision: D-1020 "No such lighting stands where the program already holds a rule with one of them that the character can carry out, and one the map suppresses or whose item cannot be brought in does not stand"
   const lair = { mapId: "forestLair" };
   assert.deepEqual(lineOf(CRAFTSMAN, lightFire, lair).substitutes, []);
   assert.deepEqual(lineOf(MAGE, flintFire, lair).substitutes, [

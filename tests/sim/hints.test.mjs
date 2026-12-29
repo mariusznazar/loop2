@@ -154,7 +154,7 @@ const SKILLS_TEXT = {
   note: "Wprawę chroni wskrzeszenie — postać traci ją razem z kupionymi stopniami tylko wtedy, gdy zginie, a wskrzeszeń nie zostało.",
 };
 
-// The windows of the archetypes met on a map (D-1018), in the order they stand, as the task gives them; each point opens
+// The windows of the archetypes met on a map (D-1019), in the order they stand, as the task gives them; each point opens
 // with its part in bold.
 const ARCHETYPE_TEXTS = {
   cookWindow: [
@@ -454,7 +454,7 @@ test("the window of the first skills holds its small heading, title, three point
 });
 
 test("the window of an archetype holds its small heading, the name of the archetype, one sentence, three points and „Rozumiem”", () => {
-  // decision: D-1018 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
+  // decision: D-1019 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
   assert.deepEqual(ARCHETYPE_WINDOWS, Object.keys(ARCHETYPE_TEXTS));
   for (const [id, [, title, text, ...points]] of Object.entries(
     ARCHETYPE_TEXTS,
@@ -480,7 +480,7 @@ test("the window of an archetype holds its small heading, the name of the archet
 
 // Breaks: a new archetype placed on a map with no window, so a player who meets it is told nothing.
 test("every archetype that is met on a map has a window, in the order of the archetypes, and the mage has none", () => {
-  // decision: D-1018 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
+  // decision: D-1019 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
   const onMaps = Object.values(MAPS).flatMap(({ figure }) =>
     figure === undefined ? [] : [figure.archetype],
   );

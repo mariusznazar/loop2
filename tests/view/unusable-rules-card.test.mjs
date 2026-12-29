@@ -1,5 +1,5 @@
 // What the page of a map says before the entry about the rules of the program the picked character will not
-// carry out there (D-1019, D-329): the words of the sentence, of each kind of line and of the note, where the card
+// carry out there (D-1020, D-329): the words of the sentence, of each kind of line and of the note, where the card
 // „Wyślij na wyprawę” draws them and the note of the bar of the phone, on jsdom through
 // tests/view/page-document.mjs (D-264). Which rules those are is tests/sim/unusable-rules.test.mjs's; where the
 // lines lie in a real window is the browser check's (D-88).
@@ -118,7 +118,7 @@ test("a line begins with the action and its target, the condition, a former name
 });
 
 test("a line with a lighting that stands in gives it with what it needs, and no reason", () => {
-  // decision: D-1019 "A lighting of a campfire or of an item that another archetype does stands with the lightings the character does in its place, discovered or not, each with the item it needs, and a line that gives such a lighting gives no reason."
+  // decision: D-1020 "A lighting of a campfire or of an item that another archetype does stands with the lightings the character does in its place, discovered or not, each with the item it needs, and a line that gives such a lighting gives no reason."
   const line = (action, ...substitutes) =>
     unusableLineText({
       of: "action",
@@ -145,9 +145,9 @@ test("a line with a lighting that stands in gives it with what it needs, and no 
 // Catches a card that says nothing before the entry, one whose lines stand before „Wejdzie: …” or another warning
 // or after the button, and one that keeps the lines of the character picked before.
 test("the card lists the rules after „Wejdzie: …” and the warnings and before the button, for the picked character, and the bar counts them under the program", async () => {
-  // decision: D-1019 "The card „Wyślij na wyprawę” (D-329) gives, before the entry, every rule of the picked program that the picked character is certain not to carry out on the map"
-  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the rules of the program the character will not carry out (D-1019), the main button"
-  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1019)"
+  // decision: D-1020 "The card „Wyślij na wyprawę” (D-329) gives, before the entry, every rule of the picked program that the picked character is certain not to carry out on the map"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the rules of the program the character will not carry out (D-1020), the main button"
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1020)"
   await withLaidMap("forest", { keepsOut: ["stone"] }, () =>
     withPage(async (page) => {
       const props = propsFor(...OF_THE_MAGE);

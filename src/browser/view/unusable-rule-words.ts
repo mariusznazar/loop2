@@ -1,5 +1,5 @@
 /**
- * The words about the program rules a character will not carry out on a map (D-1019): the sentence and the
+ * The words about the program rules a character will not carry out on a map (D-1020): the sentence and the
  * lines of the card „Wyślij na wyprawę” and the note of the bar of the phone. Pure.
  */
 import { ITEMS, type ItemId } from "../sim/data/items.js";

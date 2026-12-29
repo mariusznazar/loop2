@@ -80,7 +80,7 @@ export type HintScreen = "headquarters" | "character" | "maps";
  * discovery, the character chilled, the band of a discovery that names the item, the copy changed, a
  * program rule that cannot start, the copy holding two program rules, a common condition that rules
  * of a rule group share (D-810), or an archetype met on a map, whose window stands at the meeting and
- * otherwise at the next entry to Siedziba (D-1018).
+ * otherwise at the next entry to Siedziba (D-1019).
  */
 export type HintMoment =
   | { kind: "visit"; screen: HintScreen }
@@ -151,7 +151,7 @@ export type HintSkillsWindow = HintWindowBase & {
   note: HintText;
 };
 
-/** The window that introduces an archetype met on a map, with its picture, a sentence and three points (D-1018). */
+/** The window that introduces an archetype met on a map, with its picture, a sentence and three points (D-1019). */
 export type HintArchetypeWindow = HintWindowBase & {
   kind: "window";
   moment: Extract<HintMoment, { kind: "archetypeMet" }>;
@@ -532,7 +532,7 @@ export const HINTS = {
     },
     buttons: { main: understood },
   },
-  // The windows of the archetypes met on a map stand in the order of the archetypes (D-1018), and before
+  // The windows of the archetypes met on a map stand in the order of the archetypes (D-1019), and before
   // the step of the discovery that falls on the same meeting.
   cookWindow: archetypeWindow("cook", "Od teraz możesz grać też kucharzem.", [
     [

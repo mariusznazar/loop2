@@ -4,7 +4,7 @@
  * and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program” with
  * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry loses
  * (D-188) and of a thing of the order or a material the character could never make or extract (D-327), the rules
- * of the program the character will not carry out on the map (D-1019), the main button „Wejdź jako {imię} →”
+ * of the program the character will not carry out on the map (D-1020), the main button „Wejdź jako {imię} →”
  * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
  * of the practice of the map (D-489), „Oceń na 12 ziarnach” (D-274, D-439) and, at a character that completed the
  * map itself, „Puść w pętlę” (D-490, D-243), whose result unfolds under the row (D-329), in an area of its own
@@ -190,7 +190,7 @@ function Tile({
 
 /**
  * The rules the character `name` will not carry out on the map, in `warning`; nothing where it can carry out every
- * one (D-1019).
+ * one (D-1020).
  */
 function UnusableRulesPart({
   name,
@@ -215,7 +215,7 @@ function UnusableRulesPart({
 /**
  * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and, a line
  * for each thing the entry loses and one for a thing of the order the character could never make, and after them
- * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1019). The hint over the
+ * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1020). The hint over the
  * list is the screen's.
  */
 function PickedLines({

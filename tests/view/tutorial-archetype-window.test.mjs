@@ -1,4 +1,4 @@
-// The window that introduces an archetype met on a map (D-1018, D-482, D-272, D-526, D-528): when it stands, on the
+// The window that introduces an archetype met on a map (D-1019, D-482, D-272, D-526, D-528): when it stands, on the
 // screen of the map run at the meeting and otherwise at the next entry to Siedziba, in which order with the other
 // hints, that it counts once, what it holds and what comes back once the hints are brought back. The store, the
 // tracker, the layer, the screen Siedziba and the band of the discovery are the real ones and the meeting is made by the
@@ -203,8 +203,8 @@ async function onGame(state, body) {
 // Catches a meeting that says nothing of the archetype, a window without its words or picture, one that resumes the
 // game, and a step of the discovery that stands before it.
 test("at the meeting the window stands at once over the paused map run, and after „Rozumiem” the step of the discovery and the band wait", async () => {
-  // decision: D-1018 "The window stands at the meeting: on the screen of the map run as the game stops at the discovery"
-  // decision: D-1018 "Where another hint falls on the same moment, at the meeting the window stands before the step of the discovery"
+  // decision: D-1019 "The window stands at the meeting: on the screen of the map run as the game stops at the discovery"
+  // decision: D-1019 "Where another hint falls on the same moment, at the meeting the window stands before the step of the discovery"
   await onGame(atMeeting(), async (game) => {
     const { store, document } = game;
     await game.show(RUN);
@@ -263,7 +263,7 @@ test("at the top of the window stands the figure of its archetype in its startin
 });
 
 test("a player who knows the archetype already gets its window at the next entry to Siedziba, once", async () => {
-  // decision: D-1018 "Where the player has not closed it there, it stands at the next entry to Siedziba at which the archetype is known"
+  // decision: D-1019 "Where the player has not closed it there, it stands at the next entry to Siedziba at which the archetype is known"
   await onGame(
     atCamp([MAGE, "craftsman"], ["headquartersSteps"]),
     async (game) => {
@@ -309,7 +309,7 @@ test("where the map run ends in the minute of the meeting, the window stands at 
 
 // Catches the window over the first step, whether its moment began with the entry or before it.
 test("in Siedziba the steps of the first visit stand first, and the window after them", async () => {
-  // decision: D-1018 "Where another hint falls on the same moment, at the meeting the window stands before the step of the discovery, and in Siedziba the steps of the first visit stand before the window."
+  // decision: D-1019 "Where another hint falls on the same moment, at the meeting the window stands before the step of the discovery, and in Siedziba the steps of the first visit stand before the window."
   const onSteps = async (game) => {
     assert.deepEqual(game.hints.standing(), {
       id: "headquartersSteps",
@@ -342,7 +342,7 @@ test("in Siedziba the steps of the first visit stand first, and the window after
 
 // Catches two windows in the order the meetings came, or the second one lost.
 test("the windows of two archetypes stand one after the other, in the order of the archetypes", async () => {
-  // decision: D-1018 "The windows of several archetypes stand one after another, in the order of the archetypes in the game's data."
+  // decision: D-1019 "The windows of several archetypes stand one after another, in the order of the archetypes in the game's data."
   await onGame(
     atCamp([MAGE, "craftsman", "cook"], ["headquartersSteps"]),
     async (game) => {
@@ -358,7 +358,7 @@ test("the windows of two archetypes stand one after the other, in the order of t
 
 // Catches a window that comes back at the click or at the band that stands, and one that never comes back.
 test("brought back at a band that stands, the step of the discovery returns at once and the window at the next entry to Siedziba", async () => {
-  // decision: D-528 "The window of an archetype met on a map is the exception (D-1018): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1019): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
   await onGame(
     atMeeting(["headquartersSteps", "discovery", "craftsmanWindow"]),
     async (game) => {
@@ -384,7 +384,7 @@ test("brought back at a band that stands, the step of the discovery returns at o
 // Catches a reload that takes the band the hints were brought back at for a new meeting, and one that takes the window
 // from a first meeting.
 test("after a reload the window does not stand at the band it was brought back at, and at a first meeting it does", async () => {
-  // decision: D-528 "The window of an archetype met on a map is the exception (D-1018): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1019): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
   let left = null;
   await onGame(
     atMeeting(["headquartersSteps", "discovery", "craftsmanWindow"]),
@@ -412,7 +412,7 @@ test("after a reload the window does not stand at the band it was brought back a
 });
 
 test("brought back on Siedziba that stands open, the window waits for the next entry", async () => {
-  // decision: D-528 "The window of an archetype met on a map is the exception (D-1018): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1019): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
   await onGame(
     atCamp(
       [MAGE, "craftsman"],

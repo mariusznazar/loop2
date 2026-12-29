@@ -139,7 +139,7 @@ async function toTheSecondStep({ hints, document, go }) {
 // Catches a mark put on the page that is not the section „Cel” (the whole page, the picture, the card „Teren”), a
 // missing mark, or a second one on the page: the step would light up the wrong part or none.
 test("the page of a map marks the section „Cel” for step 2 and the card „Wyślij na wyprawę” for step 3", async () => {
-  // decision: D-482 "At the first visit of Siedziba, Postać and Mapy and at the first map run of the game, steps lead over the screen one after another, each lighting up one element on the dimmed screen, with the number of the step, a button that goes on and one that skips the steps of that screen; a window stands in the middle of the screen before the steps of the first map run, at the first bracket of a condition, for an archetype met on a map (D-1018) and when a part of the game first opens, such as the skills, with a button that leads into that part; at a later moment, such as a discovery, a chill, the campfire, a change of the copy or a program rule that cannot start, one step stands at the element it speaks of."
+  // decision: D-482 "At the first visit of Siedziba, Postać and Mapy and at the first map run of the game, steps lead over the screen one after another, each lighting up one element on the dimmed screen, with the number of the step, a button that goes on and one that skips the steps of that screen; a window stands in the middle of the screen before the steps of the first map run, at the first bracket of a condition, for an archetype met on a map (D-1019) and when a part of the game first opens, such as the skills, with a button that leads into that part; at a later moment, such as a discovery, a chill, the campfire, a change of the copy or a program rule that cannot start, one step stands at the element it speaks of."
   await onMaps(fresh(), PAGE, ({ document }) => {
     const [goal, ...others] = marked(document, "mapGoal");
     assert.equal(others.length, 0, "one element carries the mark");
@@ -166,7 +166,7 @@ test("the page of a map marks the section „Cel” for step 2 and the card „W
 // Catches a zone kept clear that lacks, so a step could stand over „Wejdź jako {imię} →” or the bar of the phone, which
 // stand on the page at all times (D-329); and a zone put on the whole card, which would leave no room for the frame.
 test("the page keeps „Wejdź jako {imię} →” and the bar of the phone clear of a step", async () => {
-  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1019), and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1020), and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
   await onMaps(fresh(), PAGE, ({ document }) => {
     const zones = [...document.querySelectorAll("[data-tutorial-clear]")];
     assert.equal(zones.length, 2);
@@ -216,7 +216,7 @@ test("from „Dalej” of step 1 the steps stand on the page as 2 z 3 and 3 z 3 
 
 // Catches „Pomiń” on a step of the page that counts nothing, or counts only the steps passed.
 test("„Pomiń” on step 2 counts the steps as shown together and closes them", async () => {
-  // decision: D-482 "At the first visit of Siedziba, Postać and Mapy and at the first map run of the game, steps lead over the screen one after another, each lighting up one element on the dimmed screen, with the number of the step, a button that goes on and one that skips the steps of that screen; a window stands in the middle of the screen before the steps of the first map run, at the first bracket of a condition, for an archetype met on a map (D-1018) and when a part of the game first opens, such as the skills, with a button that leads into that part; at a later moment, such as a discovery, a chill, the campfire, a change of the copy or a program rule that cannot start, one step stands at the element it speaks of."
+  // decision: D-482 "At the first visit of Siedziba, Postać and Mapy and at the first map run of the game, steps lead over the screen one after another, each lighting up one element on the dimmed screen, with the number of the step, a button that goes on and one that skips the steps of that screen; a window stands in the middle of the screen before the steps of the first map run, at the first bracket of a condition, for an archetype met on a map (D-1019) and when a part of the game first opens, such as the skills, with a button that leads into that part; at a later moment, such as a discovery, a chill, the campfire, a change of the copy or a program rule that cannot start, one step stands at the element it speaks of."
   await onMaps(fresh(), CATALOGUE, async (game) => {
     const { store, hints, document } = game;
     await toTheSecondStep(game);

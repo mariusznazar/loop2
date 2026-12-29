@@ -20,7 +20,7 @@
  * umiejętności” sends `TUTORIAL_EVENTS.showSkills` to the element that carries the window's mark, so that the
  * screen Postać picks the tab, and then goes on through the tracker. The window that opens a new part of the game
  * has the picture of the camp at its top (`tutorial-picture.tsx`, D-272), and the window of an archetype met on a
- * map the figure of a new character of it (`archetype-picture.tsx`, D-1018); the window of the first map run has
+ * map the figure of a new character of it (`archetype-picture.tsx`, D-1019); the window of the first map run has
  * the drawing of the loop under its title (`tutorial-loop.tsx`); the window of the first bracket has the example
  * of its frames at its top, drawn from the example of the data (`tutorial-bracket.tsx`, D-524). „Dalej” of the
  * step that lights up the first region of the catalogue of Mapy opens the page of a map, where the next steps

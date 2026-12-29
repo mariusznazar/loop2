@@ -3,7 +3,7 @@
  * its top, pinned to the bottom of the screen in the phone layout and standing on the page at all times while the
  * page stands, drawn after the card „Wyślij na wyprawę”. At its left stand the name of the picked character and
  * under it the name of the program its list shows, then, in `warning`, how many of the program's rules the
- * character will not carry out on the map (D-1019), where there are any, each breaking in its row; at its right
+ * character will not carry out on the map (D-1020), where there are any, each breaking in its row; at its right
  * „Wejdź →” in the main look, as high as a plain button, which does what „Wejdź jako {imię} →” of the card does.
  * With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →” inactive
  * and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands inactive too (D-287).
