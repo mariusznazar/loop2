@@ -17,7 +17,8 @@
  * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
  * run, whose character is not in the camp and whose minute its card shows. For the steps of the first visit (D-482)
  * the screen marks, with the attributes of the layer of the tutorial, the content of the tab „Drużyna”, the button of
- * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character at the camp.
+ * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character at the camp, and its content for the
+ * windows of the archetypes met on a map, which stand over it at an entry (D-1018).
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the
  * screen Postać: an element of its own for the page to place, a first render that is synchronous,
@@ -39,6 +40,7 @@ import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { BALANCE } from "../sim/data/balance.js";
+import { ARCHETYPE_WINDOWS } from "../sim/hints.js";
 import { pieceCount } from "../sim/trip.js";
 import type { CharacterId, GameState, Team } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
@@ -346,7 +348,10 @@ function HeadquartersView({
   return (
     <TabClosersContext.Provider value={session.closers}>
       <Camp state={state} />
-      <div className="headquarters card-stack">
+      <div
+        className="headquarters card-stack"
+        {...{ [TUTORIAL_MARKS.window]: ARCHETYPE_WINDOWS.join(" ") }}
+      >
         <div className="headquarters-title">
           <h2>Siedziba</h2>
           <p className="headquarters-lead">{TITLE_SENTENCE}</p>

@@ -3,11 +3,13 @@
  * minute revealed in the role `discovery`, the sentence about the program rule the game wrote where
  * the copy holds it, and „Wznów”. It is a component with no boundary of its own: the screen of a map
  * run renders it above the program from the game state it was given and answers its one callback,
- * which is the screen's to carry out. It carries the mark of the step of the discovery and of the campfire (D-482). Its text is `discoveryBandText`, which the chronicle writes
- * into the entry of the discovery too (D-345). It builds no element after the pattern of the DOM
- * modules (D-265). Nothing runs when the module is imported.
+ * which is the screen's to carry out. It carries the mark of the step of the discovery and of the campfire
+ * (D-482) and that of the windows of the archetypes met on a map, which stand over it at the meeting (D-1018).
+ * Its text is `discoveryBandText`, which the chronicle writes into the entry of the discovery too (D-345). It
+ * builds no element after the pattern of the DOM modules (D-265). Nothing runs when the module is imported.
  */
 import type { HintElement } from "../sim/data/hints.js";
+import { ARCHETYPE_WINDOWS } from "../sim/hints.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -46,7 +48,10 @@ export function DiscoveryBand({
   return (
     <div
       className={card ? "discovery-band card" : "discovery-band"}
-      {...{ [TUTORIAL_MARKS.element]: BAND_MARK }}
+      {...{
+        [TUTORIAL_MARKS.element]: BAND_MARK,
+        [TUTORIAL_MARKS.window]: ARCHETYPE_WINDOWS.join(" "),
+      }}
     >
       <p className="discovery-band-text">{text}</p>
       <ReactButton text="Wznów" variant="dense" onClick={() => onResume()} />

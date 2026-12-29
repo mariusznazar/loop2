@@ -1,6 +1,6 @@
 /**
  * The part of the moments of the hints of the tutorial that the game state holds (D-482, D-04): the
- * band of a discovery, the band that names an item, the chill, the copy changed, a program rule that
+ * band of a discovery, the band that names an item or an archetype, the chill, the copy changed, a program rule that
  * cannot start and the copy holding two program rules, each read without the word „pierwszy”. Each of
  * them is a moment of a manual map run that has not ended, so none holds on the screen of an ended one.
  * The moments of the visits, of the first map run, of the entry to Postać with the tab „Umiejętności”
@@ -81,6 +81,11 @@ export function stateMomentLasts(
     case "discoveryNames":
       return (
         run !== null && state.discovery?.items.includes(moment.item) === true
+      );
+    case "archetypeMet":
+      return (
+        run !== null &&
+        state.discovery?.archetypes.includes(moment.archetype) === true
       );
     case "chilled":
       return run !== null && run.body.temperature < BALANCE.body.chilledBelow;

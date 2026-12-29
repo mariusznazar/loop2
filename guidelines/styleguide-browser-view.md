@@ -1006,7 +1006,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-1018 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
@@ -1016,6 +1016,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Ramka kroku i okno nigdy nie sprawiają, że strona przewija się w bok.
 - Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem, a ramka kroku późniejszej chwili także na nagłówku ekranu przejścia (D-286, D-529, D-536). Powód: to miejsca, których gracz nie może stracić z oczu.
 - Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
+- Obrazek postaci u góry okna stoi pośrodku, na tle okna, bez bursztynowej warstwy obrazka obozu. Powód: warstwa barwi scenę, a tu jest sama postać (D-272).
 
 ### The style of the mage and of the wolf
 
@@ -1139,7 +1140,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Dwa tłuki ze skrzynki jako dwie komórki wyboru.
 - **Bad:** Liczba ciosów na kafelku miejsca; ludzik w trzykrotności obrazka.
 
-Plik: `src/browser/view/character-screen.tsx` z `src/browser/character-screen.css` — obszary, karta nagłówka, zakładki; „Wyposażenie” w `src/browser/view/character-gear.tsx`, „Umiejętności” w `src/browser/view/character-trees.tsx`; ludzika (`src/browser/view/character-figure.tsx`) i obrazek w karcie nagłówka (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
+Plik: `src/browser/view/character-screen.tsx` z `src/browser/character-screen.css` — obszary, karta nagłówka, zakładki; „Wyposażenie” w `src/browser/view/character-gear.tsx`, „Umiejętności” w `src/browser/view/character-trees.tsx`; ludzika (`src/browser/view/character-figure.tsx`, style w `src/browser/standing-figure.css`, bo rysuje go też okno samouczka) i obrazek w karcie nagłówka (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1170,7 +1171,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Mapy
 
-- **Decision:** D-1013 · D-1014 · D-1015 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
+- **Decision:** D-1013 · D-1014 · D-1015 · D-1019 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
 - **Invariant:** none
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
@@ -1210,9 +1211,10 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „oceniono z zapasem, którego dziś nie ma w skrzynce” obok „12 z 12” bez odznaki stoi w `warning`. Powód: coś nie zadziała tak, jak wynik obiecuje (D-39).
 - Po „Puść w pętlę” albo „Puść mimo to” fokus dostaje kafelek postaci, na którą przeszedł wybór, a bez takiej nagłówek „Wyślij na wyprawę”, który poza tym nie stoi w kolejności klawiatury. Powód: reguła Focus does not fall to the page.
 - „Wróć do niego i je zakończ, żeby wysłać postać.” pod nieaktywnym „Wejdź jako {imię} →” jest odnośnikiem w `text-secondary`, jak reszta zdania. Powód: odnośnik to część zdania (D-287).
+- Reguły, których postać nie wykona, stoją w karcie jako zdanie i lista z kropkami w `warning`, w rozmiarze treści, a długi wiersz łamie się w karcie. Powód: jedna reguła to jeden punkt, a kolor jest ten sam co przy innych ostrzeżeniach karty (D-39).
 - Pasek telefonu stoi za kartą i przykleja się do dołu okna (`position: sticky`), a na końcu strony spoczywa o krok odstępu pod kartą. Powód: koniec strony da się przewinąć spod paska, także wyższego.
 - Pasek telefonu leży nad ekranem i jego warstwami; krok go omija jako strefę wolną (D-329). Powód: stoi stale, więc nic nie zasłania „Wejdź →”.
-- Pasek telefonu sięga krawędzi okna przez boczny odstęp, z odstępami makiety z tokenów; imię w `text-strong`, pod nim program w `text-secondary` drobnym, „Wejdź →” w wysokości zwykłego przycisku. Powód: większy jest tylko samotny przycisk karty (reguła Main button, secondary action and tab).
+- Pasek telefonu sięga krawędzi okna przez boczny odstęp, z odstępami makiety z tokenów; imię w `text-strong`, pod nim program w `text-secondary` drobnym, niżej, gdy są takie reguły, „nie wykona {n} z {m} reguł” w `warning` tego samego rozmiaru, „Wejdź →” w wysokości zwykłego przycisku. Powód: większy jest tylko samotny przycisk karty (reguła Main button, secondary action and tab).
 - Przytrzymanie karty w oknie, zanik pasa, „jeszcze {n} →” i pasek telefonu sprawdza agent w przeglądarce, nie test. Powód: jsdom nie stosuje układu.
 
 ### The screen Programy

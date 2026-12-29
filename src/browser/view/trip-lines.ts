@@ -41,9 +41,9 @@ export function entersLine(
 }
 
 /**
- * The line of the practice under „Wejdź jako {imię} →” in the card (D-329): whether the completion of
+ * The line of the practice under „Wejdź jako {imię} →” in the card (D-489): whether the completion of
  * the map of the page would still pay the picked character practice, by whether it has completed that
- * map itself (D-489). Pure.
+ * map itself. Pure.
  */
 export function mapPracticeLine(completed: boolean): string {
   return completed

@@ -237,7 +237,9 @@ function actionCells(
   const offered = editorRepertoire(state).actions;
   // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
   const known = (
-    state.run ? knownRepertoire(state) : understoodRepertoire(state)
+    state.run
+      ? knownRepertoire(state)
+      : understoodRepertoire(state.understanding)
   ).actions;
   const resources = knownResources(state);
   // A gone part holds no kind, so no cell is chosen (D-547).

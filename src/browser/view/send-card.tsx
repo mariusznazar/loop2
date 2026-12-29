@@ -1,24 +1,24 @@
 /**
  * The card „Wyślij na wyprawę” of the page of a map (D-329), the right column of `map-page.tsx`, framed in
- * `accent` (D-499): its heading, a tile for each character of the team in the order of D-54 with its picture,
- * name and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program”
- * with the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry
- * loses (D-188) and of a thing of the order or a material the character could never make or extract
- * (D-327), the main button „Wejdź jako {imię} →” (D-274) with the sentence of a manual map run that waits
- * under it (D-287), and under them, in one row, the line of the practice of the map (D-489), „Oceń na 12
- * ziarnach” (D-274, D-439) and, at a character that completed the map itself, „Puść w pętlę” (D-490, D-243),
- * whose result unfolds under the row (D-329), in an area of its own that is the card's last (D-504). Where no
- * character takes a pick the card holds no list and no line of a character, and the main button stands
- * inactive as „Wejdź →”; a team with no character has the sentence of D-329 in place of the tiles. In the
- * computer layout the stylesheet holds the card in the window and bounds it by the window's height, its
- * result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s. The card carries the mark
- * the third step of the tutorial lights up, and the row of the main button the mark of a zone that step keeps
- * clear (D-482).
+ * `accent` (D-499): its heading, a tile for each character of the team in the order of D-54 with its picture, name
+ * and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program” with
+ * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry loses
+ * (D-188) and of a thing of the order or a material the character could never make or extract (D-327), the rules
+ * of the program the character will not carry out on the map (D-1019), the main button „Wejdź jako {imię} →”
+ * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
+ * of the practice of the map (D-489), „Oceń na 12 ziarnach” (D-274, D-439) and, at a character that completed the
+ * map itself, „Puść w pętlę” (D-490, D-243), whose result unfolds under the row (D-329), in an area of its own
+ * that is the card's last (D-504). Where no character takes a pick the card holds no list and no line of a
+ * character, and the main button stands inactive as „Wejdź →”; a team with no character has the sentence of D-329
+ * in place of the tiles. In the computer layout the stylesheet holds the card in the window and bounds it by the
+ * window's height, its result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s. The
+ * card carries the mark the third step of the tutorial lights up, and the row of the main button the mark of a
+ * zone that step keeps clear (D-482).
  *
- * The card knows nothing of what the pick is made of, nor of what the judging has made: the screen keeps
- * them and passes them in, with the words and the roles that `send-lines.ts` and `judging-lines.ts` give
- * (D-395). It performs nothing itself: a click on a tile, a change of the program, the main button, the
- * button of a judging and „Puść w pętlę” go to the screen. Nothing here runs when the module is imported.
+ * The card knows nothing of what the pick is made of, nor of what the judging has made: the screen keeps them and
+ * passes them in, with the words and the roles that `send-lines.ts` and `judging-lines.ts` give (D-395). It
+ * performs nothing itself: a click on a tile, a change of the program, the main button, the button of a judging
+ * and „Puść w pętlę” go to the screen. Nothing here runs when the module is imported.
  */
 import type { ReactNode, RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
@@ -33,6 +33,7 @@ import type {
   Judging,
   ProgramId,
 } from "../sim/types.js";
+import { unusableRules, type UnusableRules } from "../sim/unusable-rules.js";
 import { CharacterPortrait } from "./character-portrait.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
@@ -64,6 +65,7 @@ import {
   tripWarnings,
 } from "./trip-lines.js";
 import { TripWarningLines } from "./trip-warnings.js";
+import { unusableLead, unusableLineText } from "./unusable-rule-words.js";
 
 /** The button that starts the earning loop (D-243), which reads `LOOP_ANYWAY_TEXT` at its second click. */
 const LOOP_BUTTON_TEXT = "Puść w pętlę";
@@ -94,7 +96,10 @@ export type SendCardProps = {
     mapId: MapId,
     programId: ProgramId,
   ) => void;
-  /** The result of the judging that stands for the picked character, the program its list shows and the map, or null. */
+  /**
+   * The result of the judging that stands for the picked character, the program its list shows and the map, or
+   * null.
+   */
   judging: Judging | null;
   /** Whether the button of a judging waits for the page to judge, which it reads „Oceniam…” while. */
   judgeWaiting: boolean;
@@ -184,9 +189,34 @@ function Tile({
 }
 
 /**
- * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and,
- * a line for each thing the entry loses and one for a thing of the order the character could never make
- * (D-170, D-440, D-180, D-188, D-327). The hint over the list is the screen's.
+ * The rules the character `name` will not carry out on the map, in `warning`; nothing where it can carry out every
+ * one (D-1019).
+ */
+function UnusableRulesPart({
+  name,
+  rules,
+}: {
+  name: string;
+  rules: UnusableRules | null;
+}) {
+  if (rules === null) return null;
+  return (
+    <div className="send-card-unusable">
+      <p>{unusableLead(name, rules)}</p>
+      <ul>
+        {rules.lines.map((line, index) => (
+          <li key={index}>{unusableLineText(line)}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and, a line
+ * for each thing the entry loses and one for a thing of the order the character could never make, and after them
+ * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1019). The hint over the
+ * list is the screen's.
  */
 function PickedLines({
   props,
@@ -229,6 +259,15 @@ function PickedLines({
         {entersLine(plan, state.team.chest, height, map)}
       </p>
       <TripWarningLines warnings={warnings} />
+      <UnusableRulesPart
+        name={character.name}
+        rules={unusableRules(
+          state.understanding,
+          character,
+          program.program,
+          mapId,
+        )}
+      />
     </>
   );
 }

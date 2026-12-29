@@ -4,9 +4,12 @@ import {
   CONDITIONS,
   CONNECTIVES,
 } from "../../dist/browser/sim/data/conditions.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
+  ARCHETYPE_WINDOWS,
   markHintShown,
   restoreHints,
   standingSteps,
@@ -151,6 +154,45 @@ const SKILLS_TEXT = {
   note: "Wprawę chroni wskrzeszenie — postać traci ją razem z kupionymi stopniami tylko wtedy, gdy zginie, a wskrzeszeń nie zostało.",
 };
 
+// The windows of the archetypes met on a map (D-1018), in the order they stand, as the task gives them; each point opens
+// with its part in bold.
+const ARCHETYPE_TEXTS = {
+  cookWindow: [
+    "cook",
+    "Kucharz",
+    "Od teraz możesz grać też kucharzem.",
+    [
+      "Tylko on",
+      " będzie gotował. Potrawy dojdą w jednej z następnych zmian gry.",
+    ],
+    [
+      "Nie rzuca czarów",
+      " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką od maga.",
+    ],
+    [
+      "Zakładasz go w Siedzibie:",
+      " kliknij „+ nowa postać” i wybierz kucharza. Program maga trzeba dla niego zmienić.",
+    ],
+  ],
+  craftsmanWindow: [
+    "craftsman",
+    "Rzemieślnik",
+    "Od teraz możesz grać też rzemieślnikiem.",
+    [
+      "Tylko on",
+      " robi broń, narzędzia i ubrania, wydobywa rudę i kuje przy piecu. Co zrobi, mogą nosić też inne postacie.",
+    ],
+    [
+      "Nie rzuca czarów.",
+      " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
+    ],
+    [
+      "Zakładasz go w Siedzibie:",
+      " kliknij „+ nowa postać” i wybierz rzemieślnika. Program maga trzeba dla niego zmienić.",
+    ],
+  ],
+};
+
 const BRACKET_TEXT =
   "Ramka „wszystkie” jest spełniona, gdy spełnione są wszystkie warunki w niej. Ramka „którykolwiek” — gdy choć jeden. Ramkę można włożyć w ramkę. Tu: postać zasili ognisko, gdy ma patyk i (jest jej zimno lub ognisko zaraz zgaśnie). ✓ i ✗ mówią, który warunek jest spełniony teraz.";
 
@@ -171,6 +213,8 @@ const KIND_OF = {
   firstRunSteps: "steps",
   skillsWindow: "window",
   bracketWindow: "window",
+  cookWindow: "window",
+  craftsmanWindow: "window",
   discovery: "step",
   chill: "step",
   campfire: "step",
@@ -187,6 +231,8 @@ const MOMENT_OF = {
   firstRunSteps: { kind: "firstMapRun" },
   skillsWindow: { kind: "skillsTab" },
   bracketWindow: { kind: "firstBracket" },
+  cookWindow: { kind: "archetypeMet", archetype: "cook" },
+  craftsmanWindow: { kind: "archetypeMet", archetype: "craftsman" },
   discovery: { kind: "discoveryBand" },
   chill: { kind: "chilled" },
   campfire: { kind: "discoveryNames", item: "campfire" },
@@ -215,7 +261,7 @@ function allTexts(hint) {
   return texts;
 }
 
-test("the data hold the fourteen hints of the new tutorial, each of its kind and at its moment", () => {
+test("the data hold the sixteen hints of the new tutorial, each of its kind and at its moment", () => {
   // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
   assert.deepEqual(Object.keys(HINTS).sort(), Object.keys(KIND_OF).sort());
   for (const id of Object.keys(KIND_OF)) {
@@ -407,6 +453,47 @@ test("the window of the first skills holds its small heading, title, three point
   assert.equal(plain(window.note), SKILLS_TEXT.note);
 });
 
+test("the window of an archetype holds its small heading, the name of the archetype, one sentence, three points and „Rozumiem”", () => {
+  // decision: D-1018 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
+  assert.deepEqual(ARCHETYPE_WINDOWS, Object.keys(ARCHETYPE_TEXTS));
+  for (const [id, [, title, text, ...points]] of Object.entries(
+    ARCHETYPE_TEXTS,
+  )) {
+    const window = HINTS[id];
+    assert.equal(window.heading, "Nowa postać", id);
+    assert.equal(window.title, title);
+    assert.equal(plain(window.text), text);
+    assert.deepEqual(
+      window.points.map((point) =>
+        point.map((part) => [part.text, part.role ?? null]),
+      ),
+      points.map(([bold, rest]) => [
+        [bold, "strong"],
+        [rest, null],
+      ]),
+    );
+    assert.deepEqual(window.buttons, {
+      main: { label: "Rozumiem", act: "understood" },
+    });
+  }
+});
+
+// Breaks: a new archetype placed on a map with no window, so a player who meets it is told nothing.
+test("every archetype that is met on a map has a window, in the order of the archetypes, and the mage has none", () => {
+  // decision: D-1018 "Every archetype a player meets on a map is introduced to the player by a window of the tutorial of its own (D-482), which stands in the game's data"
+  const onMaps = Object.values(MAPS).flatMap(({ figure }) =>
+    figure === undefined ? [] : [figure.archetype],
+  );
+  const metByData = Object.keys(ARCHETYPES).filter(
+    (id) => ARCHETYPES[id].revealedBy !== undefined || onMaps.includes(id),
+  );
+  assert.deepEqual(
+    ARCHETYPE_WINDOWS.map((id) => HINTS[id].moment.archetype),
+    metByData,
+  );
+  assert.deepEqual(metByData, ["cook", "craftsman"]);
+});
+
 test("the window of the first bracket holds its text, and its example is a condition of the game's kinds with the marks it shows", () => {
   const window = HINTS.bracketWindow;
   assert.equal(window.heading, "Nowe · nawiasy");
@@ -468,7 +555,7 @@ test("the animation of the pick holds its five marks and the text of its button"
 });
 
 test("the campfire step has a second place at the editing of a rule at crafting, lighting or feeding the campfire, with the flint and the lantern lighting too, and no other hint has one", () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   // „Skrzesaj — ognisko” lights the campfire too (D-560), so the step stands at it as at „Zapal — ognisko”;
   // the lighting with the lantern stands beside the other lightings (D-1017).
   assert.deepEqual(HINTS.campfire.secondPlace, {
@@ -511,10 +598,16 @@ test("a part carries a role only where the table puts one: Teraz, Potem, stoi, n
   assert.deepEqual(
     roles.strong.sort(),
     [
+      "Nie rzuca czarów",
+      "Nie rzuca czarów.",
       "Passa",
       "Poziom daje punkty.",
       "Postać uczy się tego, co robi.",
+      "Tylko on",
+      "Tylko on",
       "Za punkty kupujesz stopnie gałęzi:",
+      "Zakładasz go w Siedzibie:",
+      "Zakładasz go w Siedzibie:",
       "i",
       "lub",
       "od góry",
