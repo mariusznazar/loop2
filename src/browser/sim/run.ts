@@ -678,6 +678,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     campfires: world.campfires,
     burningItems: world.burningItems,
     furnace: world.furnace,
+    fed: fed.left.fed,
     pieceRandom: run.pieceRandom,
     flintRandom: run.flintRandom,
     cookingRandom: run.cookingRandom,
@@ -697,11 +698,13 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
           askedItems(map),
         )
       : { left: before, events: [] };
+  // A portion given at this end counts for this minute: those fed are read once more after it.
+  const fedAtEnd = countedFed(run, landed.left.fed, map, minute);
   return {
-    run: { ...run, minute, ...landed.left, streak, ...fed.left },
+    run: { ...run, minute, ...landed.left, streak, ...fedAtEnd.left },
     events: [
       ...lossEvents,
-      ...fed.events,
+      ...fedAtEnd.events,
       ...worldEvents,
       { kind: "activityFinished", minute, activity: finished.activity },
       ...landed.events,

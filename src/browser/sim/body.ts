@@ -94,8 +94,14 @@ export function satietyFallOf(dish: WorkingDish | null): number {
   return decimal((satietyLossPerMinute * (100 - percent)) / 100);
 }
 
-/** The body after eating a piece that gives `satiety`: satiety rises, not above the starting one. */
-export function eatenBody(body: Body, satiety: number): Body {
+/**
+ * The body, or one of those fed (D-1091), after eating a piece that gives `satiety`: satiety rises, not
+ * above the starting one.
+ */
+export function eatenBody<T extends Pick<Body, "satiety">>(
+  body: T,
+  satiety: number,
+): T {
   return {
     ...body,
     satiety: Math.min(

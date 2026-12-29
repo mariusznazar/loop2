@@ -520,6 +520,22 @@ export const ACTIONS = {
     description:
       "Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.",
   },
+  // „Nakarm” takes the targets of the items that are food, the dishes among them, and uses up a piece
+  // of its target (D-1091).
+  feed: {
+    label: "Nakarm",
+    question: "Czym nakarmić?",
+    group: "food",
+    status: "Karmi",
+    minutes: 5,
+    addsToBackpack: "none",
+    itemTargets: { property: "food" },
+    revealedBy: { kind: "fedEntered" },
+    icon: "feed",
+    plate: "fire",
+    description:
+      "Podaje porcję jedzenia temu z wędrowców, kto ma najniższą sytość.",
+  },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.
   strike: {

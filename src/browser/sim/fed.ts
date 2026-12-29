@@ -1,9 +1,13 @@
 // Those fed on a map (D-1090): the satiety each of them holds, how it falls in a game minute, the
-// count of the minutes after which none of them is hungry, and where the character stands to them.
+// count of the minutes after which none of them is hungry, where the character stands to them, and
+// whom a portion of „Nakarm” goes to and what it does (D-1091).
 // Cold does not act on them and they lose no health, so a hungry one only ends the count (D-136).
-import { satietyAfterMinute, satietyFallOf } from "./body.js";
+import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
+import { shortOfOne } from "./character.js";
+import { dishEaten } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
 import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
 import { offsetToAxial, sameHex } from "./hex.js";
@@ -93,4 +97,30 @@ export function lowestFedSatiety({
   fed,
 }: Pick<MapRun, "fed">): number | undefined {
   return fed ? Math.min(...fed.map(({ satiety }) => satiety)) : undefined;
+}
+
+/** Why „Nakarm — {jedzenie}” cannot start, in the words of the player; null where it can. */
+export function feedRefusal(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+  item: ItemId,
+): string | null {
+  // Nobody there to be fed stands before the lack of the portion (D-380).
+  if (!standsOnFedTile(run)) return FED_GROUP.absent;
+  return shortOfOne(run.character.backpack, item);
+}
+
+/**
+ * Those fed after a portion of the food `item` goes to the one of the lowest satiety, at equal satiety
+ * the first in the order of the data. A dish takes the place of the one that works on them. No branch
+ * of the character adds to the portion (D-1091). The values passed are not changed.
+ */
+export function fedPortion(fed: FedState[], item: ItemId): FedState[] {
+  const { satiety } = ITEMS[item].food!;
+  const lowest = lowestFedSatiety({ fed });
+  const hungriest = fed.findIndex((person) => person.satiety === lowest);
+  return fed.map((person, index) =>
+    index === hungriest
+      ? { ...eatenBody(person, satiety), dish: dishEaten(person.dish, item) }
+      : person,
+  );
 }

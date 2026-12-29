@@ -173,6 +173,7 @@ function priceOfKind(
     case "feedCampfire":
     case "feedFurnace":
     case "eat":
+    case "feed":
     case "tend":
     case "pressure":
     case "throwWeapon":

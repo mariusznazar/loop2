@@ -505,6 +505,7 @@ export function checkAction(
     case "eat":
     case "cookDish":
     case "cookPot":
+    case "feed":
     case "craft":
     case "tend":
     case "pressure":

@@ -92,6 +92,8 @@ export type Action =
   | { kind: "walkToCampfire" }
   | { kind: "walkToFurnace" }
   | { kind: "walkToWanderers" }
+  /** „Nakarm — {jedzenie}”: gives a portion of the item to the hungriest of those fed (D-1091). */
+  | { kind: "feed"; item: ItemId }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
   /** „Odłup — {materiał}”: takes a material from the tile by extraction (D-953). */

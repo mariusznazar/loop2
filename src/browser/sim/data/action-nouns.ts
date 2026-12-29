@@ -33,6 +33,7 @@ export const ACTION_NOUNS: Record<Action["kind"], string | null> = {
   eat: "Zjedzenie",
   cookDish: "Gotowanie",
   cookPot: "Gotowanie",
+  feed: "Nakarmienie",
   tend: "Opatrzenie",
   strike: null,
   throwWeapon: null,

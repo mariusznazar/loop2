@@ -18,7 +18,8 @@ import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
-import { cookingLanded, dishMinutes } from "./cooking.js";
+import { cookingLanded, dishEaten } from "./cooking.js";
+import { fedPortion } from "./fed.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
 import {
@@ -193,6 +194,7 @@ export type Landing = Pick<
   | "wrap"
   | "warmMeal"
   | "dish"
+  | "fed"
   | "campfires"
   | "burningItems"
   | "furnace"
@@ -214,15 +216,6 @@ function mealEaten(
   return skillBonus(skills, "warmMeal") > 0 && here && here.minutesLeft > 0
     ? { minutesLeft: BRANCHES.warmMeal.effect.minutes }
     : state.warmMeal;
-}
-
-/**
- * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
- * before, and ordinary food leaves the dish as it was (D-1023).
- */
-function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
-  const minutes = dishMinutes(item);
-  return minutes === null ? dish : { item, minutesLeft: minutes };
 }
 
 /** The part of `landUse` for the campfire and for lighting a thing. */
@@ -373,7 +366,7 @@ function furnaceUse<T extends Landing>(
 }
 
 /**
- * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
+ * The end of crafting, lighting, feeding a fire or those fed, or eating, step 5 of D-71: its effect takes hold and the
  * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
  * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
  * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
@@ -503,6 +496,13 @@ function landUse<T extends Landing>(
       const kept = reforged(state, action.item);
       return kept === null ? state : { ...state, character: kept };
     }
+    case "feed":
+      if (!state.fed || backpack[action.item] < 1) return state;
+      return {
+        ...state,
+        character: using(character, action.item, 1),
+        fed: fedPortion(state.fed, action.item),
+      };
     case "lightFurnace":
     case "rekindleFurnace":
     case "feedFurnace":

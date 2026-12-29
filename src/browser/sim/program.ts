@@ -78,7 +78,7 @@ import {
   reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
-import { lowestFedSatiety, walkToFedRefusal } from "./fed.js";
+import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
 import type {
   Action,
   Activity,
@@ -513,6 +513,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "cookDish":
     case "cookPot":
       return cookingRefusal(run, action);
+    case "feed":
+      return feedRefusal(run, action.item);
     case "craft":
       return (
         workplaceRefusal(run, action.item) ??

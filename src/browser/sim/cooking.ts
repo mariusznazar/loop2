@@ -69,6 +69,15 @@ export function dishSlowing(
 }
 
 /**
+ * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
+ * before, and ordinary food leaves the dish as it was (D-1023).
+ */
+export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
+  const minutes = dishMinutes(item);
+  return minutes === null ? dish : { item, minutesLeft: minutes };
+}
+
+/**
  * The percent by which a dish hastens the return of nature energy, 0 where the item is no dish or
  * hastens none (D-377).
  */
