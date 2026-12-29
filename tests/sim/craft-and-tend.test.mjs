@@ -25,8 +25,8 @@ import {
   send,
 } from "../../dist/browser/sim/game.js";
 import { sameHex } from "../../dist/browser/sim/hex.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import {
-  actionPrice,
   actionRefusal,
   chooseActivity,
   judgeProgram,

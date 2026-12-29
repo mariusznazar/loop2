@@ -16,12 +16,8 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { isGonePart } from "./gone-parts.js";
-import {
-  campfireSticks,
-  joinedConditionHolds,
-  natureEnergyCost,
-  type RunView,
-} from "./program.js";
+import { campfireSticks, natureEnergyCost } from "./action-price.js";
+import { joinedConditionHolds, type RunView } from "./program.js";
 import { campProgramOf } from "./programs.js";
 import {
   actionMinutes,

@@ -4,7 +4,7 @@
 // one stone, never the whetstone. The bare verbs have no price.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actionPrice } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import { priceText } from "../../dist/browser/view/item-target-pick.js";
 
 const extracting = (ranks = {}) => ({ extraction: { practice: 0, ranks } });

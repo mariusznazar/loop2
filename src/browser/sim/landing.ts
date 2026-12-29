@@ -9,7 +9,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
 import { equipped } from "./equipping.js";
-import { campfireSticks, natureEnergyCost } from "./program.js";
+import { campfireSticks, natureEnergyCost } from "./action-price.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";

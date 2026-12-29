@@ -6,7 +6,8 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
-import { actionPrice, judgeProgram } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { judgeProgram } from "../../dist/browser/sim/program.js";
 import {
   checkProgram,
   ProgramCheckError,

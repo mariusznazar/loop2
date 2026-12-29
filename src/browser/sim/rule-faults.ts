@@ -1,12 +1,8 @@
 // The one fault of each program rule that surely will not start (D-305), and whether it is in sight in a
 // map run. A fault of the conditions comes from `rule-conditions.ts`; a stock threshold too low is
 // found here, only where the lacking item can come by gathering alone. It holds no words.
-import {
-  actionPrice,
-  judgeProgram,
-  joinedConditionHolds,
-  type RunView,
-} from "./program.js";
+import { actionPrice } from "./action-price.js";
+import { judgeProgram, joinedConditionHolds, type RunView } from "./program.js";
 import { newGear } from "./character.js";
 import { combatPiece } from "./combat-pieces.js";
 import { attackContext } from "./combat.js";

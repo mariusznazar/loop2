@@ -14,9 +14,9 @@ import {
   sameHex,
   tileAt,
 } from "../../dist/browser/sim/hex.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import {
   actionFeasible,
-  actionPrice,
   actionRefusal,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";

@@ -12,7 +12,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { isGonePart, workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
-import { campfireSticks } from "./program.js";
+import { campfireSticks } from "./action-price.js";
 import { backpackToolKind } from "./tools.js";
 import { tripKomplet } from "./trip.js";
 import type { Action, Character, CharacterId, GameState } from "./types.js";
