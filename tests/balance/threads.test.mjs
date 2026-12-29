@@ -40,10 +40,10 @@ const MIB = 1024 ** 2;
 const CLI = fileURLToPath(new URL("../../balance/cli.mjs", import.meta.url));
 
 /** The command of the instrument with `args`, run as a process of Node.js with `nodeFlags`, ended well. */
-function commandRun(args, nodeFlags = []) {
+function commandRun(args, nodeFlags = [], timeout = 60_000) {
   const result = spawnSync(process.execPath, [...nodeFlags, CLI, ...args], {
     encoding: "utf8",
-    timeout: 60_000,
+    timeout,
   });
   assert.equal(result.error, undefined, "the command ended within its limit");
   assert.equal(result.status, 0, result.stderr);
@@ -226,6 +226,8 @@ test("check-map writes on standard error the warning for a --jobs above the memo
     ],
     // 300 MB beyond the reserve hold one thread.
     computerOf({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }),
+    // check-map takes no flag that lessens its runs, so it needs more than the other commands.
+    120_000,
   );
   const lines = stderr.trimEnd().split("\n");
   assert.equal(lines.length, 2, stderr);

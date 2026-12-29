@@ -1,6 +1,6 @@
 // Runs the Node.js tests of one file and ends with 1 where the file fails or runs
 // no test case: `node scripts/test-node-file.mjs <path of a file>`.
-import { realpathSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { run } from "node:test";
 import { spec } from "node:test/reporters";
 import { pathToFileURL } from "node:url";
@@ -38,7 +38,7 @@ function runFile(file) {
 // Node.js loads a script by its real path, so a path that leads through a link is
 // resolved before the two are compared; a plain comparison would do nothing and end with 0.
 if (
-  process.argv[1] !== undefined &&
+  existsSync(process.argv[1] ?? "") &&
   import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   let given;

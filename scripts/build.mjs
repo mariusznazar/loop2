@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { copyFile, readdir, rm } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
@@ -139,7 +139,7 @@ async function buildGame(checkOnly) {
 // Node.js loads a script by its real path, so a path that leads through a link is
 // resolved before the two are compared; a plain comparison would do nothing and end with 0.
 if (
-  process.argv[1] !== undefined &&
+  existsSync(process.argv[1] ?? "") &&
   import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   let given;

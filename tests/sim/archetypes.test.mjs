@@ -7,14 +7,12 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 // (D-175, D-541).
 
 test("the mage stands in the game's sentences as „mag” and has nature energy", () => {
-  // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”, and that reason stands before every other reason of the cell."
   assert.ok(ARCHETYPES.elementalMage, "the mage is in the data");
   assert.equal(ARCHETYPES.elementalMage.word, "mag");
   assert.equal(ARCHETYPES.elementalMage.hasNatureEnergy, true);
 });
 
 test("the craftsman is named „Rzemieślnik” and stands in the sentences as „rzemieślnik”", () => {
-  // decision: D-122 "At the discovery of an archetype (D-541) the band says „Poznano: {archetyp}.”, {archetyp} being the word by which that archetype stands in the game's sentences, such as „Poznano: rzemieślnik.”."
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.name, "Rzemieślnik");
   assert.equal(ARCHETYPES.craftsman.word, "rzemieślnik");

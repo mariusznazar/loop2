@@ -57,8 +57,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   %s
 }
 """
-# The commands that did their work at any import before they got the guard of a direct run.
-GUARDED_LATER = (
+# The commands whose guard of a direct run compares the real path of the file started.
+GUARDED_BY_REAL_PATH = (
     "scripts/build.mjs",
     "scripts/kitchen-sink.mjs",
     "scripts/local-start.mjs",
@@ -99,6 +99,19 @@ class NodeScriptRules(unittest.TestCase):
         if breaks:
             self.fail("scripts that break a rule:\n" + rules.listing(breaks))
 
+    def test_an_import_beside_an_argument_that_names_no_file_does_nothing(self):
+        # invariant: node-script-rules
+        def import_beside_no_file(path):
+            return import_of(path) + ["loop2-no-such-file"]
+
+        files = rules.needed_files()
+        for script in GUARDED_BY_REAL_PATH:
+            with self.subTest(script):
+                breaks = rules.run_breaks(
+                    support.ROOT, files, import_beside_no_file, script, 0, None, rules.LIMIT
+                )
+                self.assertEqual(breaks, [])
+
     def test_a_command_run_through_a_linked_directory_still_runs(self):
         # invariant: node-script-rules
         with rules.fresh_copy(support.ROOT, rules.needed_files()) as copy:
@@ -107,7 +120,7 @@ class NodeScriptRules(unittest.TestCase):
                 made = rules.ended([node(), "-e", LINK, copy, link], temporary, rules.LIMIT)
                 self.assertEqual(made[0], 0, made)
                 try:
-                    for script in GUARDED_LATER:
+                    for script in GUARDED_BY_REAL_PATH:
                         with self.subTest(script):
                             path = os.path.join(link, *script.split("/"))
                             code, _, errors = rules.ended(run_of(path), link, rules.LIMIT)
