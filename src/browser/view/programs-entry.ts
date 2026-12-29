@@ -10,9 +10,9 @@ import {
   copyProgram,
   createProgram,
   deleteProgram,
-  programById,
   renameProgram,
 } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import { knowsCampAction } from "../sim/camp-programs.js";
 import type { GameResult } from "../sim/game.js";
 import type { ResetScope } from "../sim/reset-scope.js";

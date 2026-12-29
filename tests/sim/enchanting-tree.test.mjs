@@ -14,7 +14,8 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { stepMinute } from "../../dist/browser/sim/run.js";
-import { buyBranch, skillProgress } from "../../dist/browser/sim/skills.js";
+import { skillProgress } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { actionOutsideReason } from "../../dist/browser/sim/understanding.js";
 import { laidRun } from "./order-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";

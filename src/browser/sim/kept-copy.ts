@@ -1,9 +1,9 @@
 import {
   appendPrograms,
   copyDiffers,
-  programById,
   suggestedProgramName,
 } from "./programs.js";
+import { programById } from "./program-lookup.js";
 import type { ProgramCopy, ProgramId, SavedProgram } from "./types.js";
 
 /** The list after a closed map run's copy was kept, and the name of the new program, if one was made. */

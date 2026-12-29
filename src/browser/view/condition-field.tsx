@@ -31,7 +31,7 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { CONNECTIVES, type ConnectiveId } from "../sim/data/conditions.js";
 import type { JoinedMark } from "../sim/program.js";
-import { sameData } from "../sim/programs.js";
+import { sameData } from "../sim/program-lookup.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
 import type {
   Condition,

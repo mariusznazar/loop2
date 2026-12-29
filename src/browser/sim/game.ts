@@ -45,7 +45,6 @@ import { checkProgram } from "./program-check.js";
 import {
   emptyProgram,
   FIRST_PROGRAM_NAME,
-  programById,
   reconcileCounts,
   mapProgramById,
   rowProgram,
@@ -54,6 +53,7 @@ import {
   withProgramContent,
   zeroCounts,
 } from "./programs.js";
+import { programById } from "./program-lookup.js";
 import { mixSeed } from "./random.js";
 import { mapRunEnded } from "./run-end.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";

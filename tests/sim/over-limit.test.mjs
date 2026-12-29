@@ -48,7 +48,8 @@ import {
   stopLoop,
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { buyBranch, skillProgress } from "../../dist/browser/sim/skills.js";
+import { skillProgress } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import {
   chestRoom,
   pieceCount,

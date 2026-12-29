@@ -20,11 +20,11 @@ import {
 import { mapRunEnded } from "../sim/run-end.js";
 import {
   copyHasUnsavedChanges,
-  programById,
   saveCopyAsNewProgram,
   saveCopyIntoProgram,
   suggestedProgramName,
 } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type { GameState } from "../sim/types.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import type { Chronicle } from "./chronicle.js";

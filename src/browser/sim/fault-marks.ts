@@ -4,7 +4,7 @@
 import { newBackpack, newGear } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapId } from "./data/maps.js";
-import { programById, sameData } from "./programs.js";
+import { programById, sameData } from "./program-lookup.js";
 import {
   faultInSight,
   ruleFaults,

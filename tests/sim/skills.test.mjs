@@ -28,10 +28,10 @@ import {
   actionMinutes,
   bindingBlowsOf,
   branchRank,
-  buyBranch,
   skillProgress,
   skillsGrowing,
 } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { editorRepertoire } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";

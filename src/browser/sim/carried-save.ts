@@ -46,7 +46,8 @@ import {
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { newGame, withSaveTime } from "./game.js";
 import { keepCopy, type KeptCopy } from "./kept-copy.js";
-import { mapProgramById, programById } from "./programs.js";
+import { mapProgramById } from "./programs.js";
+import { programById } from "./program-lookup.js";
 import {
   count,
   finite,

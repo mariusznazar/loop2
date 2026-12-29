@@ -8,7 +8,7 @@ import type { ArchetypeId } from "./data/archetypes.js";
 import type { ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { isGonePart } from "./gone-parts.js";
-import { sameData } from "./programs.js";
+import { sameData } from "./program-lookup.js";
 import { targetItem } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
 import { letsIn } from "./trip.js";

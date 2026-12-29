@@ -1020,6 +1020,19 @@ The tables of the files `guidelines/*.md`, outside fenced code, carry no spaces 
 *Rationale:* An agent reads the guidelines of a part whole, and the spaces that align a table cost it as much as text while they say nothing. On 2026-12-26 the guidelines an agent reads before it changes a screen came to 197 thousand tokens with the padding and 131 thousand without it, past the 150 thousand that one piece of work may read, and the testing guidelines alone to 77 thousand and 29 thousand; the product's own people measured it, counting a token for each 2.5 characters, and the record is not open to a reader of the repository. Prettier aligns the columns of a Markdown table by default, so formatting those files would bring the padding back.
 *Rejected:* the padding taken out of the styleguide alone — the guidelines an agent reads before it changes a screen then stay at about 182 thousand tokens, past what one piece of work may read, by the same measurement.
 
+### D-1040 — May the files of loop2's simulation depend on each other in a circle?
+
+No files of loop2's simulation, the files of game data among them, depend on each other in a circle. Only an import that stays in the running code counts, so an import of types alone does not, also where `type` is written at a single name.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** none
+- **Verification:** invariants: simulation-import-cycles.
+- **Origin:** none
+
+*Rationale:* in a group of files that depend on each other in a circle, a change in one can break any other of them and takes longer to check, and each new mechanic adds to the group and makes it harder to part.
+*Rejected:* counting imports of types too — the types of the simulation, those of the game data that describe one another among them, would have to be rebuilt, which is costly to undo; the whole code of the product — the files of the screens that depend on each other would have to be parted too and checked in a browser.
+
 ## Testing discipline
 
 The testing discipline loop2 adopts: the levels, shape and exemplars of tests, the mechanisms they exercise and the deliberate exclusions.

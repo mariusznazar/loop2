@@ -4,7 +4,8 @@ import {
   type ItemId,
   type WeaponId,
 } from "./data/items.js";
-import { keptPieceByPiece, wearLimit, type Piece } from "./pieces.js";
+import { wearLimit, type Piece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { RunCharacter, Wear } from "./types.js";
 import type { GearSlot } from "./data/gear.js";
 

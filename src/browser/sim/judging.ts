@@ -6,12 +6,8 @@ import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
-import {
-  keptPieceByPiece,
-  movedToBackpack,
-  pieceOfKind,
-  type Piece,
-} from "./pieces.js";
+import { movedToBackpack, pieceOfKind, type Piece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { mapProgramById } from "./programs.js";
 import { newMapRun, stepMinute } from "./run.js";
 import { mapRunEnded } from "./run-end.js";
