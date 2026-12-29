@@ -21,6 +21,11 @@ The npm script builds the whole game first, so each call takes about two seconds
 measurement itself. Use `--silent`: without it npm puts two banner lines on standard output, and
 with it standard output holds the result alone.
 
+A `progression` measurement is counted on GitHub by default, not on this computer ("Where a
+measurement is counted" below). The commands of `progression` in this skill are written as this
+computer runs them; on GitHub the same flags go into the field of the workflow, without `--out` and
+`--saved` ("A measurement on GitHub").
+
 ## Commands
 
 | Command | What it does | Standard output |
@@ -546,8 +551,10 @@ worktree the main checkout is the parent of the common git directory:
 ```sh
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
-npm run --silent balance -- progression --full --out "$main/.runs/pomiary/full/progression-$(git rev-parse --short=8 HEAD).txt"
 ```
+
+A full measurement is counted on GitHub and its file is copied into `.runs/pomiary/full/` (below,
+"A measurement on GitHub").
 
 ### Fingerprints
 
@@ -569,6 +576,67 @@ stands behind them:
   resource lies on: the review of a change of the simulation holds this one;
 - a build made in the same worktree while a measurement starts;
 - a record and its digest edited by hand.
+
+## Where a measurement is counted
+
+A `progression` measurement is counted on GitHub by default, so that it takes no place on this
+computer that the tests of other sessions wait for.
+
+- It is counted on this computer where GitHub does not work, and where since the last measurement
+  saved on this computer the code of the game a map run loads and the code of the instrument are the
+  same and only maps or programs changed: the saved results then spare most of the count. Where you
+  cannot tell, count on GitHub.
+- A full measurement always goes to GitHub.
+- A measurement on this computer that runs longer than 15 minutes is stopped by the session and
+  ordered on GitHub.
+
+`sweep`, `trace`, `loop`, `campaign`, `programs` and `check-map` are counted on this computer.
+
+## A measurement on GitHub
+
+The workflow `.github/workflows/measure-progression.yml`, started by hand alone, counts
+`progression` on one Linux machine of GitHub, on 4 threads, for at most 6 hours. It takes no saved
+result, so it counts everything anew. It measures the commit a branch of GitHub stands on, so commit
+and push first. A branch that does not hold the workflow file is first merged with `main` and
+pushed.
+
+1. Order it. The one field, `flags`, takes the flags of `progression`, written as on the command
+   line. An empty field is the quick measurement of every map. A typed `--jobs` replaces the 4
+   threads, and `--out` and `--saved` are refused: the workflow names the result file itself.
+
+   ```sh
+   gh workflow run measure-progression.yml --ref <branch> -f flags="--maps <id,id> --tuning-seeds 1-100"
+   ```
+
+   The command prints the address of the run, whose last number is the id of the run. Where it prints
+   none, take the run of your commit from
+   `gh run list --workflow measure-progression.yml --branch <branch> --event workflow_dispatch --json databaseId,headSha,createdAt,status`.
+   Several runs may go at once, and a new one stops none.
+2. Wait for it, in the background:
+
+   ```sh
+   gh run watch <id> --exit-status --interval 60
+   ```
+
+   It ends with a code other than 0 where the run failed; `gh run view <id> --log-failed` shows the
+   message of the instrument.
+3. Take the result:
+
+   ```sh
+   gh run download <id> --name progression --dir .runs/<folder>
+   ```
+
+   The folder holds `progression-<commit>.txt`, the result file as the instrument wrote it, and
+   `measurement.txt`, with the full identifier of the measured commit, the flags, the time of the
+   measurement command and what the instrument wrote to standard error, where the quick measurement
+   writes its fingerprints.
+4. A full measurement of every map, that is `--full` with no flag that changes what it counts, goes
+   into the main checkout; one narrowed with `--maps` does not:
+
+   ```sh
+   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+   cp .runs/<folder>/progression-<commit>.txt "$main/.runs/pomiary/full/"
+   ```
 
 ## Adding a rung of the ladder
 
@@ -611,6 +679,14 @@ changes no map makes no measurement of a map before its merge: the curves of pra
 the prices of the branches, healing, the reference programs. A rebuild of the simulation that is not
 to change how the game plays gives its own proof before its merge (below, "A rebuild of the
 simulation").
+
+Where it is counted follows "Where a measurement is counted". On GitHub:
+
+```sh
+gh workflow run measure-progression.yml --ref <branch> -f flags="--maps <id,id> --tuning-seeds 1-100"
+```
+
+On this computer:
 
 ```sh
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
@@ -660,7 +736,13 @@ there, the session that closes the project adds it before it closes. A change th
 project is measured by the project that ends next.
 
 1. The quick measurement over every map, on the data of the branch, with no overlay, without
-   `--programs` and on the seeds 1-500 that are the default:
+   `--programs` and on the seeds 1-500 that are the default. On GitHub its field is empty:
+
+   ```sh
+   gh workflow run measure-progression.yml --ref <branch>
+   ```
+
+   On this computer, where "Where a measurement is counted" sends it there:
 
    ```sh
    main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
@@ -670,12 +752,13 @@ project is measured by the project that ends next.
 2. Corrections (below, "What the end of a project may correct") and further quick measurements,
    until every map passes all three conditions: its `Can be solved` is `yes`, its
    `Harder than the opener` is `yes`, and the line under the second table does not name it (D-488).
-3. On the corrected state one full measurement, into `.runs/pomiary/full/`:
+3. On the corrected state, committed and pushed, one full measurement, on GitHub:
 
    ```sh
-   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-   npm run --silent balance -- progression --full --out "$main/.runs/pomiary/full/progression-$(git rev-parse --short=8 HEAD).txt"
+   gh workflow run measure-progression.yml --ref <branch> -f flags=--full
    ```
+
+   Its file goes into `.runs/pomiary/full/` ("A measurement on GitHub").
 
 4. The comparison of the full one with the quick one of the same state: the second table, the
    sentence on the stocks, the line of the rules and each map's best row, which stands in the full
@@ -716,6 +799,7 @@ difference of one map run is enough: a map that is solved even once less than it
   npm run --silent balance -- progression --maps <id,id> --tuning-seeds 501-1000 --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
   ```
 
+  On GitHub the field of the workflow takes `--maps <id,id> --tuning-seeds 501-1000`.
   `--maps` names the harder maps; their openers are measured with them. The seeds 1-500 alone decide,
   and the second measurement blocks nothing.
 - **A fallen margin.** Compare the margins of the maps already in the game with those of the previous
@@ -770,10 +854,13 @@ npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slo
 `forestLairFlameClub`, play in it without their enchantment. Where the rebuild touches the code of
 enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
 it, every map, seed and reference program as by default, whose results are identical in everything
-above the two fingerprint lines. The quick measurement does not do: a program that does not show in
+above the two fingerprint lines. Both are counted on GitHub; for the one before, push a temporary
+branch that stands on the base, order it there and delete the branch after the run. The quick measurement does not do: a program that does not show in
 it can run code that no best program runs. A kept file of `.runs/pomiary/full/` serves as the
 "before" where both its fingerprint lines equal those of the base; a quick measurement on the base
-writes them to standard error before it counts, and may be stopped there. A line that says there is
+writes them to standard error before it counts, and may be stopped there. The line of the instrument
+covers the version of Node.js, so a file counted on GitHub agrees with that quick measurement only
+where this computer runs the version GitHub ran; where it does not, order the one before anew. A line that says there is
 no fingerprint agrees with nothing.
 
 The proof by `sweep` does not cover a program that plays a map other than its own, nor code that runs
