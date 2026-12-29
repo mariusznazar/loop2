@@ -12,6 +12,7 @@ import type {
   Chest,
   EarningLoop,
   GameState,
+  LoopWaited,
   TripPlan,
 } from "../sim/types.js";
 import { waitedThings, type WaitedThing } from "../sim/waited-things.js";
@@ -66,6 +67,16 @@ export function waitedTime(minutes: number): string {
   return minutes < MINUTES_PER_HOUR
     ? `${minutes} min`
     : `${Math.floor(minutes / MINUTES_PER_HOUR)} godz.`;
+}
+
+/**
+ * „czekała na komplet 3 godz., brakuje: krzesiwo 1”, what the report after being away says of a loop that
+ * waited (D-246); without „brakuje” where it did not wait at the end of the absence, or waited then only
+ * for its character's action to end. Pure.
+ */
+export function reportWaitedText({ minutes, missing }: LoopWaited): string {
+  const short = missing?.length ? `, brakuje: ${itemList(missing)}` : "";
+  return `czekała na komplet ${waitedTime(minutes)}${short}`;
 }
 
 /**
