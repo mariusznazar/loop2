@@ -208,7 +208,11 @@ albo z kształtu czynności czy warunku, odczytuje ją i na listę nie wchodzi: 
 czynność trwa, czy przesuwa postać, co dokłada do plecaka, jaką rzecz albo zasób
 nazywa. Czytaj ją przez `action-kinds.ts` albo z kształtu (`"resource" in
 action`), a nie przez wpis „nic” powtórzony dla wielu czynności; odczyt opiera
-się na polu, które wiersz danych musi mieć. W miejscu z listy nie dopisuj gałęzi
+się na polu, które wiersz danych musi mieć. Wyjątkiem są pola,
+których wiersz nie musi mieć: `natureEnergy` (bez niego czynność nie kosztuje
+energii natury), `itemTargets` (nie nazywa rzeczy) i `resourceTargets` (nie zawęża
+zasobów). Kompilator nie zgłosi ich braku, więc sprawdź je w wierszu sam: nowy
+czar bez `natureEnergy` nic by nie kosztował. W miejscu z listy nie dopisuj gałęzi
 `default`, która odpowiada za resztę: nowa czynność dostałaby jej odpowiedź po
 cichu. Lista stoi tylko tutaj: test niezmiennika `new-mechanic-entries` czyta ją
 stąd, więc nowe miejsce, które wymaga wpisu, dopisz do niej.

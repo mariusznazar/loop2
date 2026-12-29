@@ -1617,7 +1617,7 @@ No files of the simulation outside `tests/`, the files of game data among them, 
 
 ## new-mechanic-entries
 
-A new kind of action or of program condition without its case fails the type check of the simulation at each place that the rule „Gdzie dochodzi nowa mechanika” of `guidelines/coding-simulation-module.md` lists.
+A new kind of action or of program condition without its case fails the type check of the simulation at each place that concerns it among those that the rule „Gdzie dochodzi nowa mechanika” of `guidelines/coding-simulation-module.md` lists.
 
 - **Method:** test
 - **Rests on:** none

@@ -1,6 +1,6 @@
 """Invariant new-mechanic-entries: A new kind of action or of program condition without its case fails
-the type check of the simulation at each place that the rule "Gdzie dochodzi nowa mechanika" of
-`guidelines/coding-simulation-module.md` lists.
+the type check of the simulation at each place that concerns it among those that the rule "Gdzie
+dochodzi nowa mechanika" of `guidelines/coding-simulation-module.md` lists.
 
 The sentence is about the simulation as it stands, so the check adds to a temporary copy of it a few
 made-up actions and conditions that have their shape in `types.ts` and their rows in `data/`, which
@@ -8,7 +8,7 @@ every action and condition has, and no other entry, and runs the compiler on the
 never written. The list of places stands in the rule alone (D-1070); this file reads it there.
 
 The made-up kinds differ in what they name (nothing, an item, a resource), in whether the row gives
-their minutes, and in whether a camp program may hold them, so that each place has one it must refuse.
+their minutes, and in whether a camp program may hold them, so that each place has one that concerns it.
 
 Covers:
 - the list is read, and each place names a file under `src/browser/sim/` and a function or a table in
@@ -17,7 +17,7 @@ Covers:
 - at each place of the list, asserted on its own, the compiler reports an error inside that function or
   table.
 
-Does NOT cover: a place the list leaves out; a screen, which has its own silent answers; a case that is
+Does NOT cover: a place the list leaves out, or a second list elsewhere; a screen, which has its own silent answers; a case that is
 there and wrong.
 """
 
@@ -157,7 +157,7 @@ class NewMechanicEntries(unittest.TestCase):
 
     def test_the_compiler_asks_for_an_entry_at_each_listed_place(self):
         # invariant: new-mechanic-entries
-        # decision: D-1070 "A new kind of action or of program condition with no entry in a listed common place of the simulation's rules does not compile"
+        # decision: D-1070 "A new kind of action or of program condition with no entry in a listed common place of the simulation's rules that concerns it does not compile"
         places = listed_places()
         self.assertTrue(places, f"the rule {RULE_HEADING!r} of {GUIDELINE} lists no place")
         for name, declared in places:

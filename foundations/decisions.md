@@ -1035,14 +1035,14 @@ No files of loop2's simulation, the files of game data among them, depend on eac
 
 ### D-1070 — What happens where a new action or condition has no entry in a common place of the simulation's rules?
 
-A new kind of action or of program condition with no entry in a listed common place of the simulation's rules does not compile. The list of the places that need an entry stands once, at the rule on new mechanics in the guidelines of the simulation's modules. A place whose answer can be read from the game's data or from the shape of the action or condition reads it there and has no entry saying that nothing happens.
+A new kind of action or of program condition with no entry in a listed common place of the simulation's rules that concerns it does not compile. The list of the places that need an entry stands once, at the rule on new mechanics in the guidelines of the simulation's modules. A place whose answer can be read from the game's data or from the shape of the action or condition reads it there and has no entry saying that nothing happens.
 
 - **Scope:** simulation, build-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: new-mechanic-entries. No invariant and no test checks that a common place which answers a new kind in silence stands on the list, nor that an answer the data or the shape holds is read and not entered. An agent compares a change with that part:
+- **Verification:** invariants: new-mechanic-entries. No invariant and no test checks that a common place which answers a new kind in silence stands on the list, that no second list of the places stands elsewhere, nor that an answer the data or the shape holds is read and not entered. An agent compares a change with that part:
   - complies: a common place whose answer for a kind the data do not hold becomes a case of each kind, and which joins the list
-  - violates: a new common place that ends in a branch for the rest of the actions; a list of the actions that move no character beside data that tell it
+  - violates: a new common place that ends in a branch for the rest of the actions; a list of the actions that move no character beside data that tell it; a second list of the places in a test, a skill or a comment
 - **Origin:** none
 
 *Rationale:* a place that answers for a kind it does not know lets a new action into the game by half: it builds, and at the camp the character works its minutes and gets nothing, with no reason named. The author of a mechanic then learns of a missing entry from the compiler, not from a player. An answer that is read needs no entry at all, so a new action gets the right one by its row in the data.
