@@ -8,7 +8,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { ITEMS } from "../sim/data/items.js";
+import { type DishNeed, ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
@@ -16,7 +16,13 @@ import { sameHex } from "../sim/hex.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
-import type { Body, MapRun, RunCharacter, WarmMeal } from "../sim/types.js";
+import type {
+  Body,
+  MapRun,
+  RunCharacter,
+  WarmMeal,
+  WorkingDish,
+} from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import {
   coolingTakenAway,
@@ -127,7 +133,7 @@ export type BodyMeter =
 /** What acts on the character, as the frame of the temperature cell says it (D-509). */
 export type TemperatureFrame = "warming" | "cooling" | "plain";
 
-/** A cell of the body row as it is drawn: name and number apart, meter, alarm, note and frame. */
+/** A cell of the body row as it is drawn: name and number apart, meter, alarm, note, frame and dish line. */
 export type BodyRowCell = {
   id: BodyCellId;
   name: string;
@@ -136,7 +142,23 @@ export type BodyRowCell = {
   meter: BodyMeter;
   note: BodyNote | null;
   frame: TemperatureFrame | null;
+  /** The line under the note while a dish works on this value, such as „zupa 140 min” (D-1026). */
+  dish: string | null;
 };
+
+/**
+ * The line under the note of a value while a working dish slows it: „zupa {n} min” under satiety
+ * while the soup works, „wywar {n} min” under temperature while the brew works, with {n} the minutes
+ * the dish has left (D-1026). Null where no dish works on this value. Pure.
+ */
+function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
+  const need: DishNeed | null =
+    id === "satiety" ? "satiety" : id === "temperature" ? "cooling" : null;
+  const row = dish === null ? undefined : ITEMS[dish.item].dish;
+  if (dish === null || row === undefined || row.slows.need !== need)
+    return null;
+  return `${row.note} ${dish.minutesLeft} min`;
+}
 
 /** One zone of the temperature scale: its degrees and its share of the scale's width, in percent. */
 export type ScaleZone = {
@@ -233,6 +255,7 @@ export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
     meter,
     note,
     frame,
+    dish: dishLine(run.dish, id),
   });
   const cells = [
     cell(
@@ -294,7 +317,7 @@ function wearsInsulation(worn: Worn): boolean {
 /** What of a map run the explanation of temperature reads for what warms the character. */
 export type WarmedRun = Pick<
   MapRun,
-  "mapId" | "minute" | "character" | "wrap" | "warmMeal" | "furnace"
+  "mapId" | "minute" | "character" | "wrap" | "warmMeal" | "furnace" | "dish"
 >;
 
 /**
@@ -309,14 +332,71 @@ function clothingSentence(run: WarmedRun | undefined): string {
     : ` Ciepłe ubranie ogrzewa ciało o ${plain(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
 }
 
+/** The name of a working dish with its first letter capitalised, as a sentence starts with it. */
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * The dish that works and slows `need`, with its name as a sentence writes it, its minutes left and
+ * the percent it slows by; null where no dish works on that need (D-1022).
+ */
+function slowedBy(
+  dish: WorkingDish | null,
+  need: DishNeed,
+): { name: string; minutes: number; percent: number } | null {
+  const row = dish === null ? undefined : ITEMS[dish.item].dish;
+  if (dish === null || row === undefined || row.slows.need !== need)
+    return null;
+  return {
+    name: upperFirst(ITEMS[dish.item].name),
+    minutes: dish.minutesLeft,
+    percent: row.slows.percent,
+  };
+}
+
+/**
+ * The sentence of the working soup under the explanation of satiety, led by its space; empty where
+ * no soup works (D-450, D-1026).
+ */
+function soupSentence(dish: WorkingDish | null): string {
+  const soup = slowedBy(dish, "satiety");
+  return soup === null
+    ? ""
+    : ` ${soup.name} działa jeszcze przez ${soup.minutes} min i spowalnia ten spadek o ${soup.percent} %.`;
+}
+
+/**
+ * The sentence of the working brew, led by its space; empty where none works, and where the clothing
+ * `worn` and the warm `meal` take away the cap of D-58 with it or without it, so that the brew slows
+ * nothing (D-450, D-1026). It stands before the sentence of the warm meal.
+ */
+function brewSentence(
+  worn: Worn,
+  meal: WarmMeal | null,
+  dish: WorkingDish | null,
+): string {
+  const brew = slowedBy(dish, "cooling");
+  if (
+    brew === null ||
+    coolingTakenAway(worn, meal, dish) === coolingTakenAway(worn, meal, null)
+  )
+    return "";
+  return ` ${brew.name} działa jeszcze przez ${brew.minutes} min: ciało stygnie o ${brew.percent} % wolniej.`;
+}
+
 /**
  * The sentence of the warm `meal`, led by its space; empty where none lasts and where the clothing
- * `worn` alone reaches the cap of D-58, so that the meal slows nothing (D-450).
+ * `worn` and a working `dish` alone reach the cap of D-58, so that the meal slows nothing (D-450).
  */
-function mealSentence(worn: Worn, meal: WarmMeal | null): string {
+function mealSentence(
+  worn: Worn,
+  meal: WarmMeal | null,
+  dish: WorkingDish | null,
+): string {
   if (
     meal === null ||
-    coolingTakenAway(worn, meal) === coolingTakenAway(worn, null)
+    coolingTakenAway(worn, meal, dish) === coolingTakenAway(worn, null, dish)
   )
     return "";
   return ` Po ciepłym posiłku ciało jeszcze przez ${meal.minutesLeft} min stygnie o ${BRANCHES.warmMeal.effect.percent} % wolniej.`;
@@ -356,6 +436,7 @@ export function bodyExplanation(
   switch (id) {
     case "temperature": {
       const meal = run?.warmMeal ?? null;
+      const dish = run?.dish ?? null;
       const mapCooling = Number(
         (
           rules.coolingPerDegreeBelow *
@@ -364,7 +445,7 @@ export function bodyExplanation(
       );
       const cooling = insulatedCooling(
         mapCooling,
-        coolingTakenAway(character, meal),
+        coolingTakenAway(character, meal, dish),
       );
       const clothed = wearsInsulation(character)
         ? " w tym, co postać ma na sobie"
@@ -372,11 +453,11 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal, dish)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":
-      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.`;
+      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${soupSentence(run?.dish ?? null)}`;
     case "natureEnergy": {
       const energy = BALANCE.natureEnergy;
       return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(energy.max)}.`;

@@ -95,13 +95,16 @@ export type CellBar =
  * set as a class beside the cell's own, for the stylesheet of the screen to read; `data` are such
  * states that a class does not name, each set as a data attribute of the button; and `overlay` is
  * what the screen lays over the cell, drawn after its parts and placed by the screen's stylesheet.
- * The control gives none of the three a look and knows no screen (D-395).
+ * `dish` is a second line under the note, such as „zupa 140 min”, which the screen gives while a dish
+ * works on the value (D-1026); it keeps the note's look even where the note stands in danger.
+ * The control gives none of these a look and knows no screen (D-395).
  */
 export type CellParts = {
   name: string;
   number: string;
   bar: CellBar;
   note: string | null;
+  dish?: string | null;
   marks?: readonly string[];
   data?: Readonly<Record<`data-${string}`, string>>;
   overlay?: ReactNode;
@@ -137,6 +140,12 @@ function ValueCellParts({ cell }: { cell: CellParts }) {
         <>
           {" "}
           <span className="value-cell-note">{cell.note}</span>
+        </>
+      )}
+      {cell.dish === undefined || cell.dish === null ? null : (
+        <>
+          {" "}
+          <span className="value-cell-dish">{cell.dish}</span>
         </>
       )}
       {cell.overlay === undefined ? null : <> {cell.overlay}</>}

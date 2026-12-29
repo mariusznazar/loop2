@@ -846,9 +846,11 @@ a.button {
   background-color: var(--text-strong);
 }
 
-.value-cell-note {
+.value-cell-note,
+.value-cell-dish {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .button.value-cell:hover:not(:disabled) {
@@ -863,7 +865,8 @@ a.button {
 /* A cell that is locked looks as every disabled button does: all its text in `text-disabled`. */
 .button.value-cell:disabled .value-cell-name,
 .button.value-cell:disabled .value-cell-number,
-.button.value-cell:disabled .value-cell-note {
+.button.value-cell:disabled .value-cell-note,
+.button.value-cell:disabled .value-cell-dish {
   color: var(--text-disabled);
 }
 
