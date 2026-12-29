@@ -24,6 +24,8 @@ export type CampfireDef = {
   burnMinutes: number;
   /** Degrees Celsius a minute it warms the character standing on its tile. */
   warmth: number;
+  /** Minutes its embers last from the moment it goes out, unless a cooking has used them (D-1020). */
+  emberMinutes: number;
   /** File name in assets/icons, without the extension. */
   icon: string;
   /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
@@ -48,6 +50,7 @@ export const CAMPFIRE = {
   light: { item: "stick", count: 2 },
   burnMinutes: 60,
   warmth: 0.5,
+  emberMinutes: 60,
   icon: "campfire",
   iconTitle: "Campfire icon",
   extinguished: {

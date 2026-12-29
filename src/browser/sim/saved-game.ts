@@ -1614,7 +1614,12 @@ function plainMapRun(
 
   const campfires = list(read.campfires).map((item): Campfire => {
     const fire = fields(item, ["at", "minutesLeft"]);
-    return { at: onMap(fire.at), minutesLeft: count(fire.minutesLeft) };
+    return {
+      at: onMap(fire.at),
+      minutesLeft: count(fire.minutesLeft),
+      emberMinutesLeft: 0,
+      embersUsed: false,
+    };
   });
   if (
     campfires.some((fire, index) =>

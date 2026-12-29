@@ -196,7 +196,15 @@ function campfireUse<T extends Landing>(
       return {
         ...state,
         character: using(character, item, count),
-        campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
+        campfires: [
+          ...state.campfires,
+          {
+            at: { ...at },
+            minutesLeft: 0,
+            emberMinutesLeft: 0,
+            embersUsed: false,
+          },
+        ],
       };
     }
     case "lightCampfire":
@@ -219,7 +227,12 @@ function campfireUse<T extends Landing>(
         flintRandom: paid.flintRandom,
         campfires: state.campfires.map((campfire) =>
           campfire === here
-            ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
+            ? {
+                ...campfire,
+                minutesLeft: CAMPFIRE.burnMinutes,
+                emberMinutesLeft: 0,
+                embersUsed: false,
+              }
             : campfire,
         ),
       };
@@ -264,6 +277,8 @@ function campfireUse<T extends Landing>(
                   campfire.minutesLeft +
                   fuel.burnMinutes +
                   skillBonus(skills, "fuel"),
+                // A fire that burns again has no embers; whether they were used stays as it was (D-1020).
+                emberMinutesLeft: 0,
               }
             : campfire,
         ),

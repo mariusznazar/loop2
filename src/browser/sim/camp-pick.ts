@@ -122,7 +122,14 @@ export function campView(
       gearPieces: character.gearPieces,
       wear: character.wear,
     },
-    campfires: [{ at: HERE, minutesLeft: store.campfireMinutes }],
+    campfires: [
+      {
+        at: HERE,
+        minutesLeft: store.campfireMinutes,
+        emberMinutesLeft: 0,
+        embersUsed: false,
+      },
+    ],
     furnace: null,
     body: { ...startingBody(), satiety: camp.satiety },
     natureEnergy: camp.natureEnergy,

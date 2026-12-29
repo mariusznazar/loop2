@@ -235,16 +235,22 @@ test("a campfire is made, lit and fed on the tile of a burning furnace, and „C
     tiles: run.tiles.map((tile) => ({ ...tile, revealed: true })),
   };
   const made = carriedOut(revealed, { kind: "craftCampfire" }).run;
-  assert.deepEqual(made.campfires, [{ at: furnaceAt, minutesLeft: 0 }]);
+  assert.deepEqual(made.campfires, [
+    { at: furnaceAt, minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
+  ]);
   const mage = {
     ...made,
     character: { ...made.character, natureEnergy: 10 },
   };
   assert.equal(actionRefusal(mage, { kind: "lightCampfire" }), null);
   const lit = carriedOut(made, { kind: "flintCampfire" }).run;
-  assert.deepEqual(lit.campfires, [{ at: furnaceAt, minutesLeft: 60 }]);
+  assert.deepEqual(lit.campfires, [
+    { at: furnaceAt, minutesLeft: 60, emberMinutesLeft: 0, embersUsed: false },
+  ]);
   const tended = carriedOut(lit, { kind: "feedCampfire", item: "stick" }).run;
-  assert.deepEqual(tended.campfires, [{ at: furnaceAt, minutesLeft: 75 }]);
+  assert.deepEqual(tended.campfires, [
+    { at: furnaceAt, minutesLeft: 75, emberMinutesLeft: 0, embersUsed: false },
+  ]);
   const skills = {
     eating: { practice: 80, ranks: { warmMeal: 1 } },
   };

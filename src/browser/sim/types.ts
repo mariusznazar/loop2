@@ -507,6 +507,10 @@ export type Campfire = {
   at: Hex;
   /** Minutes of burning left; 0 means extinguished, standing on its tile unlit. */
   minutesLeft: number;
+  /** Minutes its embers last yet; 0 while it burns, and 0 where it never burned (D-1020). */
+  emberMinutesLeft: number;
+  /** Whether a cooking has started on its embers since its last lighting (D-1020). */
+  embersUsed: boolean;
 };
 
 /** The furnace of a map on its tile (D-993); it stands there lit or cold. */
