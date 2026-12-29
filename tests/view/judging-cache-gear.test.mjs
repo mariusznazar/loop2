@@ -12,7 +12,10 @@ import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { putOnPiece, takeOffPiece } from "../../dist/browser/sim/gear.js";
 import { editProgram } from "../../dist/browser/sim/programs.js";
-import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
+import {
+  buyBranch,
+  takeBackBranch,
+} from "../../dist/browser/sim/branch-ranks.js";
 import { openJudgingCache } from "../../dist/browser/view/judging-cache.js";
 import { createMapsEntry } from "../../dist/browser/view/maps-entry.js";
 import { REFERENCE_PROGRAMS } from "../sim/reference-programs.mjs";

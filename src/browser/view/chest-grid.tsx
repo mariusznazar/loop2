@@ -28,11 +28,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import {
-  keptPieceByPiece,
-  placeOfEqualPiece,
-  type Piece,
-} from "../sim/pieces.js";
+import { placeOfEqualPiece, type Piece } from "../sim/pieces.js";
+import { keptPieceByPiece } from "../sim/piece-keeping.js";
 import type { PieceChoice } from "../sim/gear.js";
 import type { Camp, Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";

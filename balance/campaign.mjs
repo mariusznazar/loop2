@@ -63,10 +63,10 @@ import { appendPrograms } from "../dist/browser/sim/programs.js";
 import { checkProgram } from "../dist/browser/sim/program-check.js";
 import {
   branchRank,
-  buyBranch,
   paidPractice,
   skillProgress,
 } from "../dist/browser/sim/skills.js";
+import { buyBranch } from "../dist/browser/sim/branch-ranks.js";
 import { pieceCount } from "../dist/browser/sim/trip.js";
 import {
   DEFAULT_CAP_MINUTES,

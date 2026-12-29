@@ -5,11 +5,8 @@
  * actions for the rename or the save. Nothing runs when the module is imported.
  */
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
-import {
-  programById,
-  programName,
-  suggestedProgramName,
-} from "../sim/programs.js";
+import { programName, suggestedProgramName } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
 import type { ShownProgram } from "./program-panel-parts.js";
 

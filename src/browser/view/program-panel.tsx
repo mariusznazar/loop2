@@ -34,9 +34,9 @@ import {
   copyHasUnsavedChanges,
   isLastMapProgram,
   mapProgramById,
-  programById,
   programsOfKind,
 } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type {
   GameState,
   GroupId,

@@ -1605,6 +1605,16 @@ The workflow that counts the progression measurement on GitHub gives the text ty
 - **Part:** agent-workflow · build-tools
 - **Violated:** no
 
+## simulation-import-cycles
+
+No files of the simulation outside `tests/`, the files of game data among them, depend on each other in a circle through imports that stay in the running code.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-1040
+- **Part:** simulation · build-tools
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
