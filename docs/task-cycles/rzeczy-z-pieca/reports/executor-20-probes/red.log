@@ -1,0 +1,80 @@
+heavy: start after 9 s
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/balance/extraction-stock.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a mage's program with a thing of ore gets it from ore the craftsman's runs brought out, and its chest holds nothing else of those runs (1953.4045ms)
+✔ a run for ore that brings none from an empty chest brings it with the supplies of its map, which the mage never holds and the report counts (5078.9701ms)
+✔ the supplies are counted before each run for the ore, and the bound holds the runs for the ore alone (50.5287ms)
+✔ ore that a run carries in from its supplies never comes to the mage (9.6818ms)
+✔ of a map with supplies and one with a supplier the stock is the one with fewer runs, those of the supplies counted (16010.5117ms)
+✔ where the stock of the craftsman's map was not complete, the ore comes from it fed by the supplier of its own measurement, and the runs and the maps of both parts are reported (28.5647ms)
+✔ a list with no ore asks for the runs it asks for with no map of ore, and the rest of a list with ore for the same (69.2309ms)
+✔ where no map before the measured one gives ore, the stock is not complete and the thing of ore is not made (879.3152ms)
+✔ a map of ore whose supplier the mage measures too goes without it, and gives no ore where its own stock was not complete (5117.4367ms)
+✔ the comparison of a wall names the maps of both parts of the thing program's stock (804.1993ms)
+✔ what a fill brings a later map's chest to leaves out the ore of a map of the mage (0.2487ms)
+✖ a craftsman's list is brought out whole where his program's map lays its ore, and without the ore where it lays none (899.14ms)
+✖ a craftsman on a map that lays no ore gets the ore of his list from an earlier map of ore (11706.3229ms)
+✔ the joined stock takes ore up to the count of the list, and a list that was not split keeps its stock (0.3401ms)
+✔ the quick measurement gives the maps of the full one where a program takes a thing of ore (894.1438ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 13
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43826.9635
+
+✖ failing tests:
+
+test at tests\balance\extraction-stock.test.mjs:544:1
+✖ a craftsman's list is brought out whole where his program's map lays its ore, and without the ore where it lays none (899.14ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        {
+          count: 2,
+  +       item: 'ore'
+  +     },
+  +     {
+  +       count: 2,
+          item: 'berry'
+        }
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/balance/extraction-stock.test.mjs:560:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ [Object], [Object] ] ],
+    expected: [ [ [Object] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\balance\extraction-stock.test.mjs:565:1
+✖ a craftsman on a map that lays no ore gets the ore of his list from an earlier map of ore (11706.3229ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///tests/balance/extraction-stock.test.mjs:574:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

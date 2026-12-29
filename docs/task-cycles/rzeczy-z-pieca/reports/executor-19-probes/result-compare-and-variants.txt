@@ -1,0 +1,21 @@
+heavy: start after 0 s
+nosword                               57%  med 305  deaths {"combat":85,"hunger":31,"cold":99} cap 0
+sword                                 59%  med 373  deaths {"combat":67,"hunger":30,"cold":108} cap 0
+eat60st6                            54.6%  med 386  deaths {"cold":108,"hunger":35,"combat":84} cap 0
+eat60st6 nokeep                     52.8%  med 387  deaths {"cold":106,"hunger":33,"combat":97} cap 0
+nourish                             60.2%  med 337  deaths {"cold":81,"combat":91,"hunger":27} cap 0
+noquick                             45.6%  med 373  deaths {"cold":120,"hunger":52,"combat":100} cap 0
+2-4                                 56.2%  med 303  deaths {"hunger":44,"combat":95,"cold":80} cap 0
+cold36.3                            55.2%  med 384  deaths {"hunger":49,"cold":96,"combat":79} cap 0
+cold35.8                            52.8%  med 381  deaths {"hunger":32,"cold":111,"combat":93} cap 0
+{"exploration":{"longStep":1},"smallItemGathering":{"keenEye":3,"fullHand":1},"campfireCrafting":{},"eating":{"quickMeal":3},"oneHandedCombat":{"strongerStrike":3},"kicking":{},"dodging":{},"tending":{},"weaponCrafting":{},"toolCrafting":{},"clothingCrafting":{},"fireStriking":{},"extraction":{},"furnaceWork":{}}
+heavy: start after 0 s
+first map, its program, its branches    31%  med 500  deaths {"cold":153,"combat":121,"hunger":71} cap 0
+first map, its program, LONG        62.4%  med 620  deaths {"cold":83,"combat":68,"hunger":37} cap 0
+first map, long program 1 sword     81.6%  med 578  deaths {"hunger":4,"cold":44,"combat":10} cap 34
+first map, long program 1sw EARLIER  67.4%  med 649  deaths {"combat":24,"hunger":51,"cold":54} cap 34
+slopeLong, long program 2 swords      63%  med 2033  deaths {"hunger":29,"combat":42,"cold":100} cap 14
+
+[exited with code 0]
+heavy: start after 0 s
+slopeLong, long program 2sw EARLIER  29.2%  med 2430  deaths {"hunger":66,"cold":178,"combat":49} cap 61
