@@ -305,6 +305,23 @@ function wordsOf(resource: ResourceId) {
 }
 
 /**
+ * `T` with `never` in place of each value under a key that `Shape` does not have. A spread hides such a key
+ * from `satisfies`, so the rows spread from items-worn.ts are checked against this.
+ */
+type KnownKeys<T, Shape> = T extends readonly (infer Element)[]
+  ? readonly KnownKeys<
+      Element,
+      Shape extends readonly (infer Wanted)[] ? Wanted : never
+    >[]
+  : T extends object
+    ? {
+        [Key in keyof T]: Key extends keyof Shape
+          ? KnownKeys<T[Key], Extract<NonNullable<Shape[Key]>, object>>
+          : never;
+      }
+    : T;
+
+/**
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
@@ -651,7 +668,10 @@ const ITEM_ROWS = {
     // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-996).
     reforge: { returns: { item: "ore", count: 3 } },
   },
-  ...WORN_ITEMS,
+  ...(WORN_ITEMS satisfies KnownKeys<
+    typeof WORN_ITEMS,
+    Record<keyof typeof WORN_ITEMS, ItemRow>
+  >),
   stoneHatchet: {
     name: "toporek",
     gender: "masculine",
