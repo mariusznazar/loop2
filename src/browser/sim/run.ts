@@ -3,6 +3,7 @@ import {
   type HealthLossCause,
   paidNatureEnergy,
   regainedNatureEnergy,
+  satietyFallOf,
   startingBody,
   startingNatureEnergy,
 } from "./body.js";
@@ -46,6 +47,7 @@ import { warmthAt, worldMinute, type World } from "./world.js";
 import {
   breakingClothing,
   coolingTakenAway,
+  dishMinute,
   mealMinute,
   wornMinute,
 } from "./worn.js";
@@ -100,6 +102,11 @@ export type GameEvent =
   | { kind: "pieceBroke"; minute: number; item: ItemId }
   /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1016). */
   | { kind: "lanternWentOut"; minute: number; item: ItemId }
+  /**
+   * A dish that still worked was replaced by another dish eaten in this game minute; `item` names the
+   * one replaced. A dish whose time passed, and the same dish eaten again, give none (D-1022).
+   */
+  | { kind: "dishReplaced"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
   | { kind: "moved"; minute: number; from: Hex; to: Hex }
   | { kind: "characterDied"; minute: number; cause: DeathCause }
@@ -346,6 +353,20 @@ function actionLanded(
     };
   const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
+  // A dish eaten now takes the place of one that still works; the same dish, or none working, is no
+  // replacement (D-1022).
+  const replaced =
+    action.kind === "eat" &&
+    left.dish !== null &&
+    left.dish.item !== action.item &&
+    used.dish?.item === action.item
+      ? left.dish.item
+      : null;
+  const events: GameEvent[] = [];
+  if (broken !== null)
+    events.push({ kind: "pieceBroke", minute, item: broken });
+  if (replaced !== null)
+    events.push({ kind: "dishReplaced", minute, item: replaced });
   return {
     left:
       used === left
@@ -354,8 +375,7 @@ function actionLanded(
             ...used,
             practice: practiced(used.practice, action.kind, targetItem(action)),
           },
-    events:
-      broken === null ? [] : [{ kind: "pieceBroke", minute, item: broken }],
+    events,
   };
 }
 
@@ -528,10 +548,13 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmthAt(run, run.character.at) + (warmth || clothingWarmth(run)),
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
-    coolingTakenAway(run.character, run.warmMeal),
+    coolingTakenAway(run.character, run.warmMeal, run.dish),
+    satietyFallOf(run.dish),
   );
-  // A minute of the warm meal passes in the body's step, as the clothing wears (D-71).
+  // A minute of the warm meal and of the working dish passes in the body's step, as the clothing
+  // wears (D-71, D-1022).
   const warmMeal = mealMinute(run.warmMeal);
+  const dish = dishMinute(run.dish);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
   const character = wornMinute(lamps.character);
   const worn: GameEvent[] = breakingClothing(run.character).map((item) => ({
@@ -555,6 +578,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         natureEnergy,
         wrap,
         warmMeal,
+        dish,
         streak: streakAfter(run.streak, lived.lostHealth),
         death: { minute, cause },
       },
@@ -584,6 +608,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         natureEnergy,
         wrap,
         warmMeal,
+        dish,
         streak,
         ...world,
       },
@@ -599,6 +624,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     natureEnergy,
     wrap,
     warmMeal,
+    dish,
     campfires: world.campfires,
     burningItems: world.burningItems,
     furnace: world.furnace,

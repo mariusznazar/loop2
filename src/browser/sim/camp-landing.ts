@@ -80,6 +80,7 @@ function campLanding(
     ...campView(store, character, camp),
     madeHereCounts: {},
     warmMeal: null,
+    dish: null,
     burningItems: [],
     pieceRandom: camp.pieceRandom,
     flintRandom: camp.flintRandom,

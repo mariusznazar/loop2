@@ -7,10 +7,15 @@
 import { gearSlots, newGear, newGearPieces } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { GearSlot } from "./data/gear.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { BRANCHES } from "./data/skills.js";
 import type { Piece } from "./pieces.js";
-import type { GearPieces, RunCharacter, WarmMeal } from "./types.js";
+import type {
+  GearPieces,
+  RunCharacter,
+  WarmMeal,
+  WorkingDish,
+} from "./types.js";
 import { wornOnce } from "./wear.js";
 
 /** What a character has on: the slots of its gear and the pieces they hold. */
@@ -61,18 +66,40 @@ export function wornInsulation(worn: Worn): number {
 }
 
 /**
- * The share of the cooling of the body, in whole percents, that what is worn and a warm meal that
- * lasts take away together, up to the one cap of the body's data (D-58).
+ * The percent that a working dish slows `need` by, 0 where none works or it slows the other need
+ * (D-1022): the brew slows the cooling, the soup the fall of satiety.
  */
-export function coolingTakenAway(worn: Worn, meal: WarmMeal | null): number {
+export function dishSlows(dish: WorkingDish | null, need: DishNeed): number {
+  const slows = dish === null ? undefined : ITEMS[dish.item].dish?.slows;
+  return slows?.need === need ? slows.percent : 0;
+}
+
+/**
+ * The share of the cooling of the body, in whole percents, that what is worn, a warm meal that
+ * lasts and a working dish take away together, up to the one cap of the body's data (D-58, D-1022).
+ */
+export function coolingTakenAway(
+  worn: Worn,
+  meal: WarmMeal | null,
+  dish: WorkingDish | null = null,
+): number {
   const ofMeal = meal === null ? 0 : BRANCHES.warmMeal.effect.percent;
-  return Math.min(BALANCE.body.insulationCap, wornInsulation(worn) + ofMeal);
+  return Math.min(
+    BALANCE.body.insulationCap,
+    wornInsulation(worn) + ofMeal + dishSlows(dish, "cooling"),
+  );
 }
 
 /** The warm meal after a game minute in which the step of the body runs; none once its last passed. */
 export function mealMinute(meal: WarmMeal | null): WarmMeal | null {
   if (meal === null || meal.minutesLeft <= 1) return null;
   return { minutesLeft: meal.minutesLeft - 1 };
+}
+
+/** The working dish after a game minute in which the step of the body runs; none once its last passed (D-1022). */
+export function dishMinute(dish: WorkingDish | null): WorkingDish | null {
+  if (dish === null || dish.minutesLeft <= 1) return null;
+  return { ...dish, minutesLeft: dish.minutesLeft - 1 };
 }
 
 /**

@@ -154,6 +154,7 @@ export type Landing = Pick<
   | "natureEnergy"
   | "wrap"
   | "warmMeal"
+  | "dish"
   | "campfires"
   | "burningItems"
   | "furnace"
@@ -174,6 +175,15 @@ function mealEaten(
   return skillBonus(skills, "warmMeal") > 0 && here && here.minutesLeft > 0
     ? { minutesLeft: BRANCHES.warmMeal.effect.minutes }
     : state.warmMeal;
+}
+
+/**
+ * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
+ * before, and ordinary food leaves the dish as it was (D-1022).
+ */
+function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
+  const row = ITEMS[item].dish;
+  return row ? { item, minutesLeft: row.slows.minutes } : dish;
 }
 
 /**
@@ -358,6 +368,7 @@ function landUse<T extends Landing>(
           food.satiety + skillBonus(skills, "nourishment", "eat"),
         ),
         warmMeal: mealEaten(state, skills),
+        dish: dishEaten(state.dish, action.item),
       };
     }
     case "craft": {
