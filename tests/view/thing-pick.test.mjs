@@ -164,7 +164,10 @@ test("a click on the name of a kind shows its things and changes no rule", async
       ["Jedzenie", ["Jagoda", "Suszona jagoda", "Grzyb"]],
       ["Leczenie", ["Opatrunek", "Okład z ziół"]],
       ["Broń", ["Tłuk", "Kamienny nóż", "Włócznia", "Nóż z kła", "Miecz"]],
-      ["Narzędzia", ["Pochodnia", "Toporek", "Krzesiwo", "Kilof", "Osełka"]],
+      [
+        "Narzędzia",
+        ["Pochodnia", "Toporek", "Krzesiwo", "Latarenka", "Kilof", "Osełka"],
+      ],
       [
         "Ubrania i osłony",
         [

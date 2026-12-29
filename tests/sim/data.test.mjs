@@ -1578,7 +1578,11 @@ test("each item stands under its one kind", () => {
     ["food", "Jedzenie", "berry driedBerry mushroom"],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
-    ["tools", "Narzędzia", "torch stoneHatchet flint pickaxe whetstone lantern"],
+    [
+      "tools",
+      "Narzędzia",
+      "torch stoneHatchet flint lantern pickaxe whetstone",
+    ],
     [
       "clothing",
       "Ubrania i osłony",
