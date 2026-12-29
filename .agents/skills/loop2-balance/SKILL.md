@@ -627,7 +627,7 @@ pushed.
    ```
 
    The folder holds `progression-<commit>.txt`, the result file as the instrument wrote it, and
-   `measurement.txt`, with the full identifier of the measured commit, the flags, the time of the
+   `.runs/<folder>/measurement.txt`, with the full identifier of the measured commit, the flags, the time of the
    measurement command and what the instrument wrote to standard error, where the quick measurement
    writes its fingerprints.
 4. A full measurement of every map, that is `--full` with no flag that changes what it counts, goes
