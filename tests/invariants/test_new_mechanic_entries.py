@@ -14,6 +14,8 @@ Covers:
 - the list is read, and each place names a file under `src/browser/sim/` and a function or a table in
   it;
 - the unchanged copy passes the type check, so each error comes from the made-up kinds;
+- the compiler reports no error in the files that hold their shapes and rows, so they are valid and no
+  error elsewhere comes from a field they lack;
 - at each place of the list, asserted on its own, the compiler reports an error inside that function or
   table.
 
@@ -41,7 +43,7 @@ ERROR = re.compile(r"(?m)^" + re.escape(SIMULATION) + r"([\w./-]+\.ts)\((\d+),\d
 
 ACTION_ROW = (
     'label: "Próba", description: "Próba.", group: "fire", status: "Próbuje", '
-    'icon: "sun", iconTitle: "Sun icon"'
+    'icon: "explore", plate: "move"'
 )
 CONDITION_ROW = 'label: "Próba", description: "Próba.", group: "other", place: 99'
 NUMBER = "defaultValue: 1, min: 0, max: 50, step: 1"
@@ -172,6 +174,14 @@ class NewMechanicEntries(unittest.TestCase):
 
         add_made_up_kinds(self.copy)
         _code, output = type_check(self.copy)
+        added_to = tuple(f"{SIMULATION}{name}(" for name, _opening, _added in ADDED)
+        self.assertEqual(
+            [line for line in output.splitlines() if line.startswith(added_to)],
+            [],
+            "the made-up kinds are no valid rows or shapes of the data, so an error elsewhere may "
+            "come from them and hide a place that answers in silence; give them the fields the data "
+            "ask for",
+        )
         reported = places_of(self.copy, output)
         for name, declared in places:
             with self.subTest("the compiler reports the place", file=name, name=declared):
