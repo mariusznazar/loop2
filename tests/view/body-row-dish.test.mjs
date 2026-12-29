@@ -2,8 +2,8 @@
 // line under the note of satiety while the soup works, „zupa {n} min”, and under the note of temperature
 // while the brew works, „wywar {n} min”; the note above it keeps counting the slowed fall or cooling; the
 // explanations name the dish, its minutes left and by how much it slows; and the brew's share of the
-// cooling is the one the simulation takes, the cap of 70 % included. Las is at 25 °C and cools the body by
-// 0,002 °C a minute for each degree below 37 °C, so it cools by 0,024 °C a minute; the brew takes 25 % of
+// cooling is the one the simulation takes, the cap of 70 % included. Skraj lasu is at 0 °C, 20 degrees below
+// the 20 °C from which a map cools no body, so it cools by 0,024 °C a minute (D-387); the brew takes 25 % of
 // it, the warm meal 50 %, and clothing as much as its insulation. The row is drawn in React on jsdom
 // through tests/view/page-document.mjs (D-264); the layouts are checked in the browser (D-87, D-88).
 import { assert, inAct, withPage } from "./page-document.mjs";
@@ -20,7 +20,7 @@ import {
 } from "../../dist/browser/view/body-row.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
-const LAS = MAPS.forest;
+const EDGE = MAPS.forestEdge;
 const SOUP = { item: "berrySoup", minutesLeft: 140 };
 const BREW = { item: "mossBrew", minutesLeft: 240 };
 const STILL = { events: [], pace: 1, standing: "going" };
@@ -39,7 +39,7 @@ const tunic = (insulation) => ({
 function runOf({ dish = null, piece = null, fields = {} } = {}) {
   const { run } = send(
     createCharacter(withEdgeSolved(newGame()), "Ala").state,
-    { mapId: "forest", characterId: 1 },
+    { mapId: "forestEdge", characterId: 1 },
     1760000000000,
   ).state;
   return {
@@ -61,7 +61,7 @@ function runOf({ dish = null, piece = null, fields = {} } = {}) {
 }
 
 /** The cell of the row that holds the value `id`. */
-const cellOf = (run, id, map = LAS) =>
+const cellOf = (run, id, map = EDGE) =>
   bodyRowCells(run, map).find((cell) => cell.id === id);
 
 // Catches the second line missing under satiety while the soup works, or under temperature while the
@@ -82,7 +82,7 @@ test("the soup's line stands under satiety and the brew's under temperature, wit
 test("no working dish, no second line under any cell", () => {
   // decision: D-1027 "While a dish works in a map run (D-1023), a second line stands under the note of its value"
   const run = runOf();
-  for (const cell of bodyRowCells(run, LAS)) assert.equal(cell.dish, null);
+  for (const cell of bodyRowCells(run, EDGE)) assert.equal(cell.dish, null);
 });
 
 // Catches a note that counts the unslowed fall while the soup works: 50 % of satiety, which falls by 0,6 %
@@ -152,7 +152,7 @@ test("the explanation of satiety names the soup, its minutes left and that it sl
   // decision: D-450 "While a dish works (D-1023), the explanation of satiety for the soup and that of temperature for the brew name it, its minutes left and by how much it slows hunger or cooling."
   const text = bodyExplanation(
     "satiety",
-    LAS,
+    EDGE,
     runOf().character,
     runOf({ dish: SOUP }),
   );
@@ -161,7 +161,7 @@ test("the explanation of satiety names the soup, its minutes left and that it sl
   assert.doesNotMatch(text, /Gorący wywar/);
   // Without the soup the explanation says nothing of it.
   assert.doesNotMatch(
-    bodyExplanation("satiety", LAS, runOf().character, runOf()),
+    bodyExplanation("satiety", EDGE, runOf().character, runOf()),
     /Zupa/,
   );
 });
@@ -170,12 +170,17 @@ test("the explanation of satiety names the soup, its minutes left and that it sl
 // does not cool the body, and the sentence of the brew put after the warm meal's.
 test("the explanation of temperature takes the brew's 25 % off the cooling and names the brew", () => {
   // decision: D-450 "The explanation of temperature says nothing of the brew on a map that does not cool the body"
-  // Las: 0,002 °C a minute for each degree below 37 °C, 0,024 °C in all; the brew takes 25 % of it.
-  const plain = bodyExplanation("temperature", LAS, runOf().character, runOf());
+  // 0,0004 × 20 + 0,00004 × 20² = 0,024 °C a minute; the brew takes 25 % of it.
+  const plain = bodyExplanation(
+    "temperature",
+    EDGE,
+    runOf().character,
+    runOf(),
+  );
   assert.match(plain, /temperatura spada tu o 0,024 °C na minutę/);
   const brewed = bodyExplanation(
     "temperature",
-    LAS,
+    EDGE,
     runOf().character,
     runOf({ dish: BREW }),
   );
@@ -187,7 +192,7 @@ test("the explanation of temperature takes the brew's 25 % off the cooling and n
   // On a map that does not cool the body the brew is not named.
   const warm = bodyExplanation(
     "temperature",
-    { ...LAS, ambientTemperature: 37 },
+    { ...EDGE, ambientTemperature: 37 },
     runOf().character,
     runOf({ dish: BREW }),
   );
@@ -199,7 +204,7 @@ test("the explanation of temperature takes the brew's 25 % off the cooling and n
 test("the brew's sentence stands before the sentence of a warm meal", () => {
   // decision: D-450 "The explanation of temperature says nothing of the brew on a map that does not cool the body, or where the worn clothing and a warm meal take away the cap of D-58 without it, and what it says of the brew stands before the sentence of a warm meal, which stays last."
   const run = runOf({ dish: BREW, fields: { warmMeal: { minutesLeft: 60 } } });
-  const text = bodyExplanation("temperature", LAS, run.character, run);
+  const text = bodyExplanation("temperature", EDGE, run.character, run);
   const brew = text.indexOf("Gorący wywar z mchu");
   const meal = text.indexOf("Po ciepłym posiłku");
   assert.ok(brew > 0 && meal > brew, text);
@@ -216,7 +221,7 @@ test("the brew says nothing where the cap of 70 % is reached without it", () => 
     piece: tunic(20),
     fields: { warmMeal: { minutesLeft: 60 } },
   });
-  const text = bodyExplanation("temperature", LAS, run.character, run);
+  const text = bodyExplanation("temperature", EDGE, run.character, run);
   assert.match(text, /temperatura spada tu o 0,0072 °C na minutę/);
   assert.doesNotMatch(text, /Gorący wywar/);
   assert.match(text, /Po ciepłym posiłku/);
@@ -228,7 +233,7 @@ test("the brew says nothing where the cap of 70 % is reached without it", () => 
 test("the cooling the explanation gives counts the brew with the clothing worn", () => {
   // decision: D-58 "Worn clothing slows the cooling of the body: the insulation of each worn piece, a whole percent of the cooling it takes away, adds to that of the other worn pieces up to a cap in the body's data, and the body cools by that cooling times 100 less the sum, divided by 100."
   const run = runOf({ dish: BREW, piece: tunic(20) });
-  const text = bodyExplanation("temperature", LAS, run.character, run);
+  const text = bodyExplanation("temperature", EDGE, run.character, run);
   assert.match(
     text,
     /temperatura spada tu o 0,0132 °C na minutę w tym, co postać ma na sobie/,
@@ -245,7 +250,7 @@ test("a warm meal keeps its sentence where it reaches the cap with the clothing 
     piece: tunic(45),
     fields: { warmMeal: { minutesLeft: 60 } },
   });
-  const text = bodyExplanation("temperature", LAS, run.character, run);
+  const text = bodyExplanation("temperature", EDGE, run.character, run);
   assert.match(text, /temperatura spada tu o 0,0072 °C na minutę/);
   assert.doesNotMatch(text, /Gorący wywar/);
   assert.ok(

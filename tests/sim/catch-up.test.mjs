@@ -37,12 +37,12 @@ const MIN = 60_000;
 /** The renewal of one used use of the resurrection, 240 real minutes in ms: 240 × 60 000 (D-190). */
 const RENEWAL_MS = 14_400_000;
 /**
- * The start at this real moment seeds a map run on which the empty program dies in game minute 243,
- * of cold (`tests/sim/acceptance.test.mjs`, `tests/sim/minute-span-split.test.mjs`).
+ * The start at this real moment seeds a map run of Skraj lasu on which the empty program dies in minute 243,
+ * of cold (`tests/sim/body.test.mjs`).
  */
 const S = 1_760_000_800_000;
 const COLD_DEATH_MINUTE = 243;
-const FOREST = { mapId: "forest", characterId: 1 };
+const FOREST = { mapId: "forestEdge", characterId: 1 };
 const FOREST_DEEP = { mapId: "forestDeep", characterId: 1 };
 /**
  * A state of the attack generator whose next draw is below the 0.01 chance of the wolf of Las —
@@ -79,8 +79,9 @@ function practised(skills) {
 }
 
 /**
- * A knowing game with Ala (1) and Ola (2) in the team, each with a practice of 1 in each skill, Las
- * solved, the first program the empty one, all three uses of the team's resurrection left and the chest holding `chest`.
+ * A knowing game with Ala (1) and Ola (2) in the team, each with a practice of 1 in each skill, Skraj
+ * lasu and Las solved, the first program the empty one, all three uses of the team's resurrection left
+ * and the chest holding `chest`.
  */
 function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
@@ -708,7 +709,7 @@ test("in the catch-up a character takes from the chest what another brought in a
 });
 
 /**
- * The game with Ala, Ola and Ela in earning loops with `program` on Las, saved at `S`, each started at a
+ * The game with Ala, Ola and Ela in earning loops with `program` on Skraj lasu, saved at `S`, each started at a
  * moment of its own, so that their map runs differ and end apart.
  */
 function threeLooping(program, chest) {

@@ -466,7 +466,7 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
       PLAIN,
       PLAIN,
     ]);
-    // The fire gone, Las at 25 °C cools the body.
+    // The fire gone, Las at −1 °C cools the body.
     await show(base);
     assert.deepEqual(frames(container), [
       "var(--chill-zone)",

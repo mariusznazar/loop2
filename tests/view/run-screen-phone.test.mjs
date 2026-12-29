@@ -32,7 +32,7 @@ import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { createRunScreen } from "../../dist/browser/view/run-screen.js";
 import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
 
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 const REAL_MS = 1760000000000;
 const ALWAYS_EXPLORE = {
   condition: { kind: "always" },
@@ -223,7 +223,7 @@ function programOfGroups(count) {
 }
 
 /**
- * Ala's map run of Las under the copy of a program of `groups` rule groups, paused after its first game minute,
+ * Ala's map run of Skraj lasu under the copy of a program of `groups` rule groups, paused after its first game minute,
  * since at its first game minute a pause reads „Czeka — pauza” and names no rule (D-334).
  */
 function pausedRun(groups = 1) {
@@ -496,7 +496,7 @@ test("under „Kronika” stands „+{n}” for the entries the chronicle gained
 });
 
 /**
- * Ala's map run of Las under „Zawsze → Eksploruj”, running: 120 game minutes give the chronicle two
+ * Ala's map run of Skraj lasu under „Zawsze → Eksploruj”, running: 120 game minutes give the chronicle two
  * entries, and the next 123 the entry of her death by cold.
  */
 function exploringRun() {
@@ -616,7 +616,7 @@ test("a click on „Teraz” that names a rule and „Zakończ” pick „Progra
 test("„Zakończ” and „Otwarte: {mapa} →” of the end-of-run window pick „Program” first in the phone layout, and the acts of the computer layout leave the pick of the phone as it was", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked, and „Zakończ” with the question of D-173 and a click on „Teraz” or „Potem” that names a rule (D-336) pick „Program” first, so that the question and the rule the click scrolls to stand in sight."
   // decision: D-346 "The phone layout keeps a pick of its own among its tabs (D-515), and a change of the width of the browser window across the threshold of the phone layout (D-396) during a map run changes neither pick"
-  for (const button of ["Zakończ", "Otwarte: Las — głębiej →"])
+  for (const button of ["Zakończ", "Otwarte: Las →"])
     await withPage(async (page) => {
       setWidth(page.window, PHONE);
       const game = await phoneScreen(page, completedRun(pausedRun()));
@@ -630,7 +630,7 @@ test("„Zakończ” and „Otwarte: {mapa} →” of the end-of-run window pick
       );
       assert.deepEqual(
         game.acts,
-        [button === "Zakończ" ? "end program" : "openMap forestDeep program"],
+        [button === "Zakończ" ? "end program" : "openMap forest program"],
         `${button}: „Program” picked before`,
       );
     });

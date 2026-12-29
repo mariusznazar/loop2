@@ -51,7 +51,7 @@ const T0 = 1_760_000_000_000;
 /** One real minute in ms. */
 const MIN = 60_000;
 /**
- * The start at this real moment seeds a map run on which the empty program dies in game minute 243, of cold
+ * The start at this real moment seeds a map run on which the empty program dies in game minute 239, of cold
  * (`tests/sim/catch-up.test.mjs`, `tests/sim/acceptance.test.mjs`).
  */
 const S = 1_760_000_800_000;
@@ -214,7 +214,7 @@ test("the record of a judging holds the kind of each of the twelve results, the 
   const judging = {
     results: [
       { kind: "solved" },
-      { kind: "death", cause: "cold", minute: 243 },
+      { kind: "death", cause: "cold", minute: 239 },
       { kind: "undecided" },
       { kind: "death", cause: "combat", minute: 17 },
       { kind: "solved" },
@@ -604,7 +604,7 @@ test("the fingerprint of a content differs exactly where a save of it raises the
       { mapId: "forest", characterId: 1 },
       T0,
     ).state,
-    83,
+    76,
   ).state;
   const chilled = advanceMinutes(calm, 1).state;
   assert.equal(
@@ -812,12 +812,12 @@ test("a record made at a content revision stands beside the content it judged an
 test("the rule the game writes at the first chill into the listed program takes the record of that program out of standing", () => {
   // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to"
   // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved or kept as a new program (D-546) and a program carried from a saved game state (D-206) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123)"
-  // A new game holds one empty group; its first chill is game minute 84 (`tests/sim/discovery.test.mjs`).
+  // A new game holds one empty group; its first chill on Las is game minute 77 (`tests/sim/acceptance.test.mjs`).
   let state = withEdgeSolved(newGame());
   state = createCharacter(state, "Ala").state;
   state = send(state, { mapId: "forest", characterId: 1 }, T0).state;
   const record = recordAt(state, 12);
-  const before = advanceMinutes(state, 83).state;
+  const before = advanceMinutes(state, 76).state;
   assert.deepEqual(markOf(before, record), standing(12));
   const chilled = advanceMinutes(before, 1).state;
   assert.equal(chilled.programs[0].program.groups[0].rules.length, 1);
