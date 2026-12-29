@@ -6,6 +6,7 @@ import {
   campEntry,
   campProgramsOf,
   campStore,
+  flint,
   rule,
 } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
@@ -180,6 +181,23 @@ test("the end of other work of the camp takes nothing from a lantern in the ches
     assert.ok(result.store.chest.pieces.stick < 3, "precondition");
     assert.deepEqual(result.store.chestPieces, [lantern(10)], action.kind);
   }
+});
+
+// Catches a lighting with a flint that burns the lantern of the chest beside the flint.
+test("a lighting with a flint takes a use of the flint and nothing from a lantern in the chest", () => {
+  // decision: D-1016 "Lying in the chest it loses none"
+  const store = campStore(
+    { stick: 9, flint: 1, lantern: 1 },
+    { chestPieces: [lantern(10), flint()] },
+  );
+  const current = {
+    action: { kind: "flintCampfire" },
+    minutes: 5,
+    minutesLeft: 1,
+  };
+  const result = campLanded(store, cook(), campEntry({ current }));
+  assert.equal(result.store.campfireMinutes, 480);
+  assert.deepEqual(result.store.chestPieces, [lantern(10), flint({ wear: 1 })]);
 });
 
 // Catches minutes taken from a lantern for lying in the chest.
