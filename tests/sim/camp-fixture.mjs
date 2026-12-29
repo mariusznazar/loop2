@@ -31,6 +31,8 @@ export function campStore(
     chest: { pieces },
     chestPieces,
     campfireMinutes: fire,
+    emberMinutesLeft: 0,
+    embersUsed: false,
     leaveAtLeast: leave,
   };
 }
@@ -53,6 +55,8 @@ export function campEntry({ satiety = 100, natureEnergy = 100, ...rest } = {}) {
     seed: 7,
     pieceRandom: 11,
     flintRandom: 13,
+    cookingRandom: 17,
+    dish: null,
     current: null,
     stop: null,
     ...rest,

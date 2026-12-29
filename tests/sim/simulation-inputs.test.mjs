@@ -92,14 +92,13 @@ const TABLE = {
   "layout.js": ["drawLayout"],
   "program.js": [
     "conditionHolds",
-    "walkTarget",
     "actionFeasible",
     "chooseActivity",
     "chooseCombatRule",
     "conditionNumber",
     "onStep",
-    "campfireTarget",
   ],
+  "walk-targets.js": ["walkTarget", "campfireTarget"],
   "random.js": ["nextRandom", "streamState", "mixSeed"],
   "run.js": ["newMapRun", "stepMinute", "finishMinute"],
   "combat.js": ["resolveCombat"],
@@ -532,7 +531,7 @@ for (const run of sample(runs, 60)) {
     call("program.js", "conditionHolds", [run, clone(c)]);
   for (const a of ACTIONS)
     call("program.js", "actionFeasible", [run, clone(a)]);
-  for (const r of RESOURCES) call("program.js", "walkTarget", [run, r]);
+  for (const r of RESOURCES) call("walk-targets.js", "walkTarget", [run, r]);
 }
 // body.js, character.js, world.js and the program's helpers
 call("body.js", "startingBody", []);
@@ -551,7 +550,7 @@ for (const run of sample(runs, 60).concat(runs.slice(-6))) {
   for (const minute of RENEWAL_MINUTES)
     call("world.js", "worldMinute", [run, MAP, minute]);
   call("world.js", "worldMinute", [run, MAP, run.minute + 1]);
-  call("program.js", "campfireTarget", [run]);
+  call("walk-targets.js", "campfireTarget", [run]);
 }
 for (const kind of CONDITION_KINDS) {
   call("program.js", "conditionNumber", [kind]);

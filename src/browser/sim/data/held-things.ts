@@ -114,4 +114,6 @@ export const HELD_LABELS: Readonly<Record<string, string>> = {
   crowbar: "łom",
   bell: "dzwonek",
   lightHoop: "obręcz światła",
+  cookingPot: "garnek",
+  ladle: "chochla",
 };

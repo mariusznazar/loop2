@@ -152,6 +152,9 @@ const AUTHORS = {
   "sun.svg": "Lorc",
   "edge-crack.svg": "Lorc",
   "character.svg": "Delapouite",
+  "camp-cooking-pot.svg": "Delapouite",
+  "cauldron.svg": "Lorc",
+  "teapot-leaves.svg": "Delapouite",
 };
 // The drawings of the product's own, which take no credit (D-27).
 const OWN_DRAWINGS = ["split-rock.svg", "whetstone.svg"];
@@ -243,6 +246,9 @@ const TITLES = {
   "sun.svg": "Sun icon",
   "edge-crack.svg": "Edge crack icon",
   "character.svg": "Character icon",
+  "camp-cooking-pot.svg": "Camp cooking pot icon",
+  "cauldron.svg": "Cauldron icon",
+  "teapot-leaves.svg": "Teapot leaves icon",
 };
 
 /** `html` read by the page's document: a container of the nodes it holds. */

@@ -57,6 +57,8 @@ export type Condition =
   | ({ kind: "awayFromFurnace" } & Reversible)
   /** „Miejsce wyposażenia”: „puste” holds where the place of the gear it names holds nothing (D-459). */
   | ({ kind: "emptyPlace"; place: GearPlace } & Reversible)
+  /** „Działanie potrawy”: compares the minutes left to the working dish, 0 where none works (D-376, D-1023). */
+  | ({ kind: "dishBelow"; value: number } & Reversible)
   /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
   | ({ kind: "attackPossibleWithin"; value: number } & Reversible);
 
@@ -120,6 +122,10 @@ export type Action =
   | { kind: "reforge"; item: ItemId }
   /** „Zjedz — {rzecz}”: eats a piece of the item. */
   | { kind: "eat"; item: ItemId }
+  /** „Ugotuj — {potrawa}”: cooks one portion of the dish on a burning campfire of the tile (D-1024). */
+  | { kind: "cookDish"; item: ItemId }
+  /** „Ugotuj garnek — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1026). */
+  | { kind: "cookPot"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }
@@ -503,11 +509,21 @@ export type RunCharacter = {
   wear: Wear;
 };
 
+/**
+ * The thing whose dish works on a character and the minutes it still works, from 1 (D-1023). A map
+ * run and the camp each hold their own, since no dish of the camp goes into a map run (D-1005).
+ */
+export type WorkingDish = { item: ItemId; minutesLeft: number };
+
 /** A campfire standing on its tile; a tile holds at most one. */
 export type Campfire = {
   at: Hex;
   /** Minutes of burning left; 0 means extinguished, standing on its tile unlit. */
   minutesLeft: number;
+  /** Minutes its embers last yet; 0 while it burns, and 0 where it never burned (D-1024). */
+  emberMinutesLeft: number;
+  /** Whether a cooking has started on its embers since its last lighting (D-1024). */
+  embersUsed: boolean;
 };
 
 /** The furnace of a map on its tile (D-993); it stands there lit or cold. */
@@ -573,6 +589,8 @@ export type MapRun = {
   wrap: Wrap | null;
   /** The warm meal that lasts; none at the start of every map run, as no Otulina is (D-58). */
   warmMeal: WarmMeal | null;
+  /** The dish that works; none at the start of every map run (D-1005). */
+  dish: WorkingDish | null;
   /** None at start. */
   campfires: Campfire[];
   /** None at start. */
@@ -611,6 +629,11 @@ export type MapRun = {
    * seed at the start.
    */
   extractionRandom: number;
+  /**
+   * Generator state of the stream of cooking, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  cookingRandom: number;
   /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
@@ -963,7 +986,8 @@ export type CampStop =
 
 /**
  * What the camp keeps of one character. While the character is on a map its entry keeps the values it
- * left the camp with; in an earning loop each completed run replaces satiety and nature energy.
+ * left the camp with, except the working dish, which it loses on leaving (D-1005); in an earning loop
+ * each completed run replaces satiety and nature energy.
  */
 export type CampCharacter = {
   satiety: number;
@@ -974,6 +998,10 @@ export type CampCharacter = {
   pieceRandom: number;
   /** Generator state of the flint's uses at the camp. */
   flintRandom: number;
+  /** Generator state of the stream of cooking at the camp (D-22). */
+  cookingRandom: number;
+  /** The dish that works at the camp, or none. */
+  dish: WorkingDish | null;
   /** The action under way, or none; `minutesLeft` from 1 up to `minutes`. */
   current: { action: Action; minutes: number; minutesLeft: number } | null;
   stop: CampStop | null;
@@ -994,6 +1022,10 @@ export type CampReportLine = {
 export type Camp = {
   /** Minutes of burning left; 0 is an extinguished campfire. */
   campfireMinutes: number;
+  /** Minutes the embers of the campfire last yet, as a campfire of a map holds them (D-1024). */
+  emberMinutesLeft: number;
+  /** Whether a cooking has started on the embers since the campfire's last lighting (D-1024). */
+  embersUsed: boolean;
   /** The pieces the camp leaves in the chest of an item, from 1; an item with no entry leaves 0. */
   leaveAtLeast: Partial<Record<ItemId, number>>;
   characters: Record<CharacterId, CampCharacter>;

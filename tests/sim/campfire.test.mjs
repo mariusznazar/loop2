@@ -145,7 +145,18 @@ function warmMinutes(run, minutes) {
 const range = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-const burning = (minutesLeft) => [{ at: entrance, minutesLeft }];
+/** A campfire on the given tile with no embers and none used, unless its embers are given (D-1024). */
+const fire = (at, minutesLeft) => ({
+  at,
+  minutesLeft,
+  emberMinutesLeft: 0,
+  embersUsed: false,
+});
+
+/** A campfire on the entrance; its embers are none unless given, and unused (D-1024). */
+const burning = (minutesLeft, emberMinutesLeft = 0, embersUsed = false) => [
+  { at: entrance, minutesLeft, emberMinutesLeft, embersUsed },
+];
 
 test("the six actions are on the closed list with their labels and minutes", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
@@ -323,7 +334,7 @@ test("each action lasts its minutes and takes nothing from the backpack at its s
 test("crafting puts an unlit campfire on the tile at its end and uses 6 sticks", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   const run = after(endingNext(at({ [stick]: 8, [berry]: 1 }), CRAFT), 1);
-  assert.deepEqual(run.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(run.campfires, burning(0));
   assert.deepEqual(
     run.character.backpack,
     backpackOf(run, { [stick]: 2, [berry]: 1 }),
@@ -341,13 +352,13 @@ test("a campfire lit in minute m warms from minute m + 1 for 60 minutes and uses
     1,
   );
   assert.equal(lit.minute, 1);
-  assert.deepEqual(lit.campfires, [{ at: entrance, minutesLeft: 60 }]);
+  assert.deepEqual(lit.campfires, burning(60));
   assert.deepEqual(lit.character.backpack, backpackOf(lit, { [stick]: 1 }));
   assert.equal(lit.body.temperature, 4.976, "minute 1 only cools");
   assert.deepEqual(warmMinutes(lit, 70), range(2, 61));
   const at61 = after(lit, 60);
   assert.equal(at61.body.temperature, 33.536);
-  assert.deepEqual(at61.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(at61.campfires, burning(0, 60));
 });
 
 test("lighting and feeding land on the campfire of the character's tile alone", () => {
@@ -355,32 +366,17 @@ test("lighting and feeding land on the campfire of the character's tile alone", 
   const away = neighbours(handMade().tiles, entrance)[0].at;
   const lit = after(
     endingNext(
-      at({ [stick]: 2 }, [
-        { at: away, minutesLeft: 0 },
-        { at: entrance, minutesLeft: 0 },
-      ]),
+      at({ [stick]: 2 }, [fire(away, 0), fire(entrance, 0)]),
       LIGHT_CAMPFIRE,
     ),
     1,
   );
-  assert.deepEqual(lit.campfires, [
-    { at: away, minutesLeft: 0 },
-    { at: entrance, minutesLeft: 60 },
-  ]);
+  assert.deepEqual(lit.campfires, [fire(away, 0), fire(entrance, 60)]);
   const fed = after(
-    endingNext(
-      at({ [stick]: 1 }, [
-        { at: entrance, minutesLeft: 10 },
-        { at: away, minutesLeft: 10 },
-      ]),
-      FEED,
-    ),
+    endingNext(at({ [stick]: 1 }, [fire(entrance, 10), fire(away, 10)]), FEED),
     1,
   );
-  assert.deepEqual(fed.campfires, [
-    { at: entrance, minutesLeft: 29 },
-    { at: away, minutesLeft: 9 },
-  ]);
+  assert.deepEqual(fed.campfires, [fire(entrance, 29), fire(away, 9)]);
 });
 
 test("a stick lit in minute m burns on the tile, warms in minutes m + 1 to m + 3 and is used", () => {
@@ -419,7 +415,8 @@ test("a feeding during which the campfire burns out makes it burn 20 minutes aga
   assert.deepEqual(at1.current.activity.action, FEED);
   assert.equal(at1.current.endMinute, 6);
   const at5 = after(at1, 4, feeding);
-  assert.deepEqual(at5.campfires, burning(0));
+  // Minute 4 puts it out with 60 embers; minute 5 leaves 59 of them.
+  assert.deepEqual(at5.campfires, burning(0, 59));
   const at6 = after(at5, 1, feeding);
   assert.deepEqual(at6.campfires, burning(20));
   assert.deepEqual(at6.character.backpack, backpackOf(at6, {}));
@@ -453,12 +450,7 @@ test("„Idź — ognisko” takes one move toward the nearest campfire, in the 
   const near = neighbours(handMade().tiles, entrance)[0];
   const far = offsetToAxial(3, 3);
   assert.equal(hexDistance(far, entrance), 3);
-  const run = freeNextMinute(
-    at({}, [
-      { at: far, minutesLeft: 0 },
-      { at: near.at, minutesLeft: 0 },
-    ]),
-  );
+  const run = freeNextMinute(at({}, [fire(far, 0), fire(near.at, 0)]));
   const next = stepMinute(
     run,
     forest,
@@ -519,12 +511,7 @@ test("„Idź — ognisko” cannot be carried out where there is no campfire or
 test("„Idź — ognisko” is passed over on a campfire's tile, and the next program rule is picked", () => {
   // decision: D-26 "An action of the character that goes to a thing of the world can be carried out where a thing of its kind is known and the character does not stand on one, and nowhere else"
   const away = neighbours(handMade().tiles, entrance)[0].at;
-  const run = freeNextMinute(
-    at({}, [
-      { at: entrance, minutesLeft: 0 },
-      { at: away, minutesLeft: 0 },
-    ]),
-  );
+  const run = freeNextMinute(at({}, [fire(entrance, 0), fire(away, 0)]));
   const next = stepMinute(
     run,
     forest,
@@ -659,7 +646,7 @@ test("a finished lighting takes its sticks and 10 nature energy together, a camp
     ),
     1,
   );
-  assert.deepEqual(campfire.campfires, [{ at: entrance, minutesLeft: 60 }]);
+  assert.deepEqual(campfire.campfires, burning(60));
   assert.deepEqual(
     campfire.character.backpack,
     backpackOf(campfire, { [stick]: 1 }),
@@ -715,9 +702,7 @@ test("a lighting that takes no hold takes no nature energy", () => {
     ),
     1,
   );
-  assert.deepEqual(alreadyBurning.campfires, [
-    { at: entrance, minutesLeft: 29 },
-  ]);
+  assert.deepEqual(alreadyBurning.campfires, burning(29));
   assert.equal(alreadyBurning.natureEnergy, 50);
 });
 
@@ -732,7 +717,7 @@ test("a lighting short of its two sticks and a feeding with no campfire on the t
     LIGHT_CAMPFIRE,
   );
   const unlit = after(shortLight, 1);
-  assert.deepEqual(unlit.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(unlit.campfires, burning(0));
   assert.deepEqual(unlit.character.backpack, backpackOf(unlit, { [stick]: 1 }));
   assert.equal(unlit.natureEnergy, 50);
   assert.deepEqual(unlit.practice, shortLight.practice);
@@ -863,7 +848,7 @@ test("a campfire gives its event in the game minute its last minute of burning p
   // Burning 3 minutes: minutes 1 and 2 leave 2 and then 1; minute 3 passes the last one.
   const start = freeNextMinute(handMade({ campfires: burning(3) }));
   const { run, events } = stepsWithEvents(start, 3);
-  assert.deepEqual(run.campfires, burning(0));
+  assert.deepEqual(run.campfires, burning(0, 60));
   assert.deepEqual(extinguishedIn(events), [
     { kind: EXTINGUISHED, minute: 3, at: entrance },
   ]);
@@ -890,7 +875,7 @@ test("a campfire crafted unlit, or one already at zero, gives no event", () => {
   // decision: D-344 "Besides the kinds D-338 gives, the chronicle holds the kind „Świat”, with a filter of its own"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
   const crafted = after(endingNext(at({ [stick]: 8 }), CRAFT), 1);
-  assert.deepEqual(crafted.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(crafted.campfires, burning(0));
   const crafting = stepsWithEvents(freeNextMinute(crafted), 3);
   assert.deepEqual(extinguishedIn(crafting.events), []);
   const atZero = stepsWithEvents(

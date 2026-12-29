@@ -26,6 +26,10 @@ export type BranchEffect =
    * the starting satiety (D-379).
    */
   | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Adds `amount` to the chance, for each rank, that a finished cooking makes one portion more, with
+   * „Dodatkowa porcja” (D-1026); the cooking draws it, and a portion with no room is lost.
+   */
   | {
       kind:
         | "gatherChance"
@@ -35,7 +39,8 @@ export type BranchEffect =
         | "reduction"
         | "healing"
         | "healthRegain"
-        | "bindingBlows";
+        | "bindingBlows"
+        | "extraPortion";
       amount: number;
     }
   /**
@@ -103,6 +108,11 @@ export type BranchEffect =
   | { kind: "cleanFlame" | "scout" | "firstStrike" }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
   | { kind: "cleanFlint" }
+  /**
+   * Lets one cooking start within 60 game minutes after the campfire went out, the try on the embers of
+   * the campfire (D-1024, D-1026).
+   */
+  | { kind: "embers" }
   | { kind: "action"; action: ActionId }
   /** Opens a condition of the program to the character that bought the branch (D-119, D-120). */
   | { kind: "condition"; condition: keyof typeof CONDITIONS };

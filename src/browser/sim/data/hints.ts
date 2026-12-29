@@ -535,12 +535,7 @@ export const HINTS = {
   // The windows of the archetypes met on a map stand in the order of the archetypes (D-1019), and before
   // the step of the discovery that falls on the same meeting.
   cookWindow: archetypeWindow("cook", "Od teraz możesz grać też kucharzem.", [
-    [
-      { text: "Tylko on", role: "strong" },
-      {
-        text: " będzie gotował. Potrawy dojdą w jednej z następnych zmian gry.",
-      },
-    ],
+    [{ text: "Tylko on", role: "strong" }, { text: " gotuje." }],
     [
       { text: "Nie rzuca czarów", role: "strong" },
       {

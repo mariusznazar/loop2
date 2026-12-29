@@ -3,7 +3,8 @@
  * furnace (D-416, D-487): where each comes from and its base values, both computed from the game's data
  * and never from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is
  * a resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the
- * pieces of its recipe where it has one, and from a beaten attack of each creature whose loot holds it;
+ * pieces of its recipe where it has one, from „Ugotuj” on a burning campfire with the pieces of its dish
+ * where it is a dish (D-1023), and from a beaten attack of each creature whose loot holds it;
  * a recipe that names the furnace says that the thing is made at a burning one (D-994). The campfire
  * comes from „Wytwórz — ognisko” with its price; the furnace stands on its map and is made of nothing,
  * so it has base values alone. The names of actions, items and creatures in these lines come from the
@@ -77,11 +78,17 @@ export function itemOrigins(id: ItemId): string[] {
     lines.push(`${ORIGIN_LEAD}${verbs} z kafelków mapy`);
   }
   const price = priceText(actionPrice("craft", {}, id));
-  const { recipe }: ItemDef = ITEMS[id];
+  const { recipe, dish }: ItemDef = ITEMS[id];
   if (recipe !== undefined && price !== null) {
     const place = recipe.workplace === "furnace" ? " przy płonącym piecu" : "";
     lines.push(`${ORIGIN_LEAD}${ACTIONS.craft.label} (${price})${place}`);
   }
+  // A dish is cooked of its pieces on a burning campfire of the tile (D-1023, D-1024).
+  const cooked = priceText(actionPrice("cookDish", {}, id));
+  if (dish !== undefined && cooked !== null)
+    lines.push(
+      `${ORIGIN_LEAD}${ACTIONS.cookDish.label} (${cooked}) przy płonącym ognisku`,
+    );
   const creatures = (Object.values(CREATURES) as CreatureDef[]).filter(
     (creature) => creature.loot.some((entry) => entry.item === id),
   );
@@ -119,6 +126,20 @@ function useParts(row: ItemDef): string[] {
   if (row.carries !== undefined)
     parts.push(`+${counted(row.carries.pieces, PLACES)} w plecaku`);
   return parts;
+}
+
+/**
+ * The parts of the base values of a dish: how long it works and the one need it slows, by how much, each a
+ * number its row holds (D-1023). An item that is no dish has none.
+ */
+function dishParts(row: ItemDef): string[] {
+  if (row.dish === undefined) return [];
+  const { need, percent, minutes } = row.dish.slows;
+  const slowed = need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
+  return [
+    `działa ${withUnit(minutes, "min")}`,
+    `zwalnia ${slowed} o ${withUnit(percent, "%")}`,
+  ];
 }
 
 /** The parts of the base values of the item as a weapon, clothing, a shield, armour, a tool or a lamp, and what its wear gets back. */
@@ -182,7 +203,7 @@ function gearParts(row: ItemDef): string[] {
  */
 export function itemBaseValues(id: ItemId): string | null {
   const row: ItemDef = ITEMS[id];
-  const parts = [...useParts(row), ...gearParts(row)];
+  const parts = [...useParts(row), ...dishParts(row), ...gearParts(row)];
   if (row.recipe !== undefined)
     parts.push(`wytwarzanie ${withUnit(row.recipe.minutes, "min")}`);
   return parts.length === 0 ? null : `${BASE_VALUES_LEAD}${parts.join(" · ")}`;

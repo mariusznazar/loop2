@@ -76,6 +76,9 @@ function oneShort(game) {
   );
 }
 
+/** The embers of a campfire that burns: none, and the try on them unused. */
+const UNUSED = { emberMinutesLeft: 0, embersUsed: false };
+
 /** A tile that is not the character's, for a campfire burning away from it. */
 function otherTile(run) {
   return run.tiles.find((tile) => !sameHex(tile.at, run.character.at)).at;
@@ -90,7 +93,7 @@ test("a map run with a streak of 479 completes at the end of the next game minut
   const at = otherTile(before.run);
   const state = {
     ...before,
-    run: { ...before.run, campfires: [{ at, minutesLeft: 10 }] },
+    run: { ...before.run, campfires: [{ at, ...UNUSED, minutesLeft: 10 }] },
   };
   const result = advanceMinutes(state, 5);
   const run = result.state.run;
@@ -100,7 +103,7 @@ test("a map run with a streak of 479 completes at the end of the next game minut
   assert.equal(run.death, null);
   assert.deepEqual(
     run.campfires,
-    [{ at, minutesLeft: 9 }],
+    [{ at, ...UNUSED, minutesLeft: 9 }],
     "burning took its minute",
   );
   assert.deepEqual(

@@ -35,6 +35,14 @@ export const CAMP_ACTIONS = {
   craft: {
     description: "Wytwarza przedmiot z rzeczy w skrzynce według jego przepisu.",
   },
+  cookDish: {
+    description:
+      "Gotuje jedną porcję potrawy przy ognisku w obozie ze składników ze skrzynki; potrawa trafia do skrzynki.",
+  },
+  cookPot: {
+    description:
+      "Gotuje trzy porcje potrawy w dużym garnku przy ognisku w obozie ze składników ze skrzynki; porcje trafiają do skrzynki.",
+  },
 } as const satisfies Partial<Record<ActionId, CampAction>>;
 
 /**
@@ -55,6 +63,7 @@ export const CAMP_CONDITIONS = {
       "Porównuje z liczbą, ile minut popali się jeszcze ognisko w obozie.",
     max: 1440,
   },
+  dishBelow: {},
 } as const satisfies Partial<Record<keyof typeof CONDITIONS, CampCondition>>;
 
 /** The label of a group of conditions of a camp program, where it is another than on a map. */

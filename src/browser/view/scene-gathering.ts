@@ -48,7 +48,8 @@ export function propSide(
  * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
  * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well;
  * lighting with the lantern, „Rozpal latarenką — ognisko”, which takes its sticks from it too; the
- * four „Zaklnij”, each of which takes a wolf's fang; taking a campfire apart, „Rozbierz — ognisko”,
+ * two cookings, „Ugotuj” and „Ugotuj garnek”, which take their pieces and put their portions into it;
+ * the four „Zaklnij”, each of which takes a wolf's fang; taking a campfire apart, „Rozbierz — ognisko”,
  * D-367, which puts sticks into it; lighting, feeding and rekindling the furnace; and „Przekuj”, which
  * takes a weapon and puts ore into it).
  */
@@ -57,6 +58,8 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
   "lightCampfire",
   "flintCampfire",
   "lanternCampfire",
+  "cookDish",
+  "cookPot",
   "lightItem",
   "flintItem",
   "feedCampfire",

@@ -9,6 +9,7 @@ import {
   type UnitForms,
 } from "./branch-effects.js";
 import { BRANCHES_OF_EXTRACTION } from "./branches-of-extraction.js";
+import { BRANCHES_OF_COOKING } from "./branches-of-cooking.js";
 import { BRANCHES_OF_FURNACE } from "./branches-of-furnace.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
 import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
@@ -230,6 +231,13 @@ const skills = {
     thresholds: [5, 15, 30, 55, 90],
   },
   enchanting: ENCHANTING_SKILL,
+  // The cook's alone, after the trees of the mage and the craftsman (D-1026). Every finished cooking
+  // grows it, whatever its portions.
+  cooking: {
+    name: "Gotowanie",
+    grownBy: [{ action: "cookDish" }, { action: "cookPot" }],
+    thresholds: [3, 8, 15, 25, 40, 60, 85, 115],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;
@@ -757,6 +765,8 @@ export const BRANCHES = {
     effect: { kind: "slowedDamage", actions: ["spark"], amount: 3 },
   },
   ...ENCHANTING_BRANCHES,
+  // The branches of the cook's tree, after the enchanting, which the mage alone holds (D-1026).
+  ...BRANCHES_OF_COOKING,
 } as const satisfies Record<string, BranchDef>;
 
 export type BranchId = keyof typeof BRANCHES;

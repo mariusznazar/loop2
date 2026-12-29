@@ -74,6 +74,7 @@ function atCamp(entry = LEFT) {
             seed: 1,
             pieceRandom: 11,
             flintRandom: 13,
+            dish: null,
             current: { action: FEED, minutes: 5, minutesLeft: 4 },
             stop: null,
           },

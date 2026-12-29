@@ -28,6 +28,14 @@ const lightable = Object.keys(ITEMS).find((id) => ITEMS[id].lightable);
 /** A program with no rules: the character waits on its tile every minute. */
 const IDLE = programFromRules();
 
+/** A campfire on the tile `at`, with the minutes of its embers and whether they were used (D-1024). */
+const fire = (at, minutesLeft, emberMinutesLeft = 0, embersUsed = false) => ({
+  at,
+  minutesLeft,
+  emberMinutesLeft,
+  embersUsed,
+});
+
 const body = (temperature, satiety, health) => ({
   temperature,
   satiety,
@@ -83,32 +91,32 @@ test("a campfire with 60 minutes on the character's tile warms in exactly 60 min
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   const start = handMade({
     body: body(5, 100, 100),
-    campfires: [{ at: entrance, minutesLeft: 60 }],
+    campfires: [fire(entrance, 60)],
   });
   const at1 = after(start, 1);
   assert.equal(at1.body.temperature, 5.476);
-  assert.deepEqual(at1.campfires, [{ at: entrance, minutesLeft: 59 }]);
+  assert.deepEqual(at1.campfires, [fire(entrance, 59)]);
 
   const at59 = after(at1, 58);
   assert.equal(at59.body.temperature, 33.084);
-  assert.deepEqual(at59.campfires, [{ at: entrance, minutesLeft: 1 }]);
+  assert.deepEqual(at59.campfires, [fire(entrance, 1)]);
 
   const at60 = after(at59, 1);
   assert.equal(at60.body.temperature, 33.56, "minute 60 is warmed");
   assert.deepEqual(
     at60.campfires,
-    [{ at: entrance, minutesLeft: 0 }],
-    "extinguished, still on its tile",
+    [fire(entrance, 0, 60)],
+    "extinguished, still on its tile, with its embers",
   );
 
   const at61 = after(at60, 1);
   assert.equal(at61.body.temperature, 33.536, "minute 61 only cools");
-  assert.deepEqual(at61.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(at61.campfires, [fire(entrance, 0, 59)]);
 });
 
 test("a character at a burning campfire stays at 37.0 °C", () => {
   // decision: D-59 "Warming raises a character's body temperature up to its starting body temperature"
-  let run = handMade({ campfires: [{ at: entrance, minutesLeft: 60 }] });
+  let run = handMade({ campfires: [fire(entrance, 60)] });
   for (let minute = 1; minute <= 60; minute += 1) {
     run = after(run, 1);
     assert.equal(run.body.temperature, 37, `minute ${minute}`);
@@ -120,7 +128,7 @@ test("the cap of 37.0 °C applies to the warmth of a campfire and a stick togeth
   // decision: D-59 "Warming raises a character's body temperature up to its starting body temperature"
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   const both = {
-    campfires: [{ at: entrance, minutesLeft: 60 }],
+    campfires: [fire(entrance, 60)],
     burningItems: [{ item: lightable, at: entrance, minutesLeft: 3 }],
   };
   assert.equal(
@@ -160,13 +168,13 @@ test("a campfire and a stick on another tile do not warm, and burn down there", 
   const run = after(
     handMade({
       body: body(30, 100, 100),
-      campfires: [{ at: away, minutesLeft: 60 }],
+      campfires: [fire(away, 60)],
       burningItems: [{ item: lightable, at: away, minutesLeft: 3 }],
     }),
     1,
   );
   assert.equal(run.body.temperature, 29.976);
-  assert.deepEqual(run.campfires, [{ at: away, minutesLeft: 59 }]);
+  assert.deepEqual(run.campfires, [fire(away, 59)]);
   assert.deepEqual(run.burningItems, [
     { item: lightable, at: away, minutesLeft: 2 },
   ]);
@@ -290,7 +298,7 @@ test("in the minute of death nothing burns down and no tile renews", () => {
   const start = setStock(
     handMade({
       body: body(30, 100, 10.5),
-      campfires: [{ at: away, minutesLeft: 60 }],
+      campfires: [fire(away, 60)],
       burningItems: [{ item: lightable, at: away, minutesLeft: 40 }],
     }),
     withStick[0],
@@ -299,7 +307,7 @@ test("in the minute of death nothing burns down and no tile renews", () => {
   );
   const at29 = after(start, 29);
   assert.equal(at29.death, null);
-  assert.deepEqual(at29.campfires, [{ at: away, minutesLeft: 31 }]);
+  assert.deepEqual(at29.campfires, [fire(away, 31)]);
   assert.deepEqual(at29.burningItems, [
     { item: lightable, at: away, minutesLeft: 11 },
   ]);
@@ -340,10 +348,7 @@ test("the one-minute step changes no campfire, burning item or tile passed to it
   const run = setStock(
     handMade({
       minute: 29,
-      campfires: [
-        { at: entrance, minutesLeft: 5 },
-        { at: neighbour(), minutesLeft: 0 },
-      ],
+      campfires: [fire(entrance, 5), fire(neighbour(), 0)],
       burningItems: [{ item: lightable, at: entrance, minutesLeft: 1 }],
       current: {
         activity: { kind: "wait" },
@@ -359,10 +364,7 @@ test("the one-minute step changes no campfire, burning item or tile passed to it
   const copy = structuredClone(run);
   const next = stepMinute(deepFreeze(run), forest, IDLE).run;
   assert.deepEqual(run, copy);
-  assert.deepEqual(next.campfires, [
-    { at: entrance, minutesLeft: 4 },
-    { at: neighbour(), minutesLeft: 0 },
-  ]);
+  assert.deepEqual(next.campfires, [fire(entrance, 4), fire(neighbour(), 0)]);
   assert.deepEqual(next.burningItems, []);
   assert.equal(next.tiles[withStick[0]].stock[stick], 11);
 });

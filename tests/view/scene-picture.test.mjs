@@ -478,7 +478,8 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil”, „Wyrzuć” and „Skrzesaj”, the
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
   // the hatchet for „Naostrz” and the tunic for „Załataj” and „Zaklnij ciepłem”, the club for the other three
-  // „Zaklnij”, „Dołóż do pieca” takes the stick and „Przekuj” the sword; „Przywołaj” takes the berry as the food it brings (a resource, not an item); the words of the
+  // „Zaklnij”, „Dołóż do pieca” takes the stick and „Przekuj” the sword; „Przywołaj” takes the berry as the food it brings (a resource, not an item); „Ugotuj” and
+  // „Ugotuj garnek” take the soup, a dish the cook cooks; the words of the
   // badge read the target of every action that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
@@ -486,6 +487,8 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     feedCampfire: "stick",
     drop: "stick",
     eat: "berry",
+    cookDish: "berrySoup",
+    cookPot: "berrySoup",
     craft: "bandage",
     tend: "bandage",
     pressure: "bandage",
