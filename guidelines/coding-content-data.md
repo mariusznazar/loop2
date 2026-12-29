@@ -61,6 +61,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/movement-legs.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
 | `src/browser/sim/data/movements-branches.ts` | copy | — |
+| `src/browser/sim/data/movements-cooking.ts` | copy | — |
 | `src/browser/sim/data/movements-doings.ts` | copy | — |
 | `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |

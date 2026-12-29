@@ -188,4 +188,14 @@ export const DOING_THINGS = {
     straight: { cell: 0, grip: { x: 3, y: 0 } },
     slanted: { cell: 1, grip: { x: 2, y: 4 } },
   },
+  cookingPot: {
+    picture: { file: "held-pot.png", width: 15, height: 13, frames: 1 },
+    straight: { cell: 0, grip: { x: 7, y: 0 } },
+    slanted: { cell: 0, grip: { x: 7, y: 0 } },
+  },
+  ladle: {
+    picture: { file: "held-ladle.png", width: 13, height: 15, frames: 2 },
+    straight: { cell: 0, grip: { x: 6, y: 2 } },
+    slanted: { cell: 1, grip: { x: 3, y: 2 } },
+  },
 } as const satisfies Things;
