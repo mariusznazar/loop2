@@ -26,9 +26,8 @@ import {
 } from "../sim/data/hints.js";
 import { markHintShown, restoreHints, standingSteps } from "../sim/hints.js";
 import type { GameState } from "../sim/types.js";
-import { inCamp } from "./character-status.js";
 import type { Screen } from "./screen-address.js";
-import { firstPick } from "./send-lines.js";
+import { firstPick, takesPick } from "./send-lines.js";
 import type { StateStore } from "./state-store.js";
 import {
   mapRunGoesOn,
@@ -277,8 +276,9 @@ type Place = {
 /**
  * Whether the steps of the first visit of `screen` can stand at the visit of `place` (D-520). Never
  * at the visit in which the hints were brought back, since an entry does not last and they return at
- * the next. On Siedziba and on Mapy a character is at the camp, as the card with „Wybierz mapę →” and
- * the pick of the card „Wyślij na wyprawę” need; on Postać the character the screen shows is. On Mapy
+ * the next. On Siedziba and on Mapy a character can be sent (`takesPick`), as the card with „Wybierz
+ * mapę →” and the pick of the card „Wyślij na wyprawę” need; on Postać the character the screen shows
+ * can, so a waiting character, at the camp too, lets none stand (D-447). On Mapy
  * only at a visit that began on the catalogue, and from the catalogue: they begin at the strip of a
  * region and go on at the page of a map that „Dalej” opens (D-521). `begun` says the path has begun.
  */
@@ -294,7 +294,7 @@ function visitLets(
     case "headquarters":
       return began.kind === "headquarters" && firstPick(state) !== null;
     case "character":
-      return began.kind === "character" && inCamp(state, began.characterId);
+      return began.kind === "character" && takesPick(state, began.characterId);
     case "maps":
       return (
         began.kind === "maps" &&

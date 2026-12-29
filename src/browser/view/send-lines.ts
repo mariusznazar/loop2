@@ -28,11 +28,12 @@ export const EMPTY_TEAM_SENTENCE =
   "Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.";
 
 /**
- * Whether the character takes a pick in the card: neither in an earning loop nor the character of the
- * manual map run, whether that run goes on, waits in a pause or has ended (D-329, D-55). Pure.
+ * Whether the character can be sent, so takes a pick in the card: neither in an earning loop, one that
+ * waits included though its character is at the camp, nor the character of the manual map run, whether
+ * that run goes on, waits in a pause or has ended (D-329, D-55). Pure.
  */
 export function takesPick(state: GameState, characterId: CharacterId): boolean {
-  return inCamp(state, characterId);
+  return state.loops[characterId] === undefined && inCamp(state, characterId);
 }
 
 /**

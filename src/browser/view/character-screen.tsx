@@ -5,7 +5,8 @@
  * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
  * (D-447), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
- * camp, „Zatrzymaj” in an earning loop, none in a manual map run, and at its bottom, across the card, the two
+ * camp, „Zatrzymaj” in an earning loop, one that waits at the camp included, none in a manual map run, and at
+ * its bottom, across the card, the two
  * lists of the programs assigned to the character (`character-programs.tsx`, D-170). Under the card stand the bar of tabs
  * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
  * counter (D-446, D-199, D-276), and under the bar the content of the tab chosen, directly, with no card and no
@@ -143,7 +144,7 @@ type HeaderProps = CharacterProgramsActs & {
  * up, the archetype's icon and name, and after „ · ” and the dot „●” the line of what the character does
  * (D-447) — then the line of a stop under it, where the character stopped an earning loop (D-245), and the
  * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
- * at the camp, „Zatrzymaj” in an earning loop, none in a manual map run; under the facts, across the
+ * at the camp, „Zatrzymaj” in an earning loop, a waiting one included, none in a manual map run; under the facts, across the
  * card, in the phone layout. At the bottom, across the card, stand the lists of the two programs assigned to
  * the character. The dot stands in `positive` while the character is away from the camp
  * (D-447), and hides from a reader of the screen, since the line names the state.

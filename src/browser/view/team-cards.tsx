@@ -61,8 +61,9 @@ type PartProps = {
  * What the character does, under its name (D-447, D-244, D-245): the dot „●” and the line — the camp line
  * of `campLine` for a character in the camp („W obozie”, followed by the action under way, the thing being
  * made, the reason the work stands, or hunger alone), „Przejście: …” or the line of its earning loop — with
- * „Zatrzymaj” under the line of an earning loop. The dot stands in `positive` while the character is not
- * in the camp, and hides from a reader of the screen, since the line names the state.
+ * „Zatrzymaj” under the line of an earning loop. A character whose loop waits is in the camp and has both:
+ * the line of the loop and, under it and „Zatrzymaj”, the camp line. The dot stands in `positive` while
+ * the character is not in the camp, and hides from a reader of the screen, since the line names the state.
  */
 function CardStatus({
   character,
@@ -73,6 +74,10 @@ function CardStatus({
   const stop = useRef<HTMLButtonElement>(null);
   const status = statusLine(state, character.id);
   const loop = state.loops[character.id];
+  const stateLine =
+    status === null ? null : <p className="team-member-state">{status}</p>;
+  // A waiting character has both lines: the loop's beside the dot, the camp's under the button.
+  const campLineUnderLoop = loop !== undefined;
   const stoppedPractice =
     loop === undefined ? state.stoppedLoops[character.id] : undefined;
   return (
@@ -81,7 +86,7 @@ function CardStatus({
         <span className="team-member-dot" aria-hidden="true">
           ●
         </span>
-        {status === null ? null : <p className="team-member-state">{status}</p>}
+        {campLineUnderLoop ? null : stateLine}
         {loop === undefined ? null : (
           <p className="team-member-loop">{loopLine(loop)}</p>
         )}
@@ -100,6 +105,7 @@ function CardStatus({
           }}
         />
       )}
+      {campLineUnderLoop ? stateLine : null}
       {stoppedPractice === undefined ? null : (
         <p className="team-member-stopped">
           {stoppedLoopLine(stoppedPractice)}
@@ -150,7 +156,7 @@ function CardReport({
  * The foot of the card, the button that fits the state of the character (D-447, D-330, D-280): the main
  * link „Wybierz mapę →” to the screen Mapy at a character in the camp, also after a stop, and the plain
  * link „Podejrzyj wyprawę” to the screen of the map run at the character of a manual map run; at a
- * character in an earning loop the card has no foot. Both are links in the look of a button, with a
+ * character in an earning loop, a waiting one in the camp too, the card has no foot. Both are links in the look of a button, with a
  * button's height.
  */
 function CardFoot({
