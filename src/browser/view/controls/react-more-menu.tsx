@@ -3,9 +3,10 @@
  * for a reader of the screen; it says by `aria-expanded` whether the menu stands open. The menu holds
  * the actions and the lines of text the screen gives it, in their order. It opens on a click and from
  * the keyboard and closes on Escape, on a click outside it, on a second click on „⋯” and on the pick of
- * an action; a press on a hint of the tutorial is no click outside it (D-1130); focus goes as the menu „Konto” gives it (D-285). An action that stands off may say why in
- * a line right after it, which describes it, and focus it held passes to „⋯”. `tests/view/shared-controls.test.mjs`
- * holds each case of it. Nothing here runs when the module is imported.
+ * an action; a press on a hint of the tutorial is no click outside it (D-1130); focus goes as the menu
+ * „Konto” gives it (D-285). An action that stands off may say why in a line right after it, which
+ * describes it, and focus it held passes to „⋯”. `tests/view/shared-controls.test.mjs` holds each case
+ * of it. Nothing here runs when the module is imported.
  */
 import {
   Fragment,
