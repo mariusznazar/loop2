@@ -1,0 +1,122 @@
+heavy: start after 0 s
+=== X1 conflict sentence only without a notice: exit 0, 0 failing, 16 s
+=== X2 carried game after a conflict loses its notice: exit 0, 0 failing, 13 s
+=== X3 carried game after a conflict not saved at once: exit 1, 1 failing, 16 s
+    not ok 97 - a save after a conflict, loaded refused, carries the mark
+=== X4 carried start not marked: exit 1, 8 failing, 13 s
+    not ok 50 - a kept state that does not load whole takes no save for its own: the server's save wins
+    not ok 86 - the page's sentence above the first screen leaves at the first change of screen, and the notice of a carried game stays through the screens until it is closed
+    not ok 93 - a save sent at once after a load refused as version carries the mark
+    not ok 94 - a save sent at once after a load refused as archetype carries the mark
+    not ok 95 - a save sent at once after a load refused as shape carries the mark
+    not ok 96 - the retry after a failed save carries the mark too
+=== T1 position rename source: exit 1, 1 failing, 1 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+=== T2 counts of one item overwritten: exit 1, 1 failing, 2 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+=== T3 gone key without prefix: exit 0, 0 failing, 2 s
+=== T4 bring read from take: exit 1, 3 failing, 1 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+    not ok 31 - a program that cannot be kept is lost by its name and the others stay
+    not ok 47 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+=== T5 take read from bring: exit 1, 5 failing, 1 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+    not ok 31 - a program that cannot be kept is lost by its name and the others stay
+    not ok 42 - a stored gone action passes unchanged, and two gone positions of different names stay two
+    not ok 47 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 98 - numbers at the edge of the safe integers are carried, a sum stopping at the largest
+=== T6 positions reversed: exit 1, 3 failing, 1 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+    not ok 42 - a stored gone action passes unchanged, and two gone positions of different names stay two
+    not ok 47 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+=== T7 stored gone position not passed: exit 1, 43 failing, 1 s
+    not ok 30 - a gone trip position keeps its count, and two of one name in a list become one with the counts added
+    not ok 42 - a stored gone action passes unchanged, and two gone positions of different names stay two
+    not ok 47 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 48 - the same rule of making a club is named only in a document from before version 27
+    not ok 69 - a run going on whose backpack cannot be read is named, and its gear still comes back
+    not ok 72 - a death not settled spends the last use and gives the gear back, and with none left takes it, naming nothing
+=== W1 waiting not read: exit 1, 23 failing, 1 s
+    not ok 6 - a loop's practice waiting and its run going on are summed, stopped at the largest safe integer
+    not ok 7 - a loop's run that ended adds none of its practice
+    not ok 23 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 43 - a character both on the manual run and in a loop takes its loop's gear, and the run's goes to the chest
+    not ok 44 - an outing whose gear and wear cannot be read leaves the character's own, and an unread backpack is named
+    not ok 58 - a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays
+=== W2 waiting loop practice dropped: exit 1, 2 failing, 1 s
+    not ok 148 - a waiting loop keeps the gear of its character and pays its practice once
+    not ok 149 - a waiting loop with a missing or damaged wait is named as unread and still paid
+=== W3 running loop practice dropped: exit 1, 18 failing, 1 s
+    not ok 23 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 43 - a character both on the manual run and in a loop takes its loop's gear, and the run's goes to the chest
+    not ok 44 - an outing whose gear and wear cannot be read leaves the character's own, and an unread backpack is named
+    not ok 58 - a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays
+    not ok 74 - numbers at the edge of the safe integers are carried, a sum stopping at the largest
+    not ok 89 - the document of version 27 keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark
+=== W4 closing pays no waiting: exit 1, 20 failing, 1 s
+    not ok 23 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 43 - a character both on the manual run and in a loop takes its loop's gear, and the run's goes to the chest
+    not ok 44 - an outing whose gear and wear cannot be read leaves the character's own, and an unread backpack is named
+    not ok 58 - a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays
+    not ok 74 - numbers at the edge of the safe integers are carried, a sum stopping at the largest
+    not ok 89 - the document of version 27 keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark
+=== W5 waiting loop skipped by closing: exit 1, 2 failing, 1 s
+    not ok 148 - a waiting loop keeps the gear of its character and pays its practice once
+    not ok 149 - a waiting loop with a missing or damaged wait is named as unread and still paid
+=== W6 two keys of one skill not summed: exit 0, 0 failing, 1 s
+=== W7 waiting and run practice not summed: exit 1, 19 failing, 2 s
+    not ok 6 - a loop's practice waiting and its run going on are summed, stopped at the largest safe integer
+    not ok 23 - the full document of the current version, carried, keeps the characters and the programs and reports the outing ended
+    not ok 43 - a character both on the manual run and in a loop takes its loop's gear, and the run's goes to the chest
+    not ok 44 - an outing whose gear and wear cannot be read leaves the character's own, and an unread backpack is named
+    not ok 58 - a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays
+    not ok 74 - numbers at the edge of the safe integers are carried, a sum stopping at the largest
+=== R1 target rename: exit 1, 4 failing, 2 s
+    not ok 24 - an action the check refuses is named as the player reads it, by today's words and former names
+    not ok 25 - a condition the check refuses is named with its label, its number and its target
+    not ok 26 - an element renamed in the data, its target included, is translated and works on
+    not ok 27 - a condition whose successor names a direction is carried in that direction, its own direction turned with it
+=== R2 kind rename: exit 1, 7 failing, 2 s
+    not ok 24 - an action the check refuses is named as the player reads it, by today's words and former names
+    not ok 25 - a condition the check refuses is named with its label, its number and its target
+    not ok 26 - an element renamed in the data, its target included, is translated and works on
+    not ok 27 - a condition whose successor names a direction is carried in that direction, its own direction turned with it
+    not ok 29 - a list whose connective is gone becomes one gone part, a part of a list its own, and a stored gone part passes
+    not ok 43 - a removed condition with a target keeps the target in its name
+=== R3 connective rename: exit 1, 1 failing, 2 s
+    not ok 29 - a list whose connective is gone becomes one gone part, a part of a list its own, and a stored gone part passes
+=== S1 programs source: exit 0, 0 failing, 2 s
+=== S2 team source: exit 1, 3 failing, 2 s
+    not ok 210 - made-up former names: a removed item is named as lost with its count
+    not ok 211 - made-up former names: an item that became today's item adds its count to it
+    not ok 212 - made-up former names: two items merged into one at the bound stop at it and load
+=== S3 beside outings source: exit 0, 0 failing, 2 s
+=== S4 outings source: exit 0, 0 failing, 2 s
+=== S5 understanding source: exit 0, 0 failing, 2 s
+=== S6 opened maps source: exit 0, 0 failing, 2 s
+=== S7 camp source: exit 0, 0 failing, 2 s
+=== S8 trees source: exit 0, 0 failing, 2 s
+=== C1 owner place source: exit 0, 0 failing, 2 s
+=== C2 closing reader source: exit 0, 0 failing, 2 s
+=== O1 outing gear source: exit 0, 0 failing, 2 s
+=== O2 waiting practice source: exit 0, 0 failing, 2 s
+=== O3 run practice source: exit 0, 0 failing, 2 s
+=== O4 copy program source: exit 0, 0 failing, 2 s
+=== O5 copy base source: exit 0, 0 failing, 2 s
+=== O6 loop gear source: exit 0, 0 failing, 2 s
+=== O7 manual gear source: exit 0, 0 failing, 2 s
+=== M1 archetype rename: exit 0, 0 failing, 2 s
+=== M2 skill key rename: exit 1, 1 failing, 2 s
+    not ok 102 - two keys of one skill keep the one under today's identifier and name the other as lost
+=== M3 branch key rename: exit 1, 1 failing, 3 s
+    not ok 103 - two keys of one branch keep the rank under today's identifier, whichever key comes first
+=== M4 completed map rename: exit 0, 0 failing, 2 s
+=== M5 piece kind rename: exit 0, 0 failing, 2 s
+=== M6 gear item rename: exit 0, 0 failing, 2 s
+=== M7 chest count rename: exit 1, 4 failing, 2 s
+    not ok 115 - counts of an item under two identifiers add up, and an unknown item is lost and named
+    not ok 210 - made-up former names: a removed item is named as lost with its count
+    not ok 211 - made-up former names: an item that became today's item adds its count to it
+    not ok 212 - made-up former names: two items merged into one at the bound stop at it and load
+=== M8 chest piece source: exit 0, 0 failing, 2 s
+=== M9 gear piece source: exit 0, 0 failing, 2 s

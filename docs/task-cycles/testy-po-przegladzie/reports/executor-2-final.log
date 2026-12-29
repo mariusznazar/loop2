@@ -1,0 +1,39 @@
+heavy: place 1 in line, 3 running, 13.3 GB free
+heavy: start after 110 s
+=== tests/sim/carried-save.test.mjs
+exit 0
+ℹ tests 55
+ℹ pass 55
+ℹ fail 0
+ℹ skipped 0
+=== tests/sim/carried-programs.test.mjs
+exit 0
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+ℹ skipped 0
+=== tests/sim/carried-team.test.mjs
+exit 0
+ℹ tests 30
+ℹ pass 30
+ℹ fail 0
+ℹ skipped 0
+=== tests/view/page-saved-game.test.mjs
+exit 0
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+ℹ skipped 0
+Checking formatting...
+[[33mwarn[39m] tests/sim/carried-save.test.mjs
+[[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+prettier exit 1
+eslint exit 0
+tests/quality/test_quality_invariants.py:118: the quotation stands in no binding sentence of `D-433`
+tests/sim/carried-save.test.mjs:893: the quotation does not begin a sentence of `D-546`
+tests/sim/carried-team.test.mjs:145: the quotation does not begin a sentence of `D-206`
+tests/view/page-saved-game.test.mjs:1167: the quotation does not begin a sentence of `D-206`
+foundations/invariants.md:972: `account-email-via-outsider` reads `test` and no test cites it: no file git tracks whose name does not end in `.md` holds a line `invariant: account-email-via-outsider`
+foundations/invariants.md:408: listed: `eslint-source-rules` reads `test` and its sentence is changed by this change, while no file citing it changed (tests/quality/test_quality_invariants.py, tests/quality/test_source_tool_scope.py): name it in the request, saying what the sentence now says
+5 errors
+foundation exit 1

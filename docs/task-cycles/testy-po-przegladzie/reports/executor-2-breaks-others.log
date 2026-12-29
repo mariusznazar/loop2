@@ -1,0 +1,5 @@
+heavy: start after 0 s
+=== X1 conflict sentence only without a notice: exit 0, 0 failing, 10 s
+=== X2 carried game after a conflict loses its notice: exit 0, 0 failing, 9 s
+=== T3 gone key without prefix: exit 0, 0 failing, 83 s
+=== W6 two keys of one skill not summed: exit 0, 0 failing, 64 s
