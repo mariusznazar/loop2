@@ -186,7 +186,8 @@ pełnego dokumentu bez każdego z jego miejsc, robi się raz, dla bieżącej wer
 starszej wersji sprawdza te same pola, ale czyta dokument tylko bez tych miejsc, na
 które czytnik w ogóle patrzy (`tests/sim/carried-reading.mjs`), a pole przenoszone
 kończy na pierwszym miejscu, które zmienia wynik; pozostałe miejsca wyjmuje po wiele
-naraz i pilnuje tylko, że czytnik nie rzuca błędem. Nie kopiuj do niego pełnego
+naraz, nigdy dwóch miejsc jednego pola razem, i pilnuje tylko, że czytnik nie rzuca
+błędem. Nie wykryje więc błędu, który znika, gdy obok brakuje też innego pola. Nie kopiuj do niego pełnego
 przejścia: czas testów rósłby z każdą wersją. Każdą wartość w każdym miejscu
 dokumentu sprawdzają pliki `tests/sim/carried-sweep-<część>.test.mjs`, na które
 dzieli je `tests/sim/carried-sweep-fixture.mjs`. Nazwy elementów usuniętych albo

@@ -400,7 +400,6 @@ export function checkFieldsOfVersion(frozen, testFile) {
   }));
   const own = new Set(placesIn(frozen).map((path) => fieldOf(frozen, path)));
   const changing = new Set();
-  const held = new Set();
   for (const document of [frozen, ...beside]) {
     const { answer, looksAt } = watchedCarrying(document);
     const later = [];
@@ -408,15 +407,12 @@ export function checkFieldsOfVersion(frozen, testFile) {
       // A place the reader never looked at changes nothing; `observed` shows it at every place.
       if (!looksAt(holderOf(document, path), path.at(-1))) continue;
       const name = fieldOf(document, path);
-      // One place that changes the outcome settles its field; the others can only make it throw.
+      // One place that changes the outcome settles its field. The others are taken out many at a
+      // time, for a throw alone.
       if (changing.has(name) || !own.has(name)) later.push(path);
       else if (changesWithout(document, path, answer)) changing.add(name);
     }
-    carriesWithoutEach(
-      document,
-      later.filter(firstHeld(document, held)),
-      (path) => fieldOf(document, path),
-    );
+    carriesWithoutEach(document, later, (path) => fieldOf(document, path));
   }
   assert.deepEqual(
     [...own].filter(
@@ -424,16 +420,4 @@ export function checkFieldsOfVersion(frozen, testFile) {
     ),
     [],
   );
-}
-
-/** Tells the places of `document` whose part of the game no document of `held` before it held the same. */
-function firstHeld(document, held) {
-  const texts = Object.entries(document.game).map(([part, value]) => {
-    const text = JSON.stringify([part, value]);
-    const seen = held.has(text);
-    held.add(text);
-    return [part, seen];
-  });
-  const seenBefore = new Map(texts);
-  return ([, part]) => part === undefined || !seenBefore.get(part);
 }

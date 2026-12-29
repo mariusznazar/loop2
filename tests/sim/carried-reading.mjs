@@ -78,6 +78,7 @@ function watched(document) {
 
 /** What the carrying of `document` gives, and whether it looked at the key `key` of a `holder` in it. */
 export function watchedCarrying(document) {
+  const text = JSON.stringify(document);
   const { document: behind, looksAt } = watched(document);
   const answer = carry(behind);
   // The comparison walks the whole answer, so a value of the document handed on counts as looked at.
@@ -85,13 +86,36 @@ export function watchedCarrying(document) {
     isDeepStrictEqual(answer, carry(document)),
     "precondition: a watched document is carried as the document itself",
   );
+  // A document without some places shares the rest with the whole one.
+  assert.equal(
+    JSON.stringify(document),
+    text,
+    "precondition: the reader writes nothing to its document",
+  );
   return { answer, looksAt };
 }
 
-/** A copy of `document` with each of `paths` taken out, none of which lies in another. */
+const shallowCopy = (value) =>
+  Array.isArray(value) ? value.slice() : { ...value };
+
+/**
+ * `document` with each of `paths` taken out, none of which lies in another. Only what leads to them is
+ * copied: the rest is the document's own, which the reader does not write to.
+ */
 export function withoutPlaces(document, paths) {
-  const copy = structuredClone(document);
-  const holders = paths.map((path) => holderOf(copy, path));
+  const copy = shallowCopy(document);
+  const copied = new Set();
+  const holders = paths.map((path) => {
+    let holder = copy;
+    for (const key of path.slice(0, -1)) {
+      if (!copied.has(holder[key])) {
+        holder[key] = shallowCopy(holder[key]);
+        copied.add(holder[key]);
+      }
+      holder = holder[key];
+    }
+    return holder;
+  });
   for (const [at, holder] of holders.entries()) {
     const key = paths[at].at(-1);
     if (Array.isArray(holder)) holder.splice(Number(key), 1);
@@ -100,27 +124,38 @@ export function withoutPlaces(document, paths) {
   return { copy, holders };
 }
 
-/** One place out of every holder of the depth of the first of `paths`, and the rest of them. */
-function oneOfEachHolder(paths) {
-  const taken = new Map();
+/**
+ * Places of the depth of the first of `paths`, no two of one holder or of one field, and the rest of
+ * them: the reader treats the same field of two holders alike, so two such absences together would
+ * most easily hide what each does alone.
+ */
+function oneOfEachHolderAndField(paths, nameOf) {
+  const taken = [];
+  const used = new Set();
   const rest = [];
   for (const path of paths) {
     const holder = JSON.stringify(path.slice(0, -1));
-    if (path.length !== paths[0].length || taken.has(holder)) rest.push(path);
-    else taken.set(holder, path);
+    const name = nameOf(path);
+    if (path.length !== paths[0].length || used.has(holder) || used.has(name))
+      rest.push(path);
+    else {
+      taken.push(path);
+      used.add(holder).add(name);
+    }
   }
-  return { taken: [...taken.values()], rest };
+  return { taken, rest };
 }
 
 /**
  * Fails with the places of `paths` whose absence makes the reader throw, a game its own load refuses
- * included. One carrying takes a place out of many holders at once: a place the reader still looked
- * at is done with, and one that another absence kept it from waits for a later carrying.
+ * included. One carrying takes the places of many fields out at once: a place the reader still looked
+ * at is done with, and one that another absence kept it from waits for a later carrying. What stays
+ * unseen is a throw at one place that the absence of another field, taken out beside it, prevents.
  */
 export function carriesWithoutEach(document, paths, nameOf) {
   let waiting = [...paths];
   while (waiting.length > 0) {
-    const { taken, rest } = oneOfEachHolder(waiting);
+    const { taken, rest } = oneOfEachHolderAndField(waiting, nameOf);
     const { copy, holders } = withoutPlaces(document, taken);
     const { document: behind, looksAt } = watched(copy);
     try {
