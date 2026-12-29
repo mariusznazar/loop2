@@ -59,6 +59,20 @@ test("made things and practice stand in the order of the data, each list after o
   );
 });
 
+// Catches a cooking counted as one thing made, or its portions written in the singular or left out of
+// the „zrobione” part, where the portions stand as the things made do.
+test("the portions of a cooking stand in „zrobione” as the things made do", () => {
+  // decision: D-1009 "A cooking counts in what that line says the character made by the portions it gave."
+  assert.equal(
+    textOf({ made: { berrySoup: 3 } }),
+    "W obozie: zrobione zupy jagodowe ×3",
+  );
+  assert.equal(
+    textOf({ made: { berrySoup: 1 } }),
+    "W obozie: zrobione zupy jagodowe ×1",
+  );
+});
+
 // Catches an empty part drawn, and the separator before the stops kept with nothing before them.
 test("an empty part is left out, and the stops stand first where nothing stands before them", () => {
   assert.equal(

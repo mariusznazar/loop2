@@ -87,6 +87,82 @@ test("a work that stands says why, and a character with no camp program and no f
   );
 });
 
+const soupAt140 = { item: "berrySoup", minutesLeft: 140 };
+
+// Catches a working dish left off the line, its word or minutes read from the wrong place, and the
+// dish set after „robi” or „praca stoi” where it belongs at its end.
+test("a working dish ends the line with its word and its minutes, after the action or the stop", () => {
+  // decision: D-447 "While a dish works on the character at the camp (D-1022), that line ends with the dish and its minutes, after what the character does or why its work stops, as „W obozie · robi: suszone jagody · zupa 140 min”, also where „W obozie” would stand alone."
+  assert.equal(
+    campLine(atCamp({ dish: soupAt140 }), 1),
+    "W obozie · zupa 140 min",
+  );
+  assert.equal(
+    campLine(
+      atCamp({
+        current: under({ kind: "craft", item: "driedBerry" }),
+        dish: soupAt140,
+      }),
+      1,
+    ),
+    "W obozie · robi: suszone jagody · zupa 140 min",
+  );
+  assert.equal(
+    campLine(
+      atCamp({
+        stop: { kind: "fire", noEnergy: false },
+        dish: soupAt140,
+      }),
+      1,
+    ),
+    "W obozie · praca stoi: ognisko zgasło · zupa 140 min",
+  );
+  assert.equal(
+    campLine(
+      atCamp({ stop: { kind: "hunger", cause: "noFood" }, dish: soupAt140 }),
+      1,
+    ),
+    "W obozie · głód · zupa 140 min",
+  );
+});
+
+// Catches a cooking under way named by its item's raw id, or by the „robi” words of a craft, instead of
+// the sentence its rule names, and the dish of a pot named by the wrong label.
+test("a cooking under way is named as its rule names it, with the working dish after it", () => {
+  // decision: D-447 "While a dish works on the character at the camp (D-1022), that line ends with the dish and its minutes, after what the character does or why its work stops, as „W obozie · robi: suszone jagody · zupa 140 min”, also where „W obozie” would stand alone."
+  assert.equal(
+    campLine(
+      atCamp({
+        current: under({ kind: "cookDish", item: "berrySoup" }),
+        dish: soupAt140,
+      }),
+      1,
+    ),
+    "W obozie · robi: Ugotuj — Zupa jagodowa · zupa 140 min",
+  );
+  assert.equal(
+    campLine(
+      atCamp({
+        current: under({ kind: "cookPot", item: "berrySoup" }),
+        dish: soupAt140,
+      }),
+      1,
+    ),
+    "W obozie · robi: Ugotuj garnek — Zupa jagodowa · zupa 140 min",
+  );
+});
+
+// Catches a line of the card that reads the dish of a camp where none works, and a status line that
+// does not follow the camp's line.
+test("with no dish working the line reads as before, and the status line of the card follows the camp", () => {
+  // decision: D-447 "While a dish works on the character at the camp (D-1022), that line ends with the dish and its minutes, after what the character does or why its work stops, as „W obozie · robi: suszone jagody · zupa 140 min”, also where „W obozie” would stand alone."
+  assert.equal(campLine(atCamp({ dish: null }), 1), "W obozie");
+  assert.equal(
+    statusLine(atCamp({ dish: soupAt140 }), 1),
+    "W obozie · zupa 140 min",
+  );
+});
+
 // Catches words after „W obozie” where the character does neither, and a line of the screens that
 // does not read the camp's entry.
 test("a character that does neither, or holds no entry, reads „W obozie” alone on both screens' line", () => {
