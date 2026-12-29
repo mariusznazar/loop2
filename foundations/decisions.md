@@ -6661,8 +6661,8 @@ Las is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1, an amb
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* the numbers of Las save its air are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them (D-82). Las — głębiej takes the step of Las and its resources save the sticks, which lie on fewer tiles, since at the airs from −6 to −9 °C that fit its place the frost alone leaves it easier than Las, the map that opens it (D-448); the airs of both fit the snow that lies there and the depth of the forest (D-1029), and its larger grid, its air of −6 °C, under which a body lasts 53 game minutes before it is chilled, against 76 on Las, its streak and its two beaten attacks are what set it apart as the third map (D-136), and its wolf's chance and cooldown are D-142's. Accepted with it: the numbers of Las but its air were balanced in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning the numbers of either map later is a change of this decision as well as of data and tests (D-18).
-*Rejected:* other numbers for Las, its air aside, than those of the old loop game's data; the airs of the old game's data, 25 °C on Las and 7 °C on Las — głębiej — snow lies on both maps and would melt; for a harder Las — głębiej with as many sticks as on Las, a streak of 600 game minutes — it took no solved map run away; three beaten attacks — too few map runs were lost to make it harder than Las.
+*Rationale:* the numbers of Las save its air are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them (D-82). Las — głębiej takes the step of Las and its resources save the sticks, which lie on fewer tiles, since at the airs from −6 to −9 °C that fit its place the frost alone leaves it easier than Las, the map that opens it (D-448). A measurement of the product's own, whose record is not open to a reader of the repository, gave, on 500 seeds with the character built for Las, 95.6% of solved map runs at −6 °C and 94.2% at −9 °C with the sticks of Las, and 92.2% at −6 °C with fewer, against 93.6% on Las itself; with the sticks of Las a streak of 600 game minutes took no solved map run away and a third beaten attack left 95.2%. The rest of its numbers stand as they do for these reasons: the airs of both fit the snow that lies there and the depth of the forest (D-1029), and its larger grid, its air of −6 °C, under which a body lasts 53 game minutes before it is chilled, against 76 on Las, its streak and its two beaten attacks are what set it apart as the third map (D-136), and its wolf's chance and cooldown are D-142's. Accepted with it: the numbers of Las but its air were balanced in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning the numbers of either map later is a change of this decision as well as of data and tests (D-18).
+*Rejected:* other numbers for Las, its air aside, than those of the old loop game's data; the airs of the old game's data, 25 °C on Las and 7 °C on Las — głębiej — snow lies on both maps and would melt; for the sticks of Las — głębiej, what was weighed is unknown.
 
 ### D-397 — Which map does a new game open on?
 
@@ -6886,14 +6886,17 @@ The picture of a map shows what happens in the game: the ambient temperature of 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-58 · derives from D-314 · derives from D-620
-- **Verification:** tests: snow lies and falls only in the picture of a map of 0 °C or colder, for each map of the data. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the ambient temperature of a map fits its
+  place, its time of day and its weather and not the difficulty the map needs, that a difference
+  between two maps can be explained by what they show, that maps of one region have close
+  temperatures, or the order of the forest, the open slope, the pass and the ridge. An agent compares
+  a change with that part:
   - complies: a new map deep in the forest given nearly the temperature of the maps beside it, a little lower since it stands in a blizzard at night, and made harder by its wolves
   - violates: a forest map given the temperature of the ridge so that it measures harder than the map that opens it; two maps of one region, one hour and one weather far apart in temperature
 - **Origin:** none
 
 *Rationale:* a player who sees snow and reads a temperature at which snow would not lie stops believing both, and a temperature chosen for the difficulty of a map leads to such places. The difficulty of a map has numbers of its own, such as its streak, its wood and its attackers, so the temperature is free to say where the player is. Accepted with it: a map whose temperature makes it too easy is made harder by another of its numbers.
 *Rejected:* of the temperatures that fit the place, the one that keeps the map nearest to the difficulty it had — Las — głębiej would then have −14 °C, as much as Zbocze, and the numbers of before are no point of reference; a milder list, with the deeper forest at −10 °C and Pustkowie at −15 °C — no cost to the product known; the temperatures left as they were and the snow taken out of the pictures — the maps of Las and Zbocze to be drawn anew.
-
 
 ## Team, body, death and resurrection
 

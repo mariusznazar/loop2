@@ -33,8 +33,8 @@ const tunic = (insulation) => ({
 });
 
 /**
- * A map run of „Ala” on Las at game minute zero, her body at 36,5 °C and 80 % satiety, the `dish` given
- * and the `fields` replaced; `piece` is worn on the torso when given.
+ * A map run of „Ala” on Skraj lasu at game minute zero, her body at 36,5 °C and 80 % satiety, the `dish`
+ * given and the `fields` replaced; `piece` is worn on the torso when given.
  */
 function runOf({ dish = null, piece = null, fields = {} } = {}) {
   const { run } = send(

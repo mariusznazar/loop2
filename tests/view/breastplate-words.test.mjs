@@ -33,7 +33,7 @@ const fall = (degrees) =>
   ` temperatura spada tu o ${degrees} °C na minutę w tym, co postać ma na sobie,` +
   " a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 
-/** A map run of the character „Ala” on Las wearing `worn`, pieces by their slots. */
+/** A map run of the character „Ala” on Skraj lasu wearing `worn`, pieces by their slots. */
 function sentWearing(worn) {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   state = setProgram(state, emptyProgram()).state;

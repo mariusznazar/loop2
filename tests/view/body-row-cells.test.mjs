@@ -34,7 +34,7 @@ const STILL = { events: [], pace: 1, standing: "going" };
 const entry = (item, count) => ({ item, count });
 const PLAN = { take: [entry("stick", 5)], bring: [entry("stick", 3)] };
 
-/** A map run of the character „Ala” on Las under the given trip plan, a chest of ten sticks. */
+/** A map run of the character „Ala” on Skraj lasu under the given trip plan, a chest of ten sticks. */
 function sent(tripPlan = PLAN, practice = true) {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   if (practice) {
@@ -466,7 +466,7 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
       PLAIN,
       PLAIN,
     ]);
-    // The fire gone, Las at −1 °C cools the body.
+    // The fire gone, Skraj lasu at 0 °C cools the body.
     await show(base);
     assert.deepEqual(frames(container), [
       "var(--chill-zone)",
@@ -563,8 +563,8 @@ test("by a fire the note under temperature reads „przy ogniu”, and the notes
 
 // Catches notes, bars and the frame dropped after the end of a map run (D-337): after a death the
 // notes read the state at the stopped minute — „marznie” after a death of cold, „głoduje” after one of
-// hunger —, the frame stays bluish on Las and the health bar stands empty; after a completion the
-// minutes of the body at game minute 480.
+// hunger —, the frame stays bluish on Skraj lasu and the health bar stands empty; after a completion
+// the minutes of the body at game minute 480.
 test("the notes, the bars and the frame stand after the end of a map run, on the state at the stopped minute", async () => {
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
   // decision: D-509 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile"

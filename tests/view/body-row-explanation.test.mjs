@@ -39,7 +39,7 @@ const UNDER = createElement(
 const entry = (item, count) => ({ item, count });
 const PLAN = { take: [entry("stick", 5)], bring: [entry("stick", 3)] };
 
-/** A map run of the character „Ala” on Las under the trip plan, a chest of ten sticks. */
+/** A map run of the character „Ala” on Skraj lasu under the trip plan, a chest of ten sticks. */
 function sent(tripPlan = PLAN) {
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   state = {
@@ -250,7 +250,7 @@ test("the explanation of health gives the regain with the ranks the character bo
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them"
   // Breaks: the rate read from every skill the character holds, so that a map that suppresses the tree of „Szybkie gojenie” promises a regain its body step does not give.
   // Two ranks of 0.05 over the data's 0.05 are 0.15 a minute. No map of the data suppresses that tree,
-  // so the case lays the suppression on Las for its length.
+  // so the case lays the suppression on Skraj lasu for its length.
   await withPage(async ({ document }) => {
     const base = sent();
     const state = withRun(base, {
