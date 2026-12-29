@@ -102,6 +102,25 @@ test("a button with an accessible name carries it as aria-label and keeps its vi
   });
 });
 
+test("a button given the id of what describes it carries it as aria-describedby", async () => {
+  await withPage(async ({ document }) => {
+    const button = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: BUTTON_TEXT,
+          describedBy: "why",
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(button), {
+      type: "button",
+      class: "button",
+      "aria-describedby": "why",
+    });
+  });
+});
+
 test("a submit button is of the type submit, and a button given no submit is never", async () => {
   await withPage(async ({ document }) => {
     const submit = drawnElement(

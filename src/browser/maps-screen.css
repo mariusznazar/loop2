@@ -555,8 +555,8 @@
  * under it, the row of the practice and the judging and its result. The tile is the shared pick cell in the
  * look of a tile (styles.css, `.pick-tile`); the line under its name is `text-secondary`, `danger` for a
  * resurrection at zero uses (D-217), and a tile that takes no pick is dimmed there by its roles (D-505).
- * „Wejdzie: …”, the line of the practice and the sentence of a waiting map run are `text-secondary` (D-329,
- * D-287); the clipped-plan line, the list of items that do not go in (D-188) and the sentence that the
+ * „Wejdzie: …”, what is missing of a whole set under the main button (D-1021), the line of the practice and
+ * the sentence of a waiting map run are `text-secondary` (D-329, D-287); the clipped-plan line, the list of items that do not go in (D-188) and the sentence that the
  * character picked cannot make what the order asks for (D-327) are the `warning` lines `trip-warning`
  * draws, and the rules of the program the character will not carry out (D-1020) stand in `warning` after them.
  */
@@ -610,9 +610,16 @@
 .send-card-empty,
 .send-card-enters,
 .send-card-practice,
-.send-card-run-note {
+.send-card-run-note,
+.send-card-missing {
   margin: 0;
   color: var(--text-secondary);
+}
+
+/* What is missing of the whole set, directly under the main button it describes (D-1021). */
+.send-card-missing {
+  margin-top: var(--space-xs);
+  overflow-wrap: anywhere;
 }
 
 /* The rules the picked character will not carry out: the sentence, then a line for each thing it cannot use. */
@@ -842,7 +849,9 @@
   color: var(--text-strong);
 }
 
-.maps-phone-bar-program {
+/* The name of the program and, under it, what is missing of its whole set, a line of its own (D-1021). */
+.maps-phone-bar-program,
+.maps-phone-bar-missing {
   color: var(--text-secondary);
   font-size: var(--font-size-detail);
 }

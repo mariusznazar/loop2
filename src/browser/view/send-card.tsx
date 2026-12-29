@@ -2,7 +2,9 @@
  * The card „Wyślij na wyprawę” of the page of a map (D-329), the right column of `map-page.tsx`, framed in
  * `accent` (D-499): its heading, a tile for each character of the team in the order of D-54 with its picture, name
  * and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program” with
- * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry loses
+ * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), in whose place a program with „Czekaj
+ * na komplet” that the chest is short of has its main button inactive with „Brakuje do kompletu: …” right under
+ * it (D-1021), the warnings of what the entry loses
  * (D-188) and of a thing of the order or a material the character could never make or extract (D-327), the rules
  * of the program the character will not carry out on the map (D-1020), the main button „Wejdź jako {imię} →”
  * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
@@ -20,7 +22,7 @@
  * performs nothing itself: a click on a tile, a change of the program, the main button, the button of a judging
  * and „Puść w pętlę” go to the screen. Nothing here runs when the module is imported.
  */
-import type { ReactNode, RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
@@ -64,6 +66,7 @@ import {
   mapPracticeLine,
   tripWarnings,
 } from "./trip-lines.js";
+import { missingSetSentence } from "./waiting-lines.js";
 import { TripWarningLines } from "./trip-warnings.js";
 import { unusableLead, unusableLineText } from "./unusable-rule-words.js";
 
@@ -213,7 +216,8 @@ function UnusableRulesPart({
 }
 
 /**
- * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and, a line
+ * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …”, which
+ * does not stand while the set is short (D-1021), and, a line
  * for each thing the entry loses and one for a thing of the order the character could never make, and after them
  * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1020). The hint over the
  * list is the screen's.
@@ -221,9 +225,11 @@ function UnusableRulesPart({
 function PickedLines({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId, hint } = props;
   const map = MAPS[mapId];
@@ -255,9 +261,11 @@ function PickedLines({
           {mark === null ? null : <JudgingMarkLine mark={mark} />}
         </div>
       </div>
-      <p className="send-card-enters">
-        {entersLine(plan, state.team.chest, height, map)}
-      </p>
+      {short ? null : (
+        <p className="send-card-enters">
+          {entersLine(plan, state.team.chest, height, map)}
+        </p>
+      )}
       <TripWarningLines warnings={warnings} />
       <UnusableRulesPart
         name={character.name}
@@ -398,6 +406,16 @@ export function SendCard(props: SendCardProps) {
       ? undefined
       : characters.find((listed) => listed.id === picked);
   const empty = emptyTeamSentence(state);
+  const missingId = useId();
+  const missing =
+    character === undefined
+      ? null
+      : missingSetSentence(
+          rowProgram(state, character.id).program.tripPlan,
+          state.team.chest,
+          character,
+          mapId,
+        );
   return (
     <section
       className="card send-card"
@@ -428,14 +446,19 @@ export function SendCard(props: SendCardProps) {
         </ul>
       )}
       {character === undefined ? null : (
-        <PickedLines props={props} character={character} />
+        <PickedLines
+          props={props}
+          character={character}
+          short={missing !== null}
+        />
       )}
       <div className="send-card-enter" {...{ [TUTORIAL_MARKS.clear]: "" }}>
         <ReactButton
           kind="main"
           variant="large"
           text={enterText(state, picked)}
-          disabled={!enterActive(state, picked)}
+          disabled={!enterActive(state, picked) || missing !== null}
+          describedBy={missing === null ? undefined : missingId}
           onClick={() => {
             if (character === undefined) return;
             props.onEnter(
@@ -445,6 +468,11 @@ export function SendCard(props: SendCardProps) {
             );
           }}
         />
+        {missing === null ? null : (
+          <p className="send-card-missing" id={missingId}>
+            {missing}
+          </p>
+        )}
       </div>
       <RunNote state={state} />
       {character === undefined ? null : (

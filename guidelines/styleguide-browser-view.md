@@ -1172,7 +1172,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Mapy
 
-- **Decision:** D-1013 · D-1014 · D-1015 · D-1020 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
+- **Decision:** D-1013 · D-1014 · D-1015 · D-1020 · D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-541 · D-986 · D-1021 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-271 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505 · D-506
 - **Invariant:** none
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
@@ -1207,6 +1207,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „Odbiera” pisze „wnosisz najwyżej {n}”, „wynosisz najwyżej {n}”, na mapie z listą rzeczy, których się nie wnosi, „Na tę mapę nie wniesiesz: {rzeczy}.” z całą listą nazw z danych po przecinku, i „gasi: {umiejętność}” dla każdej w kolejności danych, w `warning`; stoi też na mapie z samą listą. Powód: każda linia mówi, co się nie wykona (D-39).
 - Za linią kafelka postaci nie stoi „ⓘ”. Powód: „ⓘ” ma tylko klikalna plakietka (D-217).
 - Wybrany kafelek postaci ma ramkę `selected` podwójnej grubości, z drugą linią w środku ramki. Powód: treść kafelka się nie przesuwa.
+- „Brakuje do kompletu: …” stoi w `text-secondary` w rozmiarze treści tuż pod nieaktywnym „Wejdź jako {imię} →”, o mniejszy odstęp niż inne wiersze karty, a w pasku telefonu w osobnej linii pod programem i liczbą reguł, w rozmiarze szczegółu; w obu miejscach jest opisem przycisku dla czytnika (`aria-describedby`), a „Wejdzie: …” wtedy nie stoi. Powód: gracz czyta przy wyłączonym przycisku, czego brakuje w skrzynce (D-1021).
 - Linia wprawy mapy w `text-secondary` w rozmiarze szczegółu stoi pod „Wejdź jako {imię} →”, w jednym wierszu z „Oceń na 12 ziarnach” i „Puść w pętlę”. Powód: dopisek (D-40) przy akcjach sekcji (D-274).
 - Wynik oceny: nagłówek w `text-strong`, „rozwiązane” w `positive`, „{archetyp} zamarzł”, „{archetyp} umarł z głodu” albo „{archetyp} zginął w walce” „w {m}. minucie” w `danger`, gdzie {archetyp} to słowo archetypu ocenianej postaci z danych, małą literą (u maga „mag”, u rzemieślnika „rzemieślnik”), „bez rozstrzygnięcia po {pułap} minutach” w `warning`, zdanie, że ocena nic nie kosztuje, w `text-secondary`. Powód: znaczenia ról (D-39, D-40); śmierć w pętli grozi utratą postaci.
 - „oceniono z zapasem, którego dziś nie ma w skrzynce” obok „12 z 12” bez odznaki stoi w `warning`. Powód: coś nie zadziała tak, jak wynik obiecuje (D-39).

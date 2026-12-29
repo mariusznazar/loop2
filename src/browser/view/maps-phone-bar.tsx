@@ -3,7 +3,9 @@
  * its top, pinned to the bottom of the screen in the phone layout and standing on the page at all times while the
  * page stands, drawn after the card „Wyślij na wyprawę”. At its left stand the name of the picked character and
  * under it the name of the program its list shows, then, in `warning`, how many of the program's rules the
- * character will not carry out on the map (D-1020), where there are any, each breaking in its row; at its right
+ * character will not carry out on the map (D-1020), where there are any, and, for a program with „Czekaj na
+ * komplet” that the chest is short of, „Brakuje do kompletu: …” in a line of its own, which makes „Wejdź →”
+ * inactive and describes it (D-1021), each breaking in its row; at its right
  * „Wejdź →” in the main look, as high as a plain button, which does what „Wejdź jako {imię} →” of the card does.
  * With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →” inactive
  * and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands inactive too (D-287).
@@ -11,6 +13,7 @@
  * its click goes to the screen. The bar carries the mark of a zone a step of the tutorial keeps clear (D-482).
  * Nothing here runs when the module is imported.
  */
+import { useId } from "react";
 import { rowProgram } from "../sim/programs.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
@@ -19,6 +22,7 @@ import { ReactButton } from "./controls/react-button.js";
 import { enterActive } from "./send-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { unusableNote } from "./unusable-rule-words.js";
+import { missingSetSentence } from "./waiting-lines.js";
 
 /** The text of the bar's button, which names no character: the bar's own name and program say whom it sends. */
 const BAR_ENTER_TEXT = "Wejdź →";
@@ -56,6 +60,16 @@ export function MapsPhoneBar({
     character === undefined || program === null
       ? null
       : unusableRules(state.understanding, character, program.program, mapId);
+  const missingId = useId();
+  const missing =
+    character === undefined || program === null
+      ? null
+      : missingSetSentence(
+          program.program.tripPlan,
+          state.team.chest,
+          character,
+          mapId,
+        );
   return (
     <div className="maps-phone-bar" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <div className="maps-phone-bar-info">
@@ -68,13 +82,19 @@ export function MapsPhoneBar({
                 {unusableNote(unusable)}
               </span>
             )}
+            {missing === null ? null : (
+              <span className="maps-phone-bar-missing" id={missingId}>
+                {missing}
+              </span>
+            )}
           </>
         )}
       </div>
       <ReactButton
         kind="main"
         text={BAR_ENTER_TEXT}
-        disabled={!enterActive(state, picked)}
+        disabled={!enterActive(state, picked) || missing !== null}
+        describedBy={missing === null ? undefined : missingId}
         onClick={() => {
           if (character === undefined || program === null) return;
           onEnter(character.id, mapId, program.id);

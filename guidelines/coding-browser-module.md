@@ -140,6 +140,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/trip-lines.ts` | copy | — |
 | `src/browser/view/trip-plan.tsx` | copy | — |
 | `src/browser/view/unusable-rule-words.ts` | copy | — |
+| `src/browser/view/waiting-lines.ts` | copy | — |
 | `src/browser/view/waiting-screen.tsx` | copy | — |
 | `src/browser/view/world-area.tsx` | copy | — |
 | `src/browser/view/worn-layers.ts` | copy | — |
