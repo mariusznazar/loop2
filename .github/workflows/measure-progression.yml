@@ -7,10 +7,12 @@ name: measure-progression
 #
 # The one field takes the flags of `progression`; an empty one is the quick measurement of every
 # map. The repository is public, so the text of the field reaches the step only as an environment
-# variable and the instrument only as a list of arguments, never as text of a script, and the token
-# only reads and the job holds no secret. All the logic stands in this file, so that the file alone,
-# laid on an older commit, measures that commit. No group of concurrency: several measurements run
-# side by side and a new one stops none. The actions stand at the commits of their releases.
+# variable, is pasted into no script of this workflow and reaches the instrument as a list of
+# arguments: `npm run` builds a script for `sh` from them and puts in single quotes each argument
+# that holds a character the shell would act on. The token only reads and the job holds no secret.
+# All the logic stands in this file, so that the file alone, laid on an older commit, measures that
+# commit. No group of concurrency: several measurements run side by side and a new one stops none.
+# The actions stand at the commits of their releases.
 on:
   workflow_dispatch:
     inputs:
