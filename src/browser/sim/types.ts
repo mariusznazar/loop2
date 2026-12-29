@@ -779,6 +779,13 @@ export type EarningLoop = LoopStage & {
 export type LoopStop = { generation: number; away: boolean };
 
 /**
+ * What a line of the report says of the waiting of its earning loop (D-246): the game minutes waited,
+ * from 1, and what the whole set lacked when the absence ended, null where the loop did not wait
+ * then. Nothing is missing where the loop waited only for the character's action to end.
+ */
+export type LoopWaited = { minutes: number; missing: TripEntry[] | null };
+
+/**
  * A line of the report on earning loops (D-246): what one earning loop of one character did. It
  * closes at its stop, so a later earning loop of that character opens a line of its own. The
  * practice waiting at the loop is no part of the line: the view reads it from the loop whenever it
@@ -793,6 +800,8 @@ export type AwayReportLine = {
   resurrectionUsed: boolean;
   /** Null while the line is open. */
   stop: LoopStop | null;
+  /** Only in the line of a loop that waited in an absence. */
+  waited?: LoopWaited;
 };
 
 /** Tells the characters of the team apart; two characters may share a name. */

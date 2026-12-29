@@ -24,6 +24,7 @@ import { teamAtRunEnd } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import {
+  waitedInReport,
   waitsForWholeSet,
   wholeSetCheck,
   type WholeSetCheck,
@@ -655,17 +656,19 @@ type Place =
  * at that minute's real moment; stepping the map runs minute by minute would make a long absence
  * many times slower. A rule by which a character reaches another inside a map run would break this.
  * The character of the manual map run is passed nowhere, also while that run waits after its end.
- * `away` minutes, those of an absence, enter the report of the camp.
+ * `away` minutes, those of an absence, enter the report of the camp. `waited` counts for each
+ * character the minutes its earning loop waited, the one in which it sets off among them.
  */
 function passTogether(
   state: GameState,
   fromMs: number,
   minutes: number,
   away: boolean,
-): GameResult & { turns: LoopTurn[] } {
+): GameResult & { turns: LoopTurn[]; waited: Map<CharacterId, number> } {
   let current = state;
   const events: GameEvent[] = [];
   const turns: LoopTurn[] = [];
+  const waited = new Map<CharacterId, number>();
   /** Runs the map run on from `minute` to its end or the end of the pass; a waiting loop has none. */
   const runOn = (id: CharacterId, minute: number): Place => {
     const advanced = advanceLoopRun(current, id, minutes - minute);
@@ -693,13 +696,15 @@ function passTogether(
       const place = places[index];
       if (place.in === "camp") frame = campCharacterMinute(frame, index, away);
       let setsOff = false;
-      if (place.in === "waiting")
+      if (place.in === "waiting") {
         ({ frame, setsOff } = campWaitingMinute(
           frame,
           index,
           away,
           place.isWhole,
         ));
+        waited.set(id, (waited.get(id) ?? 0) + 1);
+      }
       const ends = place.in === "loop" && place.endMinute === minute;
       if (!setsOff && !ends) continue;
       // Both read and change the team, which the frame holds, so it closes before them.
@@ -721,7 +726,7 @@ function passTogether(
       frame = campFrameOver(frame, current);
     }
   }
-  return { state: campFrameState(frame), events, turns };
+  return { state: campFrameState(frame), events, turns, waited };
 }
 
 /**
@@ -774,8 +779,8 @@ export function catchUp(state: GameState, nowMs: number): LoopPass {
  *
  * It reads neither the manual map run nor the pause, and an earning loop that stops does not stop the
  * others. The part of each character in an earning loop is written into the report, in the team's
- * order: its minutes, its own change of the chest, and a covered death or a stop; the practice its
- * earning loop gathered is read from the earning loop (D-246). `minutes` that is neither a whole
+ * order: its minutes, its own change of the chest, a covered death or a stop, and how long the loop
+ * waited for its whole set; the practice its earning loop gathered is read from the earning loop (D-246). `minutes` that is neither a whole
  * number from 0 up nor Infinity is a RangeError.
  */
 export function catchUpPart(
@@ -800,8 +805,16 @@ export function catchUpPart(
     if (!Object.hasOwn(state.loops, id)) continue;
     const own = passed.turns.filter((turn) => turn.characterId === id);
     const stop = own.find((turn) => turn.kind === "stopped");
-    const generation = generationOf(passed.state, id);
+    const { loops, team } = passed.state;
+    const character = team.characters.find((listed) => listed.id === id)!;
     awayReport = withLine(awayReport, id, (line) => {
+      const waited = waitedInReport(
+        line.waited,
+        passed.waited.get(id) ?? 0,
+        loops[id],
+        team.chest,
+        character,
+      );
       const grown: AwayReportLine = {
         ...line,
         minutes: line.minutes + (stop?.minute ?? count),
@@ -812,8 +825,9 @@ export function catchUpPart(
         ),
         resurrectionUsed:
           line.resurrectionUsed || own.some((turn) => turn.kind === "covered"),
+        ...(waited && { waited }),
       };
-      return stop ? stoppedLine(grown, generation, true) : grown;
+      return stop ? stoppedLine(grown, character.generation, true) : grown;
     });
   }
   return {

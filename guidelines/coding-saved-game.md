@@ -94,6 +94,8 @@ i czyta go ściśle: każdy klucz obecny i żaden obcy (nieobowiązkowe są tylk
 `opposite` w warunku programu, czyli kierunek przeciwny, o wartości `true` (D-376),
 `waitForAll` w planie wyprawy programu na mapę,
 czyli „Czekaj na komplet”, o wartości `true` (D-179),
+`waited` w wierszu raportu, czyli czas czekania pętli na komplet i to, czego
+brakowało (D-246),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
 `creatureEffects` w turze walki i `power` w działaniu postaci w walce,
 niżej), tylko własne klucze, liczby
