@@ -1,0 +1,51 @@
+command: heavy.py -- python -B real.py "--maps forestEdge --seeds 1-20", then "--maps nowhere"
+
+== real.py
+# Runs the script of the workflow's step against the real `npm run`, with a tiny measurement.
+import os
+import shutil
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+lines = Path(".github/workflows/measure-progression.yml").read_text(encoding="utf-8").splitlines()
+start = lines.index("        run: |") + 1
+end = start
+while not lines[end].startswith("      - "):
+    end += 1
+Path(".runs/author/step.py").write_text(
+    textwrap.dedent("\n".join(lines[start:end])) + "\n", encoding="utf-8"
+)
+
+real = subprocess.Popen
+node = shutil.which("node")
+npm = str(Path(node).parent / "node_modules/npm/bin/npm-cli.js")
+
+
+class Popen(real):
+    def __init__(self, args, *rest, **options):
+        if args[0] == "npm":
+            args = [node, npm, *args[1:]]
+        super().__init__(args, *rest, **options)
+
+
+subprocess.Popen = Popen
+os.environ["FLAGS"] = sys.argv[1]
+os.environ["RUNNER_TEMP"] = str(Path(".runs/author/temp").resolve())
+exec(compile(Path(".runs/author/step.py").read_text(encoding="utf-8"), "step", "exec"), {})
+
+== measurement.txt of the first run
+commit: 2bacfb01ea341b60d342f2faaf1b67b7565e1a1a
+flags: --maps nowhere --jobs 4
+time of the command: 6 s
+exit code: 1
+
+standard error:
+balance: counting on 4 threads
+balance: --maps: nowhere is no map of the game
+== end of the second run
+heavy: start after 1000 s
+balance: counting on 4 threads
+balance: --maps: nowhere is no map of the game
+exit code of the second run: 1
