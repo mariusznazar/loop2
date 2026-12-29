@@ -26,10 +26,10 @@ const EAT = { kind: "eat", item: "berry" };
 
 const FIRE = (noEnergy) => ({ kind: "fire", noEnergy });
 
-/** A piece of the lantern that has burnt `wear` of its 360 minutes. */
+/** A piece of the lantern that has borne `wear` of its 20 uses. */
 const lantern = (wear = 0) => ({
   kind: "lantern",
-  numbers: { minutes: 360 },
+  numbers: { uses: 20 },
   wear,
 });
 
@@ -123,33 +123,32 @@ test("a lack of the sticks or of the lantern stops the work with the stop of the
   }
 });
 
-// Catches the wrong lantern burnt, other minutes, the sticks not taken, or the fire of a map.
-test("a lighting takes 2 sticks and 60 minutes of the lantern that came first", () => {
-  // decision: D-1016 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
+// Catches the wrong lantern worn, more than one use, the sticks not taken, or the fire of a map.
+test("a lighting takes 2 sticks and one use of the lantern that came first", () => {
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
   // decision: D-474 "The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first"
   const store = frozen(chestOf(3, [lantern(10), lantern()]));
   const result = land(store);
   assert.deepEqual(result.store.chest.pieces, { stick: 1, lantern: 2 });
-  assert.deepEqual(result.store.chestPieces, [lantern(70), lantern()]);
+  assert.deepEqual(result.store.chestPieces, [lantern(11), lantern()]);
   assert.equal(result.store.campfireMinutes, 480);
   assert.equal(result.reason, null);
   assert.deepEqual(result.practice, { campfireCrafting: 1 });
 });
 
-// Catches a lantern that stays with no minutes, goes a minute too soon, or takes another with it.
-test("a lantern with 60 minutes left or fewer is gone after the lighting", () => {
-  // decision: D-1016 "Lying in the chest it loses none, and each lighting of the common campfire of the camp with it takes 60, or all it has left where that is less."
+// Catches a lantern that stays with no use left, goes a use too soon, or takes another with it.
+test("a lantern is gone after the lighting that takes its last use, and not before", () => {
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
   for (const [wear, pieces, chest] of [
-    [299, [lantern(359), lantern()], { lantern: 2 }],
-    [300, [lantern()], { lantern: 1 }],
-    [359, [lantern()], { lantern: 1 }],
+    [18, [lantern(19), lantern()], { lantern: 2 }],
+    [19, [lantern()], { lantern: 1 }],
   ]) {
     const result = land(chestOf(2, [lantern(wear), lantern()]));
     assert.deepEqual(result.store.chestPieces, pieces, `worn ${wear}`);
     assert.deepEqual(result.store.chest.pieces, chest, `worn ${wear}`);
     assert.equal(result.store.campfireMinutes, 480);
   }
-  const last = land(chestOf(2, [lantern(320)]));
+  const last = land(chestOf(2, [lantern(19)]));
   assert.deepEqual(last.store.chest.pieces, {});
   assert.deepEqual(last.store.chestPieces, []);
 });
@@ -168,7 +167,7 @@ test("a lighting that lacks the lantern or the sticks at its end takes nothing",
 
 // Catches the lantern worn by the end of work that is no lighting with it.
 test("the end of other work of the camp takes nothing from a lantern in the chest", () => {
-  // decision: D-1016 "Lying in the chest it loses none"
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
   for (const action of [
     { kind: "feedCampfire", item: "stick" },
     { kind: "craft", item: "torch" },
@@ -185,7 +184,7 @@ test("the end of other work of the camp takes nothing from a lantern in the ches
 
 // Catches a lighting with a flint that burns the lantern of the chest beside the flint.
 test("a lighting with a flint takes a use of the flint and nothing from a lantern in the chest", () => {
-  // decision: D-1016 "Lying in the chest it loses none"
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
   const store = campStore(
     { stick: 9, flint: 1, lantern: 1 },
     { chestPieces: [lantern(10), flint()] },
@@ -200,9 +199,9 @@ test("a lighting with a flint takes a use of the flint and nothing from a lanter
   assert.deepEqual(result.store.chestPieces, [lantern(10), flint({ wear: 1 })]);
 });
 
-// Catches minutes taken from a lantern for lying in the chest.
+// Catches a use taken from a lantern for the time it lies in the chest.
 test("a lantern loses nothing lying in the chest while the fire burns", () => {
-  // decision: D-1016 "Lying in the chest it loses none"
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
   const state = cookAtCamp({ sticks: 0, fire: 100 });
   const passed = passLoops(state, S, S + 30 * 60_000).state;
   assert.deepEqual(passed.team.chestPieces, [lantern()]);
@@ -239,7 +238,7 @@ function cookAtCamp({ sticks, fire = 0 }) {
   );
 }
 
-// Catches an absence that burns the lantern or the fire otherwise than the open game does.
+// Catches an absence that wears the lantern or burns the fire otherwise than the open game does.
 test("the catch-up gives the chest and the campfire of a running game", () => {
   const state = cookAtCamp({ sticks: 4 });
   const minutes = 500;
@@ -252,7 +251,7 @@ test("the catch-up gives the chest and the campfire of a running game", () => {
   }
   const caught = catchUp(state, S + minutes * 60_000).state;
   assert.equal(caught.team.chest.pieces.stick ?? 0, 0);
-  assert.deepEqual(caught.team.chestPieces, [lantern(120)]);
+  assert.deepEqual(caught.team.chestPieces, [lantern(2)]);
   assert.deepEqual(caught.team.chest, running.team.chest);
   assert.deepEqual(caught.team.chestPieces, running.team.chestPieces);
   assert.equal(caught.camp.campfireMinutes, running.camp.campfireMinutes);

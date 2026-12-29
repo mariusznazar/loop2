@@ -39,7 +39,6 @@ import {
   type Landing,
   type UseAction,
 } from "./landing.js";
-import { burnedLanterns } from "./burning-pieces.js";
 import { drawLayout } from "./layout.js";
 import { natureEnergyCost } from "./action-price.js";
 import { senseRadius } from "./program.js";
@@ -109,8 +108,6 @@ export type GameEvent =
    * combat that broke it (D-481, D-1021).
    */
   | { kind: "pieceBroke"; minute: number; item: ItemId }
-  /** A lantern of the backpack burnt its last minute and left it; no break of a piece (D-1016). */
-  | { kind: "lanternWentOut"; minute: number; item: ItemId }
   /**
    * A dish that still worked was replaced by another dish eaten in this game minute; `item` names the
    * one replaced. A dish whose time passed, and the same dish eaten again, give none (D-1023).
@@ -556,32 +553,22 @@ function summonedHere(
  * follow to resolve combat, completion, attacks and the ordinary pick. The event of a lost streak
  * comes first, in the minute of a death too, ahead of the death; those of a campfire or the furnace
  * that went out follow, ahead of the finished activity; the minute of a death passes no world, so
- * it gives none. The lanterns of the backpack burn in every game minute, those of a fight and of a
- * death included, and before an ending action lands, so that one made in this minute burns from the
- * next; the event of one that went out follows those of the fires. A map run that has ended passes
- * no minute. The body and the finish read the character's skills as the map lets them act (D-120).
+ * it gives none. A map run that has ended passes no minute. The body and the finish read the character's skills as the map lets them act (D-120).
  * Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
   const minute = run.minute + 1;
-  const lamps = burnedLanterns(run.character);
-  const lampEvents = lamps.wentOut.map((item): GameEvent => ({
-    kind: "lanternWentOut",
-    minute,
-    item,
-  }));
   if (run.activeCombat) {
     const world = worldMinute(run, map, minute);
     return {
       run: {
         ...run,
         minute,
-        character: lamps.character,
         streak: run.streak + 1,
         ...world,
       },
-      events: [...extinguishedEvents(run, world, minute), ...lampEvents],
+      events: extinguishedEvents(run, world, minute),
       picks: false,
     };
   }
@@ -602,7 +589,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const warmMeal = mealMinute(run.warmMeal);
   const dish = dishMinute(run.dish);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
-  const character = wornMinute(lamps.character);
+  const character = wornMinute(run.character);
   const worn: GameEvent[] = breakingClothing(run.character).map((item) => ({
     kind: "pieceBroke",
     minute,
@@ -630,7 +617,6 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       },
       events: [
         ...streakLossEvents(run.streak, lived.healthLoss, minute),
-        ...lampEvents,
         ...worn,
         { kind: "characterDied", minute, cause },
       ],
@@ -658,7 +644,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         streak,
         ...world,
       },
-      events: [...lossEvents, ...worldEvents, ...lampEvents, ...worn],
+      events: [...lossEvents, ...worldEvents, ...worn],
       picks: false,
     };
 
@@ -698,7 +684,6 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     events: [
       ...lossEvents,
       ...worldEvents,
-      ...lampEvents,
       { kind: "activityFinished", minute, activity: finished.activity },
       ...landed.events,
       ...worn,

@@ -108,8 +108,8 @@ export type Action =
   | { kind: "flintCampfire" }
   /** „Skrzesaj — {rzecz}”: lights a piece of the item with a use of the flint of the backpack (D-560). */
   | { kind: "flintItem"; item: ItemId }
-  /** „Rozpal latarenką — ognisko”: lights the campfire with no tool use. A lantern is asked for as it
-   * starts, and at the camp also at its end, where it loses minutes (D-560, D-1004). */
+  /** „Rozpal latarenką — ognisko”: lights the campfire with one use of a lantern, taken at its end
+   * (D-560, D-1004). */
   | { kind: "lanternCampfire" }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
@@ -968,6 +968,11 @@ export type GameState = {
    * none shown and not brought back in a new game.
    */
   hints: { shown: HintId[]; restored: boolean };
+  /**
+   * The archetypes whose figure left its first tool in the chest, each once: the window that
+   * introduces the archetype says so, also after a load (D-541, D-1019).
+   */
+  toolsLeftBy: ArchetypeId[];
   /** The faults of rules this game holds; none in a new game. */
   ruleFaults: RuleFaults;
   /** The camp; nothing left, nobody's entry and no line in a new game. */

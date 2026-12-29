@@ -125,7 +125,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 41;
+export const SAVED_GAME_VERSION = 42;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -2160,6 +2160,7 @@ const GAME_KEYS = [
   "saveTimeMs",
   "madeAtMs",
   "hints",
+  "toolsLeftBy",
   "camp",
 ] as const;
 
@@ -2318,6 +2319,7 @@ function game(value: unknown): GameState {
     // no clock here (D-386).
     madeAtMs: integer(read.madeAtMs),
     hints: hints(read.hints),
+    toolsLeftBy: uniqueOf(read.toolsLeftBy, ARCHETYPES),
     camp: camp(read.camp, records),
   };
 }

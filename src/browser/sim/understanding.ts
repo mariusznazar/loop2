@@ -844,7 +844,8 @@ function newlyRevealed(
     happening.some((event) => sameRevelation(event, revealedBy));
   const items: Understanding["items"] = (Object.keys(ITEMS) as ItemId[]).filter(
     (item) =>
-      !understanding.items.includes(item) && revealing(ITEMS[item].revealedBy),
+      !understanding.items.includes(item) &&
+      revelationsOf(ITEMS[item].revealedBy).some(revealing),
   );
   for (const thing of [CAMPFIRE, FURNACE])
     if (!understanding.items.includes(thing.id) && revealing(thing.revealedBy))

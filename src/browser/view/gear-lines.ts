@@ -96,8 +96,6 @@ function kindNumbers(piece: Piece): string {
       ? `${left} użyć, ${shortening} min szybciej`
       : `${left} użyć`;
   }
-  // A lantern burns its minutes and has no other number to read (D-1016).
-  if (row.lamp !== undefined) return `${left} min`;
   const cooling = `−${piece.numbers.insulation!} % chłodu`;
   if (row.clothing !== undefined) return `${left} min, ${cooling}`;
   if (row.shield !== undefined || row.armour !== undefined) {

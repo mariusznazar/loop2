@@ -2,8 +2,10 @@ import {
   HINTS,
   type HintDef,
   type HintId,
+  type HintMoment,
   type HintPath,
   type HintStep,
+  type HintText,
 } from "./data/hints.js";
 import type { GameState } from "./types.js";
 
@@ -11,6 +13,20 @@ import type { GameState } from "./types.js";
 export const ARCHETYPE_WINDOWS: readonly HintId[] = (
   Object.keys(HINTS) as HintId[]
 ).filter((id) => (HINTS[id] as HintDef).moment.kind === "archetypeMet");
+
+/**
+ * The runs of a text of a window of `moment` that stand in the game: all but those on the first tool,
+ * which stand in the window of an archetype whose tool reached the chest (D-541, D-1019).
+ */
+export function standingText(
+  text: HintText,
+  moment: HintMoment,
+  { toolsLeftBy }: Pick<GameState, "toolsLeftBy">,
+): HintText {
+  const left =
+    moment.kind === "archetypeMet" && toolsLeftBy.includes(moment.archetype);
+  return text.filter((part) => left || part.whereToolLeft !== true);
+}
 
 /**
  * The state with the hint counted as shown: the hint comes once, after those already shown, and a

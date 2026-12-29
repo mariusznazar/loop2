@@ -13,6 +13,7 @@ import {
   markHintShown,
   restoreHints,
   standingSteps,
+  standingText,
 } from "../../dist/browser/sim/hints.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { sendPlayer } from "../../dist/browser/sim/tutorial.js";
@@ -164,7 +165,9 @@ const ARCHETYPE_TEXTS = {
     ["Tylko on", " gotuje."],
     [
       "Nie rzuca czarów",
-      " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką od maga.",
+      " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką.",
+      " Pierwszą zostawia w skrzynce.",
+      " Latarenki robi mag, z patyków i włókna.",
     ],
     [
       "Zakładasz go w Siedzibie:",
@@ -181,7 +184,9 @@ const ARCHETYPE_TEXTS = {
     ],
     [
       "Nie rzuca czarów.",
-      " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
+      " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem.",
+      " Pierwsze zostawia w skrzynce.",
+      " Krzesiwo robi z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
     ],
     [
       "Zakładasz go w Siedzibie:",
@@ -464,14 +469,34 @@ test("the window of an archetype holds its small heading, the name of the archet
       window.points.map((point) =>
         point.map((part) => [part.text, part.role ?? null]),
       ),
-      points.map(([bold, rest]) => [
+      points.map(([bold, ...rest]) => [
         [bold, "strong"],
-        [rest, null],
+        ...rest.map((text) => [text, null]),
       ]),
     );
     assert.deepEqual(window.buttons, {
       main: { label: "Rozumiem", act: "understood" },
     });
+  }
+});
+
+// Breaks: a window that sends a player with no tool in the chest to look for one, or one that hides
+// from every player where the next one comes from.
+test("a window says the first tool is in the chest only where the archetype left one, and the rest always", () => {
+  // decision: D-1019 "A window says that the archetype left its first tool in the chest (D-541) only where the tool arrived there, and it says where the next one comes from whether it arrived or not."
+  for (const [id, sentence] of [
+    ["cookWindow", "Pierwszą zostawia w skrzynce."],
+    ["craftsmanWindow", "Pierwsze zostawia w skrzynce."],
+  ]) {
+    const { moment, points } = HINTS[id];
+    const other = moment.archetype === "cook" ? "craftsman" : "cook";
+    const shown = (toolsLeftBy) =>
+      plain(standingText(points[1], moment, { toolsLeftBy }));
+    const left = shown([moment.archetype]);
+    const without = shown([other]);
+    assert.ok(left.includes(sentence), id);
+    assert.equal(without, left.replace(` ${sentence}`, ""), id);
+    assert.ok(without.includes("latarenk"), id);
   }
 });
 
