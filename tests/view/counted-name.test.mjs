@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { NATURE_ENERGY_NAME } from "../../dist/browser/sim/data/actions.js";
 import {
   countedName,
+  itemForms,
   withPreposition,
 } from "../../dist/browser/view/counted-name.js";
 
@@ -79,4 +80,37 @@ test("„z” before a count becomes „ze” where the first spoken word of the
   ];
   for (const [count, preposition] of expected)
     assert.equal(withPreposition(count), preposition, String(count));
+});
+
+// Catches a row with its own word for one piece read as its name („zupa” for „1 porcja zupy”), a row
+// without one that takes no name for one piece, and the forms that drop the word for one piece on the way.
+test("an item counts by its own word for one piece where its row holds one, and by its name where it does not", () => {
+  // The portions of the third dish are counted in the task's wording ("1 porcja", "2 porcje", "5 porcji"),
+  // which no recorded decision quotes yet; the test holds the rule of the shared function alone.
+  const portions = {
+    name: "zupa jagodowa",
+    plural: { one: "porcja zupy", few: "porcje zupy", many: "porcji zupy" },
+  };
+  const stones = {
+    name: "kamień",
+    plural: { few: "kamienie", many: "kamieni" },
+  };
+  const expected = [
+    [portions, 1, "porcja zupy"],
+    [portions, 2, "porcje zupy"],
+    [portions, 5, "porcji zupy"],
+    [portions, 12, "porcji zupy"],
+    [portions, 22, "porcje zupy"],
+    [stones, 1, "kamień"],
+    [stones, 2, "kamienie"],
+    [stones, 5, "kamieni"],
+    [stones, 12, "kamieni"],
+    [stones, 22, "kamienie"],
+  ];
+  for (const [row, count, form] of expected)
+    assert.equal(
+      countedName(count, itemForms(row)),
+      form,
+      `${row.name} ${count}`,
+    );
 });

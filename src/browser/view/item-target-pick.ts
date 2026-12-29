@@ -22,7 +22,7 @@ import type { Action, GameState } from "../sim/types.js";
 
 import { targetName } from "../sim/element-words.js";
 
-import { countedName } from "./counted-name.js";
+import { countedName, itemForms } from "./counted-name.js";
 import type { PickCell } from "./pick-cells.js";
 
 /** What the main hand of the character of the map run holds, which the price of an extraction names. */
@@ -47,8 +47,7 @@ export function priceText(price: ActionPrice): string | null {
       ? price.pieces
       : [...price.pieces, { item: price.breaks, count: 1 }];
   const parts = pieces.map(({ item, count }) => {
-    const { name, plural } = ITEMS[item];
-    return `${count} ${countedName(count, { one: name, ...plural })}`;
+    return `${count} ${countedName(count, itemForms(ITEMS[item]))}`;
   });
   if (price.natureEnergy > 0)
     parts.push(

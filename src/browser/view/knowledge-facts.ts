@@ -19,8 +19,8 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/action-price.js";
-import { dishMinutes, dishSlowing } from "../sim/cooking.js";
-import { countedName } from "./counted-name.js";
+import { dishHaste, dishMinutes, dishSlowing } from "../sim/cooking.js";
+import { countedName, itemForms } from "./counted-name.js";
 import { targetName } from "../sim/element-words.js";
 import { priceText } from "./item-target-pick.js";
 
@@ -130,19 +130,29 @@ function useParts(row: ItemDef): string[] {
 }
 
 /**
- * The parts of the base values of a dish: how long it works and the one need it slows, by how much, each a
- * number its row holds (D-1023). An item that is no dish, or slows no need, has none.
+ * The parts of the base values of a dish: how long it works and what it does, each a number its row holds:
+ * the one need it slows, by how much, or the return of nature energy it hastens (D-1023). An item that is
+ * no dish has none.
  */
 function dishParts(id: ItemId): string[] {
   const minutes = dishMinutes(id);
+  if (minutes === null) return [];
   const slowing = dishSlowing(id);
-  if (minutes === null || slowing === null) return [];
-  const slowed =
-    slowing.need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
-  return [
-    `działa ${withUnit(minutes, "min")}`,
-    `zwalnia ${slowed} o ${withUnit(slowing.percent, "%")}`,
-  ];
+  if (slowing !== null) {
+    const slowed =
+      slowing.need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
+    return [
+      `działa ${withUnit(minutes, "min")}`,
+      `zwalnia ${slowed} o ${withUnit(slowing.percent, "%")}`,
+    ];
+  }
+  const hastens = dishHaste(id);
+  return hastens > 0
+    ? [
+        `działa ${withUnit(minutes, "min")}`,
+        `przyspiesza powrót energii natury o ${withUnit(hastens, "%")}`,
+      ]
+    : [];
 }
 
 /** The parts of the base values of the item as a weapon, clothing, a shield, armour, a tool or a lamp, and what its wear gets back. */
@@ -221,11 +231,10 @@ function fireParts(
   fire: Pick<CampfireDef, "burnMinutes" | "warmth" | "light">,
 ): string[] {
   const { item, count } = fire.light;
-  const { name, plural } = ITEMS[item];
   return [
     `pali się ${withUnit(fire.burnMinutes, "min")}`,
     `grzeje ${withUnit(plain(fire.warmth), "°C")} na minutę na swoim kafelku`,
-    `zapalenie zużywa ${counted(count, { one: name, ...plural })}`,
+    `zapalenie zużywa ${counted(count, itemForms(ITEMS[item]))}`,
   ];
 }
 

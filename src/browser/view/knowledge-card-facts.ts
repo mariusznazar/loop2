@@ -9,7 +9,7 @@ import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { actionPrice } from "../sim/action-price.js";
-import { countedName } from "./counted-name.js";
+import { countedName, itemForms } from "./counted-name.js";
 import {
   campfireBaseValues,
   campfireOrigins,
@@ -125,7 +125,7 @@ export function creatureFacts(
         loot
           .map(
             ({ item, count }) =>
-              `${count} ${countedName(count, { one: ITEMS[item].name, ...ITEMS[item].plural })}`,
+              `${count} ${countedName(count, itemForms(ITEMS[item]))}`,
           )
           .join(", "),
       ),

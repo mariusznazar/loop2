@@ -38,3 +38,19 @@ export function withPreposition(count: number): "z" | "ze" {
     count === 0 || count === 6 || count === 16 || (count >= 60 && count <= 69);
   return spokenFromSzeOrZero ? "ze" : "z";
 }
+
+/**
+ * The three words of an item for a count: `one` is the word for a single piece, which the row's `one`
+ * gives where it has one (a portion of a dish) and the name otherwise; `few` and `many` are its plural
+ * forms. Every place that counts an item by its name takes its forms here. Pure.
+ */
+export function itemForms(row: {
+  name: string;
+  plural: { one?: string; few: string; many: string };
+}): { one: string; few: string; many: string } {
+  return {
+    one: row.plural.one ?? row.name,
+    few: row.plural.few,
+    many: row.plural.many,
+  };
+}
