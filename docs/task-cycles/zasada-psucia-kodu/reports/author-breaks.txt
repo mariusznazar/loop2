@@ -1,0 +1,5 @@
+whole-take | '(listed) => !!listed,' | build 0 | test exit 1 | ['✖ failing tests:', "✖ „Restart” cuts the whole set by the backpack of the map run's own character, wherever it stands in the team (7.009ms)"]
+waited-things | '(action) => "item" in action && action.item === item,' | build 0 | test exit 1 | ['✖ a character at the camp makes a thing only by the rule that makes that very thing (2.2853ms)', '✖ failing tests:']
+waited-things | '(action) => action.kind === "craft" || ("item" in action && action.item === item),' | build 0 | test exit 1 | ['✖ a character at the camp makes a thing only by the rule that makes that very thing (1.9027ms)', '✖ a flint nobody makes, one a character makes, and berries another loop brings (8.5986ms)', '✖ failing tests:']
+waited-things | 'case "" as "eat":\n' | build 0 | test exit 1 | ['✖ a rule of eating of a camp program uses the food it names (3.196ms)', '✖ failing tests:']
+judging-whole-take | 'count + moved.backpackPieces.length' | build 0 | test exit 1 | ['✖ a judging of a program that waits adds to the pieces of the chest only as many as the list lacks (75.9835ms)', '✖ failing tests:']
