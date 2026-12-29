@@ -32,13 +32,13 @@ const noop = () => undefined;
 function pausedRun() {
   const game = setProgram(
     withEdgeSolved(newKnowingGame()),
-    programFromRules({
-      condition: { kind: "always" },
-      action: { kind: "explore" },
-    }),
+    programFromRules(
+      { condition: { kind: "always" }, action: { kind: "explore" } },
+      { condition: { kind: "always" }, action: { kind: "wander" } },
+    ),
   ).state;
   const sent = send(createCharacter(game, "Ala").state, SENT, REAL_MS).state;
-  return setPaused(advanceMinutes(sent, 30).state, true).state;
+  return setPaused(advanceMinutes(sent, 100).state, true).state;
 }
 
 /** The map run of `state` ended in a completion, its map solved. */
@@ -124,6 +124,8 @@ async function screenAt({ root, document, window }, { layout = null } = {}) {
   game.small = () => game.element.querySelector(".world-map .terrain-drawing");
   game.large = () => game.window().querySelector(".terrain-drawing");
   game.line = () => game.window().querySelector(".tile-line")?.textContent;
+  game.smallLine = () =>
+    game.element.querySelector(".world-map .tile-line").textContent;
   game.open = async () => {
     await inAct(() => press(game.opener()));
     assert.ok(game.window(), "precondition: the window stands");
@@ -180,8 +182,20 @@ test("„Powiększ” opens a window with the drawing of the same map, which tak
       game.small().querySelectorAll("foreignObject").length,
     );
 
+    const lineBefore = game.line();
+    const drawingBefore = game.large().innerHTML;
     const later = setPaused(game.state, false).state;
     await game.update(advanceMinutes(later, 200).state);
+    assert.notEqual(
+      game.smallLine(),
+      lineBefore,
+      "precondition: the map run has changed the line",
+    );
+    assert.notEqual(
+      game.small().innerHTML,
+      drawingBefore,
+      "precondition: the map run has changed the drawing",
+    );
     assert.equal(
       game.large().innerHTML,
       game.small().innerHTML,
@@ -189,7 +203,7 @@ test("„Powiększ” opens a window with the drawing of the same map, which tak
     );
     assert.equal(
       game.line(),
-      game.element.querySelector(".world-map .tile-line").textContent,
+      game.smallLine(),
       "the line of the window follows it too",
     );
   });
@@ -206,16 +220,28 @@ test("a tile hovered or tapped in the window is marked on both drawings and its 
     );
     await inAct(() => press(terrain));
     await game.open();
-    const tile = revealedTile(game.large());
+    const { character, tiles } = game.state.run;
+    const own = tiles.find(
+      ({ at }) => at.q === character.at.q && at.r === character.at.r,
+    );
+    const tile = game
+      .large()
+      .querySelector(
+        `[data-tile].revealed:not([data-tile="${own.col},${own.row}"])`,
+      );
+    assert.ok(tile, "precondition: a revealed tile beside the character's");
     const key = tile.getAttribute("data-tile");
+    const lineBefore = game.line();
 
     await hover(tile.querySelector("polygon"));
     assert.deepEqual(marked(game.large()), [key]);
     assert.deepEqual(marked(game.small()), [key]);
-    assert.equal(
+    assert.notEqual(
       game.line(),
-      game.element.querySelector(".world-map .tile-line").textContent,
+      lineBefore,
+      "the line gives the hovered tile, not the character's",
     );
+    assert.equal(game.line(), game.smallLine());
     const row = game.element.querySelector(".tile-list tr.hovered");
     assert.ok(row, "the row of the table is marked too");
 
