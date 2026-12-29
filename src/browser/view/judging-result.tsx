@@ -8,6 +8,7 @@ import type { JudgingMark } from "../sim/judging-record.js";
 import type { Judging } from "../sim/types.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import {
+  JUDGED_WHOLE_NOTE,
   JUDGING_COSTS_NOTHING,
   judgingHeading,
   markLine,
@@ -22,15 +23,19 @@ const ROW_ROLE = {
 } as const;
 
 /**
- * The result of a judging: the heading, a row for each seed and the sentence that it costs nothing (D-329).
- * `words` are the words of the archetype of the judged character, which a death row names.
+ * The result of a judging: the heading, a row for each seed and the sentence that it costs nothing (D-329), and
+ * after it, for a judging made with the whole set, the words that say so (D-1021). `words` are the words of the
+ * archetype of the judged character, which a death row names; `missingToday` is what the chest lacks of that
+ * set now, or null, which the screen reads at each draw, since the result does not keep it.
  */
 export function JudgingResult({
   judging,
   words,
+  missingToday,
 }: {
   judging: Judging;
   words: ArchetypeWords;
+  missingToday: string | null;
 }) {
   return (
     <div className="judging-result">
@@ -43,6 +48,13 @@ export function JudgingResult({
         ))}
       </ul>
       <p className="judging-note">{JUDGING_COSTS_NOTHING}</p>
+      {judging.wholeTake ? (
+        <p className="judging-whole">
+          {missingToday === null
+            ? JUDGED_WHOLE_NOTE
+            : `${JUDGED_WHOLE_NOTE} ${missingToday}`}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * The texts of the judging of a program in the card „Wyślij na wyprawę” (D-329, D-439, D-440): the button
- * and its waiting text, the heading and the twelve rows of a result, the sentence under it, and the mark
+ * and its waiting text, the heading and the twelve rows of a result, the sentences under it, and the mark
  * beside the list „Program”. Pure; nothing runs when the module is imported. The number of seeds and the
  * cap of game minutes come from the game's data (D-18), the words of a death from the one place that names the causes.
  */
@@ -35,6 +35,10 @@ export const JUDGING_WAITING_TEXT = "Oceniam…";
 /** The sentence under the rows of a result (D-329, D-439). */
 export const JUDGING_COSTS_NOTHING =
   "Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.";
+
+/** What stands under the result of a judging made with the whole set the program waits for (D-1021). */
+export const JUDGED_WHOLE_NOTE =
+  "Oceniono z pełnym kompletem, bo postać na niego czeka.";
 
 /** The note beside a mark where the chest holds less of an item than the judging took (D-440). */
 const STOCK_SHORT_NOTE = "oceniono z zapasem, którego dziś nie ma w skrzynce";

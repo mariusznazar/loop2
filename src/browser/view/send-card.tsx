@@ -9,8 +9,8 @@
  * of the program the character will not carry out on the map (D-1020), the main button „Wejdź jako {imię} →”
  * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
  * of the practice of the map (D-489), „Oceń na 12 ziarnach” (D-274, D-439) and, at a character that completed the
- * map itself, „Puść w pętlę” (D-490, D-243), whose result unfolds under the row (D-329), in an area of its own
- * that is the card's last (D-504). Where no character takes a pick the card holds no list and no line of a
+ * map itself, „Puść w pętlę” (D-490, D-243), with the sentence that it starts with waiting while the set is
+ * short, whose result unfolds under the row (D-329), in an area of its own that is the card's last (D-504). Where no character takes a pick the card holds no list and no line of a
  * character, and the main button stands inactive as „Wejdź →”; a team with no character has the sentence of D-329
  * in place of the tiles. In the computer layout the stylesheet holds the card in the window and bounds it by the
  * window's height, its result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s. The
@@ -66,7 +66,11 @@ import {
   mapPracticeLine,
   tripWarnings,
 } from "./trip-lines.js";
-import { missingSetSentence } from "./waiting-lines.js";
+import {
+  LOOP_STARTS_WAITING_TEXT,
+  missingSetSentence,
+  missingTodaySentence,
+} from "./waiting-lines.js";
 import { TripWarningLines } from "./trip-warnings.js";
 import { unusableLead, unusableLineText } from "./unusable-rule-words.js";
 
@@ -302,15 +306,19 @@ function RunNote({ state }: { state: GameState }) {
 
 /**
  * „Puść w pętlę” of the picked character, which completed the map itself (D-490), the action of a section
- * (D-274), with the sentence of an empty list „Wynieś” beside it (D-326). After its judging left a seed
- * unsolved, the sentence about the seeds stands over it in `warning` and it reads „Puść mimo to” (D-243).
+ * (D-274), with the sentence of an empty list „Wynieś” beside it (D-326) and, where `short`, the chest being
+ * short of the whole set the program waits for, the sentence that the loop starts with waiting (D-243). After
+ * its judging left a seed unsolved, the sentence about the seeds stands over it in `warning` and it reads „Puść
+ * mimo to” (D-243).
  */
 function LoopStart({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId, loopAsking } = props;
   const map = MAPS[mapId];
@@ -344,6 +352,11 @@ function LoopStart({
         {emptyLoop === null ? null : (
           <span className="send-card-loop-empty warning">{emptyLoop}</span>
         )}
+        {short ? (
+          <span className="send-card-loop-waits">
+            {LOOP_STARTS_WAITING_TEXT}
+          </span>
+        ) : null}
       </div>
     </div>
   );
@@ -358,9 +371,11 @@ function LoopStart({
 function FootRow({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId } = props;
   const map = MAPS[mapId];
@@ -391,7 +406,7 @@ function FootRow({
         />
       </div>
       {character.completedMaps.includes(mapId) ? (
-        <LoopStart props={props} character={character} />
+        <LoopStart props={props} character={character} short={short} />
       ) : null}
     </div>
   );
@@ -407,15 +422,17 @@ export function SendCard(props: SendCardProps) {
       : characters.find((listed) => listed.id === picked);
   const empty = emptyTeamSentence(state);
   const missingId = useId();
-  const missing =
+  // What the chest is short of the whole set is counted at each draw, for the card's sentences alike.
+  const set =
     character === undefined
       ? null
-      : missingSetSentence(
+      : ([
           rowProgram(state, character.id).program.tripPlan,
           state.team.chest,
           character,
           mapId,
-        );
+        ] as const);
+  const missing = set === null ? null : missingSetSentence(...set);
   return (
     <section
       className="card send-card"
@@ -476,13 +493,14 @@ export function SendCard(props: SendCardProps) {
       </div>
       <RunNote state={state} />
       {character === undefined ? null : (
-        <FootRow props={props} character={character} />
+        <FootRow props={props} character={character} short={missing !== null} />
       )}
       {character === undefined || props.judging === null ? null : (
         <div className="send-card-result">
           <JudgingResult
             judging={props.judging}
             words={archetypeWords(character.archetypeId)}
+            missingToday={set === null ? null : missingTodaySentence(...set)}
           />
         </div>
       )}
