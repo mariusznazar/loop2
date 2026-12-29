@@ -1,19 +1,12 @@
 import type { MapId } from "./data/maps.js";
 import type { EarningLoop, MapRun } from "./types.js";
 
-/**
- * The map run of an earning loop, or null where the loop holds no run and waits (D-241). Every loop
- * the game holds today has its run, so the view reads the loop through this function alone and the
- * null case stays for the loops that wait. Pure.
- */
+/** The map run of an earning loop, or null while the loop waits before its next one (D-241). Pure. */
 export function runOfLoop(loop: EarningLoop): MapRun | null {
   return loop.run;
 }
 
-/**
- * The map the earning loop goes to. Today the map stands only in the loop's run, so this reads the
- * run; a loop with no run has no other place for its map yet. Pure.
- */
+/** The map the earning loop goes to, on it now or once its wait ends. Pure. */
 export function mapOfLoop(loop: EarningLoop): MapId {
-  return loop.run.mapId;
+  return loop.run === null ? loop.waiting.mapId : loop.run.mapId;
 }

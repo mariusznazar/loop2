@@ -738,19 +738,33 @@ export type Judging = {
 };
 
 /**
+ * What an earning loop holds in place of a map run while it waits for the whole set of its program
+ * (D-179): what the next map run starts by, and since when it waits.
+ */
+export type LoopWait = {
+  mapId: MapId;
+  /** The seed of the next map run, a uint32, drawn as if that map run had started at once. */
+  seed: number;
+  /** The real moment from which the loop waits. */
+  sinceMs: number;
+};
+
+/** Where an earning loop stands: its map run going on, or the wait before its next one. */
+export type LoopStage = { run: MapRun } | { run: null; waiting: LoopWait };
+
+/**
  * An earning loop of one character (D-241): the content of the program taken at its start, a plain
  * map run, which always goes on, since the function that reaches its end deals with that end at
- * once, the number of that map run from 1, the map runs completed, and the practice gathered from
- * them since the player last took it with „Odbierz” (D-189), which empties it together with the
+ * once, or in its place the wait for the next one, the number from 1 of that map run or of the one
+ * waited for, the map runs completed, and the practice gathered from them since the player last took it with „Odbierz” (D-189), which empties it together with the
  * practice of the map run going on, so what the loop and that run hold is exactly what waits to be
  * paid. Each map run binds its lists anew from `program`, so the loop keeps no copy of a manual map
  * run and no link to the player's programs. It also counts the map runs completed in a row with no
  * death between them (`inARow`), which a death that does not stop the loop sets back to 0, and the
  * largest such number (`loopRecord`); `inARow` is never above `loopRecord`.
  */
-export type EarningLoop = {
+export type EarningLoop = LoopStage & {
   program: Program;
-  run: MapRun;
   runNumber: number;
   completed: number;
   inARow: number;
@@ -805,7 +819,7 @@ export type Character = {
   gearPieces: GearPieces;
   /**
    * The slots the player changed on the screen Postać since the start of the map run going on of the
-   * character's earning loop, each once (D-460); none at a character with no earning loop.
+   * character's earning loop, each once (D-460); none at a character in no such map run.
    */
   changedSlots: GearSlot[];
   /** The acts of the player on the screen Postać that erase the character's judgings, from 0; it never goes down (D-463). */

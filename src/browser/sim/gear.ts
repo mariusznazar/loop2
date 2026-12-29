@@ -12,6 +12,7 @@ import {
   withoutMadeMark,
   type Piece,
 } from "./pieces.js";
+import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { chestRoom, withoutCounted } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
@@ -20,6 +21,7 @@ import type {
   Character,
   CharacterId,
   GameState,
+  MapRun,
   RunCharacter,
   Team,
 } from "./types.js";
@@ -95,8 +97,17 @@ function sharedRefusal(
 }
 
 /**
+ * The map run going on of the character's earning loop, or null with no loop and while the loop waits:
+ * such a character is at the camp, so a change of its gear acts at once (D-453, D-460).
+ */
+function loopRunOf(state: GameState, characterId: CharacterId): MapRun | null {
+  const loop = state.loops[characterId];
+  return loop === undefined ? null : runOfLoop(loop);
+}
+
+/**
  * Whether the piece `slot` of the character holds is the piece the map run going on of its earning loop
- * holds as well: at a character in an earning loop, a slot the player has not changed since that map run
+ * holds as well: at a character in such a map run, a slot the player has not changed since that map run
  * started holds the piece the map run entered with (D-453). That piece reaches the chest only through the
  * merge at the end of the map run (D-460), so an act on the slot puts it into the chest neither at once
  * nor later by itself.
@@ -107,14 +118,14 @@ function heldByLoopRun(
   slot: GearSlot,
 ): boolean {
   return (
-    state.loops[character.id] !== undefined &&
+    loopRunOf(state, character.id) !== null &&
     !character.changedSlots.includes(slot)
   );
 }
 
 /**
  * The state after an act on `before`'s gear: the gear and its pieces, and the chest's counts and pieces,
- * as given; the slot marked as changed by the player at a character in an earning loop (D-453, D-460)
+ * as given; the slot marked as changed by the player at a character in a map run of an earning loop (D-453, D-460)
  * and the count of the judging resets raised by one (D-463). The character's place in the team's list stays.
  */
 function acted(
@@ -124,9 +135,9 @@ function acted(
   next: Pick<Character, "gear" | "gearPieces">,
   chest: Pick<Team, "chest" | "chestPieces">,
 ): GearResult {
-  const inLoop = state.loops[before.id] !== undefined;
+  const inLoopRun = loopRunOf(state, before.id) !== null;
   const changedSlots =
-    inLoop && !before.changedSlots.includes(slot)
+    inLoopRun && !before.changedSlots.includes(slot)
       ? [...before.changedSlots, slot]
       : before.changedSlots;
   const after: Character = {
@@ -239,7 +250,7 @@ export function putOnPiece(
  * run holds in the slots the player has changed, which the merge at its end puts into it (D-460).
  */
 function waitingPieces(state: GameState, character: Character): number {
-  const gear = state.loops[character.id]?.run.character.gear;
+  const gear = loopRunOf(state, character.id)?.character.gear;
   if (!gear) return 0;
   return character.changedSlots.filter((slot) => gear[slot] !== null).length;
 }

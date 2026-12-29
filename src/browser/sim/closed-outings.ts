@@ -7,6 +7,7 @@ import type { SkillId } from "./data/skills.js";
 import { settleCompletion, settleDeath } from "./game.js";
 import { teamAtRunEnd } from "./gear.js";
 import type { Piece } from "./pieces.js";
+import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { chestRoom, clipTrip, depositTrip } from "./trip.js";
 import type {
@@ -100,13 +101,15 @@ function closeRun(closing: Closing, state: GameState, nowMs: number): void {
 
 /**
  * The practice of the loop's character with that waiting at the loop and that of its run going on,
- * which a death pays nothing of; each sum stops at the largest safe integer.
+ * which a death pays nothing of and a waiting loop has none of; each sum stops at the largest safe integer.
  */
 function paidSkills(
   skills: CharacterSkills,
-  { practice, run }: EarningLoop,
+  loop: EarningLoop,
 ): CharacterSkills {
-  const going = run.death === null ? run.practice : {};
+  const { practice } = loop;
+  const run = runOfLoop(loop);
+  const going = run?.death === null ? run.practice : {};
   return Object.fromEntries(
     Object.entries(skills).map(([id, skill]) => {
       const waiting = addedUpTo(
@@ -135,8 +138,11 @@ function closeLoops(closing: Closing, loops: GameState["loops"]): void {
           : character,
       ),
     };
-    returnGear(closing, loop.run.character);
-    closing.backpacks.push(backpackGoods(loop.run.character));
+    // A waiting loop has taken nothing from the chest, so it gives nothing back.
+    const run = runOfLoop(loop);
+    if (run === null) continue;
+    returnGear(closing, run.character);
+    closing.backpacks.push(backpackGoods(run.character));
   }
 }
 

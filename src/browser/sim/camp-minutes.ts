@@ -78,13 +78,16 @@ export function campFrame(state: GameState): CampFrame {
 
 /**
  * The pass of `frame` going on over `state`, which something outside the camp, such as the end of an
- * earning loop, made of `campFrameState(frame)` with the team in the same order.
+ * earning loop, made of `campFrameState(frame)` with the team in the same order. A member goes on as it
+ * stood only where neither it nor its entry changed: a completed map run may change the entry alone.
  */
 export function campFrameOver(frame: CampFrame, state: GameState): CampFrame {
   const opened = campFrame(state);
   const members = opened.members.map((member, index) => {
     const before = frame.members[index];
-    return before.character === member.character ? before : member;
+    return before.character === member.character && before.camp === member.camp
+      ? before
+      : member;
   });
   return { ...opened, members };
 }
