@@ -95,7 +95,7 @@ test("a working dish ends the line with its word and its minutes, after the acti
   // decision: D-447 "While a dish works on the character at the camp (D-1022), that line ends with the dish and its minutes, after what the character does or why its work stops, as „W obozie · robi: suszone jagody · zupa 140 min”, also where „W obozie” would stand alone."
   assert.equal(
     campLine(atCamp({ dish: soupAt140 }), 1),
-    "W obozie · zupa 140 min",
+    "W obozie · zupa\u00a0140\u00a0min",
   );
   assert.equal(
     campLine(
@@ -105,7 +105,7 @@ test("a working dish ends the line with its word and its minutes, after the acti
       }),
       1,
     ),
-    "W obozie · robi: suszone jagody · zupa 140 min",
+    "W obozie · robi: suszone jagody · zupa\u00a0140\u00a0min",
   );
   assert.equal(
     campLine(
@@ -115,14 +115,14 @@ test("a working dish ends the line with its word and its minutes, after the acti
       }),
       1,
     ),
-    "W obozie · praca stoi: ognisko zgasło · zupa 140 min",
+    "W obozie · praca stoi: ognisko zgasło · zupa\u00a0140\u00a0min",
   );
   assert.equal(
     campLine(
       atCamp({ stop: { kind: "hunger", cause: "noFood" }, dish: soupAt140 }),
       1,
     ),
-    "W obozie · głód · zupa 140 min",
+    "W obozie · głód · zupa\u00a0140\u00a0min",
   );
 });
 
@@ -138,7 +138,7 @@ test("a cooking under way is named as its rule names it, with the working dish a
       }),
       1,
     ),
-    "W obozie · robi: Ugotuj — Zupa jagodowa · zupa 140 min",
+    "W obozie · robi: Ugotuj — Zupa jagodowa · zupa\u00a0140\u00a0min",
   );
   assert.equal(
     campLine(
@@ -148,7 +148,7 @@ test("a cooking under way is named as its rule names it, with the working dish a
       }),
       1,
     ),
-    "W obozie · robi: Ugotuj garnek — Zupa jagodowa · zupa 140 min",
+    "W obozie · robi: Ugotuj garnek — Zupa jagodowa · zupa\u00a0140\u00a0min",
   );
 });
 
@@ -159,7 +159,7 @@ test("with no dish working the line reads as before, and the status line of the 
   assert.equal(campLine(atCamp({ dish: null }), 1), "W obozie");
   assert.equal(
     statusLine(atCamp({ dish: soupAt140 }), 1),
-    "W obozie · zupa 140 min",
+    "W obozie · zupa\u00a0140\u00a0min",
   );
 });
 
