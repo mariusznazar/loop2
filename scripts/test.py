@@ -6,7 +6,7 @@ files, so a new one enters a part by itself.
 
 The tests of the invariants, the longest directory, run in several processes at once (D-951): 4, or
 as many as the environment variable LOOP2_INVARIANT_PROCESSES says, 1 for one test after another.
-`npm test -- --part 1` runs them alone.
+`npm test -- --part 1` runs them after that part's share of the Node tests.
 
 A run gives the Python tests one state file of `docker_gate`, so that a test that needs Docker
 starts Docker Desktop when no daemon answers, and the directories that run at the same time
@@ -70,7 +70,7 @@ ENDS = {
     "unexpected successes": "unexpectedSuccesses",
 }
 # The Node test files, in the order of their names, are dealt one by one to this many shares.
-NODE_SHARES = 3
+NODE_SHARES = 7
 
 
 class Part(NamedTuple):
@@ -83,13 +83,14 @@ class Part(NamedTuple):
     rest: bool = False
 
 
-# Weighed so that the parts end at about the same time. The directory of invariants takes about as
-# long as all the Node tests, so it stands alone.
+# Weighed by the times of a run on GitHub, so that the parts end at about the same time: a part
+# with less of the Python tests takes more shares of the Node tests. A new test file moves the files
+# after it to other shares, so weigh anew when one part takes clearly longer than the others.
 PARTS = {
-    "1": Part(python_directories=(INVARIANTS,)),
-    "2": Part(node_shares=(2,), python_directories=("tests/quality",)),
-    "3": Part(node_shares=(0, 1)),
-    "4": Part(rest=True),
+    "1": Part(node_shares=(1,), python_directories=(INVARIANTS,)),
+    "2": Part(node_shares=(0, 6), python_directories=("tests/quality",)),
+    "3": Part(node_shares=(2, 3)),
+    "4": Part(node_shares=(4, 5), rest=True),
 }
 
 
