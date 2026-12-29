@@ -3887,7 +3887,7 @@ test("the document of the current version holds counts of blows, a strike that b
   const { state } = loaded;
   assert.deepEqual(
     state.team.characters.map((character) => character.wear),
-    [{ stick: 7 }, { stick: 2 }, { stick: 0 }],
+    [{ stick: 7 }, { stick: 2 }, { stick: 0 }, { stick: 0 }],
   );
   assert.deepEqual(state.run.character.wear, { stick: 1 });
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });

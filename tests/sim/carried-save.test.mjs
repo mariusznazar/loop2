@@ -135,6 +135,7 @@ test("the full document of the current version, carried, keeps the characters an
       [1, "Ala", "elementalMage"],
       [2, "Ola", "elementalMage"],
       [3, "Ewa", "craftsman"],
+      [4, "Ula", "cook"],
     ],
   );
   assert.deepEqual(

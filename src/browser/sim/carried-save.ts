@@ -731,7 +731,8 @@ function carriedReturn(
  * The camp of the carried game, made at `madeAtMs` (D-206): its campfire, what it leaves of each item
  * the data hold, and the satiety and nature energy of each carried character. A value nobody can read
  * stands as in a new camp and is no loss. The work under way, why it stood, the camp seed with its
- * generators and the report are passed over.
+ * generators (the stream of cooking among them) and the report are passed over, and so are the embers
+ * of the camp (its campfire starts with none) and the working dish of each character (D-1023).
  */
 function carriedCamp(
   value: unknown,
