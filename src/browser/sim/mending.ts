@@ -6,7 +6,7 @@
 import { fitsSlot, gearSlots, holds, itemName, lacking } from "./character.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { RunCharacter } from "./types.js";
 import {
   blowsLostIn,

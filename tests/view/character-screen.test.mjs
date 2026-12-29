@@ -25,7 +25,10 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
-import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
+import {
+  buyBranch,
+  takeBackBranch,
+} from "../../dist/browser/sim/branch-ranks.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { standingStrip } from "../../dist/browser/view/standing-strip.js";

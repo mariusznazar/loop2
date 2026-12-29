@@ -20,7 +20,10 @@ import {
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
-import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
+import {
+  buyBranch,
+  takeBackBranch,
+} from "../../dist/browser/sim/branch-ranks.js";
 import { writeFirstRule } from "../../dist/browser/sim/tutorial.js";
 import {
   assertLoads,

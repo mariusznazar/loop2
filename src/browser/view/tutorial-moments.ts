@@ -13,7 +13,8 @@ import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { ruleSigns } from "../sim/run-readouts.js";
-import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
+import { copyHasUnsavedChanges } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
 
 /** The manual map run of `state` while it has not ended; null otherwise. */

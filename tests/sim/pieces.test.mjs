@@ -6,11 +6,11 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   drawPiece,
-  keptPieceByPiece,
   pieceOfKind,
   samePiece,
   wearLimit,
 } from "../../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import { combatDamage } from "../../dist/browser/sim/program.js";
 import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
 import { skillProgress } from "../../dist/browser/sim/skills.js";

@@ -6,12 +6,12 @@ import { copyPiece, fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
 import {
-  keptPieceByPiece,
   placeOfEqualPiece,
   samePiece,
   withoutMadeMark,
   type Piece,
 } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { chestRoom, withoutCounted } from "./trip.js";

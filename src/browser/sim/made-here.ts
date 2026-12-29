@@ -3,7 +3,8 @@
 // what is left when the count ends.
 import type { ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
-import { keptPieceByPiece, withoutMadeMark, type Piece } from "./pieces.js";
+import { withoutMadeMark, type Piece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { GearPieces, MapRun, RunCharacter } from "./types.js";
 
 /** The items `map` asks to be made or extracted on it; none for a map that asks for neither. */

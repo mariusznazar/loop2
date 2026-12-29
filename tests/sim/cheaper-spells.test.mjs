@@ -9,7 +9,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
-import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
+import { branchRank } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import {
   actionPrice,
   natureEnergyCost,

@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
-  buyBranch,
   branchRank,
   skillProgress,
   tierReached,
 } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const practiced = (skill, practice) => ({

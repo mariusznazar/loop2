@@ -1,7 +1,8 @@
 import { fitsSlot, gearSlots, itemName, shortOfOne } from "./character.js";
 import type { GearSlot } from "./data/gear.js";
 import type { ItemId } from "./data/items.js";
-import { type Carried, keptPieceByPiece, putOn } from "./pieces.js";
+import { type Carried, putOn } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { Gear, RunCharacter } from "./types.js";
 
 /**

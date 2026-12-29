@@ -5,7 +5,8 @@
 import type { ItemId } from "./data/items.js";
 import type { GameResult } from "./game.js";
 import type { PieceChoice } from "./gear.js";
-import { keptPieceByPiece, placeOfEqualPiece } from "./pieces.js";
+import { placeOfEqualPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { withoutCounted } from "./trip.js";
 import type { GameState, Team } from "./types.js";
 

@@ -33,13 +33,13 @@ import {
   ProgramCheckError,
 } from "./program-check.js";
 import {
-  keptPieceByPiece,
   pieceNumberNames,
   takesEnchantment,
   wearLimit,
   type Enchantment,
   type Piece,
 } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { mapRunEnded } from "./run-end.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { DISCOVERABLE_ITEMS, newUnderstanding } from "./understanding.js";

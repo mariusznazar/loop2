@@ -7,7 +7,7 @@ import {
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { Action, Condition } from "./types.js";
 
 /** An action that names an item as its target. */

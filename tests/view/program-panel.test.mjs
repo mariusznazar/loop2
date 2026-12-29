@@ -27,7 +27,7 @@ import {
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import {
   createFolding,
   createProgramPanel,

@@ -10,10 +10,8 @@ import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import * as game from "../../dist/browser/sim/game.js";
-import {
-  keptPieceByPiece,
-  pieceOfKind,
-} from "../../dist/browser/sim/pieces.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import { solvingRequirements } from "../../dist/browser/sim/solving.js";
 import { withLaidMap } from "./laid-map.mjs";
 import { programFromRules } from "./program-fixture.mjs";

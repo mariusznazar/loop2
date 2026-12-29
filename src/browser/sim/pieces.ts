@@ -8,6 +8,7 @@ import {
 } from "./data/items.js";
 import { copyPiece } from "./character.js";
 import { nextRandom } from "./random.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import {
   bindingBlowsOf,
   pieceNumberBonusOf,
@@ -77,11 +78,6 @@ const NUMBERED = {
 >;
 
 const NUMBERED_PROPERTIES = Object.keys(NUMBERED) as (keyof typeof NUMBERED)[];
-
-/** Whether an item is kept piece by piece: its row carries the mark (D-469), read from nothing else. */
-export function keptPieceByPiece(item: ItemId): item is PieceKind {
-  return ITEMS[item].keeping === "piece-by-piece";
-}
 
 /** Whether the power goes into a piece of the item: a weapon or a piece of clothing, as its data say. */
 export function takesEnchantment(
