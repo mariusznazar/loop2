@@ -76,6 +76,10 @@ function admittedTake(plan: TripPlan, map: MapDef): TripEntry[] {
   return workingEntries(plan.take).filter((entry) => !keptOut(map, entry.item));
 }
 
+/** The pieces an entry takes at most: the backpack's height (D-64), cut by the map's cap where it has one. */
+const entryCap = (height: number, map: MapDef): number =>
+  Math.min(height, map.carryIn ?? Infinity);
+
 /**
  * The entries a send takes into a manual map run, the one rule every start uses (D-189, D-214): the
  * take list, without the items the map's list keeps out (D-187), is cut by the chest's stock, by
@@ -88,11 +92,46 @@ export function sendTake(
   height: number,
   map: MapDef,
 ): TripEntry[] {
-  return clipTrip(
-    admittedTake(plan, map),
-    chest.pieces,
-    Math.min(height, map.carryIn ?? Infinity),
+  return clipTrip(admittedTake(plan, map), chest.pieces, entryCap(height, map));
+}
+
+/**
+ * The whole set „Czekaj na komplet” waits for (D-179): the take list cut as `sendTake` cuts it if the
+ * chest held everything, so a chest that holds the set sends exactly it in.
+ */
+export function tripKomplet(
+  plan: TripPlan,
+  height: number,
+  map: MapDef,
+): TripEntry[] {
+  const admitted = admittedTake(plan, map);
+  const everything = Object.fromEntries(
+    admitted.map((entry) => [entry.item, Infinity]),
   );
+  return clipTrip(admitted, everything, entryCap(height, map));
+}
+
+/**
+ * What the chest is short of the whole set, position by position in the order of the list, the pieces
+ * of a thing in two positions counted once. Every piece of the chest counts, whatever its wear and
+ * those the camp leaves (D-179). Nothing is missing where the set is ready, and nothing ever for a plan
+ * without „Czekaj na komplet”.
+ */
+export function tripMissing(
+  plan: TripPlan,
+  chest: Chest,
+  height: number,
+  map: MapDef,
+): TripEntry[] {
+  if (!plan.waitForAll) return [];
+  const left = { ...chest.pieces };
+  const missing: TripEntry[] = [];
+  for (const { item, count } of tripKomplet(plan, height, map)) {
+    const found = Math.min(count, left[item] ?? 0);
+    left[item] = (left[item] ?? 0) - found;
+    if (count > found) missing.push({ item, count: count - found });
+  }
+  return missing;
 }
 
 /**
