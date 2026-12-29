@@ -837,6 +837,8 @@ const PACK_OF_SPRITE = {
   "chest.png": "Pixel Crawler",
   "cook-body-parts.png": OWN_DRAWING,
   "cook-body.png": OWN_DRAWING,
+  "cook-breastplate-parts.png": OWN_DRAWING,
+  "cook-breastplate.png": OWN_DRAWING,
   "cook-fiber-cap-parts.png": OWN_DRAWING,
   "cook-fiber-cap.png": OWN_DRAWING,
   "cook-fiber-leggings-parts.png": OWN_DRAWING,
