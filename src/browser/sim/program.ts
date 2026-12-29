@@ -66,6 +66,7 @@ import {
   summonRefusal,
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
+import { cookingPieces, cookingRefusal } from "./cooking.js";
 import {
   feedFurnaceRefusal,
   furnaceHere,
@@ -287,6 +288,10 @@ export function actionPrice(
         pieces.push(
           ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
+      break;
+    case "cookDish":
+    case "cookPot":
+      if (target !== undefined) pieces.push(cookingPieces(kind, target));
       break;
     case "lightFurnace":
     case "rekindleFurnace":
@@ -716,6 +721,9 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "drop":
     case "eat":
       return shortOfOne(backpack, action.item);
+    case "cookDish":
+    case "cookPot":
+      return cookingRefusal(run, action);
     case "craft": {
       const piece = ITEMS[action.item].recipe!.uses.find(
         (use) => !holds(backpack, use),

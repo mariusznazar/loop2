@@ -132,6 +132,11 @@ export type ActionDef = {
     tiles?: number;
     blows?: number;
   };
+  /**
+   * Present for a cooking of a dish: the portions one finished cooking makes, which multiply the pieces
+   * the dish's row names as its price (D-1019). Absent for an action that cooks nothing.
+   */
+  cooks?: { portions: number };
   /** The power the action puts into its target (D-792); absent for an action that enchants nothing. */
   enchants?: EnchantmentKind;
   /** Combat-only effect; absent actions belong to ordinary map time. See `CombatEffect`. */
@@ -484,6 +489,38 @@ export const ACTIONS = {
     icon: "meal",
     iconTitle: "Meal icon",
     description: "Zjada przedmiot, który syci postać.",
+  },
+  // „Ugotuj” and „Ugotuj garnek” take a dish as their target and make its portions from the pieces the
+  // dish's row names, on a burning campfire of the tile (D-1020); the pot makes three times the portions
+  // of the bare cooking, and its price is three times that of the dish (D-1019).
+  cookDish: {
+    label: "Ugotuj",
+    question: "Co ugotować?",
+    group: "food",
+    status: "Gotuje",
+    minutes: 15,
+    addsToBackpack: "makes",
+    itemTargets: { property: "dish" },
+    cooks: { portions: 1 },
+    revealedBy: { kind: "met", archetype: "cook" },
+    icon: "camp-cooking-pot",
+    iconTitle: "Camp cooking pot icon",
+    description: "Gotuje na płonącym ognisku porcję potrawy, bez garnka.",
+  },
+  cookPot: {
+    label: "Ugotuj garnek",
+    question: "Co ugotować?",
+    group: "food",
+    status: "Gotuje w garnku",
+    minutes: 25,
+    addsToBackpack: "makes",
+    itemTargets: { property: "dish" },
+    cooks: { portions: 3 },
+    revealedBy: { kind: "met", archetype: "cook" },
+    icon: "camp-cooking-pot",
+    iconTitle: "Camp cooking pot icon",
+    description:
+      "Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.",
   },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.

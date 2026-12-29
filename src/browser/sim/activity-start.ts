@@ -101,6 +101,8 @@ export function startActivity(
       case "enchantWarmth":
       case "craft":
       case "eat":
+      case "cookDish":
+      case "cookPot":
       case "chip":
       case "split":
         minutes = dataMinutes(action)!;
