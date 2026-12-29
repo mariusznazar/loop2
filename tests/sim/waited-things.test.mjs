@@ -265,6 +265,7 @@ test("the camp's use is said only while „zostaw co najmniej” is below the nu
 
 // Catches any rule that names the thing, or any rule of making, taken for the making of the thing.
 test("a character at the camp makes a thing only by the rule that makes that very thing", () => {
+  // decision: D-244 "Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz” of it"
   const take = [entry("stick", 2), entry("berry", 10)];
   const rules = [
     eat("berry"),
@@ -283,6 +284,7 @@ test("a character at the camp makes a thing only by the rule that makes that ver
 
 // Catches the rule of eating passed over where nobody at the camp eats by itself.
 test("a rule of eating of a camp program uses the food it names", () => {
+  // decision: D-244 "The camp uses a thing that a rule of a character at the camp takes from the chest or wears out"
   const take = [entry("berry", 10)];
   const hint = (rules) =>
     waitedThings(
