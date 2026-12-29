@@ -11,7 +11,7 @@ import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { Gender } from "../sim/data/resources.js";
 import type { LootEvent } from "../sim/loot.js";
-import { sameData } from "../sim/programs.js";
+import { sameData } from "../sim/program-lookup.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
 import type {
   GameState,

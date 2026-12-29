@@ -16,12 +16,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
+import { branchRank, skillProgress } from "../../dist/browser/sim/skills.js";
 import {
-  branchRank,
   buyBranch,
-  skillProgress,
   takeBackBranch,
-} from "../../dist/browser/sim/skills.js";
+} from "../../dist/browser/sim/branch-ranks.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 

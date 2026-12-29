@@ -10,7 +10,8 @@ import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
-import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
+import { branchRank } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 

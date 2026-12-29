@@ -1,10 +1,7 @@
 import { rejudgedFaults } from "./fault-marks.js";
 import { withFirstChillRule } from "./understanding.js";
-import {
-  programById,
-  reconcileCounts,
-  withProgramContent,
-} from "./programs.js";
+import { reconcileCounts, withProgramContent } from "./programs.js";
+import { programById } from "./program-lookup.js";
 import type { GameState, ProgramCopy } from "./types.js";
 
 /**

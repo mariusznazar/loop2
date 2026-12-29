@@ -3,11 +3,9 @@
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
-import {
-  keptPieceByPiece,
-  pieceOfKind,
-} from "../../dist/browser/sim/pieces.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
 /** The character with `practice` and `ranks`, wearing each item of `gear` in the place it fits. */

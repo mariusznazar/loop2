@@ -21,7 +21,7 @@ import {
   textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { resurrectionHasUse } from "./resurrection.js";
 import { finite, givenName, orNothing, uint32 } from "./saved-game.js";
 import type {

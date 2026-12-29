@@ -6,7 +6,7 @@
 import { putOnPiece, takeOffPiece } from "../sim/gear.js";
 import { stopLoop } from "../sim/loop.js";
 import { pickCampProgram, pickProgram } from "../sim/programs.js";
-import { buyBranch, takeBackBranch } from "../sim/skills.js";
+import { buyBranch, takeBackBranch } from "../sim/branch-ranks.js";
 import { createCharacterScreen } from "./character-screen.js";
 import type { ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";

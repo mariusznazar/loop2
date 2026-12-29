@@ -55,7 +55,7 @@ import {
 } from "./page-setup.mjs";
 import { mock, test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 
 /**
  * Ala at generation 2 at the headquarters, the team's resurrection with all three of its uses spent,

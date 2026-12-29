@@ -11,10 +11,10 @@ import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
   isLastMapProgram,
-  programById,
   programHasChangesCopyLacks,
   programsOfKind,
 } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
 import { copyProgramName } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";

@@ -29,7 +29,8 @@ import {
   programOf,
   setProgram,
 } from "../dist/browser/sim/game.js";
-import { keptPieceByPiece, pieceOfKind } from "../dist/browser/sim/pieces.js";
+import { pieceOfKind } from "../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { teamProgram } from "../dist/browser/sim/programs.js";
 import { minuteKind } from "../dist/browser/sim/run-record.js";
 import { newMapRun, stepMinute } from "../dist/browser/sim/run.js";

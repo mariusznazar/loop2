@@ -13,11 +13,8 @@ import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
 import { enchanted } from "../dist/browser/sim/enchanting.js";
-import {
-  keptPieceByPiece,
-  movedToBackpack,
-  pieceOfKind,
-} from "../dist/browser/sim/pieces.js";
+import { movedToBackpack, pieceOfKind } from "../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { skillsGrowing } from "../dist/browser/sim/skills.js";
 import { isOfOre, leavesOutOre } from "./ore-things.mjs";
 

@@ -19,7 +19,7 @@ import { conditionTarget } from "../sim/action-targets.js";
 import { fittedPlaces } from "../sim/gear-places.js";
 import { conditionNumber } from "../sim/program.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
-import { sameData } from "../sim/programs.js";
+import { sameData } from "../sim/program-lookup.js";
 import type {
   Condition,
   ConditionList,

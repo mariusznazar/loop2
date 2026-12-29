@@ -13,7 +13,8 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import { understandingCounts } from "../../dist/browser/sim/knowledge-seen.js";
-import { drawPiece, keptPieceByPiece } from "../../dist/browser/sim/pieces.js";
+import { drawPiece } from "../../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import {
   createProgram,
   pickCampProgram,

@@ -32,7 +32,7 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import {
   clipTrip,
   takeTrip,
