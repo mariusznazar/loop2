@@ -13,7 +13,8 @@
  * from the game state it was given, from the entries of „Ostatnie minuty” its chronicle memory
  * gives and from the controls that carry out each act. Every text is the one `end-window-lines.ts`
  * gives; the window adds no wording of its own. It imports pure functions only and builds no element
- * after a DOM module's pattern (D-265). Nothing runs when the module is imported.
+ * after a DOM module's pattern (D-265). „Restart” is the header's, with what is missing of a whole set
+ * under it (D-179). Nothing runs when the module is imported.
  */
 import {
   useEffect,
@@ -45,6 +46,7 @@ import {
   unfiredRules,
   wayOnButtons,
 } from "./end-window-lines.js";
+import { RestartEntry, restartMissing } from "./run-header.js";
 import { tripWarnings } from "./trip-lines.js";
 import { TripWarningBlock } from "./trip-warnings.js";
 
@@ -86,10 +88,13 @@ function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
 function EndWindowButtons({
   run,
   map,
+  missing,
   controls,
 }: {
   run: GameMapRun;
   map: MapDef;
+  /** What is missing of the whole set „Restart” waits for, or null where it works. */
+  missing: string | null;
   controls: EndWindowControls;
 }) {
   const warnings = tripWarnings(
@@ -100,11 +105,7 @@ function EndWindowButtons({
   const ways = wayOnButtons(run);
   return (
     <div className="end-window-buttons">
-      <ReactButton
-        text="Restart"
-        variant="dense"
-        onClick={() => controls.restart()}
-      />
+      <RestartEntry missing={missing} onRestart={() => controls.restart()} />
       <TripWarningBlock warnings={warnings} />
       <ReactButton
         text="Zakończ"
@@ -337,7 +338,12 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </ul>
         </section>
       </div>
-      <EndWindowButtons run={run} map={map} controls={controls} />
+      <EndWindowButtons
+        run={run}
+        map={map}
+        missing={restartMissing(state)}
+        controls={controls}
+      />
     </section>
   );
 }

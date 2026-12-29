@@ -1263,7 +1263,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835
+- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-179 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
 - **Bad:** Szron pod ciepłem i złotem sceny.
@@ -1273,6 +1273,7 @@ Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obsza
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
+- „Restart”, przy którym brakuje kompletu (D-179), jest nieaktywny w nagłówku, w oknie końca i w „⋯”; „Brakuje do kompletu: …” stoi w `text-secondary` pod przyciskiem, a w „⋯” w linii zaraz za akcją, i opisuje go czytnikowi ekranu. Powód: gracz czyta przy przycisku, czego brakuje w skrzynce.
 - Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
 - W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).

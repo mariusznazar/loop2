@@ -279,6 +279,28 @@
 }
 
 /*
+ * „Restart” of the header and of the window of the end with what is missing of a whole set under it
+ * (D-179), in `text-secondary`.
+ */
+.restart-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.restart-missing {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* In the header the sentence wraps under the button, so that the buttons keep their line (D-311). */
+.run-header .restart-entry {
+  max-width: 20ch;
+}
+
+/*
  * The phone layout (D-396; styleguide rule "Everything is done by touch, and every control holds the
  * touch target"): the link stands by itself as a control, so it holds the touch target, its text in
  * the middle of its height.

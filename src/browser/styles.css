@@ -1762,6 +1762,11 @@ a.button {
   color: var(--warning);
 }
 
+/* Why the action above it stands off, which describes it. */
+.more-menu-reason {
+  color: var(--text-secondary);
+}
+
 .select-list option {
   color: var(--text);
   background: var(--panel);

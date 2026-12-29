@@ -5472,6 +5472,34 @@ test("the button ⋯ takes the name the screen gives it, and an action given dis
   });
 });
 
+// Breaks: a reason drawn apart from its action, or not tied to its button for a reader of the screen.
+test("an action that says why it stands off has the reason in the line right after it, which describes its button", async () => {
+  await withPage(async ({ document }) => {
+    const items = [
+      {
+        kind: "action",
+        key: "restart",
+        text: "Restart",
+        disabled: true,
+        reason: "Czegoś brakuje.",
+        onPick: () => {},
+      },
+    ];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items }),
+    );
+    await press(moreButtonOf(container));
+    const [action, reason] = moreBlockOf(container).children;
+    assert.equal(reason.textContent, "Czegoś brakuje.");
+    assert.equal(
+      reason.getAttribute("class"),
+      "more-menu-line more-menu-reason",
+    );
+    assert.equal(action.getAttribute("aria-describedby"), reason.id);
+  });
+});
+
 // Breaks: the block the page of every state draws for the open menu parting from the block the menu
 // draws, so that a change of the menu's markup leaves the sample showing the old one.
 test("the block of the open menu drawn alone is the block the menu draws when it stands open", async () => {

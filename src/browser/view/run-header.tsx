@@ -10,17 +10,20 @@
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
- * `tripWarnings`) and builds no element after their pattern (D-265). The program, the band and the
+ * `tripWarnings`) and builds no element after their pattern (D-265). While the copy's program waits for a
+ * whole set the chest is short of, „Restart” stands off with what is missing (D-179), here and in the
+ * window of the end, which draws it with `RestartEntry`. The program, the band and the
  * areas are not its. The header carries the marks of the tutorial (D-482): the home of the window of the first map
  * run, the zone a step of a later moment keeps clear, so that its frame never covers „Pauza” or „Wznów”, and the
  * bar of the solving condition and „Wznów” for two steps of the first map run. Nothing runs when the module is
  * imported.
  */
-import type { CSSProperties } from "react";
+import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintElement, HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
+import { teamAtRunStop } from "../sim/gear.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
@@ -41,6 +44,7 @@ import {
 import { tripWarnings } from "./trip-lines.js";
 import { TripWarningBlock } from "./trip-warnings.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { missingSetSentence } from "./waiting-lines.js";
 
 /** The window of the tutorial that stands over the screen of the first map run, with the header as its home (D-482). */
 const FIRST_RUN_WINDOW: HintId = "firstRunWindow";
@@ -101,20 +105,96 @@ export type RunHeaderProps = {
 };
 
 /**
- * What the menu „⋯” holds in the phone layout, in this order: „Restart”, each warning of what an
- * entry loses as a line of text, and „Zakończ”. „Restart” leaves the player on the
+ * „Brakuje do kompletu: …” for the „Restart” of the map run of `state`, or null where it works (D-179):
+ * by the copy's program and, as `restart` of the simulation measures it, by the backpack of the gear the
+ * character holds once the map run stops.
+ */
+export function restartMissing(state: GameState): string | null {
+  const run = state.run;
+  if (run === null) return null;
+  const character = teamAtRunStop(state).characters.find(
+    (entry) => entry.id === run.character.id,
+  );
+  if (character === undefined) return null;
+  return missingSetSentence(
+    run.copy.program.tripPlan,
+    state.team.chest,
+    { traits: run.character.traits, gear: character.gear },
+    run.mapId,
+  );
+}
+
+/**
+ * Where the focus of a „Restart” that stands off goes: to „Pauza” or „Wznów” of the header, or, after the
+ * end of the map run, to the button before it; in the window of the end, to the window.
+ */
+export function besideRestart(restart: HTMLElement): HTMLElement | null {
+  const header = restart.closest(".run-header");
+  if (header === null) return restart.closest<HTMLElement>(".end-window");
+  return (
+    header.querySelector<HTMLElement>("button.main") ??
+    (restart.parentElement?.previousElementSibling as HTMLElement | null) ??
+    null
+  );
+}
+
+/**
+ * „Restart” of the header and of the window of the end, with what is missing of a whole set under it
+ * (D-179). The button goes off while it may hold the focus, which then passes beside it.
+ */
+export function RestartEntry({
+  missing,
+  onRestart,
+}: {
+  missing: string | null;
+  onRestart: () => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const missingId = useId();
+  useLayoutEffect(() => {
+    const element = button.current;
+    if (missing === null || element === null) return;
+    if (element.ownerDocument.activeElement !== element) return;
+    besideRestart(element)?.focus();
+  }, [missing]);
+  return (
+    <div className="restart-entry">
+      <ReactButton
+        text="Restart"
+        variant="dense"
+        buttonRef={button}
+        disabled={missing !== null}
+        describedBy={missing === null ? undefined : missingId}
+        onClick={onRestart}
+      />
+      {missing === null ? null : (
+        <p className="restart-missing" id={missingId}>
+          {missing}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What the menu „⋯” holds in the phone layout, in this order: „Restart”, with what is missing of a
+ * whole set right after it where it stands off (D-179), each warning of what an entry loses as a line
+ * of text, and „Zakończ”. „Restart” leaves the player on the
  * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself where it asks the
  * question of D-173, and „⋯” takes it back where it asks none (D-515, D-501).
  */
 function menuItems(
   controls: RunHeaderControls,
   warnings: readonly string[],
+  missing: string | null,
 ): MoreMenuItem[] {
   return [
     {
       kind: "action",
       key: "restart",
       text: "Restart",
+      disabled: missing !== null,
+      reason: missing ?? undefined,
       onPick: () => controls.restart(),
     },
     ...warnings.map((warning) => ({
@@ -168,6 +248,7 @@ export function RunHeader({
     backpackCap(run.character),
     map,
   );
+  const missing = restartMissing(state);
   return (
     <div
       className="run-header"
@@ -250,15 +331,14 @@ export function RunHeader({
       ) : null}
       {phone ? (
         <ReactMoreMenu
-          items={menuItems(controls, warnings)}
+          items={menuItems(controls, warnings, missing)}
           shut={ended && windowOpen}
         />
       ) : (
         <>
-          <ReactButton
-            text="Restart"
-            variant="dense"
-            onClick={() => controls.restart()}
+          <RestartEntry
+            missing={missing}
+            onRestart={() => controls.restart()}
           />
           <TripWarningBlock warnings={warnings} />
           <ReactButton
