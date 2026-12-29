@@ -115,7 +115,7 @@ class QualityInvariants(unittest.TestCase):
 
     def test_ruff_source_format(self):
         # invariant: ruff-source-format
-        # decision: D-433 "Every `.py` and `.pyi` file Ruff finds in browser-view, simulation, account-server, build-tools, deployment, agent-workflow and test-helpers stands as local pinned Ruff 0.17.1 leaves it with `ruff format` run with `--config ruff.toml`"
+        # decision: D-433 "Every `.py` and `.pyi` file Ruff finds in browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow and test-helpers stands as local pinned Ruff 0.17.1 leaves it with `ruff format` run with `--config ruff.toml`"
         # data: ruff.toml
         ruff = venv_tool("ruff")
         fix = [quality_environment.shown(ruff, ROOT), "format", "--config", "ruff.toml", "."]

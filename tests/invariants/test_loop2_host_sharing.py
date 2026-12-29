@@ -539,6 +539,7 @@ class ComposeServiceAsksNoPrivilege(unittest.TestCase):
         self.assertEqual(volume_problems(self.top, self.services), [])
 
     def test_production_account_configuration_is_fixed(self):
+        # invariant: account-email-via-outsider
         # D-111, D-13: missing or drifting settings must not reach deployment unnoticed; the SMTP
         # password stays out of the environment, only the path of its secret file stands.
         # decision: D-13 "Compose grants the tunnel file only to `cloudflared` as the read-only secret `/run/secrets/cloudflare_tunnel_token`, preserving the host directory's deployment-account ownership, group 65532 and mode 0750 and the tunnel file's same owner/group and mode 0640, grants the root-owned session file with group 1000 and mode 0440 only to the application as `/run/secrets/loop2_session_secrets`, and grants the root-owned SMTP password file with group 1000 and mode 0440 only to the application as `/run/secrets/loop2_smtp_password`, while the sender address and the mail service's host, port and login stand as plain values in `compose.yaml`"
