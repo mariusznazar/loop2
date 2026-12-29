@@ -10,8 +10,14 @@
 // invariant: program-closed-lists
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cookingPieces, cookingRefusal } from "../../dist/browser/sim/cooking.js";
-import { checkProgram, ProgramCheckError } from "../../dist/browser/sim/program-check.js";
+import {
+  cookingPieces,
+  cookingRefusal,
+} from "../../dist/browser/sim/cooking.js";
+import {
+  checkProgram,
+  ProgramCheckError,
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -116,19 +122,36 @@ test("a cooking starts with a campfire burning on the character's tile and the p
 // decision: D-1020 "A cooking starts only where a campfire burns in that game minute on the character's tile, at the camp the common campfire, asked anew at each cooking, and a burning stick or torch is no campfire."
 test("no campfire on the tile refuses a cooking with „tu nie płonie ognisko”", () => {
   const run = runWith({ berry: 3 }, []);
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "tu nie płonie ognisko");
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "tu nie płonie ognisko",
+  );
 });
 
 test("an extinguished campfire on the tile refuses a cooking with „tu nie płonie ognisko”", () => {
   const run = runWith({ berry: 3 }, [
     { at: runWith({}, []).character.at, minutesLeft: 0 },
   ]);
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "tu nie płonie ognisko");
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "tu nie płonie ognisko",
+  );
 });
 
-test("a burning stick or torch in the backpack is no campfire, so the cooking is refused as no fire burns", () => {
-  const run = runWith({ berry: 3, stick: 1, torch: 1 }, []);
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "tu nie płonie ognisko");
+test("a burning stick or torch lying on the character's tile is no campfire, so the cooking is refused as no fire burns", () => {
+  const base = runWith({ berry: 3 }, []);
+  const at = base.character.at;
+  const run = {
+    ...base,
+    burningItems: [
+      { item: "stick", at, minutesLeft: 30 },
+      { item: "torch", at, minutesLeft: 30 },
+    ],
+  };
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "tu nie płonie ognisko",
+  );
 });
 
 test("a burning campfire on another tile refuses a cooking with „tu nie płonie ognisko”", () => {
@@ -137,14 +160,20 @@ test("a burning campfire on another tile refuses a cooking with „tu nie płoni
     ...base,
     campfires: [{ at: neighbourTile(base), minutesLeft: 30 }],
   };
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "tu nie płonie ognisko");
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "tu nie płonie ognisko",
+  );
 });
 
 test("missing pieces with a burning fire name the pieces the backpack lacks", () => {
   const run = runWith({ berry: 1 }, [
     { at: runWith({}, []).character.at, minutesLeft: 30 },
   ]);
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "brakuje 2 × jagoda");
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "brakuje 2 × jagoda",
+  );
 });
 
 test("the pot's nine pieces missing name the lack of nine, not of three", () => {
@@ -156,8 +185,14 @@ test("the pot's nine pieces missing name the lack of nine, not of three", () => 
 
 test("no fire and no pieces at once name the fire first", () => {
   const run = runWith({}, []);
-  assert.equal(cookingRefusal(run, cookDish("berrySoup")), "tu nie płonie ognisko");
-  assert.equal(cookingRefusal(run, cookPot("mossBrew")), "tu nie płonie ognisko");
+  assert.equal(
+    cookingRefusal(run, cookDish("berrySoup")),
+    "tu nie płonie ognisko",
+  );
+  assert.equal(
+    cookingRefusal(run, cookPot("mossBrew")),
+    "tu nie płonie ognisko",
+  );
 });
 
 test("the program check takes a cooking whose target is a dish, and refuses a target that is no dish", () => {
@@ -178,10 +213,16 @@ test("the program check takes a cooking whose target is a dish, and refuses a ta
     cookDish("bandage"),
     cookDish("nothing"),
   ]) {
-    assert.throws(() => checkProgram(rule(action), run), (error) => {
-      assert.ok(error instanceof ProgramCheckError);
-      assert.match(error.message, /is not a target of the action kind cook(Dish|Pot)$/);
-      return true;
-    });
+    assert.throws(
+      () => checkProgram(rule(action), run),
+      (error) => {
+        assert.ok(error instanceof ProgramCheckError);
+        assert.match(
+          error.message,
+          /is not a target of the action kind cook(Dish|Pot)$/,
+        );
+        return true;
+      },
+    );
   }
 });
