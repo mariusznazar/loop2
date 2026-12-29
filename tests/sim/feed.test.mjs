@@ -277,9 +277,9 @@ for (const archetype of Object.keys(ARCHETYPES)) {
   );
 }
 
-fedTest(
-  "a loop on a map with those fed reveals nothing",
-  () => {
+// The loop runs on Skraj lasu, so those fed lie there and not on Las.
+test("a loop on a map with those fed reveals nothing", () =>
+  withLaidMap("forestEdge", { fed: AWAY }, () => {
     // decision: D-249 "A map run of an earning loop discovers nothing"
     const fresh = completedByAll({
       ...game.createCharacter(game.newGame(), "Ala").state,
@@ -290,11 +290,10 @@ fedTest(
       T,
     );
     const passed = passLoops(looping, T, T + 2 * MIN).state;
+    assert.ok(passed.loops[1].run.fed, "precondition: those fed are there");
     assert.equal(passed.loops[1].run.minute > 0, true, "precondition");
     assert.deepEqual(passed.understanding, fresh.understanding);
-  },
-  AWAY,
-);
+  }));
 
 test("the price of „Nakarm” is one piece of its food", () => {
   // decision: D-363 "Such is „Nakarm” too, as „Nakarm — Jagoda (1 jagoda)”."
