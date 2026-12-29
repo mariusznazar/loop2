@@ -23,7 +23,7 @@ import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintElement, HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
-import { teamAtRunStop } from "../sim/gear.js";
+import { teamAndHolderAtRestart } from "../sim/game.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
@@ -106,20 +106,17 @@ export type RunHeaderProps = {
 
 /**
  * „Brakuje do kompletu: …” for the „Restart” of the map run of `state`, or null where it works (D-179):
- * by the copy's program and, as `restart` of the simulation measures it, by the backpack of the gear the
- * character holds once the map run stops.
+ * by the copy's program and by the backpack `restart` of the simulation measures it at.
  */
 export function restartMissing(state: GameState): string | null {
   const run = state.run;
   if (run === null) return null;
-  const character = teamAtRunStop(state).characters.find(
-    (entry) => entry.id === run.character.id,
-  );
-  if (character === undefined) return null;
+  const { holder } = teamAndHolderAtRestart(state, run);
+  if (holder === undefined) return null;
   return missingSetSentence(
     run.copy.program.tripPlan,
     state.team.chest,
-    { traits: run.character.traits, gear: character.gear },
+    holder,
     run.mapId,
   );
 }

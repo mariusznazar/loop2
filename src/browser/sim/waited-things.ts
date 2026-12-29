@@ -10,7 +10,7 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { isGonePart, workingEntries } from "./gone-parts.js";
-import { mapOfLoop, runOfLoop } from "./loop-state.js";
+import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
 import { campfireSticks } from "./program.js";
 import { backpackToolKind } from "./tools.js";
 import { tripKomplet } from "./trip.js";
@@ -39,15 +39,8 @@ type AtCamp = {
 
 /** The characters at the camp in the order of the team, those whose loop waits among them. */
 function atCamp(state: GameState): AtCamp[] {
-  const away = ({ id }: Character): boolean => {
-    const loop = state.loops[id];
-    return (
-      state.run?.character.id === id ||
-      (loop !== undefined && runOfLoop(loop) !== null)
-    );
-  };
   return state.team.characters
-    .filter((character) => !away(character))
+    .filter(({ id }) => isAtCamp(state, id))
     .map((character) => {
       const program = campProgramFor(state, character);
       const actions =

@@ -1,20 +1,15 @@
 import { MAPS } from "../sim/data/maps.js";
-import { runOfLoop } from "../sim/loop-state.js";
+import { isAtCamp } from "../sim/loop-state.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { campLine } from "./camp-lines.js";
 
 /**
- * Whether the character is at the camp (D-447): neither on the map run of an earning loop nor the
- * character of the manual map run the game holds. A character whose earning loop waits for its whole
- * set (D-179) is at the camp, and so is one whose loop was stopped. Being at the camp does not say the
- * character can be sent, which `takesPick` answers. Pure.
+ * Whether the character is at the camp (D-447), as `isAtCamp` of the simulation says it. A character
+ * whose earning loop waits for its whole set (D-179) is at the camp, and so is one whose loop was
+ * stopped. Being at the camp does not say the character can be sent, which `takesPick` answers. Pure.
  */
 export function inCamp(state: GameState, characterId: CharacterId): boolean {
-  const loop = state.loops[characterId];
-  return (
-    (loop === undefined || runOfLoop(loop) === null) &&
-    (state.run === null || state.run.character.id !== characterId)
-  );
+  return isAtCamp(state, characterId);
 }
 
 /**

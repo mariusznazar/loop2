@@ -77,6 +77,7 @@ import type {
   ProgramId,
   RunCharacter,
   RunRecord,
+  Team,
   Understanding,
 } from "./types.js";
 import type { Traits } from "./data/traits.js";
@@ -469,6 +470,28 @@ export function send(
 }
 
 /**
+ * What a restart of the map run `run` of `state` starts from: the team as the map run stops, and the
+ * holder of the backpack it measures a whole set at (D-179), the run's traits with the gear the
+ * character then holds; no holder where the team does not list the character.
+ */
+export function teamAndHolderAtRestart(
+  state: GameState,
+  run: GameMapRun,
+): { team: Team; holder: Pick<RunCharacter, "traits" | "gear"> | undefined } {
+  const team = teamAtRunStop(state);
+  const character = team.characters.find(
+    (listed) => listed.id === run.character.id,
+  );
+  return {
+    team,
+    holder: character && {
+      traits: run.character.traits,
+      gear: character.gear,
+    },
+  };
+}
+
+/**
  * Ends the map run and starts a new one of the same map, character, traits and seed, carrying out
  * the copy record of the run it replaces as it is, unsaved changes included, with every count from
  * zero. A run ended before its completion and a death gives its gear to the character first, and
@@ -481,12 +504,8 @@ export function send(
 export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
   const lost = run.deathSettlement?.kind === "progressLost";
-  const team = teamAtRunStop(state);
-  const { gear } = team.characters.find(
-    (character) => character.id === run.character.id,
-  )!;
-  const holder = { traits: run.character.traits, gear };
-  if (lacksWholeSet(state, run.copy.program, holder, run.mapId))
+  const { team, holder } = teamAndHolderAtRestart(state, run);
+  if (lacksWholeSet(state, run.copy.program, holder!, run.mapId))
     return { state, events: [] };
   const started = startRun(
     // With no map run standing, the start reads the character's skills from the team.
