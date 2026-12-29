@@ -284,14 +284,16 @@ function checkKind(
   value: Record<string, unknown>,
   reading: ConditionReading,
 ): Condition {
-  switch (value.kind) {
+  // As in `checkAction`: the switch tells whether the kind is one of the closed list.
+  const kind = value.kind as Condition["kind"];
+  switch (kind) {
     case "always":
       return { kind: "always" };
     case "hereBelow": {
       const number = reading.number("hereBelow", value.value);
       return {
         kind: "hereBelow",
-        resource: checkResource(value.resource, reading.resources(value.kind)),
+        resource: checkResource(value.resource, reading.resources(kind)),
         value: number,
       };
     }
@@ -314,8 +316,8 @@ function checkKind(
     case "opponentHealthBelow":
     case "attackPossibleWithin":
       return {
-        kind: value.kind,
-        value: reading.number(value.kind, value.value),
+        kind,
+        value: reading.number(kind, value.value),
       };
     case "awayFromCampfire":
       return { kind: "awayFromCampfire" };
@@ -325,7 +327,7 @@ function checkKind(
       return { kind: "emptyPlace", place: reading.place(value.place) };
     default:
       throw new ProgramCheckError(
-        `program: condition kind ${shown(value.kind)} is not on the closed list`,
+        `program: condition kind ${shown(kind satisfies never)} is not on the closed list`,
       );
   }
 }
@@ -462,7 +464,9 @@ export function checkAction(
 ): Action {
   if (!isObject(value))
     throw new ProgramCheckError("program: a rule has no action");
-  switch (value.kind) {
+  // The value may hold any kind; the switch tells whether it is one of the closed list.
+  const kind = value.kind as Action["kind"];
+  switch (kind) {
     case "explore":
       return { kind: "explore" };
     case "wander":
@@ -486,8 +490,8 @@ export function checkAction(
     case "split":
     case "summon":
       return {
-        kind: value.kind,
-        resource: checkTargetResource(value.kind, value.resource, allowed),
+        kind,
+        resource: checkTargetResource(kind, value.resource, allowed),
       };
     // A verb with a target names an item among the verb's targets, and the action is built from the
     // two fields alone.
@@ -514,7 +518,7 @@ export function checkAction(
     case "enchantEmber":
     case "enchantFrost":
     case "enchantWarmth":
-      return { kind: value.kind, item: checkTarget(value.kind, value.item) };
+      return { kind, item: checkTarget(kind, value.item) };
     // The actions on the campfire alone name nothing: the simulation picks the campfire on the
     // character's tile, or the nearest one.
     case "walkToCampfire":
@@ -533,7 +537,7 @@ export function checkAction(
     case "walkToFurnace":
     case "lightFurnace":
     case "rekindleFurnace":
-      return { kind: value.kind };
+      return { kind };
     case "kick":
       return { kind: "kick" };
     case "kickPaw":
@@ -548,10 +552,10 @@ export function checkAction(
     case "gale":
     case "ember":
     case "frost":
-      return { kind: value.kind };
+      return { kind };
     default:
       throw new ProgramCheckError(
-        `program: action kind ${shown(value.kind)} is not on the closed list`,
+        `program: action kind ${shown(kind satisfies never)} is not on the closed list`,
       );
   }
 }

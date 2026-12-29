@@ -18,7 +18,7 @@ import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
-import { actionPrice } from "../sim/program.js";
+import { actionPrice } from "../sim/action-price.js";
 import { countedName } from "./counted-name.js";
 import { targetName } from "../sim/element-words.js";
 import { priceText } from "./item-target-pick.js";

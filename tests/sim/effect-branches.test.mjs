@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
-import { natureEnergyCost } from "../../dist/browser/sim/program.js";
+import { natureEnergyCost } from "../../dist/browser/sim/action-price.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 

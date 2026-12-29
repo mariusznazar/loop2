@@ -2,20 +2,21 @@
 // uses it (D-244). All of it is read from programs, never from what a character does at the moment,
 // which changes all the time. It changes nothing given.
 import { campProgramFor, cooksAt } from "./camp-pick.js";
-import { programMayHold } from "./camp-programs.js";
+import { addsBy } from "./action-kinds.js";
+import { campMayHold, type CampAction } from "./camp-programs.js";
 import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
-import { cookingPieces } from "./cooking.js";
+import { cookingPieces, cooksDish } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { isGonePart, workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
-import { campfireSticks } from "./program.js";
+import { campfireSticks } from "./action-price.js";
 import { backpackToolKind } from "./tools.js";
 import { tripKomplet } from "./trip.js";
-import type { Action, Character, CharacterId, GameState } from "./types.js";
+import type { Character, CharacterId, GameState } from "./types.js";
 
 /** One thing missing from the whole set a waiting loop waits for (D-244). */
 export type WaitedThing = {
@@ -35,7 +36,7 @@ export type WaitedThing = {
 type AtCamp = {
   character: Character;
   /** Null with no camp program, which leaves the character to eat by itself (D-1004). */
-  actions: Action[] | null;
+  actions: CampAction[] | null;
 };
 
 /** The characters at the camp in the order of the team, those whose loop waits among them. */
@@ -49,10 +50,9 @@ function atCamp(state: GameState): AtCamp[] {
         program.groups.flatMap(({ rules }) =>
           rules.flatMap(({ action }) =>
             !isGonePart(action) &&
-            programMayHold("camp", action) &&
+            campMayHold(action) &&
             // The cut to the repertoire keeps a cooking the character still passes over (D-126).
-            ((action.kind !== "cookDish" && action.kind !== "cookPot") ||
-              cooksAt(character, action))
+            (!cooksDish(action) || cooksAt(character, action))
               ? [action]
               : [],
           ),
@@ -62,7 +62,7 @@ function atCamp(state: GameState): AtCamp[] {
 }
 
 /** The things an action at the camp takes from the chest or wears out. */
-function takenBy(action: Action, skills: Character["skills"]): ItemId[] {
+function takenBy(action: CampAction, skills: Character["skills"]): ItemId[] {
   switch (action.kind) {
     case "eat":
     case "feedCampfire":
@@ -84,8 +84,6 @@ function takenBy(action: Action, skills: Character["skills"]): ItemId[] {
         ...(tool === undefined ? [] : [tool]),
       ];
     }
-    default:
-      return [];
   }
 }
 
@@ -107,11 +105,7 @@ function makersOf(
   return camp
     .filter(({ actions }) =>
       actions?.some(
-        (action) =>
-          (action.kind === "craft" ||
-            action.kind === "cookDish" ||
-            action.kind === "cookPot") &&
-          action.item === item,
+        (action) => addsBy(action, "makes") && action.item === item,
       ),
     )
     .map(({ character: { id } }) => ({

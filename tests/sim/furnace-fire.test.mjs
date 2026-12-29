@@ -7,7 +7,8 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { offsetToAxial } from "../../dist/browser/sim/hex.js";
-import { actionPrice, actionRefusal } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal } from "../../dist/browser/sim/program.js";
 import {
   newMapRun,
   pickActivity,

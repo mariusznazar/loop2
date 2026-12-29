@@ -1,3 +1,4 @@
+import { movesCharacter, type MoveAction } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { campfiresStarted } from "./cooking.js";
 import { neighbours, tileAt } from "./hex.js";
@@ -22,6 +23,37 @@ export type ActivityStartedEvent = {
   stepTo: Hex | null;
 };
 
+/** The tile a move steps onto, the minutes that tile takes and the wander generator after the choice. */
+type Step = { stepTo: Hex; minutes: number; wanderRandom: number };
+
+function stepOnto(run: Omit<MapRun, "current">, next: Hex): Step {
+  return {
+    stepTo: { ...next },
+    minutes: tileAt(run.tiles, next)!.stepMinutes,
+    wanderRandom: run.wanderRandom,
+  };
+}
+
+/** The first step of `action`, which can start in `run`, so what it walks to is there. */
+function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
+  switch (action.kind) {
+    case "wander": {
+      const around = neighbours(run.tiles, run.character.at);
+      const unrevealed = around.filter((tile) => !tile.revealed);
+      const candidates = unrevealed.length > 0 ? unrevealed : around;
+      const draw = nextRandom(run.wanderRandom);
+      const target = candidates[Math.floor(draw.value * candidates.length)];
+      return { ...stepOnto(run, target.at), wanderRandom: draw.state };
+    }
+    case "walkTo":
+      return stepOnto(run, walkTarget(run, action.resource)!.next);
+    case "walkToCampfire":
+      return stepOnto(run, campfireTarget(run)!.next);
+    case "walkToFurnace":
+      return stepOnto(run, furnaceTarget(run)!.next);
+  }
+}
+
 /**
  * Chooses the next activity at the run's minute with the given program and starts it.
  * Only a started Wędruj draws, once, from the wander generator. The pick and the minutes read the
@@ -39,90 +71,24 @@ export function startActivity(
   const skills = skillsOn(run.character.skills, run.mapId);
   const acting = { ...run, character: { ...run.character, skills } };
   const activity = chooseActivity(acting, program);
-  let wanderRandom = run.wanderRandom;
+  let step: Step | null = null;
   let campfires = run.campfires;
-  let stepTo: Hex | null = null;
   let minutes: number = BALANCE.waitMinutes;
 
   if (activity.kind === "rule") {
     const action = activity.action;
-    switch (action.kind) {
-      case "wander": {
-        const around = neighbours(run.tiles, run.character.at);
-        const unrevealed = around.filter((tile) => !tile.revealed);
-        const candidates = unrevealed.length > 0 ? unrevealed : around;
-        const draw = nextRandom(run.wanderRandom);
-        wanderRandom = draw.state;
-        const target = candidates[Math.floor(draw.value * candidates.length)];
-        stepTo = { ...target.at };
-        minutes = target.stepMinutes;
-        break;
-      }
-      case "walkTo":
-      case "walkToCampfire":
-      case "walkToFurnace": {
-        const target =
-          action.kind === "walkTo"
-            ? walkTarget(acting, action.resource)
-            : action.kind === "walkToCampfire"
-              ? campfireTarget(acting)
-              : furnaceTarget(acting);
-        const next = target!.next;
-        stepTo = { ...next };
-        minutes = tileAt(run.tiles, next)!.stepMinutes;
-        break;
-      }
-      case "explore":
-      case "gather":
-      case "patrol":
-      case "drop":
-      case "craftCampfire":
-      case "lightCampfire":
-      case "dismantleCampfire":
-      case "lightItem":
-      case "flintCampfire":
-      case "flintItem":
-      case "lanternCampfire":
-      case "feedCampfire":
-      case "lightFurnace":
-      case "feedFurnace":
-      case "rekindleFurnace":
-      case "reforge":
-      case "tend":
-      case "equip":
-      case "repair":
-      case "sharpen":
-      case "patch":
-      case "wrap":
-      case "sense":
-      case "renew":
-      case "greatRenewal":
-      case "summon":
-      case "enchantFlame":
-      case "enchantEmber":
-      case "enchantFrost":
-      case "enchantWarmth":
-      case "craft":
-      case "eat":
-      case "chip":
-      case "split":
-        minutes = dataMinutes(action)!;
-        break;
-      case "cookDish":
-      case "cookPot":
-        // A start on the embers of a campfire that does not burn uses them here, not at the landing (D-1024).
-        campfires = campfiresStarted(acting, action);
-        minutes = dataMinutes(action)!;
-        break;
-    }
+    if (movesCharacter(action)) step = stepOf(acting, action);
+    // A start on the embers of a campfire that does not burn uses them here, not at the landing (D-1024).
+    campfires = campfiresStarted(acting, action);
     minutes = actionMinutes(
-      minutes,
+      step?.minutes ?? dataMinutes(action)!,
       action.kind,
       skills,
       actionTarget(action),
       run.character,
     );
   }
+  const stepTo = step?.stepTo ?? null;
 
   const current: CurrentActivity = {
     activity,
@@ -132,7 +98,7 @@ export function startActivity(
   };
   return {
     current,
-    wanderRandom,
+    wanderRandom: step?.wanderRandom ?? run.wanderRandom,
     campfires,
     event: {
       kind: "activityStarted",

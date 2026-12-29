@@ -15,7 +15,7 @@ import {
   type CampStore,
 } from "./camp-pick.js";
 import { campCharacterOf } from "./camp-state.js";
-import { embersSpent, servesOnEmbers } from "./cooking.js";
+import { cooksDish, embersSpent, servesOnEmbers } from "./cooking.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { sumPractice } from "./skills.js";
 import { campfireMinute } from "./world.js";
@@ -245,9 +245,7 @@ function pickedNext(
     };
   const { action, minutes } = pick;
   const current = { action, minutes, minutesLeft: minutes };
-  const onEmbers =
-    (action.kind === "cookDish" || action.kind === "cookPot") &&
-    store.campfireMinutes <= 0;
+  const onEmbers = cooksDish(action) && store.campfireMinutes <= 0;
   return {
     store: onEmbers ? embersSpent(store) : store,
     member: { ...member, camp: { ...camp, current, stop: null }, seen: null },

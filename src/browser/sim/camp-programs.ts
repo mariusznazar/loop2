@@ -37,20 +37,33 @@ export function programTakesAction(
   return programKind === "map" || Object.hasOwn(CAMP_ACTIONS, kind);
 }
 
+/** An action of a kind a camp program may hold. */
+export type CampAction = Extract<Action, { kind: keyof typeof CAMP_ACTIONS }>;
+
+/** A condition a camp program may hold. */
+export type CampCondition = Extract<
+  Condition,
+  { kind: keyof typeof CAMP_CONDITIONS }
+>;
+
 /**
- * Whether a program of `programKind` may hold `action` with what it names: the camp has no place of
- * work, so a camp program makes nothing whose recipe asks for one (D-992).
+ * Whether a camp program may hold `action` with what it names: the camp has no place of work, so a
+ * camp program makes nothing whose recipe asks for one (D-992).
  */
+export function campMayHold(action: Action): action is CampAction {
+  if (!programTakesAction("camp", action.kind)) return false;
+  return (
+    action.kind !== "craft" ||
+    ITEMS[action.item].recipe?.workplace === undefined
+  );
+}
+
+/** Whether a program of `programKind` may hold `action` with what it names (D-992). */
 export function programMayHold(
   programKind: ProgramKind,
   action: Action,
 ): boolean {
-  if (!programTakesAction(programKind, action.kind)) return false;
-  return (
-    programKind === "map" ||
-    action.kind !== "craft" ||
-    ITEMS[action.item].recipe?.workplace === undefined
-  );
+  return programKind === "map" || campMayHold(action);
 }
 
 /** Whether a program of `programKind` may hold a condition of `kind`. */
@@ -59,6 +72,11 @@ export function programTakesCondition(
   kind: Condition["kind"],
 ): boolean {
   return programKind === "map" || Object.hasOwn(CAMP_CONDITIONS, kind);
+}
+
+/** Whether a camp program may hold `condition`. */
+export function campMayAsk(condition: Condition): condition is CampCondition {
+  return programTakesCondition("camp", condition.kind);
 }
 
 /** The row of an action as a program of `programKind` reads it. */

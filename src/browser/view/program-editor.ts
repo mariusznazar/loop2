@@ -14,7 +14,8 @@ import {
 } from "../sim/gone-parts.js";
 import { programMayHold } from "../sim/camp-programs.js";
 import { numberedGroup } from "../sim/numbered-group.js";
-import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
+import { actionPrice } from "../sim/action-price.js";
+import { onStep, type ConditionNumber } from "../sim/program.js";
 import { freeName } from "../sim/programs.js";
 import { sameData } from "../sim/program-lookup.js";
 import { actionMinutes } from "../sim/skills.js";

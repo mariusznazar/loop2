@@ -236,7 +236,7 @@ No function that a file of the simulation exports changes a value passed to it.
 ## content-identifiers
 
 No TypeScript file under `src/browser/` outside `src/browser/sim/data/` names a game map, a
-resource, an item or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
+resource, an item, a creature or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
 
 - **Method:** test
 - **Rests on:** none
@@ -1612,6 +1612,16 @@ No files of the simulation outside `tests/`, the files of game data among them, 
 - **Rests on:** none
 - **Derives from:** D-1040
 - **Part:** simulation · build-tools
+- **Violated:** no
+
+## new-mechanic-entries
+
+A new kind of action or of program condition without its case fails the type check of the simulation at each place that concerns it among those that the rule „Gdzie dochodzi nowa mechanika” of `guidelines/coding-simulation-module.md` lists.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-1070
+- **Part:** simulation · agent-workflow · build-tools
 - **Violated:** no
 
 ## Withdrawn identifiers

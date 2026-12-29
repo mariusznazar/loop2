@@ -22,8 +22,8 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { combatPiece } from "../../dist/browser/sim/combat-pieces.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import {
-  actionPrice,
   actionRefusal,
   chooseActivity,
   judgeProgram,
