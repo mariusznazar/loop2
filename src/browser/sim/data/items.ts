@@ -175,7 +175,7 @@ export type ItemDef = {
     blows: number;
   };
   /**
-   * Present for a piece of armour, which is neither clothing nor a shield (D-1018): by how much it
+   * Present for a piece of armour, which is neither clothing nor a shield (D-1019): by how much it
    * lowers the damage of each blow of a creature, its insulation, a whole percent from 0 to 100 (D-58),
    * and the blows it withstands before it breaks.
    */
