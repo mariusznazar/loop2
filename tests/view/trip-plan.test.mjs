@@ -110,7 +110,7 @@ test("a folded line shows each position's item icon and count, with Zabierz and 
         'url("/icons/berry.svg")',
         'url("/icons/moss.svg")',
       ],
-      "each position's icon is the mask of its resource's file, in its order",
+      "each position's icon is its resource's file, in its order",
     );
     assert.deepEqual(
       icons.map((icon) => [

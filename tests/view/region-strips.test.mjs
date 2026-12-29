@@ -448,7 +448,7 @@ test("a solved circle is a link to its map on panel with „✓” and its frame
 });
 
 // Breaks: a waiting circle that takes the frame of a solved one, one whose icon is not that of the
-// creature its data names or is a picture and no mask, one with no „●” where no creature attacks.
+// creature its data names, one with no „●” where no creature attacks.
 test("a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks", async () => {
   // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the creature that attacks on it, outlined in `accent` (D-325), or „●” in `accent` where none does"
   await withPage(async (page) => {

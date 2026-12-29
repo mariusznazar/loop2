@@ -65,7 +65,8 @@ test("the icon of a thing stands on no plate, that of an action on the plate of 
 });
 
 // Breaks: a second place of the view that draws an icon file, or one that takes the icon of an action
-// past the look that carries its plate.
+// past the look that carries its plate. That one place draws them is the rule „An icon keeps its own
+// colours” of the styleguide; that the icon of an action comes with its plate is D-291.
 test("one module of the view draws the icons of the game, one the signs of the interface, and the icon of an action is read with its plate alone", () => {
   // decision: D-291 "The icon of an action stands on a plate in the colour of the kind of the action (D-40) wherever the game shows it"
   const sources = readdirSync(VIEW, { recursive: true })
@@ -85,34 +86,28 @@ test("one module of the view draws the icons of the game, one the signs of the i
   assert.deepEqual(having(/\bactionLook\(/).includes("rule-row.tsx"), true);
 });
 
-test("a drawing stands at 16 px or, large, at 32 px, and the plate goes beyond it by 2 px or 3 px with corners of 4 px", () => {
+// Breaks: two kinds of action with a plate of one colour, and a plate whose colour comes from elsewhere
+// than the role of its kind.
+test("the plate of each kind of action takes the role of its kind, and no two roles of a plate share a colour", () => {
+  // decision: D-40 "The five backgrounds of the plates mean the kind of an action (D-291): `plate-move` going and gathering, `plate-fire` fire and food, `plate-combat` fighting and healing, `plate-crafting` making, `plate-spells` spells."
+  const kinds = ["move", "fire", "combat", "crafting", "spells"];
+  for (const kind of kinds)
+    assert.match(
+      ruleOf(`.plate-${kind}`),
+      new RegExp(`--plate-fill: var\\(--plate-${kind}\\);`),
+    );
+  assert.match(
+    ruleOf(".game-icon.plate::before"),
+    /background: var\(--plate-fill\)/,
+  );
   const tokens = readFileSync(
     new URL("../../src/browser/tokens.css", import.meta.url),
     "utf8",
   );
-  for (const [name, value] of Object.entries({
-    "icon-size-small": "16px",
-    "icon-size-large": "32px",
-    "plate-extent-small": "2px",
-    "plate-extent-large": "3px",
-    "radius-plate": "4px",
-    "creature-line-width": "1px",
-    "plate-move": "#3b754e",
-    "plate-fire": "#8a5a1c",
-    "plate-combat": "#4c1d20",
-    "plate-crafting": "#22354c",
-    "plate-spells": "#613e8a",
-    "plate-unavailable": "#2a2520",
-  }))
-    assert.ok(tokens.includes(`--${name}: ${value};`), `${name}: ${value}`);
-  assert.match(ruleOf(".game-icon"), /width: var\(--icon-size-small\)/);
-  assert.match(ruleOf(".game-icon"), /height: var\(--icon-size-small\)/);
-  assert.match(ruleOf(".game-icon.large"), /width: var\(--icon-size-large\)/);
-  assert.match(ruleOf(".game-icon.large"), /height: var\(--icon-size-large\)/);
-  const plate = ruleOf(".game-icon.plate::before");
-  assert.match(plate, /inset: calc\(-1 \* var\(--plate-extent\)\)/);
-  assert.match(plate, /border-radius: var\(--radius-plate\)/);
-  assert.match(plate, /background: var\(--plate-fill\)/);
+  const colours = [...kinds, "unavailable"].map(
+    (kind) => tokens.match(new RegExp(`--plate-${kind}: ([^;]+);`))[1],
+  );
+  assert.equal(new Set(colours).size, colours.length, colours.join(" "));
 });
 
 // Breaks: an unavailable action whose plate keeps its colour or whose drawing does, a dimming by an

@@ -11,7 +11,8 @@ condition „Przeciwnik szykuje…” counts as one meaning.
 
 - An exclamation mark: an ordinary blow.
 - Two exclamation marks: a strong blow.
-- A shield: cover.
+- A shield: cover. It is a drawing of its own: the shield of hide stays the icon of that thing, and
+  neither stands for the other.
 
 ## The drawings of things
 

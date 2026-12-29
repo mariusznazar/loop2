@@ -642,7 +642,7 @@ test("a character in an earning loop has the tiles of the gear set for its next 
       "the main hand's tile is empty, as the gear set for the next map run is",
     );
     assert.equal(
-      all(page.root, ".game-icon").filter((mask) => section.contains(mask))
+      all(page.root, ".game-icon").filter((icon) => section.contains(icon))
         .length,
       0,
       "no tile shows the stick of the map run going on, and no second row of icons stands",

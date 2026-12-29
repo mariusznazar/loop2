@@ -1132,8 +1132,7 @@ test("the table has a column per resource of the map, a row per revealed tile wi
       ),
       ["", "patyk", "jagoda", "mech", "włókno", ""],
     );
-    // Each heading's icon is the mask of its resource's file, in the colour of the heading, and is
-    // no picture of the file (D-43).
+    // Each heading's icon is its resource's file, drawn by the control of the icons and no `img`.
     assert.deepEqual(
       [...table.querySelectorAll("thead th .game-icon")].map((icon) =>
         icon.style.getPropertyValue("--icon"),

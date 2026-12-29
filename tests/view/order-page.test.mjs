@@ -7,7 +7,7 @@ import { assert, withPage } from "./page-document.mjs";
 import {
   all,
   bars,
-  maskIcons,
+  iconFiles,
   maybePart,
   mountPage,
   part,
@@ -35,7 +35,7 @@ const onLas = (fields, body) => () =>
 /** The bars of „Cel” as [name, numbers, the icon files of the bar]. */
 const barsWithIcons = (page) => {
   const goal = part(page.root, "Cel");
-  const icons = all(goal, ".map-page-bar").map(maskIcons);
+  const icons = all(goal, ".map-page-bar").map(iconFiles);
   return bars(goal).map((bar, index) => [...bar, icons[index]]);
 };
 const occurrences = (text, piece) => text.split(piece).length - 1;

@@ -2411,7 +2411,7 @@ test("a pick cell chosen and greyed carries both classes, and a greyed cell with
   });
 });
 
-test("a pick cell with the icon of an action draws it as a hidden mask of that file, before its name", async () => {
+test("a pick cell with the icon of an action draws that file hidden from a reader of the screen, before its name", async () => {
   await withPage(async ({ document }) => {
     const cell = drawnElement(
       await drawn(

@@ -310,7 +310,10 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
     const archetype = page.root.querySelector(".character-screen-archetype");
     assert.equal(archetype.textContent, ARCHETYPES[CREATED_ARCHETYPE].name);
     const icon = archetype.firstElementChild;
-    assert.ok(icon.classList.contains("game-icon"), "the icon is a mask");
+    assert.ok(
+      icon.classList.contains("game-icon"),
+      "the icon is an icon of the game",
+    );
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),

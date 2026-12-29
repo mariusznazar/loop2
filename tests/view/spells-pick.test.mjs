@@ -251,7 +251,7 @@ test("choosing „Wyczuj” with no resource to name gives no action, and with o
   });
 });
 
-test("the spells' icons are the names of the game-icons.net pictures the task gives", () => {
+test("each spell's icon is the file named after the spell", () => {
   assert.deepEqual(
     [
       ACTIONS.wrap.icon,

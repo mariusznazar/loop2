@@ -85,6 +85,6 @@ export const bars = (root) =>
     text(bar, ".map-page-bar-name"),
     text(bar, ".map-page-bar-numbers"),
   ]);
-/** The icon files drawn as masks inside `root`. */
-export const maskIcons = (root) =>
+/** The files of the game's icons drawn inside `root`. */
+export const iconFiles = (root) =>
   all(root, ".game-icon").map((icon) => icon.style.getPropertyValue("--icon"));

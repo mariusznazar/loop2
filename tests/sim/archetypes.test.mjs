@@ -77,7 +77,7 @@ test("the cook is named „Kucharz”, stands in the sentences as „kucharz” 
   assert.equal(ARCHETYPES.cook.hasNatureEnergy, false);
 });
 
-test("the cook's icon is the chef's toque of game-icons.net, with its title", () => {
+test("the cook's icon is the file named after the cook", () => {
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.equal(ARCHETYPES.cook.icon, "cook");
 });

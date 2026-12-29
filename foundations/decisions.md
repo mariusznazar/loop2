@@ -5463,7 +5463,7 @@ In the browser view `character` means that here is the character and here it is 
 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
-Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running` and on the background of a bracket of a condition (D-40), `accent` has at least 4.5:1 on `page`, `panel` and `highlight`, which holds it there as text, line, frame and fill alike, `on-accent`, the text on the fill of the main button, has at least 4.5:1 on `accent` and, as the text of the button in force of a switch of joined buttons (D-40), on `selected`, and `text-disabled` has no threshold as text. `control-border`, the frame of a bracket of a condition (D-40), `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so has `tile-revealed` against `tile-hidden`; `condition-unmet` has no threshold.
+Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running` and on the background of a bracket of a condition (D-40), `accent` has at least 4.5:1 on `page`, `panel` and `highlight`, which holds it there as text, line, frame and fill alike, `on-accent`, the text on the fill of the main button, has at least 4.5:1 on `accent` and, as the text of the button in force of a switch of joined buttons (D-40), on `selected`, and `text-disabled` has no threshold as text. `control-border`, the frame of a bracket of a condition (D-40), `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so has `tile-revealed` against `tile-hidden`, and so has `discovery`, as the frame of the plaque of a discovery (D-322), against each of the five plates of a kind of action (D-40); `condition-unmet` has no threshold.
 
 What lies dimmed under a step or a window of the tutorial (D-482) keeps no threshold of this decision while the step or the window stands; the step, the window and the element a step lights up keep them. The short labels laid on a darkened picture (D-272) are judged by eye in the game, since no check measures the picture under them.
 
@@ -6178,7 +6178,7 @@ A repeat stands on a list of the allowed ones with its reason, such as one actio
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-291
-- **Verification:** No invariant and no test checks that two pictures which differ in a few squares or in colours alone still look different to a player, or that the reason of an allowed repeat holds. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that two pictures which differ in a few squares or in colours alone still look different to a player, that the reason of an allowed repeat holds, or that no icon takes a reserved picture the list of reserved pictures gives in words, with no drawing. An agent compares a change with that part:
   - complies: „Idź” and „Idź — ognisko” with one icon, on the list as one action with two targets; a new dried thing told from the dried berry by its hue and its silhouette at 16 px
   - violates: the icon of a berry bush recoloured for another plant; a repeat on the list for the reason that no other drawing stands ready
 - **Origin:** none
@@ -12477,7 +12477,7 @@ touch of that sign is 48 px high and takes the tap also where it lies over a cir
 - **Verification:** invariants: design-token-contrast. No invariant and no test checks the roles of the
   circles, the measures and the colours of the badge and of the sign at an edge, or the field of the
   touch of that sign. An agent compares a change with that part:
-  - complies: the circle of Skraj lasu, once solved, with „✓” and its frame in `positive`; the circle of Las — głębiej, while it waits, with the wolf's head and its frame in `accent`
+  - complies: the circle of Skraj lasu, once solved, with „✓” and its frame in `positive`; the circle of Las — głębiej, while it waits, with the wolf's head in its own colours, outlined in `accent`, and its frame in `accent`
   - violates: a waiting circle framed in `positive` or in `discovery`; a solved circle framed in `accent`; a badge on a padlock, or given to a map by its name or by the archetype of its figure; the circles placed by a position written in the data of each map
 - **Origin:** none
 
@@ -14499,7 +14499,7 @@ At the discovery of an archetype (D-541) the icon of the archetype comes out on 
 
 Where the map run ends in the game minute of a discovery the scene shows the effect of the end alone, and a moment has just begun where the events of the simulation call that returned the state carry it (D-04), so a scene drawn again on the same moment, after a return to the screen, a reload or a load, shows the last image of the effect at once (D-317, D-319). A scene under the system's setting for reduced motion shows the last image at once too (D-317).
 
-The frame of the plaque of a discovery stands in `discovery`, a role of the kind text, though it is no text, with a contrast ratio of at least 3:1 against `panel`, the solid background of the plaque. The icon on the plaque stands in its own colours (D-43), and that of an action on the plate of its kind, which fills the inside of the plaque (D-291).
+The frame of the plaque of a discovery stands in `discovery`, a role of the kind text, though it is no text, with a contrast ratio of at least 3:1 against `panel`, the solid background of the plaque, and against the plate of every kind of action. The icon on the plaque stands in its own colours (D-43), and that of an action on the plate of its kind, which fills the inside of the plaque (D-291).
 
 - **Scope:** browser-view
 - **Based on:** none

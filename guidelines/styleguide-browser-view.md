@@ -62,7 +62,7 @@ Where in code.
 
 ### Each role in its meaning
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-291 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288
 - **Invariant:** none
 - **Good:** Komunikat o błędnym wpisie pod polem liczby napisany w `warning`.
 - **Bad:** Komunikat o błędnym wpisie w polu napisany w `danger`, bo wygląda groźniej.
@@ -153,12 +153,12 @@ i ich nie zmienia (D-446, D-272, D-43).
 - **Decision:** D-27 · D-40 · D-43 · D-291 · D-325 · D-512 · D-1060
 - **Invariant:** none
 - **Good:** Komórka „Zbierz” z ikoną przez `GameIcon` na polu `plate-move`, a wyłączona z szarym rysunkiem na szarym polu.
-- **Bad:** Ikona przygaszona przezroczystością; pole pod ikoną rzeczy; ikona czynności narysowana maską w kolorze tekstu.
+- **Bad:** Ikona niedostępnej czynności przygaszona przezroczystością; pole pod ikoną rzeczy; ikona czynności narysowana maską w kolorze tekstu.
 
 Ikonę rzeczy, stworzenia, archetypu, budowli i czynności rysuje jedno miejsce w kodzie, `GameIcon`
 z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej rodzaju, które
 daje `actionLook` z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie
-ekran. Znak interfejsu, czyli lupa, kłódka i popiersie, to maska (`IconMask`) w kolorze tekstu obok.
+ekran.
 
 Ikona ma 32 px, a tam, gdzie stoi w jednym wierszu tekstu albo ma mniej niż 24 px miejsca, 16 px.
 Innej wielkości nie dostaje, bo tylko przy wielokrotności 16 px kwadraty rysunku są równe. Dwa
