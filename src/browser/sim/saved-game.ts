@@ -1569,7 +1569,8 @@ function furnace(value: unknown, map: MapDef): Furnace | null {
 
 /**
  * Those fed of a map run: none exactly on a map whose data hold none (D-1090), else one for each of
- * the data in their order, with a satiety from 0 to the starting one and the dish that works.
+ * the data in their order, with a satiety from 0 and the dish that works. A satiety above the starting
+ * one of the data loads as it stands (D-386).
  */
 function fedPeople(value: unknown, map: MapDef): MapRun["fed"] {
   if (!map.fed) {
@@ -1580,9 +1581,7 @@ function fedPeople(value: unknown, map: MapDef): MapRun["fed"] {
   if (people.length !== map.fed.people.length) refuse();
   return people.map((person) => {
     const read = fields(person, ["satiety", "dish"]);
-    const satiety = finite(read.satiety, 0);
-    if (satiety > BALANCE.body.startSatiety) refuse();
-    return { satiety, dish: workingDish(read.dish) };
+    return { satiety: finite(read.satiety, 0), dish: workingDish(read.dish) };
   });
 }
 

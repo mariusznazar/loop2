@@ -17,6 +17,7 @@ import {
   newMapRun,
   stepMinute,
 } from "../../dist/browser/sim/run.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { frozen } from "./frozen.mjs";
 import { withLaidMap } from "./laid-map.mjs";
 import {
@@ -270,6 +271,26 @@ fedTest(
     state = game.advanceMinutes(state, 2).state;
     assert.equal(state.run.fedStreak, 0);
     assert.equal(state.run.longestFedStreak, 3);
+  },
+  "forest",
+);
+
+fedTest(
+  "a saved game whose fed stand above the starting satiety loads as it stands",
+  () => {
+    // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
+    const state = game.withSaveTime(sent(), T);
+    const above = {
+      ...state,
+      run: {
+        ...fedWith(state.run, [150], [100.5]),
+        fedStreak: 0,
+        longestFedStreak: 0,
+      },
+    };
+    const loaded = loadSavedGame(JSON.parse(JSON.stringify(savedGame(above))));
+    assert.equal(loaded.ok, true);
+    assert.deepEqual(satieties(loaded.state.run), [150, 100.5]);
   },
   "forest",
 );
