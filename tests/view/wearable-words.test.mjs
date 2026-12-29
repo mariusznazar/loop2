@@ -157,6 +157,20 @@ const WARM_TUNIC = {
 };
 const WARM_TUNIC_WORDS = `${LEATHER_TUNIC_WORDS}, ciepło 60 min`;
 
+// Catches armour worded as a weapon, whose damage it lacks and which would read „undefined”, and either
+// of its two numbers left out.
+test("the words of a breastplate give its blows, the damage it takes off and its share of the cooling", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"
+  assert.equal(
+    pieceWords({
+      kind: "breastplate",
+      numbers: { reduction: 2, insulation: 10, blows: 40 },
+      wear: 10,
+    }),
+    "Napierśnik — 30/40 ciosów, zdejmuje 2 obrażenia, −10 % chłodu",
+  );
+});
+
 // Catches a warmth written with the minutes of the data, or with what is left of them, in place of the
 // whole time the piece holds.
 test("the words of clothing enchanted with warmth give the whole time of the warmth after its numbers", () => {

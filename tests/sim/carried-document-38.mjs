@@ -1,7 +1,7 @@
 // The full document of version 38 of the saved game state, copied whole and unchanged from `DOCUMENT`
-// of `tests/sim/saved-game-fixture.mjs` at commit `b36ae9aa2`, where version 38 was the current one,
-// before the wait of an earning loop for its whole set and version 39. It is read as a carried version
-// (D-206, D-213). It keeps the shape of its version whatever the current one becomes.
+// of `tests/sim/saved-game-fixture.mjs` at commit `a763c374`, where version 38 was the current one,
+// before the iron pickaxe, the breastplate and version 39. It is read as a carried version (D-206,
+// D-213). It keeps the shape of its version whatever the current one becomes.
 
 export const DOCUMENT_OF_38 = {
   version: 38,

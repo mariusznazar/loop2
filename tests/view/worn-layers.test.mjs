@@ -68,6 +68,26 @@ for (const [what, [gear, expected]] of Object.entries(HIDING))
     assert.deepEqual(shown(gear), expected);
   });
 
+test("a worn breastplate takes the place of the starting clothes of the torso on each character", () => {
+  // decision: D-540 "The figure wears the breastplate (D-1021) as it wears the rest of its gear"
+  // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
+  for (const [archetype, who] of [
+    ["elementalMage", "mage"],
+    ["craftsman", "craftsman"],
+  ])
+    assert.deepEqual(
+      dressOf(archetype, { torso: "breastplate" }).layers.map(
+        (layer) => layer.pictures.frames.file,
+      ),
+      [
+        `${who}-body.png`,
+        `${who}-start-legs.png`,
+        `${who}-breastplate.png`,
+        `${who}-start-head.png`,
+      ],
+    );
+});
+
 test("the main hand shows the weapon it holds and nothing else that lies in it", () => {
   // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield, a pack on the back and a weapon in the hand, each seen from the moment it is put on until it is taken off or worn out."
   const weaponOf = (gear) => dressOf("craftsman", gear).weapon;

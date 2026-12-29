@@ -769,7 +769,7 @@ export const ACTIONS = {
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
     description:
-      "Przy płonącym piecu przekuwa mocno zużytą broń z plecaka z powrotem w materiał, a jej zaklęcie przepada.",
+      "Przy płonącym piecu przekuwa mocno zużyty miecz, żelazny kilof albo napierśnik z plecaka z powrotem w materiał, a jego zaklęcie przepada.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // any resource of the maps, and „Odnów” the targets of the mark of repair, as „Napraw” does.

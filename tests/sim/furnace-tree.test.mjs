@@ -47,6 +47,28 @@ test("a sword of a maker of level 4 with two ranks of „Hartowanie” takes the
   assert.deepEqual(range(made.map((sword) => sword.blows)), [53, 59]);
 });
 
+test("„Hartowanie” adds 5 uses a rank to the iron pickaxe and 5 blows to the breastplate, and the branches of the other trees add nothing", () => {
+  // decision: D-995 "„Wprawne kucie”, „Hartowanie” and „Przekucie” act on every thing made at the furnace as they act on the sword, and no branch of „Wytwarzanie narzędzi” or of „Wytwarzanie ubrań” acts at the making of one."
+  const others = {
+    toolCrafting: { practice: 0, ranks: { sturdyTools: 3 } },
+    clothingCrafting: {
+      practice: 0,
+      ranks: { warmWeave: 3, durableSeams: 2, strongShield: 1 },
+    },
+  };
+  for (const [item, name] of [
+    ["ironPickaxe", "uses"],
+    ["breastplate", "blows"],
+  ]) {
+    const made = (skills) => drawPiece(item, skills, 7).piece.numbers;
+    const hardened = furnaceSkill(0, { tempering: 2 });
+    assert.equal(made(hardened)[name], made({})[name] + 10, item);
+    assert.deepEqual(made(others), made({}), item);
+    // Level 4 moves the drawn number by 2 for each of the 3 levels above the first.
+    assert.equal(made(furnaceSkill(20))[name], made({})[name] + 6, item);
+  }
+});
+
 test("„Hartowanie” raises no blows of another weapon", () => {
   const hardened = furnaceSkill(20, { tempering: 2 });
   assert.deepEqual(
@@ -119,6 +141,10 @@ test("two ranks of „Wprawne kucie” take 8 minutes off the sword and off „P
   const deft = furnaceSkill(20, { deftForging: 2 });
   assert.equal(actionMinutes(40, "craft", deft, "sword"), 32);
   assert.equal(actionMinutes(20, "reforge", deft, "sword"), 12);
+  for (const item of ["ironPickaxe", "breastplate"]) {
+    assert.equal(actionMinutes(40, "craft", deft, item), 32, item);
+    assert.equal(actionMinutes(20, "reforge", deft, item), 12, item);
+  }
   assert.equal(actionMinutes(10, "craft", deft, "fangKnife"), 10);
   assert.equal(actionMinutes(5, "feedFurnace", deft, "stick"), 5);
 });
@@ -132,6 +158,10 @@ test("what is done at a furnace practises „Praca przy piecu” alone", () => {
     ["craft", "sword"],
     ["rekindleFurnace"],
     ["reforge", "sword"],
+    ["craft", "ironPickaxe"],
+    ["reforge", "ironPickaxe"],
+    ["craft", "breastplate"],
+    ["reforge", "breastplate"],
   ])
     assert.deepEqual(practiced({}, action, item), { furnaceWork: 1 }, action);
 });

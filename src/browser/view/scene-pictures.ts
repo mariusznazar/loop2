@@ -72,7 +72,7 @@ const layerPictures = (layers: Layers, of: keyof LayerPictures) =>
     .flatMap(layersOfArchetype)
     .map((layer) => layer[of]);
 
-/** The pictures of the weapons and of the pickaxe, which stand wherever a character does (D-711). */
+/** The pictures of the weapons and of the pickaxes, which stand wherever a character does (D-711). */
 export const WEAPON_PICTURES: readonly ScenePicture[] = Object.values(
   WEAPON_THINGS,
 ).flatMap((thing) => thing?.picture ?? []);
@@ -118,7 +118,7 @@ const fightPictures = ({ poses, spells, signs }: FightPictureData) => [
 
 /**
  * The pictures the scene of every map needs for these data, whatever its kind of place, each file once. The
- * frames of every layer, the weapons and the pickaxe are among them, so that no map opens with a figure half
+ * frames of every layer, the weapons and the pickaxes are among them, so that no map opens with a figure half
  * dressed or with what its hand wields still to come. While a play names a described movement, they also
  * hold the parts of these figures and of every layer and the other things that end up in a hand; otherwise
  * none of these is asked for, so that no picture nothing shows can stop the scene (D-711, D-552).

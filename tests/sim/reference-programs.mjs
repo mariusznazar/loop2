@@ -12,6 +12,10 @@ export const temperatureBelow = (value) => ({
   kind: "temperatureBelow",
   value,
 });
+const temperatureAtLeast = (value) => ({
+  ...temperatureBelow(value),
+  opposite: true,
+});
 export const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 export const energyBelow = (value) => ({ kind: "natureEnergyBelow", value });
 export const healthBelow = (value) => ({ kind: "healthBelow", value });
@@ -36,6 +40,8 @@ export const fireLeftBelow = (value) => ({
   value,
 });
 export const awayFromFire = { kind: "awayFromCampfire" };
+const atFire = { ...awayFromFire, opposite: true };
+const fireBurns = { ...fireLeftBelow(1), opposite: true };
 export const emptyPlace = (place) => ({ kind: "emptyPlace", place });
 /** A list of two or more conditions that all have to hold, and one of which any has to. */
 export const all = (...parts) => ({ connective: "all", parts });
@@ -1875,10 +1881,69 @@ const sticksWhile = (lacks) =>
     action,
   ]);
 
+/** The group that throws away each of `items`, so that they take no place in the backpack. */
+const dropping = (...items) => ({
+  name: "Miejsce w plecaku",
+  rules: items.map((item) => [always, drop(item)]),
+});
+
+/**
+ * The groups of a character who lives at a furnace: he warms at it, looks for berries when hungry, picks
+ * the berries he passes, and keeps the furnace burning, since lighting it only when cold or when the
+ * material is there solves fewer map runs.
+ */
+const FURNACE_CAMP = [
+  {
+    name: "Zimno",
+    when: temperatureBelow(36),
+    rules: [
+      [all(awayFromFurnace, itemAtLeast("stick", 2)), walkToFurnace],
+      [all(furnaceLeftBelow(1), itemAtLeast("stick", 2)), lightFurnace],
+      [all(furnaceLeftBelow(11), itemAtLeast("stick", 1)), feedFurnace],
+      ...sticksWhile(all(furnaceLeftBelow(11), itemBelow("stick", 3))),
+      [awayFromFurnace, walkToFurnace],
+    ],
+  },
+  {
+    name: "Głód",
+    when: all(satietyBelow(40), itemBelow("berry", 1)),
+    rules: [gather("berry"), walkTo("berry"), explore, wander].map((action) => [
+      always,
+      action,
+    ]),
+  },
+  {
+    name: "Jagody",
+    when: all(satietyBelow(70), itemBelow("berry", 3)),
+    rules: [[always, gather("berry")]],
+  },
+  {
+    name: "Piec",
+    when: all(furnaceLeftBelow(11), itemAtLeast("stick", 3)),
+    rules: [
+      [awayFromFurnace, walkToFurnace],
+      [furnaceLeftBelow(1), lightFurnace],
+      [always, feedFurnace],
+    ],
+  },
+];
+
+/** The group that makes `item` at the furnace while `when` holds, once it burns long enough for the work. */
+const forging = (name, item, when) => ({
+  name,
+  when,
+  rules: [
+    ...sticksWhile(all(furnaceLeftBelow(40), itemBelow("stick", 2))),
+    [awayFromFurnace, walkToFurnace],
+    [furnaceLeftBelow(1), lightFurnace],
+    [furnaceLeftBelow(40), feedFurnace],
+    [always, craft(item)],
+  ],
+});
+
 /**
  * For „Zbocze — stary piec”, which asks for a sword made at its furnace: he goes in with the pickaxe,
- * stones to sharpen it with and the rope of the sword. He keeps the furnace burning, since lighting it
- * only when cold or when the ore is there solves fewer map runs, and keeps enough sticks to light it. He
+ * stones to sharpen it with and the rope of the sword. He keeps enough sticks to light the furnace. He
  * extracts the six pieces of ore before he gathers stock, sharpening the pickaxe as soon as it has borne
  * what one sharpening gives back, and makes the sword once the furnace burns long enough for the work.
  */
@@ -1893,53 +1958,13 @@ export const slopeFurnaceSword = program({
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
     { name: "Walka", rules: TOOL_FIGHT },
-    {
-      name: "Miejsce w plecaku",
-      rules: ["wolfHide", "wolfFang"].map((item) => [always, drop(item)]),
-    },
-    {
-      name: "Zimno",
-      when: temperatureBelow(36),
-      rules: [
-        [all(awayFromFurnace, itemAtLeast("stick", 2)), walkToFurnace],
-        [all(furnaceLeftBelow(1), itemAtLeast("stick", 2)), lightFurnace],
-        [all(furnaceLeftBelow(11), itemAtLeast("stick", 1)), feedFurnace],
-        ...sticksWhile(all(furnaceLeftBelow(11), itemBelow("stick", 3))),
-        [awayFromFurnace, walkToFurnace],
-      ],
-    },
-    {
-      name: "Głód",
-      when: all(satietyBelow(40), itemBelow("berry", 1)),
-      rules: [gather("berry"), walkTo("berry"), explore, wander].map(
-        (action) => [always, action],
-      ),
-    },
-    {
-      name: "Jagody",
-      when: all(satietyBelow(70), itemBelow("berry", 3)),
-      rules: [[always, gather("berry")]],
-    },
-    {
-      name: "Piec",
-      when: all(furnaceLeftBelow(11), itemAtLeast("stick", 3)),
-      rules: [
-        [awayFromFurnace, walkToFurnace],
-        [furnaceLeftBelow(1), lightFurnace],
-        [always, feedFurnace],
-      ],
-    },
-    {
-      name: "Miecz",
-      when: all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
-      rules: [
-        ...sticksWhile(all(furnaceLeftBelow(40), itemBelow("stick", 2))),
-        [awayFromFurnace, walkToFurnace],
-        [furnaceLeftBelow(1), lightFurnace],
-        [furnaceLeftBelow(40), feedFurnace],
-        [always, craft("sword")],
-      ],
-    },
+    dropping("wolfHide", "wolfFang"),
+    ...FURNACE_CAMP,
+    forging(
+      "Miecz",
+      "sword",
+      all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
+    ),
     {
       name: "Ruda",
       when: all(itemBelow("sword", 1), itemBelow("ore", 6)),
@@ -1967,6 +1992,209 @@ export const slopeFurnaceSword = program({
         [itemBelow("berry", 3), walkTo("berry")],
         [all(itemBelow("sword", 1), itemBelow("ore", 6)), wander],
         [any(itemBelow("stick", 4), itemBelow("berry", 3)), wander],
+        [awayFromFurnace, walkToFurnace],
+      ],
+    },
+  ],
+});
+
+/**
+ * For „Zbocze — długi stok”, which asks for two swords of an ore that lies far from the furnace: he goes in
+ * with `pickaxe` in his hand and five stones for it, the ropes of the swords, a club and the sticks of one
+ * campfire. He sets that campfire where ore lies and goes back to it when cold, since the furnace is too
+ * far for that: „Sucha hubka” lights it with no stick, and a berry eaten by it gives the warm meal. He
+ * extracts only with a stone in the backpack, so that the pickaxe never breaks, and takes the six pieces
+ * of one sword to the furnace at a time, since the way with twelve solves far fewer map runs.
+ *
+ * With `remakes` it is the program that sharpening is compared with (D-959): the places of the stones hold
+ * ropes and a berry, and he makes a new pickaxe whenever he has none left, gathering its stone and stick.
+ */
+const longSlopeSwords = (pickaxe, { remakes = false } = {}) => {
+  const lacksSword = itemBelow("sword", 2);
+  const forgeUnfuelled = all(furnaceLeftBelow(40), itemBelow("stick", 2));
+  const tools = [...new Set([pickaxe, ...(remakes ? ["pickaxe"] : [])])];
+  // No tool of extraction and no club to hand, so a new pickaxe is due.
+  const handless = all(
+    any(emptyPlace("mainHand"), itemBelow("club", 1)),
+    itemBelow("pickaxe", 1),
+    itemBelow("ironPickaxe", 1),
+  );
+  // The ropes the swords still need stay.
+  const ropeSpare = any(
+    itemAtLeast("rope", 3),
+    all(itemAtLeast("sword", 1), itemAtLeast("rope", 2)),
+  );
+  return program({
+    take: [
+      ["flint", 1],
+      ["rope", remakes ? 6 : 2],
+      ["club", 1],
+      ...(remakes ? [] : [["stone", 5]]),
+      ["stick", 6],
+      ["berry", remakes ? 6 : 5],
+    ],
+    groups: [
+      {
+        name: "Walka",
+        rules: [
+          [always, strikeWith("club")],
+          [opponentBelow(100), equip("club")],
+          ...TOOL_FIGHT,
+        ],
+      },
+      {
+        name: "Jedzenie",
+        rules: [
+          [satietyBelow(45), eat],
+          [all(satietyBelow(80), atFire, fireBurns), eat],
+        ],
+      },
+      dropping("wolfHide", "wolfFang"),
+      {
+        name: "Kilof",
+        when: lacksSword,
+        rules: [
+          ...tools.map((tool) => [itemAtLeast(tool, 1), equip(tool)]),
+          remakes
+            ? [all(handless, ropeSpare), craft("pickaxe")]
+            : [always, sharpen(pickaxe)],
+        ],
+      },
+      {
+        name: "Miejsce na ognisko",
+        when: all(itemAtLeast("stick", 6), awayFromFire, fireLeftBelow(1)),
+        rules: [
+          [always, explore],
+          [all(hereBelow("ore", 1), temperatureAtLeast(36.2)), wander],
+          [always, craftFire],
+        ],
+      },
+      {
+        name: "Zimno",
+        when: temperatureBelow(36.2),
+        rules: [
+          [always, flintFire],
+          [temperatureBelow(35.9), walkToFire],
+        ],
+      },
+      {
+        name: "Głód",
+        when: all(satietyBelow(60), itemBelow("berry", 1)),
+        rules: [gather("berry"), walkTo("berry"), explore, wander].map(
+          (action) => [always, action],
+        ),
+      },
+      {
+        name: "Miecz",
+        when: all(lacksSword, itemAtLeast("ore", 6)),
+        rules: [
+          ...sticksWhile(forgeUnfuelled),
+          [always, walkToFurnace],
+          [always, lightFurnace],
+          [furnaceLeftBelow(40), feedFurnace],
+          [always, craft("sword")],
+        ],
+      },
+      { name: "Jagody", rules: [[itemBelow("berry", 4), gather("berry")]] },
+      {
+        name: "Ruda",
+        when: all(lacksSword, itemBelow("ore", 6)),
+        rules: [
+          [itemBelow("stone", 2), gather("stone")],
+          [remakes ? always : itemAtLeast("stone", 1), chip("ore")],
+          [always, explore],
+          ...(remakes
+            ? [
+                [all(handless, itemBelow("stick", 1)), gather("stick")],
+                [all(handless, itemBelow("stone", 2)), walkTo("stone")],
+                [all(handless, itemBelow("stick", 1)), walkTo("stick")],
+                [handless, wander],
+              ]
+            : [
+                [itemBelow("stone", 1), walkTo("stone")],
+                [itemBelow("stone", 1), wander],
+              ]),
+          [always, walkTo("ore")],
+          [always, wander],
+        ],
+      },
+      {
+        name: "Obóz",
+        rules: [
+          [itemBelow("berry", 2), walkTo("berry")],
+          [always, explore],
+          [itemBelow("berry", 2), wander],
+          [always, walkToFire],
+        ],
+      },
+    ],
+  });
+};
+
+/** `longSlopeSwords` with the pickaxe. */
+export const slopeLongSwords = longSlopeSwords("pickaxe");
+
+/** `longSlopeSwords` with the iron pickaxe, which only lasts longer (D-953). */
+export const slopeLongIronSwords = longSlopeSwords("ironPickaxe");
+
+/** The program that makes new pickaxes in place of sharpening `pickaxe`, for the comparison of D-959. */
+export const slopeLongNewPickaxes = (pickaxe) =>
+  longSlopeSwords(pickaxe, { remakes: true });
+
+/**
+ * For „Zbocze — kuźnia pod granią”, which asks for a sword and a breastplate made at its furnace and holds
+ * no ore: he brings the twelve pieces of ore and the rope from home. He makes the sword at once and the
+ * breastplate as soon as two wolves have left their hides, which he keeps until then. He strikes with a
+ * club, so that no blow wears the sword, and keeps his leather tunic on in the frost, since the breastplate
+ * would take its place and warms only weakly (D-1021).
+ */
+export const slopeForgeArms = program({
+  take: [
+    ["flint", 1],
+    ["ore", 12],
+    ["rope", 1],
+    ["stick", 3],
+    ["berry", 3],
+  ],
+  groups: [
+    { name: "Walka", rules: [[always, strikeWith("club")], ...FIGHT.rules] },
+    { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
+    {
+      name: "Miejsce w plecaku",
+      rules: [
+        [always, drop("wolfFang")],
+        [itemAtLeast("breastplate", 1), drop("wolfHide")],
+      ],
+    },
+    ...FURNACE_CAMP,
+    forging(
+      "Napierśnik",
+      "breastplate",
+      all(
+        itemBelow("breastplate", 1),
+        itemAtLeast("wolfHide", 2),
+        itemAtLeast("ore", 6),
+      ),
+    ),
+    forging(
+      "Miecz",
+      "sword",
+      all(itemBelow("sword", 1), itemAtLeast("ore", 6)),
+    ),
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 4), gather("stick")],
+        [itemBelow("berry", 3), gather("berry")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 4), walkTo("stick")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [any(itemBelow("stick", 3), itemBelow("berry", 3)), wander],
         [awayFromFurnace, walkToFurnace],
       ],
     },
@@ -2109,6 +2337,9 @@ export const REFERENCE_PROGRAMS = {
   slopeGullyOre,
   slopeGullyNineOre,
   slopeFurnaceSword,
+  slopeLongSwords,
+  slopeLongIronSwords,
+  slopeForgeArms,
   deadZoneSevenBandages,
   deadZoneTenBandages,
 };
@@ -2179,6 +2410,9 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeGullyOre: "slopeGully",
   slopeGullyNineOre: "slopeGully2",
   slopeFurnaceSword: "slopeFurnace",
+  slopeLongSwords: "slopeLong",
+  slopeLongIronSwords: "slopeLong",
+  slopeForgeArms: "slopeForge",
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
 };
@@ -2246,9 +2480,26 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeGullyOre: "craftsman",
   slopeGullyNineOre: "craftsman",
   slopeFurnaceSword: "craftsman",
+  slopeLongSwords: "craftsman",
+  slopeLongIronSwords: "craftsman",
+  slopeForgeArms: "craftsman",
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
 };
+
+/** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
+const longSlopeNeeds = (pickaxe) => ({
+  branches: [
+    "longStep",
+    "keenEye",
+    "fullHand",
+    "warmMeal",
+    "strongerStrike",
+    "slowFlint",
+    "dryTinder",
+  ],
+  gear: [pickaxe, "hideCarrier", "leatherTunic", "fiberCap", "fiberLeggings"],
+});
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
@@ -2319,6 +2570,25 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["keenEye", "quickMeal", "quickFlint"],
     gear: [
       "pickaxe",
+      "hideCarrier",
+      "leatherTunic",
+      "fiberCap",
+      "fiberLeggings",
+    ],
+  },
+  slopeLongSwords: longSlopeNeeds("pickaxe"),
+  slopeLongIronSwords: longSlopeNeeds("ironPickaxe"),
+  slopeForgeArms: {
+    branches: [
+      "longStep",
+      "keenEye",
+      "fullHand",
+      "quickMeal",
+      "strongerStrike",
+    ],
+    gear: [
+      "club",
+      "hideShield",
       "hideCarrier",
       "leatherTunic",
       "fiberCap",

@@ -39,7 +39,7 @@ export function programTakesAction(
 
 /**
  * Whether a program of `programKind` may hold `action` with what it names: the camp has no place of
- * work, so a camp program makes nothing whose recipe asks for one (D-996).
+ * work, so a camp program makes nothing whose recipe asks for one (D-992).
  */
 export function programMayHold(
   programKind: ProgramKind,

@@ -36,6 +36,8 @@ export type MapResourceDef = {
   stock: number;
   /** Game minutes to renew one piece on a tile; left out, the resource does not renew. */
   renewMinutes?: number;
+  /** Tiles from the map's furnace nearer than which none of the resource lies (D-24); left out, any tile may. */
+  minFurnaceDistance?: number;
 };
 
 /** One item an order map asks to be made on the map, and the number of its pieces, a whole number above zero. */

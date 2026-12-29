@@ -166,7 +166,15 @@ test("a click on the name of a kind shows its things and changes no rule", async
       ["Broń", ["Tłuk", "Kamienny nóż", "Włócznia", "Nóż z kła", "Miecz"]],
       [
         "Narzędzia",
-        ["Pochodnia", "Toporek", "Krzesiwo", "Latarenka", "Kilof", "Osełka"],
+        [
+          "Pochodnia",
+          "Toporek",
+          "Krzesiwo",
+          "Latarenka",
+          "Kilof",
+          "Żelazny kilof",
+          "Osełka",
+        ],
       ],
       [
         "Ubrania i osłony",
@@ -177,6 +185,7 @@ test("a click on the name of a kind shows its things and changes no rule", async
           "Kaftan ze skóry",
           "Kaftan z futra",
           "Tarcza ze skóry",
+          "Napierśnik",
           "Nosidło ze skóry",
         ],
       ],
