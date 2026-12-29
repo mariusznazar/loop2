@@ -17,6 +17,7 @@ import {
   pressed,
   wiredPanel,
 } from "./wired-program-panel.mjs";
+import { showKindOf } from "./thing-kinds.mjs";
 
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
@@ -184,11 +185,14 @@ async function editorIn(page, mode) {
       `.rule-panel-pick[aria-label="${field}"] .pick-cell`,
     ),
   ];
-  const pick = (field, name) =>
-    pressed(
+  const pick = async (field, name) => {
+    if (field !== "Warunek" && field !== "Czynność")
+      await showKindOf(root, name);
+    await pressed(
       cells(field).find((cell) => cell.textContent === name),
       `the cell „${name}” of „${field}”`,
     );
+  };
   const actionRow = () =>
     root.querySelector(".rule-panel-action-row > .button");
   return {
@@ -433,6 +437,28 @@ test("an action clicked after the condition changed last is deleted still starts
     });
   });
 });
+
+// Breaks: an action started from a thing that lies on no map, whose program the game refuses and stops on.
+for (const mode of SCREENS)
+  test(`an action with a target on the map, clicked after a condition on a thing that lies on no map, starts from the first of its targets (${mode})`, async () => {
+    // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży” or „Wyczuj”, in a map run or outside one."
+    // decision: D-306 "In a rule just added a pick in the condition may change the action too (D-988), and until its editing closes each action clicked, the one held included, starts from the thing of the condition changed last where it may take it, even after another was picked."
+    for (const [group, name, kind] of [
+      ["Ruch", "Idź", "walkTo"],
+      ["Czary", "Wyczuj (10 energii natury)", "sense"],
+    ])
+      await withPage(async (page) => {
+        const at = await editorIn(page, mode);
+        await at.press("+ reguła");
+        await at.condition("Plecak", "Zapas");
+        await at.pick("Cel warunku", "Włócznia");
+        await at.toggleAction();
+        await at.press(group);
+        await at.pick("Czynność", name);
+        assert.deepEqual(at.rules()[1].action, { kind, resource: "stick" });
+        assert.equal(at.rules()[1].condition.item, "spear");
+      });
+  });
 
 // Breaks: a suggestion that lives on after „Gotowe”, reaches an old or a copied rule, or is taken from
 // the condition of a group.

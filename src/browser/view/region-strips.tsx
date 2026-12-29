@@ -48,6 +48,7 @@ import { PRACTICE_WORDS, SOLVED_BY_OTHER_WORDS } from "./viewer-lines.js";
 import type { Viewer } from "./viewer-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
+import { foldName, nameHolds } from "./name-search.js";
 
 export type RegionStripsProps = {
   /** The maps the player has solved, from the game state. */
@@ -230,17 +231,16 @@ function IconMask({ name }: { name: string }) {
 
 /**
  * Whether the search finds an open map: the name of the map or the name of one of its resources holds
- * the text typed, whatever the case and without the spaces at its ends; no text finds every map. The
- * Polish letters are not folded, so „ł” finds no „l” (D-325).
+ * the text typed, compared as `foldName` compares (D-325); no text finds every map.
  */
 function foundBySearch(id: MapId, query: string): boolean {
-  const typed = query.trim().toLowerCase();
+  const typed = foldName(query);
   if (typed === "") return true;
   const map = MAPS[id];
   return (
-    map.name.toLowerCase().includes(typed) ||
+    nameHolds(map.name, typed) ||
     map.resources.some((resource) =>
-      RESOURCES[resource.id].name.toLowerCase().includes(typed),
+      nameHolds(RESOURCES[resource.id].name, typed),
     )
   );
 }

@@ -362,11 +362,12 @@ const ARCHETYPE_ICONS = [
 
 /**
  * The icons of the interface, which stand for no thing of the game's data, one line each after the
- * archetypes': the magnifying glass of the search field of the catalog of maps, the padlock of a map
- * not open yet on the strip of its region (D-149), and the bust of a map with somebody not met (D-331).
+ * archetypes': the magnifying glass of the search fields of the catalog of maps and of a pick of a
+ * thing, the padlock of a map not open yet on the strip of its region (D-149), and the bust of a map
+ * with somebody not met (D-331).
  */
 const INTERFACE_ICONS = [
-  { name: "szukanie mapy albo zasobu", icon: "magnifying-glass" },
+  { name: "szukanie mapy, zasobu albo rzeczy", icon: "magnifying-glass" },
   { name: "kłódka mapy", icon: "padlock" },
   { name: "znak, że ktoś jest na mapie", icon: "character" },
 ];
@@ -605,7 +606,10 @@ test("the section credits the archetypes' icons, the mage's cultist, the cook's 
     linksOf(items[at + 2])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/anvil\.html"/,
   );
-  assert.match(textOfMarkup(items[at + 3]), /^szukanie mapy albo zasobu: /);
+  assert.match(
+    textOfMarkup(items[at + 3]),
+    /^szukanie mapy, zasobu albo rzeczy: /,
+  );
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {
@@ -618,7 +622,7 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     ARCHETYPE_ICONS.length;
   assert.equal(
     textOfMarkup(items[at]),
-    "szukanie mapy albo zasobu: „Magnifying glass icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "szukanie mapy, zasobu albo rzeczy: „Magnifying glass icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
   );
   assert.match(
     linksOf(items[at])[0].attributes,

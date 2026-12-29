@@ -137,19 +137,17 @@ test("the catalog opens on „Krainy” with the title „Mapy”, the search wi
     const search = top.querySelector(".maps-catalog-search");
     assert.deepEqual(
       [...search.children].map((child) => child.className),
-      ["icon-mask maps-catalog-search-icon", "input-field"],
+      ["icon-mask search-field-icon", "input-field"],
       "the magnifying glass stands before the field",
     );
     assert.equal(
       search
-        .querySelector(".maps-catalog-search-icon")
+        .querySelector(".search-field-icon")
         .style.getPropertyValue("--icon"),
       'url("/icons/magnifying-glass.svg")',
     );
     assert.equal(
-      search
-        .querySelector(".maps-catalog-search-icon")
-        .getAttribute("aria-hidden"),
+      search.querySelector(".search-field-icon").getAttribute("aria-hidden"),
       "true",
       "the glass is no text for a reader of the screen; the field keeps its name",
     );
@@ -269,7 +267,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
 // Catches a search that dims nothing in „Krainy”, that dims the circle it finds, that takes the sentence of
 // nothing found into the strips, or that leaves the dimming after the text is cleared (D-325, D-331).
 test("a typed text dims in „Krainy” each circle of an open map it does not find, with no sentence, and clearing it brings the circles back", async () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   await withPage(async (page) => {
     await mount(page, { solvedMaps: FOUR });
     const dimmed = () =>
@@ -544,7 +542,7 @@ test("a row of „Co daje” holds under the name the line of the facts of its m
 // Catches a search that is case-sensitive or untrimmed, or that finds no map by its resource, in the
 // lists (D-325).
 test("in the lists a typed text keeps the rows of the open maps it finds by the name of the map or of a resource, ignoring case and the spaces around it", async () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   await withPage(async (page) => {
     await mount(page, { solvedMaps: FOUR });
     await press(tab(page.root, "Postęp"));
@@ -586,7 +584,7 @@ test("in the lists a typed text keeps the rows of the open maps it finds by the 
 // Catches the sentence of nothing found missing, standing with the text untrimmed, or left after the text
 // is cleared (D-325).
 test("a text that finds nothing gives the sentence naming it in each list, and clearing it brings the list back", async () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   await withPage(async (page) => {
     await mount(page, { solvedMaps: EDGE });
     for (const label of ["Postęp", "Co daje"]) {
