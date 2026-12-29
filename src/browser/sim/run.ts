@@ -21,14 +21,11 @@ import { type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { MapDef } from "./data/map-defs.js";
 import {
-  actionMinutes,
-  actionTarget,
   copySkills,
   practiced,
   skillBonus,
   sumPractice,
   targetItem,
-  dataMinutes,
 } from "./skills.js";
 import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import { finishGathering } from "./gathering.js";
@@ -37,14 +34,8 @@ import { clothingWarmth } from "./enchanting.js";
 import { brokenTool, finishUse, type Landing } from "./landing.js";
 import { burnedLanterns } from "./burning-pieces.js";
 import { drawLayout } from "./layout.js";
-import {
-  campfireTarget,
-  furnaceTarget,
-  chooseActivity,
-  natureEnergyCost,
-  senseRadius,
-  walkTarget,
-} from "./program.js";
+import { natureEnergyCost, senseRadius } from "./program.js";
+import { startActivity, type ActivityStartedEvent } from "./activity-start.js";
 import { lootBeaten, type LootEvent } from "./loot.js";
 import { askedItems } from "./made-here.js";
 import { nextRandom, streamState } from "./random.js";
@@ -70,7 +61,6 @@ import type {
   CharacterSkills,
   CombatExchange,
   CombatOutcome,
-  CurrentActivity,
   DeathCause,
   Gear,
   GearPieces,
@@ -98,12 +88,7 @@ export type GameEvent =
   | { kind: "mapRunEnded" }
   /** A map run of an earning loop of this character reached an end and was dealt with at once. */
   | { kind: "loopRunEnded"; characterId: CharacterId }
-  | {
-      kind: "activityStarted";
-      minute: number;
-      activity: Activity;
-      stepTo: Hex | null;
-    }
+  | ActivityStartedEvent
   | { kind: "activityFinished"; minute: number; activity: Activity }
   /**
    * A piece broke: the toporek a gathering wore out, the flint a striking did, the whetstone a
@@ -136,114 +121,6 @@ export type GameEvent =
   | LootEvent
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
-
-/**
- * Chooses the next activity at the run's minute with the given program and starts it.
- * Only a started Wędruj draws, once, from the wander generator. The pick and the minutes read the
- * character's skills as the map of the map run lets them act (D-120).
- */
-function startActivity(
-  run: Omit<MapRun, "current">,
-  program: Program,
-): { current: CurrentActivity; wanderRandom: number; event: GameEvent } {
-  const skills = skillsOn(run.character.skills, run.mapId);
-  const acting = { ...run, character: { ...run.character, skills } };
-  const activity = chooseActivity(acting, program);
-  let wanderRandom = run.wanderRandom;
-  let stepTo: Hex | null = null;
-  let minutes: number = BALANCE.waitMinutes;
-
-  if (activity.kind === "rule") {
-    const action = activity.action;
-    switch (action.kind) {
-      case "wander": {
-        const around = neighbours(run.tiles, run.character.at);
-        const unrevealed = around.filter((tile) => !tile.revealed);
-        const candidates = unrevealed.length > 0 ? unrevealed : around;
-        const draw = nextRandom(run.wanderRandom);
-        wanderRandom = draw.state;
-        const target = candidates[Math.floor(draw.value * candidates.length)];
-        stepTo = { ...target.at };
-        minutes = target.stepMinutes;
-        break;
-      }
-      case "walkTo":
-      case "walkToCampfire":
-      case "walkToFurnace": {
-        const target =
-          action.kind === "walkTo"
-            ? walkTarget(acting, action.resource)
-            : action.kind === "walkToCampfire"
-              ? campfireTarget(acting)
-              : furnaceTarget(acting);
-        const next = target!.next;
-        stepTo = { ...next };
-        minutes = tileAt(run.tiles, next)!.stepMinutes;
-        break;
-      }
-      case "explore":
-      case "gather":
-      case "patrol":
-      case "drop":
-      case "craftCampfire":
-      case "lightCampfire":
-      case "dismantleCampfire":
-      case "lightItem":
-      case "flintCampfire":
-      case "flintItem":
-      case "lanternCampfire":
-      case "feedCampfire":
-      case "lightFurnace":
-      case "feedFurnace":
-      case "rekindleFurnace":
-      case "reforge":
-      case "tend":
-      case "equip":
-      case "repair":
-      case "sharpen":
-      case "patch":
-      case "wrap":
-      case "sense":
-      case "renew":
-      case "greatRenewal":
-      case "summon":
-      case "enchantFlame":
-      case "enchantEmber":
-      case "enchantFrost":
-      case "enchantWarmth":
-      case "craft":
-      case "eat":
-      case "chip":
-      case "split":
-        minutes = dataMinutes(action)!;
-        break;
-    }
-    minutes = actionMinutes(
-      minutes,
-      action.kind,
-      skills,
-      actionTarget(action),
-      run.character,
-    );
-  }
-
-  const current: CurrentActivity = {
-    activity,
-    startMinute: run.minute,
-    endMinute: run.minute + minutes,
-    stepTo,
-  };
-  return {
-    current,
-    wanderRandom,
-    event: {
-      kind: "activityStarted",
-      minute: run.minute,
-      activity,
-      stepTo: stepTo && { ...stepTo },
-    },
-  };
-}
 
 /** What a map run starts with besides its map, seed, program and ids; each field has a new character's default. */
 export type MapRunOptions = {
