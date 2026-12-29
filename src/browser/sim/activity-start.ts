@@ -1,4 +1,5 @@
 import { BALANCE } from "./data/balance.js";
+import { campfiresStarted } from "./cooking.js";
 import { neighbours, tileAt } from "./hex.js";
 import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
@@ -32,12 +33,14 @@ export function startActivity(
 ): {
   current: CurrentActivity;
   wanderRandom: number;
+  campfires: MapRun["campfires"];
   event: ActivityStartedEvent;
 } {
   const skills = skillsOn(run.character.skills, run.mapId);
   const acting = { ...run, character: { ...run.character, skills } };
   const activity = chooseActivity(acting, program);
   let wanderRandom = run.wanderRandom;
+  let campfires = run.campfires;
   let stepTo: Hex | null = null;
   let minutes: number = BALANCE.waitMinutes;
 
@@ -101,10 +104,14 @@ export function startActivity(
       case "enchantWarmth":
       case "craft":
       case "eat":
-      case "cookDish":
-      case "cookPot":
       case "chip":
       case "split":
+        minutes = dataMinutes(action)!;
+        break;
+      case "cookDish":
+      case "cookPot":
+        // A start on the embers of a campfire that does not burn uses them here, not at the landing (D-1023).
+        campfires = campfiresStarted(acting, action);
         minutes = dataMinutes(action)!;
         break;
     }
@@ -126,6 +133,7 @@ export function startActivity(
   return {
     current,
     wanderRandom,
+    campfires,
     event: {
       kind: "activityStarted",
       minute: run.minute,

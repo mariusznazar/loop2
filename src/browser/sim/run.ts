@@ -223,6 +223,7 @@ export function newMapRun(
       ...base,
       current: started.current,
       wanderRandom: started.wanderRandom,
+      campfires: started.campfires,
     },
     events: [started.event],
   };
@@ -630,6 +631,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     furnace: world.furnace,
     pieceRandom: run.pieceRandom,
     flintRandom: run.flintRandom,
+    cookingRandom: run.cookingRandom,
     tiles: world.tiles,
     gatherRandom: run.gatherRandom,
     extractionRandom: run.extractionRandom,
@@ -675,6 +677,7 @@ export function pickActivity(
       ...run,
       current: started.current,
       wanderRandom: started.wanderRandom,
+      campfires: started.campfires,
     },
     events: [started.event],
   };

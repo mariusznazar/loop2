@@ -16,6 +16,7 @@ import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
+import { cookingLanded } from "./cooking.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
 import {
@@ -160,6 +161,7 @@ export type Landing = Pick<
   | "furnace"
   | "pieceRandom"
   | "flintRandom"
+  | "cookingRandom"
 >;
 
 /**
@@ -463,6 +465,11 @@ function landUse<T extends Landing>(
     case "greatRenewal": {
       const mended = greatRenewed(character);
       return mended === null ? state : { ...state, character: mended };
+    }
+    case "cookDish":
+    case "cookPot": {
+      const cooked = cookingLanded(state, action, skills);
+      return cooked === null ? state : cooked;
     }
     case "reforge": {
       const kept = reforged(state, action.item);

@@ -84,6 +84,7 @@ function campLanding(
     burningItems: [],
     pieceRandom: camp.pieceRandom,
     flintRandom: camp.flintRandom,
+    cookingRandom: camp.cookingRandom,
   };
 }
 
@@ -172,6 +173,7 @@ export function campLanded(
       natureEnergy: landed.natureEnergy,
       pieceRandom: landed.pieceRandom,
       flintRandom: landed.flintRandom,
+      cookingRandom: landed.cookingRandom,
     },
     made: action.kind === "craft" ? action.item : null,
     practice,
