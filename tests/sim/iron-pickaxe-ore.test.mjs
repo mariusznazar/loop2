@@ -4,24 +4,14 @@
 // the balance instrument makes no furnace thing on these maps.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
-import {
-  advanceMinutes,
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
-import {
-  keptPieceByPiece,
-  pieceOfKind,
-} from "../../dist/browser/sim/pieces.js";
+import { advanceMinutes, send } from "../../dist/browser/sim/game.js";
+import { craftsmanGame } from "./furnace-fixture.mjs";
 import {
   REFERENCE_PROGRAM_NEEDS,
   slopeFurnaceSword,
   slopeGullyNineOre,
   slopeGullyOre,
 } from "./reference-programs.mjs";
-import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
 const FIRST_REAL_MS = 1_760_000_000_000;
 /** A streak that a loss of health breaks starts again, so a map run may end long after minute 240. */
@@ -44,14 +34,6 @@ const SETTINGS = [
   { name: "„Hartowanie”", branches: ["tempering"], moreUses: 10 },
   { name: "„Bogata żyła”", branches: ["richVein"], moreUses: 0 },
 ];
-const SLOTS = {
-  ironPickaxe: "mainHand",
-  hideCarrier: "back",
-  leatherTunic: "torso",
-  fiberCap: "head",
-  fiberLeggings: "legs",
-};
-
 /**
  * `program` for the iron pickaxe: each rule that puts on or sharpens the pickaxe stands before itself
  * for the iron one, so that he still makes and uses a pickaxe where the iron one breaks. Without
@@ -76,47 +58,15 @@ function ironized(program, sharpening) {
   return { ...program, groups, nextRuleId };
 }
 
-/** The character with that practice, every rank of `branches` and the gear `worn`. */
-function prepared(character, branches, worn, moreUses) {
-  const skills = structuredClone(character.skills);
-  for (const [skill, practice] of Object.entries(PRACTICE))
-    skills[skill].practice = practice;
-  for (const branch of branches)
-    skills[BRANCHES[branch].skill].ranks[branch] =
-      BRANCHES[branch].costs.length;
-  const gear = { ...character.gear };
-  const gearPieces = { ...character.gearPieces };
-  for (const item of worn) {
-    const piece = keptPieceByPiece(item) ? pieceOfKind(item) : null;
-    if (item === "ironPickaxe") piece.numbers.uses += moreUses;
-    gear[SLOTS[item]] = item;
-    gearPieces[SLOTS[item]] = piece;
-  }
-  return { ...character, skills, gear, gearPieces };
-}
-
 /** How many of the named seeds `program` solves the map on. */
-function solved(mapId, before, program, branches, worn, moreUses) {
-  let state = setProgram(newKnowingGame(), program).state;
-  state = createCharacter(state, "Kuba", "craftsman").state;
-  const { take } = program.tripPlan;
-  state = completedByAll({
-    ...state,
+function solved(mapId, before, program, ranks, gear, moreUses) {
+  const state = craftsmanGame({
+    program,
     solvedMaps: ["forestEdge", before],
-    team: {
-      ...state.team,
-      chest: {
-        pieces: Object.fromEntries(
-          take.map(({ item, count }) => [item, count]),
-        ),
-      },
-      chestPieces: take
-        .filter(({ item }) => keptPieceByPiece(item))
-        .map(({ item }) => pieceOfKind(item)),
-      characters: [
-        prepared(state.team.characters[0], branches, worn, moreUses),
-      ],
-    },
+    practice: PRACTICE,
+    gear,
+    ranks,
+    moreUses,
   });
   return SEEDS.filter((seed) => {
     const sent = send(state, { mapId, characterId: 1 }, FIRST_REAL_MS + seed);
