@@ -163,8 +163,8 @@ function heldBefore(item: string, numbers: unknown): boolean {
 
 /**
  * A piece with its kind under today's identifier; a piece saved with the number its kind held before
- * comes as a new one (D-1016); its wear counts as a new piece's where unreadable
- * (D-469). A wrong enchantment loses the piece, as a wrong number does.
+ * comes as a new one (D-1016); its wear counts as a new piece's where unreadable (D-469). A wrong
+ * enchantment loses the piece, as a wrong number does.
  */
 function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
   const kind = held("items", ownField(raw, "kind"), source);

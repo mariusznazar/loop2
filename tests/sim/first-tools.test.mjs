@@ -65,6 +65,7 @@ test("the meeting of the cook leaves one lantern of 20 uses in the chest", () =>
 
 test("the meeting of the craftsman leaves one flint of 17 to 23 uses, drawn as a found thing", () => {
   // decision: D-541 "The piece has no maker, as a thing found (D-470)."
+  // decision: D-476 "Besides by its making, the game gives a piece of a kind kept piece by piece only as the first tool that a figure met leaves in the chest (D-541)"
   const uses = new Set();
   for (let seed = 1; seed <= 40; seed += 1) {
     const start = before("craftsman");
@@ -115,12 +116,28 @@ test("a chest with no room gets no tool, then or later, and the last free place 
 test("after a reset of the discoveries the archetype is met anew and leaves a tool again", () => {
   // decision: D-541 "A figure met leaves in the chest one piece of the first tool of its archetype, once at that meeting"
   const first = end(met(before("cook"), "cook")).state;
-  const reset = resetByScope(first, { discoveries: true }, T0).state;
+  // The whole scope as the window sends it: a part left out counts as chosen, and all chosen is a new game.
+  const scope = {
+    characters: false,
+    chest: false,
+    maps: false,
+    discoveries: true,
+    programs: false,
+  };
+  const reset = resetByScope(first, scope, T0).state;
   assert.deepEqual(reset.toolsLeftBy, []);
   assert.ok(
     !reset.understanding.archetypes.includes("cook"),
     "precondition: the cook is unknown again",
   );
+  assert.equal(reset.team.chest.pieces.lantern, 1, "precondition: it stays");
+  // The characters leave with the discoveries, so a new mage goes to meet the cook.
+  const made = createCharacter(reset, "Ela").state;
+  const [{ id }] = made.team.characters;
+  const sent = send(made, { mapId: MAP_OF.cook, characterId: id }, T0).state;
+  const again = advanceMinutes(sent, 20).state;
+  assert.equal(again.team.chest.pieces.lantern, 2);
+  assert.deepEqual(again.toolsLeftBy, ["cook"]);
 });
 
 test("the meeting of the craftsman brings the flint, both „Skrzesaj” and their tree, also with a full chest", () => {

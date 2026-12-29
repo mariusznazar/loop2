@@ -428,3 +428,20 @@ test("brought back on Siedziba that stands open, the window waits for the next e
     },
   );
 });
+
+// Catches a window that always says the tool lies in the chest, and one that never says it.
+test("the window says the first tool was left in the chest only where it arrived there", async () => {
+  // decision: D-1019 "A window says that the archetype left its first tool in the chest (D-541) only where the tool arrived there, and it says where the next one comes from whether it arrived or not."
+  const arrived = atMeeting();
+  assert.deepEqual(arrived.toolsLeftBy, ["craftsman"], "precondition");
+  for (const [state, says] of [
+    [arrived, true],
+    [{ ...arrived, toolsLeftBy: [] }, false],
+  ])
+    await onGame(state, async (game) => {
+      await game.show(RUN);
+      const text = game.document.querySelector(".tutorial-window").textContent;
+      assert.equal(text.includes("Pierwsze zostawia w skrzynce."), says);
+      assert.ok(text.includes("Krzesiwo robi z kamienia i patyka"));
+    });
+});

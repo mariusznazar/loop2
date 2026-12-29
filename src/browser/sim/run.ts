@@ -553,7 +553,8 @@ function summonedHere(
  * follow to resolve combat, completion, attacks and the ordinary pick. The event of a lost streak
  * comes first, in the minute of a death too, ahead of the death; those of a campfire or the furnace
  * that went out follow, ahead of the finished activity; the minute of a death passes no world, so
- * it gives none. A map run that has ended passes no minute. The body and the finish read the character's skills as the map lets them act (D-120).
+ * it gives none. A map run that has ended passes no minute. The body and the finish read the
+ * character's skills as the map lets them act (D-120).
  * Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
