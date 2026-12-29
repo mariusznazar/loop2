@@ -2,13 +2,15 @@
 // happened in the minute, read from the map runs and the events of the minute. `discover` in
 // `understanding.ts` takes them in; this file imports nothing from `understanding.ts`, so the
 // Understanding can use it without a cycle of imports.
+import { addsBy, isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { ITEMS, type ItemId, type TargetProperty } from "./data/items.js";
 import type { Revelation } from "./data/revelations.js";
+import type { SkillId } from "./data/skills.js";
 import { backpackCap, backpackCount } from "./character.js";
 import { sameHex, tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
-import type { MapRun } from "./types.js";
+import type { Action, MapRun } from "./types.js";
 
 /** Whether two revealing events are the same event, including its named item, creature or archetype. */
 export function sameRevelation(
@@ -99,6 +101,101 @@ function craftingsOfAny(item: ItemId): Revelation[] {
   }));
 }
 
+/** What the pieces that entered the backpack in the minute reveal, gathered, summoned or extracted. */
+function gathered(before: MapRun, after: MapRun): Revelation[] {
+  const entered = (Object.keys(ITEMS) as ItemId[]).filter(
+    (item) => after.character.backpack[item] > before.character.backpack[item],
+  );
+  return [
+    ...entered.map((item): Revelation => ({ kind: "gathered", item })),
+    ...(entered.some(usedByARecipe)
+      ? [{ kind: "ingredientCollected" } as const]
+      : []),
+  ];
+}
+
+/** Whether the minute gave practice of `skill`, so the action that grows it took hold. */
+function practised(skill: SkillId, before: MapRun, after: MapRun): boolean {
+  return (after.practice[skill] ?? 0) > (before.practice[skill] ?? 0);
+}
+
+/** The revealing events of the end of `action` in the minute; none where it reveals nothing. */
+function revealedByEnd(
+  action: Action,
+  before: MapRun,
+  after: MapRun,
+  events: readonly GameEvent[],
+): Revelation[] {
+  if (movesCharacter(action) || isCombatVerb(action)) return [];
+  // A summoned piece reveals what the same thing gathered reveals (D-121), and so does an extracted one
+  // (D-958); a missed „Odłup” puts nothing into the backpack.
+  if (addsBy(action, "gathers") || addsBy(action, "brings"))
+    return gathered(before, after);
+  switch (action.kind) {
+    case "explore":
+      return [
+        { kind: "explored" },
+        ...tileHoldings(after, events),
+        ...meetings(after, events),
+      ];
+    case "sense":
+      return [...tileHoldings(after, events), ...meetings(after, events)];
+    case "craftCampfire":
+      return after.campfires.length > before.campfires.length
+        ? [{ kind: "campfireCrafted" }]
+        : [];
+    case "lightCampfire":
+    case "lightItem":
+      // The spell's first finished lighting reveals the condition, and a fire started by it „Zasil” (D-121).
+      return practised("flameSpell", before, after)
+        ? [{ kind: "lit" }, { kind: "kindled" }]
+        : [];
+    case "flintCampfire":
+    case "flintItem":
+      // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
+      return practised("fireStriking", before, after)
+        ? [{ kind: "kindled" }]
+        : [];
+    case "lanternCampfire":
+      // As a fire started by the flint, one started by the lantern reveals „Zasil” alone (D-1017).
+      return practised("campfireCrafting", before, after)
+        ? [{ kind: "kindled" }]
+        : [];
+    case "craft":
+      return after.character.backpack[action.item] >
+        before.character.backpack[action.item]
+        ? [
+            { kind: "crafted", item: action.item },
+            ...craftingsOfAny(action.item),
+          ]
+        : [];
+    // The end of these reveals nothing, which nothing in their rows says.
+    case "drop":
+    case "dismantleCampfire":
+    case "feedCampfire":
+    case "lightFurnace":
+    case "feedFurnace":
+    case "rekindleFurnace":
+    case "reforge":
+    case "eat":
+    case "cookDish":
+    case "cookPot":
+    case "tend":
+    case "equip":
+    case "repair":
+    case "sharpen":
+    case "patch":
+    case "wrap":
+    case "renew":
+    case "greatRenewal":
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth":
+      return [];
+  }
+}
+
 /**
  * The revealing events that happened in a game minute, read from the map run before the minute and
  * after it up to the pick, and from the events of that minute: the chill from the body after its
@@ -149,73 +246,6 @@ export function happened(
 
   const finished = eventOf(events, "activityFinished");
   if (finished?.activity.kind !== "rule") return found;
-  const action = finished.activity.action;
-  switch (action.kind) {
-    case "explore":
-      found.push(
-        { kind: "explored" },
-        ...tileHoldings(after, events),
-        ...meetings(after, events),
-      );
-      break;
-    case "sense":
-      found.push(...tileHoldings(after, events), ...meetings(after, events));
-      break;
-    // A summoned piece reveals what the same thing gathered reveals (D-121), and so does an extracted one
-    // (D-958); a missed „Odłup” puts nothing into the backpack.
-    case "gather":
-    case "patrol":
-    case "summon":
-    case "chip":
-    case "split":
-      {
-        const entered = (Object.keys(ITEMS) as ItemId[]).filter(
-          (item) =>
-            after.character.backpack[item] > before.character.backpack[item],
-        );
-        for (const item of entered) found.push({ kind: "gathered", item });
-        if (entered.some(usedByARecipe))
-          found.push({ kind: "ingredientCollected" });
-      }
-      break;
-    case "craftCampfire":
-      if (after.campfires.length > before.campfires.length)
-        found.push({ kind: "campfireCrafted" });
-      break;
-    case "lightCampfire":
-    case "lightItem":
-      // The spell's first finished lighting reveals the condition, and a fire started by it „Zasil” (D-121).
-      if ((after.practice.flameSpell ?? 0) > (before.practice.flameSpell ?? 0))
-        found.push({ kind: "lit" }, { kind: "kindled" });
-      break;
-    case "flintCampfire":
-    case "flintItem":
-      // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
-      if (
-        (after.practice.fireStriking ?? 0) > (before.practice.fireStriking ?? 0)
-      )
-        found.push({ kind: "kindled" });
-      break;
-    case "lanternCampfire":
-      // As a fire started by the flint, one started by the lantern reveals „Zasil” alone (D-1017).
-      if (
-        (after.practice.campfireCrafting ?? 0) >
-        (before.practice.campfireCrafting ?? 0)
-      )
-        found.push({ kind: "kindled" });
-      break;
-    case "craft":
-      if (
-        after.character.backpack[action.item] >
-        before.character.backpack[action.item]
-      )
-        found.push(
-          { kind: "crafted", item: action.item },
-          ...craftingsOfAny(action.item),
-        );
-      break;
-    default:
-      break;
-  }
+  found.push(...revealedByEnd(finished.activity.action, before, after, events));
   return found;
 }
