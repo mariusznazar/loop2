@@ -29,6 +29,12 @@ function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   return Math.max(0, price - cheaper);
 }
 
+/** Whether actions of a kind have a price in nature energy: in the row of the kind or in a recipe. */
+export function pricedInEnergy(kind: Action["kind"]): boolean {
+  const row: ActionDef = ACTIONS[kind];
+  return row.natureEnergy !== undefined || pricedByRecipe(kind);
+}
+
 /** Whether the price of a kind in nature energy stands in the recipe of its target (D-1016). */
 function pricedByRecipe(kind: Action["kind"]): boolean {
   return (ACTIONS[kind] as ActionDef).itemTargets?.property === "recipe";
