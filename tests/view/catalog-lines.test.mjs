@@ -26,7 +26,7 @@ const lairRow = {
   id: "forestLair",
   name: "Las — matecznik",
   solved: false,
-  icons: ["bear-head"],
+  icons: ["bear"],
   facts: [
     plain("10 h"),
     plain("1 do pokonania"),
@@ -74,7 +74,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         id: "slope",
         name: "Zbocze",
         solved: false,
-        icons: ["wolf-head"],
+        icons: ["wolf"],
         facts: [
           plain("8 h"),
           plain("10 × Kamień"),
@@ -201,7 +201,7 @@ test("the facts of a row keep the old order: the demand, what the map takes with
       [plain("9 h"), plain("6 do pokonania"), plain("bez ognia 33 min")],
     ],
   );
-  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf-head"]);
+  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf"]);
   assert.deepEqual(
     ["forestEdge", "forest", "forestDeep", "forestPack"].map(
       (id) => rowOf(las, id).solved,
@@ -245,7 +245,7 @@ test("„Co daje” gives the tiles that hold a resource, its stock, and „nie 
     {
       resource: "stick",
       name: "patyk",
-      icon: "wood-stick",
+      icon: "stick",
       count: "1 mapa",
       rows: [
         {
@@ -274,10 +274,10 @@ test("„Co daje” lists the resource the fewest open maps give first, the solv
   assert.deepEqual(
     result.groups.map((group) => [group.name, group.icon, group.count]),
     [
-      ["mech", "fern", "1 mapa"],
-      ["włókno", "flax", "1 mapa"],
-      ["patyk", "wood-stick", "2 mapy"],
-      ["jagoda", "berry-bush", "2 mapy"],
+      ["mech", "moss", "1 mapa"],
+      ["włókno", "fiber", "1 mapa"],
+      ["patyk", "stick", "2 mapy"],
+      ["jagoda", "berry", "2 mapy"],
     ],
   );
   assert.deepEqual(result.groups[0].rows, [
@@ -756,7 +756,7 @@ test("Zbocze — stary piec opens with Zbocze — żleb and its row reads the st
     id: "slopeFurnace",
     name: "Zbocze — stary piec",
     solved: false,
-    icons: ["wolf-head"],
+    icons: ["wolf"],
     facts: [
       plain("4 h"),
       plain("1 × Miecz do zrobienia"),

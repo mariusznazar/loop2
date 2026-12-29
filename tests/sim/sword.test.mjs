@@ -63,8 +63,7 @@ test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40
     instrumental: "mieczem",
     genitive: "miecza",
     plural: { few: "miecze", many: "mieczy" },
-    icon: "broadsword",
-    iconTitle: "Broadsword icon",
+    icon: "sword",
     revealedBy: { kind: "furnaceLit" },
     keeping: "piece-by-piece",
     recipe: {

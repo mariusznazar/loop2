@@ -70,7 +70,7 @@ test("Teraz names an action under way with the icon of the action, the words of 
     minutes: 5,
   });
   assert.deepEqual(row, {
-    icon: "grab",
+    icon: { icon: "gather", plate: "move" },
     text: "Zbierz — Patyk",
     role: "text",
     right: "reguła 2.1 · zostało 3 z 5 min",
@@ -84,7 +84,7 @@ test("Teraz names an action under way with the icon of the action, the words of 
   });
   assert.equal(third.right, "reguła 1.3 · zostało 20 z 20 min");
   assert.equal(third.text, "Eksploruj");
-  assert.equal(third.icon, "binoculars");
+  assert.deepEqual(third.icon, { icon: "explore", plate: "move" });
 });
 
 // Catches a number or the minutes left out of the right-hand text, or the rule that is gone from the
@@ -212,13 +212,13 @@ test("Potem names the rule with its icon, the words of its row and, at the right
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   assert.equal(NEXT_LABEL, "Potem");
   assert.deepEqual(nextOf(NEXT_9), {
-    icon: "grab",
+    icon: { icon: "gather", plate: "move" },
     text: "Zbierz — Patyk",
     role: "text",
     right: "reguła 2.1",
   });
   assert.deepEqual(nextOf({ kind: "rule", ruleId: 6, action: KICK }), {
-    icon: "boot-kick",
+    icon: { icon: "kick", plate: "combat" },
     text: "Kopnij",
     role: "text",
     right: "reguła 1.2",
@@ -266,7 +266,7 @@ test("Teraz and Potem name „Wytwórz” and „Opatrz” with their target in 
       minutes: 10,
     }),
     {
-      icon: "claw-hammer",
+      icon: { icon: "craft", plate: "crafting" },
       text: "Wytwórz — Opatrunek",
       role: "text",
       right: "reguła 2.2 · zostało 4 z 10 min",
@@ -281,14 +281,14 @@ test("Teraz and Potem name „Wytwórz” and „Opatrz” with their target in 
       minutes: 10,
     }),
     {
-      icon: "bandage-roll",
+      icon: { icon: "tend", plate: "combat" },
       text: "Opatrz — Opatrunek",
       role: "text",
       right: "reguła 2.3 · zostało 10 z 10 min",
     },
   );
   assert.deepEqual(nextOf({ kind: "rule", ruleId: 11, action: TEND_BANDAGE }), {
-    icon: "bandage-roll",
+    icon: { icon: "tend", plate: "combat" },
     text: "Opatrz — Opatrunek",
     role: "text",
     right: "reguła 2.3",

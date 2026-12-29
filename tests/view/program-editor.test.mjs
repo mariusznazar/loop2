@@ -1169,7 +1169,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
-  // decision: D-290 "„Ugotuj” and „Ugotuj garnek” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   const sections = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.deepEqual(
     sections.map((section) => [
@@ -1195,7 +1195,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Rozbierz — ognisko",
         ],
       ],
-      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj garnek"]],
+      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj w garnku"]],
       [
         "Walka",
         [
@@ -1252,7 +1252,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
 
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
-  // decision: D-290 "„Ugotuj” and „Ugotuj garnek” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
@@ -1805,8 +1805,7 @@ function withSplint(check) {
   ITEMS.splint = {
     name: "szyna",
     plural: { few: "szyny", many: "szyn" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "gathered", item: "stick" },
     recipe: { uses: [{ item: "stick", count: 3 }], minutes: 15 },
     healing: { health: 10 },

@@ -54,8 +54,7 @@ const NOTHING = completeUnderstanding();
 const SPLINT = {
   name: "szyna",
   plural: { few: "szyny", many: "szyn" },
-  icon: "first-aid-kit",
-  iconTitle: "First aid kit icon",
+  icon: "bandage",
   revealedBy: { kind: "chilled" },
 };
 const PROBE = {

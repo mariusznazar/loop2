@@ -75,7 +75,7 @@ test("Teraz writes „Zakłada {rzecz}” for „Załóż”, the status of the 
   );
   assert.equal(row.now.text, "Zakłada patyk");
   assert.equal(row.now.right, "reguła 1.1 · zostało 1 z 1 min");
-  assert.equal(row.now.icon, ACTIONS.equip.icon);
+  assert.deepEqual(row.now.icon, { icon: "equip", plate: "combat" });
   // „Potem” keeps the sentence of the action: „Załóż — Opatrunek”, the target capitalized.
   assert.equal(row.next.text, "Załóż — Opatrunek");
 });

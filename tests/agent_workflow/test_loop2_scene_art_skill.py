@@ -20,7 +20,7 @@ SCRIPTS = [
     "sheet-frames.mjs",
 ]
 LIBRARIES = ["cli.mjs", "colour.mjs", "image.mjs", "jpeg.mjs", "png.mjs"]
-FILES = ["SKILL.md", *SCRIPTS, *LIBRARIES]
+FILES = ["SKILL.md", "reserved_icons.md", *SCRIPTS, *LIBRARIES]
 COMMAND = re.compile(r"node \.claude/skills/loop2-scene-art/([\w-]+\.mjs)(.*)")
 
 

@@ -18,7 +18,7 @@ To measure the game's balance, check a map before a package is defined, or run t
 
 No change of how the game plays waits before its merge for a measurement of every map: not a new map, not the curves of practice, the branches or their prices, healing or the reference programs, and such a change that adds or changes no map makes no measurement before its merge. A rebuild of the simulation that is not to change how the game plays gives its own proof before its merge, as the section "A rebuild of the simulation" of the skill named below says. A change that adds or changes a map, that is its row in the game maps' data, makes before its merge one short check of those maps. Every map is measured at the end of a project that changed how the game plays, in one task of its plan that also corrects the numbers, and such a project is not closed without it. `.claude/skills/loop2-balance/SKILL.md`, sections "The short check of a new or changed map" and "The measurement at the end of a project", gives how.
 
-Before adding or changing a picture or an effect of the scene, or a movement of a figure, read `.claude/skills/loop2-scene-art/SKILL.md`.
+Before adding or changing a picture or an effect of the scene, a movement of a figure, or an icon of the game, read `.claude/skills/loop2-scene-art/SKILL.md`.
 
 Every test of this repository runs with `npm test`. A fresh directory gets the environment of Ruff, ShellCheck and shfmt, `.runs/quality-venv`, at the first run of the tests, from `requirements-quality.txt`; that needs Python 3.9 or newer and network access to the Python Package Index, and where it cannot be made the quality test fails with one message that says so.
 

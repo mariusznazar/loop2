@@ -304,7 +304,7 @@ test("the bars of „Cel” give each requirement of the condition with its name
 test("the page of Zbocze holds the row „10 × kamień w plecaku” with the stone's icon, and under it the sentence of the minute of the streak", () => {
   // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
   assert.deepEqual(holdRow(slope), {
-    icon: "rock",
+    icon: "stone",
     text: "10 × kamień w plecaku",
     sentence:
       "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
@@ -321,7 +321,7 @@ test("the row of the pieces in the backpack follows the item and the count of th
   assert.deepEqual(
     holdRow(asking({ streak: 90, backpackItem: { item: "club", count: 3 } })),
     {
-      icon: "wood-club",
+      icon: "club",
       text: "3 × tłuk w plecaku",
       sentence:
         "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
@@ -402,28 +402,28 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   assert.deepEqual(resourceLines(forest), [
     {
       id: "stick",
-      icon: "wood-stick",
+      icon: "stick",
       name: "patyk",
       spread: "≈ 11 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
-      icon: "berry-bush",
+      icon: "berry",
       name: "jagoda",
       spread: "≈ 8 z 16 kafelków · po 8",
       renewal: renews(40),
     },
     {
       id: "moss",
-      icon: "fern",
+      icon: "moss",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
     },
     {
       id: "fiber",
-      icon: "flax",
+      icon: "fiber",
       name: "włókno",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
@@ -432,14 +432,14 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   assert.deepEqual(resourceLines(forestEdge), [
     {
       id: "stick",
-      icon: "wood-stick",
+      icon: "stick",
       name: "patyk",
       spread: "≈ 16 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
-      icon: "berry-bush",
+      icon: "berry",
       name: "jagoda",
       spread: "≈ 16 z 16 kafelków · po 8",
       renewal: renews(40),
@@ -447,7 +447,7 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   ]);
   assert.deepEqual(resourceLines(forestDeep)[0], {
     id: "stick",
-    icon: "wood-stick",
+    icon: "stick",
     name: "patyk",
     spread: "≈ 18 z 25 kafelków · po 12",
     renewal: renews(30),
@@ -468,7 +468,7 @@ test("a resource that does not renew says so apart, in warning, in place of its 
   assert.deepEqual(resourceLines(map), [
     {
       id: "moss",
-      icon: "fern",
+      icon: "moss",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: { text: "nie odnawia się", warning: true },
@@ -484,7 +484,7 @@ test("an attacker gives its icon, name, health and blow, and its chance, quiet t
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   assert.deepEqual(attackerLines(forestDeep), [
     {
-      icon: "wolf-head",
+      icon: "wolf",
       name: "wilk",
       strength: "24 zdrowia · cios 7",
       odds: "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
@@ -707,7 +707,7 @@ test("Zbocze — stary piec holds its texts, its streak of 4 h and one sword to 
   );
   assert.deepEqual(goalBars(MAPS.slopeFurnace), [
     { name: "Passa", numbers: "0 / 4 h" },
-    { name: "Zrobione tutaj: miecz", numbers: "0 / 1", icon: "broadsword" },
+    { name: "Zrobione tutaj: miecz", numbers: "0 / 1", icon: "sword" },
   ]);
   assert.equal(
     orderSentence(MAPS.slopeFurnace),

@@ -32,6 +32,18 @@
     <link rel="stylesheet" href="/knowledge-screen.css" />
   </head>
   <body>
+    <!-- The grey of an icon in a button that cannot be used now (D-291, styles.css `.game-icon`): with
+         l = 48 + 0.4 × (0.3 R + 0.59 G + 0.11 B), the grey is (l + 5, l, l − 6). -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="icon-grey" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          values="0.12 0.236 0.044 0 0.20784
+                  0.12 0.236 0.044 0 0.18824
+                  0.12 0.236 0.044 0 0.16471
+                  0 0 0 1 0"
+        />
+      </filter>
+    </svg>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

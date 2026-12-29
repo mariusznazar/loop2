@@ -12,6 +12,7 @@ import { ReactButton } from "../view/controls/react-button.js";
 import type { TileFace } from "../view/controls/react-button.js";
 import { Forced, NOT_APPLYING, reason } from "./sample-parts.js";
 import type { State } from "./sample-parts.js";
+import { SOMEBODY_ICON } from "../view/credits.js";
 
 /** Why a state does not apply to a tile of the gear, as the page states it. */
 const TILE_NOT_APPLYING = {
@@ -157,7 +158,7 @@ const EDGE_SIGN_NOT_APPLYING = {
     "Nie dotyczy: znak nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-44).",
 };
 
-/** The sign at an edge of a side in each state (D-44); its icon and what it says are made up. */
+/** The sign at an edge of a side in each state (D-44); what it says is made up. */
 function edgeSignSample(side: "left" | "right") {
   return (state: State): ReactNode => {
     if (state === "error") return reason(NOT_APPLYING.buttonError);
@@ -169,7 +170,7 @@ function edgeSignSample(side: "left" | "right") {
         <ReactButton
           kind="edge-sign"
           side={side}
-          icon={TILE_ICON}
+          icon={SOMEBODY_ICON.icon}
           label="Przewiń: przykładowy przedmiot"
         />
       </Forced>

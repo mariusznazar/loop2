@@ -1,8 +1,8 @@
 /**
  * The entry of the kitchen-sink page of the browser view (D-45): every shared control in each of
  * the seven states of the styleguide's rule "States of shared controls", or the reason a state
- * does not apply, the switch of joined buttons and the badge of an item among them; a card of a
- * section with its headings; every role of the styleguide's table Roles; and samples of tiles in each state,
+ * does not apply, the switch of joined buttons and the badge of an item among them; the icons with the
+ * plates of the actions; a card of a section with its headings; every role of the styleguide's table Roles; and samples of tiles in each state,
  * drawn with the roles by the game's own stylesheet — never a drawing of the game from a game state
  * (D-04). Forms and the part of the menu „Konto” for an unconfirmed address are shown waiting for
  * the server and with a refusal sentence, and the form „Nie pamiętam hasła” with the sentence that
@@ -17,6 +17,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FormsSection, MenuSection } from "./account-samples.js";
 import { CardsSection } from "./card-samples.js";
+import { IconsSection } from "./icon-samples.js";
 import { PickStateSamples } from "./pick-samples.js";
 import { ControlsSection, emptyNumberInput } from "./control-samples.js";
 import { RolesSection } from "./role-samples.js";
@@ -36,6 +37,7 @@ function Page() {
       <ControlsSection />
       <RunControlsSection />
       <PickStateSamples />
+      <IconsSection />
       <CardsSection />
       <FormsSection />
       <MenuSection />

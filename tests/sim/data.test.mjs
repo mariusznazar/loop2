@@ -722,13 +722,13 @@ test("every resource of the map is defined in the resource data, with name and i
   assert.deepEqual(
     Object.values(RESOURCES).map((r) => [r.name, r.icon]),
     [
-      ["patyk", "wood-stick"],
-      ["jagoda", "berry-bush"],
-      ["mech", "fern"],
-      ["włókno", "flax"],
-      ["kamień", "rock"],
-      ["grzyb", "mushrooms"],
-      ["zioło", "herbs-bundle"],
+      ["patyk", "stick"],
+      ["jagoda", "berry"],
+      ["mech", "moss"],
+      ["włókno", "fiber"],
+      ["kamień", "stone"],
+      ["grzyb", "mushroom"],
+      ["zioło", "herb"],
       ["ruda", "ore"],
     ],
   );
@@ -751,23 +751,6 @@ test("every resource of the map is defined in the resource data, with name and i
   for (const entry of MAPS.forest.resources) assert.ok(entry.id in RESOURCES);
 });
 
-test("each resource's data gives its icon's title as the icon's page on game-icons.net gives it", () => {
-  // The headings of the icons' pages, as the environment facts game-icons-*-title quote them.
-  assert.deepEqual(
-    Object.values(RESOURCES).map((r) => [r.icon, r.iconTitle]),
-    [
-      ["wood-stick", "Wood stick icon"],
-      ["berry-bush", "Berry bush icon"],
-      ["fern", "Fern icon"],
-      ["flax", "Flax icon"],
-      ["rock", "Rock icon"],
-      ["mushrooms", "Mushrooms icon"],
-      ["herbs-bundle", "Herbs bundle icon"],
-      ["ore", "Ore icon"],
-    ],
-  );
-});
-
 test("actions carry their labels, status texts and the fixed explore duration", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature, and a condition or an action the Understanding holds from the start of a new game has none there"
   assert.deepEqual(withoutPinnedWords(ACTIONS.explore), {
@@ -776,8 +759,8 @@ test("actions carry their labels, status texts and the fixed explore duration", 
     status: "Eksploruje",
     minutes: 20,
     addsToBackpack: "none",
-    icon: "binoculars",
-    iconTitle: "Binoculars icon",
+    icon: "explore",
+    plate: "move",
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.wander), {
     label: "Wędruj",
@@ -786,8 +769,8 @@ test("actions carry their labels, status texts and the fixed explore duration", 
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "chilled" },
-    icon: "hiking",
-    iconTitle: "Hiking icon",
+    icon: "wander",
+    plate: "move",
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.walkTo), {
     label: "Idź",
@@ -797,8 +780,8 @@ test("actions carry their labels, status texts and the fixed explore duration", 
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "explored" },
-    icon: "direction-sign",
-    iconTitle: "Direction sign icon",
+    icon: "walk-to",
+    plate: "move",
   });
 });
 
@@ -865,8 +848,8 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     addsToBackpack: "none",
     itemTargets: undefined,
     revealedBy: { kind: "furnaceEntered" },
-    icon: "direction-sign",
-    iconTitle: "Direction sign icon",
+    icon: "walk-to",
+    plate: "move",
   });
   assert.deepEqual(read("lightFurnace"), {
     label: "Rozpal — piec",
@@ -877,8 +860,8 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     addsToBackpack: "none",
     itemTargets: undefined,
     revealedBy: { kind: "furnaceEntered" },
-    icon: "sparkles",
-    iconTitle: "Sparkles icon",
+    icon: "flint-item",
+    plate: "fire",
   });
   assert.deepEqual(read("feedFurnace"), {
     label: "Dołóż do pieca",
@@ -889,8 +872,8 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     addsToBackpack: "none",
     itemTargets: { property: "fuel" },
     revealedBy: { kind: "furnaceLit" },
-    icon: "logging",
-    iconTitle: "Logging icon",
+    icon: "feed-campfire",
+    plate: "fire",
   });
   assert.deepEqual(read("rekindleFurnace"), {
     label: "Rozdmuchaj — piec",
@@ -901,8 +884,8 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     addsToBackpack: "none",
     itemTargets: undefined,
     revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "rekindle-furnace",
+    plate: "fire",
   });
   assert.deepEqual(read("reforge"), {
     label: "Przekuj",
@@ -913,8 +896,8 @@ test("the actions of the furnace carry their groups, labels, status texts, times
     addsToBackpack: "returns",
     itemTargets: { property: "reforge" },
     revealedBy: { kind: "treeDiscovered", skill: "furnaceWork" },
-    icon: "claw-hammer",
-    iconTitle: "Claw hammer icon",
+    icon: "reforge",
+    plate: "crafting",
   });
 });
 
@@ -986,7 +969,7 @@ test("the condition „Czas do możliwej napaści” takes its minutes from 1 to
   );
 });
 
-test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
+test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with its own icon", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
@@ -999,8 +982,7 @@ test("„Wyrzuć” is a gathering action of one game minute, revealed by a full
   assert.equal(ACTIONS.drop.minutes, 1);
   assert.deepEqual(ACTIONS.drop.revealedBy, { kind: "backpackFull" });
   assert.deepEqual(ACTIONS.drop.itemTargets, { property: "keeping" });
-  assert.equal(ACTIONS.drop.icon, "trash-can");
-  assert.equal(ACTIONS.drop.iconTitle, "Trash can icon");
+  assert.equal(ACTIONS.drop.icon, "drop");
   assert.equal(ACTIONS.drop.combat, undefined);
   assert.equal(ACTIONS.drop.alsoInCombat, undefined);
   assert.equal(ACTIONS.drop.natureEnergy, undefined);
@@ -1027,8 +1009,8 @@ test("combat actions carry their item requirement, combat effect and attack reve
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
-    icon: "deadly-strike",
-    iconTitle: "Deadly strike icon",
+    icon: "strike",
+    plate: "combat",
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.kick), {
     label: "Kopnij",
@@ -1038,8 +1020,8 @@ test("combat actions carry their item requirement, combat effect and attack reve
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
-    icon: "boot-kick",
-    iconTitle: "Boot kick icon",
+    icon: "kick",
+    plate: "combat",
   });
   assert.deepEqual(withoutPinnedWords(ACTIONS.dodge), {
     label: "Odskocz",
@@ -1050,7 +1032,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     revealedBy: { kind: "attackedByAny" },
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
-    iconTitle: "Dodge icon",
+    plate: "combat",
   });
 });
 
@@ -1058,13 +1040,12 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   assert.deepEqual(withoutPinnedWords(CREATURES.wolf), {
     name: "wilk",
     nameWith: "wilkiem",
-    icon: "wolf-head",
-    iconTitle: "Wolf head icon",
+    icon: "wolf",
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
     strikeDamage: 7,
@@ -1090,8 +1071,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
   assert.deepEqual(withoutPinnedWords(CREATURES.bear), {
     name: "niedźwiedź",
     nameWith: "niedźwiedziem",
-    icon: "bear-head",
-    iconTitle: "Bear head icon",
+    icon: "bear",
     revealedBy: { kind: "attacked", creature: "bear" },
     health: 70,
     strikeDamage: 12,
@@ -1499,8 +1479,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     {
       name: "patyk",
       plural: { few: "patyki", many: "patyków" },
-      icon: "wood-stick",
-      iconTitle: "Wood stick icon",
+      icon: "stick",
       revealedBy: { kind: "tileHolds", item: "stick" },
       keeping: "counted",
       fuel: { burnMinutes: 20 },
@@ -1512,8 +1491,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
   assert.deepEqual(withoutPinnedWords(ITEMS.berry), {
     name: "jagoda",
     plural: { few: "jagody", many: "jagód" },
-    icon: "berry-bush",
-    iconTitle: "Berry bush icon",
+    icon: "berry",
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
     food: { satiety: 25, minutes: 5 },
@@ -1521,24 +1499,21 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
   assert.deepEqual(withoutPinnedWords(ITEMS.moss), {
     name: "mech",
     plural: { few: "mchy", many: "mchów" },
-    icon: "fern",
-    iconTitle: "Fern icon",
+    icon: "moss",
     revealedBy: { kind: "tileHolds", item: "moss" },
     keeping: "counted",
   });
   assert.deepEqual(withoutPinnedWords(ITEMS.fiber), {
     name: "włókno",
     plural: { few: "włókna", many: "włókien" },
-    icon: "flax",
-    iconTitle: "Flax icon",
+    icon: "fiber",
     revealedBy: { kind: "tileHolds", item: "fiber" },
     keeping: "counted",
   });
   assert.deepEqual(withoutPinnedWords(ITEMS.stone), {
     name: "kamień",
     plural: { few: "kamienie", many: "kamieni" },
-    icon: "rock",
-    iconTitle: "Rock icon",
+    icon: "stone",
     revealedBy: { kind: "tileHolds", item: "stone" },
     keeping: "counted",
   });
@@ -1547,8 +1522,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
   assert.deepEqual(withoutPinnedWords(ropeWords), {
     name: "sznur",
     plural: { few: "sznury", many: "sznurów" },
-    icon: "rope-coil",
-    iconTitle: "Rope coil icon",
+    icon: "rope",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "counted",
   });
@@ -1557,8 +1531,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
   assert.deepEqual(withoutPinnedWords({ ...clubWords, weapon: clubWeapon }), {
     name: "tłuk",
     plural: { few: "tłuki", many: "tłuków" },
-    icon: "wood-club",
-    iconTitle: "Wood club icon",
+    icon: "club",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     fits: "mainHand",
@@ -1575,8 +1548,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
   assert.deepEqual(withoutPinnedWords(words), {
     name: "opatrunek",
     plural: { few: "opatrunki", many: "opatrunków" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "gathered", item: "moss" },
     keeping: "counted",
     fits: "pocket",
@@ -1643,7 +1615,6 @@ test("the ore is a counted material that carries the mark of extraction with its
     name: "ruda",
     plural: { few: "rudy", many: "rud" },
     icon: "ore",
-    iconTitle: "Ore icon",
     revealedBy: { kind: "tileHolds", item: "ore" },
     keeping: "counted",
     extraction: {
@@ -1781,7 +1752,7 @@ test("the clothing and the shield are rows of the data with their words, their r
   const rows = {
     fiberCap: {
       words: ["czapka z włókna", "czapki z włókna", "czapek z włókna"],
-      icon: ["winter-hat", "Winter hat icon"],
+      icon: "fiber-cap",
       revealedBy: fromFibre,
       materials: ["fiber"],
       fits: "head",
@@ -1789,7 +1760,7 @@ test("the clothing and the shield are rows of the data with their words, their r
     },
     fiberTunic: {
       words: ["kaftan z włókna", "kaftany z włókna", "kaftanów z włókna"],
-      icon: ["poncho", "Poncho icon"],
+      icon: "fiber-tunic",
       revealedBy: fromFibre,
       materials: ["fiber"],
       fits: "torso",
@@ -1797,7 +1768,7 @@ test("the clothing and the shield are rows of the data with their words, their r
     },
     fiberLeggings: {
       words: ["nogawice z włókna", "nogawice z włókna", "nogawic z włókna"],
-      icon: ["trousers", "Trousers icon"],
+      icon: "fiber-leggings",
       revealedBy: fromFibre,
       materials: ["fiber"],
       fits: "legs",
@@ -1805,7 +1776,7 @@ test("the clothing and the shield are rows of the data with their words, their r
     },
     leatherTunic: {
       words: ["kaftan ze skóry", "kaftany ze skóry", "kaftanów ze skóry"],
-      icon: ["leather-vest", "Leather vest icon"],
+      icon: "leather-tunic",
       revealedBy: fromWolf,
       materials: ["wolfHide"],
       fits: "torso",
@@ -1813,7 +1784,7 @@ test("the clothing and the shield are rows of the data with their words, their r
     },
     furTunic: {
       words: ["kaftan z futra", "kaftany z futra", "kaftanów z futra"],
-      icon: ["fur-shirt", "Fur shirt icon"],
+      icon: "fur-tunic",
       revealedBy: { kind: "beaten", creature: "bear" },
       materials: ["bearFur"],
       fits: "torso",
@@ -1821,7 +1792,7 @@ test("the clothing and the shield are rows of the data with their words, their r
     },
     hideShield: {
       words: ["tarcza ze skóry", "tarcze ze skóry", "tarcz ze skóry"],
-      icon: ["tribal-shield", "Tribal shield icon"],
+      icon: "hide-shield",
       revealedBy: fromWolf,
       materials: ["stick", "wolfHide"],
       fits: "secondHand",
@@ -1835,7 +1806,7 @@ test("the clothing and the shield are rows of the data with their words, their r
       row.words,
       id,
     );
-    assert.deepEqual([item.icon, item.iconTitle], row.icon, id);
+    assert.equal(item.icon, row.icon, id);
     assert.deepEqual(item.revealedBy, row.revealedBy, id);
     assert.deepEqual(
       item.recipe.uses.map((use) => use.item),
@@ -1976,11 +1947,9 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
     emberMinutes: 60,
     warmth: 0.5,
     icon: "campfire",
-    iconTitle: "Campfire icon",
     extinguished: {
       name: "ognisko wygasłe",
-      icon: "wood-pile",
-      iconTitle: "Wood Pile icon",
+      icon: "campfire-extinguished",
     },
   });
 });
@@ -2033,7 +2002,6 @@ test("every item of a resource takes its words from the resource, and every item
       "instrumental",
       "plural",
       "icon",
-      "iconTitle",
     ])
       assert.deepEqual(item[word], RESOURCES[id][word], `${id} ${word}`);
   }
@@ -2045,7 +2013,7 @@ test("every item of a resource takes its words from the resource, and every item
 // Catches an item with no gender or with the nominative left where a sentence needs another case; the
 // forms are written out, as Polish grammar gives them for the name of the item.
 test("every item carries the gender, the accusative and the instrumental of its name", () => {
-  // decision: D-444 "Every item of the game has a row in the items' data, which holds its properties and its words — its name, the gender of its name (masculine, feminine, neuter or plural), the accusative and the instrumental of its name, the plural forms of its name, its icon, the title of its icon and its description — and a resource is an item that some game map holds on its tiles: the resources' data hold one row for each such item, under the item's identifier, and none for an item no game map holds, such as the bandage."
+  // decision: D-444 "Every item of the game has a row in the items' data, which holds its properties and its words — its name, the gender of its name (masculine, feminine, neuter or plural), the accusative and the instrumental of its name, the plural forms of its name, its icon and its description — and a resource is an item that some game map holds on its tiles: the resources' data hold one row for each such item, under the item's identifier, and none for an item no game map holds, such as the bandage."
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(ITEMS).map(([id, item]) => [
@@ -2857,7 +2825,7 @@ const ROWS = [
   },
   {
     // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes,
-    // the two cookings „Ugotuj” and „Ugotuj garnek” (D-1024) and the condition „Działanie potrawy”.
+    // the two cookings „Ugotuj” and „Ugotuj w garnku” (D-1024) and the condition „Działanie potrawy”.
     event: { kind: "met", archetype: "cook" },
     actions: ["lanternCampfire", "cookDish", "cookPot"],
     conditions: ["dishBelow"],

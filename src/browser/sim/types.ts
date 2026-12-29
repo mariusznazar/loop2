@@ -124,7 +124,7 @@ export type Action =
   | { kind: "eat"; item: ItemId }
   /** „Ugotuj — {potrawa}”: cooks one portion of the dish on a burning campfire of the tile (D-1024). */
   | { kind: "cookDish"; item: ItemId }
-  /** „Ugotuj garnek — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1026). */
+  /** „Ugotuj w garnku — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1026). */
   | { kind: "cookPot"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */

@@ -12,8 +12,6 @@ export type ArchetypeDef = {
    * the screen Postać (D-446).
    */
   icon: string;
-  /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
-  iconTitle: string;
   /** The character skills the archetype lets a character learn. */
   predispositions: readonly SkillId[];
   /** The event that brings the archetype into the Understanding; none where a new game holds it. */
@@ -25,8 +23,7 @@ const archetypes = {
     name: "Mag żywiołów",
     word: "mag",
     hasNatureEnergy: true,
-    icon: "cultist",
-    iconTitle: "Cultist icon",
+    icon: "elemental-mage",
     predispositions: [
       "exploration",
       "smallItemGathering",
@@ -51,8 +48,7 @@ const archetypes = {
     name: "Kucharz",
     word: "kucharz",
     hasNatureEnergy: false,
-    icon: "chef-toque",
-    iconTitle: "Chef toque icon",
+    icon: "cook",
     predispositions: [
       "exploration",
       "smallItemGathering",
@@ -71,8 +67,7 @@ const archetypes = {
     name: "Rzemieślnik",
     word: "rzemieślnik",
     hasNatureEnergy: false,
-    icon: "anvil",
-    iconTitle: "Anvil icon",
+    icon: "craftsman",
     predispositions: [
       "exploration",
       "smallItemGathering",

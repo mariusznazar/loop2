@@ -225,7 +225,7 @@ test("while the first map run waits paused at its first game minute, „Teraz”
     const now = rows.querySelector(".now-row");
     assert.equal(now.textContent, "TerazCzeka — pauza");
     assert.equal(now.querySelector(".now-bar"), null, "no bar");
-    assert.equal(now.querySelector(".icon-mask"), null, "no icon");
+    assert.equal(now.querySelector(".game-icon"), null, "no icon");
     assert.equal(now.getAttribute("tabindex"), null, "names no rule to open");
   });
   await onStore(idle(), async ({ store, document }) => {

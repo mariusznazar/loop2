@@ -330,28 +330,28 @@ test("the tiles of the second hand, the head, the torso and the legs show the ic
       return [
         element.getAttribute("aria-label"),
         element.textContent,
-        element.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        element.querySelector(".game-icon").style.getPropertyValue("--icon"),
       ];
     };
     assert.deepEqual(read("secondHand"), [
       `Druga ręka: ${SHIELD_WORDS}`,
       "",
-      'url("/icons/tribal-shield.svg")',
+      'url("/icons/hide-shield.svg")',
     ]);
     assert.deepEqual(read("head"), [
       `Głowa: ${CAP_WORDS}`,
       "",
-      'url("/icons/winter-hat.svg")',
+      'url("/icons/fiber-cap.svg")',
     ]);
     assert.deepEqual(read("torso"), [
       `Tułów: ${TUNIC_WORDS}`,
       "",
-      'url("/icons/poncho.svg")',
+      'url("/icons/fiber-tunic.svg")',
     ]);
     assert.deepEqual(read("legs"), [
       `Nogi: ${LEGGINGS_WORDS}`,
       "",
-      'url("/icons/trousers.svg")',
+      'url("/icons/fiber-leggings.svg")',
     ]);
   });
 });

@@ -32,7 +32,7 @@ export const BRANCHES_OF_COOKING = {
     tier: 4,
     name: "Duży garnek",
     description:
-      "Otwiera „Ugotuj garnek”, które gotuje trzy porcje w dużym garnku",
+      "Otwiera „Ugotuj w garnku”, które gotuje trzy porcje w dużym garnku",
     costs: [3],
     effect: { kind: "action", action: "cookPot" },
   },

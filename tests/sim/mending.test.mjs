@@ -163,7 +163,7 @@ test("„Naostrz — {narzędzie}” stands right after „Napraw” in the grou
   assert.equal(def.label, "Naostrz");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, "stone-wheel");
+  assert.equal(def.icon, "sharpen");
   assert.equal(
     def.description,
     "Ostrzy toporek w kieszeni pasa albo kilof w ręce, kamieniem lub osełką, oddając część zużycia.",
@@ -378,7 +378,7 @@ test("„Załataj — {ubranie}” stands right after „Naostrz” in the group
   assert.equal(def.label, "Załataj");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, "sewing-needle");
+  assert.equal(def.icon, "patch");
   assert.equal(
     def.description,
     "Łata noszone ubranie, oddając mu część zużycia.",

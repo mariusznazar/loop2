@@ -2,7 +2,7 @@
  * The game's shared stylesheet (D-421): the base rules, the one :focus-visible rule, the header with
  * the menu bar and the menu „Konto”, the rows of sentences, the place of the screens and their common
  * layout, the card of a section and the headings of sections and groups, which the elements of several
- * screens take, the shared controls with the icon mask and the forms, and the rules of what the kitchen-sink
+ * screens take, the shared controls with the icons and the forms, and the rules of what the kitchen-sink
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
@@ -872,13 +872,12 @@ a.button {
 
 /*
  * The tile of a slot of the gear (D-44, D-461): a square button that carries, in place of a text, the
- * icon of the piece its slot holds or the pale name of the slot where it holds none. The icon is a mask
- * in the colour of the text beside it (D-43), so the tile's own colour is `text-strong`, as an icon with
- * no text beside it stands; the pale name stands in `text-label`. At rest and chosen the content keeps
+ * icon of the piece its slot holds or the pale name of the slot where it holds none. The icon has
+ * its own colours (D-43); the pale name stands in `text-label`. At rest and chosen the content keeps
  * its role and only the frame changes, to `selected` for the chosen one (the rule of the button
  * selected in its group above); the tile stands on the background `highlight` at rest, as a thing set
  * apart on its card, and under the pointer keeps it, so it does not take the change every other button
- * does; disabled, the icon and the name stand in `text-disabled`, as in every disabled button. The width
+ * does; disabled, the icon is grey (D-291) and the name stands in `text-disabled`, as in every disabled button. The width
  * is a layout dimension, which D-43 leaves out, and the aspect ratio makes it square; the touch target of the phone layout is the
  * one every `.button` holds in the block `@media (width < 1280px)` below, and a name that is longer than
  * the tile breaks inside the tile.
@@ -898,10 +897,6 @@ a.button {
   overflow-wrap: anywhere;
 }
 
-.button.tile .icon-mask {
-  height: 2lh;
-}
-
 .tile-slot-name {
   min-width: 0;
   font-size: var(--font-size-label);
@@ -915,15 +910,10 @@ a.button {
 
 /*
  * The variant `slot` of the tile of a slot (D-461): the tile of the gear on the screen Postać, 64 px
- * square with its icon 34 px and its pale name at 12 px (the size of the name is the variant's own).
+ * square with its icon 32 px and its pale name at 12 px (the size of the name is the variant's own).
  */
 .button.tile.slot {
   width: var(--slot-tile-size);
-}
-
-.button.tile.slot .icon-mask {
-  width: var(--slot-tile-icon-size);
-  height: var(--slot-tile-icon-size);
 }
 
 .button.tile.slot .tile-slot-name {
@@ -933,11 +923,11 @@ a.button {
 /*
  * The item tile (D-44, D-503): a square button of an item of the chest, standing on the background
  * `highlight` as a thing set apart on its card, framed in `control-border`. It carries the icon of the
- * item as a mask in `text-strong`, and, for an item counted in pieces, the count in the lower right
+ * item, and, for an item counted in pieces, the count in the lower right
  * corner in `text-strong` at the size of the count. Under the pointer it keeps its background and its
  * frame; while its details stand open it is framed in `accent`, two `--bar-width` thick (D-499). In the
  * phone layout it takes the width of its column, square; its touch target is the one every `.button`
- * holds. Disabled, the icon and the count stand in `text-disabled`.
+ * holds. Disabled, the icon is grey (D-291) and the count stands in `text-disabled`.
  */
 .button.item-tile {
   box-sizing: border-box;
@@ -951,11 +941,6 @@ a.button {
   border-radius: var(--radius-item-tile);
   background: var(--highlight);
   color: var(--text-strong);
-}
-
-.button.item-tile .icon-mask {
-  width: var(--item-tile-icon-size);
-  height: var(--item-tile-icon-size);
 }
 
 .button.item-tile .item-count {
@@ -1002,11 +987,6 @@ a.button {
   background: var(--highlight);
   color: var(--text-strong);
   text-align: center;
-}
-
-.button.thing-tile .icon-mask {
-  width: var(--thing-tile-icon-size);
-  height: var(--thing-tile-icon-size);
 }
 
 .button.thing-tile .thing-name {
@@ -1677,10 +1657,10 @@ a.button {
 }
 
 /*
- * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
- * greyed cell (D-291, D-43). Where no text stands beside it — the plaques of the scene, the drawing
- * of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
- * the element in `--icon`. The height is the line's, a layout dimension D-43 leaves out.
+ * A sign of the interface from game-icons.net (the magnifying glass, the padlock, the bust), drawn as a
+ * mask in the colour of the text beside it (D-43). Where no text stands beside it, the element sets the
+ * colour itself. The file's URL is set on the element in `--icon`. The height is the line's, a layout
+ * dimension D-43 leaves out.
  */
 .icon-mask {
   flex: none;
@@ -1692,9 +1672,84 @@ a.button {
 }
 
 /*
+ * The icon of a thing, a creature, an archetype, a building or an action (D-27, D-43): a drawing on a
+ * grid of 16 squares a side in its own colours, 16 px or, `large`, 32 px a side, so each of its squares
+ * takes whole pixels. The icon of an action stands on the plate of its kind (D-291, D-40), which goes
+ * beyond the drawing and holds room for itself at its sides, not over and under, so no row of text
+ * grows by it. In a button that cannot be used now the drawing is grey and the plate takes the
+ * grey plate; the filter `icon-grey`, which holds how light the grey is, stands in the page (index.html).
+ */
+.game-icon {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+}
+
+.game-icon.large {
+  width: var(--icon-size-large);
+  height: var(--icon-size-large);
+}
+
+.game-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--icon) center / 100% 100% no-repeat;
+}
+
+.game-icon.plate {
+  --plate-extent: var(--plate-extent-small);
+  margin-inline: var(--plate-extent);
+}
+
+.game-icon.plate.large {
+  --plate-extent: var(--plate-extent-large);
+}
+
+.game-icon.plate::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--plate-extent));
+  border-radius: var(--radius-plate);
+  background: var(--plate-fill);
+}
+
+.plate-move {
+  --plate-fill: var(--plate-move);
+}
+
+.plate-fire {
+  --plate-fill: var(--plate-fire);
+}
+
+.plate-combat {
+  --plate-fill: var(--plate-combat);
+}
+
+.plate-crafting {
+  --plate-fill: var(--plate-crafting);
+}
+
+.plate-spells {
+  --plate-fill: var(--plate-spells);
+}
+
+.button:disabled .game-icon::after,
+.button[aria-disabled="true"] .game-icon::after {
+  filter: url("#icon-grey");
+}
+
+.button:disabled .game-icon.plate,
+.button[aria-disabled="true"] .game-icon.plate {
+  --plate-fill: var(--plate-unavailable);
+}
+
+/*
  * The badge of an item (D-501, D-40): its icon and a text of the screen beside it, always on
  * `highlight`, lighter than the card it stands on, framed in `divider`, with its text in
- * `text-strong` and its icon drawn in the colour of that text. Nothing clicks it, so nothing of it
+ * `text-strong`. Nothing clicks it, so nothing of it
  * changes under the pointer, and no rule of the pointer is written for it. A text longer than the
  * line breaks inside the badge, even a word that is longer, and the badge grows down: it is no wider
  * than the box it stands in, and no ellipsis, clip or fixed height cuts the wear a player reads.
@@ -1712,11 +1767,6 @@ a.button {
   border: var(--frame-width) solid var(--divider);
   border-radius: var(--radius-item-badge);
   overflow-wrap: anywhere;
-}
-
-.item-badge .icon-mask {
-  width: var(--item-badge-icon-size);
-  height: var(--item-badge-icon-size);
 }
 
 /*
@@ -2060,15 +2110,8 @@ a.button {
   fill: var(--tile-revealed);
 }
 
-/*
- * An icon of the drawing is a mask in `text-strong`, as the icon over the mage's head is: no text
- * stands beside it (D-512, D-43). It fills the square the foreign object of the drawing gives it.
- */
-.terrain-drawing .icon {
-  color: var(--text-strong);
-}
-
-.terrain-drawing .icon .icon-mask {
+/* An icon of the drawing fills the square the foreign object of the drawing gives it (D-512). */
+.terrain-drawing .icon .game-icon {
   display: block;
   width: 100%;
   height: 100%;
@@ -2120,11 +2163,7 @@ a.button {
   border-bottom: var(--frame-width) solid var(--divider);
 }
 
-/* The icon of a column heading, in the colour of the heading and 16 px a side, a layout dimension. */
-.tile-list thead .icon-mask {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
+.tile-list thead .game-icon {
   vertical-align: middle;
 }
 
@@ -2209,7 +2248,7 @@ a.button {
     white-space: normal;
   }
 
-  .tile-list thead .icon-mask {
+  .tile-list thead .game-icon {
     display: block;
     margin-left: auto;
   }

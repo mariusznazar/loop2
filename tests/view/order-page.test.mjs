@@ -49,7 +49,11 @@ test(
       assert.deepEqual(barsWithIcons(page), [
         ["Passa", "0 / 8 h", []],
         ["Pokonane napaści", "0 / 2", []],
-        ["Zrobione tutaj: toporek", "0 / 4", ['url("/icons/hatchet.svg")']],
+        [
+          "Zrobione tutaj: toporek",
+          "0 / 4",
+          ['url("/icons/stone-hatchet.svg")'],
+        ],
       ]);
       const goal = part(page.root, "Cel");
       assert.deepEqual(
@@ -81,17 +85,17 @@ test(
       [
         "Zrobione tutaj: czapka z włókna",
         "0 / 1",
-        ['url("/icons/winter-hat.svg")'],
+        ['url("/icons/fiber-cap.svg")'],
       ],
       [
         "Zrobione tutaj: kaftan z włókna",
         "0 / 1",
-        ['url("/icons/poncho.svg")'],
+        ['url("/icons/fiber-tunic.svg")'],
       ],
       [
         "Zrobione tutaj: nogawice z włókna",
         "0 / 1",
-        ['url("/icons/trousers.svg")'],
+        ['url("/icons/fiber-leggings.svg")'],
       ],
     ]);
     assert.equal(occurrences(part(page.root, "Cel").textContent, SENTENCE), 1);

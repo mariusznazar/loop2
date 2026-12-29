@@ -84,7 +84,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.wolfHide.icon,
       keeping: ITEMS.wolfHide.keeping,
     },
-    { name: "skóra wilka", icon: "animal-hide", keeping: "counted" },
+    { name: "skóra wilka", icon: "wolf-hide", keeping: "counted" },
   );
   assert.deepEqual(
     {
@@ -92,7 +92,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.wolfFang.icon,
       keeping: ITEMS.wolfFang.keeping,
     },
-    { name: "kieł wilka", icon: "saber-tooth", keeping: "counted" },
+    { name: "kieł wilka", icon: "wolf-fang", keeping: "counted" },
   );
   assert.deepEqual(
     {
@@ -100,7 +100,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.bearFur.icon,
       keeping: ITEMS.bearFur.keeping,
     },
-    { name: "futro niedźwiedzia", icon: "paw", keeping: "counted" },
+    { name: "futro niedźwiedzia", icon: "bear-fur", keeping: "counted" },
   );
   assert.deepEqual(
     {
@@ -108,7 +108,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.stoneKnife.icon,
       keeping: ITEMS.stoneKnife.keeping,
     },
-    { name: "kamienny nóż", icon: "plain-dagger", keeping: "piece-by-piece" },
+    { name: "kamienny nóż", icon: "stone-knife", keeping: "piece-by-piece" },
   );
   assert.deepEqual(
     {
@@ -116,7 +116,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.spear.icon,
       keeping: ITEMS.spear.keeping,
     },
-    { name: "włócznia", icon: "stone-spear", keeping: "piece-by-piece" },
+    { name: "włócznia", icon: "spear", keeping: "piece-by-piece" },
   );
   assert.deepEqual(
     {
@@ -124,7 +124,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
       icon: ITEMS.fangKnife.icon,
       keeping: ITEMS.fangKnife.keeping,
     },
-    { name: "nóż z kła", icon: "bone-knife", keeping: "piece-by-piece" },
+    { name: "nóż z kła", icon: "fang-knife", keeping: "piece-by-piece" },
   );
 });
 

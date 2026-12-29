@@ -1,4 +1,4 @@
-// The pick of the cookings in a camp program (D-992, D-196): „Ugotuj garnek” stands greyed with „gałąź
+// The pick of the cookings in a camp program (D-992, D-196): „Ugotuj w garnku” stands greyed with „gałąź
 // niewykupiona” until a character of the player bought „Duży garnek”, then open whoever the characters
 // are; „Ugotuj” stands open as „Wytwórz” does. A map program outside a map run keeps its own reason. The
 // expected values are written out from the decisions and the data, not computed from the code under test.
@@ -50,17 +50,17 @@ function actionCell(state, kind, programKind = "camp") {
     .find((cell) => cell.value === kind);
 }
 
-test("„Ugotuj garnek” stands greyed with „gałąź niewykupiona” in a camp program while no character bought „Duży garnek”", () => {
-  // decision: D-289 "In the pick of a camp program „Ugotuj garnek”, while it may not be picked there (D-196), stands greyed with „gałąź niewykupiona” and not with „wybierzesz w przejściu postaci, która ją kupiła”."
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
+test("„Ugotuj w garnku” stands greyed with „gałąź niewykupiona” in a camp program while no character bought „Duży garnek”", () => {
+  // decision: D-289 "In the pick of a camp program „Ugotuj w garnku”, while it may not be picked there (D-196), stands greyed with „gałąź niewykupiona” and not with „wybierzesz w przejściu postaci, która ją kupiła”."
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj w garnku” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(teamOf("craftsman", "cook"), "cookPot");
-  assert.ok(cell, "the cell of „Ugotuj garnek” stands in the camp pick");
+  assert.ok(cell, "the cell of „Ugotuj w garnku” stands in the camp pick");
   assert.equal(cell.greyed, true);
   assert.equal(cell.reason, NOT_BOUGHT);
 });
 
-test("„Ugotuj garnek” stands open in a camp program once the first character bought „Duży garnek”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
+test("„Ugotuj w garnku” stands open in a camp program once the first character bought „Duży garnek”", () => {
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj w garnku” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 0),
     "cookPot",
@@ -69,8 +69,8 @@ test("„Ugotuj garnek” stands open in a camp program once the first character
   assert.equal(cell.reason, null);
 });
 
-test("„Ugotuj garnek” stands open in a camp program once the second character bought „Duży garnek”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
+test("„Ugotuj w garnku” stands open in a camp program once the second character bought „Duży garnek”", () => {
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj w garnku” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const cell = actionCell(
     withBigPot(teamOf("craftsman", "cook"), 1),
     "cookPot",
@@ -79,8 +79,8 @@ test("„Ugotuj garnek” stands open in a camp program once the second characte
   assert.equal(cell.reason, null);
 });
 
-test("after the branches are taken, „Ugotuj garnek” stands greyed again with „gałąź niewykupiona”", () => {
-  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
+test("after the branches are taken, „Ugotuj w garnku” stands greyed again with „gałąź niewykupiona”", () => {
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj w garnku” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const reset = withCookingRanks(withBigPot(teamOf("cook"), 0), 0, {});
   const cell = actionCell(reset, "cookPot");
   assert.equal(cell.greyed, true);
@@ -88,7 +88,7 @@ test("after the branches are taken, „Ugotuj garnek” stands greyed again with
 });
 
 test("„Ugotuj” stands open in a camp program whoever the characters are, as „Wytwórz” does", () => {
-  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj garnek — {potrawa}” with every dish"
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj w garnku — {potrawa}” with every dish"
   const craftsmanOnly = actionCell(teamOf("craftsman"), "cookDish");
   assert.equal(craftsmanOnly.greyed, false);
   assert.equal(craftsmanOnly.reason, null);
@@ -99,7 +99,7 @@ test("„Ugotuj” stands open in a camp program whoever the characters are, as 
   assert.equal(crafting.greyed, false);
 });
 
-test("in a map program outside a map run „Ugotuj garnek” keeps the reason of the branch the character did not buy", () => {
+test("in a map program outside a map run „Ugotuj w garnku” keeps the reason of the branch the character did not buy", () => {
   const cell = actionCell(teamOf("cook"), "cookPot", "map");
   assert.equal(cell.greyed, true);
   assert.equal(cell.reason, WITHOUT_RUN);

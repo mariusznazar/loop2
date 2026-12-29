@@ -33,7 +33,7 @@ function resizeTo(window, width) {
 /** A tile as the tab is given it: a thing of the data by its identifier, with its icon, its name and whether it is new. */
 const tile = (thing, name, isNew = false) => ({
   key: thing.id ?? thing.kind,
-  icon: `${thing.id ?? thing.kind}-icon`,
+  look: { icon: `${thing.id ?? thing.kind}-icon` },
   name,
   thing,
   isNew,
@@ -94,7 +94,7 @@ test("the tiles of a kind stand in the order they are given, each with its icon 
     );
     assert.deepEqual(
       tiles.map((node) =>
-        node.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        node.querySelector(".game-icon").style.getPropertyValue("--icon"),
       ),
       [
         'url("/icons/stick-icon.svg")',
@@ -114,7 +114,7 @@ test("the tiles of a kind stand in the order they are given, each with its icon 
 // Catches a tab that draws no card until a click, which leaves the card standing empty in the computer layout,
 // and a card of another tile than the first.
 test("in the computer layout the first tile stands picked with its card beside the grid, and no other tile does", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
   // decision: D-535 "It stands always on `highlight` framed in `control-border`, unchanged under the pointer, and framed in `accent` while the card of its thing stands open, which it says by `aria-expanded`"
   await withPage(async (page) => {
     await mount(page, THINGS);
@@ -131,7 +131,7 @@ test("in the computer layout the first tile stands picked with its card beside t
 
 // Catches a click that frames a tile and leaves the card of the one before it, or leaves the first tile framed.
 test("a click on a tile picks it, frames it and shows the card of its thing, with the plaque of a new thing", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
   // decision: D-416 "A thing the Understanding gained since the player's last visit to the screen carries the plaque „nowe” in `discovery` on its tile and in its card."
   await withPage(async (page) => {
     await mount(page, THINGS);
@@ -157,7 +157,7 @@ test("a click on a tile picks it, frames it and shows the card of its thing, wit
 
 // Catches a second click that closes the card, or picks nothing, or moves the pick.
 test("a second click on the picked tile changes nothing", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
   await withPage(async (page) => {
     await mount(page, THINGS);
     await press(tilesOf(page.root)[1]);
@@ -184,7 +184,7 @@ test("a drawing again of the same tab keeps the tile picked", async () => {
 
 // Catches a phone layout that frames the first tile or shows a card with no tile touched.
 test("in the phone layout no tile stands framed and no card stands until a tile is touched", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   await withPage(async (page) => {
     await mount(page, THINGS, PHONE);
     assert.deepEqual(framed(page.root), ["false", "false", "false"]);
@@ -197,7 +197,7 @@ test("in the phone layout no tile stands framed and no card stands until a tile 
 // and a card that stays beside the grid as well as in the sheet.
 test("in the phone layout a touch on a tile opens the sheet with its card and frames that tile alone", async () => {
   // decision: D-503 "The details of an item of the chest hold as well the controls that throw it out of the chest (D-983, D-984), which the card of the screen Wiedza, though its content is shared, does not have."
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   // decision: D-535 "It stands always on `highlight` framed in `control-border`, unchanged under the pointer, and framed in `accent` while the card of its thing stands open, which it says by `aria-expanded`"
   await withPage(async (page) => {
     await mount(page, THINGS, PHONE);
@@ -228,7 +228,7 @@ test("in the phone layout a touch on a tile opens the sheet with its card and fr
 
 // Catches a sheet that stays after „✕”, closes without giving the focus back to the tile, or leaves the tile framed.
 test("„✕” closes the sheet, gives the focus to the tile that opened it and leaves no tile framed", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async (page) => {
     await mount(page, THINGS, PHONE);
@@ -264,7 +264,7 @@ test("Escape closes the sheet and gives the focus to the tile that opened it", a
 // Catches a layer that does not close the sheet. The second touch of the open tile lands on the layer, which
 // covers the screen in a browser; the case touches the layer itself, as the browser delivers that touch (D-88).
 test("a touch on the layer closes the sheet, which takes the second touch of the open tile too, and gives the focus to the tile", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   await withPage(async (page) => {
     await mount(page, THINGS, PHONE);
     tilesOf(page.root)[1].focus();
@@ -292,7 +292,7 @@ test("a scroll of the page closes the sheet", async () => {
 // Catches a sheet that outlives a change of layout, a tile left framed in the computer layout that is not the one
 // last touched, and a card beside the grid that is missing after the change.
 test("the window passing to the computer layout closes the sheet and stands the tile touched last picked with its card beside the grid", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab, and in a sheet sliding in from the bottom in the phone layout"
   await withPage(async (page) => {
     await mount(page, THINGS, PHONE);
     await press(tilesOf(page.root)[2]);

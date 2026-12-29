@@ -253,11 +253,10 @@
   color: var(--text);
 }
 
-/* The icons of the attackers, in the colour of the text they stand beside and as tall as the line of the name. */
+/* The icons of the attackers, at the end of the line of the name. */
 .maps-catalog-icons {
   display: flex;
   gap: var(--space-xs);
-  color: var(--text-secondary);
 }
 
 /*
@@ -404,8 +403,8 @@
  * the short sentence of the map's data in `text` at the size of a name, as the mockup draws it (`mapy.html`
  * line 310), a bar for each requirement — its name and „0 / {required}” in `text` at the size of a detail beside
  * a track in `highlight`, which stands empty since the page knows no map run, a bar of made or extracted
- * pieces with its item's icon in the colour of its words — the row of the pieces to hold, with the item's icon in the colour of
- * its words and the sentence of the same minute in `text-secondary` under it, or without that row, on a map that asks for
+ * pieces with its item's icon — the row of the pieces to hold, with the item's icon
+ * and the sentence of the same minute in `text-secondary` under it, or without that row, on a map that asks for
  * made or extracted pieces, the sentence alone, and the sentence of the solving condition in `text-secondary` at the size of a detail.
  * The bars share the column of their words, so the tracks begin on one line, and each row takes the space the
  * mockup draws over and under a row.
@@ -543,9 +542,9 @@
   color: var(--warning);
 }
 
-/* An icon of the page, in the colour of the text it stands beside and as tall as its line. */
+/* An icon of the page stands in the middle of the line of the name beside it, which is higher. */
 .map-page-icon {
-  display: inline-block;
+  margin-top: calc((1lh - var(--icon-size-small)) / 2);
 }
 
 /*
@@ -1217,7 +1216,8 @@
 /*
  * The circle itself, on `panel` with its frame: solved with „✓” in `positive`, waiting with its icon or
  * „●” in `accent`, a padlock framed in `divider` with its icon in `text-label` (D-331, D-149, D-134). The
- * icon is a mask in the colour of the circle, so that it follows it.
+ * padlock is a mask in the colour of the circle; the icon of a creature has its own colours and a line
+ * around its shape in `accent`, the colour of the frame, which tells it from the circle (D-325).
  */
 .region-disc {
   box-sizing: border-box;
@@ -1242,9 +1242,24 @@
   font-size: var(--map-node-glyph-size-phone);
 }
 
-.region-disc .icon-mask {
+.region-disc .icon-mask,
+.region-disc > .game-icon {
   width: var(--space-xl);
   height: var(--space-xl);
+}
+
+/* The line around the creature: its shape cast by the width of the line to each side in turn. */
+.region-disc > .game-icon {
+  --line: var(--creature-line-width);
+  filter: drop-shadow(var(--line) 0 0 var(--accent))
+    drop-shadow(calc(-1 * var(--line)) 0 0 var(--accent))
+    drop-shadow(0 var(--line) 0 var(--accent))
+    drop-shadow(0 calc(-1 * var(--line)) 0 var(--accent));
+}
+
+/* On `panel`, the background of the circle, an opacity is the same mix as the one of the frame below. */
+.region-circle.dimmed .region-disc > .game-icon {
+  opacity: var(--dimmed-circle-share);
 }
 
 /*
@@ -1347,7 +1362,7 @@
 
 /*
  * The circle of an open map the search does not find stands dimmed and still opens its map: its frame, its
- * icon and its label take their colour mixed with `panel` at the share of the token file, 80 %, which
+ * sign and its label take their colour mixed with `panel` at the share of the token file, 80 %, which
  * keeps the frame and the icon at 4.5:1 or more on the circle's background. It takes no opacity, which
  * would take them below the thresholds of D-42 (D-325, D-331).
  */

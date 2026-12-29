@@ -78,7 +78,7 @@ test("the still picture stands alone while the scene waits, with the sentence un
   // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind, with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
   // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place, one of the twelve that D-551 gives, stands in the place of the scene, with no sentence under it."
   await withPage(async (page) => {
-    const flight = { x: 100, y: 90, href: "/icons/grab.svg", opacity: 1 };
+    const flight = { x: 100, y: 90, look: { icon: "gather" }, opacity: 1 };
     const fake = fakeHost("waiting", { ...BADGE_AT, flight });
     const { container, scene } = await mounted(page, paused(), fake);
     const alone = (sentence) => {
@@ -174,8 +174,8 @@ test("with the real host the canvas takes the place of the still picture once th
 });
 
 // Catches a badge with another icon than the action's, or a bar that does not show its progress.
-test("the badge over the character holds the icon of the action as a mask and a fill as long as the progress", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+test("the badge over the character holds the icon of the action on the plate of its kind and a fill as long as the progress", async () => {
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-320 "Over the mage's head stands a badge"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
@@ -186,19 +186,20 @@ test("the badge over the character holds the icon of the action as a mask and a 
     const { scene } = await mounted(page, state);
     const badge = one(scene(), ".scene-badge-carrier .scene-badge");
     assert.equal(
-      one(badge, ".icon-mask").style.getPropertyValue("--icon"),
-      'url("/icons/grab.svg")',
+      one(badge, ".game-icon").style.getPropertyValue("--icon"),
+      'url("/icons/gather.svg")',
     );
+    assert.ok(one(badge, ".game-icon").classList.contains("plate-move"));
     // Midway: 4 minutes and 0.5 of one, of 10.
     const fill = one(badge, ".scene-badge-bar .scene-badge-fill");
     assert.equal(fill.style.getPropertyValue("--progress"), "0.45");
 
     const other = await mounted(page, doing({ kind: "explore" }));
     assert.equal(
-      one(other.scene(), ".scene-badge .icon-mask").style.getPropertyValue(
+      one(other.scene(), ".scene-badge .game-icon").style.getPropertyValue(
         "--icon",
       ),
-      'url("/icons/binoculars.svg")',
+      'url("/icons/explore.svg")',
     );
   });
 });
@@ -224,14 +225,14 @@ test("no badge while waiting, in combat, after a death and after a completion", 
 // pixels; the carrier is as wide as the frame, so its middle stands at the badge's point.
 test("the page elements stand at the places of the frame last drawn, as percentages: the flying icon, the plaques, then the badge", async () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
-  // decision: D-365 "The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320)."
+  // decision: D-365 "The icon on its plaque stands in its own colours (D-43)."
   await withPage(async (page) => {
     const fake = fakeHost("drawn", {
       badge: { x: 84, y: 76 },
-      flight: { x: 168, y: 38, href: "/icons/a.svg", opacity: 0.5 },
+      flight: { x: 168, y: 38, look: { icon: "a" }, opacity: 0.5 },
       plaques: [
-        { x: 33.6, y: 15.2, href: "/icons/b.svg", opacity: 0.25 },
-        { x: 67.2, y: 30.4, href: "/icons/c.svg", opacity: 1 },
+        { x: 33.6, y: 15.2, look: { icon: "b" }, opacity: 0.25 },
+        { x: 67.2, y: 30.4, look: { icon: "c" }, opacity: 1 },
       ],
     });
     const { scene } = await mounted(page, gathering(), fake);
@@ -246,22 +247,18 @@ test("the page elements stand at the places of the frame last drawn, as percenta
         element.style.left,
         element.style.top,
         element.style.opacity,
-        element.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        element.querySelector(".game-icon").style.getPropertyValue("--icon"),
       ]);
     assert.deepEqual(read(), [
       ["scene-flight-plaque", "50%", "25%", "0.5", 'url("/icons/a.svg")'],
       ["scene-discovery-plaque", "10%", "10%", "0.25", 'url("/icons/b.svg")'],
       ["scene-discovery-plaque", "20%", "20%", "1", 'url("/icons/c.svg")'],
-      ["scene-badge-carrier", "-25%", "50%", "", 'url("/icons/grab.svg")'],
+      ["scene-badge-carrier", "-25%", "50%", "", 'url("/icons/gather.svg")'],
     ]);
-    assert.equal(
-      computed(one(scene(), ".scene-flight-plaque .icon-mask"), "color"),
-      "var(--text-strong)",
-    );
 
     await fake.show({ badge: { x: 252, y: 76 }, flight: null, plaques: [] });
     assert.deepEqual(read(), [
-      ["scene-badge-carrier", "25%", "50%", "", 'url("/icons/grab.svg")'],
+      ["scene-badge-carrier", "25%", "50%", "", 'url("/icons/gather.svg")'],
     ]);
 
     await fake.show(null);
@@ -327,7 +324,7 @@ test("the scene is a picture: no text but the badge's, nothing the keyboard reac
   // decision: D-321 "The scene is a picture, not a control"
   // decision: D-272 "A picture of the game stands behind the login card"
   await withPage(async (page) => {
-    const flight = { x: 100, y: 90, href: "/icons/grab.svg", opacity: 1 };
+    const flight = { x: 100, y: 90, look: { icon: "gather" }, opacity: 1 };
     for (const condition of CONDITIONS) {
       const fake = fakeHost(condition, { ...BADGE_AT, flight });
       const { scene, container } = await mounted(page, gathering(), fake);

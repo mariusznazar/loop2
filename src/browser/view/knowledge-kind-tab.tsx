@@ -92,7 +92,7 @@ export function KnowledgeKindTab({ tiles, solvedMaps }: KnowledgeKindTabProps) {
           <li key={tile.key} className="knowledge-grid-cell">
             <ReactButton
               kind="thing-tile"
-              icon={tile.icon}
+              {...tile.look}
               text={tile.name}
               isNew={tile.isNew}
               expanded={tile.key === framedKey}

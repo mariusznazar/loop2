@@ -398,19 +398,20 @@ test("the plural of the number of rules follows Polish: 0 and 5 reguł, 1 reguł
   });
 });
 
-test("the action's icon stands in a mask whose file is the action's own, and the sentence has the arrow between condition and action", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+test("the action's icon is the action's own, on the plate of its kind, and the sentence has the arrow between condition and action", async () => {
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-288 "A rule's row reads as a sentence"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
     await mount(page, twoGroups());
     const row = rowOf(page.root, 1);
-    const icon = row.querySelector(".rule-action .icon-mask");
+    const icon = row.querySelector(".rule-action .game-icon");
     assert.ok(icon, "the action has its icon");
     assert.equal(
       icon.style.getPropertyValue("--icon"),
-      'url("/icons/binoculars.svg")',
+      'url("/icons/explore.svg")',
     );
+    assert.ok(icon.classList.contains("plate-move"));
     assert.equal(textIn(row, ".rule-arrow"), "→");
   });
 });

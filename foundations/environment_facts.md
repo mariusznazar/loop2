@@ -93,461 +93,17 @@ to include a copy of the licence, or its URI, with every copy of the work they d
 
 - **Source:** https://creativecommons.org/licenses/by/3.0/legalcode § 4(a) — "You must include a copy of, or the Uniform Resource Identifier (URI) for, this License with every copy of the Work You Distribute or Publicly Perform."; read 2026-10-13
 
-## game-icons-wood-stick-title
-
-The page of Delapouite's icon `wood-stick` on game-icons.net names the icon "Wood stick icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/wood-stick.html (archived: https://web.archive.org/web/20260113203755/https://game-icons.net/1x1/delapouite/wood-stick.html, 2026-01-13) § heading — "Wood stick icon"; read 2026-10-13
-
-## game-icons-berry-bush-title
-
-The page of Delapouite's icon `berry-bush` on game-icons.net names the icon "Berry bush icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/berry-bush.html (archived: https://web.archive.org/web/20251006204230/https://game-icons.net/1x1/delapouite/berry-bush.html, 2025-10-06) § heading — "Berry bush icon"; read 2026-10-13
-
-## game-icons-fern-title
-
-The page of Delapouite's icon `fern` on game-icons.net names the icon "Fern icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/fern.html (archived: https://web.archive.org/web/20260821015039/https://game-icons.net/1x1/delapouite/fern.html, 2026-08-21) § heading — "Fern icon"; read 2026-10-13
-
-## game-icons-flax-title
-
-The page of Delapouite's icon `flax` on game-icons.net names the icon "Flax icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/flax.html (archived: https://web.archive.org/web/20250617202006/https://game-icons.net/1x1/delapouite/flax.html, 2025-06-17) § heading — "Flax icon"; read 2026-10-13
-
-## game-icons-campfire-title
-
-The page of Lorc's icon `campfire` on game-icons.net names the icon "Campfire icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/campfire.html (archived: https://web.archive.org/web/20260621235751/https://game-icons.net/1x1/lorc/campfire.html, 2026-06-21) § heading — "Campfire icon"; read 2026-10-24
-
-## game-icons-binoculars-title
-
-The page of Delapouite's icon `binoculars` on game-icons.net names the icon "Binoculars icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/binoculars.html (archived: https://web.archive.org/web/20260801161155/https://game-icons.net/1x1/delapouite/binoculars.html, 2026-08-01) § heading — "Binoculars icon"; read 2026-11-05
-
-## game-icons-hiking-title
-
-The page of Delapouite's icon `hiking` on game-icons.net names the icon "Hiking icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/hiking.html (archived: https://web.archive.org/web/20260715194452/https://game-icons.net/1x1/delapouite/hiking.html, 2026-07-15) § heading — "Hiking icon"; read 2026-11-05
-
-## game-icons-direction-sign-title
-
-The page of Delapouite's icon `direction-sign` on game-icons.net names the icon "Direction sign icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/direction-sign.html (archived: https://web.archive.org/web/20250822190721/https://game-icons.net/1x1/delapouite/direction-sign.html, 2025-08-22) § heading — "Direction sign icon"; read 2026-11-05
-
-## game-icons-grab-title
-
-The page of Lorc's icon `grab` on game-icons.net names the icon "Grab icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/grab.html (archived: https://web.archive.org/web/20260705130601/https://game-icons.net/1x1/lorc/grab.html, 2026-07-05) § heading — "Grab icon"; read 2026-11-05
-
-## game-icons-claw-hammer-title
-
-The page of Lorc's icon `claw-hammer` on game-icons.net names the icon "Claw hammer icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/claw-hammer.html (archived: https://web.archive.org/web/20251002131642/https://game-icons.net/1x1/lorc/claw-hammer.html, 2025-10-02) § heading — "Claw hammer icon"; read 2026-11-05
-
-## game-icons-match-tip-title
-
-The page of Lorc's icon `match-tip` on game-icons.net names the icon "Match tip icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/match-tip.html (archived: https://web.archive.org/web/20251212064815/https://game-icons.net/1x1/lorc/match-tip.html, 2025-12-12) § heading — "Match tip icon"; read 2026-11-05
-
-## game-icons-logging-title
-
-The page of Skoll's icon `logging` on game-icons.net names the icon "Logging icon".
-
-- **Source:** https://game-icons.net/1x1/skoll/logging.html (archived: https://web.archive.org/web/20250418031239/https://game-icons.net/1x1/skoll/logging.html, 2025-04-18) § heading — "Logging icon"; read 2026-11-05
-
-## game-icons-meal-title
-
-The page of Delapouite's icon `meal` on game-icons.net names the icon "Meal icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/meal.html (archived: https://web.archive.org/web/20250808200257/https://game-icons.net/1x1/delapouite/meal.html, 2025-08-08) § heading — "Meal icon"; read 2026-11-05
-
-## game-icons-deadly-strike-title
-
-The page of Lorc's icon `deadly-strike` on game-icons.net names the icon "Deadly strike icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/deadly-strike.html (archived: https://web.archive.org/web/20260519184532/https://game-icons.net/1x1/lorc/deadly-strike.html, 2026-05-19) § heading — "Deadly strike icon"; read 2026-11-05
-
-## game-icons-boot-kick-title
-
-The page of Lorc's icon `boot-kick` on game-icons.net names the icon "Boot kick icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/boot-kick.html (archived: https://web.archive.org/web/20260512011143/https://game-icons.net/1x1/lorc/boot-kick.html, 2026-05-12) § heading — "Boot kick icon"; read 2026-11-05
-
-## game-icons-dodge-title
-
-The page of Felbrigg's icon `dodge` on game-icons.net names the icon "Dodge icon".
-
-- **Source:** https://game-icons.net/1x1/felbrigg/dodge.html (archived: https://web.archive.org/web/20260121105032/https://game-icons.net/1x1/felbrigg/dodge.html, 2026-01-21) § heading — "Dodge icon"; read 2026-11-05
-
-## game-icons-wood-pile-title
-
-The page of Delapouite's icon `wood-pile` on game-icons.net names the icon "Wood Pile icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/wood-pile.html (archived: https://web.archive.org/web/20260417231650/https://game-icons.net/1x1/delapouite/wood-pile.html, 2026-04-17) § heading — "Wood Pile icon"; read 2026-11-11
-
-## game-icons-wolf-head-title
-
-The page of Lorc's icon `wolf-head` on game-icons.net names the icon "Wolf head icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/wolf-head.html (archived: https://web.archive.org/web/20261011095410/https://game-icons.net/1x1/lorc/wolf-head.html, 2026-10-11) § heading — "Wolf head icon"; read 2026-11-16
-
-## game-icons-bear-head-title
-
-The page of Delapouite's icon `bear-head` on game-icons.net names the icon "Bear head icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/bear-head.html (archived: https://web.archive.org/web/20260217055608/https://game-icons.net/1x1/delapouite/bear-head.html, 2026-02-17) § heading — "Bear head icon"; read 2026-11-25
-
-## game-icons-bandage-roll-title
-
-The page of Lorc's icon `bandage-roll` on game-icons.net names the icon "Bandage roll icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/bandage-roll.html (archived: https://web.archive.org/web/20261009034055/https://game-icons.net/1x1/lorc/bandage-roll.html, 2026-10-09) § heading — "Bandage roll icon"; read 2026-11-21
-
-## game-icons-first-aid-kit-title
-
-The page of Delapouite's icon `first-aid-kit` on game-icons.net names the icon "First aid kit icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/first-aid-kit.html (archived: https://web.archive.org/web/20250912194634/https://game-icons.net/1x1/delapouite/first-aid-kit.html, 2025-09-12) § heading — "First aid kit icon"; read 2026-11-21
-
-## game-icons-cultist-title
-
-The page of Lorc's icon `cultist` on game-icons.net names the icon "Cultist icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/cultist.html (archived: https://web.archive.org/web/20261114052730/https://game-icons.net/1x1/lorc/cultist.html, 2026-11-14) § heading — "Cultist icon"; read 2026-11-21
-
-## game-icons-anvil-title
-
-The page of Lorc's icon `anvil` on game-icons.net names the icon "Anvil icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/anvil.html (archived: https://web.archive.org/web/20261025095026/https://game-icons.net/1x1/lorc/anvil.html, 2026-10-25) § heading — "Anvil icon"; read 2026-12-22
-
 ## game-icons-magnifying-glass-title
 
 The page of Lorc's icon `magnifying-glass` on game-icons.net names the icon "Magnifying glass icon".
 
 - **Source:** https://game-icons.net/1x1/lorc/magnifying-glass.html (archived: https://web.archive.org/web/20260906164312/https://game-icons.net/1x1/lorc/magnifying-glass.html, 2026-09-06) § heading — "Magnifying glass icon"; read 2026-11-25
 
-## game-icons-gloves-title
-
-The page of Delapouite's icon `gloves` on game-icons.net names the icon "Gloves icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/gloves.html (archived: https://web.archive.org/web/20250914084727/https://game-icons.net/1x1/delapouite/gloves.html, 2025-09-14) § heading — "Gloves icon"; read 2026-11-26
-
-## game-icons-rock-title
-
-The page of Lorc's icon `rock` on game-icons.net names the icon "Rock icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/rock.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/rock.html, 2026-10-25) § heading — "Rock icon"; read 2026-11-29
-
-## game-icons-rope-coil-title
-
-The page of Delapouite's icon `rope-coil` on game-icons.net names the icon "Rope coil icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/rope-coil.html (archived: https://web.archive.org/web/20260801161155/https://game-icons.net/1x1/delapouite/rope-coil.html, 2026-08-01) § heading — "Rope coil icon"; read 2026-11-29
-
-## game-icons-wood-club-title
-
-The page of Delapouite's icon `wood-club` on game-icons.net names the icon "Wood club icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/wood-club.html (archived: https://web.archive.org/web/20260105135233/https://game-icons.net/1x1/delapouite/wood-club.html, 2026-01-05) § heading — "Wood club icon"; read 2026-11-29
-
-## game-icons-fox-head-title
-
-The page of Lorc's icon `fox-head` on game-icons.net names the icon "Fox head icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/fox-head.html (archived: https://web.archive.org/web/20251113142648/https://game-icons.net/1x1/lorc/fox-head.html, 2025-11-13) § heading — "Fox head icon"; read 2026-11-29
-
-## game-icons-auto-repair-title
-
-The page of Lorc's icon `auto-repair` on game-icons.net names the icon "Auto repair icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/auto-repair.html (archived: https://web.archive.org/web/20261014044634/https://game-icons.net/1x1/lorc/auto-repair.html, 2026-10-14) § heading — "Auto repair icon"; read 2026-11-29
-
-## game-icons-heat-haze-title
-
-The page of Lorc's icon `heat-haze` on game-icons.net names the icon "Heat haze icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/heat-haze.html (archived: https://web.archive.org/web/20260621235738/https://game-icons.net/1x1/lorc/heat-haze.html, 2026-06-21) § heading — "Heat haze icon"; read 2026-11-30
-
-## game-icons-spark-spirit-title
-
-The page of Lorc's icon `spark-spirit` on game-icons.net names the icon "Spark spirit icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/spark-spirit.html (archived: https://web.archive.org/web/20261012122902/https://game-icons.net/1x1/lorc/spark-spirit.html, 2026-10-12) § heading — "Spark spirit icon"; read 2026-11-30
-
-## game-icons-wind-slap-title
-
-The page of Lorc's icon `wind-slap` on game-icons.net names the icon "Wind slap icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/wind-slap.html (archived: https://web.archive.org/web/20260924202136/https://game-icons.net/1x1/lorc/wind-slap.html, 2026-09-24) § heading — "Wind slap icon"; read 2026-11-30
-
-## game-icons-whirlwind-title
-
-The page of Lorc's icon `whirlwind` on game-icons.net names the icon "Whirlwind icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/whirlwind.html (archived: https://web.archive.org/web/20260924202134/https://game-icons.net/1x1/lorc/whirlwind.html, 2026-09-24) § heading — "Whirlwind icon"; read 2026-11-30
-
-## game-icons-radar-sweep-title
-
-The page of Lorc's icon `radar-sweep` on game-icons.net names the icon "Radar sweep icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/radar-sweep.html (archived: https://web.archive.org/web/20260918142017/https://game-icons.net/1x1/lorc/radar-sweep.html, 2026-09-18) § heading — "Radar sweep icon"; read 2026-11-30
-
-## game-icons-glowing-hands-title
-
-The page of Lorc's icon `glowing-hands` on game-icons.net names the icon "Glowing hands icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/glowing-hands.html (archived: https://web.archive.org/web/20260312143156/https://game-icons.net/1x1/lorc/glowing-hands.html, 2026-03-12) § heading — "Glowing hands icon"; read 2026-11-30
-
-## game-icons-berries-bowl-title
-
-The page of Delapouite's icon `berries-bowl` on game-icons.net names the icon "Berries bowl icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/berries-bowl.html (archived: https://web.archive.org/web/20260924202132/https://game-icons.net/1x1/delapouite/berries-bowl.html, 2026-09-24) § heading — "Berries bowl icon"; read 2026-12-03
-
-## game-icons-mushrooms-title
-
-The page of Delapouite's icon `mushrooms` on game-icons.net names the icon "Mushrooms icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/mushrooms.html (archived: https://web.archive.org/web/20250615002122/https://game-icons.net/1x1/delapouite/mushrooms.html, 2025-06-15) § heading — "Mushrooms icon"; read 2026-12-03
-
-## game-icons-log-title
-
-The page of Delapouite's icon `log` on game-icons.net names the icon "Log icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/log.html (archived: https://web.archive.org/web/20250720000653/https://game-icons.net/1x1/delapouite/log.html, 2025-07-20) § heading — "Log icon"; read 2026-12-03
-
-## game-icons-primitive-torch-title
-
-The page of Delapouite's icon `primitive-torch` on game-icons.net names the icon "Primitive torch icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/primitive-torch.html (archived: https://web.archive.org/web/20250720000659/https://game-icons.net/1x1/delapouite/primitive-torch.html, 2025-07-20) § heading — "Primitive torch icon"; read 2026-12-03
-
-## game-icons-herbs-bundle-title
-
-The page of Delapouite's icon `herbs-bundle` on game-icons.net names the icon "Herbs bundle icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/herbs-bundle.html (archived: https://web.archive.org/web/20251011043844/https://game-icons.net/1x1/delapouite/herbs-bundle.html, 2025-10-11) § heading — "Herbs bundle icon"; read 2026-12-03
-
-## game-icons-arm-bandage-title
-
-The page of Delapouite's icon `arm-bandage` on game-icons.net names the icon "Arm bandage icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/arm-bandage.html (archived: https://web.archive.org/web/20260122172744/https://game-icons.net/1x1/delapouite/arm-bandage.html, 2026-01-22) § heading — "Arm bandage icon"; read 2026-12-03
-
-## game-icons-animal-hide-title
-
-The page of Delapouite's icon `animal-hide` on game-icons.net names the icon "Animal hide icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/animal-hide.html (archived: https://web.archive.org/web/20261025095026/https://game-icons.net/1x1/delapouite/animal-hide.html, 2026-10-25) § heading — "Animal hide icon"; read 2026-12-03
-
-## game-icons-saber-tooth-title
-
-The page of Lorc's icon `saber-tooth` on game-icons.net names the icon "Saber tooth icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/saber-tooth.html (archived: https://web.archive.org/web/20250912201603/https://game-icons.net/1x1/lorc/saber-tooth.html, 2025-09-12) § heading — "Saber tooth icon"; read 2026-12-03
-
-## game-icons-plain-dagger-title
-
-The page of Lorc's icon `plain-dagger` on game-icons.net names the icon "Plain dagger icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/plain-dagger.html (archived: https://web.archive.org/web/20261012154409/https://game-icons.net/1x1/lorc/plain-dagger.html, 2026-10-12) § heading — "Plain dagger icon"; read 2026-12-03
-
-## game-icons-stone-spear-title
-
-The page of Lorc's icon `stone-spear` on game-icons.net names the icon "Stone spear icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/stone-spear.html (archived: https://web.archive.org/web/20260227172215/https://game-icons.net/1x1/lorc/stone-spear.html, 2026-02-27) § heading — "Stone spear icon"; read 2026-12-03
-
-## game-icons-bone-knife-title
-
-The page of Lorc's icon `bone-knife` on game-icons.net names the icon "Bone knife icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/bone-knife.html (archived: https://web.archive.org/web/20251012111358/https://game-icons.net/1x1/lorc/bone-knife.html, 2025-10-12) § heading — "Bone knife icon"; read 2026-12-03
-
-## game-icons-winter-hat-title
-
-The page of Delapouite's icon `winter-hat` on game-icons.net names the icon "Winter hat icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/winter-hat.html (archived: https://web.archive.org/web/20260217064146/https://game-icons.net/1x1/delapouite/winter-hat.html, 2026-02-17) § heading — "Winter hat icon"; read 2026-12-03
-
-## game-icons-poncho-title
-
-The page of Delapouite's icon `poncho` on game-icons.net names the icon "Poncho icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/poncho.html (archived: https://web.archive.org/web/20250720000813/https://game-icons.net/1x1/delapouite/poncho.html, 2025-07-20) § heading — "Poncho icon"; read 2026-12-03
-
-## game-icons-leather-vest-title
-
-The page of Lorc's icon `leather-vest` on game-icons.net names the icon "Leather vest icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/leather-vest.html (archived: https://web.archive.org/web/20250418032632/https://game-icons.net/1x1/lorc/leather-vest.html, 2025-04-18) § heading — "Leather vest icon"; read 2026-12-03
-
-## game-icons-fur-shirt-title
-
-The page of Delapouite's icon `fur-shirt` on game-icons.net names the icon "Fur shirt icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/fur-shirt.html (archived: https://web.archive.org/web/20260906165855/https://game-icons.net/1x1/delapouite/fur-shirt.html, 2026-09-06) § heading — "Fur shirt icon"; read 2026-12-03
-
-## game-icons-trousers-title
-
-The page of Lorc's icon `trousers` on game-icons.net names the icon "Trousers icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/trousers.html (archived: https://web.archive.org/web/20250709122722/https://game-icons.net/1x1/lorc/trousers.html, 2025-07-09) § heading — "Trousers icon"; read 2026-12-03
-
-## game-icons-tribal-shield-title
-
-The page of Delapouite's icon `tribal-shield` on game-icons.net names the icon "Tribal shield icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/tribal-shield.html (archived: https://web.archive.org/web/20260415111958/https://game-icons.net/1x1/delapouite/tribal-shield.html, 2026-04-15) § heading — "Tribal shield icon"; read 2026-12-03
-
-## game-icons-paw-title
-
-The page of Lorc's icon `paw` on game-icons.net names the icon "Paw icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/paw.html (archived: https://web.archive.org/web/20250424194007/https://game-icons.net/1x1/lorc/paw.html, 2025-04-24) § heading — "Paw icon"; read 2026-12-03
-
-## game-icons-hatchet-title
-
-The page of Delapouite's icon `hatchet` on game-icons.net names the icon "Hatchet icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/hatchet.html (archived: https://web.archive.org/web/20260414213510/https://game-icons.net/1x1/delapouite/hatchet.html, 2026-04-14) § heading — "Hatchet icon"; read 2026-12-04
-
-## game-icons-trash-can-title
-
-The page of Delapouite's icon `trash-can` on game-icons.net names the icon "Trash can icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/trash-can.html (archived: https://web.archive.org/web/20260924202820/https://game-icons.net/1x1/delapouite/trash-can.html, 2026-09-24) § heading — "Trash can icon"; read 2026-12-05
-
-## game-icons-knapsack-title
-
-The page of Lorc's icon `knapsack` on game-icons.net names the icon "Knapsack icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/knapsack.html (archived: https://web.archive.org/web/20260417231650/https://game-icons.net/1x1/lorc/knapsack.html, 2026-04-17) § heading — "Knapsack icon"; read 2026-12-05
-
 ## game-icons-padlock-title
 
 The page of Lorc's icon `padlock` on game-icons.net names the icon "Padlock icon".
 
 - **Source:** https://game-icons.net/1x1/lorc/padlock.html (archived: https://web.archive.org/web/20260530222700/https://game-icons.net/1x1/lorc/padlock.html, 2026-05-30) § heading — "Padlock icon"; read 2026-12-12
-
-## game-icons-flint-spark-title
-
-The page of Delapouite's icon `flint-spark` on game-icons.net names the icon "Flint spark icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/flint-spark.html (archived: https://web.archive.org/web/20251011032036/https://game-icons.net/1x1/delapouite/flint-spark.html, 2025-10-11) § heading — "Flint spark icon"; read 2026-12-23
-
-## game-icons-sparkles-title
-
-The page of Delapouite's icon `sparkles` on game-icons.net names the icon "Sparkles icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/sparkles.html (archived: https://web.archive.org/web/20251113153008/https://game-icons.net/1x1/delapouite/sparkles.html, 2025-11-13) § heading — "Sparkles icon"; read 2026-12-23
-
-## game-icons-stone-wheel-title
-
-The page of Delapouite's icon `stone-wheel` on game-icons.net names the icon "Stone wheel icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/stone-wheel.html (archived: https://web.archive.org/web/20250720000659/https://game-icons.net/1x1/delapouite/stone-wheel.html, 2025-07-20) § heading — "Stone wheel icon"; read 2026-12-23
-
-## game-icons-sewing-needle-title
-
-The page of Lorc's icon `sewing-needle` on game-icons.net names the icon "Sewing needle icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/sewing-needle.html (archived: https://web.archive.org/web/20251202233147/https://game-icons.net/1x1/lorc/sewing-needle.html, 2025-12-02) § heading — "Sewing needle icon"; read 2026-12-23
-
-## game-icons-burning-embers-title
-
-The page of Lorc's icon `burning-embers` on game-icons.net names the icon "Burning embers icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/burning-embers.html (archived: https://web.archive.org/web/20260621235751/https://game-icons.net/1x1/lorc/burning-embers.html, 2026-06-21) § heading — "Burning embers icon"; read 2026-12-23
-
-## game-icons-frozen-orb-title
-
-The page of Lorc's icon `frozen-orb` on game-icons.net names the icon "Frozen orb icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/frozen-orb.html (archived: https://web.archive.org/web/20260924202133/https://game-icons.net/1x1/lorc/frozen-orb.html, 2026-09-24) § heading — "Frozen orb icon"; read 2026-12-23
-
-## game-icons-crowbar-title
-
-The page of Delapouite's icon `crowbar` on game-icons.net names the icon "Crowbar icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/crowbar.html (archived: https://web.archive.org/web/20260905081451/https://game-icons.net/1x1/delapouite/crowbar.html, 2026-09-05) § heading — "Crowbar icon"; read 2026-12-24
-
-## game-icons-foot-trip-title
-
-The page of Lorc's icon `foot-trip` on game-icons.net names the icon "Foot trip icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/foot-trip.html (archived: https://web.archive.org/web/20260622013714/https://game-icons.net/1x1/lorc/foot-trip.html, 2026-06-22) § heading — "Foot trip icon"; read 2026-12-24
-
-## game-icons-anvil-impact-title
-
-The page of Lorc's icon `anvil-impact` on game-icons.net names the icon "Anvil impact icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/anvil-impact.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/anvil-impact.html, 2026-10-25) § heading — "Anvil impact icon"; read 2026-12-24
-
-## game-icons-thrown-knife-title
-
-The page of Lorc's icon `thrown-knife` on game-icons.net names the icon "Thrown knife icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/thrown-knife.html (archived: https://web.archive.org/web/20250814211602/https://game-icons.net/1x1/lorc/thrown-knife.html, 2025-08-14) § heading — "Thrown knife icon"; read 2026-12-24
-
-## game-icons-magnet-title
-
-The page of Lorc's icon `magnet` on game-icons.net names the icon "Magnet icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/magnet.html (archived: https://web.archive.org/web/20260801161256/https://game-icons.net/1x1/lorc/magnet.html, 2026-08-01) § heading — "Magnet icon"; read 2026-12-24
-
-## game-icons-candle-flame-title
-
-The page of Lorc's icon `candle-flame` on game-icons.net names the icon "Candle flame icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/candle-flame.html (archived: https://web.archive.org/web/20260924202636/https://game-icons.net/1x1/lorc/candle-flame.html, 2026-09-24) § heading — "Candle flame icon"; read 2026-12-24
-
-## game-icons-flaming-arrow-title
-
-The page of Lorc's icon `flaming-arrow` on game-icons.net names the icon "Flaming arrow icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/flaming-arrow.html (archived: https://web.archive.org/web/20250820191647/https://game-icons.net/1x1/lorc/flaming-arrow.html, 2025-08-20) § heading — "Flaming arrow icon"; read 2026-12-24
-
-## game-icons-ice-spear-title
-
-The page of Lorc's icon `ice-spear` on game-icons.net names the icon "Ice spear icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/ice-spear.html (archived: https://web.archive.org/web/20260618170847/https://game-icons.net/1x1/lorc/ice-spear.html, 2026-06-18) § heading — "Ice spear icon"; read 2026-12-24
-
-## game-icons-sun-title
-
-The page of Lorc's icon `sun` on game-icons.net names the icon "Sun icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/sun.html (archived: https://web.archive.org/web/20261011103800/https://game-icons.net/1x1/lorc/sun.html, 2026-10-11) § heading — "Sun icon"; read 2026-12-24
-
-## game-icons-ore-title
-
-The page of Faithtoken's icon `ore` on game-icons.net names the icon "Ore icon".
-
-- **Source:** https://game-icons.net/1x1/faithtoken/ore.html (archived: https://web.archive.org/web/20260217175004/https://game-icons.net/1x1/faithtoken/ore.html, 2026-02-17) § heading — "Ore icon"; read 2026-12-27
-
-## game-icons-mining-title
-
-The page of Lorc's icon `mining` on game-icons.net names the icon "Mining icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/mining.html (archived: https://web.archive.org/web/20260905082259/https://game-icons.net/1x1/lorc/mining.html, 2026-09-05) § heading — "Mining icon"; read 2026-12-27
-
-## game-icons-edge-crack-title
-
-The page of Lorc's icon `edge-crack` on game-icons.net names the icon "Edge crack icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/edge-crack.html (archived: https://web.archive.org/web/20250720002440/https://game-icons.net/1x1/lorc/edge-crack.html, 2025-07-20) § heading — "Edge crack icon"; read 2026-12-27
 
 ## game-icons-character-title
 
@@ -1509,59 +1065,6 @@ Unless its option `proseWrap`, whose default is `preserve`, is `never`, Prettier
 
 - **Source:** https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/language-markdown/print/table.js § printTable — “if (options.proseWrap !== "never") {” · “return [breakParent, alignedTable];” · “const spaces = columnMaxWidths[columnIndex] - width;” · “return `${" ".repeat(before)}${text}${" ".repeat(after)}`;” · https://raw.githubusercontent.com/prettier/prettier/1172b82c295c4f889fd787dc6c78c3e194ebf353/src/common/common-options.evaluate.js § options, proseWrap — “default: "preserve",”; read 2026-12-26
 
-## game-icons-furnace-title
-
-The page of Delapouite's icon `furnace` on game-icons.net names the icon "Furnace icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/furnace.html (archived: https://web.archive.org/web/20251113152247/https://game-icons.net/1x1/delapouite/furnace.html, 2025-11-13) § heading — "Furnace icon"; read 2026-12-28
-
-## game-icons-broadsword-title
-
-The page of Lorc's icon `broadsword` on game-icons.net names the icon "Broadsword icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/broadsword.html (archived: https://web.archive.org/web/20260523162829/https://game-icons.net/1x1/lorc/broadsword.html, 2026-05-23) § heading — "Broadsword icon"; read 2026-12-28
-
-## game-icons-breastplate-title
-
-The page of Lorc's icon `breastplate` on game-icons.net names the icon "Breastplate icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/breastplate.html (archived: https://web.archive.org/web/20261009034056/https://game-icons.net/1x1/lorc/breastplate.html, 2026-10-09) § heading — "Breastplate icon"; read 2026-12-28
-
-## game-icons-war-pick-title
-
-The page of Delapouite's icon `war-pick` on game-icons.net names the icon "War pick icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/war-pick.html (archived: https://web.archive.org/web/20260801161257/https://game-icons.net/1x1/delapouite/war-pick.html, 2026-08-01) § heading — "War pick icon"; read 2026-12-28
-## game-icons-chef-toque-title
-
-The page of Delapouite's icon `chef-toque` on game-icons.net names the icon "Chef toque icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/chef-toque.html (archived: https://web.archive.org/web/20250716012933/https://game-icons.net/1x1/delapouite/chef-toque.html, 2025-07-16) § heading — "Chef toque icon"; read 2026-12-28
-
-## game-icons-lantern-flame-title
-
-The page of Lorc's icon `lantern-flame` on game-icons.net names the icon "Lantern flame icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/lantern-flame.html (archived: https://web.archive.org/web/20260924202634/https://game-icons.net/1x1/lorc/lantern-flame.html, 2026-09-24) § heading — "Lantern flame icon"; read 2026-12-28
-
-## game-icons-camp-cooking-pot-title
-
-The page of Delapouite's icon `camp-cooking-pot` on game-icons.net names the icon "Camp cooking pot icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/camp-cooking-pot.html (archived: https://web.archive.org/web/20251212065006/https://game-icons.net/1x1/delapouite/camp-cooking-pot.html, 2025-12-12) § heading — "Camp cooking pot icon"; read 2026-12-29
-
-## game-icons-cauldron-title
-
-The page of Lorc's icon `cauldron` on game-icons.net names the icon "Cauldron icon".
-
-- **Source:** https://game-icons.net/1x1/lorc/cauldron.html (archived: https://web.archive.org/web/20261027171623/https://game-icons.net/1x1/lorc/cauldron.html, 2026-10-27) § heading — "Cauldron icon"; read 2026-12-29
-
-## game-icons-teapot-leaves-title
-
-The page of Delapouite's icon `teapot-leaves` on game-icons.net names the icon "Teapot leaves icon".
-
-- **Source:** https://game-icons.net/1x1/delapouite/teapot-leaves.html (archived: https://web.archive.org/web/20260928013812/https://game-icons.net/1x1/delapouite/teapot-leaves.html, 2026-09-28) § heading — "Teapot leaves icon"; read 2026-12-29
-
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
@@ -1587,3 +1090,86 @@ The page of Delapouite's icon `teapot-leaves` on game-icons.net names the icon "
 | game-icons-stone-block-title | withdrawn: no invariant rests on it since the game holds no icon file `stone-block.svg`, and no decision is based on it | none |
 | game-icons-chisel-title | withdrawn: no invariant rests on it since the game holds no icon file `chisel.svg`, and no decision is based on it | none |
 | game-icons-hammer-break-title | withdrawn: no invariant rests on it since the game holds no icon file `hammer-break.svg`, and no decision is based on it | none |
+| game-icons-wood-stick-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `wood-stick`, and no decision is based on it | none |
+| game-icons-berry-bush-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `berry-bush`, and no decision is based on it | none |
+| game-icons-fern-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `fern`, and no decision is based on it | none |
+| game-icons-flax-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `flax`, and no decision is based on it | none |
+| game-icons-campfire-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `campfire`, and no decision is based on it | none |
+| game-icons-binoculars-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `binoculars`, and no decision is based on it | none |
+| game-icons-hiking-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `hiking`, and no decision is based on it | none |
+| game-icons-direction-sign-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `direction-sign`, and no decision is based on it | none |
+| game-icons-grab-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `grab`, and no decision is based on it | none |
+| game-icons-claw-hammer-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `claw-hammer`, and no decision is based on it | none |
+| game-icons-match-tip-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `match-tip`, and no decision is based on it | none |
+| game-icons-logging-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `logging`, and no decision is based on it | none |
+| game-icons-meal-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `meal`, and no decision is based on it | none |
+| game-icons-deadly-strike-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `deadly-strike`, and no decision is based on it | none |
+| game-icons-boot-kick-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `boot-kick`, and no decision is based on it | none |
+| game-icons-dodge-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `dodge`, and no decision is based on it | none |
+| game-icons-wood-pile-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `wood-pile`, and no decision is based on it | none |
+| game-icons-wolf-head-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `wolf-head`, and no decision is based on it | none |
+| game-icons-bear-head-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `bear-head`, and no decision is based on it | none |
+| game-icons-bandage-roll-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `bandage-roll`, and no decision is based on it | none |
+| game-icons-first-aid-kit-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `first-aid-kit`, and no decision is based on it | none |
+| game-icons-cultist-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `cultist`, and no decision is based on it | none |
+| game-icons-anvil-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `anvil`, and no decision is based on it | none |
+| game-icons-gloves-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `gloves`, and no decision is based on it | none |
+| game-icons-rock-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `rock`, and no decision is based on it | none |
+| game-icons-rope-coil-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `rope-coil`, and no decision is based on it | none |
+| game-icons-wood-club-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `wood-club`, and no decision is based on it | none |
+| game-icons-fox-head-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `fox-head`, and no decision is based on it | none |
+| game-icons-auto-repair-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `auto-repair`, and no decision is based on it | none |
+| game-icons-heat-haze-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `heat-haze`, and no decision is based on it | none |
+| game-icons-spark-spirit-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `spark-spirit`, and no decision is based on it | none |
+| game-icons-wind-slap-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `wind-slap`, and no decision is based on it | none |
+| game-icons-whirlwind-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `whirlwind`, and no decision is based on it | none |
+| game-icons-radar-sweep-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `radar-sweep`, and no decision is based on it | none |
+| game-icons-glowing-hands-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `glowing-hands`, and no decision is based on it | none |
+| game-icons-berries-bowl-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `berries-bowl`, and no decision is based on it | none |
+| game-icons-mushrooms-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `mushrooms`, and no decision is based on it | none |
+| game-icons-log-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `log`, and no decision is based on it | none |
+| game-icons-primitive-torch-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `primitive-torch`, and no decision is based on it | none |
+| game-icons-herbs-bundle-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `herbs-bundle`, and no decision is based on it | none |
+| game-icons-arm-bandage-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `arm-bandage`, and no decision is based on it | none |
+| game-icons-animal-hide-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `animal-hide`, and no decision is based on it | none |
+| game-icons-saber-tooth-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `saber-tooth`, and no decision is based on it | none |
+| game-icons-plain-dagger-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `plain-dagger`, and no decision is based on it | none |
+| game-icons-stone-spear-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `stone-spear`, and no decision is based on it | none |
+| game-icons-bone-knife-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `bone-knife`, and no decision is based on it | none |
+| game-icons-winter-hat-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `winter-hat`, and no decision is based on it | none |
+| game-icons-poncho-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `poncho`, and no decision is based on it | none |
+| game-icons-leather-vest-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `leather-vest`, and no decision is based on it | none |
+| game-icons-fur-shirt-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `fur-shirt`, and no decision is based on it | none |
+| game-icons-trousers-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `trousers`, and no decision is based on it | none |
+| game-icons-tribal-shield-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `tribal-shield`, and no decision is based on it | none |
+| game-icons-paw-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `paw`, and no decision is based on it | none |
+| game-icons-hatchet-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `hatchet`, and no decision is based on it | none |
+| game-icons-trash-can-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `trash-can`, and no decision is based on it | none |
+| game-icons-knapsack-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `knapsack`, and no decision is based on it | none |
+| game-icons-flint-spark-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `flint-spark`, and no decision is based on it | none |
+| game-icons-sparkles-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `sparkles`, and no decision is based on it | none |
+| game-icons-stone-wheel-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `stone-wheel`, and no decision is based on it | none |
+| game-icons-sewing-needle-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `sewing-needle`, and no decision is based on it | none |
+| game-icons-burning-embers-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `burning-embers`, and no decision is based on it | none |
+| game-icons-frozen-orb-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `frozen-orb`, and no decision is based on it | none |
+| game-icons-crowbar-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `crowbar`, and no decision is based on it | none |
+| game-icons-foot-trip-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `foot-trip`, and no decision is based on it | none |
+| game-icons-anvil-impact-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `anvil-impact`, and no decision is based on it | none |
+| game-icons-thrown-knife-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `thrown-knife`, and no decision is based on it | none |
+| game-icons-magnet-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `magnet`, and no decision is based on it | none |
+| game-icons-candle-flame-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `candle-flame`, and no decision is based on it | none |
+| game-icons-flaming-arrow-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `flaming-arrow`, and no decision is based on it | none |
+| game-icons-ice-spear-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `ice-spear`, and no decision is based on it | none |
+| game-icons-sun-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `sun`, and no decision is based on it | none |
+| game-icons-ore-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `ore`, and no decision is based on it | none |
+| game-icons-mining-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `mining`, and no decision is based on it | none |
+| game-icons-edge-crack-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `edge-crack`, and no decision is based on it | none |
+| game-icons-furnace-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `furnace`, and no decision is based on it | none |
+| game-icons-broadsword-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `broadsword`, and no decision is based on it | none |
+| game-icons-breastplate-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `breastplate`, and no decision is based on it | none |
+| game-icons-war-pick-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `war-pick`, and no decision is based on it | none |
+| game-icons-chef-toque-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `chef-toque`, and no decision is based on it | none |
+| game-icons-lantern-flame-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `lantern-flame`, and no decision is based on it | none |
+| game-icons-camp-cooking-pot-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `camp-cooking-pot`, and no decision is based on it | none |
+| game-icons-cauldron-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `cauldron`, and no decision is based on it | none |
+| game-icons-teapot-leaves-title | withdrawn: no invariant rests on it since the game holds no picture of game-icons.net named `teapot-leaves`, and no decision is based on it | none |

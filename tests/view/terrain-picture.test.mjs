@@ -160,7 +160,7 @@ test("a revealed tile carries one icon per resource present, dimmed only at stoc
       drawn.revealed ? [...present].sort() : [],
     );
     for (const icon of drawn.icons) {
-      assert.equal(icon.href, `/icons/${RESOURCES[icon.resource].icon}.svg`);
+      assert.equal(icon.icon, RESOURCES[icon.resource].icon);
       assert.equal(icon.dimmed, source.stock[icon.resource] === 0);
       assert.ok(
         Number.isFinite(icon.x) && Number.isFinite(icon.y) && icon.size > 0,
@@ -290,13 +290,13 @@ test("the campfire's icon stands on its tile, burning and extinguished, and on n
 });
 
 // D-70: one icon for a burning campfire and one for an extinguished one, the same place and size.
-test("a burning campfire is drawn with campfire.svg and an extinguished one with wood-pile.svg, in the same place", () => {
+test("a burning campfire is drawn with its icon and an extinguished one with another, in the same place", () => {
   // decision: D-70 "A campfire shows on the drawing of the game map as an icon on its tile, one icon for a burning campfire and one for an extinguished one"
   const [burning, extinguished] = fireRun(63, 110);
   const lit = atEntrance(terrainPicture(burning)).campfire;
   const out = atEntrance(terrainPicture(extinguished)).campfire;
-  assert.equal(lit.href, "/icons/campfire.svg");
-  assert.equal(out.href, "/icons/wood-pile.svg");
+  assert.equal(lit.icon, "campfire");
+  assert.equal(out.icon, "campfire-extinguished");
   const place = ({ x, y, size }) => ({ x, y, size });
   assert.deepEqual(place(out), place(lit));
 });
@@ -310,8 +310,8 @@ test("a campfire crafted and never lit is drawn with the extinguished campfire's
     [0],
   );
   assert.equal(
-    atEntrance(terrainPicture(crafted)).campfire.href,
-    "/icons/wood-pile.svg",
+    atEntrance(terrainPicture(crafted)).campfire.icon,
+    "campfire-extinguished",
   );
 });
 
@@ -326,12 +326,12 @@ test("the icon follows the minutes left: one minute is a burning campfire, none 
     },
   });
   assert.equal(
-    atEntrance(terrainPicture(withMinutes(1))).campfire.href,
-    "/icons/campfire.svg",
+    atEntrance(terrainPicture(withMinutes(1))).campfire.icon,
+    "campfire",
   );
   assert.equal(
-    atEntrance(terrainPicture(withMinutes(0))).campfire.href,
-    "/icons/wood-pile.svg",
+    atEntrance(terrainPicture(withMinutes(0))).campfire.icon,
+    "campfire-extinguished",
   );
 });
 
@@ -493,7 +493,7 @@ test("a revealed tile with an archetype's figure shows the archetype's icon", ()
   });
   const picture = terrainPicture(state);
   const drawn = atEntrance(picture);
-  assert.equal(drawn.archetype?.href, "/icons/anvil.svg");
+  assert.equal(drawn.archetype?.icon, "craftsman");
   assert.ok(drawn.archetype.size > 0);
   // The other tiles show no figure.
   for (const tile of picture.tiles)
@@ -508,8 +508,8 @@ test("another archetype's figure shows that archetype's own icon", () => {
     revealed: true,
   });
   assert.equal(
-    atEntrance(terrainPicture(state)).archetype?.href,
-    "/icons/cultist.svg",
+    atEntrance(terrainPicture(state)).archetype?.icon,
+    "elemental-mage",
   );
 });
 

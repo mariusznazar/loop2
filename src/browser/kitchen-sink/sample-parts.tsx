@@ -1,11 +1,10 @@
 /**
  * What more than one group of samples of the kitchen-sink page shares (D-45): the section with its
  * title, the reason a state does not apply, the wrapper that holds hover and focus on a sample, the
- * figure that names a sample, the list of the resources' icon files and the icon drawn from one of
- * them. Like every module of the page, it stands in `src/browser/kitchen-sink/`, so nothing of it is
+ * figure that names a sample, and the list of the resources' icons. Like every module of the page, it stands in `src/browser/kitchen-sink/`, so nothing of it is
  * compiled into what `npm run build` writes.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { RESOURCES } from "../sim/data/resources.js";
 
 export type State =
@@ -72,34 +71,8 @@ export function Section({
   );
 }
 
-/** The icon files of the resources, in the data's order, never named here (D-18). */
-export const ICONS = Object.values(RESOURCES).map(
-  ({ icon }) => `/icons/${icon}.svg`,
-);
-
-/**
- * An icon file drawn as the game draws it: the mask `icon-mask`, in the colour its place gives. A
- * `span` beside text, as the game draws it there, and a `div` in the foreign object of the drawing.
- */
-export function IconMask({
-  href,
-  tag,
-  className,
-}: {
-  href: string;
-  tag: "span" | "div";
-  className?: string;
-}) {
-  const Tag = tag;
-  return (
-    <Tag
-      className={
-        className === undefined ? "icon-mask" : `icon-mask ${className}`
-      }
-      style={{ "--icon": `url("${href}")` } as CSSProperties}
-    />
-  );
-}
+/** The icons of the resources, in the data's order, never named here (D-18). */
+export const ICONS = Object.values(RESOURCES).map(({ icon }) => icon);
 
 /** Why a state does not apply, as the page states it. */
 export const NOT_APPLYING = {

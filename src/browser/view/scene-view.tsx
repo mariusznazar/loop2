@@ -27,6 +27,7 @@ import type { SceneElements, SceneHost } from "./scene-host.js";
 import { sceneDrawing, standingOf } from "./scene-picture.js";
 import type { SceneBadge, SceneDrawing } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 export type SceneViewProps = {
   /** The host that owns the canvas of the scene and says where the page elements stand. */
@@ -43,17 +44,6 @@ export type SceneViewProps = {
 const NO_EVENTS: readonly GameEvent[] = [];
 
 const NOT_DRAWN = "Nie da się teraz pokazać animacji, ale gra działa dalej.";
-
-/** An icon drawn as a mask, in the colour of the text of what holds it (D-43). */
-function Icon({ href }: { href: string }) {
-  return (
-    <span
-      className="icon-mask"
-      aria-hidden="true"
-      style={{ "--icon": `url("${href}")` } as CSSProperties}
-    />
-  );
-}
 
 /**
  * How far a box `width` wide whose left edge stands at `left` in a frame `frame` wide must move to lie
@@ -117,7 +107,7 @@ function Badge({ badge }: { badge: SceneBadge }) {
   useKeptInFrame(ref);
   return (
     <div ref={ref} className="scene-badge">
-      <Icon href={badge.href} />
+      <GameIcon {...badge.look} />
       <span className="scene-badge-words">{badge.words}</span>
       <span className="scene-badge-bar">
         <span
@@ -156,16 +146,16 @@ function PageElements({
           className="scene-flight-plaque"
           style={{ ...at(flight.x, flight.y), opacity: flight.opacity }}
         >
-          <Icon href={flight.href} />
+          <GameIcon {...flight.look} large />
         </div>
       )}
       {plaques.map((plaque) => (
         <div
-          key={plaque.href}
+          key={plaque.look.icon}
           className="scene-discovery-plaque"
           style={{ ...at(plaque.x, plaque.y), opacity: plaque.opacity }}
         >
-          <Icon href={plaque.href} />
+          <GameIcon {...plaque.look} large />
         </div>
       ))}
       {badge === null || elements.badge === null ? null : (

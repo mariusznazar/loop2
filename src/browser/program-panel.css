@@ -143,7 +143,7 @@
  * row, the switch of the plan and the lists. The section lies in
  * the program's block, so it takes the heading of a section and no card of its own (D-499). The lists
  * take the look of the rows above (`trip-list`, `trip-entry`), and „Zabierz” and „Wynieś” are group
- * headings (styles.css). An icon takes the colour of the text beside it (D-43), so none is set here.
+ * headings (styles.css).
  */
 .trip-plan {
   border-top: var(--frame-width) solid var(--divider);
@@ -1059,10 +1059,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-}
-
-.rule-panel-action-row > .icon-mask {
-  flex: none;
 }
 
 .rule-panel-action-row > .button {

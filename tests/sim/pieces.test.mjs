@@ -349,7 +349,6 @@ const AXE = {
   name: "siekiera",
   plural: { few: "siekiery", many: "siekier" },
   icon: "axe",
-  iconTitle: "Axe icon",
   revealedBy: { kind: "gathered", item: "stone" },
   keeping: "piece-by-piece",
   fits: "mainHand",

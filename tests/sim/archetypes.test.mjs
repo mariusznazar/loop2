@@ -26,11 +26,10 @@ test("the craftsman has no nature energy, so it has no spell and pays nothing fo
   assert.equal(ARCHETYPES.craftsman.hasNatureEnergy, false);
 });
 
-test("the craftsman's icon is the anvil of game-icons.net, with its title, not the hammer", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
+test("the craftsman's data name its own icon", () => {
+  // decision: D-27 "The icon of a thing, a creature, an archetype, a building or an action is the product's own coloured drawing in pixels on a grid of 16 × 16"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
-  assert.equal(ARCHETYPES.craftsman.icon, "anvil");
-  assert.equal(ARCHETYPES.craftsman.iconTitle, "Anvil icon");
+  assert.equal(ARCHETYPES.craftsman.icon, "craftsman");
 });
 
 test("the craftsman's predispositions are the fourteen skills of its work, and no spell", () => {
@@ -80,8 +79,7 @@ test("the cook is named „Kucharz”, stands in the sentences as „kucharz” 
 
 test("the cook's icon is the chef's toque of game-icons.net, with its title", () => {
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
-  assert.equal(ARCHETYPES.cook.icon, "chef-toque");
-  assert.equal(ARCHETYPES.cook.iconTitle, "Chef toque icon");
+  assert.equal(ARCHETYPES.cook.icon, "cook");
 });
 
 test("the cook's predispositions are the eight skills of survival and the cooking, with no spell and no striking of a fire", () => {

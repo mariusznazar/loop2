@@ -79,8 +79,7 @@ test("the iron pickaxe is a tool of extraction made of 4 ore, a stick and a rope
     instrumental: "żelaznym kilofem",
     genitive: "żelaznego kilofa",
     plural: { few: "żelazne kilofy", many: "żelaznych kilofów" },
-    icon: "war-pick",
-    iconTitle: "War pick icon",
+    icon: "iron-pickaxe",
     revealedBy: { kind: "furnaceLit" },
     keeping: "piece-by-piece",
     recipe: {
@@ -115,7 +114,6 @@ test("the breastplate is armour of its own, made of 6 ore and 2 wolf hides at a 
     genitive: "napierśnika",
     plural: { few: "napierśniki", many: "napierśników" },
     icon: "breastplate",
-    iconTitle: "Breastplate icon",
     revealedBy: { kind: "furnaceLit" },
     keeping: "piece-by-piece",
     recipe: {

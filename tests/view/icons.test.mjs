@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   ICON_CREDITS,
   ICON_SOURCE_COMMIT,
-  SEARCH_ICON,
+  INTERFACE_ICONS,
 } from "../../dist/browser/view/credits.js";
 import * as maps from "../../dist/browser/sim/data/map-defs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
@@ -94,57 +94,459 @@ test("the check passes an svg holding only the two allowed namespace declaration
   assert.deepEqual(violations(svg), []);
 });
 
-/** The one colour the icon shapes are drawn in, light on the grey revealed tile. */
-const LIGHT = "#f4f4f5";
-const ALLOWED_ATTRIBUTES = ["xmlns", "viewBox", "d", "fill"];
+// --- the two kinds of icon file: a sign from game-icons.net and the game's own drawing -----------
 
-test("every icon file is a light shape without a background: svg and path elements, allowed attributes only", () => {
-  assert.ok(files.length > 0, "no icon files found");
-  for (const name of files) {
-    const svg = readFileSync(ICONS + name, "utf8");
+/** The one colour of the signs from game-icons.net, which the view draws as masks. */
+const LIGHT = "#f4f4f5";
+const OWN_HEAD =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">';
+const GRID = 16;
+
+/**
+ * The pixels of an own drawing: 16 rows of 16 places, each a colour or null. Throws where the text is
+ * not an own drawing: the grid of 16 × 16 squares, one path for each colour made of rows of whole
+ * squares inside the grid, no square drawn twice and no colour in two paths.
+ */
+function gridOf(svg) {
+  const text = svg.trim();
+  assert.ok(text.startsWith(OWN_HEAD), "the head of an own drawing");
+  assert.ok(text.endsWith("</svg>"), "the end of an own drawing");
+  const body = text.slice(OWN_HEAD.length, -"</svg>".length);
+  const paths = [
+    ...body.matchAll(/<path fill="(#[0-9a-f]{6})" d="([^"]*)"\/>/g),
+  ];
+  assert.equal(
+    paths.map((path) => path[0]).join(""),
+    body,
+    "nothing stands beside the paths of an own drawing",
+  );
+  assert.ok(paths.length > 0, "an own drawing with no path");
+  const colours = paths.map((path) => path[1]);
+  assert.equal(new Set(colours).size, colours.length, "a colour in two paths");
+  const grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
+  for (const [, colour, d] of paths) {
+    const runs = [...d.matchAll(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g)];
+    assert.equal(
+      runs.map((run) => run[0]).join(""),
+      d,
+      "a shape that is no row of squares",
+    );
+    for (const [x, y, width, back] of runs.map((run) =>
+      run.slice(1).map(Number),
+    )) {
+      assert.equal(width, back, "a row of squares that does not close");
+      assert.ok(
+        width > 0 && x + width <= GRID && y < GRID,
+        "a square outside the grid",
+      );
+      for (let at = x; at < x + width; at += 1) {
+        assert.equal(grid[y][at], null, "a square drawn twice");
+        grid[y][at] = colour;
+      }
+    }
+  }
+  return grid;
+}
+
+const OWN_SAMPLE = `${OWN_HEAD}<path fill="#6b4121" d="M6 2h1v1h-1zM3 11h10v1h-10z"/><path fill="#17110d" d="M3 0h4v1h-4z"/></svg>\n`;
+
+test("the reading of an own drawing gives its squares and their colours", () => {
+  const grid = gridOf(OWN_SAMPLE);
+  assert.deepEqual(grid[0].slice(2, 8), [
+    null,
+    "#17110d",
+    "#17110d",
+    "#17110d",
+    "#17110d",
+    null,
+  ]);
+  assert.equal(grid[2][6], "#6b4121");
+  assert.equal(grid.flat().filter((square) => square !== null).length, 15);
+});
+
+for (const [form, broken] of Object.entries({
+  "another grid": OWN_SAMPLE.replace("0 0 16 16", "0 0 32 32"),
+  "a curve": OWN_SAMPLE.replace("M3 0h4v1h-4z", "M3 0c1 1 2 2 3 3z"),
+  "a square cut in half": OWN_SAMPLE.replace("M6 2h1", "M6.5 2h1"),
+  "a square outside the grid": OWN_SAMPLE.replace(
+    "M3 11h10v1h-10z",
+    "M8 11h10v1h-10z",
+  ),
+  "a square drawn twice": OWN_SAMPLE.replace("M3 0h4v1h-4z", "M3 11h4v1h-4z"),
+  "a colour with no value written": OWN_SAMPLE.replace(
+    "#17110d",
+    "currentColor",
+  ),
+  "another element": OWN_SAMPLE.replace("</svg>", "<circle r='1'/></svg>"),
+}))
+  test(`the reading of an own drawing refuses ${form}`, () => {
+    assert.throws(() => gridOf(broken), assert.AssertionError);
+  });
+
+/** The signs of the interface, the only files from game-icons.net. */
+const SIGNS = ["character", "magnifying-glass", "padlock"];
+const stems = files.map((name) => name.replace(/\.svg$/, ""));
+const svgOf = (stem) => readFileSync(`${ICONS}${stem}.svg`, "utf8");
+
+test("every icon file but the three signs of the interface is an own drawing on the grid of 16 × 16 squares, in the colours written in it", () => {
+  // decision: D-27 "The icon of a thing, a creature, an archetype, a building or an action is the product's own coloured drawing in pixels on a grid of 16 × 16"
+  const own = stems.filter((stem) => !SIGNS.includes(stem));
+  assert.ok(own.length > 0, "no own drawing found");
+  for (const stem of own)
+    assert.doesNotThrow(() => gridOf(svgOf(stem)), `${stem}.svg`);
+});
+
+test("each of the three signs of the interface is a light shape without a background: svg and path elements, allowed attributes only", () => {
+  const allowed = ["xmlns", "viewBox", "d", "fill"];
+  for (const stem of SIGNS) {
+    const svg = svgOf(stem);
     const elements = new Set(
       [...svg.matchAll(/<([A-Za-z][\w:-]*)/g)].map((match) => match[1]),
     );
-    assert.deepEqual([...elements].sort(), ["path", "svg"], name);
-    for (const match of svg.matchAll(/\s([A-Za-z][\w:-]*)\s*=/g)) {
-      assert.ok(
-        ALLOWED_ATTRIBUTES.includes(match[1]),
-        `${name}: attribute ${match[1]}`,
-      );
-    }
-    assert.doesNotMatch(svg, /d="M0 0h512v512H0z"/, `${name}: background path`);
+    assert.deepEqual([...elements].sort(), ["path", "svg"], stem);
+    for (const match of svg.matchAll(/\s([A-Za-z][\w:-]*)\s*=/g))
+      assert.ok(allowed.includes(match[1]), `${stem}: attribute ${match[1]}`);
+    assert.doesNotMatch(svg, /d="M0 0h512v512H0z"/, `${stem}: background path`);
     const paths = [...svg.matchAll(/<path\b([^>]*)>/g)];
-    assert.ok(paths.length > 0, name);
+    assert.ok(paths.length > 0, stem);
     for (const path of paths)
       assert.match(
         path[1],
         new RegExp(`\\sfill="${LIGHT}"`),
-        `${name}: a path not filled ${LIGHT}`,
+        `${stem}: a path not filled ${LIGHT}`,
       );
   }
 });
 
-const CHANGES = "zmienione (bez tła, jasny kolor)";
+// --- what the icons of the game mean ----------------------------------------------------------------
 
 /**
- * How each icon file differs from its source. The files copied from the source repository had a
- * black background removed and the shape drawn light; `wood-pile.svg` was taken from its page as
- * the download with no background, so only its colour was changed; `hatchet.svg`, `trash-can.svg` and
- * `knapsack.svg` the same way.
+ * Every meaning of an icon in the game: what it stands for and the file it takes. An item that lies on
+ * a map takes its icon from its resource row, so the two are one meaning (D-444).
  */
-const CHANGES_OF = {
-  "wood-pile": "zmienione (zmieniony kolor)",
-  hatchet: "zmienione (zmieniony kolor)",
-  pickaxe: "zmienione (bez tła, jasny kolor, bez skały)",
-  "trash-can": "zmienione (zmieniony kolor)",
-  knapsack: "zmienione (zmieniony kolor)",
-};
-const changesOf = (icon) => CHANGES_OF[icon] ?? CHANGES;
+const MEANINGS = [
+  ...Object.entries(ITEMS).map(([id, item]) => [`item ${id}`, item.icon]),
+  ["campfire", CAMPFIRE.icon],
+  ["extinguished campfire", CAMPFIRE.extinguished.icon],
+  ["furnace", FURNACE.icon],
+  ...Object.entries(ACTIONS).map(([id, action]) => [
+    `action ${id}`,
+    action.icon,
+  ]),
+  ...Object.entries(CREATURES).map(([id, creature]) => [
+    `creature ${id}`,
+    creature.icon,
+  ]),
+  ...Object.entries(ARCHETYPES).map(([id, archetype]) => [
+    `archetype ${id}`,
+    archetype.icon,
+  ]),
+  ...INTERFACE_ICONS.map((sign) => [`sign ${sign.icon}`, sign.icon]),
+];
 
-test("each icon credit says how the file differs from its source, those taken with no background by their colour alone", () => {
-  for (const [icon, credit] of Object.entries(ICON_CREDITS))
-    assert.equal(credit.changes, changesOf(icon), icon);
+/** The meanings that may share one picture, each group with its reason (D-1060). */
+const ALLOWED_REPEATS = [
+  {
+    meanings: [
+      "action walkTo",
+      "action walkToCampfire",
+      "action walkToFurnace",
+    ],
+    reason: "the same going, to another target",
+  },
+  {
+    meanings: ["action craft", "action craftCampfire"],
+    reason: "the same making, of another thing",
+  },
+  {
+    meanings: ["action lightItem", "action lightCampfire"],
+    reason: "the same lighting by a spell, of another thing",
+  },
+  {
+    meanings: [
+      "action flintItem",
+      "action flintCampfire",
+      "action lightFurnace",
+    ],
+    reason: "the same lighting with a flint, of another thing",
+  },
+  {
+    meanings: ["action feedCampfire", "action feedFurnace"],
+    reason: "the same adding of fuel, to another fire",
+  },
+];
+
+/** The drawings reserved for planned things, by name: the text grids beside the skill's list. */
+function reservedOf(markdown) {
+  const found = {};
+  for (const [, name, colours, rows] of markdown.matchAll(
+    /^### (.+)\r?\n\r?\nColours: (.+)\r?\n\r?\n```text\r?\n([\s\S]*?)\r?\n```/gm,
+  )) {
+    const palette = Object.fromEntries(
+      [...colours.matchAll(/`(.)` `(#[0-9a-f]{6})`/g)].map((match) => [
+        match[1],
+        match[2],
+      ]),
+    );
+    const lines = rows.split(/\r?\n/);
+    assert.equal(lines.length, GRID, `${name}: rows`);
+    found[name] = lines.map((line) => {
+      assert.equal(line.length, GRID, `${name}: ${line}`);
+      return [...line].map((place) => {
+        if (place === ".") return null;
+        assert.ok(place in palette, `${name}: ${place} has no colour`);
+        return palette[place];
+      });
+    });
+  }
+  return found;
+}
+
+const RESERVED = reservedOf(
+  readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../.claude/skills/loop2-scene-art/reserved_icons.md",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  ),
+);
+
+/**
+ * The groups of meanings that share one picture and stand in no allowed group, each as the sorted
+ * names of its meanings. `pictures` holds pairs of a meaning and what its picture is made of.
+ */
+function repeatsBeyond(pictures, allowed) {
+  const byPicture = new Map();
+  for (const [meaning, picture] of pictures) {
+    const key = JSON.stringify(picture);
+    byPicture.set(key, [...(byPicture.get(key) ?? []), meaning]);
+  }
+  return [...byPicture.values()]
+    .filter(
+      (group) =>
+        group.length > 1 &&
+        !allowed.some(({ meanings }) =>
+          group.every((meaning) => meanings.includes(meaning)),
+        ),
+    )
+    .map((group) => group.sort());
+}
+
+/** What an icon file draws: its squares, or, for a sign of the interface, its text. */
+const pictureOf = (stem) =>
+  SIGNS.includes(stem) ? svgOf(stem) : gridOf(svgOf(stem));
+const reservedPictures = Object.entries(RESERVED).map(([name, grid]) => [
+  `reserved: ${name}`,
+  grid,
+]);
+
+test("one picture has one meaning: no two things the game shows share a drawing beyond the allowed list, and none takes a drawing reserved for a planned thing", () => {
+  // decision: D-1060 "One picture has one meaning"
+  assert.deepEqual(
+    repeatsBeyond(
+      [
+        ...MEANINGS.map(([meaning, stem]) => [meaning, pictureOf(stem)]),
+        ...reservedPictures,
+      ],
+      ALLOWED_REPEATS,
+    ),
+    [],
+  );
 });
+
+test("each allowed repeat has its reason and names meanings that do share one picture", () => {
+  // decision: D-1060 "One picture has one meaning"
+  const iconOf = Object.fromEntries(MEANINGS);
+  for (const { meanings, reason } of ALLOWED_REPEATS) {
+    assert.ok(reason.length > 0, meanings.join(", "));
+    assert.ok(meanings.length > 1, meanings.join(", "));
+    const icons = meanings.map((meaning) => {
+      assert.ok(iconOf[meaning], `${meaning} is in the data`);
+      return iconOf[meaning];
+    });
+    assert.equal(new Set(icons).size, 1, meanings.join(", "));
+  }
+});
+
+test("the reserved drawings are those of the two carcasses, of meat and of dried meat, none of them among the icon files", () => {
+  assert.deepEqual(Object.keys(RESERVED), [
+    "The carcass of the wolf",
+    "The carcass of the bear",
+    "Meat",
+    "Dried meat",
+  ]);
+  for (const stem of ["wolf-carcass", "bear-carcass", "meat", "dried-meat"])
+    assert.ok(!stems.includes(stem), stem);
+});
+
+test("control: the comparison names a drawing under another file name, a reserved one and a group larger than its allowed one", () => {
+  const stick = gridOf(svgOf(ITEMS.stick.icon));
+  assert.deepEqual(
+    repeatsBeyond(
+      [
+        ["item stick", stick],
+        ["item staff", structuredClone(stick)],
+        ["item steak", structuredClone(RESERVED.Meat)],
+        ...reservedPictures,
+      ],
+      ALLOWED_REPEATS,
+    ),
+    [
+      ["item staff", "item stick"],
+      ["item steak", "reserved: Meat"],
+    ],
+  );
+  const allowed = [{ meanings: ["a", "b"], reason: "one act" }];
+  const shared = (...names) => names.map((name) => [name, stick]);
+  assert.deepEqual(repeatsBeyond(shared("a", "b"), allowed), []);
+  assert.deepEqual(repeatsBeyond(shared("a", "b", "c"), allowed), [
+    ["a", "b", "c"],
+  ]);
+});
+
+test("each icon the data and the interface name exists as a file, and each file is named by one of them", () => {
+  // decision: D-27 "The game's icons are SVG files, kept in `assets/icons/` outside the directory the account and save server serves"
+  const named = [...new Set(MEANINGS.map(([, icon]) => icon))];
+  assert.deepEqual(named.sort(), [...stems].sort());
+});
+
+/** The kind of plate of each action, by the table of the kinds; written by hand, not read from the data. */
+const PLATE_OF = {
+  move: [
+    "explore",
+    "wander",
+    "walkTo",
+    "walkToCampfire",
+    "walkToFurnace",
+    "gather",
+    "patrol",
+    "chip",
+    "split",
+    "drop",
+  ],
+  crafting: ["craftCampfire", "craft", "repair", "sharpen", "patch", "reforge"],
+  fire: [
+    "lightCampfire",
+    "lightItem",
+    "flintCampfire",
+    "flintItem",
+    "lanternCampfire",
+    "feedCampfire",
+    "lightFurnace",
+    "feedFurnace",
+    "rekindleFurnace",
+    "dismantleCampfire",
+    "eat",
+    "cookDish",
+    "cookPot",
+  ],
+  combat: [
+    "strike",
+    "throwWeapon",
+    "kick",
+    "kickPaw",
+    "dodge",
+    "pressure",
+    "tend",
+    "equip",
+  ],
+  spells: [
+    "spark",
+    "gust",
+    "gale",
+    "ember",
+    "frost",
+    "wrap",
+    "sense",
+    "summon",
+    "renew",
+    "greatRenewal",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
+  ],
+};
+
+test("each action stands on the plate of its kind, and no action is left without one", () => {
+  // decision: D-291 "The icon of an action stands on a plate in the colour of the kind of the action"
+  // decision: D-40 "The five backgrounds of the plates mean the kind of an action"
+  const kinds = Object.fromEntries(
+    Object.entries(PLATE_OF).flatMap(([plate, ids]) =>
+      ids.map((id) => [id, plate]),
+    ),
+  );
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(ACTIONS).map(([id, action]) => [id, action.plate]),
+    ),
+    kinds,
+  );
+});
+
+test("each plate the data name has its colour in the tokens and its class in the stylesheet", () => {
+  const read = (path) =>
+    readFileSync(
+      fileURLToPath(new URL(`../../src/browser/${path}`, import.meta.url)),
+      "utf8",
+    );
+  const [tokens, styles] = [read("tokens.css"), read("styles.css")];
+  for (const plate of Object.keys(PLATE_OF)) {
+    assert.match(tokens, new RegExp(`--plate-${plate}: #[0-9a-f]{6};`), plate);
+    assert.match(
+      styles,
+      new RegExp(
+        `\\.plate-${plate} \\{\\s*--plate-fill: var\\(--plate-${plate}\\);\\s*\\}`,
+      ),
+      plate,
+    );
+  }
+});
+
+/** The grey of a colour: the lightness l = 48 + 0.4 × (0.3 R + 0.59 G + 0.11 B), and (l + 5, l, l − 6). */
+const GREY_SAMPLES = {
+  "#000000": [53, 48, 42],
+  "#ffffff": [155, 150, 144],
+  "#ff0000": [83.6, 78.6, 72.6],
+  "#00ff00": [113.18, 108.18, 102.18],
+  "#0000ff": [64.22, 59.22, 53.22],
+};
+
+for (const page of ["index.html", "kitchen-sink/index.html"])
+  test(`the filter of ${page} greys the drawing of an unavailable action to the darker grey of its lightness`, () => {
+    // decision: D-291 "Where an action is unavailable, its drawing and its plate are both grey"
+    const html = readFileSync(
+      fileURLToPath(new URL(`../../src/browser/${page}`, import.meta.url)),
+      "utf8",
+    );
+    const filter =
+      /<filter id="icon-grey" color-interpolation-filters="sRGB">\s*<feColorMatrix\s+values="([^"]+)"\s*\/>\s*<\/filter>/.exec(
+        html,
+      );
+    assert.ok(filter, "the filter stands in the page");
+    const matrix = filter[1].trim().split(/\s+/).map(Number);
+    assert.equal(matrix.length, 20);
+    assert.deepEqual(matrix.slice(15), [0, 0, 0, 1, 0], "the shape stays");
+    for (const [colour, grey] of Object.entries(GREY_SAMPLES)) {
+      const channels = [1, 3, 5].map(
+        (at) => Number.parseInt(colour.slice(at, at + 2), 16) / 255,
+      );
+      const input = [...channels, 1, 1];
+      grey.forEach((expected, row) => {
+        const value = input.reduce(
+          (sum, channel, column) => sum + channel * matrix[row * 5 + column],
+          0,
+        );
+        assert.ok(
+          Math.abs(value * 255 - expected) < 0.5,
+          `${colour}, channel ${row}: ${value * 255} for ${expected}`,
+        );
+      });
+    }
+  });
 
 // --- the folded credits: a React section, read as markup, which needs no document ---------------
 
@@ -158,623 +560,15 @@ const textOfMarkup = (markup) => markup.replace(/<[^>]*>/g, "");
 const itemsOf = (markup) =>
   [...markup.matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]);
 
-/** The links of one credit: their attribute text and their text. */
-const linksOf = (item) =>
-  [...item.matchAll(/<a ([^>]*)>(.*?)<\/a>/g)].map((match) => ({
-    attributes: match[1],
-    text: match[2],
-  }));
-
-/** Each icon's title as its page on game-icons.net gives it (environment facts game-icons-*-title). */
-const TITLES = {
-  "wood-stick": "Wood stick icon",
-  "berry-bush": "Berry bush icon",
-  fern: "Fern icon",
-  flax: "Flax icon",
-  campfire: "Campfire icon",
-  furnace: "Furnace icon",
-  broadsword: "Broadsword icon",
-  breastplate: "Breastplate icon",
-  "war-pick": "War pick icon",
-  binoculars: "Binoculars icon",
-  hiking: "Hiking icon",
-  "direction-sign": "Direction sign icon",
-  grab: "Grab icon",
-  "claw-hammer": "Claw hammer icon",
-  "match-tip": "Match tip icon",
-  logging: "Logging icon",
-  meal: "Meal icon",
-  "deadly-strike": "Deadly strike icon",
-  "boot-kick": "Boot kick icon",
-  dodge: "Dodge icon",
-  "wood-pile": "Wood Pile icon",
-  "wolf-head": "Wolf head icon",
-  "bear-head": "Bear head icon",
-  "bandage-roll": "Bandage roll icon",
-  "first-aid-kit": "First aid kit icon",
-  cultist: "Cultist icon",
-  anvil: "Anvil icon",
-  "chef-toque": "Chef toque icon",
-  "magnifying-glass": "Magnifying glass icon",
-  padlock: "Padlock icon",
-  gloves: "Gloves icon",
-  rock: "Rock icon",
-  "rope-coil": "Rope coil icon",
-  "wood-club": "Wood club icon",
-  "fox-head": "Fox head icon",
-  "auto-repair": "Auto repair icon",
-  "heat-haze": "Heat haze icon",
-  "spark-spirit": "Spark spirit icon",
-  "wind-slap": "Wind slap icon",
-  whirlwind: "Whirlwind icon",
-  "burning-embers": "Burning embers icon",
-  "frozen-orb": "Frozen orb icon",
-  "radar-sweep": "Radar sweep icon",
-  "glowing-hands": "Glowing hands icon",
-  "berries-bowl": "Berries bowl icon",
-  mushrooms: "Mushrooms icon",
-  log: "Log icon",
-  "primitive-torch": "Primitive torch icon",
-  "herbs-bundle": "Herbs bundle icon",
-  "arm-bandage": "Arm bandage icon",
-  "animal-hide": "Animal hide icon",
-  "saber-tooth": "Saber tooth icon",
-  paw: "Paw icon",
-  "plain-dagger": "Plain dagger icon",
-  "stone-spear": "Stone spear icon",
-  "bone-knife": "Bone knife icon",
-  "winter-hat": "Winter hat icon",
-  poncho: "Poncho icon",
-  trousers: "Trousers icon",
-  "leather-vest": "Leather vest icon",
-  "fur-shirt": "Fur shirt icon",
-  "tribal-shield": "Tribal shield icon",
-  hatchet: "Hatchet icon",
-  "trash-can": "Trash can icon",
-  knapsack: "Knapsack icon",
-  "flint-spark": "Flint spark icon",
-  "lantern-flame": "Lantern flame icon",
-  sparkles: "Sparkles icon",
-  "stone-wheel": "Stone wheel icon",
-  ore: "Ore icon",
-  pickaxe: "Mining icon",
-  "sewing-needle": "Sewing needle icon",
-  crowbar: "Crowbar icon",
-  "foot-trip": "Foot trip icon",
-  "anvil-impact": "Anvil impact icon",
-  "thrown-knife": "Thrown knife icon",
-  magnet: "Magnet icon",
-  "candle-flame": "Candle flame icon",
-  "flaming-arrow": "Flaming arrow icon",
-  "ice-spear": "Ice spear icon",
-  sun: "Sun icon",
-  "edge-crack": "Edge crack icon",
-  character: "Character icon",
-  "camp-cooking-pot": "Camp cooking pot icon",
-  cauldron: "Cauldron icon",
-  "teapot-leaves": "Teapot leaves icon",
-};
-
-/** The icon files that are the product's own drawings, which take no credit (D-27). */
-const OWN_DRAWINGS = ["split-rock", "whetstone"];
-
-/**
- * The icons of the items, one line each, the first lines of the section: the resources', the rope's
- * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, then
- * those of the dried berry, the mushroom, the two dishes of the cook, the log, the torch, the herb and
- * the poultice, then the loot of the beaten creatures, the four weapons, the five pieces of
- * clothing, the shield, the breastplate, the hatchet, the flint and the lantern, and last the item of
- * „Plecy”, in the order of the data (items.ts).
- * The mushroom and the herb are resources, so they take their words from their resource row.
- */
-const ITEM_ICONS = [
-  { name: "patyk", icon: "wood-stick" },
-  { name: "jagoda", icon: "berry-bush" },
-  { name: "mech", icon: "fern" },
-  { name: "włókno", icon: "flax" },
-  { name: "kamień", icon: "rock" },
-  { name: "sznur", icon: "rope-coil" },
-  { name: "tłuk", icon: "wood-club" },
-  { name: "opatrunek", icon: "first-aid-kit" },
-  { name: "suszona jagoda", icon: "berries-bowl" },
-  { name: "grzyb", icon: "mushrooms" },
-  { name: "zupa jagodowa", icon: "cauldron" },
-  { name: "gorący wywar z mchu", icon: "teapot-leaves" },
-  { name: "szczapa", icon: "log" },
-  { name: "pochodnia", icon: "primitive-torch" },
-  { name: "zioło", icon: "herbs-bundle" },
-  { name: "okład z ziół", icon: "arm-bandage" },
-  { name: "skóra wilka", icon: "animal-hide" },
-  { name: "kieł wilka", icon: "saber-tooth" },
-  { name: "futro niedźwiedzia", icon: "paw" },
-  { name: "kamienny nóż", icon: "plain-dagger" },
-  { name: "włócznia", icon: "stone-spear" },
-  { name: "nóż z kła", icon: "bone-knife" },
-  { name: "miecz", icon: "broadsword" },
-  { name: "czapka z włókna", icon: "winter-hat" },
-  { name: "kaftan z włókna", icon: "poncho" },
-  { name: "nogawice z włókna", icon: "trousers" },
-  { name: "kaftan ze skóry", icon: "leather-vest" },
-  { name: "kaftan z futra", icon: "fur-shirt" },
-  { name: "tarcza ze skóry", icon: "tribal-shield" },
-  { name: "napierśnik", icon: "breastplate" },
-  { name: "toporek", icon: "hatchet" },
-  { name: "krzesiwo", icon: "flint-spark" },
-  { name: "latarenka", icon: "lantern-flame" },
-  { name: "ruda", icon: "ore" },
-  { name: "kilof", icon: "pickaxe" },
-  { name: "żelazny kilof", icon: "war-pick" },
-  { name: "nosidło ze skóry", icon: "knapsack" },
-];
-
-/** Where the lines of the section after the items' stand: the two campfires', the furnace's and the actions'. */
-const CAMPFIRE_AT = ITEM_ICONS.length;
-const ACTIONS_AT = CAMPFIRE_AT + 3;
-
-/**
- * The icons of the actions, one line each in the section, after the furnace's: named by the actions
- * that show the icon, in the order of the data (actions.ts); „Ucisk” and „Opatrz” bring the roll of
- * bandage, and „Wytwórz” and „Przekuj” join „Wytwórz — ognisko”, whose icon they share, as the
- * other actions at the furnace join the ones at the campfire.
- */
-const ACTION_ICONS = [
-  { name: "Eksploruj", icon: "binoculars" },
-  { name: "Wędruj", icon: "hiking" },
-  { name: "Idź, Idź — ognisko, Idź — piec", icon: "direction-sign" },
-  { name: "Zbierz, Obchód", icon: "grab" },
-  { name: "Odłup", icon: "edge-crack" },
-  { name: "Wyrzuć", icon: "trash-can" },
-  { name: "Wytwórz — ognisko, Wytwórz, Przekuj", icon: "claw-hammer" },
-  { name: "Zapal — ognisko, Zapal, Rozdmuchaj — piec", icon: "match-tip" },
-  { name: "Skrzesaj — ognisko, Skrzesaj, Rozpal — piec", icon: "sparkles" },
-  { name: "Rozpal latarenką — ognisko", icon: "lantern-flame" },
-  { name: "Zasil, Dołóż do pieca", icon: "logging" },
-  { name: "Rozbierz — ognisko", icon: "crowbar" },
-  { name: "Zjedz", icon: "meal" },
-  { name: "Ugotuj, Ugotuj garnek", icon: "camp-cooking-pot" },
-  { name: "Uderz", icon: "deadly-strike" },
-  { name: "Rzuć", icon: "thrown-knife" },
-  { name: "Kopnij", icon: "boot-kick" },
-  { name: "Kopnij w łapę", icon: "foot-trip" },
-  { name: "Odskocz", icon: "dodge" },
-  { name: "Iskra", icon: "spark-spirit" },
-  { name: "Podmuch", icon: "wind-slap" },
-  { name: "Zawierucha", icon: "whirlwind" },
-  { name: "Żar", icon: "burning-embers" },
-  { name: "Szron", icon: "frozen-orb" },
-  { name: "Ucisk, Opatrz", icon: "bandage-roll" },
-  { name: "Załóż", icon: "gloves" },
-  { name: "Napraw", icon: "auto-repair" },
-  { name: "Naostrz", icon: "stone-wheel" },
-  { name: "Załataj", icon: "sewing-needle" },
-  { name: "Otul", icon: "heat-haze" },
-  { name: "Wyczuj", icon: "radar-sweep" },
-  { name: "Przywołaj", icon: "magnet" },
-  { name: "Odnów", icon: "glowing-hands" },
-  { name: "Wielka odnowa", icon: "anvil-impact" },
-  { name: "Zaklnij płomykiem", icon: "candle-flame" },
-  { name: "Zaklnij żarem", icon: "flaming-arrow" },
-  { name: "Zaklnij szronem", icon: "ice-spear" },
-  { name: "Zaklnij ciepłem", icon: "sun" },
-];
-
-/** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, the bear's, then the fox's (creatures.ts). */
-const CREATURE_ICONS = [
-  { name: "wilk", icon: "wolf-head" },
-  { name: "niedźwiedź", icon: "bear-head" },
-  { name: "lis", icon: "fox-head" },
-];
-
-/** The icon of the archetypes, one line after the creatures' (archetypes.ts). */
-const ARCHETYPE_ICONS = [
-  { name: "Mag żywiołów", icon: "cultist" },
-  { name: "Kucharz", icon: "chef-toque" },
-  { name: "Rzemieślnik", icon: "anvil" },
-];
-
-/**
- * The icons of the interface, which stand for no thing of the game's data, one line each after the
- * archetypes': the magnifying glass of the search fields of the catalog of maps and of a pick of a
- * thing, the padlock of a map not open yet on the strip of its region (D-149), and the bust of a map
- * with somebody not met (D-331).
- */
-const INTERFACE_ICONS = [
-  { name: "szukanie mapy, zasobu albo rzeczy", icon: "magnifying-glass" },
-  { name: "kłódka mapy", icon: "padlock" },
-  { name: "znak, że ktoś jest na mapie", icon: "character" },
-];
-
-/**
- * Every icon the section credits, in its order: the items, the campfire, the extinguished campfire, the
- * furnace, the actions, the creatures, the archetypes, then the icons of the interface.
- */
-const NAMED = [
-  ...ITEM_ICONS,
-  CAMPFIRE,
-  CAMPFIRE.extinguished,
-  FURNACE,
-  ...ACTION_ICONS,
-  ...CREATURE_ICONS,
-  ...ARCHETYPE_ICONS,
-  ...INTERFACE_ICONS,
-];
-
-test("the section credits the campfire's icon, by Lorc, after the five items' icons", () => {
-  const items = itemsOf(sectionMarkup());
-  assert.equal(items.length, NAMED.length);
-  assert.equal(
-    textOfMarkup(items[CAMPFIRE_AT]),
-    "ognisko: „Campfire icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[CAMPFIRE_AT])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/campfire\.html"/,
-  );
-});
-
-test("the section credits the extinguished campfire's icon, by Delapouite, right after the campfire's", () => {
-  const items = itemsOf(sectionMarkup());
-  assert.equal(
-    textOfMarkup(items[CAMPFIRE_AT + 1]),
-    "ognisko wygasłe: „Wood Pile icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (zmieniony kolor)",
-  );
-  assert.match(
-    linksOf(items[CAMPFIRE_AT + 1])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/wood-pile\.html"/,
-  );
-});
-
-test("the section credits the furnace's icon, by Delapouite, right after the extinguished campfire's", () => {
-  const items = itemsOf(sectionMarkup());
-  assert.equal(
-    textOfMarkup(items[CAMPFIRE_AT + 2]),
-    "piec: „Furnace icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[CAMPFIRE_AT + 2])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/furnace\.html"/,
-  );
-});
-
-test("the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  const items = itemsOf(sectionMarkup());
-  const bandageAt = ITEM_ICONS.findIndex(
-    (item) => item.icon === "first-aid-kit",
-  );
-  assert.equal(bandageAt, 7);
-  assert.equal(
-    textOfMarkup(items[bandageAt]),
-    "opatrunek: „First aid kit icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[bandageAt])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/first-aid-kit\.html"/,
-  );
-});
-
-test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Szron”", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  const items = itemsOf(sectionMarkup());
-  const at =
-    ACTIONS_AT + ACTION_ICONS.findIndex((a) => a.name === "Ucisk, Opatrz");
-  assert.equal(
-    textOfMarkup(items[at]),
-    "Ucisk, Opatrz: „Bandage roll icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/bandage-roll\.html"/,
-  );
-  assert.match(textOfMarkup(items[at - 1]), /^Szron: /);
-  assert.equal(
-    items.filter((item) => item.includes("bandage-roll.html")).length,
-    1,
-  );
-});
-
-test("the bandage's data names the icon file first-aid-kit.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  assert.equal(ITEMS.bandage.icon, "first-aid-kit");
-  assert.equal(ITEMS.bandage.iconTitle, "First aid kit icon");
-  assert.ok(existsSync(`${ICONS}first-aid-kit.svg`));
-});
-
-test("the icons of ore and pickaxe are credited with their author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  assert.deepEqual(ICON_CREDITS.ore, {
-    author: "Faithtoken",
-    sourceUrl: "https://game-icons.net/1x1/faithtoken/ore.html",
-    changes: CHANGES,
-  });
-  assert.deepEqual(ICON_CREDITS.pickaxe, {
-    author: "Lorc",
-    sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
-    changes: CHANGES_OF.pickaxe,
-  });
-});
-
-test("the icon of Odłup is credited with its author, their page on game-icons.net and their change", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  assert.deepEqual(ICON_CREDITS["edge-crack"], {
-    author: "Lorc",
-    sourceUrl: "https://game-icons.net/1x1/lorc/edge-crack.html",
-    changes: CHANGES,
-  });
-});
-
-test("the actions Odłup and Rozłup name their own icons with their titles, and the files exist", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  assert.equal(ACTIONS.chip.icon, "edge-crack");
-  assert.equal(ACTIONS.chip.iconTitle, "Edge crack icon");
-  assert.equal(ACTIONS.split.icon, "split-rock");
-  assert.equal(ACTIONS.split.iconTitle, null);
-  for (const icon of ["edge-crack", "split-rock"])
-    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
-});
-
-test("the data names the icons of ore, pickaxe and whetstone, the titles of the first two, and their files exist", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  assert.equal(ITEMS.ore.icon, "ore");
-  assert.equal(ITEMS.ore.iconTitle, "Ore icon");
-  assert.equal(ITEMS.pickaxe.icon, "pickaxe");
-  assert.equal(ITEMS.pickaxe.iconTitle, "Mining icon");
-  assert.equal(ITEMS.whetstone.icon, "whetstone");
-  assert.equal(ITEMS.whetstone.iconTitle, null);
-  for (const icon of ["ore", "pickaxe", "whetstone"])
-    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
-});
-
-test("the section credits the actions' icons after the campfires' and the furnace's, one line each, in the order of the data", () => {
-  const items = itemsOf(sectionMarkup());
-  assert.deepEqual(
-    items
-      .slice(ACTIONS_AT, ACTIONS_AT + ACTION_ICONS.length)
-      .map((item) => textOfMarkup(item).split(":")[0]),
-    ACTION_ICONS.map((action) => action.name),
-  );
-});
-
-test("the section credits the wolf's icon, by Lorc, after the actions' icons and before the bear's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  const items = itemsOf(sectionMarkup());
-  const at = ACTIONS_AT + ACTION_ICONS.length;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "wilk: „Wolf head icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/wolf-head\.html"/,
-  );
-  assert.match(textOfMarkup(items[at + 1]), /^niedźwiedź: /);
-});
-
-test("the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  const items = itemsOf(sectionMarkup());
-  const at = ACTIONS_AT + ACTION_ICONS.length + 1;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "niedźwiedź: „Bear head icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/bear-head\.html"/,
-  );
-  assert.match(textOfMarkup(items[at + 1]), /^lis: /);
-});
-
-test("the section credits the fox's icon, by Lorc, after the bear's and before the archetype's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
-  const items = itemsOf(sectionMarkup());
-  const at = ACTIONS_AT + ACTION_ICONS.length + 2;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "lis: „Fox head icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/fox-head\.html"/,
-  );
-  assert.match(textOfMarkup(items[at + 1]), /^Mag żywiołów: /);
-});
-
-test("the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
-  assert.equal(CREATURES.fox.icon, "fox-head");
-  assert.equal(CREATURES.fox.iconTitle, "Fox head icon");
-  assert.ok(existsSync(`${ICONS}fox-head.svg`));
-});
-
-test("the section credits the archetypes' icons, the mage's cultist, the cook's chef toque and the craftsman's anvil, after the creatures' and before the icons of the interface", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
-  const items = itemsOf(sectionMarkup());
-  const at = ACTIONS_AT + ACTION_ICONS.length + CREATURE_ICONS.length;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "Mag żywiołów: „Cultist icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/cultist\.html"/,
-  );
-  assert.equal(
-    textOfMarkup(items[at + 1]),
-    "Kucharz: „Chef toque icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at + 1])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/chef-toque\.html"/,
-  );
-  assert.equal(
-    textOfMarkup(items[at + 2]),
-    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at + 2])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/anvil\.html"/,
-  );
-  assert.match(
-    textOfMarkup(items[at + 3]),
-    /^szukanie mapy, zasobu albo rzeczy: /,
-  );
-});
-
-test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  const items = itemsOf(sectionMarkup());
-  const at =
-    ACTIONS_AT +
-    ACTION_ICONS.length +
-    CREATURE_ICONS.length +
-    ARCHETYPE_ICONS.length;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "szukanie mapy, zasobu albo rzeczy: „Magnifying glass icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
-  );
-  assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
-  assert.equal(items.length, at + 3);
-});
-
-test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
-  const items = itemsOf(sectionMarkup());
-  const at =
-    ACTIONS_AT +
-    ACTION_ICONS.length +
-    CREATURE_ICONS.length +
-    ARCHETYPE_ICONS.length +
-    1;
-  assert.equal(
-    textOfMarkup(items[at]),
-    "kłódka mapy: „Padlock icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
-  );
-  assert.match(
-    linksOf(items[at])[0].attributes,
-    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/padlock\.html"/,
-  );
-});
-
-test("the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
-  assert.equal(ICON_CREDITS.padlock?.author, "Lorc");
-  assert.equal(TITLES.padlock, "Padlock icon");
-  assert.ok(INTERFACE_ICONS.some((named) => named.icon === "padlock"));
-  assert.ok(existsSync(`${ICONS}padlock.svg`));
-});
-
-test("the search field's icon names the file magnifying-glass.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  assert.equal(SEARCH_ICON.icon, "magnifying-glass");
-  assert.equal(SEARCH_ICON.iconTitle, "Magnifying glass icon");
-  assert.ok(existsSync(`${ICONS}magnifying-glass.svg`));
-});
-
-test("the craftsman's data names the icon file anvil.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
-  assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
-  assert.equal(ARCHETYPES.craftsman.icon, "anvil");
-  assert.equal(ARCHETYPES.craftsman.iconTitle, "Anvil icon");
-  assert.ok(existsSync(`${ICONS}anvil.svg`));
-});
-
-test("the elemental mage's data names the icon file cultist.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
-  assert.equal(ARCHETYPES.elementalMage.icon, "cultist");
-  assert.equal(ARCHETYPES.elementalMage.iconTitle, "Cultist icon");
-  assert.ok(existsSync(`${ICONS}cultist.svg`));
-});
-
-test("the wolf's data names the icon file wolf-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
-  assert.equal(CREATURES.wolf.icon, "wolf-head");
-  assert.equal(CREATURES.wolf.iconTitle, "Wolf head icon");
-  assert.ok(existsSync(`${ICONS}wolf-head.svg`));
-});
-
-test("the bear's data names the icon file bear-head.svg and its title on game-icons.net, and the file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
-  assert.equal(CREATURES.bear.icon, "bear-head");
-  assert.equal(CREATURES.bear.iconTitle, "Bear head icon");
-  assert.ok(existsSync(`${ICONS}bear-head.svg`));
-});
-
-test("the campfire's data names the icon file campfire.svg and its title on game-icons.net", () => {
-  assert.equal(CAMPFIRE.icon, "campfire");
-  assert.equal(CAMPFIRE.iconTitle, "Campfire icon");
-});
-
-test("the extinguished campfire's data names the icon file wood-pile.svg and its title on game-icons.net", () => {
-  assert.equal(CAMPFIRE.extinguished.icon, "wood-pile");
-  assert.equal(CAMPFIRE.extinguished.iconTitle, "Wood Pile icon");
-});
-
-test("each icon the data names, the campfire's included, exists as a file", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  const names = NAMED.map((named) => named.icon);
-  assert.ok(names.includes(CAMPFIRE.icon));
-  for (const icon of names) assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
-});
-
-test("each action of the data names an icon and its title, and the icon file exists", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose, kept in `assets/icons/`"
-  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
-  for (const [id, action] of Object.entries(ACTIONS)) {
-    assert.ok(action.icon, `${id} names no icon`);
-    assert.equal(
-      action.iconTitle === null,
-      OWN_DRAWINGS.includes(action.icon),
-      `${id}: a title exactly where the icon is no own drawing`,
-    );
-    assert.ok(
-      existsSync(`${ICONS}${action.icon}.svg`),
-      `${id}: ${action.icon}`,
-    );
-  }
-});
-
-test("each icon file has a credit with an author and the source commit", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose"
+test("the section credits the three signs of the interface, the magnifying glass, the padlock and the bust, one line each, and no own drawing", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source, and an own drawing has no credit."
   assert.match(ICON_SOURCE_COMMIT, /^[0-9a-f]{40}$/);
-  for (const named of NAMED) {
-    const credit = ICON_CREDITS[named.icon];
-    assert.ok(credit, named.icon);
-    assert.ok(credit.author.length > 0, named.icon);
-    assert.match(credit.sourceUrl, /^https:\/\/game-icons\.net\//, named.icon);
-  }
-  for (const name of files) {
-    const stem = name.replace(/\.svg$/, "");
-    assert.equal(
-      stem in ICON_CREDITS,
-      !OWN_DRAWINGS.includes(stem),
-      `${name}: a credit exactly where the icon is no own drawing`,
-    );
-  }
-});
-
-test("the product's own drawings stand in the icon directory, and the section credits none of them", () => {
-  // decision: D-27 "The game's icons are SVG files, from game-icons.net or the product's own drawings that a human chose"
-  const markup = sectionMarkup();
-  for (const icon of OWN_DRAWINGS) {
-    assert.ok(existsSync(`${ICONS}${icon}.svg`), icon);
-    assert.equal(ICON_CREDITS[icon], undefined, icon);
-  }
-  // The whetstone and „Rozłup” show own drawings, so no line names either.
-  assert.doesNotMatch(markup, /<li>(osełka|Rozłup)\b/u);
+  assert.deepEqual(itemsOf(sectionMarkup()).map(textOfMarkup), [
+    "szukanie mapy, zasobu albo rzeczy: „Magnifying glass icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "kłódka mapy: „Padlock icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "znak, że ktoś jest na mapie: „Character icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  ]);
+  assert.deepEqual(Object.keys(ICON_CREDITS).sort(), SIGNS);
 });
 
 test("the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names", () => {
@@ -791,22 +585,6 @@ test("the section is the row of a folded collapser named Autorzy grafiki with it
   );
   assert.doesNotMatch(markup, /<details|<summary/, "no details element");
   assert.doesNotMatch(markup, /\son[a-z]+=|<script/i, "no script");
-  assert.equal(
-    itemsOf(markup).length,
-    NAMED.length,
-    "every credit stands in the markup while the section is folded",
-  );
-});
-
-test("each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit", () => {
-  const items = itemsOf(sectionMarkup());
-  assert.equal(items.length, NAMED.length);
-  NAMED.forEach((named, i) => {
-    assert.equal(
-      textOfMarkup(items[i]),
-      `${named.name}: „${TITLES[named.icon]}”, ${ICON_CREDITS[named.icon].author}, game-icons.net, CC BY 3.0, ${changesOf(named.icon)}`,
-    );
-  });
 });
 
 // --- where the pictures in assets/sprites come from: each file has its source, each pack that asks, its line --
@@ -1153,19 +931,24 @@ test("each pack with a file in assets/sprites whose licence asks for a credit ha
 });
 
 test("the section links each icon's page and the licence, each opening in a new tab without opener or referrer", () => {
-  const items = itemsOf(sectionMarkup()).slice(0, NAMED.length);
-  items.forEach((item, i) => {
-    const links = [...item.matchAll(/<a ([^>]*)>(.*?)<\/a>/g)];
-    assert.equal(links.length, 2, NAMED[i].icon);
-    assert.equal(
-      links[0][1],
-      `href="${ICON_CREDITS[NAMED[i].icon].sourceUrl}" target="_blank" rel="noopener noreferrer"`,
-    );
-    assert.equal(links[0][2], "game-icons.net");
-    assert.equal(
-      links[1][1],
-      'href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer"',
-    );
-    assert.equal(links[1][2], "CC BY 3.0");
-  });
+  const pages = [
+    "https://game-icons.net/1x1/lorc/magnifying-glass.html",
+    "https://game-icons.net/1x1/lorc/padlock.html",
+    "https://game-icons.net/1x1/delapouite/character.html",
+  ];
+  assert.deepEqual(
+    itemsOf(sectionMarkup()).map((item) =>
+      [...item.matchAll(/<a ([^>]*)>(.*?)<\/a>/g)].map((link) => link.slice(1)),
+    ),
+    pages.map((page) => [
+      [
+        `href="${page}" target="_blank" rel="noopener noreferrer"`,
+        "game-icons.net",
+      ],
+      [
+        'href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer"',
+        "CC BY 3.0",
+      ],
+    ]),
+  );
 });

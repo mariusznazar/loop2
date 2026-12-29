@@ -7,7 +7,6 @@
  * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
-import { ACTIONS } from "../sim/data/actions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
@@ -21,7 +20,7 @@ import type {
   GonePart,
   ProgramKind,
 } from "../sim/types.js";
-import { IconMask, ReactButton } from "./controls/react-button.js";
+import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import {
@@ -42,6 +41,8 @@ import {
 import { actionSentence, namesResource } from "./rule-sentence.js";
 import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { GameIcon } from "./controls/react-game-icon.js";
+import { actionLook } from "./icon-look.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {
@@ -316,7 +317,7 @@ export function ActionRow({
   return (
     <div className="rule-panel-action">
       <div className="rule-panel-action-row condition-row-place">
-        {gone ? null : <IconMask icon={ACTIONS[action.kind].icon} />}
+        {gone ? null : <GameIcon {...actionLook(action.kind)} />}
         <ReactButton
           text={`${value} ${open ? "zwiń ▴" : "zmień ▾"}`}
           label={`${FIELD_LABELS.action}: ${value}`}
@@ -370,7 +371,7 @@ export function ActionPickView({
         key={shown}
         label={FIELD_LABELS.action}
         cells={groups.find((each) => each.id === shown)?.cells ?? []}
-        icon={(value) => ACTIONS[value as Action["kind"]].icon}
+        look={(value) => actionLook(value as Action["kind"])}
         describe={
           described ? cellDescriptions("action", null, programKind) : null
         }

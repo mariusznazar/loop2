@@ -63,6 +63,7 @@ import {
 } from "./scene-thing.js";
 import type { SceneFigure, SceneInstant, SceneThing } from "./scene-thing.js";
 import type { ScenePoint } from "./scene-sprite.js";
+import type { IconLook } from "./icon-look.js";
 
 /** How long a plaque of a discovery takes to come out of the landscape, in milliseconds. */
 const PLAQUE_MS = 600;
@@ -84,7 +85,7 @@ const READY: Doing = { kind: "readiness", target: null };
 const NO_TIME = { start: 0, givenMs: null };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
-export type SceneIcon = ScenePoint & { href: string; opacity: number };
+export type SceneIcon = ScenePoint & { look: IconLook; opacity: number };
 
 /** What the scene shows at an instant. */
 export type SceneShown = {
@@ -269,7 +270,7 @@ function flightOf(
   const { shown, start } = memory.effects;
   const share = effectShare(start, instant);
   if (shown?.kind !== "flight" || share === null) return null;
-  const { href } = shown;
+  const { look } = shown;
   const from = placeInFrame(shown.from, view);
   const { round } = memory;
   const to = placeInFrame(
@@ -278,7 +279,7 @@ function flightOf(
       : { ...shown.to, x: character.x + SCENE_EFFECTS.body.x },
     view,
   );
-  if (instant.reducedMotion) return { href, x: to.x, y: to.y, opacity: 1 };
+  if (instant.reducedMotion) return { look, x: to.x, y: to.y, opacity: 1 };
   const fromY = from.y - to.y;
   const peak = Math.min(fromY, 0) - SCENE_EFFECTS.arc;
   const rise =
@@ -286,7 +287,7 @@ function flightOf(
       ? fromY + (peak - fromY) * (1 - easeIn(1 - 2 * share))
       : peak * (1 - easeIn(2 * share - 1));
   const x = from.x + (to.x - from.x) * share;
-  return { href, x, y: to.y + rise, opacity: 1 };
+  return { look, x, y: to.y + rise, opacity: 1 };
 }
 
 /**
@@ -555,12 +556,12 @@ function plaquesAt(
   plaques: readonly ScenePlaque[],
   passed: number | null,
 ): SceneIcon[] {
-  return plaques.map(({ href, x, y, from }, index) => {
+  return plaques.map(({ look, x, y, from }, index) => {
     const share =
       passed === null ? 1 : (passed - index * PLAQUE_GAP_MS) / PLAQUE_MS;
     const come = share <= 0 ? 0 : share >= 1 ? 1 : 1 - easeIn(1 - share);
     return {
-      href,
+      look,
       x: x - (x - from.x) * (1 - come),
       y: y - (y - from.y) * (1 - come),
       opacity: come,

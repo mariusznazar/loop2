@@ -114,7 +114,7 @@ test("with two archetypes the open tile holds one cell each in the order of the 
     assert.equal(cells[1].getAttribute("aria-pressed"), "false");
     assert.equal(chosenOf(open).length, 1, "one cell picked");
     assert.equal(
-      cells[0].querySelector(".icon-mask").style.getPropertyValue("--icon"),
+      cells[0].querySelector(".game-icon").style.getPropertyValue("--icon"),
       `url("/icons/${ARCHETYPES.craftsman.icon}.svg")`,
       "each cell holds the icon of its archetype",
     );
