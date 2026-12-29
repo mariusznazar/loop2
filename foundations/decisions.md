@@ -10934,7 +10934,7 @@ text, so it tells how long the program went without a death and is no goal to be
 earning loop at each drawing, it is gone with its earning loop. The row stands above the tabs, so
 that it shows whichever tab is open, while its lines stand in the cards of the tab „Drużyna”.
 Accepted with it: a number that the player cannot keep past the earning loop it counts. A loop that waited earned nothing in that time, so the report says how long it waited and does not count one that waited the whole absence among those that went on.
-*Rejected:* the report as a section of its own above the tabs of Siedziba, a line for each character with its; for the line of a stopped earning loop that waited, what was weighed is unknown.
+*Rejected:* the report as a section of its own above the tabs of Siedziba, a line for each character with its
 name — loop shows what a character earned at that character; a title, „Gdy cię nie było”, or
 „Pętle, które stanęły” where the report holds no line of a return, with one „Zamknij” closing the
 lines in every card — with the lines in the cards it no longer keeps the earning loops a death
@@ -10953,7 +10953,7 @@ the earning loop from its start in a line of a stop in the open game — a numbe
 last absence, and {m} means two things in the report, which also looks like a departure from the predecessor game;
 the minutes from the last catch-up there — a further counter in the game state, for a number that
 says little; „Gdy cię nie było” kept as the title of stops in the open game —
-the title says what is untrue to a player who sat at the game; „Odbierz” framed in `positive`, as the old Loop showed „Wejdź” in a green frame — „Odbierz” is no action that takes the player on from Siedziba (D-274), and it would change D-274, D-44 and D-39; „Odbierz” as a plain grey button with only the part „wprawa do odebrania: …” in green — no new look, but contrary to „Odbierz” in `positive`, which this decision gives; the report unchanged by waiting — „chodziła bez przeszkód” would stand for an earning loop that waited all night.
+the title says what is untrue to a player who sat at the game; „Odbierz” framed in `positive`, as the old Loop showed „Wejdź” in a green frame — „Odbierz” is no action that takes the player on from Siedziba (D-274), and it would change D-274, D-44 and D-39; „Odbierz” as a plain grey button with only the part „wprawa do odebrania: …” in green — no new look, but contrary to „Odbierz” in `positive`, which this decision gives; the report unchanged by waiting — „chodziła bez przeszkód” would stand for an earning loop that waited all night; for the line of a stopped earning loop that waited, what was weighed is unknown.
 
 ### D-247 — When is time away computed, and how much?
 
