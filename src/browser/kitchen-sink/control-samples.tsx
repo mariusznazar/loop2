@@ -330,7 +330,7 @@ const SAMPLE_CELL: Omit<CellParts, "bar"> = {
  * cell holds a value, never an entry, and waits for no server, so the states error, empty and
  * loading do not apply to it; the reasons are those of the plain button, which the same facts make.
  */
-function cellSample(bar: CellBar) {
+function cellSample(bar: CellBar, dish: string | null = null) {
   return (state: State): ReactNode => {
     if (state === "error") return reason(NOT_APPLYING.buttonError);
     if (state === "empty") return reason(NOT_APPLYING.buttonEmpty);
@@ -339,7 +339,7 @@ function cellSample(bar: CellBar) {
       <Forced state={state}>
         <ReactButton
           kind="value-cell"
-          cell={{ ...SAMPLE_CELL, bar }}
+          cell={{ ...SAMPLE_CELL, bar, dish }}
           disabled={state === "disabled"}
         />
       </Forced>
@@ -734,6 +734,10 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   [
     "Komórka wiersza ciała",
     cellSample({ share: 0.7, fillRole: "satiety-fill" }),
+  ],
+  [
+    "Komórka wiersza ciała z linią działającej potrawy",
+    cellSample({ share: 0.7, fillRole: "satiety-fill" }, "zupa 140 min"),
   ],
   ["Komórka wiersza ciała ze skalą", cellSample({ scale: <SampleScale /> })],
   ["Lista wyboru", selectListSample(false)],
