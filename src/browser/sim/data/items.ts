@@ -324,9 +324,9 @@ function wordsOf(resource: ResourceId) {
  * `T` with `never` in place of each value under a key that `Shape` does not have. A spread hides such a key
  * from `satisfies`, so the rows spread from item-rows-clothing.ts are checked against this.
  */
-type KnownKeys<T, Shape> = T extends readonly (infer Element)[]
+type KnownKeys<T, Shape> = T extends readonly (infer Entry)[]
   ? readonly KnownKeys<
-      Element,
+      Entry,
       Shape extends readonly (infer Wanted)[] ? Wanted : never
     >[]
   : T extends object
