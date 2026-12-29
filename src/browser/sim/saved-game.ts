@@ -245,7 +245,7 @@ export function identity(value: unknown): number {
 }
 
 /** The state of a generator or a seed: an unsigned 32-bit integer. */
-function uint32(value: unknown): number {
+export function uint32(value: unknown): number {
   const number = count(value);
   if (number > 0xffffffff) refuse();
   return number;

@@ -365,7 +365,7 @@ w starym miejscu odpowiedź za kod, który leży gdzie indziej.
 Każdy kod, który czyta dokument przychodzący spoza programu — dziś zapis gry,
 zapis poprzedniej wersji czytany przez czytnik i odpowiedzi serwera kont — sprawdza go wspólnymi funkcjami
 sprawdzającymi z `src/browser/sim/document-checks.ts`, a nie kopią własną:
-`isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość,
+`isPlainObject`, `ownData`, `hasExactKeys`, `listWithoutHoles` i `textKeys`. Zwracają wartość, listę,
 `undefined` albo wynik logiczny (`isPlainObject` i `hasExactKeys`), nigdy nie
 rzucają, a własne klucze czytają przez `Reflect.ownKeys`, więc klucz dziedziczony
 się nie liczy, a własny `__proto__` tak. Odpowiedź na porażkę zostaje po stronie

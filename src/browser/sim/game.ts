@@ -19,7 +19,8 @@ import {
 } from "./resurrection.js";
 import { requireSafeMoment } from "./safe-moment.js";
 import { newSkills, paidPractice } from "./skills.js";
-import { depositTrip, takeTrip, tripLoot, tripMissing } from "./trip.js";
+import { depositTrip, takeTrip, tripLoot } from "./trip.js";
+import { waitsForWholeSet } from "./waiting-loop.js";
 import { newWear } from "./wear.js";
 import { drawLayout } from "./layout.js";
 import {
@@ -174,21 +175,6 @@ function figureToMeet(
     archetype: figure.archetype,
     at: drawLayout(map, seed).entrance,
   };
-}
-
-/**
- * Whether the chest is short of the whole set a manual entry by `program` waits for, at the backpack of
- * `holder` (D-179), so that the entry does not happen.
- */
-function lacksWholeSet(
-  state: GameState,
-  program: Program,
-  holder: Pick<RunCharacter, "traits" | "gear">,
-  mapId: MapId,
-): boolean {
-  const { chest } = state.team;
-  const height = backpackCap(holder);
-  return tripMissing(program.tripPlan, chest, height, mapOf(mapId)).length > 0;
 }
 
 /**
@@ -443,7 +429,7 @@ export function send(
       : mapProgramById(state.programs, programId);
   if (!chosen)
     throw new Error(`send: no map program ${String(programId)} on the list`);
-  if (lacksWholeSet(state, chosen.program, sent, mapId))
+  if (waitsForWholeSet(chosen.program, state.team.chest, sent, mapId))
     return { state, events: [] };
   const seed = mixSeed(state.lastSeed, realMs);
   const stoppedLoops = { ...state.stoppedLoops };
@@ -505,7 +491,7 @@ export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
   const lost = run.deathSettlement?.kind === "progressLost";
   const { team, holder } = teamAndHolderAtRestart(state, run);
-  if (lacksWholeSet(state, run.copy.program, holder!, run.mapId))
+  if (waitsForWholeSet(run.copy.program, state.team.chest, holder!, run.mapId))
     return { state, events: [] };
   const started = startRun(
     // With no map run standing, the start reads the character's skills from the team.

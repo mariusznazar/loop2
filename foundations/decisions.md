@@ -4157,13 +4157,13 @@ The open game also saves every 5 real minutes where the work at the camp (D-1004
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
 - **Relations:** derives from D-482 · derives from D-1004 · derives from D-179
-- **Verification:** No invariant and no test checks the save after an earning loop sets off from its wait, that a reading of the open game that ended map
+- **Verification:** No invariant and no test checks that a reading of the open game that ended map
   runs of several earning loops brings one save, or that nothing waits for the last save at the closing
   of a tab. An agent compares a change with that part:
-  - complies: a reading in which two waiting earning loops set off followed by one save request; a reading of the clock whose result ended map runs of two earning loops followed by
+  - complies: a reading of the clock whose result ended map runs of two earning loops followed by
     one save request; a tab closed while its last save is on its way, nothing holding the page open
     for the answer
-  - violates: an earning loop that set off saved only at the end of its map run; a save request for each map run of an earning loop that one reading ended; the closing
+  - violates: a save request for each map run of an earning loop that one reading ended; the closing
     of a tab held back, or a question raised, until its last save is answered
 - **Origin:** none
 
@@ -4607,9 +4607,9 @@ An earning loop that waits for the things of its list „Zabierz” (D-179) has 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189 · derives from D-179
-- **Verification:** invariants: trip-run-end. No invariant and no test checks the closing of an earning loop that waits, or the keeping of the unsaved changes of a map run that ended in a death. An agent compares a change with that part:
-  - complies: a carried game whose earning loop waited, its practice paid and the gear of its character left as it stood; a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
-  - violates: the gear of a waiting character put into the chest or doubled; its earning loop named as lost
+- **Verification:** invariants: trip-run-end. No invariant and no test checks the keeping of the unsaved changes of a map run that ended in a death. An agent compares a change with that part:
+  - complies: a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
+  - violates: those changes dropped with no word
 - **Origin:** none
 
 *Rationale:* a map run of an older version cannot go on under rules it did not start with, and a loop whose program holds a rule that no longer works could kill its character while nobody looks, so both end. What the player took from the chest or gathered comes back as far as it fits, and waiting practice is paid, because the player did not choose this end. Unsettled ends are settled, so a carrying spares no death its price and takes no first completion its reward. Unsaved changes of a copy are the player's work and are kept beside the program, not over it, since the player may have meant to drop them. Accepted with it: loot of an unfinished map run reaches the chest, against what every other end gives (D-189), and a copy reaches the list of programs with no act of the player (D-164). A waiting earning loop has taken nothing from the chest, so there is nothing to give back.
@@ -5248,10 +5248,8 @@ A character whose earning loop waits for the things of its list „Zabierz” (D
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274 · derives from D-179 · narrows D-280 · narrows D-330 · narrows D-520
-- **Verification:** No invariant and no test checks how a character whose earning loop waits looks, that no step of D-520 stands at it, where the button of the header card stands in either
-  layout, or that after a stop of its earning loop the line says what the character does at the camp. An agent compares a change with that part:
-  - complies: the card of a waiting character with no green frame, with „Zatrzymaj” and „W obozie · robi: sznury”, and with no „Wybierz mapę →”; the steps of the first visit of Postać not standing on the screen of a waiting character, nor those of Siedziba and Mapy where every character at the camp waits
-  - violates: the green frame or the green dot at a waiting character; „Wybierz mapę →” on its card or on its screen Postać; the steps of a first visit starting because a waiting character is at the camp
+- **Verification:** No invariant and no test checks where the button of the header card stands in either
+  layout, or that after a stop of its earning loop the line says what the character does at the camp.
 - **Origin:** none
 
 *Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. At the camp the line says besides what the character does or why its work stops, since the player looks there to see what to bring: food, fuel or room in the chest. Accepted with it: in a map run and in an earning loop the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”. A character whose earning loop waits works at the camp, so it takes the look of one there and says what it does, while it still has its loop, which „Zatrzymaj” stops and which keeps it from being sent; a button to the maps would lead it nowhere.
@@ -7336,9 +7334,7 @@ Of an earning loop only the map runs completed since the character last left the
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1004 · derives from D-1005 · derives from D-179
-- **Verification:** No invariant and no test checks which map runs count after a wait, or „Zatrzymaj” while the earning loop waits. An agent compares a change with that part:
-  - complies: a character that set off after waiting and died in its first map run, with a use of the resurrection left, coming back with the satiety it set off from the camp with; „Zatrzymaj” leaving a waiting character at 40 satiety and at its drying
-  - violates: that character coming back with the satiety of a map run completed before the wait; a waiting character's satiety jumping at the click of „Zatrzymaj”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* what a map run costs in food and nature energy is paid at the camp, so a trip to a map is no meal. A map run that was not completed leaves the character as it set out. Counting from the last leaving of the camp keeps a death from being a free meal, and a character stopped while it waits is at the camp already, so nothing of it changes.
@@ -10314,9 +10310,7 @@ Nobody reserves a thing of a whole set: within one game minute the characters ch
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-50 · derives from D-64 · derives from D-164 · derives from D-474
-- **Verification:** invariants: trip-transfer · trip-run-end. No invariant and no test checks the switch, what the whole set holds, its check in the team's order with no reservation, and „Restart” with the switch. An agent compares a change with that part:
-  - complies: with a flint missing of three things listed, the earning loop not starting and the other two left in the chest; „Restart” of a map run whose program waits for its whole set standing inactive while the chest lacks a berry
-  - violates: a map run started with a part of the whole set; a thing held back in the chest for the character that has waited longest; a list with a thing the map keeps out never becoming whole
+- **Verification:** invariants: trip-transfer · trip-run-end.
 - **Origin:** none
 
 *Rationale:* As a field of the program the trip plan is carried out by the earning loop with no player at the keyboard, and switching the program between map runs switches program rules and equipment in one move. The frozen snapshot keeps an item added in the last minute from paying out at once, which would get round the streak, since the simulation lets the trip plan of the copy change without breaking the streak (D-131), and a switch to another program brings another trip plan, which the snapshot does not follow; the shield stands in the simulation and at the switch, because the screen of a map run gives no edit of the trip plan (D-180). The order of the lists decides when items compete; a mere shortage needs no order. A map's cap of zero asks for a program that stands on its own from the first minute — another program, not the same one with a smaller number. The backpack is the cap on carrying in so that carrying in costs at once and not only gives: the pieces carried in take room from the first minute, and a full backpack makes gathering not feasible (D-65), not only fruitless, so the program passes to a later rule. Accepted with it: a „Restart” of a program with „Wchodź z tym, co jest” takes from the chest as it stands, like any other start, and is not a pure repetition of the map run before it, a manual map run of a map already solved included (D-189). The lists name a kind and a count and never a piece, so where the pieces of a kind differ, the game takes those that came first (D-474), and the player, who cannot name a piece in a list, can say which pieces go. The switch lets a program that rests on a dish or a tool wait for it rather than go without it and fail, and the waiting is used for work. A thing the map keeps out cannot come in, so waiting for it would never end. The team's order is the one in which everything else of a game minute happens; accepted with it: the last character of several that wait for one thing may wait without end.
@@ -10333,11 +10327,11 @@ In that section, above the list „Zabierz”, stands the switch „Wchodź z ty
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-166 · derives from D-173 · derives from D-179 · derives from D-500
-- **Verification:** No invariant and no test checks the switch, the texts of the move buttons and the text and place of the
+- **Verification:** No invariant and no test checks the texts of the move buttons and the text and place of the
   add button. An agent compares a change with that part:
-  - complies: „czeka na komplet” in the folded line of a plan that waits, also where both its lists are empty; the move buttons of a position reading „↑” and „↓”, and „Dodaj przedmiot” standing
+  - complies: the move buttons of a position reading „↑” and „↓”, and „Dodaj przedmiot” standing
     below the last position of each list
-  - violates: the switch under the list „Zabierz” or at a camp program; „Dodaj przedmiot” standing above its list, or the move buttons of a position reading
+  - violates: „Dodaj przedmiot” standing above its list, or the move buttons of a position reading
     words in place of „↑” and „↓”
 - **Origin:** none
 
@@ -10375,9 +10369,7 @@ The program of a new game and a newly created map program have both trip lists e
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-91 · derives from D-167 · derives from D-179
-- **Verification:** No invariant and no test checks where the switch stands. An agent compares a change with that part:
-  - complies: a program carried from an older saved game state entering with what the chest gives, as before
-  - violates: a new program that waits for its whole set
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The first plan belongs to the player, and before an item is discovered the chest is empty as well; the tests of the predecessor game held an empty plan for a fresh game. Accepted with it: before the first item is discovered the plan cannot be arranged at all. A character that works at the camp goes nowhere and carries nothing out, so a plan of its program would name nothing. A program enters with what there is until the player chooses otherwise, so no program of an older game changes what it does.
@@ -10608,9 +10600,7 @@ A waiting character ends the action under way before it sets off: its whole set 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-490 · derives from D-179
-- **Verification:** No invariant and no test checks the wait at the camp and the check of the whole set at the end of the action under way. An agent compares a change with that part:
-  - complies: the last thing reaching the chest while the character dries berries, the drying ended first and the map run started after it; a thing of the set taken by another character before that end, the first one waiting on
-  - violates: the drying broken off as the last thing reaches the chest; a map run started on a set that was whole earlier and is not at the end of the action
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* solving a map is a puzzle and may be fast-forwarded; earning is income and goes with the
@@ -10666,9 +10656,7 @@ on or the earning loop waits for the things of its list „Zabierz” (D-179): t
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-56 · derives from D-164 · derives from D-179
-- **Verification:** invariants: loop-practice-payment. No invariant and no test checks an earning loop that waits in the game state. An agent compares a change with that part:
-  - complies: a saved game state whose earning loop waits for a flint, with no map run in it, loaded as it was saved
-  - violates: a waiting earning loop held beside the others in a second list; an earning loop with neither a map run nor a wait admitted by the load
+- **Verification:** invariants: loop-practice-payment.
 - **Origin:** none
 
 *Rationale:* the shape itself gives a character one earning loop, and the manual map run stays as
@@ -10767,9 +10755,7 @@ With „Czekaj na komplet” and a whole set (D-179) the chest does not hold, �
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-170 · derives from D-239 · derives from D-490 · derives from D-179
-- **Verification:** No invariant and no test checks an earning loop that starts with waiting, its sentence beside the button and its judging with the whole set. An agent compares a change with that part:
-  - complies: „Puść w pętlę” active while a flint is missing, its click starting an earning loop that waits, with the character at the action it was doing
-  - violates: „Puść w pętlę” inactive while a thing is missing; the character starting the wait with full satiety
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character goes to earn from the place it is sent from, on the program it already
@@ -10811,16 +10797,16 @@ An earning loop that waits for the things of its list „Zabierz” (D-179) show
 
 Who makes or brings a thing the game reads from the programs, never from the action of the moment: a character at the camp makes it whose camp program holds a rule „Wytwórz” of it that the character can carry out, the waiting one itself reading „robi sama”, and another character in an earning loop brings it whose list „Wynieś” holds it. The names stand in the team's order, those who make before those who bring and each name once, with „(praca stoi)” after one whose work stands and „(też czeka)” after one who brings and whose own earning loop waits.
 
-Where the camp uses a missing thing and „Zostaw co najmniej” (D-1008) is below its number in the whole set, „obóz też tego używa — możesz ustawić „zostaw co najmniej 10”” stands at it, with that number, or, with none of it in the chest, „obóz też tego używa — gdy rzecz będzie w skrzynce, ustaw „zostaw co najmniej 10””, and the game puts nothing aside by itself. The camp uses a thing that a rule of a character at the camp takes from the chest or wears, the flint, the lantern and the sticks of a lighting included, and a food also while a character with no camp program is there.
+Where the camp uses a missing thing and „Zostaw co najmniej” (D-1008) is below its number in the whole set, „obóz też tego używa — możesz ustawić „zostaw co najmniej 10”” stands at it, with that number, or, with none of it in the chest, „obóz też tego używa — gdy rzecz będzie w skrzynce, ustaw „zostaw co najmniej 10””, and the game puts nothing aside by itself. The camp uses a thing that a rule of a character at the camp takes from the chest or wears out, the flint, the lantern and the sticks of a lighting included, and a food also while a character with no camp program is there.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-239 · narrows D-133 · narrows D-166 · narrows D-171 · narrows D-174 · narrows D-186 · narrows D-196 · narrows D-201 · derives from D-179 · derives from D-1008
-- **Verification:** No invariant and no test checks what a waiting earning loop shows, or the role of the line of a running one and what the
+- **Verification:** No invariant and no test checks the role of the line of a running earning loop, or what the
   map-run view and the program editor show. An agent compares a change with that part:
-  - complies: „robi Bartek” standing at the flint while Bartek eats, since his camp program makes flints; the line of a running earning loop in `text`; the program editor staying on the player's programs and the
+  - complies: the line of a running earning loop in `text`; the program editor staying on the player's programs and the
     map-run view on the manual map run while earning loops pass
-  - violates: the first missing thing alone named; „robi Bartek” gone while Bartek does something else; berries kept from the camp with no word of the player; a button that opens the map of an earning loop's map run; the map-run view drawing an
+  - violates: a button that opens the map of an earning loop's map run; the map-run view drawing an
     earning loop's map run; the line of a running earning loop in `text-secondary` or `danger`
 - **Origin:** none
 
@@ -10904,19 +10890,19 @@ earning loop (D-241) as plain text, with no mark and no comparison with anything
 from the earning loop whenever the report is drawn, as the practice waiting is, and stands nowhere
 where it is zero.
 
-The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence: „Bez ciebie 1 pętla czekała na komplet, 2 chodziły bez przeszkód.”
+A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence: „Bez ciebie 1 pętla czekała na komplet, 2 chodziły bez przeszkód.”
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-39 · derives from D-240 · derives from D-179
-- **Verification:** invariants: loop-practice-payment. No invariant and no test checks the time waited and the loops counted apart, or
+- **Relations:** derives from D-39 · derives from D-240 · derives from D-179 · derives from D-244
+- **Verification:** invariants: loop-practice-payment. No invariant and no test checks
   the roles of the lines that went on and of the sentence of a full chest, a later earning loop of a
   character whose earning loop „Zatrzymaj” stopped, or the role of the loop record and what stands
   beside it. An agent compares a change with that part:
-  - complies: „480 min · czekała na komplet 3 godz., brakuje: krzesiwo 1 · skrzynka: …”; the lines of earning loops that went on in `text`, the loop record at their end
+  - complies: the lines of earning loops that went on in `text`, the loop record at their end
     included, and „Skrzynka jest pełna.” in `warning`; „Zatrzymaj” leaving the character's line
     open, so the next return of a later earning loop of that character adds to it
-  - violates: an earning loop that waited all night counted in „chodziły bez przeszkód”; „Skrzynka jest pełna.” in `text` or `danger`; a line of an earning loop that went on in
+  - violates: „Skrzynka jest pełna.” in `text` or `danger`; a line of an earning loop that went on in
     `text-secondary`; a later earning loop after „Zatrzymaj” opening a second line of that character;
     the loop record in `positive` or beside the record of an earlier earning loop
 - **Origin:** none
@@ -10932,7 +10918,7 @@ decides whether a player comes back, so the report shows all the practice waitin
 on included, beside a button that pays it.
 In the game state the report outlives a reload between the return and the reading. Each character
 counts its own change, which the catch-up gives by adding up what that character alone took and
-brought at the ends of its map runs. A line that closes
+brought at the ends of its map runs and when it sets off after waiting. A line that closes
 at the death that stops its earning loop keeps both a right {m} and the return of a later earning
 loop. {m} in the line of an earning loop that a death stopped after a return is what the earning
 loop did in the catch-up before it stopped, not the time since the save. An earning loop a death
@@ -10948,7 +10934,7 @@ text, so it tells how long the program went without a death and is no goal to be
 earning loop at each drawing, it is gone with its earning loop. The row stands above the tabs, so
 that it shows whichever tab is open, while its lines stand in the cards of the tab „Drużyna”.
 Accepted with it: a number that the player cannot keep past the earning loop it counts. A loop that waited earned nothing in that time, so the report says how long it waited and does not count one that waited the whole absence among those that went on.
-*Rejected:* the report as a section of its own above the tabs of Siedziba, a line for each character with its
+*Rejected:* the report as a section of its own above the tabs of Siedziba, a line for each character with its; for the line of a stopped earning loop that waited, what was weighed is unknown.
 name — loop shows what a character earned at that character; a title, „Gdy cię nie było”, or
 „Pętle, które stanęły” where the report holds no line of a return, with one „Zamknij” closing the
 lines in every card — with the lines in the cards it no longer keeps the earning loops a death
@@ -12426,14 +12412,14 @@ Each character in the picture band wears what it wears in the scene (D-540).
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-272 · derives from D-280 · derives from D-314 · derives from D-315 · derives from D-316 · derives from D-317 · derives from D-321 · derives from D-349 · derives from D-179
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the place of a character whose earning loop waits, where the band stands under the menu bar, its clearing, the place of its fire, its cropping and its motion. An agent compares a change with that part:
-  - complies: a character whose earning loop waits for a flint standing at the fire; the picture band under the row of warnings below the menu bar, with the sentence of the page above
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks where the band stands under the menu bar, its clearing, the place of its fire, its cropping and its motion. An agent compares a change with that part:
+  - complies: the picture band under the row of warnings below the menu bar, with the sentence of the page above
     the screen still above it; the clearing in full light with no tint, composed of the pictures the
     forest of the scene is composed of; the fire in the middle at every width of the window; in the phone
     layout at a page area 360 px wide the clearing cropped at the sides around the fire and as many whole characters as the
     band holds; the frames of the fire and of the characters changing at the scene's beat by CSS and
     standing still under the setting for reduced motion
-  - violates: that character missing from the picture; the picture band over the row of warnings; the clearing scaled down in the phone layout; a character
+  - violates: the picture band over the row of warnings; the clearing scaled down in the phone layout; a character
     cut in half at the edge of the band; a loop of drawing that moves the band; a picture band that moves under
     the setting for reduced motion
 - **Origin:** none
@@ -12540,9 +12526,7 @@ The tile of a character that takes no pick in the card „Wyślij na wyprawę”
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-329 · derives from D-217 · derives from D-244 · derives from D-447 · derives from D-179
-- **Verification:** No invariant and no test checks the tile of a character whose earning loop waits. An agent compares a change with that part:
-  - complies: „Pętla: Las · czeka na komplet · wskrzeszenia 3 z 3” on the dimmed tile of a waiting character, which takes no pick
-  - violates: „W obozie” on that tile, or a waiting character picked; the time waited on the tile
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the tile keeps the thresholds of D-42 with no exception: `text-disabled` has none as text and a picture none, while an opacity of the whole tile would take its line in `text-secondary` below 4.5:1. One state of a character bears one name in the whole game, „Przejście: …” or „Pętla: …”, as on Siedziba and on the screen Postać (D-447), cut down to the map, since the minute and the numbers of an earning loop stand on the card and the screen of the character (D-244); and the ending of a manual map run says on the tile why the character does not go. Accepted with it: the tile differs from the mockup of the screen, its texts grey in place of a whole faded tile and the words of the game in place of the mockup's „Na wyprawie: {mapa}”; the line is longer and may break in the phone layout. A character whose earning loop waits still has its loop, so its tile stays dimmed and says why the character does not go.
@@ -12696,10 +12680,7 @@ Under the result of a judging of such a program stands „Oceniono z pełnym kom
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-179 · derives from D-439 · narrows D-329
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: with a flint missing, the main button inactive, the sentence of the flint right under it and read with it by a reader of the screen, and no „Wejdzie: …” above
-  - violates: the missing things written in the button; „Wejdzie: jagoda 4” standing beside the sentence of what is missing; „Dziś brakuje” kept from the moment of the judging after the flint came
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player who meets the inactive button reads right under it what the chest lacks, and „Wejdzie: …” would name things that do not go in. The result of a judging speaks of things the chest may lack, so it says with what it was made and what is missing now.
@@ -15210,11 +15191,11 @@ Each of the twelve runs starts too with the gear the character has at the time o
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-179 · derives from D-409 · derives from D-452 · derives from D-145
-- **Verification:** No invariant and no test checks a judging with the whole take list, or the gear the twelve runs start with. An agent compares a change with that part:
-  - complies: with an empty chest, a program that waits for a flint judged with a flint in each of the twelve runs, and the chest still empty; a character with a stick in its main hand judged with the stick in the hand in each of
+- **Verification:** No invariant and no test checks the gear the twelve runs start with. An agent compares a change with that part:
+  - complies: a character with a stick in its main hand judged with the stick in the hand in each of
     the twelve runs; a character in a manual map run judged with the gear it entered with, and one
     in an earning loop with the gear set for its next map run
-  - violates: that program judged without the flint; a missing club judged with the lowest numbers of its kind; a judging that starts the runs with an empty hand though the character holds a stick
+  - violates: a judging that starts the runs with an empty hand though the character holds a stick
 - **Origin:** none
 
 *Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program with „Wchodź z tym, co jest” is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid. With „Czekaj na komplet” the earning loop does not start without the whole set, so a judging with all of it tells what the loop gets; a missing piece takes the ordinary numbers of its kind with no wear, the likeliest to come.
@@ -15235,12 +15216,12 @@ On a map whose data name a creature for the record, the game remembers in the br
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-439 · derives from D-165 · derives from D-461 · derives from D-492
-- **Verification:** No invariant and no test checks the badge of a program with „Czekaj na komplet”, or what a change with which the character comes back from a map
+- **Verification:** No invariant and no test checks what a change with which the character comes back from a map
   run and the death of a character with no practice that takes its gear leave. An agent compares a change with that part:
-  - complies: „szczelny: 12 z 12” standing beside a program that waits for a flint the chest lacks; a map run of an earning loop in which a strike took a stick into an empty hand, and
+  - complies: a map run of an earning loop in which a strike took a stick into an empty hand, and
     the death of a character with no practice and no use of the resurrection left, erasing no
     judging of that character
-  - violates: that badge gone out for the missing flint; a judging erased by a change with which the character came back from a map run
+  - violates: a judging erased by a change with which the character came back from a map run
 - **Origin:** none
 
 *Rationale:* the game remembers a judging so that its result stands at a return to the page with no judging again, and the page of a map has the result of each character and program judged to show. It is remembered for a character, since a judging depends on the character's bought ranks. The badge stands at twelve of twelve alone, since the earning loop draws further seeds and a program that does not solve one of the twelve meets seeds like it. A result judged with more of an item than the chest now holds promises what the earning loop will not get, so the badge goes out while the result stays and tells how the program did with that stock; more in the chest leaves it true. A change of the program makes the result speak of another program, and a death that takes all the practice makes it speak of another character, after which the badge would lie at the worst moment; the next judging replaces the result, so it needs no limit of time. A take-back removes a rank that the judged program may have rested on, so it erases as a change of gear does, and buying the rank back brings no erased judging back. Accepted with it: the badge and the count are missing on another device, in a browser whose data were cleared and, for the game whose save the server refused, in the refused browser, until the next judging there (D-441); a remembered result grows old with no sign when the character buys a rank, so what erases a judging is not symmetric; one more state of the result on the screen, the note on the stock; the player loses how the programs did with the character before a death that took its practice; one more place in the code that erases judgings. A change of the gear that the player makes on the screen Postać makes the result speak of gear the character no longer holds, so the badge does not stand beside a character that took off its stick; accepted with it: after each such change the player judges anew at each map, with one click on the page. A change with which the character comes back from a map run erases none, since otherwise the first map run of an earning loop in which a strike takes a stick into an empty hand, or a pocket is used, would take the badge „szczelny: 12 z 12” off the pages of the maps until a new judging; accepted with it: the badge may stand beside a result judged with full pockets while the character enters with empty ones, so the result promises more than the map run gets. The lair stands in the game with a number and not as a wall alone: the most of the bear's health that a program took is a measure of the game's own rules, grows with the player's work and pretends to no level to pass. The record is the most any judging took, so it does not fall when the player changes a program or a character dies, and it is bound to the creature's numbers, so it never stands beside a creature it was not made against. Accepted with it, for the record: it can show the result of a program that no longer exists; another device and a browser whose data were cleared show no number until a judging there (D-441); it does not say what the present program can do, which shows only at its judging in the card „Wyślij na wyprawę”. With „Czekaj na komplet” the earning loop gets all the judging took or does not start, so the result stays true while the chest lacks something.
@@ -15347,9 +15328,7 @@ The player changes a character's gear on the screen Postać outside an unfinishe
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-452 · derives from D-179
-- **Verification:** No invariant and no test checks a change at a character whose earning loop waits. An agent compares a change with that part:
-  - complies: a stick put on at a waiting character in its hand at once and taken into the map run it sets off on
-  - violates: a change at a waiting character kept for the map run after the next
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a change of the gear follows the pattern of buying a branch rank (D-200): the map run going on keeps what it started with and the change acts from the next one, so the player can change the weapon of a character in an earning loop without stopping the loop. Accepted with it: the map run going on holds its own gear beside the gear the player set for the next one, which is more state of the game and more code; and a character in an unfinished manual map run keeps its gear unchanged until that map run ends, as it can buy no rank meanwhile. A character whose earning loop waits is in no map run, so nothing holds the change back.
@@ -15486,9 +15465,9 @@ While the earning loop waits for the things of its list „Zabierz” (D-179), i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-452 · derives from D-453 · derives from D-179
-- **Verification:** No invariant and no test checks the gear of a character whose earning loop waits, or that a piece lost to a room filled first is lost with no word to the player. An agent compares a change with that part:
-  - complies: a stick taken off at a waiting character in the chest at once, its slot empty in the map run it sets off on; a tunic taken off in a map run of an earning loop and lost where the loot of another loop filled the chest, with no line of it
-  - violates: a slot of a waiting character marked as changed, so that a merge sends its piece to the chest a second time
+- **Verification:** No invariant and no test checks that a piece lost to a room filled first is lost with no word to the player. An agent compares a change with that part:
+  - complies: a tunic taken off in a map run of an earning loop and lost where the loot of another loop filled the chest, with no line of it
+  - violates: a line that names that tunic as lost
 - **Origin:** none
 
 *Rationale:* a change the player made stands for what the player wants in that slot, and a slot the player did not touch stays as the map run left it, so a stick the program took into the hand and the bandages put into the pockets are not sent to the chest for a slot the player said nothing of. A slot counts as changed by the use of its tile and not by a difference from its state at the start: the player takes off a stick and puts on another from the chest, the slot looks unchanged, and the stick from the chest would vanish. The piece the map run going on holds in a slot the player has not changed is the map run's own until it ends (D-453), so the chest does not take it when the player puts another piece on or takes it off; to take it off needs room all the same, so that the player is not let empty a slot into a place that the chest then lacks, and the pieces that already wait count, or the second of two pieces taken off into one free place is lost; the piece the player put on is the player's, so it comes and goes with the chest at once. At the completion the gear goes in before the loot, since a later map run brings loot again and not a piece of gear. Accepted with it: a piece may be lost when something else fills the chest first, and the player is not told; the counter of the chest can show a free place that „Zdejmij” refuses to use; and the slot by slot rule is harder to explain than „your choice wins”. A waiting character stands at the camp with its gear whole on it, so a change there needs no merge.
@@ -15524,9 +15503,7 @@ At a character in an earning loop the tiles of the gear show the gear set for it
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-453 · derives from D-179
-- **Verification:** No invariant and no test checks the tiles of a character whose earning loop waits. An agent compares a change with that part:
-  - complies: the tab „Wyposażenie” of a waiting character with its tiles and no sentence of the loop above them
-  - violates: „Postać jest w pętli. Zmiana działa od następnego przejścia.” above the tiles of a waiting character
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the tiles show what the player can change, which acts from the next map run (D-453), and the sentence says why what the character holds in the map run going on is not what the tiles show. Accepted with it: the screen does not show what the character holds in the map run going on of its earning loop. At a waiting character a change acts at once, so the sentence would say what is untrue.

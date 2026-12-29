@@ -56,7 +56,7 @@ function atCamp(state: GameState): AtCamp[] {
     });
 }
 
-/** The things an action at the camp takes from the chest or wears. */
+/** The things an action at the camp takes from the chest or wears out. */
 function takenBy(action: Action, skills: Character["skills"]): ItemId[] {
   switch (action.kind) {
     case "eat":

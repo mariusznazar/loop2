@@ -474,7 +474,7 @@ export function SendCard(props: SendCardProps) {
           kind="main"
           variant="large"
           text={enterText(state, picked)}
-          disabled={!enterActive(state, picked) || missing !== null}
+          disabled={!enterActive(state, picked, missing)}
           describedBy={missing === null ? undefined : missingId}
           onClick={() => {
             if (character === undefined) return;

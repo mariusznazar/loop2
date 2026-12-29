@@ -54,6 +54,7 @@ function assertRefused(result, state) {
 }
 
 test("a list of three things with one missing says which and how many, and neither a send nor „Restart” begins a map run", () => {
+  // decision: D-179 "„Restart” of a program with „Czekaj na komplet” asks for the whole set as a manual entry does"
   const state = game({ stick: 2, berry: 6 });
   assert.deepEqual(
     tripMissing(
@@ -73,6 +74,7 @@ test("a list of three things with one missing says which and how many, and neith
 });
 
 test("a short position counts what is missing, whatever „zostaw co najmniej” keeps, and not what the character wears", () => {
+  // decision: D-179 "It is counted in the pieces the chest holds, whatever their wear and those „Zostaw co najmniej” keeps from the camp (D-1008) included, while what the character wears does not count."
   const plan = waiting(TAKE);
   const chest = { pieces: { stick: 2, flint: 1, berry: 2 } };
   assert.deepEqual(tripMissing(plan, chest, 15, MAPS.forest), [
@@ -92,6 +94,7 @@ test("a short position counts what is missing, whatever „zostaw co najmniej”
 });
 
 test("the komplet is cut as an entry cuts the list: by the map's list, the backpack, the map's cap and the gone positions", () => {
+  // decision: D-179 "The whole set waited for is the list „Zabierz” as it would go in if the chest held everything"
   const take = [
     entry("moss", 3),
     { gone: "tłuk", count: 2 },
@@ -127,6 +130,7 @@ test("the item worn on „Plecy” raises the backpack, and with it the komplet"
 });
 
 test("a komplet of nothing is ready at once", () => {
+  // decision: D-179 "Where nothing of the list is left, it is whole at once."
   const nothing = [{ gone: "tłuk", count: 2 }, entry("moss", 3)];
   const map = { ...MAPS.forest, keepsOut: ["moss"] };
   assert.deepEqual(tripMissing(waiting(nothing), { pieces: {} }, 15, map), []);
@@ -155,6 +159,7 @@ test("a program without the switch misses nothing and enters with what there is"
 });
 
 test("„Restart” goes by the switch of the program the map run carries, not the one on the list", () => {
+  // decision: D-179 "„Restart” of a program with „Czekaj na komplet” asks for the whole set as a manual entry does, by the switch of the program the character has in that map run"
   const switched = (state, waits) => ({
     ...state,
     programs: state.programs.map((listed) => ({

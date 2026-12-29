@@ -315,8 +315,8 @@ export function takeLoopPractice(
  * end, the minute of the end included; `passed` is the minutes taken. Only game time passes: the
  * program is reduced to the repertoire of the run's skills on its map as the Understanding stands now, nothing
  * is discovered, and an end is left as the minute found it, for `endLoopRun` to take (D-221). With
- * no earning loop, one that waits, a map run already ended or no minutes, returns the very state and 0 passed. Throws a
- * RangeError on a `minutes` that is no whole number from 0 up.
+ * no earning loop, one that waits, a map run already ended or no minutes, returns the very state and 0
+ * passed. Throws a RangeError on a `minutes` that is no whole number from 0 up.
  */
 export function advanceLoopRun(
   state: GameState,
@@ -473,8 +473,8 @@ function takeEnd(
  * the gear so merged and those counts. A completion also gives the camp the run's satiety and
  * nature energy, so however the loop stops later, the character has those of its last completed
  * run. One `loopRunEnded` event follows for the end.
- * With no earning loop, one that waits or a map run that goes on, returns the very state without reading `nowMs`; otherwise a
- * `nowMs` that is no safe integer is a RangeError.
+ * With no earning loop, one that waits or a map run that goes on, returns the very state without reading
+ * `nowMs`; otherwise a `nowMs` that is no safe integer is a RangeError.
  */
 export function endLoopRun(
   state: GameState,
@@ -651,13 +651,13 @@ type Place =
  * campfire of the camp first, then the characters in the team's order, at the camp, where one whose
  * earning loop waits is too, or in their earning loops (D-240, D-242). One that waits sets off in its
  * turn of the first minute that finds its whole set in the chest and no action under way, and its map
- * run counts from the next minute (D-239). Between the ends of their map runs the characters of earning loops
- * reach nobody, so each map run goes at once to its end and only the end is taken in its own minute,
- * at that minute's real moment; stepping the map runs minute by minute would make a long absence
- * many times slower. A rule by which a character reaches another inside a map run would break this.
- * The character of the manual map run is passed nowhere, also while that run waits after its end.
- * `away` minutes, those of an absence, enter the report of the camp. `waited` counts for each
- * character the minutes its earning loop waited, the one in which it sets off among them.
+ * run counts from the next minute (D-239). Between the ends of their map runs the characters of earning
+ * loops reach nobody, so each map run goes at once to its end and only the end is taken in its own minute,
+ * at that minute's real moment; stepping the map runs minute by minute would make a long absence many times
+ * slower. A rule by which a character reaches another inside a map run would break this. The character of
+ * the manual map run is passed nowhere, also while that run waits after its end. `away` minutes, those of
+ * an absence, enter the report of the camp. `waited` counts for each character the minutes its earning loop
+ * waited, the one in which it sets off among them.
  */
 function passTogether(
   state: GameState,
@@ -732,8 +732,8 @@ function passTogether(
 /**
  * The open game's passing (D-242): the whole minutes from the loop clock `fromMs` to `nowMs`, through
  * `passTogether`. An earning loop that stops writes its stop into the report; a covered death, a
- * completion, a setting off after waiting and the work at the camp write nothing. With no whole minute the very state is returned
- * and the clock stays; with no character in the team the clock is set to `nowMs`.
+ * completion, a setting off after waiting and the work at the camp write nothing. With no whole minute the
+ * very state is returned and the clock stays; with no character in the team the clock is set to `nowMs`.
  */
 export function passLoops(
   state: GameState,
@@ -780,8 +780,8 @@ export function catchUp(state: GameState, nowMs: number): LoopPass {
  * It reads neither the manual map run nor the pause, and an earning loop that stops does not stop the
  * others. The part of each character in an earning loop is written into the report, in the team's
  * order: its minutes, its own change of the chest, a covered death or a stop, and how long the loop
- * waited for its whole set; the practice its earning loop gathered is read from the earning loop (D-246). `minutes` that is neither a whole
- * number from 0 up nor Infinity is a RangeError.
+ * waited for its whole set; the practice its earning loop gathered is read from the earning loop (D-246).
+ * `minutes` that is neither a whole number from 0 up nor Infinity is a RangeError.
  */
 export function catchUpPart(
   state: GameState,

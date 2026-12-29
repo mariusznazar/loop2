@@ -140,7 +140,7 @@ test("a line of 480 minutes says that 180 of them were waited, and that nothing 
 });
 
 test("a loop that waits at the end of the absence has each thing missing with its number, in the order of its list", () => {
-  // decision: D-246 "The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing"
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing"
   const set = [entry("stick", 3), entry("moss", 2), entry("rope", 2)];
   const state = game([waiter(set)], { stick: 1, moss: 2 });
   const line = lineOf(away(state, 30), 1);

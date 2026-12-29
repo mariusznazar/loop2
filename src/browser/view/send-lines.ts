@@ -132,14 +132,16 @@ export function enterText(
 }
 
 /**
- * Whether the main button is active: a character is picked and no manual map run stands in the game, since
- * a map run that waits or has ended keeps it inactive (D-287, D-55). Pure.
+ * Whether the main button is active: a character is picked, no manual map run stands in the game, since
+ * a map run that waits or has ended keeps it inactive (D-287, D-55), and nothing is missing of the whole
+ * set the program waits for, `missing` being the sentence that says what is (D-179). Pure.
  */
 export function enterActive(
   state: GameState,
   picked: CharacterId | null,
+  missing: string | null,
 ): boolean {
-  return picked !== null && state.run === null;
+  return picked !== null && state.run === null && missing === null;
 }
 
 /**

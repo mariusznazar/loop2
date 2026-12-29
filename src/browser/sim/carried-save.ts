@@ -3,12 +3,7 @@
 // the reader resting on the ones before it, and the strict load is the last gate of what comes out. It
 // throws for no value of a document; a refusal at the gate is a fault of this code and is thrown.
 import { campCharacterOf, newCamp } from "./camp-state.js";
-import {
-  closed,
-  readOutings,
-  teamBesideOutings,
-  textKeys,
-} from "./carried-closing.js";
+import { closed, readOutings, teamBesideOutings } from "./carried-closing.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
   outingEnd,
@@ -46,6 +41,7 @@ import {
   isPlainObject,
   listWithoutHoles,
   ownField,
+  textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { newGame, withSaveTime } from "./game.js";

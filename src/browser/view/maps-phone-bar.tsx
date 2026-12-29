@@ -93,7 +93,7 @@ export function MapsPhoneBar({
       <ReactButton
         kind="main"
         text={BAR_ENTER_TEXT}
-        disabled={!enterActive(state, picked) || missing !== null}
+        disabled={!enterActive(state, picked, missing)}
         describedBy={missing === null ? undefined : missingId}
         onClick={() => {
           if (character === undefined || program === null) return;

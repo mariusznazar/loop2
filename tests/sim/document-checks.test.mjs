@@ -9,6 +9,7 @@ import {
   listWithoutHoles,
   ownData,
   ownField,
+  textKeys,
 } from "../../dist/browser/sim/document-checks.js";
 
 class Point {
@@ -174,4 +175,13 @@ test("ownField gives the value of an own data key of a plain object, and undefin
   assert.equal(ownField([7], "0"), undefined);
   assert.equal(ownField(null, "a"), undefined);
   assert.equal(ownField("text", "length"), undefined);
+});
+
+// invariant: saved-game-reader
+test("textKeys gives the own text keys of a plain object and none of any other value", () => {
+  const object = { a: 1, [Symbol("b")]: 2 };
+  assert.deepEqual(textKeys(object), ["a"]);
+  assert.deepEqual(textKeys(withOwnProto('{"__proto__": 1}')), ["__proto__"]);
+  for (const other of [null, 5, "ab", [1], new Point()])
+    assert.deepEqual(textKeys(other), []);
 });

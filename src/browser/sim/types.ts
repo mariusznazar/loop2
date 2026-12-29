@@ -729,8 +729,8 @@ export type SeedResult =
  * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
  * height of the character's backpack (D-64), the map's list of items that do not go in (D-187) and
  * its entry cap, none of which leaves the chest), `wholeTake` where the program waits for the whole
- * set (D-179) and so the chest cut nothing, and for each seed the most health its runs took from the map's creature in one fight
- * (D-440), 0 where no fight resolved.
+ * set (D-179) and so the chest cut nothing, and for each seed the most health its runs took from the map's
+ * creature in one fight (D-440), 0 where no fight resolved.
  */
 export type Judging = {
   results: SeedResult[];
@@ -758,12 +758,13 @@ export type LoopStage = { run: MapRun } | { run: null; waiting: LoopWait };
  * An earning loop of one character (D-241): the content of the program taken at its start, a plain
  * map run, which always goes on, since the function that reaches its end deals with that end at
  * once, or in its place the wait for the next one, the number from 1 of that map run or of the one
- * waited for, the map runs completed, and the practice gathered from them since the player last took it with „Odbierz” (D-189), which empties it together with the
- * practice of the map run going on, so what the loop and that run hold is exactly what waits to be
- * paid. Each map run binds its lists anew from `program`, so the loop keeps no copy of a manual map
- * run and no link to the player's programs. It also counts the map runs completed in a row with no
- * death between them (`inARow`), which a death that does not stop the loop sets back to 0, and the
- * largest such number (`loopRecord`); `inARow` is never above `loopRecord`.
+ * waited for, the map runs completed, and the practice gathered from them since the player last took it
+ * with „Odbierz” (D-189), which empties it together with the practice of the map run going on, so what the
+ * loop and that run hold is exactly what waits to be paid. Each map run binds its lists anew from
+ * `program`, so the loop keeps no copy of a manual map run and no link to the player's programs. It also
+ * counts the map runs completed in a row with no death between them (`inARow`), which a death that does not
+ * stop the loop sets back to 0, and the largest such number (`loopRecord`); `inARow` is never above
+ * `loopRecord`.
  */
 export type EarningLoop = LoopStage & {
   program: Program;

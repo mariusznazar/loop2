@@ -155,6 +155,7 @@ test("a loop with its whole set in the chest starts at once with all of it, and 
 });
 
 test("a completion puts the loot into the chest, then the loop waits with the number and the seed of the next map run", () => {
+  // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on, save where the switch „Czekaj na komplet” of its trip plan has it wait at the camp (D-179)."
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for"
   const going = onMap(looping(game(FULL)), COMPLETING, { moss: 2 });
   const { state, events } = endLoopRun(

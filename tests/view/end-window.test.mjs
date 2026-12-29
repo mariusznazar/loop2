@@ -893,11 +893,14 @@ test("in the phone layout the window takes the room under the menu bar and the r
       },
     );
     let resized;
+    const observed = [];
     window.ResizeObserver = class {
       constructor(callback) {
         resized = callback;
       }
-      observe() {}
+      observe(element) {
+        observed.push(element);
+      }
       disconnect() {}
     };
     document.body.append(document.createElement("header"));
@@ -909,6 +912,8 @@ test("in the phone layout the window takes the room under the menu bar and the r
     assert.equal(root.style.getPropertyValue("--end-window-offset"), "140px");
     // The heading and the buttons, 80 px each; the part that scrolls is not counted.
     assert.equal(root.style.getPropertyValue("--end-window-fixed"), "160px");
+    // The missing things appearing under „Restart” make the buttons taller.
+    assert.ok(observed.includes(root.querySelector(".end-window-buttons")));
     top = 190;
     await inAct(() => resized());
     assert.equal(root.style.getPropertyValue("--end-window-offset"), "190px");

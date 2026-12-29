@@ -133,20 +133,24 @@ function EndWindowButtons({
  * Keeps on the window two properties the phone layout takes the window's height from (D-370), since the stylesheet
  * cannot know them: `--end-window-offset`, the distance from the top of the page to the window, under the menu bar
  * and the row of warnings, and `--end-window-fixed`, the height of what does not scroll in it. Measured when the
- * window appears and again when the header or the row of the page's sentences changes its size, or the window of the
- * browser does.
+ * window appears and again when the header, the row of the page's sentences or a part of the window that does not
+ * scroll changes its size, as when the missing things appear under „Restart”, or the window of the browser does.
  */
 function useWindowRoom(window: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const element = window.current;
     const view = element?.ownerDocument.defaultView;
     if (element === null || view === null || view === undefined) return;
+    const still = [
+      ...element.querySelectorAll(":scope > :not(.end-window-body)"),
+    ];
     const place = (): void => {
       const top = element.getBoundingClientRect().top + view.scrollY;
       element.style.setProperty("--end-window-offset", `${top}px`);
-      const fixed = [
-        ...element.querySelectorAll(":scope > :not(.end-window-body)"),
-      ].reduce((sum, part) => sum + part.getBoundingClientRect().height, 0);
+      const fixed = still.reduce(
+        (sum, part) => sum + part.getBoundingClientRect().height,
+        0,
+      );
       element.style.setProperty("--end-window-fixed", `${fixed}px`);
     };
     place();
@@ -156,6 +160,7 @@ function useWindowRoom(window: RefObject<HTMLElement | null>): void {
     const header = element.ownerDocument.querySelector("header");
     if (header !== null) observer?.observe(header);
     watchSentences(observer, element.ownerDocument);
+    for (const part of still) observer?.observe(part);
     view.addEventListener("resize", place);
     return () => {
       observer?.disconnect();

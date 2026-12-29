@@ -64,6 +64,8 @@ test("a waiting loop with a missing or damaged wait is named as unread and still
     "a seed beyond 32 bits": { ...WAITING, seed: 2 ** 32 },
     "a negative seed": { ...WAITING, seed: -1 },
     "no moment": { mapId: "forest", seed: 77 },
+    "a negative moment": { ...WAITING, sinceMs: -1 },
+    "a moment that is no number": { ...WAITING, sinceMs: "0" },
   };
   for (const [name, waiting] of Object.entries(damaged)) {
     const { state, report } = carried(
@@ -77,6 +79,11 @@ test("a waiting loop with a missing or damaged wait is named as unread and still
     assert.equal(ala.skills.exploration.practice, 7, name);
     assert.equal(ala.gear.mainHand, "club", name);
   }
+});
+
+test("a waiting loop with the largest seed is not named as unread", () => {
+  const { report } = carried(waitingDocument({ ...WAITING, seed: 0xffffffff }));
+  assert.equal(namesLoops(report), false);
 });
 
 test("no value of the two keys of a loop makes the reader throw", () => {

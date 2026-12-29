@@ -117,6 +117,7 @@ const line = (text, { warning = false, hint = null } = {}) => ({
 
 // Catches a time, a thing or a hint left out of the card, and lines in the wrong order or place.
 test("the card of a character that waits for a flint and berries says the time, each thing and the camp", async () => {
+  // decision: D-179 "Siedziba says what a waiting character waits for and whether anyone makes it."
   // decision: D-244 "An earning loop that waits for the things of its list „Zabierz” (D-179) shows in place of that line „Pętla: {mapa} · czeka na komplet od {czas} · domknięte {k}” with „Zatrzymaj”"
   // decision: D-244 "Under it stands a line for each missing thing in the order of the list"
   // decision: D-244 "Where the camp uses a missing thing and „Zostaw co najmniej” (D-1008) is below its number in the whole set"

@@ -54,6 +54,7 @@ function game({ take, waits, clubs = [], berries = 0 }) {
 const runsOf = ({ results, creatureDamage }) => ({ results, creatureDamage });
 
 test("a judging of a program that waits enters each run with the whole list from an empty chest, a missing piece with the numbers of its kind", () => {
+  // decision: D-243 "For a program with that switch the judging of „Puść w pętlę” takes the whole set, whatever the chest lacks (D-439)."
   // decision: D-439 "Where the trip plan of the program holds „Czekaj na komplet” (D-179), the character enters each of the twelve runs with the whole take list as the map and the backpack let it in, whatever the chest lacks, a missing piece of a kind kept piece by piece being a new one with the numbers of its kind, and the result says so and what the chest lacks today."
   const take = [entry("club", 1), entry("berry", 99)];
   // The backpack of a new character holds 15 pieces, so the berries are cut to 14 beside the club.

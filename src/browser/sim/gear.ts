@@ -125,8 +125,9 @@ function heldByLoopRun(
 
 /**
  * The state after an act on `before`'s gear: the gear and its pieces, and the chest's counts and pieces,
- * as given; the slot marked as changed by the player at a character in a map run of an earning loop (D-453, D-460)
- * and the count of the judging resets raised by one (D-463). The character's place in the team's list stays.
+ * as given; the slot marked as changed by the player at a character in a map run of an earning loop (D-453,
+ * D-460) and the count of the judging resets raised by one (D-463). The character's place in the team's
+ * list stays.
  */
 function acted(
   state: GameState,

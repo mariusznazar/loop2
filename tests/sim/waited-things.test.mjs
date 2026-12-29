@@ -161,7 +161,8 @@ test("only a character at the camp that can carry out the rule makes a thing or 
 });
 
 // Catches a kind of taking left out, and the sticks asked of a lighting that uses none.
-test("the camp uses what a rule takes from the chest or wears", () => {
+test("the camp uses what a rule takes from the chest or wears out", () => {
+  // decision: D-244 "The camp uses a thing that a rule of a character at the camp takes from the chest or wears out"
   const rows = [
     [eat("berry"), "berry"],
     [rule({ kind: "feedCampfire", item: "stick" }), "stick"],

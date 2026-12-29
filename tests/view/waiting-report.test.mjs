@@ -45,7 +45,7 @@ const FLINT = [{ item: "flint", count: 1 }];
 // Catches the time waited or what is missing left out, put after the chest, or the time in minutes
 // from an hour on.
 test("the line of a loop that waited says how long and what is missing, before the chest", () => {
-  // decision: D-246 "The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing"
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing"
   assert.equal(
     textOf(
       line(1, 480, {
@@ -65,7 +65,7 @@ test("the line of a loop that waited says how long and what is missing, before t
 // Catches „brakuje” said of a loop that set off before the absence ended, or with nothing after it for
 // one that waited only for its character's action to end.
 test("the line says nothing is missing where the loop did not wait at the end, or waited only for an action", () => {
-  // decision: D-246 "The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing"
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing"
   for (const missing of [null, []])
     assert.equal(
       textOf(line(1, 480, waited(60, missing))),
@@ -73,10 +73,16 @@ test("the line says nothing is missing where the loop did not wait at the end, o
     );
 });
 
+// Catches the time waited added to the fixed words of a stopped line.
+test("the line of a loop a death stopped says nothing of its waiting", () => {
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing"
+  assert.equal(textOf(stopped(1, 7, waited(7))), textOf(stopped(1, 7)));
+});
+
 // Catches a loop that waited the whole absence counted among those that went on, one that waited a
 // part of it counted apart, and the parts in another order.
 test("the sentence counts apart the loops that waited the whole absence, after those that stopped", () => {
-  // decision: D-246 "The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence: „Bez ciebie 1 pętla czekała na komplet, 2 chodziły bez przeszkód.”"
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence: „Bez ciebie 1 pętla czekała na komplet, 2 chodziły bez przeszkód.”"
   assert.deepEqual(
     summaryOf([
       line(1, 480, waited(480, FLINT)),
@@ -104,7 +110,7 @@ test("the sentence counts apart the loops that waited the whole absence, after t
 
 // Catches a count not declined, the noun missing from the first part or repeated after it.
 test("the loops that waited are declined, with the noun only at the first part", () => {
-  // decision: D-246 "The line of an earning loop that waited in the absence (D-179) says how long and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence"
+  // decision: D-246 "A `text` line whose loop waited in the absence says how long, as D-244 gives, and, where it still waits, what is missing; the sentence counts apart, after the loops that stopped, those that waited the whole absence"
   const waiting = (count) =>
     Array.from({ length: count }, (_, at) =>
       line((at % 3) + 1, 5, waited(5, FLINT)),

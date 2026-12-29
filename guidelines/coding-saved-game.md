@@ -96,6 +96,8 @@ i czyta go ściśle: każdy klucz obecny i żaden obcy (nieobowiązkowe są tylk
 czyli „Czekaj na komplet”, o wartości `true` (D-179),
 `waited` w wierszu raportu, czyli czas czekania pętli na komplet i to, czego
 brakowało (D-246),
+`waiting` w pętli, czyli czekanie na komplet, obecny dokładnie wtedy, gdy `run`
+tej pętli jest `null` (D-241),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
 `creatureEffects` w turze walki i `power` w działaniu postaci w walce,
 niżej), tylko własne klucze, liczby
@@ -294,7 +296,10 @@ Ręczny przebieg mapy, który trwał, wraca zatrzymany, w minucie gry, z tempem
 i resztą czasu rzeczywistego dokumentu; zakończony wraca zakończony, z ekranem
 po końcu (D-212), z tym, co ukończenie włożyło do skrzyni, i z wprawą przebiegu.
 Przebieg pętli zarobkowej nie ma pauzy ani tempa i wraca trwający, bo dokument
-z zakończonym przebiegiem pętli to `shape` (D-241). Wczytanie niczego nie posuwa
+z zakończonym przebiegiem pętli to `shape` (D-241). Pętla, która czeka na
+komplet, ma `run` równe `null` i `waiting`, i wraca czekająca od tej samej
+chwili; dokument z `run` równym `null` bez `waiting` albo z oboma to `shape`.
+Wczytanie niczego nie posuwa
 naprzód: chwilę zapisu bierze z dokumentu, a minuty nieobecności dolicza osobny
 krok po wczytaniu (D-247).
 

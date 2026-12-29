@@ -17,7 +17,7 @@
  * „Wybierz mapę →” on the card of a character that can be sent open (D-53, D-330). It reads the manual map
  * run, whose character is not in the camp and whose minute its card shows. For the steps of the first visit (D-482)
  * the screen marks, with the attributes of the layer of the tutorial, the content of the tab „Drużyna”, the button of
- * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character at the camp, and its content for the
+ * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character that can be sent, and its content for the
  * windows of the archetypes met on a map, which stand over it at an entry (D-1019).
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the

@@ -1,4 +1,5 @@
-// The wait of an earning loop for the whole set its program takes (D-179).
+// The whole set a program waits for (D-179): whether a map run is short of it, and the wait of an earning
+// loop for it.
 import { backpackCap } from "./character.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { tripMissing } from "./trip.js";
@@ -15,7 +16,7 @@ import type {
 function missingOfSet(
   program: Program,
   chest: Chest,
-  character: Character,
+  character: Pick<Character, "traits" | "gear">,
   mapId: MapId,
 ): TripEntry[] {
   const height = backpackCap(character);
@@ -23,13 +24,14 @@ function missingOfSet(
 }
 
 /**
- * Whether an earning loop of `character` on `mapId` waits before its next map run: its program waits
- * for its whole set, and `chest` lacks a part of it at the backpack the character has now.
+ * Whether a map run of `character` on `mapId` by `program` is short of its whole set (D-179): the
+ * program waits for it, and `chest` lacks a part of it at the backpack the character has now. An
+ * earning loop then waits, and a manual entry does not happen.
  */
 export function waitsForWholeSet(
   program: Program,
   chest: Chest,
-  character: Character,
+  character: Pick<Character, "traits" | "gear">,
   mapId: MapId,
 ): boolean {
   return missingOfSet(program, chest, character, mapId).length > 0;

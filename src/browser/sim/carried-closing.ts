@@ -1,7 +1,5 @@
 // The closing of the outings of a carried saved game (D-546): the manual map run and the earning loops of
-// a document give back their gear and their backpacks, or end, before the carried team is made. The
-// reader of saved game states (`carried-save.ts`) takes this part out to stay under the rule of size
-// (D-425); this file imports nothing from the reader, which imports what it needs from here.
+// a document give back their gear and their backpacks, or end, before the carried team is made.
 import { gearSlots, newBackpack, newGear, newGearPieces } from "./character.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
@@ -20,11 +18,12 @@ import {
   isPlainObject,
   listWithoutHoles,
   ownField,
+  textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { keptPieceByPiece } from "./pieces.js";
 import { resurrectionHasUse } from "./resurrection.js";
-import { count, finite, givenName, orNothing } from "./saved-game.js";
+import { finite, givenName, orNothing, uint32 } from "./saved-game.js";
 import type {
   CharacterId,
   EarningLoop,
@@ -34,12 +33,6 @@ import type {
   Team,
 } from "./types.js";
 import { newWear } from "./wear.js";
-
-export function textKeys(value: unknown): string[] {
-  return isPlainObject(value)
-    ? Reflect.ownKeys(value).filter((key) => typeof key === "string")
-    : [];
-}
 
 /**
  * What the closing does with the manual map run: `goesOn` gives everything back, `death` settles a
@@ -87,7 +80,8 @@ function readableWait(waiting: unknown): boolean {
     typeof ownField(waiting, "mapId") === "string" &&
     orNothing(() => {
       finite(ownField(waiting, "sinceMs"), 0);
-      return count(ownField(waiting, "seed")) <= 0xffffffff;
+      uint32(ownField(waiting, "seed"));
+      return true;
     }) === true
   );
 }

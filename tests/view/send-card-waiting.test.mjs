@@ -51,6 +51,8 @@ const shown = async (props, check) =>
 // Catches a button that stays on, a sentence that is not tied to its button or stands elsewhere than right
 // under it, and „Wejdzie: …” standing beside what is missing.
 test("with one thing missing both buttons are off and each is described by the sentence of what is missing", async () => {
+  // decision: D-1021 "„Wejdzie: …” does not stand then"
+  // decision: D-179 "A character whose earning loop waits so works at the camp by its camp program, and the button of a manual entry says what is missing in place of letting the character in."
   // decision: D-1021 "While the program of the picked character holds „Czekaj na komplet” and the chest does not hold its whole set (D-179), „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive"
   await shown(propsWith({ flint: 1, berry: 2 }), (root) => {
     const [card, bar] = entries(root);
