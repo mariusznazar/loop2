@@ -1,5 +1,0 @@
-tests/sim/dish-condition.test.mjs:32: the quotation does not begin a sentence of `D-290`
-tests/sim/dish-condition.test.mjs:71: the quotation stands in no binding sentence of `D-1023`
-tests/sim/dish-condition.test.mjs:80: the quotation does not begin a sentence of `D-376`
-tests/sim/dish-condition.test.mjs:88: the quotation stands in no binding sentence of `D-376`
-4 errors
