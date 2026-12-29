@@ -9,6 +9,8 @@ Przed napisaniem lub zmianą testu; przy przeglądzie porównaj test z tymi zasa
 Ogólne kontrole jakości kodu nadal określa `guidelines/coding.md` (D-28).
 Przyjęty szablon przypiętego the-way określa D-73; jego dziesięć odstępstw
 to D-74, D-75, D-76, D-77, D-78, D-79, D-82, D-163, D-235 i D-422.
+Lista w D-73 liczy tych dziesięć; rozdział „Mutation testing” odchodzi od
+szablonu także tak, jak mówi D-94, które zawęża D-73.
 D-77 jest odstępstwem tylko w sprawie limitu czasu całego przebiegu;
 wybór jednego pliku działa przez to samo `npm test`.
 D-422 jest odstępstwem tylko w sprawie jednego przypadku `tests/http.test.mjs`,
@@ -307,33 +309,49 @@ z wersją i datą odczytu źródła. Testy loop2 nie używają takiego narzędzi
 
 - **Decision:** D-73 · D-94 · D-95
 - **Invariant:** none
-- **Good:** Recenzent całej zmiany uruchamia narzędzie na zmienionych funkcjach symulacji i wskazuje, którą przeoczoną zmianę zachowania wykryje dodana asercja.
+- **Good:** Recenzent całej zmiany uruchamia narzędzie na zmienionych instrukcjach reguły gry z plikami testów, które ich dotyczą, i wskazuje, którą przeoczoną zmianę zachowania wykryje dodana asercja.
 - **Bad:** Autor dopisuje asercje wyłącznie po to, by podnieść procent zabitych mutacji.
 
-Dla zmian w `simulation` recenzent całej zmiany uruchamia lokalny StrykerJS
-bez dodatku sprawdzającego typy:
+Lokalny StrykerJS, bez dodatku sprawdzającego typy, uruchamia się w dwóch
+chwilach: gdy zmiana dotyka reguł gry w `simulation`, czyli warunków, progów
+i liczenia, oraz przed przeniesieniem takiego kodu. Sama zmiana danych, tekstów
+albo ekranów przebiegu nie wymaga. Przy zmianie reguł uruchamia go recenzent
+całej zmiany, raz na prośbę o scalenie; przegląd kawałka, poprawki ani korekty go
+nie uruchamia, czym loop2 odchodzi od WAY-253 z the-way (D-94). Przed
+przeniesieniem uruchamia go na przenoszonym kodzie ten, kto go przenosi.
+
+Jedno polecenie, w jednym przebiegu, bierze podane zakresy i podane pliki testów:
 
 ```sh
-node node_modules/@stryker-mutator/core/bin/stryker.js run --mutate "src/browser/sim/hex.ts:10-30"
+node node_modules/@stryker-mutator/core/bin/stryker.js run --mutate "src/browser/sim/waited-things.ts:102-102,src/browser/sim/judging.ts:73-73" --testFiles "tests/sim/waited-things.test.mjs,tests/sim/judging-whole-take.test.mjs"
 ```
 
-Zakresem są całe funkcje, w których są zmienione linie, poza funkcją cała
-instrukcja ze zmienioną linią, a nowy plik w całości. Narzędzie psuje tylko
-fragment, który w całości mieści się w zakresie. Zakres wierszy dopisuje się do
-ścieżki po dwukropku zawsze jako `od-do`, także dla jednej linii (`:12-12`),
-bo sam numer linii nie trafia w żaden plik i nic nie sprawdza; kilka zakresów i
-plików oddziela się przecinkami, a nowy plik podaje bez zakresu. Gdy zmiana
-przenosi albo osłabia testy, zakresem jest też kod, który te testy trzymają.
-Pominąć przebieg wolno tylko wtedy, gdy zmieniły się same dane bez logiki albo
-człowiek zgodził się na to w tej prośbie o scalenie.
+Zakresem są zmienione instrukcje, każda w całości, przy przenoszeniu przenoszony
+kod, a testami tylko te pliki `tests/sim/`, które ich dotyczą. Narzędzie psuje
+tylko fragment, który w całości mieści się w zakresie. Zakres wierszy dopisuje się
+do ścieżki po dwukropku zawsze jako `od-do`, także dla jednej linii (`:12-12`),
+bo sam numer linii nie trafia w żaden plik i nic nie sprawdza; zakresy i pliki
+testów oddziela się przecinkami, a nowy plik podaje bez zakresu. Wzorzec
+`--testFiles`, który nie trafia w żaden plik, daje tylko ostrzeżenie, a gdy nie
+trafia żaden, narzędzie bierze wszystkie pliki testów z konfiguracji, więc
+sprawdź w pierwszych wierszach wyniku, ile plików znalazło.
+
+Przebieg trwa do 15 minut razem z pierwszym przebiegiem testów. Gdy to, co ma
+objąć, się w nim nie mieści, zacznij od miejsc, w których błąd byłby
+najgroźniejszy, i zapisz w raporcie, czego przebieg nie objął. Miejsce, które ma
+tylko wolne testy, recenzent może zepsuć ręcznie w kilku punktach. Wynik jest
+wskazówką dla recenzenta, nie warunkiem scalenia: niepełny zakres nie wymaga
+zgody człowieka i nie trafia do „Needed from you”.
+
 `stryker.config.json` ogranicza domyślny zakres do `simulation` i obejmuje
 jednym wzorcem pliki `tests/sim/*.test.mjs` poza `tests/sim/rules.test.mjs`,
 który sprawdza tekst źródeł, więc nowego pliku testu nigdzie się nie dopisuje.
 Wynik w konsoli pokazuje plik i wiersz ocalałej zmiany; raport JSON trafia
 do `.runs/stryker/mutation.json`, a kopie robocze do `.stryker-tmp/`.
 Krok `buildCommand` kompiluje przerobione źródła raz na przebieg.
-Najpierw narzędzie puszcza wszystkie swoje pliki testów na nieprzerobionej grze,
-także dla zakresu jednej funkcji: kilka naraz, w tylu procesach, ile podaje pole
+Najpierw narzędzie puszcza na nieprzerobionej grze pliki testów, które dostało w
+`--testFiles`, a bez tego wszystkie z konfiguracji, także dla zakresu jednej
+instrukcji: kilka naraz, w tylu procesach, ile podaje pole
 `concurrency` w `stryker.config.json`. Robi to własny dodatek repozytorium,
 `scripts/stryker/parallel-tap-runner.mjs`, bo narzędzie samo puszcza je jeden po
 drugim; na komputerze zajętym inną pracą cztery naraz trwały 8 minut, a jeden po
@@ -348,10 +366,11 @@ Narzędzie dolicza do niego narzut pierwszego przebiegu, który przy kilku proce
 wychodzi 0, więc `timeoutMS` zawiera narzut zmierzony w przebiegu jeden po drugim,
 147 sekund, i domyślne 5 sekund, z zaokrągleniem w górę. Nie skracaj go: za krótki limit daje
 „przekroczenie czasu”, które liczy się jak wykrycie.
-W tym przebiegu biorą udział tylko pliki `tests/sim/*.test.mjs` poza
+Z konfiguracji w przebiegu biorą udział tylko pliki `tests/sim/*.test.mjs` poza
 `tests/sim/rules.test.mjs`; nie biorą udziału pliki `tests/view/`,
 `tests/balance/` i pozostałe pliki `*.test.mjs` ani żaden test Pythona, więc
-ocalała zmiana nie dowodzi sama w sobie braku ochrony w pełnej bramce.
+ocalała zmiana nie dowodzi sama w sobie braku ochrony w pełnej bramce, a przy
+wąskim wyborze plików może ją trzymać test, którego nie podano.
 
 Każdą ocalałą zmianę recenzent klasyfikuje: rzeczywista luka wymagająca
 asercji, zmiana równoważna, kod niekompilowalny albo zachowanie niewarte
