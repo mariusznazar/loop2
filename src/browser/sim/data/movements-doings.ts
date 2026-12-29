@@ -811,6 +811,10 @@ export const DOING_PLAYS = {
   craftCampfire: { movements: "layHearth" },
   lightCampfire: { movements: "lightHearth" },
   flintCampfire: { movements: "strikeOverHearth" },
+  lanternCampfire: {
+    movements: "strikeOverHearth",
+    things: { near: "lantern" },
+  },
   feedCampfire: { movements: "feedFire" },
   lightFurnace: { movements: "strikeOverHearth" },
   feedFurnace: { movements: "feedFire" },

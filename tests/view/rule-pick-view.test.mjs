@@ -516,6 +516,7 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
       "Zapal",
       "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
       "Skrzesaj",
+      "Rozpal latarenką — ognisko (2 patyki)",
       "Zasil",
       "Rozpal — piec (2 patyki, 1 użycie krzesiwa)",
       "Dołóż do pieca",

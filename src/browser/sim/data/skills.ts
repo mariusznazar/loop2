@@ -63,6 +63,8 @@ const skills = {
       { action: "craftCampfire" },
       { action: "feedCampfire" },
       { action: "dismantleCampfire" },
+      // „Rozpal latarenką”, which the mage's nature energy closes to it though it has the skill (D-560).
+      { action: "lanternCampfire" },
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],
@@ -102,7 +104,7 @@ const skills = {
     ],
     thresholds: [10, 28, 60, 110, 180, 275, 400, 560, 760],
   },
-  // The craftsman's trees of making, after the trees both archetypes hold and before the spell trees,
+  // The craftsman's trees of making, after the trees the archetypes share and before the spell trees,
   // which the mage alone holds (D-479).
   weaponCrafting: {
     name: "Wytwarzanie broni",
@@ -183,7 +185,12 @@ const skills = {
   // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
-    grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
+    // The making of the lantern grows it too, so the mage alone makes it (D-479).
+    grownBy: [
+      { action: "lightCampfire" },
+      { action: "lightItem" },
+      { action: "craft", item: "lantern" },
+    ],
     thresholds: [2, 6, 14, 30, 60],
   },
   wrapSpell: {

@@ -18,13 +18,16 @@ import {
   rawNamedList,
   skillsFor,
   standingThings,
+  stockList,
   wornFromStock,
 } from "../../balance/character.mjs";
+import { charactersOf } from "../../balance/counted-programs.mjs";
 import { runOnce } from "../../balance/engine.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
 import { programRow, renderProgression } from "../../balance/progression.mjs";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_ARCHETYPES,
   REFERENCE_PROGRAM_NEEDS,
   program,
   slopeGullyOre,
@@ -37,6 +40,7 @@ import {
 
 const MAGE = "elementalMage";
 const CRAFTSMAN = "craftsman";
+const COOK = "cook";
 const CRAFTSMAN_THINGS = [
   "stoneHatchet",
   "rope",
@@ -55,9 +59,14 @@ const CRAFTSMAN_THINGS = [
   "whetstone",
 ];
 
-test("the things the craftsman makes are the work of another archetype for the mage alone", () => {
+test("the things the craftsman makes are the work of another archetype for the mage and the cook", () => {
   for (const item of CRAFTSMAN_THINGS)
-    assert.equal(isWorkOfAnother(item, MAGE), true, item);
+    for (const archetype of [MAGE, COOK])
+      assert.equal(
+        isWorkOfAnother(item, archetype),
+        true,
+        `${item} for ${archetype}`,
+      );
 });
 
 test("the things the mage makes too, and the raw items, are no work of another archetype", () => {
@@ -73,12 +82,57 @@ test("the things the mage makes too, and the raw items, are no work of another a
     "wolfHide",
     "berry",
   ])
-    assert.equal(isWorkOfAnother(item, MAGE), false, item);
+    for (const archetype of [MAGE, COOK])
+      assert.equal(
+        isWorkOfAnother(item, archetype),
+        false,
+        `${item} for ${archetype}`,
+      );
 });
 
 test("the craftsman's own things are no work of another archetype for the craftsman", () => {
   assert.equal(isWorkOfAnother("club", "craftsman"), false);
   assert.equal(isWorkOfAnother("stoneHatchet", "craftsman"), false);
+});
+
+// decision: D-479 "The making of the lantern (D-1016) grows „Rzucanie czaru Płomyk”, so the mage alone makes it."
+test("the lantern is the work of the mage alone", () => {
+  assert.equal(isWorkOfAnother("lantern", MAGE), false);
+  assert.equal(isWorkOfAnother("lantern", CRAFTSMAN), true);
+  assert.equal(isWorkOfAnother("lantern", COOK), true);
+});
+
+// Catches a lantern named by a program of the craftsman: the instrument has no map that meets the mage,
+// so it could not say where that thing of another archetype stands.
+test("no reference program of the craftsman asks the stock for a lantern", () => {
+  const ofCraftsman = Object.keys(REFERENCE_PROGRAMS).filter(
+    (id) => REFERENCE_PROGRAM_ARCHETYPES[id] === CRAFTSMAN,
+  );
+  assert.ok(ofCraftsman.length > 0, "precondition");
+  for (const id of ofCraftsman) {
+    const { take } = REFERENCE_PROGRAMS[id].tripPlan;
+    const asked = stockList(take, needsOf(id).gear).map(({ item }) => item);
+    assert.equal(asked.includes("lantern"), false, id);
+  }
+});
+
+// Catches the cook measured because the data place it on a map or hold it among the archetypes.
+test("the maps of the game are measured with the mage and the craftsman, the cook's meeting map too", () => {
+  const ladder = Object.keys(MAPS);
+  assert.ok(
+    ladder.some((id) => MAPS[id].figure?.archetype === COOK),
+    "precondition: a map meets the cook",
+  );
+  const characters = charactersOf({
+    ladder,
+    programIds: Object.keys(REFERENCE_PROGRAMS),
+  });
+  const measured = new Set(
+    characters.needed(ladder).map(({ archetype }) => archetype),
+  );
+  assert.deepEqual([...measured].sort(), [CRAFTSMAN, MAGE]);
+  for (const mapId of ladder)
+    assert.equal(characters.beside(mapId).includes(COOK), false, mapId);
 });
 
 // decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program"

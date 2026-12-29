@@ -20,6 +20,8 @@ export function campStopText(
       return stop.noEnergy
         ? "ognisko zgasło, brak energii natury"
         : "ognisko zgasło";
+    case "energy":
+      return "brak energii natury";
     case "leave": {
       const count = leaveAtLeast[stop.item];
       const number = count === undefined ? "" : ` ${count}`;

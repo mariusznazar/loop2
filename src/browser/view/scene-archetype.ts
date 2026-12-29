@@ -2,8 +2,9 @@
  * Where the figure of an archetype met at a discovery stands in the scene, and how it leaves (D-316,
  * D-322, D-541): beside the place where the scene draws the mage, which its memory keeps as the start
  * of a walk held at the stop, or else the place it stands at. The figures are told apart by the envelope
- * of columns `SCENE_FIGHT.mageFigure`, which the figure of every archetype lies within, and they stand
- * `SCENE_FIGHT.metGap` apart, closer than a creature does. Pure; nothing runs when the module is imported.
+ * of columns `SCENE_FIGHT.mageFigure`, which the mage and the craftsman stand within and the cook reaches
+ * past, and they stand `SCENE_FIGHT.metGap` apart, closer than a creature does. Pure; nothing runs when
+ * the module is imported.
  */
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE, SCENE_CREATURES, SCENE_FIGHT } from "../sim/data/scene.js";
@@ -37,7 +38,8 @@ export type MetFigureOut = Pick<MetFigure, "met" | "x" | "y"> & {
 /**
  * The left edge of the met figure's frame beside the mage's frame at `mageX` on the side given, and
  * whether the figure lies inside the scene there. The frames are of one width; a figure on the right
- * faces left and one on the left faces right, as the mage faces the other way.
+ * faces left and one on the left faces right, as the mage faces the other way. Inside is judged by the
+ * envelope, so the cook, who reaches past it, may be cut by up to 4 columns at the frame's edge.
  */
 function beside(
   side: Side,

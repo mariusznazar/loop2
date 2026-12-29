@@ -1,7 +1,7 @@
 // The full document of version 37 of the saved game state, copied whole and unchanged from `DOCUMENT`
 // of `tests/sim/saved-game-fixture.mjs` at commit `e3bcef95`, where version 37 was the current one,
-// before the iron pickaxe, the breastplate and version 38. It is read as a carried version (D-206,
-// D-213). It keeps the shape of its version whatever the current one becomes.
+// before the lantern of the mage and version 38. It is read as a carried version (D-206, D-213). It
+// keeps the shape of its version whatever the current one becomes.
 
 export const DOCUMENT_OF_37 = {
   version: 37,

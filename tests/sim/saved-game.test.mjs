@@ -82,7 +82,7 @@ const withCatalogItems = (counts) => ({
   breastplate: 0,
 });
 
-/** `backpack` with the counts of „nosidło ze skóry” and of the things of extraction at none. */
+/** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
 const withCarrierCount = (backpack) => ({
   ...backpack,
   hideCarrier: 0,
@@ -90,6 +90,7 @@ const withCarrierCount = (backpack) => ({
   pickaxe: 0,
   ironPickaxe: 0,
   whetstone: 0,
+  lantern: 0,
 });
 // The document of the current version is written out below as it stands, `DOCUMENT` with a manual
 // map run and `HEADQUARTERS` with none, and each earlier version has a small document of its own
@@ -310,8 +311,8 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 38 is the current version since the raise, so 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23,
-  // 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 39 is the current version since the raise, so 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26,
+  // 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
   assert.deepEqual(loadSavedGame({ ...save, version: 37 }), {
     ok: false,
     reason: "version",
@@ -970,7 +971,7 @@ test("the document of the current version holds „nosidło ze skóry” on „P
       (sum, pieces) => sum + pieces,
       0,
     ),
-    18,
+    19,
   );
   assert.equal(state.team.chest.pieces.hideCarrier, 1);
   assert.equal(state.run.minutesByAction.drop, 3);

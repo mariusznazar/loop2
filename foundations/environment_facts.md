@@ -1508,6 +1508,17 @@ The page of Lorc's icon `breastplate` on game-icons.net names the icon "Breastpl
 The page of Delapouite's icon `war-pick` on game-icons.net names the icon "War pick icon".
 
 - **Source:** https://game-icons.net/1x1/delapouite/war-pick.html (archived: https://web.archive.org/web/20260801161257/https://game-icons.net/1x1/delapouite/war-pick.html, 2026-08-01) § heading — "War pick icon"; read 2026-12-28
+## game-icons-chef-toque-title
+
+The page of Delapouite's icon `chef-toque` on game-icons.net names the icon "Chef toque icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/chef-toque.html (archived: https://web.archive.org/web/20250716012933/https://game-icons.net/1x1/delapouite/chef-toque.html, 2025-07-16) § heading — "Chef toque icon"; read 2026-12-28
+
+## game-icons-lantern-flame-title
+
+The page of Lorc's icon `lantern-flame` on game-icons.net names the icon "Lantern flame icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/lantern-flame.html (archived: https://web.archive.org/web/20260924202634/https://game-icons.net/1x1/lorc/lantern-flame.html, 2026-09-24) § heading — "Lantern flame icon"; read 2026-12-28
 
 ## Withdrawn identifiers
 

@@ -69,7 +69,6 @@ const CAMP = {
 /** The full document of the current version with `edit` applied to a copy of `CAMP` in it. */
 function withCamp(edit = () => {}) {
   const document = structuredClone(DOCUMENT);
-  document.version = 38;
   document.game.camp = structuredClone(CAMP);
   edit(document.game.camp, document.game);
   return document;
@@ -86,6 +85,7 @@ test("each other stop and each cause of hunger loads as it stands", () => {
     { kind: "hunger", cause: "noFood" },
     { kind: "hunger", cause: "other" },
     { kind: "fire", noEnergy: false },
+    { kind: "energy" },
     { kind: "full" },
     { kind: "leave", item: "berry" },
     { kind: "missing", item: "stick" },
@@ -170,6 +170,8 @@ const REFUSED = {
     (camp.characters[3].stop.noEnergy = 1),
   "a foreign key of a stop": (camp) =>
     (camp.characters[3].stop = { kind: "full", item: "stick" }),
+  "a foreign key of a stop for lack of energy": (camp) =>
+    (camp.characters[3].stop = { kind: "energy", noEnergy: true }),
   "an item of a stop unknown": (camp) =>
     (first(camp).stop = { kind: "leave", item: "toString" }),
   "an item to leave unknown": (camp) => define(camp.leaveAtLeast, "nothing", 1),

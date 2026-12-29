@@ -18,6 +18,9 @@ const LAS_START = ["forestEdge", "forest", "forestDeep"];
 // The archetypes a player knows before meeting anyone: the one the game creates.
 const KNOWN = ["elementalMage"];
 
+// The archetypes of a player who has met the cook on Las — głębiej, the map of LAS_START solved.
+const KNOWS_COOK = ["elementalMage", "cook"];
+
 // The map of the strip of Pustkowie that a case solves, with its opener solved before it.
 const PUSTKOWIE_SOLVED = [
   "forestEdge",
@@ -72,7 +75,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
 // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle"
 // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved"
 test("each circle is solved, waiting or a padlock, with the name, the icon, the condition and the centre the data and the layout give", () => {
-  const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
+  const las = regionOf(stripLines(LAS_START, "computer", KNOWS_COOK), "Las");
   assert.deepEqual(las.circles, [
     {
       id: "forestEdge",
@@ -521,9 +524,20 @@ test("a solved or waiting circle of a map with an unmet figure says somebody is 
       .regions.flatMap((strip) => strip.circles)
       .filter((circle) => circle.somebody)
       .map((circle) => circle.id);
-  assert.deepEqual(somebodyOn(LAS_START, KNOWN), ["slope"]);
-  assert.deepEqual(somebodyOn([...LAS_START, "slope"], KNOWN), ["slope"]);
-  assert.deepEqual(somebodyOn(LAS_START, ["elementalMage", "craftsman"]), []);
+  // The solved Las — głębiej has the cook unmet, so it says somebody is there too.
+  assert.deepEqual(somebodyOn(LAS_START, KNOWN), ["forestDeep", "slope"]);
+  assert.deepEqual(somebodyOn([...LAS_START, "slope"], KNOWN), [
+    "forestDeep",
+    "slope",
+  ]);
+  assert.deepEqual(somebodyOn(LAS_START, KNOWS_COOK), ["slope"]);
+  assert.deepEqual(somebodyOn(LAS_START, ["elementalMage", "craftsman"]), [
+    "forestDeep",
+  ]);
+  assert.deepEqual(
+    somebodyOn(LAS_START, ["elementalMage", "craftsman", "cook"]),
+    [],
+  );
   // Before the opening map is solved, the map stands as a padlock.
   assert.deepEqual(somebodyOn([], KNOWN), []);
 });

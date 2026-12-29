@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { joinStocks, partedStocks } from "../../balance/extraction-stock.mjs";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { charactersOf } from "../../balance/counted-programs.mjs";
+import {
+  extractionSourcesOf,
+  joinStocks,
+  partedStocks,
+} from "../../balance/extraction-stock.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
 import {
   measureProgram,
@@ -445,6 +451,25 @@ test("where the stock of the craftsman's map was not complete, the ore comes fro
       `Open: ${stock.runs} manual runs, the materials taken by extraction from Gully fed by manual runs of Scree and the rest from Larder`,
     ),
   );
+});
+
+// Catches the maps before measured for the ore of the cook, with whom no map of the game is measured.
+test("the ore of the game's maps is asked of the craftsman's measurements alone, and of none of the cook's", async () => {
+  const ladder = Object.keys(MAPS);
+  const programIds = Object.keys(REFERENCE_PROGRAMS);
+  const asked = [];
+  await extractionSourcesOf({
+    mapId: ladder.at(-1),
+    takes: [[{ item: "ore", count: 1 }]],
+    programIds,
+    characters: charactersOf({ ladder, programIds }),
+    takenBefore: async (mapId, archetype) => {
+      asked.push(archetype);
+      return {};
+    },
+    candidatesOf: () => [],
+  });
+  assert.deepEqual(asked, [CRAFTSMAN]);
 });
 
 // Catches a split that moves the runs of the rest, and maps of the craftsman measured for no ore.

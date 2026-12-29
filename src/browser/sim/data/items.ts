@@ -26,8 +26,10 @@ export type NumberRule = NumberDraw | "fixed";
 
 /**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
- * `clothing`, of `shield`, of `armour` and of `tool`. A piece of a kind carries each number its own row names
- * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` stays the clothing's.
+ * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
+ * `clothing`, of `shield`, of `armour`, of `tool` and of `lamp`. A piece of a kind carries each number
+ * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
+ * clothing's and the one number of a lamp.
  */
 export type PieceNumberName =
   | "damage"
@@ -123,6 +125,11 @@ export type ItemDef = {
     minutes: number;
     /** The place of work at which alone the making is done (D-994), absent where it is done anywhere. */
     workplace?: typeof FURNACE.id;
+    /**
+     * The nature energy one making takes beside its pieces (D-1016), as a spell takes its price;
+     * absent where it takes none.
+     */
+    natureEnergy?: number;
   };
   /** Present for an item that can be used with „Opatrz”. */
   healing?: {
@@ -186,6 +193,13 @@ export type ItemDef = {
   tool?: {
     shortening?: number;
     uses: number;
+  };
+  /**
+   * Present for a lamp kept piece by piece that is no tool (D-469): the minutes one piece of it
+   * starts with, which the wear of the piece reaches when it is gone (D-1016).
+   */
+  lamp?: {
+    minutes: number;
   };
   /**
    * Present for a tool: the verb or verbs of the actions its `tool` shortens, named apart from the two
@@ -338,7 +352,12 @@ type ItemRow = Omit<
 > & {
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };
-  revealedBy: { kind: string; item?: string; creature?: string };
+  revealedBy: {
+    kind: string;
+    item?: string;
+    creature?: string;
+    archetype?: string;
+  };
   serves?: {
     verb: string | readonly string[];
     target?: string;
@@ -348,6 +367,7 @@ type ItemRow = Omit<
     uses: readonly { item: string; count: number }[];
     minutes: number;
     workplace?: string;
+    natureEnergy?: number;
   };
   repair?: {
     uses: { item: string; count: number };
@@ -740,6 +760,31 @@ const ITEM_ROWS = {
       shortening: { width: 0, bonus: 0 },
       uses: { width: 6, bonus: 2 },
     },
+  },
+  // The lantern of the mage (D-1016): no tool and no mark of repair, and its minutes are fixed
+  // (D-469, D-471).
+  lantern: {
+    name: "latarenka",
+    gender: "feminine",
+    accusative: "latarenkę",
+    instrumental: "latarenką",
+    plural: { few: "latarenki", many: "latarenek" },
+    icon: "lantern-flame",
+    iconTitle: "Lantern flame icon",
+    description: "Latarenka, którą postać bez energii natury rozpala ognisko.",
+    revealedBy: { kind: "met", archetype: "cook" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stick", count: 6 },
+        { item: "fiber", count: 2 },
+      ],
+      minutes: 10,
+      natureEnergy: 40,
+    },
+    // A starting value, which a change of data tunes (D-1016, D-18).
+    lamp: { minutes: 360 },
+    drawn: { minutes: "fixed" },
   },
   ore: {
     ...wordsOf("ore"),

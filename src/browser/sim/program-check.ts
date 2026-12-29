@@ -523,6 +523,8 @@ export function checkAction(
       return { kind: "dismantleCampfire" };
     case "flintCampfire":
       return { kind: "flintCampfire" };
+    case "lanternCampfire":
+      return { kind: "lanternCampfire" };
     // The actions on the furnace alone name nothing: a map has one.
     case "walkToFurnace":
     case "lightFurnace":

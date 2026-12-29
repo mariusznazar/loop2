@@ -380,6 +380,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Wytwórz — ognisko",
       "Zapal — ognisko",
       "Skrzesaj — ognisko, Rozpal — piec",
+      "Rozpal latarenką — ognisko",
       "Zasil, Dołóż do pieca, Rozdmuchaj — piec",
       "Zapal",
       "Skrzesaj",

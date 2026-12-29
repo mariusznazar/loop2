@@ -118,6 +118,37 @@ const MAGE_LEGS = {
   },
 } as const;
 
+/** Every drawing of every part of the cook's body, made as the mage's are and in the same cells. */
+const COOK_PARTS = ARCHETYPE_LAYERS.cook.body.parts;
+
+/** Both arms of the cook are drawn at the same pixels, the far one in darker tones. */
+const COOK_ARM_POINTS = {
+  straight: { pivot: { x: 24, y: 20 }, hand: { x: 24, y: 28 } },
+  slanted: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 26 } },
+  bent: { pivot: { x: 24, y: 20 }, hand: { x: 31, y: 24 } },
+  folded: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 19 } },
+} as const;
+
+/** So are both legs of the cook. */
+const COOK_LEGS = {
+  straight: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 28, bottom: 31 },
+  },
+  ahead: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 33, bottom: 30 },
+  },
+  behind: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 15, top: 18, right: 26, bottom: 30 },
+  },
+  bent: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 31, bottom: 28 },
+  },
+} as const;
+
 /** Every drawing of every part of the craftsman's body, made as the mage's are and in the same cells. */
 const CRAFTSMAN_PARTS = ARCHETYPE_LAYERS.craftsman.body.parts;
 
@@ -269,6 +300,140 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
           picture: MAGE_PARTS,
           cell: 21,
           points: MAGE_ARM_POINTS.folded,
+        },
+      },
+    },
+  },
+  cook: {
+    drawnFacing: "right",
+    frame: { width: 64, height: 64 },
+    baseColumn: 32,
+    sink: 0,
+    torso: {
+      upright: {
+        picture: COOK_PARTS,
+        cell: 12,
+        points: {
+          base: { x: 22, y: 30 },
+          neck: { x: 23, y: 19 },
+          nearShoulder: { x: 18, y: 23 },
+          farShoulder: { x: 29, y: 23 },
+          nearHip: { x: 20, y: 29 },
+          farHip: { x: 26, y: 29 },
+        },
+        box: { left: 15, top: 18, right: 30, bottom: 34 },
+      },
+      leaning: {
+        picture: COOK_PARTS,
+        cell: 13,
+        points: {
+          base: { x: 22, y: 30 },
+          neck: { x: 25, y: 19 },
+          nearShoulder: { x: 21, y: 23 },
+          farShoulder: { x: 31, y: 23 },
+          nearHip: { x: 20, y: 29 },
+          farHip: { x: 25, y: 29 },
+        },
+        box: { left: 17, top: 18, right: 32, bottom: 34 },
+      },
+      stooped: {
+        picture: COOK_PARTS,
+        cell: 14,
+        points: {
+          base: { x: 22, y: 30 },
+          neck: { x: 33, y: 24 },
+          nearShoulder: { x: 28, y: 26 },
+          farShoulder: { x: 32, y: 27 },
+          nearHip: { x: 20, y: 29 },
+          farHip: { x: 24, y: 29 },
+        },
+        box: { left: 14, top: 19, right: 35, bottom: 34 },
+      },
+    },
+    parts: {
+      farArm: {
+        straight: {
+          picture: COOK_PARTS,
+          cell: 0,
+          points: COOK_ARM_POINTS.straight,
+        },
+        slanted: {
+          picture: COOK_PARTS,
+          cell: 1,
+          points: COOK_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: COOK_PARTS,
+          cell: 2,
+          points: COOK_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: COOK_PARTS,
+          cell: 3,
+          points: COOK_ARM_POINTS.folded,
+        },
+      },
+      farLeg: {
+        straight: {
+          picture: COOK_PARTS,
+          cell: 4,
+          ...COOK_LEGS.straight,
+        },
+        ahead: { picture: COOK_PARTS, cell: 5, ...COOK_LEGS.ahead },
+        behind: { picture: COOK_PARTS, cell: 6, ...COOK_LEGS.behind },
+        bent: { picture: COOK_PARTS, cell: 7, ...COOK_LEGS.bent },
+      },
+      nearLeg: {
+        straight: {
+          picture: COOK_PARTS,
+          cell: 8,
+          ...COOK_LEGS.straight,
+        },
+        ahead: { picture: COOK_PARTS, cell: 9, ...COOK_LEGS.ahead },
+        behind: {
+          picture: COOK_PARTS,
+          cell: 10,
+          ...COOK_LEGS.behind,
+        },
+        bent: { picture: COOK_PARTS, cell: 11, ...COOK_LEGS.bent },
+      },
+      head: {
+        level: {
+          picture: COOK_PARTS,
+          cell: 15,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        bowed: {
+          picture: COOK_PARTS,
+          cell: 16,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        raised: {
+          picture: COOK_PARTS,
+          cell: 17,
+          points: { neck: { x: 24, y: 28 } },
+        },
+      },
+      nearArm: {
+        straight: {
+          picture: COOK_PARTS,
+          cell: 18,
+          points: COOK_ARM_POINTS.straight,
+        },
+        slanted: {
+          picture: COOK_PARTS,
+          cell: 19,
+          points: COOK_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: COOK_PARTS,
+          cell: 20,
+          points: COOK_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: COOK_PARTS,
+          cell: 21,
+          points: COOK_ARM_POINTS.folded,
         },
       },
     },

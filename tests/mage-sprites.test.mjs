@@ -481,7 +481,7 @@ const madeOf = (character) =>
     .sort();
 
 test("the command writes the two pictures of each layer of the mage", (t) => {
-  // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
+  // decision: D-539 "Each of the three writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) => {
     // The tunic lies one pixel right of the near arm's body pixel, which no other picture may show.
@@ -580,8 +580,8 @@ test("the command refuses --standing with no file, twice or into assets/sprites/
 });
 
 test("the committed pictures of the mage are what the script makes of the committed materials", (t) => {
-  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
-  // decision: D-539 "Each of the two also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
+  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`"
+  // decision: D-539 "Each of the three also makes, for the body and for each of these clothes and items, one finished file that holds every drawing of its figure's parts, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
@@ -611,6 +611,7 @@ test("the committed pictures of the mage are what the script makes of the commit
 
 for (const [archetype, character] of [
   ["elementalMage", "mage"],
+  ["cook", "cook"],
   ["craftsman", "craftsman"],
 ])
   test(`the figure ${archetype} in the game's data has each drawing of the body alone, with its points, and the starting clothes' layers clothe it as the materials do`, () => {
@@ -805,6 +806,7 @@ test("a layer's parts picture holds a cell for each drawing, with that layer alo
 // frame the layers joined at once give.
 for (const [character, columns] of [
   ["mage", 16],
+  ["cook", 18],
   ["craftsman", 18],
 ])
   test(`the layer pictures of the ${character} give the joined frames when laid depth over depth`, () => {
@@ -843,7 +845,7 @@ for (const [character, columns] of [
     }
   });
 
-// What the game lays of the committed files of both characters, against what the script joins of
+// What the game lays of the committed files of every character, against what the script joins of
 // their materials, in every outfit the game's data allow.
 const FRAME = 64;
 const DEPTHS = [0, 1, 2, 3, 4, 5];
@@ -853,7 +855,17 @@ const motionsOf = (archetype) => {
   return { idle, run, death };
 };
 const CLOTHED = ["head", "torso", "legs"];
-const CHARACTERS = { elementalMage: "mage", craftsman: "craftsman" };
+const CHARACTERS = {
+  elementalMage: "mage",
+  cook: "cook",
+  craftsman: "craftsman",
+};
+// The columns each archetype stands within; the cook is the wider one.
+const STANDING_COLUMNS = {
+  elementalMage: [20, 44],
+  cook: [16, 47],
+  craftsman: [20, 44],
+};
 
 // An item's layer is named by its identifier in lower-case words with hyphens.
 const layerName = (item) =>
@@ -913,7 +925,7 @@ function laidFrame(cells) {
 
 for (const [archetype, character] of Object.entries(CHARACTERS))
   test(`every ready frame of the ${character} laid from the committed files is what the script joins, in each outfit`, () => {
-    // decision: D-539 "Each of the two writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
+    // decision: D-539 "Each of the three writes the body without clothes, the starting clothes of each gear place and each worn item as finished files of their own, and the game lays them over one another."
     const made = committedFigure(character);
     const gears = [...outfits(archetype), null];
     for (const item of wornItems(archetype))
@@ -939,8 +951,8 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
           );
       }
     }
-    // The craftsman falls in eight frames, the last two with the head before the near arm.
-    assert.equal(frames, gears.length * (character === "craftsman" ? 18 : 16));
+    // The cook and the craftsman fall in eight frames, the mage in six.
+    assert.equal(frames, gears.length * (character === "mage" ? 16 : 18));
   });
 
 const PART_CELL = 48;
@@ -1092,6 +1104,7 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
       [],
     );
     const standing = SCENE_MAGES[archetype].idle;
+    const [left, right] = STANDING_COLUMNS[archetype];
     for (const [place, layer] of placedLayers(archetype)) {
       const { parts, depths } = WORN_PLACES[place];
       const { file } = layer.frames;
@@ -1106,7 +1119,7 @@ for (const [archetype, character] of Object.entries(CHARACTERS))
         assert.ok(depths.includes(line), where);
         assert.ok(parts.includes(orders[column][line]), where);
         if (column < standing.first + standing.frames)
-          assert.ok(x >= 20 && x <= 44 && y >= 30 && y <= 63, where);
+          assert.ok(x >= left && x <= right && y >= 30 && y <= 63, where);
       }
       const cells = layer.parts.file;
       for (const { column, x, y } of filled(pictureOf(cells), 48)) {

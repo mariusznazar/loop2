@@ -194,6 +194,7 @@ const TITLES = {
   "first-aid-kit": "First aid kit icon",
   cultist: "Cultist icon",
   anvil: "Anvil icon",
+  "chef-toque": "Chef toque icon",
   "magnifying-glass": "Magnifying glass icon",
   padlock: "Padlock icon",
   gloves: "Gloves icon",
@@ -232,6 +233,7 @@ const TITLES = {
   "trash-can": "Trash can icon",
   knapsack: "Knapsack icon",
   "flint-spark": "Flint spark icon",
+  "lantern-flame": "Lantern flame icon",
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
   ore: "Ore icon",
@@ -257,7 +259,8 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
- * clothing, the shield, the breastplate, the hatchet and the flint, and last the item of „Plecy”, in the order of the data (items.ts).
+ * clothing, the shield, the breastplate, the hatchet, the flint and the lantern, and last the item of
+ * „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -291,6 +294,7 @@ const ITEM_ICONS = [
   { name: "napierśnik", icon: "breastplate" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
+  { name: "latarenka", icon: "lantern-flame" },
   { name: "ruda", icon: "ore" },
   { name: "kilof", icon: "pickaxe" },
   { name: "żelazny kilof", icon: "war-pick" },
@@ -317,6 +321,7 @@ const ACTION_ICONS = [
   { name: "Wytwórz — ognisko, Wytwórz, Przekuj", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal, Rozdmuchaj — piec", icon: "match-tip" },
   { name: "Skrzesaj — ognisko, Skrzesaj, Rozpal — piec", icon: "sparkles" },
+  { name: "Rozpal latarenką — ognisko", icon: "lantern-flame" },
   { name: "Zasil, Dołóż do pieca", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
@@ -356,6 +361,7 @@ const CREATURE_ICONS = [
 /** The icon of the archetypes, one line after the creatures' (archetypes.ts). */
 const ARCHETYPE_ICONS = [
   { name: "Mag żywiołów", icon: "cultist" },
+  { name: "Kucharz", icon: "chef-toque" },
   { name: "Rzemieślnik", icon: "anvil" },
 ];
 
@@ -575,7 +581,7 @@ test("the fox's data names the icon file fox-head.svg and its title on game-icon
   assert.ok(existsSync(`${ICONS}fox-head.svg`));
 });
 
-test("the section credits the archetypes' icons, the mage's cultist and the craftsman's anvil, both by Lorc, after the creatures' and before the icons of the interface", () => {
+test("the section credits the archetypes' icons, the mage's cultist, the cook's chef toque and the craftsman's anvil, after the creatures' and before the icons of the interface", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon from game-icons.net with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
   const items = itemsOf(sectionMarkup());
@@ -590,13 +596,21 @@ test("the section credits the archetypes' icons, the mage's cultist and the craf
   );
   assert.equal(
     textOfMarkup(items[at + 1]),
-    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+    "Kucharz: „Chef toque icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
   );
   assert.match(
     linksOf(items[at + 1])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/chef-toque\.html"/,
+  );
+  assert.equal(
+    textOfMarkup(items[at + 2]),
+    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[at + 2])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/anvil\.html"/,
   );
-  assert.match(textOfMarkup(items[at + 2]), /^szukanie mapy albo zasobu: /);
+  assert.match(textOfMarkup(items[at + 3]), /^szukanie mapy albo zasobu: /);
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's", () => {
@@ -817,6 +831,28 @@ const PACK_OF_SPRITE = {
   "berry-bush.png": OWN_DRAWING,
   "camp-clearing.png": "Pixel Crawler",
   "chest.png": "Pixel Crawler",
+  "cook-body-parts.png": OWN_DRAWING,
+  "cook-body.png": OWN_DRAWING,
+  "cook-fiber-cap-parts.png": OWN_DRAWING,
+  "cook-fiber-cap.png": OWN_DRAWING,
+  "cook-fiber-leggings-parts.png": OWN_DRAWING,
+  "cook-fiber-leggings.png": OWN_DRAWING,
+  "cook-fiber-tunic-parts.png": OWN_DRAWING,
+  "cook-fiber-tunic.png": OWN_DRAWING,
+  "cook-fur-tunic-parts.png": OWN_DRAWING,
+  "cook-fur-tunic.png": OWN_DRAWING,
+  "cook-hide-carrier-parts.png": OWN_DRAWING,
+  "cook-hide-carrier.png": OWN_DRAWING,
+  "cook-hide-shield-parts.png": OWN_DRAWING,
+  "cook-hide-shield.png": OWN_DRAWING,
+  "cook-leather-tunic-parts.png": OWN_DRAWING,
+  "cook-leather-tunic.png": OWN_DRAWING,
+  "cook-start-head-parts.png": OWN_DRAWING,
+  "cook-start-head.png": OWN_DRAWING,
+  "cook-start-legs-parts.png": OWN_DRAWING,
+  "cook-start-legs.png": OWN_DRAWING,
+  "cook-start-torso-parts.png": OWN_DRAWING,
+  "cook-start-torso.png": OWN_DRAWING,
   "craftsman-body-parts.png": OWN_DRAWING,
   "craftsman-body.png": OWN_DRAWING,
   "craftsman-breastplate-parts.png": OWN_DRAWING,
@@ -874,6 +910,7 @@ const PACK_OF_SPRITE = {
   "held-dowsing-rod.png": OWN_DRAWING,
   "held-dry-grass.png": OWN_DRAWING,
   "held-fire-steel.png": OWN_DRAWING,
+  "held-lantern.png": OWN_DRAWING,
   "held-hammer.png": OWN_DRAWING,
   "held-hatchet.png": OWN_DRAWING,
   "held-hearth-ring.png": OWN_DRAWING,

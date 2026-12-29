@@ -106,6 +106,9 @@ export type Action =
   | { kind: "flintCampfire" }
   /** „Skrzesaj — {rzecz}”: lights a piece of the item with a use of the flint of the backpack (D-560). */
   | { kind: "flintItem"; item: ItemId }
+  /** „Rozpal latarenką — ognisko”: lights the campfire with no tool use. A lantern is asked for as it
+   * starts, and at the camp also at its end, where it loses minutes (D-560, D-1004). */
+  | { kind: "lanternCampfire" }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
   | { kind: "lightFurnace" }
@@ -921,6 +924,8 @@ export type GameState = {
 export type CampStop =
   | { kind: "hunger"; cause: "noRule" | "noFood" | "other" }
   | { kind: "fire"; noEnergy: boolean }
+  /** A making whose recipe names more nature energy than the character has. */
+  | { kind: "energy" }
   | { kind: "leave"; item: ItemId }
   | { kind: "full" }
   | { kind: "missing"; item: ItemId };

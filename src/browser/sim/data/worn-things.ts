@@ -22,7 +22,7 @@ type WornPlaceRow = {
 
 /**
  * The places of the gear worn on the body. The head reaches the depths of the near arm too, since in
- * the craftsman's last two frames of dying the head lies before the near arm.
+ * the cook's and the craftsman's last two frames of dying the head lies before the near arm.
  */
 export const WORN_PLACES = {
   head: { parts: ["head"], depths: [4, 5] },
@@ -107,5 +107,6 @@ function layersOf(
 export const ARCHETYPE_LAYERS: Readonly<Record<ArchetypeId, ArchetypeLayers>> =
   {
     elementalMage: layersOf("mage", SCENE_MAGES.elementalMage),
+    cook: layersOf("cook", SCENE_MAGES.cook),
     craftsman: layersOf("craftsman", SCENE_MAGES.craftsman),
   };
