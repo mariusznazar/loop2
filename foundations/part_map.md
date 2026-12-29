@@ -149,7 +149,7 @@ The part measures the balance of the game outside the browser: it runs the game'
 
 ## agent-workflow
 
-The part directs and records the work performed on this repository, and holds the workflows of GitHub Actions that run the one command of tests on every pull request into `main`, on Linux, and that count the progression measurement of the balance instrument when it is ordered by hand. It also holds the skill to play the game, which composes the game state it plays from functions of the simulation; that is why it may depend on the simulation. It holds as well the skill to measure the balance of the game, which runs the balance instrument and reads the reference programs of the tests of the simulation; that is why it may depend on `balance-tools`.
+The part directs and records the work performed on this repository, and holds the workflows of GitHub Actions that run the one command of tests, on every pull request into `main` and where it is ordered by hand, on Linux, and that count the progression measurement of the balance instrument when it is ordered by hand. It also holds the skill to play the game, which composes the game state it plays from functions of the simulation; that is why it may depend on the simulation. It holds as well the skill to measure the balance of the game, which runs the balance instrument and reads the reference programs of the tests of the simulation; that is why it may depend on `balance-tools`.
 
 - **Files:** AGENTS.md
   CLAUDE.md

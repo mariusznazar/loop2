@@ -236,7 +236,7 @@ wymagałby zmiany D-213.
 | `scripts/audit_dependencies.py` | `dependency-audit-refusal`, ten sam co dla `package-lock.json`, bez dublowania; podstawiona odpowiedź rejestru nie dowodzi jego działania (D-79). |
 | `scripts/kitchen-sink.mjs` | `preview-server-access`: przegląd ograniczenia do własnego katalogu podglądu i komputera dewelopera; czasowe odstępstwo D-76. |
 | `scripts/local-start.mjs` | `local-start-access`. Port, który zajął inny program (D-431; bez niezmiennika): start kończy się błędem serwera i bez adresu. |
-| `.github/workflows/tests.yml` | Konfiguracja cudzej usługi, GitHub Actions (D-413): sprawdza ją przegląd każdej zmiany pliku, bez niezmiennika. W pliku wchodzi kod prośby o scalenie spoza repozytorium, więc recenzent szuka zdarzenia innego niż `pull_request`, uprawnień szerszych niż odczyt, sekretu, tekstu prośby w poleceniu, kroku, który przepuszcza czerwony przebieg, i zadania końcowego `tests`, które przechodzi przy części oblanej, pominiętej albo anulowanej lub samo może zostać pominięte (D-950). Te właściwości trzyma też test pliku, ale test nie zastępuje przeglądu: nie dowodzi, że GitHub odmawia prośbie spoza repozytorium sekretu. |
+| `.github/workflows/tests.yml` | Konfiguracja cudzej usługi, GitHub Actions (D-413): sprawdza ją przegląd każdej zmiany pliku, bez niezmiennika. W pliku wchodzi kod prośby o scalenie spoza repozytorium, więc recenzent szuka zdarzenia innego niż `pull_request` i `workflow_dispatch` bez pól, wyniku przebiegu ręcznego pod nazwą `tests`, uprawnień szerszych niż odczyt, sekretu, tekstu prośby w poleceniu, kroku, który przepuszcza czerwony przebieg, i zadania końcowego `tests`, które przechodzi przy części oblanej, pominiętej albo anulowanej lub samo może zostać pominięte (D-950). Te właściwości trzyma też test pliku, ale test nie zastępuje przeglądu: nie dowodzi, że GitHub odmawia prośbie spoza repozytorium sekretu. |
 | `.github/workflows/deploy.yml` | `deploy-workflow-input`. Testy niezmiennika czytają plik jako tekst i nie czytają postaci poniżej, więc recenzent zmiany pliku czyta je ręcznie: wiersza z `ssh` i odstępem przed prawdziwym wywołaniem, na przykład `echo ssh …` albo `ssh -V …` (bierze się go za wywołanie, a prawdziwą opcję `StrictHostKeyChecking no` przepuszcza); opcji sklejonej z inną krótką flagą, jak `-4o "StrictHostKeyChecking no"`; wiersza skryptu zaczynającego się od `run:` (kończy czytanie tego skryptu, więc wyrażenie pod nim przechodzi); kroku zapisanego jako odwzorowanie w jednym wierszu, `- { name: …, run: '…' }`; klucza w cudzysłowie, `"run": …`; klucza z odstępem przed dwukropkiem, `run : …` (czytanie szuka `run:` bez odstępu, więc skrypt pod takim kluczem przechodzi); wartości z `$` zapisanym jako ucieczka, która pisze znak dolara jako ukośnik wsteczny, `u` i 0024, w ciągu w cudzysłowie, na przykład `run: "echo \u0024{{ … }}"` (sprawdzenie szuka tekstu `${{`, więc taki zapis przechodzi, o ile jego tekst nie zawiera `github.sha` ani `secrets.` z nazwą spoza pięciu); skryptu, do którego prowadzi kotwica YAML, i skryptu wywołanego workflow wielokrotnego użytku. Test czyta plik jako tekst: dowodzi, co plik mówi, nie tego, co GitHub i serwer SSH z tym robią (D-09). |
 | `.github/workflows/measure-progression.yml` | `measurement-workflow-input` (D-1030). Test czyta plik jako tekst i uruchamia skrypt jego kroku z podstawionym `npm`, więc nie dowodzi tego, co robi GitHub ani `npm run`; recenzent każdej zmiany pliku szuka zdarzenia innego niż `workflow_dispatch`, uprawnień szerszych niż odczyt, sekretu i wyrażenia `${{` w skrypcie. |
 | `compose.yaml`, `Dockerfile` i `deploy/cloudflared.Dockerfile` | Konfiguracja cudzych usług, Docker Compose i rejestru obrazów (D-13, D-10, D-237): sprawdza ją przegląd każdej zmiany któregokolwiek z tych trzech plików, bez niezmiennika granicy. Recenzent sprawdza, że sekret wchodzi do kontenera tylko jako plik w katalogu /run/secrets, nie jako zmienna środowiska, argument budowania ani plik obrazu, i że obraz pochodzi tylko z `node`, nazwanego samą wersją główną i bez przypiętego digestu (D-237), albo z oficjalnego obrazu cloudflared, przypiętego wersją i digestem (D-10). Plik `deploy/cloudflared.Dockerfile` stoi w katalogu `deploy/`, ale testy odmowy wiersza `deploy/` go nie dotyczą. Niezmienniki `loop2-container-isolation`, `loop2-application-port` i `loop2-host-sharing` mają własne testy tych plików i nie zastępują tego przeglądu. |
@@ -437,7 +437,7 @@ pilnuje żaden mechanizm, a limit nie obejmuje testów bez imitacji dokumentu.
 
 ### Test files in the gate
 
-- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-690 · D-950 · D-951
+- **Decision:** D-83 · D-77 · D-94 · D-405 · D-406 · D-413 · D-690 · D-950 · D-951
 - **Invariant:** node-test-selection · focused-test-execution · mutation-test-selection · gate-parts
 - **Good:** Nowy plik ma potwierdzone uruchomienie w `npm test`.
 - **Bad:** Plik leży poza wzorcami polecenia, lecz jego obecność jest traktowana jak pokrycie.
@@ -482,6 +482,31 @@ jedna część trwa wyraźnie dłużej od pozostałych, przesuń pracę w `PARTS
 są najwyżej cztery, a `matrix` w `.github/workflows/tests.yml` wymienia każdą.
 Jedna część nie zastępuje pełnego przebiegu przed scaleniem.
 
+Wszystkie testy da się też zamówić na GitHubie ręcznie, dla gałęzi, także takiej
+bez prośby o scalenie (D-413). Przebieg bierze wypchnięty stan gałęzi, więc
+najpierw zrób commit i push. Gałąź, której `.github/workflows/tests.yml` nie ma
+ręcznego startu, najpierw scal z `main` i wypchnij.
+
+```sh
+gh workflow run tests.yml --ref <gałąź>
+```
+
+Polecenie wypisuje adres przebiegu, którego ostatnia liczba jest numerem
+przebiegu. Gdy go nie wypisuje, weź przebieg swojego commitu z
+`gh run list --workflow tests.yml --branch <gałąź> --event workflow_dispatch --json databaseId,headSha,createdAt,status`.
+Na wynik poczekaj w tle:
+
+```sh
+gh run watch <numer> --exit-status --interval 60
+```
+
+Polecenie kończy się kodem innym niż 0, gdy przebieg się nie udał; nowy ręczny
+przebieg na tej samej gałęzi przerywa poprzedni. Które testy padły, pokazuje
+`gh run view <numer> --log-failed`: Node wymienia je pod nagłówkiem
+`failing tests:`, a testy Pythona w wierszach `FAIL:` i `ERROR:`. Ten przebieg
+nie jest pełną bramką przed scaleniem: jest nią dalej przebieg przy prośbie o
+scalenie, który może dać inny wynik, gdy `main` poszedł do przodu.
+
 Test, który uruchamia zbudowaną grę, czy sprawdza to, co gra liczy, czy to, co
 rysuje, jest testem Node w pliku `*.test.mjs`, bo testy mutacyjne symulacji
 (D-94) widzą tylko pliki Node (D-83). Python zostaje dla testów plików,
@@ -494,10 +519,10 @@ Nie uruchamia innych testów, kontroli fundamentu ani sprawdzenia plików instru
 plik niebędący testem i przebieg bez wykonanego testu kończą się porażką;
 pusty plik, pusta grupa i same pominięte testy nie są sukcesem.
 Chroni to `tests/quality/test_test_gate.py`. Przed scaleniem wymagany jest pełny
-przebieg, a jest nim przebieg na GitHubie; pełnego przebiegu na komputerze, na
-którym powstaje zmiana, nikt nie wymaga (D-77). Pliki testów symulacji dla narzędzia
-mutacyjnego obejmuje wzorzec, więc nowego pliku testu nigdzie się nie dopisuje;
-że w konfiguracji stoi ten wzorzec, sprawdza
+przebieg, a jest nim przebieg na GitHubie przy prośbie o scalenie; pełnego
+przebiegu na komputerze, na którym powstaje zmiana, nikt nie wymaga (D-77). Pliki
+testów symulacji dla narzędzia mutacyjnego obejmuje wzorzec, więc nowego pliku
+testu nigdzie się nie dopisuje; że w konfiguracji stoi ten wzorzec, sprawdza
 `tests/quality/test_mutation_test_selection.py`.
 
 ## Recipes
@@ -511,7 +536,7 @@ mutacyjnego obejmuje wzorzec, więc nowego pliku testu nigdzie się nie dopisuje
 - **Data:** Każdy przypadek ma własne dane, które zmienia; wspólne tylko niemodyfikowane dane i przygotowanie. Wartość rozstrzygająca oczekiwanie stoi w przypadku. (D-73)
 - **Time and randomness:** Jawny stan, upływ czasu i ziarno, rzeczywisty generator gry; bez czekania na minuty komputera. Powtarzalność nie zastępuje niezależnego oczekiwania. (D-84)
 - **Exemplar:** `tests/sim/traits.test.mjs`, wyłącznie „the count of a hand-made backpack is the pieces of all items together”: jawne dane i niezależne sumy; nie wzorzec czasu ani całej rozgrywki. (D-85)
-- **Command:** Pełny przebieg: `npm test`; jeden plik: `npm test -- <plik testu>` (Node po budowaniu, Python bez niego; bez innych testów, kontroli fundamentu i sprawdzenia plików instrukcji). Przed scaleniem pełny przebieg, a jest nim przebieg na GitHubie; pełnego przebiegu na komputerze, na którym powstaje zmiana, nikt nie wymaga. (D-77)
+- **Command:** Pełny przebieg: `npm test`; jeden plik: `npm test -- <plik testu>` (Node po budowaniu, Python bez niego; bez innych testów, kontroli fundamentu i sprawdzenia plików instrukcji). Przed scaleniem pełny przebieg, a jest nim przebieg na GitHubie przy prośbie o scalenie; pełnego przebiegu na komputerze, na którym powstaje zmiana, nikt nie wymaga. (D-77)
 - **Time limit:** Brak pliku konfiguracji limitu całego przebiegu. Lokalnych ograniczeń innych testów nie przedstawiaj jako limitu całości. Powrót: konkretny problem czasu diagnozy albo zawieszony przebieg. (D-77)
 
 ### integration test

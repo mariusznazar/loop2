@@ -1,8 +1,7 @@
 """The workflow that runs the one command of tests, divided into its parts, on every pull request
-into `main`, `.github/workflows/tests.yml` (D-413, D-950, D-412).
+into `main` and where it is ordered by hand, `.github/workflows/tests.yml` (D-413, D-950, D-412).
 
-The workflow is read as text, like those of `tests/deploy/`: no real run is possible before the
-pull request that carries it, and no test reaches GitHub.
+The workflow is read as text, like those of `tests/deploy/`: no test reaches GitHub.
 """
 
 import itertools
@@ -21,6 +20,9 @@ SET_UP_COMMANDS = (
 )
 ONE_COMMAND = 'npm test -- --part "$PART"'
 ACTIONS = {"actions/checkout", "actions/setup-python", "actions/setup-node"}
+# The name of the job of the result: `tests`, which the repository requires before a merge, on a
+# pull request alone.
+RESULT_NAME = "${{ github.event_name == 'pull_request' && 'tests' || 'tests-manual' }}"
 
 
 def code_lines():
@@ -65,21 +67,23 @@ def steps(name="part"):
 
 
 class TestsWorkflow(unittest.TestCase):
-    def test_it_runs_on_a_pull_request_into_main_and_on_nothing_else(self):
-        # decision: D-413 "The workflow starts on the event `pull_request`, never on `pull_request_target`"
+    def test_it_runs_on_a_pull_request_into_main_and_by_hand_and_on_nothing_else(self):
+        # decision: D-413 "The workflow starts on no event but `pull_request` into `main` and `workflow_dispatch` with no field, never on `pull_request_target`"
         # decision: D-413 "On every pull request into `main`, GitHub Actions runs the one command of tests"
-        # Breaking it: add a trigger, such as `pull_request_target` or `push`, or aim the pull
-        # request at another branch.
+        # decision: D-413 "The same tests can also be ordered by hand on a branch, with or without a pull request"
+        # Breaking it: add a trigger, such as `pull_request_target` or `push`, aim the pull
+        # request at another branch, drop the start by hand or give it a field.
         text = code()
         match = re.search(r"^on:\s*\n((?:[ \t]+.*\n?|\n)+)", text, re.MULTILINE)
         self.assertIsNotNone(match, "no `on:` block")
-        block = match.group(1)
-        self.assertEqual(re.findall(r"(?m)^  (\w[\w-]*):", block), ["pull_request"])
-        self.assertRegex(block, r"(?m)^    branches:\s*\[\s*main\s*\]\s*$")
+        self.assertEqual(
+            [line.rstrip() for line in match.group(1).splitlines() if line.strip()],
+            ["  pull_request:", "    branches: [main]", "  workflow_dispatch:"],
+        )
         self.assertNotIn("pull_request_target", text)
 
     def test_the_token_reads_and_the_job_holds_no_secret(self):
-        # decision: D-413 "The workflow starts on the event `pull_request`, never on `pull_request_target`, and its token only reads and it holds no secret"
+        # decision: D-413 "The workflow starts on no event but `pull_request` into `main` and `workflow_dispatch` with no field, never on `pull_request_target`, and its token only reads and it holds no secret"
         # Breaking it: widen `permissions` or name a secret.
         text = code()
         self.assertRegex(text, r"(?m)^permissions:\s*\n  contents:\s*read\s*$")
@@ -96,6 +100,7 @@ class TestsWorkflow(unittest.TestCase):
             [
                 "group: tests-${{ github.ref }}",
                 "PART: ${{ matrix.part }}",
+                f"name: {RESULT_NAME}",
                 "if: ${{ always() }}",
                 "PARTS_RESULT: ${{ needs.part.result }}",
             ],
@@ -130,7 +135,7 @@ class TestsWorkflow(unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^\s*(?:- )?if:.*$", code()), ["    if: ${{ always() }}"])
 
     def test_the_machines_run_every_part_of_the_gate_once_and_are_at_most_four(self):
-        # decision: D-950 "GitHub Actions runs the one command of tests on a pull request (D-413) on several standard machines at the same time, at most 4 for one request, each running one part of `npm test` (D-77)"
+        # decision: D-950 "GitHub Actions runs the one command of tests, on a pull request and where it is ordered by hand (D-413), on several standard machines at the same time, at most 4 for one run, each running one part of `npm test` (D-77)"
         # Breaking it: drop a part from the matrix, by its list or by `exclude`, or add a part to
         # `scripts/test.py` alone.
         lines = [line for line in job("part") if line.strip()]
@@ -154,7 +159,7 @@ class TestsWorkflow(unittest.TestCase):
         self.assertIn("  cancel-in-progress: true", code_lines())
 
     def test_the_job_tests_passes_only_where_every_part_ran_and_passed_and_is_never_skipped(self):
-        # decision: D-950 "The job `tests` runs after the parts and passes only where every part ran and passed: it fails where a part failed, was skipped or was canceled, and is itself never skipped"
+        # decision: D-950 "The job of the result runs after the parts and passes only where every part ran and passed: it fails where a part failed, was skipped or was canceled, and is itself never skipped"
         # Breaking it: compare the result with `failure` alone, so that a skipped or canceled part
         # passes, or drop `always()`, so that a failed part skips this job.
         self.assertIn("    needs: part", job("tests"))
@@ -178,18 +183,22 @@ class TestsWorkflow(unittest.TestCase):
                 self.assertRegex(step["uses"], r"^[\w./-]+@[0-9a-f]{40}$")
 
     def test_the_checkout_takes_the_submodule_at_its_gitlink_and_the_whole_history(self):
-        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`"
-        # Breaking it: drop `submodules: true` or `fetch-depth: 0`, or move the submodule to a branch.
+        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`"
+        # decision: D-413 "That run does what the run of a pull request does, tests the pushed state of the branch without joining `main`"
+        # Breaking it: drop `submodules: true` or `fetch-depth: 0`, move the submodule to a branch,
+        # or give the checkout a `ref`.
         checkout = [s for s in steps() if s.get("uses", "").startswith("actions/checkout@")]
         self.assertEqual(len(checkout), 1)
-        self.assertEqual(checkout[0]["with"].get("submodules"), "true")
-        self.assertEqual(checkout[0]["with"].get("fetch-depth"), "0")
-        self.assertEqual(checkout[0]["with"].get("persist-credentials"), "false")
+        # No `ref`: a run by hand takes the branch as pushed.
+        self.assertEqual(
+            checkout[0]["with"],
+            {"fetch-depth": "0", "submodules": "true", "persist-credentials": "false"},
+        )
         self.assertNotIn("--remote", code())
         self.assertNotIn("git submodule", code())
 
     def test_origin_head_names_main_after_the_checkout_and_before_the_tests(self):
-        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs"
+        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs"
         # Breaking it: set `origin/HEAD` after `npm test`, or not at all.
         order = [step.get("uses", "").split("@")[0] or step.get("run") for step in steps()]
         head = order.index("git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main")
@@ -197,7 +206,7 @@ class TestsWorkflow(unittest.TestCase):
         self.assertLess(head, order.index(ONE_COMMAND))
 
     def test_python_is_the_version_the_pinned_process_declares(self):
-        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares"
+        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares"
         # Breaking it: name a version in the file.
         setup = [s for s in steps() if s.get("uses", "").startswith("actions/setup-python@")]
         self.assertEqual(len(setup), 1)
@@ -205,7 +214,7 @@ class TestsWorkflow(unittest.TestCase):
         self.assertTrue((ROOT / ".the-way/.python-version").is_file())
 
     def test_node_is_the_release_package_json_asks_for(self):
-        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for"
+        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for"
         # Breaking it: name a version in the file or lose `engines` from `package.json`.
         setup = [s for s in steps() if s.get("uses", "").startswith("actions/setup-node@")]
         self.assertEqual(len(setup), 1)
@@ -213,12 +222,13 @@ class TestsWorkflow(unittest.TestCase):
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         self.assertIn("node", package["engines"])
 
-    def test_the_result_has_the_fixed_name_and_each_job_a_linux_machine_and_a_limit_of_time(self):
+    def test_the_result_is_named_tests_on_a_pull_request_alone_and_each_job_is_bounded(self):
         # decision: D-413 "On every pull request into `main`, GitHub Actions runs the one command of tests on Linux machines, divided between them as D-950 gives, and gives its result in a job named `tests`, a name that stays as it is"
-        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit"
-        # Breaking it: rename the job `tests`, give a part that name too, run a job on Windows or
-        # drop a time limit.
-        self.assertIn("    name: tests", job("tests"))
+        # decision: D-413 "That run does what the run of a pull request does, tests the pushed state of the branch without joining `main`, and gives its result under another name than `tests`, so it stands neither for the required check `tests` nor for the full gate before a merge (D-77)"
+        # decision: D-413 "A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the branch it tests and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit"
+        # Breaking it: name the job `tests` on a run by hand too, rename it on a pull request, give
+        # a part a name, run a job on Windows or drop a time limit.
+        self.assertIn(f"    name: {RESULT_NAME}", job("tests"))
         self.assertEqual([line for line in job("part") if line.startswith("    name:")], [])
         for name in ("part", "tests"):
             text = "\n".join(job(name))
