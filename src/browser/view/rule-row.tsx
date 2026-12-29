@@ -429,7 +429,12 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
   const judged = signs?.judgement.rules[each.id];
   // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
-  const reason = goneRuleReason(each) === null ? judged?.reason : null;
+  // The rule whose action goes on names no reason, so it does not say at once that it runs and cannot
+  // start; the reason stands again once the action has ended (D-308). The judging keeps the reason.
+  const reason =
+    goneRuleReason(each) === null && signs?.running !== each.id
+      ? judged?.reason
+      : null;
   const standing =
     signs === null
       ? ""
