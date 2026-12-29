@@ -24,7 +24,7 @@ import {
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { keptPieceByPiece } from "./pieces.js";
 import { resurrectionHasUse } from "./resurrection.js";
-import { givenName, orNothing } from "./saved-game.js";
+import { count, finite, givenName, orNothing } from "./saved-game.js";
 import type {
   CharacterId,
   EarningLoop,
@@ -80,6 +80,24 @@ function carriedUnread(character: unknown): boolean {
 
 const outingCharacter = (loop: unknown) =>
   ownField(ownField(loop, "run"), "character");
+
+/** Whether a loop's wait holds what the next map run starts by; a map gone from the data is no damage. */
+function readableWait(waiting: unknown): boolean {
+  return (
+    typeof ownField(waiting, "mapId") === "string" &&
+    orNothing(() => {
+      finite(ownField(waiting, "sinceMs"), 0);
+      return count(ownField(waiting, "seed")) <= 0xffffffff;
+    }) === true
+  );
+}
+
+/** A loop with no map run has its wait to be read, one with a run what the run holds on its character. */
+function loopUnread(loop: unknown): boolean {
+  return ownField(loop, "run") === null
+    ? !readableWait(ownField(loop, "waiting"))
+    : carriedUnread(outingCharacter(loop));
+}
 
 /** The place in the list of the character a document numbers `key`, first one the reader will keep. */
 function ownerPlace(
@@ -238,9 +256,7 @@ export function readOutings(
     unread.push("run");
   if (
     !isPlainObject(loops) ||
-    textKeys(loops).some((key) =>
-      carriedUnread(outingCharacter(ownField(loops, key))),
-    )
+    textKeys(loops).some((key) => loopUnread(ownField(loops, key)))
   )
     unread.push("loops");
   return {
@@ -312,8 +328,8 @@ function heldByOuting(
 /**
  * The team after its outings closed (D-546), by the closing a reset uses. The closing reads of a run
  * and of a loop only the fields given here, so the rest of their types is left out. A character that
- * a damaged document puts both on the manual run and in a loop stands by its loop, and the gear of the
- * run goes to the chest, since one slot cannot take both.
+ * a damaged document puts both on the manual run and in a loop with a map run stands by its loop, and
+ * the gear of the run goes to the chest, since one slot cannot take both.
  */
 export function closed(
   base: GameState,
@@ -327,9 +343,17 @@ export function closed(
   const rawKeys = textKeys(rawLoops);
   const loops: GameState["loops"] = {};
   const loopPiles = outings.loops.map((loop, at) => {
-    const raw = outingCharacter(ownField(rawLoops, rawKeys[at]));
     // The numbers below zero name no character: the team's start from 1 and the manual run takes 0.
-    const character = heldByOuting(loop, raw, team, -1 - at);
+    const unlisted = -1 - at;
+    if (loop.noRun) {
+      loops[loop.characterId ?? unlisted] = {
+        practice: loop.practice,
+        run: null,
+      } as unknown as EarningLoop;
+      return loop.holding.pile;
+    }
+    const raw = outingCharacter(ownField(rawLoops, rawKeys[at]));
+    const character = heldByOuting(loop, raw, team, unlisted);
     loops[character.id!] = {
       practice: loop.practice,
       run: { character, death: null, practice: {} },
@@ -338,7 +362,9 @@ export function closed(
   });
   const inLoop = outings.loops.some(
     (loop) =>
-      loop.characterId !== null && loop.characterId === run?.characterId,
+      !loop.noRun &&
+      loop.characterId !== null &&
+      loop.characterId === run?.characterId,
   );
   let manual: GameMapRun | null = null;
   if (run && ["goesOn", "death", "completion"].includes(fate))
