@@ -2,9 +2,10 @@
  * The trip plan of a program in React (D-180, D-181): the section the program panel holds between
  * the program's name and its rules. Its row holds a collapser and the section's heading, „Plan
  * wyprawy”, or „Plan wyprawy: pusty” when both lists are empty; folded, the row holds besides the
- * words „Zabierz” and „Wynieś” with each position's item icon and count. Unfolded, each list shows
- * its positions, each with an item select list, a count field, „↑”, „↓” and „Usuń”, and „Dodaj
- * przedmiot” below it. Every edit hands the page a whole new program through `onCommit`. The folding
+ * words „Zabierz” and „Wynieś” with each position's item icon and count, and „czeka na komplet” where
+ * the plan waits (D-179). Unfolded, the switch „Wchodź z tym, co jest” / „Czekaj na komplet” stands
+ * above the lists, and each list shows its positions, each with an item select list, a count field,
+ * „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” below it. Every edit hands the page a whole new program through `onCommit`. The folding
  * is the component's own state, folded at the start; a click on the row opens and closes it, and so
  * does Enter on its collapser, which is a click there.
  *
@@ -19,6 +20,7 @@ import { isGonePart } from "../sim/gone-parts.js";
 import type { ConditionNumber } from "../sim/program.js";
 import type { Program, TripPlan } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
 import { goneWords } from "../sim/gone-parts.js";
@@ -50,6 +52,12 @@ const COUNT: ConditionNumber = {
 
 const EMPTY_LINE = "Plan wyprawy: pusty";
 const COUNT_MESSAGE = "Wpisz liczbę całkowitą od 1.";
+
+/** The two settings of the switch (D-179): whether a map run waits for the whole set. */
+const WAIT_OPTIONS = [
+  { value: false, text: "Wchodź z tym, co jest" },
+  { value: true, text: "Czekaj na komplet" },
+];
 
 export type TripPlanViewProps = {
   /** The program whose plan is shown: the saved program or the copy. */
@@ -85,7 +93,8 @@ function withKey(
 
 /**
  * The row of the section, which a click anywhere on it opens and closes (D-500): the collapser, where
- * the keyboard stops, the heading and, while the section is folded, the icons of both lists.
+ * the keyboard stops, the heading and, while the section is folded, the icons of both lists and the
+ * words of a plan that waits.
  */
 function TripPlanLine({
   plan,
@@ -130,7 +139,33 @@ function TripPlanLine({
           ))}
         </span>
       )}
+      {!open && plan.waitForAll ? (
+        <span className="trip-plan-waiting">czeka na komplet</span>
+      ) : null}
     </div>
+  );
+}
+
+/** The switch of the plan, „Czekaj na komplet” standing as the key `waitForAll` of it (D-179). */
+function TripWaitSwitch({
+  plan,
+  onChange,
+}: {
+  plan: TripPlan;
+  onChange: (plan: TripPlan) => void;
+}) {
+  return (
+    <ReactJoinedSwitch
+      label="Wejście na mapę"
+      options={WAIT_OPTIONS}
+      value={plan.waitForAll === true}
+      onChoose={(wait) => {
+        // A click on the value in force is no change of the program.
+        if (wait === (plan.waitForAll === true)) return;
+        const { take, bring } = plan;
+        onChange(wait ? { take, bring, waitForAll: true } : { take, bring });
+      }}
+    />
   );
 }
 
@@ -258,6 +293,12 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
         open={open}
         onToggle={() => setOpen((on) => !on)}
       />
+      {open ? (
+        <TripWaitSwitch
+          plan={program.tripPlan}
+          onChange={(tripPlan) => onCommit({ ...program, tripPlan })}
+        />
+      ) : null}
       {open
         ? LISTS.map(({ side, label }) => {
             const list = program.tripPlan[side];

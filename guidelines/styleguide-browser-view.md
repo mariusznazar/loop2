@@ -1220,7 +1220,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Programy
 
-- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
+- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-179 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
 - **Invariant:** none
 - **Good:** Edytor po prawej listy programów, w telefonie pod nią.
 - **Bad:** Kopia przejścia w edytorze na ekranie Programy.
@@ -1229,6 +1229,7 @@ Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` �
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
+- Przełącznik „Wchodź z tym, co jest” / „Czekaj na komplet” stoi w rozwiniętej sekcji „Plan wyprawy”, między jej wierszem a listą „Zabierz”, a w wierszu zwiniętej sekcji „czeka na komplet” stoi w `text-secondary` za rzeczami. Powód: przełącznik mówi, jak ta lista wchodzi, więc stoi tuż nad nią, a słowa w wierszu są dopiskiem do planu.
 - Znak „obóz” stoi za nazwą programu obozowego w `text-label` w rozmiarze podpisu, a w telefonie, gdy nazwa się łamie, obok niej, nie pod nią. Powód: nazwę wpisuje gracz i może brzmieć tak samo jak znak (D-991).
 - Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
 - Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Okno jest nie wyższe niż ekran bez 8 px z góry i z dołu i po otwarciu oraz po każdym zaznaczeniu stoi na nim całe. Tytuł, czerwone zdania o skutkach i przyciski stoją w miejscu, a pola z objaśnieniami i szare zdanie pod nimi przewijają się między nimi, tak samo w układzie telefonu. Powód: pola zostają wspólnymi kontrolkami, niszczący przycisk potwierdza tylko to, co gracz zaznaczył, a skutki i oba przyciski widać przy każdym wyborze.
