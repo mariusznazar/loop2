@@ -118,6 +118,7 @@ test("„Gotowanie na żarze” is the branch of one try on the embers", () => {
 
 test("„Gotowanie” stands among the cook's predispositions alone, at the end of the data", () => {
   // decision: D-1026 "„Gotowanie”, a character skill among the predispositions of the cook alone that grows as D-479 gives, has one tree, whose levels D-495 gives and whose tiers D-496 gives."
+  // decision: D-479 "„Gotowanie” stands among the predispositions of the cook alone and not among those of the mage or the craftsman"
   assert.ok(ARCHETYPES.cook.predispositions.includes("cooking"));
   assert.equal(
     ARCHETYPES.elementalMage.predispositions.includes("cooking"),
