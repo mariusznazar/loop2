@@ -70,7 +70,7 @@ ENDS = {
     "unexpected successes": "unexpectedSuccesses",
 }
 # The Node test files, in the order of their names, are dealt one by one to this many shares.
-NODE_SHARES = 7
+NODE_SHARES = 10
 
 
 class Part(NamedTuple):
@@ -87,10 +87,10 @@ class Part(NamedTuple):
 # with less of the Python tests takes more shares of the Node tests. A new test file moves the files
 # after it to other shares, so weigh anew when one part takes clearly longer than the others.
 PARTS = {
-    "1": Part(node_shares=(1,), python_directories=(INVARIANTS,)),
-    "2": Part(node_shares=(0, 6), python_directories=("tests/quality",)),
-    "3": Part(node_shares=(2, 3)),
-    "4": Part(node_shares=(4, 5), rest=True),
+    "1": Part(node_shares=(0, 4), python_directories=(INVARIANTS,)),
+    "2": Part(node_shares=(1, 9), python_directories=("tests/quality",)),
+    "3": Part(node_shares=(2, 3, 5, 8)),
+    "4": Part(node_shares=(6, 7), rest=True),
 }
 
 
