@@ -174,6 +174,8 @@ const TITLES = {
   campfire: "Campfire icon",
   furnace: "Furnace icon",
   broadsword: "Broadsword icon",
+  breastplate: "Breastplate icon",
+  "war-pick": "War pick icon",
   binoculars: "Binoculars icon",
   hiking: "Hiking icon",
   "direction-sign": "Direction sign icon",
@@ -257,7 +259,8 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
- * clothing, the shield, the hatchet, the flint and the lantern, and last the item of „Plecy”, in the order of the data (items.ts).
+ * clothing, the shield, the breastplate, the hatchet, the flint and the lantern, and last the item of
+ * „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -288,11 +291,13 @@ const ITEM_ICONS = [
   { name: "kaftan ze skóry", icon: "leather-vest" },
   { name: "kaftan z futra", icon: "fur-shirt" },
   { name: "tarcza ze skóry", icon: "tribal-shield" },
+  { name: "napierśnik", icon: "breastplate" },
   { name: "toporek", icon: "hatchet" },
   { name: "krzesiwo", icon: "flint-spark" },
   { name: "latarenka", icon: "lantern-flame" },
   { name: "ruda", icon: "ore" },
   { name: "kilof", icon: "pickaxe" },
+  { name: "żelazny kilof", icon: "war-pick" },
   { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
@@ -832,6 +837,8 @@ const PACK_OF_SPRITE = {
   "chest.png": "Pixel Crawler",
   "cook-body-parts.png": OWN_DRAWING,
   "cook-body.png": OWN_DRAWING,
+  "cook-breastplate-parts.png": OWN_DRAWING,
+  "cook-breastplate.png": OWN_DRAWING,
   "cook-fiber-cap-parts.png": OWN_DRAWING,
   "cook-fiber-cap.png": OWN_DRAWING,
   "cook-fiber-leggings-parts.png": OWN_DRAWING,
@@ -854,6 +861,8 @@ const PACK_OF_SPRITE = {
   "cook-start-torso.png": OWN_DRAWING,
   "craftsman-body-parts.png": OWN_DRAWING,
   "craftsman-body.png": OWN_DRAWING,
+  "craftsman-breastplate-parts.png": OWN_DRAWING,
+  "craftsman-breastplate.png": OWN_DRAWING,
   "craftsman-fiber-cap-parts.png": OWN_DRAWING,
   "craftsman-fiber-cap.png": OWN_DRAWING,
   "craftsman-fiber-leggings-parts.png": OWN_DRAWING,
@@ -912,6 +921,7 @@ const PACK_OF_SPRITE = {
   "held-hatchet.png": OWN_DRAWING,
   "held-hearth-ring.png": OWN_DRAWING,
   "held-hearth-stone.png": OWN_DRAWING,
+  "held-iron-pickaxe.png": OWN_DRAWING,
   "held-light-hoop.png": OWN_DRAWING,
   "held-light-orb.png": OWN_DRAWING,
   "held-light-ribbon.png": OWN_DRAWING,
@@ -933,6 +943,8 @@ const PACK_OF_SPRITE = {
   "login-backdrop.png": "Pixel Crawler",
   "mage-body-parts.png": OWN_DRAWING,
   "mage-body.png": OWN_DRAWING,
+  "mage-breastplate-parts.png": OWN_DRAWING,
+  "mage-breastplate.png": OWN_DRAWING,
   "mage-fiber-cap-parts.png": OWN_DRAWING,
   "mage-fiber-cap.png": OWN_DRAWING,
   "mage-fiber-leggings-parts.png": OWN_DRAWING,

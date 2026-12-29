@@ -86,12 +86,12 @@ test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40
   });
 });
 
-test("no recipe but the sword's names a place of work", () => {
+test("the recipes of the sword, the breastplate and the iron pickaxe alone name a place of work", () => {
   // Catches another making tied to the furnace.
   const placed = Object.entries(ITEMS)
     .filter(([, item]) => item.recipe?.workplace !== undefined)
     .map(([id]) => id);
-  assert.deepEqual(placed, ["sword"]);
+  assert.deepEqual(placed, ["sword", "breastplate", "ironPickaxe"]);
 });
 
 test("a strike with the sword deals its damage and uses one blow", () => {

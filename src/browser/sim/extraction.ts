@@ -34,7 +34,7 @@ export type ExtractionEnd = {
 
 /**
  * The tool of extraction the main hand holds; null for an empty hand and for a weapon. The main hand
- * takes weapons and the tool of extraction alone (D-456, D-953), so a tool there is that tool.
+ * takes weapons and the tools of extraction alone (D-456, D-953), so a tool there is one of those.
  */
 function toolInHand(character: Pick<RunCharacter, "gearPieces">): Piece | null {
   const piece = character.gearPieces[WIELDING_SLOT];

@@ -156,7 +156,13 @@ test("no pick, „+ reguła” or suggestion of a camp program offers a thing th
     actionTargetStep(state, { kind: "craft", item: "rope" }, kind).cells.map(
       ({ value }) => value,
     );
-  assert.ok(offered("map").includes("sword"), "precondition: a map offers it");
+  for (const item of ["sword", "breastplate", "ironPickaxe"]) {
+    assert.ok(
+      offered("map").includes(item),
+      `precondition: a map offers ${item}`,
+    );
+    assert.ok(!offered("camp").includes(item), item);
+  }
   assert.deepEqual(offered("camp"), offered("map").filter(needsNone));
   assert.deepEqual(
     switchItems(state, "craft", "camp"),

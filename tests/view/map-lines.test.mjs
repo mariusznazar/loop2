@@ -81,8 +81,9 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
-  // The data's order of D-466 for all 40 maps of the data, the rungs of D-464 and D-465 included; the two maps
-  // of ore, which Zbocze opens, and Zbocze — stary piec stand after forestWolfTrail2 and before forestLair.
+  // The data's order of D-466 for all 42 maps of the data, the rungs of D-464 and D-465 included; the two maps
+  // of ore, which Zbocze opens, and the three maps with a furnace stand after forestWolfTrail2 and before
+  // forestLair.
   assert.deepEqual(sendMaps(), [
     "forestEdge",
     "forest",
@@ -115,6 +116,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
+    "slopeLong",
+    "slopeForge",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -715,9 +718,10 @@ test("Zbocze — stary piec holds its texts, its streak of 4 h and one sword to 
 // D-327, D-1000: „Teren” of Zbocze — stary piec names the furnace after its grid, entry, step and minutes without
 // fire, „Co tu jest” gives its ore (0.75 × 25 = 18.75 rounds to 19, three pieces to a tile, not renewing), sticks
 // and berries (0.4 × 25 = 10) and its wolf (240 + 1 / 0.004 = 490 minutes between attacks), and the page says
-// that swords and ore do not go in. Catches the furnace left out of „Teren”, the numbers of another map or of
-// the data before the tuning, and a kept-out list without the sword or the ore.
-test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned resources and wolf and keeps out swords and ore", () => {
+// that swords, ore and iron pickaxes do not go in. Catches the furnace left out of „Teren”, the numbers of
+// another map or of the data before the tuning, and a kept-out list without the sword, the ore or the iron
+// pickaxe.
+test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned resources and wolf and keeps out swords, ore and iron pickaxes", () => {
   // decision: D-1000 "On the page of a map whose data place a furnace the section „Teren” (D-327) names the furnace, and on the page of any other map nothing of a furnace stands."
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   assert.deepEqual(terrainRows(MAPS.slopeFurnace), [
@@ -750,6 +754,6 @@ test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned re
   );
   assert.equal(
     keptOutSentence(MAPS.slopeFurnace),
-    "Na tę mapę nie wniesiesz: miecz, ruda.",
+    "Na tę mapę nie wniesiesz: miecz, ruda, żelazny kilof.",
   );
 });

@@ -121,7 +121,7 @@ function useParts(row: ItemDef): string[] {
   return parts;
 }
 
-/** The parts of the base values of the item as a weapon, clothing, a shield, a tool or a lamp, and what its wear gets back. */
+/** The parts of the base values of the item as a weapon, clothing, a shield, armour, a tool or a lamp, and what its wear gets back. */
 function gearParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.weapon !== undefined)
@@ -129,15 +129,19 @@ function gearParts(row: ItemDef): string[] {
       `${counted(row.weapon.damage, DAMAGE)} na cios`,
       `wytrzymuje ${counted(row.weapon.blows, BLOWS)}`,
     );
+  const lessCooling = (percent: number) => `−${withUnit(percent, "%")} chłodu`;
   if (row.clothing !== undefined)
     parts.push(
-      `−${withUnit(row.clothing.insulation, "%")} chłodu`,
+      lessCooling(row.clothing.insulation),
       `wytrzymuje ${withUnit(row.clothing.minutes, "min")} noszenia`,
     );
-  if (row.shield !== undefined)
+  // A shield and armour both take damage off a blow and wear by blows; armour also slows the cooling.
+  const guard = row.shield ?? row.armour;
+  if (guard !== undefined)
     parts.push(
-      `zdejmuje ${counted(row.shield.reduction, DAMAGE)} z ciosu`,
-      `wytrzymuje ${counted(row.shield.blows, BLOWS)}`,
+      `zdejmuje ${counted(guard.reduction, DAMAGE)} z ciosu`,
+      ...(row.armour === undefined ? [] : [lessCooling(row.armour.insulation)]),
+      `wytrzymuje ${counted(guard.blows, BLOWS)}`,
     );
   if (row.tool !== undefined) {
     // A tool that shortens nothing gives no minutes and no served action: a zero is no number the player

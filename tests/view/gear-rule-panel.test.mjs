@@ -192,7 +192,7 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
     // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
     // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
     // place, kind by kind (D-1018), in the order of the data within a kind: the weapons, the pocket
-    // items, then the clothing and the shield, the hatchet, a pocket item too, and the item of „Plecy”,
+    // items, then the clothing, the shield and the breastplate, the hatchet, a pocket item too, and the item of „Plecy”,
     // the last row of the data (D-456, D-458).
     const names = [];
     await inEveryKind(panelOf(page.root), () => {
@@ -220,12 +220,14 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       "Miecz",
       "Toporek",
       "Kilof",
+      "Żelazny kilof",
       "Czapka z włókna",
       "Kaftan z włókna",
       "Nogawice z włókna",
       "Kaftan ze skóry",
       "Kaftan z futra",
       "Tarcza ze skóry",
+      "Napierśnik",
       "Nosidło ze skóry",
       "Patyk",
     ]);

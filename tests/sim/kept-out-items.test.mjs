@@ -215,13 +215,13 @@ test("a take list names a listed item whatever the chest holds, and a gone posit
 const DATA_LISTS = [
   ...["slopeGully", "slopeGully2"].map((id) => ({
     id,
-    listed: ["ore", "pickaxe"],
+    listed: ["ore", "pickaxe", "ironPickaxe"],
     letIn: ["stone", "rope", "whetstone"],
     worn: "pickaxe",
   })),
   {
     id: "slopeFurnace",
-    listed: ["sword", "ore"],
+    listed: ["sword", "ore", "ironPickaxe"],
     letIn: ["stick", "rope", "flint"],
     worn: "sword",
   },

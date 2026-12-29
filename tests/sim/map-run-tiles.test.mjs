@@ -211,6 +211,16 @@ const MAP_RESOURCES = {
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
   ],
+  slopeLong: [
+    { id: "ore", stock: 3 },
+    { id: "stone", stock: 15 },
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+  ],
+  slopeForge: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 6 },
+  ],
   forestLair: [
     { id: "stick", stock: 12 },
     { id: "berry", stock: 8 },
@@ -303,6 +313,7 @@ const SOLVED_MAPS = [
   "slopePass",
   "forestWolfTrail",
   "slopeGully",
+  "slopeFurnace",
   "forestRavine",
   "deadZone",
   "deadZone2",

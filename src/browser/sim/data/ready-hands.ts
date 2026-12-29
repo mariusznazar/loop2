@@ -128,6 +128,7 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         own: {
           sword: AHEAD,
           pickaxe: { ...AHEAD, shift: { forward: -3, up: 0 } },
+          ironPickaxe: { ...AHEAD, shift: { forward: -4, up: 0 } },
         },
       },
       {
@@ -181,6 +182,7 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         own: {
           sword: { ...AHEAD, shift: { forward: 0, up: -1 } },
           pickaxe: { ...UP_BEHIND, shift: { forward: -2, up: 3 } },
+          ironPickaxe: { ...UP_BEHIND, shift: { forward: -4, up: 3 } },
         },
       },
       {
@@ -366,6 +368,7 @@ export const READY_HANDS: Readonly<Record<ArchetypeId, readonly ReadyHand[]>> =
         own: {
           sword: AHEAD,
           pickaxe: { ...UP_BEHIND, shift: { forward: 0, up: 0 } },
+          ironPickaxe: { ...UP_BEHIND, shift: { forward: -1, up: 0 } },
         },
       },
       {

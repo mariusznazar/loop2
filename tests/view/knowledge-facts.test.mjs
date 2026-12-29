@@ -144,6 +144,12 @@ test("an item and the campfire give their base values from the data, saying they
       ),
     ],
     [
+      "breastplate",
+      joined(
+        `${BASE}zdejmuje 2_obrażenia z ciosu · −10_% chłodu · wytrzymuje 40_ciosów · wytwarzanie 40_min`,
+      ),
+    ],
+    [
       "stoneHatchet",
       joined(
         `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,

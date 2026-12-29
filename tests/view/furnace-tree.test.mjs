@@ -48,7 +48,7 @@ test("the tree of a craftsman with one rank of „Hartowanie” holds its five b
   );
   assert.equal(
     branchWords(smith, "tempering"),
-    "Hartowanie 1/2 — Wytwarzany miecz znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 5 dodatkowych ciosów → po kupnie 10 dodatkowych ciosów · cena 2",
+    "Hartowanie 1/2 — Miecz, żelazny kilof i napierśnik wytrzymują więcej — stopień dodaje ciosy albo użycia przy wytworzeniu · teraz 5 dodatkowych ciosów lub użyć → po kupnie 10 dodatkowych ciosów lub użyć · cena 2",
   );
 });
 
@@ -60,10 +60,10 @@ test("the next rank of each branch of „Praca przy piecu” reads the values be
   const words = (id, ranks) =>
     ranks.map((rank) => branchWords(craftsman({ [id]: rank }), id));
   assert.deepEqual(words("deftForging", [0, 1, 2, 3]), [
-    "Wprawne kucie 0/3 — Krótsze wytwarzanie miecza i przekuwanie · teraz 0 min skrócenia → po kupnie 4 min skrócenia · cena 1",
-    "Wprawne kucie 1/3 — Krótsze wytwarzanie miecza i przekuwanie · teraz 4 min skrócenia → po kupnie 8 min skrócenia · cena 1",
-    "Wprawne kucie 2/3 — Krótsze wytwarzanie miecza i przekuwanie · teraz 8 min skrócenia → po kupnie 12 min skrócenia · cena 2",
-    "Wprawne kucie 3/3 — Krótsze wytwarzanie miecza i przekuwanie · teraz 12 min skrócenia",
+    "Wprawne kucie 0/3 — Krótsze wytwarzanie i przekuwanie miecza, żelaznego kilofa i napierśnika · teraz 0 min skrócenia → po kupnie 4 min skrócenia · cena 1",
+    "Wprawne kucie 1/3 — Krótsze wytwarzanie i przekuwanie miecza, żelaznego kilofa i napierśnika · teraz 4 min skrócenia → po kupnie 8 min skrócenia · cena 1",
+    "Wprawne kucie 2/3 — Krótsze wytwarzanie i przekuwanie miecza, żelaznego kilofa i napierśnika · teraz 8 min skrócenia → po kupnie 12 min skrócenia · cena 2",
+    "Wprawne kucie 3/3 — Krótsze wytwarzanie i przekuwanie miecza, żelaznego kilofa i napierśnika · teraz 12 min skrócenia",
   ]);
   assert.deepEqual(words("thriftyFire", [0, 1, 2]), [
     "Oszczędny ogień 0/2 — Dłuższe palenie każdego opału dołożonego do pieca · teraz 0 min dodatkowego palenia → po kupnie 5 min dodatkowego palenia · cena 1",
@@ -75,12 +75,12 @@ test("the next rank of each branch of „Praca przy piecu” reads the values be
     "Żar pod popiołem 1/1 — Rozpalanie wygasłego pieca od żaru, bez krzesiwa",
   ]);
   assert.deepEqual(words("tempering", [0, 2]), [
-    "Hartowanie 0/2 — Wytwarzany miecz znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
-    "Hartowanie 2/2 — Wytwarzany miecz znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 10 dodatkowych ciosów",
+    "Hartowanie 0/2 — Miecz, żelazny kilof i napierśnik wytrzymują więcej — stopień dodaje ciosy albo użycia przy wytworzeniu · teraz 0 dodatkowych ciosów lub użyć → po kupnie 5 dodatkowych ciosów lub użyć · cena 1",
+    "Hartowanie 2/2 — Miecz, żelazny kilof i napierśnik wytrzymują więcej — stopień dodaje ciosy albo użycia przy wytworzeniu · teraz 10 dodatkowych ciosów lub użyć",
   ]);
   assert.deepEqual(words("reforging", [0, 1]), [
-    "Przekucie 0/1 — Przekuwanie mocno zużytego miecza z plecaka z powrotem w rudę · cena 3",
-    "Przekucie 1/1 — Przekuwanie mocno zużytego miecza z plecaka z powrotem w rudę",
+    "Przekucie 0/1 — Przekuwanie mocno zużytego miecza, żelaznego kilofa albo napierśnika z plecaka z powrotem w rudę · cena 3",
+    "Przekucie 1/1 — Przekuwanie mocno zużytego miecza, żelaznego kilofa albo napierśnika z plecaka z powrotem w rudę",
   ]);
 });
 

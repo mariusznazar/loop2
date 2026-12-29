@@ -59,8 +59,9 @@ names a map of another archetype, with a sentence that names the map.
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
   two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
   `slopeGully2` (Zbocze — żleb II);
-  the map with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which Zbocze — żleb
-  opens);
+  the three maps with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which
+  Zbocze — żleb opens), `slopeLong` (Zbocze — długi stok) and `slopeForge` (Zbocze — kuźnia pod
+  granią), both of which Zbocze — stary piec opens;
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
@@ -149,7 +150,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (60 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (63 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -242,7 +243,7 @@ the item worn on „Plecy” raises, as the program's gear or `--gear` may give 
 manual runs is made on a map by the character of the measured archetype where that one measures the
 map, and else by that of the map's data, each with its own practice and best program of the map. A map
 that the mage does not measure gives the mage nothing but the materials taken by extraction alone
-(D-438, D-982; below, "The ore of the mage's stock"). The instrument gives one thing
+(D-438, D-982; below, "The ore brought from home"). The instrument gives one thing
 of itself, one stone to the craftsman for his flint where no map before the measured one lays stone;
 no run brings it out. The stock is what that best program brings out of the map, not what a player
 with another program could bring; where it brings out none of an item the measured program takes, the
@@ -266,7 +267,12 @@ that map and on every map after it in the order of the data, so a program writte
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
 counts every program of the archetype. The reference program written for „Zbocze — stary piec” is
 `slopeFurnaceSword`, of the craftsman: he goes in with the pickaxe, stones to sharpen it, the rope of
-the sword, sticks and berries, keeps the furnace burning and makes the sword at it.
+the sword, sticks and berries, keeps the furnace burning and makes the sword at it. Those written for
+„Zbocze — długi stok” are `slopeLongSwords`, with the pickaxe, and `slopeLongIronSwords`, the same
+program with the iron pickaxe: he camps by the ore, sharpens the pickaxe and makes two swords at the
+furnace, one after the other. The one written for „Zbocze — kuźnia pod granią” is `slopeForgeArms`: he
+brings twelve pieces of ore and the rope of the sword, lives at the furnace, takes the hides of the
+wolves that attack him there and makes a sword and a breastplate.
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -376,10 +382,13 @@ out, and its supplier fills the chest with the berries and sticks that program t
 Zbocze that cannot live through its runs from an empty chest brings the stone out the same way, in runs
 the sticks and berries of its supplier keep alive.
 
-**The ore of the mage's stock.** In a measurement with the mage a list that names a material taken by
+**The ore brought from home.** In a measurement with the mage a list that names a material taken by
 extraction alone, or a thing made of one, is brought out in two parts (D-956): the materials, from the
 maps before the measured one that are measured with another archetype, lay them and can be solved,
-with a character of that archetype, and the rest from the mage's sources. Each run of such a map for
+with a character of that archetype, and the rest from the sources of the rest. With the craftsman the
+same is done for the list of a program whose own map lays none of the ore it takes, such as that of
+`slopeForgeArms`, on whatever map the list is brought out; every other list of his is brought out whole.
+Each run of such a map for
 the ore starts anew with the stock brought out for it in its own measurement, where that stock was
 complete and came from a map that its archetype can solve; the bound of stock runs holds the runs for
 the ore alone, the runs of the first part are counted as those times one more than the runs that stock
@@ -423,7 +432,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 40 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 42 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -827,7 +836,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 ## Timing
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 40 maps and 60 programs, so expect more. `progression` over every map of that set, on
+game now has 42 maps and 63 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

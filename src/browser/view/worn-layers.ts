@@ -20,7 +20,12 @@ import {
   type WornPlace,
 } from "../sim/data/worn-things.js";
 import type { Gear } from "../sim/types.js";
-import { aroundHeld, type FigureLayer, thingLayer } from "./scene-figure.js";
+import {
+  aroundHeld,
+  type FigureLayer,
+  ownPose,
+  thingLayer,
+} from "./scene-figure.js";
 
 /** One layer a character shows: its pictures and where they are drawn. */
 export type DressLayer = {
@@ -58,7 +63,7 @@ const BODY = {
  * The dress of a character of an archetype with the gear given, or in its starting clothes with none.
  * An item takes the place of the starting clothes of its own place; the pockets are not read. An item
  * with no layers for the archetype counts as not worn, so that nothing is half drawn. Of the hand that
- * strikes, the things of `WEAPON_THINGS` show: the weapons and the pickaxe, which is none (D-540).
+ * strikes, the things of `WEAPON_THINGS` show: the weapons and the pickaxes, which are none (D-540).
  */
 export function dressOf(
   archetype: ArchetypeId,
@@ -113,7 +118,7 @@ export function readyFrame(
           mirrored,
         } satisfies FigureLayer,
       }));
-    const pose = weapon && (hand?.own?.[weapon.id] ?? hand?.weapon);
+    const pose = weapon && (ownPose(hand?.own, weapon) ?? hand?.weapon);
     const behind = pose !== undefined && pose !== null && "behindHead" in pose;
     if (!weapon || !hand || !pose || depth !== hand.depth - (behind ? 1 : 0))
       return aroundHeld(worn, null);

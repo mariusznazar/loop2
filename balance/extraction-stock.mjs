@@ -1,9 +1,9 @@
-// The ore of the mage's stock in the mode `progression` of the balance instrument (D-956): the list a
-// stock is brought out for is split into its extracted part, the materials taken by extraction alone,
-// and the rest, each is brought out by the stock function of its own (`balance/stock.mjs`, D-477), and the
-// two stocks are joined. The maps that lay such a material are measured with another archetype than the
-// mage and give the mage that material alone (D-438, D-982), so they are kept apart from the candidates
-// of the rest, and what else their runs bring is dropped here. Such a map may let nobody chip with an
+// The ore of a stock in the mode `progression` of the balance instrument (D-956): where the character is
+// the mage, or the list is that of a program whose map lays none of the ore it asks for, the list is split
+// into its extracted part, the materials taken by extraction alone, and the rest, each is brought out by
+// the stock function of its own (`balance/stock.mjs`, D-477), and the two stocks are joined. The maps that
+// lay such a material are kept apart from the candidates of the rest, since they give that material alone
+// (D-438, D-982), and what else their runs bring is dropped here. Such a map may let nobody chip with an
 // empty chest, so each run of it for the ore starts anew with its supplies, the stock its own measurement
 // brought out for it, and the runs those took are counted before each run (D-956). The materials are read
 // from the marks of the data. Nothing here writes a file, reads the clock or draws a number, and the
@@ -48,6 +48,21 @@ function laysAnyOf(mapId, list) {
 }
 
 /**
+ * Whether the ore of `list` is brought out apart from the rest (D-956): always for the mage, and for
+ * another archetype where the map `writtenFor`, the one the list's program is written for, lays none of
+ * the materials taken by extraction that the list asks for, so that they come from home. It is read from
+ * the program's map and not from the measured one, so that the comparison of that map with its opener
+ * brings them too.
+ */
+export function bringsOreApart(list, archetype, writtenFor) {
+  const materials = extractedOf(list);
+  return (
+    archetype === CREATED_ARCHETYPE ||
+    (materials.length > 0 && !laysAnyOf(writtenFor, materials))
+  );
+}
+
+/**
  * The supplies the runs of a candidate for the ore start with (D-956): the `list` its own measurement
  * brought out for its best program, which is the fill target of the `feed` that measurement gives it,
  * and the `runs` that took; undefined where that stock was not complete or took no run. `before` holds
@@ -62,8 +77,8 @@ function suppliesOf({ mapId, feed }, before) {
 }
 
 /**
- * The candidates of the extracted part of the lists `takes` for the measurement of `mapId` with the mage
- * (D-956), for each other archetype: the maps before it measured with that archetype that lay a material
+ * The candidates of the extracted part of the lists `takes`, those whose ore is brought out apart, for a
+ * measurement of `mapId` (D-956), for each archetype but the mage: the maps before it measured with that archetype that lay a material
  * of the lists and can be solved, each fed by the supplier of its own measurement where that one is
  * measured with the same archetype alone, and else by none, and each with its `supplies`, as `suppliesOf`
  * gives them. The maps before are measured for it only where one of them lays such a material, so that a
@@ -118,14 +133,15 @@ export async function extractionSourcesOf({
 /**
  * The stocks that `input`, what `stocksFor` is given, asks for with the extracted part of each list
  * apart: `rest`, the input of the rest of every list, which is `input` itself where no list has an
- * extracted part, so that its runs stay the same, and where no `extractionSources` are given, as for the
- * craftsman; and `extractions`, the inputs of the extracted parts, each with the `places` in `input.takes`
+ * extracted part to bring apart, so that its runs stay the same, and where no `extractionSources` are
+ * given; a list that `apart` marks false stays whole; and `extractions`, the inputs of the extracted parts, each with the `places` in `input.takes`
  * of the lists it serves, those whose materials the same maps of `extractionSources` lay.
  */
-function splitStocks(input, extractionSources) {
+function splitStocks(input, extractionSources, apart) {
   const { takes } = input;
+  const splits = (at) => apart?.[at] ?? true;
   const places = takes.flatMap((take, at) =>
-    extractedOf(take).length === 0 ? [] : [at],
+    splits(at) && extractedOf(take).length > 0 ? [at] : [],
   );
   if (extractionSources === undefined || places.length === 0)
     return { rest: input, extractions: [] };
@@ -137,7 +153,12 @@ function splitStocks(input, extractionSources) {
     JSON.stringify(sourcesAt(at).map(({ mapId }) => mapId)),
   );
   return {
-    rest: { ...input, takes: takes.map(listWithoutExtracted) },
+    rest: {
+      ...input,
+      takes: takes.map((take, at) =>
+        splits(at) ? listWithoutExtracted(take) : take,
+      ),
+    },
     extractions: [...alike.values()].map((served) => ({
       places: served,
       input: {
@@ -320,11 +341,11 @@ export function joinStocks({ extractions }, rest, extracted) {
 
 /**
  * The stocks `stocksFor` gives for `input`, and where `extractionSources` are given, the candidates of
- * the ore, the extracted part of each list brought out apart from them (D-956); counted in the calling
- * thread.
+ * the ore, the extracted part of each list that `apart` does not mark false brought out apart from them
+ * (D-956); counted in the calling thread.
  */
-export function partedStocks({ extractionSources, ...input }) {
-  const parts = splitStocks(input, extractionSources);
+export function partedStocks({ extractionSources, apart, ...input }) {
+  const parts = splitStocks(input, extractionSources, apart);
   return joinStocks(
     parts,
     stocksFor(parts.rest),
@@ -349,10 +370,10 @@ async function stocksBy(steps, countChunk) {
 
 /** What `partedStocks` gives, each chunk counted by `countChunk`, as `stocksBy` takes it, the parts side by side. */
 export async function partedStocksBy(
-  { extractionSources, ...input },
+  { extractionSources, apart, ...input },
   countChunk,
 ) {
-  const parts = splitStocks(input, extractionSources);
+  const parts = splitStocks(input, extractionSources, apart);
   const [rest, ...extracted] = await Promise.all(
     [
       stockSteps(parts.rest),

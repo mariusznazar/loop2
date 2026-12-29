@@ -54,9 +54,9 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield. A backpack of the saved game holds
- * every item of the data, so the counts of a backpack written out here gain these eighteen; the chest may
- * hold any subset of the items.
+ * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate. A backpack of
+ * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
+ * the chest may hold any subset of the items.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -79,6 +79,7 @@ const withCatalogItems = (counts) => ({
   leatherTunic: 0,
   furTunic: 0,
   hideShield: 0,
+  breastplate: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
@@ -87,6 +88,7 @@ const withCarrierCount = (backpack) => ({
   hideCarrier: 0,
   ore: 0,
   pickaxe: 0,
+  ironPickaxe: 0,
   whetstone: 0,
   lantern: 0,
 });
@@ -317,8 +319,8 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 38 is the current version since the raise, so 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24,
-  // 23, 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 39 is the current version since the raise, so 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26,
+  // 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
   assert.deepEqual(loadSavedGame({ ...save, version: 37 }), {
     ok: false,
     reason: "version",

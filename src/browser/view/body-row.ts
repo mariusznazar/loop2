@@ -279,11 +279,16 @@ function plain(value: number): string {
   return String(Number(value.toFixed(6))).replace(".", ",");
 }
 
-/** Whether a slot of the gear holds a piece of clothing; a shield and a weapon are none. */
-function wearsClothing(worn: Worn): boolean {
-  return Object.values(worn.gearPieces).some(
-    (piece) => piece !== null && ITEMS[piece.kind].clothing !== undefined,
-  );
+/**
+ * Whether a slot of the gear holds a piece that slows the cooling, clothing or armour (D-58); a shield
+ * and a weapon are none.
+ */
+function wearsInsulation(worn: Worn): boolean {
+  return Object.values(worn.gearPieces).some((piece) => {
+    if (piece === null) return false;
+    const row = ITEMS[piece.kind];
+    return row.clothing !== undefined || row.armour !== undefined;
+  });
 }
 
 /** What of a map run the explanation of temperature reads for what warms the character. */
@@ -331,9 +336,9 @@ function furnaceWords(run: WarmedRun | undefined): string {
 /**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
- * data and, for temperature, of the map's and of the clothing `character` wears, none by default: the
- * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
- * clothing the words say so. On a map that cools the body the fall counts the warm meal of `run`,
+ * data and, for temperature, of the map's and of the clothing and armour `character` wears, none by
+ * default: the fall of temperature it names is that of a character in what it wears (D-58), and where
+ * that holds clothing or armour the words say so. On a map that cools the body the fall counts the warm meal of `run`,
  * where it is given, and the words then tell the warmth of its enchanted clothing and the meal, and,
  * on the tile of a furnace, the furnace's warmth beside the campfire's. For health, what lowers it
  * and how fast, outside combat and in it, and
@@ -361,7 +366,7 @@ export function bodyExplanation(
         mapCooling,
         coolingTakenAway(character, meal),
       );
-      const clothed = wearsClothing(character)
+      const clothed = wearsInsulation(character)
         ? " w tym, co postać ma na sobie"
         : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;

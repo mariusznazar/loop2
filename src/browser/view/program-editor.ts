@@ -32,6 +32,7 @@ import type { ResourceId } from "../sim/data/resources.js";
 import {
   itemTargetTime,
   namesItem,
+  mainHandOf,
   priceText,
   targetGreyed,
 } from "./item-target-pick.js";
@@ -360,7 +361,7 @@ export function withAction(
  * The items an action with an item target takes on its switch, in the data's order: those the pick
  * shows open, the first of which the switch writes (D-289); where every target stands greyed, the
  * items the Understanding holds, as before. Outside a map run the pick greys none, so this is
- * `offeredItems`. A camp program takes none it may not hold (D-996). Pure.
+ * `offeredItems`. A camp program takes none it may not hold (D-992). Pure.
  */
 export function switchItems(
   state: GameState,
@@ -482,7 +483,7 @@ export function actionPriceText(
   item?: ItemId,
 ): string | null {
   const skills = skillsOn(state.run?.character.skills ?? {}, state.run?.mapId);
-  return priceText(actionPrice(kind, skills, item));
+  return priceText(actionPrice(kind, skills, item, mainHandOf(state)));
 }
 
 /** The name of an action in the pick of the rule panel: its label, with its price in brackets where it has one. */
