@@ -2,7 +2,7 @@ name: measure-progression
 
 # The measurement of the progression of the maps (`npm run --silent balance -- progression`),
 # ordered by hand on a machine of GitHub, so that a long measurement takes no place on the computer
-# where the work is made (D-1023). `.claude/skills/loop2-balance/SKILL.md`, "A measurement on
+# where the work is made (D-1030). `.claude/skills/loop2-balance/SKILL.md`, "A measurement on
 # GitHub", says how to order it and to take its result.
 #
 # The one field takes the flags of `progression`; an empty one is the quick measurement of every

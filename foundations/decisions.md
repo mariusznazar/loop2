@@ -15260,7 +15260,7 @@ The instrument makes a thing whose recipe names the furnace from the stock (D-47
 *Rationale:* A player can have a sword only from a map with a furnace, so a map before the first of them measured with one would count on a thing nobody could bring there, and on that first map a sword made for the character would take the place of the work it asks for.
 *Rejected:* unknown
 
-### D-1023 — How is the progression measurement of the balance instrument ordered on GitHub?
+### D-1030 — How is the progression measurement of the balance instrument ordered on GitHub?
 
 The progression measurement of the balance instrument can be ordered by hand on GitHub. One machine counts a whole measurement, and its result comes back as a file.
 
