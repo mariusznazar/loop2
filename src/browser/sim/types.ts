@@ -196,10 +196,15 @@ export type RuleGroup = {
 
 export type TripEntry = { item: ItemId; count: number };
 
-/** Priority runs from the first row down; each list names an item at most once. */
+/**
+ * Priority runs from the first row down; each list names an item at most once. `waitForAll` stands
+ * for „Czekaj na komplet” (D-179); a plan without it means „Wchodź z tym, co jest”, so a program
+ * that waits for nothing keeps one shape and one content fingerprint.
+ */
 export type TripPlan = {
   take: (TripEntry | GoneEntry)[];
   bring: (TripEntry | GoneEntry)[];
+  waitForAll?: true;
 };
 
 export type Program = {
