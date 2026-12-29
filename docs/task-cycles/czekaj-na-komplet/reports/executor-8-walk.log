@@ -1,0 +1,25 @@
+heavy: start after 0 s
+sound wait computer ["Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.","Trwające wyprawy i pętle zostały zakończone."]
+sound wait computer gear shown true true
+sound wait held version 38 {"gear":{"mainHand":"club","secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":null,"pocket3":null,"back":null},"exploration":{"practice":7,"ranks":{}},"loops":{},"chest":{"pieces":{"ore":0,"hideCarrier":0}}}
+✔ sound wait computer (1822.8561ms)
+sound wait phone ["Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.","Trwające wyprawy i pętle zostały zakończone."]
+sound wait phone gear shown true true
+sound wait held version 38 {"gear":{"mainHand":"club","secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":null,"pocket3":null,"back":null},"exploration":{"practice":7,"ranks":{}},"loops":{},"chest":{"pieces":{"ore":0,"hideCarrier":0}}}
+✔ sound wait phone (978.622ms)
+damaged wait computer ["Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.","Trwające wyprawy i pętle zostały zakończone.","Przepadło: część Pętle, której nie dało się odczytać."]
+damaged wait computer gear shown true true
+damaged wait held version 38 {"gear":{"mainHand":"club","secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":null,"pocket3":null,"back":null},"exploration":{"practice":7,"ranks":{}},"loops":{},"chest":{"pieces":{"ore":0,"hideCarrier":0}}}
+✔ damaged wait computer (957.7593ms)
+damaged wait phone ["Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.","Trwające wyprawy i pętle zostały zakończone.","Przepadło: część Pętle, której nie dało się odczytać."]
+damaged wait phone gear shown true true
+damaged wait held version 38 {"gear":{"mainHand":"club","secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":"bandage","pocket2":null,"pocket3":null,"back":null},"exploration":{"practice":7,"ranks":{}},"loops":{},"chest":{"pieces":{"ore":0,"hideCarrier":0}}}
+✔ damaged wait phone (942.6578ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5445.7808

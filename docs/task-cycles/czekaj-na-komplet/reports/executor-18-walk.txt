@@ -1,0 +1,53 @@
+computer header: Bartłomiejbezżadnejspacjiwimieniubardzodługim | Rzemieślnik ·  | ● | Pętla: Las · czeka na komplet od 59 min · domknięte 0 | krzesiwo 0 z 1 — robi Bartek | jagoda 4 z 10 — przynosi Celina | obóz też tego używa — możesz ustawić „zostaw co najmniej 10” | skóra wilka 0 z 1 — nikt tego nie robi ani nie przynosi | W obozie | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu | Obóz 2
+computer maps buttons: 0
+computer gear sentence count: 0
+computer colours ["character-screen-dot:rgb(184, 169, 150)",":rgb(231, 220, 205)",":rgb(231, 220, 205)","character-screen-waited-hint:rgb(184, 169, 150)","warning:rgb(254, 154, 0)","character-screen-camp:rgb(231, 220, 205)"]
+computer after the hour: Pętla: Las · czeka na komplet od 1 godz. · domknięte 0
+waiting computer scrollsToTheSide false
+waiting computer framesThatScrollToTheSide []
+waiting computer textOverItsFrame []
+computer pocket after put on: Kieszeń 1: okład z ziół counter: Wyposażenie | 1 z 9 miejsc | Umiejętności | 4 pkt do wydania sentence: 0
+computer pick: Kieszeń 1: okład z ziół | 1 × okład z ziół | Zdejmij
+computer after take off: Kieszeń 1: nic | 2 × okład z ziół
+computer tile before: Sprawne ręce | ○○ | Krótsze wytwarzanie narzędzi | teraz 0 min skrócenia → po kupnie 2 min skrócenia | cena 1 | Kup | Cofnij
+computer tile after buy: Sprawne ręce | ●○ | Krótsze wytwarzanie narzędzi | teraz 2 min skrócenia → po kupnie 4 min skrócenia | cena 2 | Kup | Cofnij
+computer tile after take back: Sprawne ręce | ○○ | Krótsze wytwarzanie narzędzi | teraz 0 min skrócenia → po kupnie 2 min skrócenia | cena 1 | Kup | Cofnij
+computer skills notes: 0 next-run words: false
+skills computer scrollsToTheSide false
+skills computer framesThatScrollToTheSide []
+skills computer textOverItsFrame []
+computer after stop: Bartłomiejbezżadnejspacjiwimieniubardzodługim | Rzemieślnik ·  | ● | W obozie | Pętla zatrzymana | ♥ Wskrzeszenia 3 z 3 ⓘ | Wybierz mapę → | Program na mapę | Program | Program w obozie | bez programu | Obóz 2
+computer focus: Wybierz mapę →
+computer ready: Ala | Rzemieślnik ·  | ● | Pętla: Las · czeka na komplet od 0 min · domknięte 0 | komplet gotowy, kończy pracę | W obozie · robi: sznury | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu sentence: 0
+ready computer scrollsToTheSide false
+ready computer framesThatScrollToTheSide []
+ready computer textOverItsFrame []
+computer on the map run: Bartek | Rzemieślnik ·  | ● | Pętla: Las · przejście 1 · minuta 0 · domknięte 0 | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu | sentence: Postać jest w pętli. Zmiana działa od następnego przejścia. waited lists: 0
+phone header: Bartłomiejbezżadnejspacjiwimieniubardzodługim | Rzemieślnik ·  | ● | Pętla: Las · czeka na komplet od 59 min · domknięte 0 | krzesiwo 0 z 1 — robi Bartek | jagoda 4 z 10 — przynosi Celina | obóz też tego używa — możesz ustawić „zostaw co najmniej 10” | skóra wilka 0 z 1 — nikt tego nie robi ani nie przynosi | W obozie | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu | Obóz 2
+phone maps buttons: 0
+phone gear sentence count: 0
+phone colours ["character-screen-dot:rgb(184, 169, 150)",":rgb(231, 220, 205)",":rgb(231, 220, 205)","character-screen-waited-hint:rgb(184, 169, 150)","warning:rgb(254, 154, 0)","character-screen-camp:rgb(231, 220, 205)"]
+phone after the hour: Pętla: Las · czeka na komplet od 1 godz. · domknięte 0
+waiting phone scrollsToTheSide false
+waiting phone framesThatScrollToTheSide []
+waiting phone textOverItsFrame []
+waiting phone touchAreasSmallerThan48 []
+phone pocket after put on: Kieszeń 1: okład z ziół counter: Wyposażenie | 1 z 9 miejsc | Umiejętności | 4 pkt do wydania sentence: 0
+phone pick: Kieszeń 1: okład z ziół | 1 × okład z ziół | Zdejmij
+phone after take off: Kieszeń 1: nic | 2 × okład z ziół
+phone tile before: Sprawne ręce | ○○ | Krótsze wytwarzanie narzędzi | teraz 0 min skrócenia → po kupnie 2 min skrócenia | cena 1 | Kup | Cofnij
+phone tile after buy: Sprawne ręce | ●○ | Krótsze wytwarzanie narzędzi | teraz 2 min skrócenia → po kupnie 4 min skrócenia | cena 2 | Kup | Cofnij
+phone tile after take back: Sprawne ręce | ○○ | Krótsze wytwarzanie narzędzi | teraz 0 min skrócenia → po kupnie 2 min skrócenia | cena 1 | Kup | Cofnij
+phone skills notes: 0 next-run words: false
+skills phone scrollsToTheSide false
+skills phone framesThatScrollToTheSide []
+skills phone textOverItsFrame []
+skills phone touchAreasSmallerThan48 []
+phone after stop: Bartłomiejbezżadnejspacjiwimieniubardzodługim | Rzemieślnik ·  | ● | W obozie | Pętla zatrzymana | ♥ Wskrzeszenia 3 z 3 ⓘ | Wybierz mapę → | Program na mapę | Program | Program w obozie | bez programu | Obóz 2
+phone focus: Wybierz mapę →
+phone ready: Ala | Rzemieślnik ·  | ● | Pętla: Las · czeka na komplet od 0 min · domknięte 0 | komplet gotowy, kończy pracę | W obozie · robi: sznury | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu sentence: 0
+ready phone scrollsToTheSide false
+ready phone framesThatScrollToTheSide []
+ready phone textOverItsFrame []
+ready phone touchAreasSmallerThan48 []
+phone on the map run: Bartek | Rzemieślnik ·  | ● | Pętla: Las · przejście 1 · minuta 0 · domknięte 0 | ♥ Wskrzeszenia 3 z 3 ⓘ | Zatrzymaj | Program na mapę | Program | Program w obozie | bez programu | sentence: Postać jest w pętli. Zmiana działa od następnego przejścia. waited lists: 0

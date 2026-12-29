@@ -1,0 +1,27 @@
+1 forest: 6 wait for a lantern nobody makes, 6 go
+  median 2.86 s, longest 3.10 s; loops left 12, ends 420, set off 0
+  minutes waited of 43200: 43200 43200 43200 43200 43200 43200 0 0 0 0 0 0 | made: []
+1 forestDeep: the same, the 6 on Las - glebiej
+  median 3.90 s, longest 4.61 s; loops left 12, ends 825, set off 0
+  minutes waited of 43200: 43200 43200 43200 43200 43200 43200 0 0 0 0 0 0 | made: []
+2a: the camp eats out the chest, as the loops bring too little food
+  median 3.86 s, longest 4.13 s; loops left 12, ends 819, set off 1
+  minutes waited of 43200: 43200 43200 42831 43200 43200 43200 0 0 0 0 0 0 | made: [1,2,1,1,0,0]
+2b: food and fire for 30 days; things made up to 6, taken by loops, sets come whole
+  median 6.20 s, longest 6.23 s; loops left 12, ends 1037, set off 300
+  minutes waited of 43200: 65 2779 7476 64 1986 7607 0 0 0 0 0 0 | made: [6,280,851,6,205,866]
+2c: as 2b, but each set holds a lantern too, so all 6 wait and work to the end
+  median 3.16 s, longest 3.20 s; loops left 12, ends 369, set off 0
+  minutes waited of 43200: 43200 43200 43200 43200 43200 43200 0 0 0 0 0 0 | made: [119,119,118,117,117,118]
+2d: as 2c, the work never standing
+  median 4.01 s, longest 4.05 s; loops left 12, ends 370, set off 0
+  minutes waited of 43200: 43200 43200 43200 43200 43200 43200 0 0 0 0 0 0 | made: [7573,7574,7574,7574,7574,7575]
+2e: as 2b, but each set also asks for 8 sticks, which only the loops bring, and take
+  median 3.79 s, longest 4.34 s; loops left 12, ends 626, set off 1
+  minutes waited of 43200: 42889 43200 43200 43200 43200 43200 0 0 0 0 0 0 | made: [293,293,289,287,287,287]
+control for 2b: the same 12 with no waiting, each going with what is there
+  median 6.34 s, longest 6.87 s; loops left 12, ends 1096, set off 0
+  minutes waited of 43200: 0 0 0 0 0 0 0 0 0 0 0 0 | made: []
+control: 12 go on Las - glebiej, nobody waits
+  median 7.41 s, longest 7.55 s; loops left 12, ends 1658, set off 0
+  minutes waited of 43200: 0 0 0 0 0 0 0 0 0 0 0 0 | made: []

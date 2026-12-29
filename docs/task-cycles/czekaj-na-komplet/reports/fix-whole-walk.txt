@@ -1,0 +1,15 @@
+heavy: start after 0 s
+phone before {"fixedProperty":"152.59375px","stillNow":152.59375,"top":80,"buttons":73,"body":326,"off":false}
+phone after {"fixedProperty":"175.59375px","stillNow":175.59375,"top":80,"buttons":96,"body":326,"sentence":"Brakuje do kompletu: jagoda 1.","off":true}
+✔ the end window measures its height anew, phone (2595.4363ms)
+computer before {"fixedProperty":"160.59375px","stillNow":160.59375,"top":88,"buttons":73,"body":318,"off":false}
+computer after {"fixedProperty":"183.59375px","stillNow":183.59375,"top":88,"buttons":96,"body":318,"sentence":"Brakuje do kompletu: jagoda 1.","off":true}
+✔ the end window measures its height anew, computer (1567.1678ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4947.888
