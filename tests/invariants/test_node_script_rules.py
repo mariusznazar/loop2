@@ -3,9 +3,8 @@ output, and a direct run with an unknown argument ends, for a command, with 2 an
 with `usage:` on the error output, for a module with 0 and no output; both leave the copy as it
 was.
 
-The rule case is an expected failure while a script of the kind breaks a rule. An expected failure
-also swallows an error of the check itself, so the control case runs the same check on made-up
-scripts."""
+The control case runs the same check on made-up scripts, which shows that the rule case can
+report a break."""
 
 import json
 import os
@@ -58,6 +57,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   %s
 }
 """
+# The commands whose guard of a direct run compares the real path of the file started.
+GUARDED_BY_REAL_PATH = (
+    "scripts/build.mjs",
+    "scripts/kitchen-sink.mjs",
+    "scripts/local-start.mjs",
+    "scripts/test-node-file.mjs",
+)
+# Makes the second directory a link to the first: a junction on Windows, which needs no privilege.
+LINK = 'require("node:fs").symlinkSync(process.argv[1], process.argv[2], "junction")'
 REFUSAL = 'console.error("unknown argument\\nusage: node x.mjs"); process.exit(2);'
 # Made-up scripts, each with the cases ("import", "run") in which the check has to report it.
 CONTROL = {
@@ -77,7 +85,6 @@ CONTROL = {
 
 
 class NodeScriptRules(unittest.TestCase):
-    @unittest.expectedFailure
     def test_every_script_keeps_the_rules_of_an_import_and_of_an_unknown_argument(self):
         # invariant: node-script-rules
         scripts = [
@@ -91,6 +98,37 @@ class NodeScriptRules(unittest.TestCase):
             breaks += breaks_of(support.ROOT, files, script, script in MODULES)
         if breaks:
             self.fail("scripts that break a rule:\n" + rules.listing(breaks))
+
+    def test_an_import_beside_an_argument_that_names_no_file_does_nothing(self):
+        # invariant: node-script-rules
+        def import_beside_no_file(path):
+            return import_of(path) + ["loop2-no-such-file"]
+
+        files = rules.needed_files()
+        for script in GUARDED_BY_REAL_PATH:
+            with self.subTest(script):
+                breaks = rules.run_breaks(
+                    support.ROOT, files, import_beside_no_file, script, 0, None, rules.LIMIT
+                )
+                self.assertEqual(breaks, [])
+
+    def test_a_command_run_through_a_linked_directory_still_runs(self):
+        # invariant: node-script-rules
+        with rules.fresh_copy(support.ROOT, rules.needed_files()) as copy:
+            with tempfile.TemporaryDirectory() as temporary:
+                link = os.path.join(temporary, "linked")
+                made = rules.ended([node(), "-e", LINK, copy, link], temporary, rules.LIMIT)
+                self.assertEqual(made[0], 0, made)
+                try:
+                    for script in GUARDED_BY_REAL_PATH:
+                        with self.subTest(script):
+                            path = os.path.join(link, *script.split("/"))
+                            code, _, errors = rules.ended(run_of(path), link, rules.LIMIT)
+                            self.assertEqual(code, 2, errors)
+                            self.assertTrue(has_usage_line(errors), errors)
+                finally:
+                    # Before the temporary directory goes, so that nothing is removed through it.
+                    os.rmdir(link) if os.name == "nt" else os.unlink(link)
 
     def test_control_the_check_reports_each_break_of_a_made_up_script_and_no_other(self):
         with tempfile.TemporaryDirectory() as temporary:

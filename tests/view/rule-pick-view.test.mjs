@@ -2,8 +2,8 @@
 // (D-264): the editing opens with no pick open, a click on the row of a condition or of the action
 // unfolds its pick under it, the pick shows the names of its groups over the cells of one group, each
 // pick changes the rule at once and moves to no other field, one pick stands open at a time, and the
-// notes, times, prices and reasons stand at the cells. They stand against no code yet: Slice 12 draws
-// what they read. The contract they hold it to, beside the classes that stand today (`.condition-open`
+// notes, times, prices and reasons stand at the cells. The contract they hold the code to, beside the
+// classes that stand today (`.condition-open`
 // under the open row of a condition, `.pick-cell`, `.rule-panel-pick[aria-label]`, `.rule-panel-time`):
 //   - the row of the action is a button whose accessible name begins „Czynność”, pressed while its pick
 //     is open; the rows of the conditions are pressed while their pick is open;

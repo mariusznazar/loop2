@@ -38,8 +38,8 @@ Wytyczne przyjmują szablony przypiętego the-way zgodnie z D-28.
 - **Bad:** Kod narusza blokującą regułę albo wycisza ją komentarzem lub w konfiguracji.
 
 Wzorce plików `eslint.config.mjs` obejmują każdy plik TS/JS sześciu części, które
-D-29 wymienia, `balance-tools` (`balance/` i `tests/balance/`) wśród nich, i każdy plik JavaScript z trzech katalogów agent-workflow, które
-D-29 nazywa. Nowy plik w jednym z tych trzech katalogów obejmują bez zmiany
+D-29 wymienia, `balance-tools` (`balance/` i `tests/balance/`) wśród nich, i każdy plik JavaScript z pięciu katalogów agent-workflow, które
+D-29 nazywa. Nowy plik w jednym z tych pięciu katalogów obejmują bez zmiany
 konfiguracji; nowy skrypt gdzie indziej w agent-workflow nie. Tego pilnuje test
 `tests/quality/test_source_tool_scope.py`: plik, który nie dostaje zestawów
 reguł, zatrzymuje bramkę, więc nowy katalog z kodem dopisz do konfiguracji

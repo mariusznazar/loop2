@@ -7,14 +7,12 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 // (D-175, D-541).
 
 test("the mage stands in the game's sentences as „mag” and has nature energy", () => {
-  // decision: D-175 "Each spell costs the mage nature energy"
   assert.ok(ARCHETYPES.elementalMage, "the mage is in the data");
   assert.equal(ARCHETYPES.elementalMage.word, "mag");
   assert.equal(ARCHETYPES.elementalMage.hasNatureEnergy, true);
 });
 
 test("the craftsman is named „Rzemieślnik” and stands in the sentences as „rzemieślnik”", () => {
-  // decision: D-541 "The mage stands in the Understanding from the start of a new game"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.name, "Rzemieślnik");
   assert.equal(ARCHETYPES.craftsman.word, "rzemieślnik");
@@ -70,7 +68,6 @@ test("the data hold the mage, the cook and the craftsman in this order", () => {
 });
 
 test("the cook is named „Kucharz”, stands in the sentences as „kucharz” and has no nature energy", () => {
-  // decision: D-175 "A character without nature energy has no spells and pays nothing for them"
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.equal(ARCHETYPES.cook.name, "Kucharz");
   assert.equal(ARCHETYPES.cook.word, "kucharz");

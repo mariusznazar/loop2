@@ -187,6 +187,50 @@ const marked = (document) => [
 const actionRow = (document) =>
   document.querySelector('.rule-panel button[aria-label^="Czynność"]');
 
+/** The size the case gives the frame of a step. */
+const FRAME = { width: 300, height: 150 };
+/** The lit row of the action, and the open pick of it right under the row, as a window would lay them. */
+const ROW = { left: 100, top: 100, right: 400, bottom: 140 };
+const PICK = { left: 100, top: 140, right: 400, bottom: 600 };
+
+/**
+ * jsdom lays nothing out: gives the page a height, the frame of a step its size, the lit row of the action and
+ * the open pick their rectangles, and every other element an empty one.
+ */
+function layOut(window) {
+  for (const [name, value] of [
+    ["innerHeight", 900],
+    ["scrollTo", () => {}],
+  ])
+    Object.defineProperty(window, name, { value, configurable: true });
+  Object.defineProperty(window.document.documentElement, "clientWidth", {
+    value: 1300,
+    configurable: true,
+  });
+  const prototype = window.HTMLElement.prototype;
+  for (const [name, value] of [
+    ["offsetWidth", FRAME.width],
+    ["offsetHeight", FRAME.height],
+  ])
+    Object.defineProperty(prototype, name, {
+      configurable: true,
+      get() {
+        return this.classList.contains("tutorial-step") ? value : 0;
+      },
+    });
+  Object.defineProperty(prototype, "getBoundingClientRect", {
+    configurable: true,
+    value() {
+      const rect = this.matches('[data-tutorial="ruleActionPick"]')
+        ? ROW
+        : this.matches(".rule-panel [data-tutorial-clear]")
+          ? PICK
+          : { left: 0, top: 0, right: 0, bottom: 0 };
+      return { ...rect };
+    },
+  });
+}
+
 /** Opens the editing of rule 11 of the copy. */
 const openRule = (document) =>
   press(document.querySelector('[data-rule="11"]'));
@@ -257,10 +301,12 @@ test("the step on the campfire stands at the row of the action at the pick of cr
 
 // Catches a frame of the step on the campfire free to lie on the cells of the pick the player is using under the lit
 // row: the open pick of the action is a zone the step keeps clear (`data-tutorial-clear`, which the layer gives the step
-// and the step never lies on, tests/view/tutorial-step.test.mjs), and the lit row is no part of it.
+// and the step never lies on, tests/view/tutorial-step.test.mjs), the lit row is no part of it, and the step that stands
+// is placed off the pick, so a layer that no longer gives the step the zone fails too.
 test("while the step on the campfire stands, the open pick of the action under its row is a zone the step keeps clear", async () => {
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   await onScreen(game({ kind: "explore" }), async ({ document, redraw }) => {
+    layOut(document.defaultView);
     await openRule(document);
     assert.equal(
       document.querySelectorAll(".rule-panel [data-tutorial-clear]").length,
@@ -281,6 +327,17 @@ test("while the step on the campfire stands, the open pick of the action under i
       !zones[0].contains(actionRow(document)) &&
         !marked(document)[0].contains(zones[0]),
       "the lit row and the zone are apart",
+    );
+    // Under the row, where the frame stands when nothing is kept clear, lies the pick.
+    const frame = document.querySelector(".tutorial-step");
+    const left = Number.parseFloat(frame.style.left);
+    const top = Number.parseFloat(frame.style.top);
+    assert.ok(
+      left >= PICK.right ||
+        left + FRAME.width <= PICK.left ||
+        top >= PICK.bottom ||
+        top + FRAME.height <= PICK.top,
+      `the step, at ${left} and ${top}, does not lie on the open pick`,
     );
   });
 });

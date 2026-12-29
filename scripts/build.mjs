@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, realpathSync } from "node:fs";
 import { copyFile, readdir, rm } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   checkSpriteFiles,
   copySpriteFiles,
@@ -12,17 +12,14 @@ const root = new URL("../", import.meta.url);
 const compiler = fileURLToPath(
   new URL("node_modules/typescript-compiler/bin/tsc", root),
 );
-const checkOnly = process.argv.includes("--check");
+const USAGE = "usage: node scripts/build.mjs [--check]";
 
-// A sprite file that holds more than pixels stops the build, naming it, before anything is removed
-// or written (D-273); the check of --check stays as it is.
-if (!checkOnly) {
-  try {
-    await checkSpriteFiles(root);
-  } catch (error) {
-    console.error(error.message);
-    process.exit(1);
-  }
+export class UsageError extends Error {}
+
+export function readArguments(argv) {
+  if (argv.length > 1 || (argv.length === 1 && argv[0] !== "--check"))
+    throw new UsageError(`unknown or repeated argument: ${argv.join(" ")}`);
+  return { checkOnly: argv.length === 1 };
 }
 
 // A module left by an earlier build would be served or imported silently (D-266). A build that stops
@@ -55,71 +52,103 @@ async function compiledDrawings() {
   );
 }
 
-if (!checkOnly) await removeBuildOutput();
+async function buildGame(checkOnly) {
+  const { build } = await import("esbuild");
 
-// The simulation is checked first and on its own, with the library of the JavaScript language alone
-// and no ambient types, so a name of the page or of Node.js in it stops the build before anything is
-// emitted. The configuration emits nothing: the browser's configuration compiles those files.
-for (const config of [
-  "tsconfig.sim.json",
-  "tsconfig.browser.json",
-  "tsconfig.server.json",
-]) {
-  const result = spawnSync(
-    process.execPath,
-    [compiler, "-p", config, ...(checkOnly ? ["--noEmit"] : [])],
-    {
-      cwd: fileURLToPath(root),
-      stdio: "inherit",
-    },
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  // A sprite file that holds more than pixels stops the build, naming it, before anything is removed
+  // or written (D-273); the check of --check stays as it is.
+  if (!checkOnly) {
+    try {
+      await checkSpriteFiles(root);
+    } catch (error) {
+      console.error(error.message);
+      process.exit(1);
+    }
+  }
+
+  if (!checkOnly) await removeBuildOutput();
+
+  // The simulation is checked first and on its own, with the library of the JavaScript language alone
+  // and no ambient types, so a name of the page or of Node.js in it stops the build before anything is
+  // emitted. The configuration emits nothing: the browser's configuration compiles those files.
+  for (const config of [
+    "tsconfig.sim.json",
+    "tsconfig.browser.json",
+    "tsconfig.server.json",
+  ]) {
+    const result = spawnSync(
+      process.execPath,
+      [compiler, "-p", config, ...(checkOnly ? ["--noEmit"] : [])],
+      {
+        cwd: fileURLToPath(root),
+        stdio: "inherit",
+      },
+    );
+    if (result.error) throw result.error;
+    if (result.status !== 0) process.exit(result.status ?? 1);
+  }
+
+  if (!checkOnly) {
+    const page = await compiledDrawings();
+    if (page.length > 0)
+      await stopBuild(
+        `The drawings page must not be in the game's build (D-600), yet game code brings in: ${page.join(", ")}`,
+      );
+
+    const out = new URL("dist/public/", root);
+    const { metafile } = await build({
+      absWorkingDir: fileURLToPath(root),
+      entryPoints: ["dist/browser/main.js"],
+      outfile: "dist/public/main.js",
+      bundle: true,
+      format: "esm",
+      platform: "browser",
+      target: "es2022",
+      minify: true,
+      metafile: true,
+      // A PNG the code imports is written into the bundle as a data address, so it needs no request
+      // of its own (D-552).
+      loader: { ".png": "dataurl" },
+      // React's packages choose their production build by this value, which esbuild
+      // sets by itself only while all of its minifying stays on.
+      define: { "process.env.NODE_ENV": '"production"' },
+    });
+    // A variant of a drawing stays out of the game until the human chooses it (D-601), and a file of
+    // the drawings page stays out of it too (D-600), so the bundle must not take one in, whatever the
+    // code imports. The compiled modules of the page are stopped above; a picture is not compiled.
+    // The case of letters does not count, since a file system that does not tell cases apart takes an
+    // import written in another.
+    const keptOut = Object.keys(metafile.inputs).filter((input) =>
+      /^(assets\/sprite-variants|src\/browser\/drawings)\//i.test(
+        input.replaceAll("\\", "/"),
+      ),
+    );
+    if (keptOut.length > 0)
+      await stopBuild(
+        `The game's code imports a variant of a drawing or a file of the drawings page, which must stay out of the build (D-600, D-601): ${keptOut.join(", ")}`,
+      );
+    await copyFile(
+      new URL("src/browser/index.html", root),
+      new URL("index.html", out),
+    );
+    await copyStaticFiles(root, out);
+    await copySpriteFiles(root, out);
+  }
 }
 
-if (!checkOnly) {
-  const page = await compiledDrawings();
-  if (page.length > 0)
-    await stopBuild(
-      `The drawings page must not be in the game's build (D-600), yet game code brings in: ${page.join(", ")}`,
-    );
-
-  const out = new URL("dist/public/", root);
-  const { metafile } = await build({
-    absWorkingDir: fileURLToPath(root),
-    entryPoints: ["dist/browser/main.js"],
-    outfile: "dist/public/main.js",
-    bundle: true,
-    format: "esm",
-    platform: "browser",
-    target: "es2022",
-    minify: true,
-    metafile: true,
-    // A PNG the code imports is written into the bundle as a data address, so it needs no request
-    // of its own (D-552).
-    loader: { ".png": "dataurl" },
-    // React's packages choose their production build by this value, which esbuild
-    // sets by itself only while all of its minifying stays on.
-    define: { "process.env.NODE_ENV": '"production"' },
-  });
-  // A variant of a drawing stays out of the game until the human chooses it (D-601), and a file of
-  // the drawings page stays out of it too (D-600), so the bundle must not take one in, whatever the
-  // code imports. The compiled modules of the page are stopped above; a picture is not compiled.
-  // The case of letters does not count, since a file system that does not tell cases apart takes an
-  // import written in another.
-  const keptOut = Object.keys(metafile.inputs).filter((input) =>
-    /^(assets\/sprite-variants|src\/browser\/drawings)\//i.test(
-      input.replaceAll("\\", "/"),
-    ),
-  );
-  if (keptOut.length > 0)
-    await stopBuild(
-      `The game's code imports a variant of a drawing or a file of the drawings page, which must stay out of the build (D-600, D-601): ${keptOut.join(", ")}`,
-    );
-  await copyFile(
-    new URL("src/browser/index.html", root),
-    new URL("index.html", out),
-  );
-  await copyStaticFiles(root, out);
-  await copySpriteFiles(root, out);
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
+  let given;
+  try {
+    given = readArguments(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    console.error(USAGE);
+    process.exit(2);
+  }
+  await buildGame(given.checkOnly);
 }

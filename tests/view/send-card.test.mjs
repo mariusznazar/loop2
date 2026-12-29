@@ -1230,7 +1230,8 @@ async function until(done) {
  * timers run for 80 ms, inside one act. The screen asks the page to judge only after the browser has painted
  * the waiting button, a frame and then a task, and the frames come from the browser's clock, not the game's:
  * holding them makes a judging not yet made a state the case sets, which a slow run cannot pass before the
- * case acts (a frame of jsdom comes every 16 ms of real time).
+ * case acts (a frame of jsdom comes every 16 ms of real time). `release` fails where no frame was held, since
+ * a case then set no such state.
  */
 function holdFrames(window) {
   const held = [];
@@ -1239,6 +1240,7 @@ function holdFrames(window) {
   return () =>
     inAct(async () => {
       window.requestAnimationFrame = own;
+      assert.ok(held.length > 0, "a frame of the page was held");
       for (const callback of held.splice(0)) callback(window.performance.now());
       await new Promise((resolve) => setTimeout(resolve, 80));
     });

@@ -1,11 +1,11 @@
 """Invariant tests: ESLint, Prettier and the LF rules of `.gitattributes` reach every TypeScript and
 JavaScript file of the six parts D-29 and D-32 both name, `SCOPE_PARTS`, according to the part
 map. The scope of ESLint is wider than the other two: besides the files of those parts it holds
-every script file under three directories of agent-workflow, which D-29 names,
+every script file under five directories of agent-workflow, which D-29 names,
 `ESLINT_DIRECTORIES`.
 
 The files come from the part map (`file_owners` of `loop2_invariant_support.py`), and those of the
-three directories from their paths. Each tool is asked
+five directories from their paths. Each tool is asked
 what it does with them: ESLint for the rules it gives each file, which the test compares with the
 sets @eslint/js and typescript-eslint publish; Prettier which of a tree of made-up files it checks
 with the patterns of `test_quality_invariants.py`; git which line ending each file gets. None of
@@ -37,7 +37,13 @@ SCOPE_PARTS = (
 SCRIPT_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 # The directories of agent-workflow whose script files D-29 puts in the scope of ESLint besides the
 # files of SCOPE_PARTS, as plain path prefixes.
-ESLINT_DIRECTORIES = (".claude/hooks/", ".claude/skills/loop2-play/", ".agents/skills/loop2-play/")
+ESLINT_DIRECTORIES = (
+    ".claude/hooks/",
+    ".claude/skills/loop2-play/",
+    ".agents/skills/loop2-play/",
+    ".claude/skills/loop2-scene-art/",
+    ".agents/skills/loop2-scene-art/",
+)
 # Unformatted by Prettier's default options, and valid in every language of SCRIPT_SUFFIXES.
 UNFORMATTED = "let   unformatted   =   1\n"
 # What Prettier prints about a pattern that matches no file; the made-up tree holds no HTML or CSS.

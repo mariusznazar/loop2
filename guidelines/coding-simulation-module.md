@@ -180,6 +180,8 @@ w działającym kodzie, a import samych typów, także zapisany jako `type` przy
 pojedynczej nazwie, kółka nie zamyka. Reguła nie każe przepisywać istniejących
 czynności. Powód: zasady zebrane w jednym pliku zmienia się w jednym miejscu,
 a pliki wspólne nie obrastają w zależności, które zamykają się w kółko.
+Test niezmiennika simulation-import-cycles sprawdza z tej reguły tylko zakaz
+kółek importu, a nie to, gdzie dochodzi mechanika.
 
 ## Examples
 

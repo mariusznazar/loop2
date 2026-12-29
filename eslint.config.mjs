@@ -19,11 +19,14 @@ const sourceFiles = directories.map(
 );
 sourceFiles.push("eslint.config.mjs", "prettier.config.mjs");
 // The script files of agent-workflow that D-29 reaches by directory: the session-start hook and
-// both copies of the play skill's scripts. They join neither the TypeScript patterns nor the programs.
+// both copies of the scripts of the play and scene-art skills. They join neither the TypeScript
+// patterns nor the programs.
 const scriptDirectories = [
   ".claude/hooks",
   ".claude/skills/loop2-play",
   ".agents/skills/loop2-play",
+  ".claude/skills/loop2-scene-art",
+  ".agents/skills/loop2-scene-art",
 ];
 const scriptFiles = scriptDirectories.map(
   (directory) => `${directory}/**/*.${extensions}`,

@@ -1159,6 +1159,38 @@ test("a conflict drops the game, asks for the server's save and builds from it w
   });
 });
 
+// D-209, D-96. Catches a game carried from the save that won the conflict without the sentence of
+// the other browser, without its own notice, or saved without the mark.
+test("a conflict whose server's save is of an older version gives the carried game under both sentences, saved at once with the mark", async () => {
+  // decision: D-209 "The browser whose save it refuses so drops its unsaved game state, loads the server's saved game state — a manual map run that went on coming back paused (D-212) — shows „Gra została zapisana w innej przeglądarce. Wczytano ten zapis.” in `warning` on the header line of D-208 until its first successful save"
+  // decision: D-96 "Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    await startPage(held);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    await press(buttonNamed(root, "4×"));
+    await settle();
+    await held.answer("saveGame", { kind: "conflict" });
+    await held.answer("loadSavedGame", saveOf(passing(), 6, VERSION - 1));
+
+    assert.equal(gameShown(root), true);
+    const notices = pageNotices(root);
+    assert.equal(notices.length, 1);
+    assert.ok(
+      notices[0].startsWith(
+        "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.",
+      ),
+    );
+    assert.equal(saveLine(root).textContent, CONFLICT);
+    const saves = argsOf(held, "saveGame");
+    assert.equal(saves.length, 1, "the carried game is saved at once");
+    assert.equal(saves[0].basedOn, 6);
+    assert.equal(saves[0].afterRefusedLoad, true);
+  });
+});
+
 // D-97. Catches a session ended after a failed save, a logout held back by a refusal that is for
 // good, the update sentence missing, and the expiry path skipped at logout. D-259, D-261: one form
 // stands, and the sentence stands in the card, in `confirmation-notice`.

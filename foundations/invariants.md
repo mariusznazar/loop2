@@ -406,7 +406,7 @@ whatever their amounts, at every game minute, whatever programs they run under.
 
 ## eslint-source-rules
 
-Every TypeScript and JavaScript file of browser-view, simulation, account-server, build-tools, balance-tools and deployment, according to the part map, and every JavaScript file under `.claude/hooks/`, `.claude/skills/loop2-play/` and `.agents/skills/loop2-play/`, receives from `eslint.config.mjs` the rules of the sets @eslint/js and typescript-eslint publish and neither breaks a rule that configuration applies nor carries an inline configuration comment, as ESLint 10.12.0 reports them at error or warning, whatever bulk-suppressions file stands in the repository.
+Every TypeScript and JavaScript file of browser-view, simulation, account-server, build-tools, balance-tools and deployment, according to the part map, and every JavaScript file under `.claude/hooks/`, `.claude/skills/loop2-play/`, `.agents/skills/loop2-play/`, `.claude/skills/loop2-scene-art/` and `.agents/skills/loop2-scene-art/`, receives from `eslint.config.mjs` the rules of the sets @eslint/js and typescript-eslint publish and neither breaks a rule that configuration applies nor carries an inline configuration comment, as ESLint 10.12.0 reports them at error or warning, whatever bulk-suppressions file stands in the repository.
 
 - **Method:** test
 - **Rests on:** eslint-recommended-rules · typescript-eslint-typechecked-rules
@@ -421,7 +421,7 @@ No `.py` or `.pyi` file Ruff 0.17.1 finds under `ruff.toml` breaks a rule that f
 - **Method:** test
 - **Rests on:** ruff-default-rules
 - **Derives from:** D-30
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow · test-helpers
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow · test-helpers
 - **Violated:** no
 
 ## shellcheck-source-rules
@@ -451,7 +451,7 @@ Every `.py` and `.pyi` file Ruff 0.17.1 finds under `ruff.toml` stands as `ruff 
 - **Method:** test
 - **Rests on:** none
 - **Derives from:** D-433
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow · test-helpers
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow · test-helpers
 - **Violated:** no
 
 ## shfmt-source-format
@@ -968,7 +968,7 @@ The account server hands no account message to the mail service once 30 account 
 
 The Compose file of loop2 gives the `app` service, for the messages it sends to players, a sender address under `mariusznazar.com` (`LOOP2_MAIL_FROM`) and the SMTP server `outsider.mikr.us` (`LOOP2_SMTP_HOST`).
 
-- **Method:** review
+- **Method:** test
 - **Rests on:** mikrus-outsider-mail
 - **Derives from:** D-153
 - **Part:** account-server · deployment
@@ -1241,7 +1241,7 @@ Under `tests/` only `tests/view/page-document.mjs` loads jsdom or happy-dom, a t
 - **Method:** test
 - **Rests on:** none
 - **Derives from:** D-268
-- **Part:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow
+- **Part:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow
 - **Violated:** no
 
 ## sprite-file-content
@@ -1572,7 +1572,7 @@ Each `.mjs` file directly in `scripts/`, in a copy of the repository's files it 
 - **Rests on:** none
 - **Derives from:** D-537
 - **Part:** build-tools
-- **Violated:** yes
+- **Violated:** no
 
 ## python-script-rules
 
@@ -1582,7 +1582,7 @@ Each Python script in `scripts/`, run with `-B` in a copy of the repository's fi
 - **Rests on:** none
 - **Derives from:** D-538
 - **Part:** build-tools
-- **Violated:** yes
+- **Violated:** no
 
 ## craftsman-first-maps
 
