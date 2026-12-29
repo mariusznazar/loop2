@@ -29,9 +29,13 @@ function stringsOf(value, found = []) {
   return found;
 }
 
-test("the game has its two dishes, each with the property dish and no recipe", () => {
-  // Precondition: the two dishes of the cook (D-1023) are the items the rest of the test reads.
-  assert.deepEqual(DISHES.sort(), ["berrySoup", "mossBrew"]);
+test("the game has its three dishes, each with the property dish and no recipe", () => {
+  // Precondition: the three dishes of the cook (D-1023) are the items the rest of the test reads.
+  assert.deepEqual(DISHES.sort(), [
+    "berrySoup",
+    "mossBrew",
+    "mushroomsWithBerries",
+  ]);
   for (const dish of DISHES) assert.equal(ITEMS[dish].recipe, undefined, dish);
 });
 
