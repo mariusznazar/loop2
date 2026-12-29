@@ -1,4 +1,4 @@
-// The embers of a campfire (D-1020): a campfire that goes out with its embers unused keeps them 60
+// The embers of a campfire (D-1023): a campfire that goes out with its embers unused keeps them 60
 // game minutes and loses one in each later minute; a burning campfire has none; a lighting makes it
 // new, with its embers unused; a feeding that brings the fire back does not change whether they were
 // used. Every number below is written out by hand.
@@ -87,7 +87,7 @@ function idleMinutes(run, minutes) {
 }
 
 test("a campfire going out with its embers unused keeps 60 of them, one less each later minute", () => {
-  // decision: D-1020 "a character with „Gotowanie na żarze” (D-1022) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const start = { minutesLeft: 1, emberMinutesLeft: 0, embersUsed: false };
   const out = afterMinutes(start, 1);
   assert.equal(out.minutesLeft, 0, "precondition: the campfire went out");
@@ -100,7 +100,7 @@ test("a campfire going out with its embers unused keeps 60 of them, one less eac
 });
 
 test("a burning campfire holds no embers", () => {
-  // decision: D-1020 "a character with „Gotowanie na żarze” (D-1022) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const burning = afterMinutes(
     { minutesLeft: 5, emberMinutesLeft: 9, embersUsed: false },
     1,
@@ -110,7 +110,7 @@ test("a burning campfire holds no embers", () => {
 });
 
 test("a campfire that never burned has no embers", () => {
-  // decision: D-1020 "a character with „Gotowanie na żarze” (D-1022) may start one cooking within 60 game minutes after the campfire went out."
+  // decision: D-1023 "a character with „Gotowanie na żarze” (D-1025) may start one cooking within 60 game minutes after the campfire went out."
   const unlit = afterMinutes(
     { minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
     10,
@@ -120,7 +120,7 @@ test("a campfire that never burned has no embers", () => {
 });
 
 test("embers used before stay used at the next going out and last no minutes", () => {
-  // decision: D-1020 "Only a lighting renews it, and a feeding that brings the fire back does not."
+  // decision: D-1023 "Only a lighting renews it, and a feeding that brings the fire back does not."
   const out = afterMinutes(
     { minutesLeft: 1, emberMinutesLeft: 0, embersUsed: true },
     1,
@@ -131,7 +131,7 @@ test("embers used before stay used at the next going out and last no minutes", (
 });
 
 test("a lighting makes the campfire new, with its embers unused", () => {
-  // decision: D-1020 "Only a lighting renews it, and a feeding that brings the fire back does not."
+  // decision: D-1023 "Only a lighting renews it, and a feeding that brings the fire back does not."
   const run = atEntrance({
     campfire: { minutesLeft: 0, emberMinutesLeft: 30, embersUsed: true },
     sticks: 2,
@@ -144,7 +144,7 @@ test("a lighting makes the campfire new, with its embers unused", () => {
 });
 
 test("a feeding that brings the fire back keeps the embers used, and unused ones last 60 minutes again", () => {
-  // decision: D-1020 "Only a lighting renews it, and a feeding that brings the fire back does not."
+  // decision: D-1023 "Only a lighting renews it, and a feeding that brings the fire back does not."
   // A campfire with 4 minutes left goes out during the feeding of one stick, which adds 20 minutes at its end.
   for (const embersUsed of [true, false]) {
     const fed = carriedOut(

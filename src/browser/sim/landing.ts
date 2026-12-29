@@ -277,7 +277,7 @@ function campfireUse<T extends Landing>(
                   campfire.minutesLeft +
                   fuel.burnMinutes +
                   skillBonus(skills, "fuel"),
-                // A fire that burns again has no embers; whether they were used stays as it was (D-1020).
+                // A fire that burns again has no embers; whether they were used stays as it was (D-1023).
                 emberMinutesLeft: 0,
               }
             : campfire,

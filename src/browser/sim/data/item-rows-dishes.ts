@@ -2,7 +2,7 @@
  * The rows of the two dishes the cook cooks, in the place `items.ts` spreads them into the items'
  * data. They stand apart from the other rows for the size of one file (D-425), and `items.ts` alone
  * reads them: it checks them as it checks its own rows. A dish holds no number of its own beyond its
- * food and its `dish` (D-1021), and `dish` stands beside `recipe` and is not one (D-1019).
+ * food and its `dish` (D-1024), and `dish` stands beside `recipe` and is not one (D-1022).
  */
 export const DISH_ROWS = {
   berrySoup: {
@@ -17,7 +17,7 @@ export const DISH_ROWS = {
     description: "Gęsta zupa z jagód, która długo syci.",
     revealedBy: { kind: "met", archetype: "cook" },
     keeping: "counted",
-    // Starting values, which a change of data tunes (D-1019, D-18).
+    // Starting values, which a change of data tunes (D-1022, D-18).
     food: { satiety: 50, minutes: 5 },
     dish: {
       of: { item: "berry", count: 3 },
@@ -37,7 +37,7 @@ export const DISH_ROWS = {
     description: "Gorący napar z mchu, który rozgrzewa ciało.",
     revealedBy: { kind: "met", archetype: "cook" },
     keeping: "counted",
-    // Starting values, which a change of data tunes (D-1019, D-18).
+    // Starting values, which a change of data tunes (D-1022, D-18).
     food: { satiety: 10, minutes: 5 },
     dish: {
       of: { item: "moss", count: 3 },

@@ -2348,7 +2348,7 @@ test("the trees stand in four groups read from the archetypes: the shared, the c
       "furnaceWork",
     ],
   );
-  // The cook's alone, „Gotowanie” (D-1022), at the end of the data.
+  // The cook's alone, „Gotowanie” (D-1025), at the end of the data.
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 3),
     ["cooking"],
@@ -2820,7 +2820,7 @@ const ROWS = [
   },
   {
     // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes
-    // and the two cookings „Ugotuj” and „Ugotuj garnek” (D-1020).
+    // and the two cookings „Ugotuj” and „Ugotuj garnek” (D-1023).
     event: { kind: "met", archetype: "cook" },
     actions: ["lanternCampfire", "cookDish", "cookPot"],
     conditions: [],

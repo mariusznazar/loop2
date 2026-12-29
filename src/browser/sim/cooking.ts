@@ -1,5 +1,5 @@
 /**
- * Why a cooking cannot start, and what a cooking takes (D-1020, D-1019). A cooking starts only where a
+ * Why a cooking cannot start, and what a cooking takes (D-1023, D-1022). A cooking starts only where a
  * campfire burns on the character's tile in that game minute, so the fire is asked first, and only then
  * the pieces of the dish. Pure: nothing here draws or changes the run.
  */
@@ -17,7 +17,7 @@ export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
 
 /**
  * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
- * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1019).
+ * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1022).
  */
 export function cookingPieces(
   kind: CookingAction["kind"],

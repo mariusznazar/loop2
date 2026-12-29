@@ -120,9 +120,9 @@ export type Action =
   | { kind: "reforge"; item: ItemId }
   /** „Zjedz — {rzecz}”: eats a piece of the item. */
   | { kind: "eat"; item: ItemId }
-  /** „Ugotuj — {potrawa}”: cooks one portion of the dish on a burning campfire of the tile (D-1020). */
+  /** „Ugotuj — {potrawa}”: cooks one portion of the dish on a burning campfire of the tile (D-1023). */
   | { kind: "cookDish"; item: ItemId }
-  /** „Ugotuj garnek — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1020). */
+  /** „Ugotuj garnek — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1023). */
   | { kind: "cookPot"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
@@ -503,7 +503,7 @@ export type RunCharacter = {
 };
 
 /**
- * The thing whose dish works on a character and the minutes it still works, from 1 (D-1020). A map
+ * The thing whose dish works on a character and the minutes it still works, from 1 (D-1023). A map
  * run and the camp each hold their own, since no dish of the camp goes into a map run (D-1005).
  */
 export type WorkingDish = { item: ItemId; minutesLeft: number };
@@ -513,9 +513,9 @@ export type Campfire = {
   at: Hex;
   /** Minutes of burning left; 0 means extinguished, standing on its tile unlit. */
   minutesLeft: number;
-  /** Minutes its embers last yet; 0 while it burns, and 0 where it never burned (D-1020). */
+  /** Minutes its embers last yet; 0 while it burns, and 0 where it never burned (D-1023). */
   emberMinutesLeft: number;
-  /** Whether a cooking has started on its embers since its last lighting (D-1020). */
+  /** Whether a cooking has started on its embers since its last lighting (D-1023). */
   embersUsed: boolean;
 };
 
@@ -988,9 +988,9 @@ export type CampReportLine = {
 export type Camp = {
   /** Minutes of burning left; 0 is an extinguished campfire. */
   campfireMinutes: number;
-  /** Minutes the embers of the campfire last yet, as a campfire of a map holds them (D-1020). */
+  /** Minutes the embers of the campfire last yet, as a campfire of a map holds them (D-1023). */
   emberMinutesLeft: number;
-  /** Whether a cooking has started on the embers since the campfire's last lighting (D-1020). */
+  /** Whether a cooking has started on the embers since the campfire's last lighting (D-1023). */
   embersUsed: boolean;
   /** The pieces the camp leaves in the chest of an item, from 1; an item with no entry leaves 0. */
   leaveAtLeast: Partial<Record<ItemId, number>>;

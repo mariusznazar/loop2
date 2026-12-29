@@ -226,7 +226,7 @@ const skills = {
     thresholds: [5, 15, 30, 55, 90],
   },
   enchanting: ENCHANTING_SKILL,
-  // The cook's alone, after the trees of the mage and the craftsman (D-1022). Every finished cooking
+  // The cook's alone, after the trees of the mage and the craftsman (D-1025). Every finished cooking
   // grows it, whatever its portions.
   cooking: {
     name: "Gotowanie",
@@ -760,7 +760,7 @@ export const BRANCHES = {
     effect: { kind: "slowedDamage", actions: ["spark"], amount: 3 },
   },
   ...ENCHANTING_BRANCHES,
-  // The branches of the cook's tree, after the enchanting, which the mage alone holds (D-1022).
+  // The branches of the cook's tree, after the enchanting, which the mage alone holds (D-1025).
   ...BRANCHES_OF_COOKING,
 } as const satisfies Record<string, BranchDef>;
 
