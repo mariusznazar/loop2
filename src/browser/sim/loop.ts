@@ -4,6 +4,7 @@ import {
   campFrameOver,
   campFrameState,
   campMinuteStarts,
+  campWaitingMinute,
 } from "./camp-minutes.js";
 import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
@@ -22,7 +23,11 @@ import { paidPractice, sumPractice } from "./skills.js";
 import { teamAtRunEnd } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
-import { waitsForWholeSet } from "./waiting-loop.js";
+import {
+  waitsForWholeSet,
+  wholeSetCheck,
+  type WholeSetCheck,
+} from "./waiting-loop.js";
 import type {
   AwayReportLine,
   Character,
@@ -479,6 +484,39 @@ export function endLoopRun(
   return { state: ended, events };
 }
 
+/**
+ * Sends the character of a waiting loop, whose whole set the chest holds, into the map run it waited
+ * for, with that set and the seed the wait kept. The character leaves the camp as at the start of a
+ * loop.
+ */
+function takeSetOff(
+  state: GameState,
+  characterId: CharacterId,
+): GameResult & { kind: "setOff" } {
+  const { loop, character } = loopOf(state, characterId)!;
+  if (loop.run !== null)
+    throw new Error(`takeSetOff: the loop of ${characterId} does not wait`);
+  const { waiting, ...kept } = loop;
+  const { run, chest, chestPieces } = beginRun(
+    state,
+    loop.program,
+    waiting.mapId,
+    character,
+    waiting.seed,
+    state.team.chest,
+    state.team.chestPieces,
+  );
+  const taken = { ...state, team: { ...state.team, chest, chestPieces } };
+  return {
+    state: withLoop(leftCamp(taken, characterId), characterId, {
+      ...kept,
+      run,
+    }),
+    events: [{ kind: "loopSetOff", characterId }],
+    kind: "setOff",
+  };
+}
+
 /** The state with the team's character `before` replaced by `after`. */
 function withCharacter(
   state: GameState,
@@ -586,11 +624,14 @@ function stoppedLine(
   return { ...line, stop: { generation, away } };
 }
 
-/** An end of a map run dealt with in a pass: whose, in which game minute of the span, how, and the chest around it. */
-type LoopEnd = {
+/**
+ * An end of a map run or a setting off after waiting, dealt with in a pass: whose, in which game
+ * minute of the span, how, and the chest around it.
+ */
+type LoopTurn = {
   characterId: CharacterId;
   minute: number;
-  kind: EndKind;
+  kind: EndKind | "setOff";
   chestBefore: Chest;
   chestAfter: Chest;
 };
@@ -598,12 +639,18 @@ type LoopEnd = {
 /** Where a character of the team stands in a pass. */
 type Place =
   /** The game minute of the pass in which its map run waits at its end; Infinity where the pass ends first. */
-  { in: "loop"; endMinute: number } | { in: "manualRun" } | { in: "camp" };
+  | { in: "loop"; endMinute: number }
+  /** At the camp, its earning loop waiting for its whole set. */
+  | { in: "waiting"; isWhole: WholeSetCheck }
+  | { in: "manualRun" }
+  | { in: "camp" };
 
 /**
  * Passes `minutes` game minutes from the real moment `fromMs`, one after another: in each the
  * campfire of the camp first, then the characters in the team's order, at the camp, where one whose
- * earning loop waits is too, or in their earning loops (D-240, D-242). Between the ends of their map runs the characters of earning loops
+ * earning loop waits is too, or in their earning loops (D-240, D-242). One that waits sets off in its
+ * turn of the first minute that finds its whole set in the chest and no action under way, and its map
+ * run counts from the next minute (D-239). Between the ends of their map runs the characters of earning loops
  * reach nobody, so each map run goes at once to its end and only the end is taken in its own minute,
  * at that minute's real moment; stepping the map runs minute by minute would make a long absence
  * many times slower. A rule by which a character reaches another inside a map run would break this.
@@ -615,19 +662,23 @@ function passTogether(
   fromMs: number,
   minutes: number,
   away: boolean,
-): GameResult & { ends: LoopEnd[] } {
+): GameResult & { turns: LoopTurn[] } {
   let current = state;
   const events: GameEvent[] = [];
-  const ends: LoopEnd[] = [];
+  const turns: LoopTurn[] = [];
   /** Runs the map run on from `minute` to its end or the end of the pass; a waiting loop has none. */
   const runOn = (id: CharacterId, minute: number): Place => {
     const advanced = advanceLoopRun(current, id, minutes - minute);
     current = advanced.state;
-    const run = runOfLoop(current.loops[id]!);
-    if (run === null) return { in: "camp" };
+    const loop = current.loops[id]!;
+    if (loop.run === null)
+      return {
+        in: "waiting",
+        isWhole: wholeSetCheck(loop.program, loop.waiting.mapId),
+      };
     return {
       in: "loop",
-      endMinute: mapRunEnded(run) ? minute + advanced.passed : Infinity,
+      endMinute: mapRunEnded(loop.run) ? minute + advanced.passed : Infinity,
     };
   };
   const ids = state.team.characters.map(({ id }) => id);
@@ -641,13 +692,24 @@ function passTogether(
     for (const [index, id] of ids.entries()) {
       const place = places[index];
       if (place.in === "camp") frame = campCharacterMinute(frame, index, away);
-      if (place.in !== "loop" || place.endMinute !== minute) continue;
-      // The end reads and changes the team, which the frame holds, so it closes before the end.
+      let setsOff = false;
+      if (place.in === "waiting")
+        ({ frame, setsOff } = campWaitingMinute(
+          frame,
+          index,
+          away,
+          place.isWhole,
+        ));
+      const ends = place.in === "loop" && place.endMinute === minute;
+      if (!setsOff && !ends) continue;
+      // Both read and change the team, which the frame holds, so it closes before them.
       const before = campFrameState(frame);
-      const taken = takeEnd(before, id, fromMs + minute * MS_PER_LOOP_MINUTE);
+      const taken = setsOff
+        ? takeSetOff(before, id)
+        : takeEnd(before, id, fromMs + minute * MS_PER_LOOP_MINUTE);
       current = taken.state;
       events.push(...taken.events);
-      ends.push({
+      turns.push({
         characterId: id,
         minute,
         kind: taken.kind,
@@ -659,13 +721,13 @@ function passTogether(
       frame = campFrameOver(frame, current);
     }
   }
-  return { state: campFrameState(frame), events, ends };
+  return { state: campFrameState(frame), events, turns };
 }
 
 /**
  * The open game's passing (D-242): the whole minutes from the loop clock `fromMs` to `nowMs`, through
  * `passTogether`. An earning loop that stops writes its stop into the report; a covered death, a
- * completion and the work at the camp write nothing. With no whole minute the very state is returned
+ * completion, a setting off after waiting and the work at the camp write nothing. With no whole minute the very state is returned
  * and the clock stays; with no character in the team the clock is set to `nowMs`.
  */
 export function passLoops(
@@ -679,7 +741,7 @@ export function passLoops(
   if (span.minutes === 0) return { state, events: [], clockMs: span.clockMs };
   const passed = passTogether(state, fromMs, span.minutes, false);
   let awayReport = passed.state.awayReport;
-  for (const { characterId, kind } of passed.ends) {
+  for (const { characterId, kind } of passed.turns) {
     if (kind !== "stopped") continue;
     const generation = generationOf(passed.state, characterId);
     awayReport = withLine(awayReport, characterId, (line) =>
@@ -736,20 +798,20 @@ export function catchUpPart(
   let awayReport = passed.state.awayReport;
   for (const { id } of state.team.characters) {
     if (!Object.hasOwn(state.loops, id)) continue;
-    const own = passed.ends.filter((end) => end.characterId === id);
-    const stop = own.find((end) => end.kind === "stopped");
+    const own = passed.turns.filter((turn) => turn.characterId === id);
+    const stop = own.find((turn) => turn.kind === "stopped");
     const generation = generationOf(passed.state, id);
     awayReport = withLine(awayReport, id, (line) => {
       const grown: AwayReportLine = {
         ...line,
         minutes: line.minutes + (stop?.minute ?? count),
         chest: own.reduce(
-          (sum, end) =>
-            addedChange(sum, chestChange(end.chestBefore, end.chestAfter)),
+          (sum, turn) =>
+            addedChange(sum, chestChange(turn.chestBefore, turn.chestAfter)),
           line.chest,
         ),
         resurrectionUsed:
-          line.resurrectionUsed || own.some((end) => end.kind === "covered"),
+          line.resurrectionUsed || own.some((turn) => turn.kind === "covered"),
       };
       return stop ? stoppedLine(grown, generation, true) : grown;
     });

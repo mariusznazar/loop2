@@ -18,3 +18,22 @@ export function waitsForWholeSet(
   const missing = tripMissing(program.tripPlan, chest, height, MAPS[mapId]);
   return missing.length > 0;
 }
+
+/** Whether the whole set a loop waits for is there, asked of the chest and the character of a minute. */
+export type WholeSetCheck = (chest: Chest, character: Character) => boolean;
+
+/**
+ * The check of the whole set of one wait on `mapId`, for the many minutes of a pass. It counts the
+ * set anew only where the chest or the character is another than when it was last short, so that a
+ * long wait costs little.
+ */
+export function wholeSetCheck(program: Program, mapId: MapId): WholeSetCheck {
+  let short: { chest: Chest; character: Character } | null = null;
+  return (chest, character) => {
+    if (short?.chest === chest && short.character === character) return false;
+    short = waitsForWholeSet(program, chest, character, mapId)
+      ? { chest, character }
+      : null;
+    return short === null;
+  };
+}
