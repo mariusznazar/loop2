@@ -35,10 +35,6 @@ Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopi
 też do listy `MODULES` w `tests/invariants/test_node_script_rules.py`; każdy
 plik spoza tej listy test sprawdza jak polecenie.
 
-Test obu reguł niżej jest oczekiwaną porażką, dopóki pliki „do not copy” je
-łamią (niezmiennik jest oznaczony jako naruszony), więc nie zatrzyma nowego ani
-poprawianego pliku, który je łamie: porównuje go z regułami przegląd zmiany.
-
 ## Rules
 
 ### Import niczego nie robi
@@ -95,8 +91,12 @@ w skrypcie, który może dostać sekret.
 
 ### Strażnik a dowiązanie symboliczne
 
-Strażnik porównuje `import.meta.url` z `process.argv[1]`, więc start przez
-dowiązanie symboliczne może go ominąć. Tego nie sprawdzono.
+Node.js ładuje skrypt po rzeczywistej ścieżce, więc strażnik, który porównuje
+`import.meta.url` z samym `process.argv[1]`, przy starcie przez dowiązanie,
+także windowsową junction, nic nie robi i kończy się kodem 0. Skrypty
+`build.mjs`, `kitchen-sink.mjs`, `local-start.mjs` i `test-node-file.mjs`
+porównują więc ścieżkę po `realpathSync`; pilnuje tego
+`tests/invariants/test_node_script_rules.py`.
 
 ## Where in code
 
