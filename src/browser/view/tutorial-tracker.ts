@@ -355,6 +355,21 @@ function screenLets(
   );
 }
 
+/**
+ * The occasions a tracker built on `state` takes as spent. Once the hints were brought back, a meeting that
+ * already stands may be the one they were brought back at, which a reload does not tell from a fresh one, so its
+ * window waits for the next entry to Siedziba (D-528), where a window not closed at its meeting stands too (D-1018).
+ */
+function spentAtLoad(state: GameState): string[] {
+  if (!state.hints.restored) return [];
+  return OCCASIONS.filter(
+    ({ at, def: { moment } }) =>
+      at === "first" &&
+      moment.kind === "archetypeMet" &&
+      stateMomentLasts(moment, state) === true,
+  ).map(({ key }) => key);
+}
+
 /** What the tracker remembers that the moments not of the game state are read from. */
 type Memory = {
   readonly facts: TutorialFacts;
@@ -528,7 +543,7 @@ export function createTutorialTracker(
   const begun = new Map<string, number>();
   let begins = 0;
   /** The occasions that went on at a restore: they begin again only once they have stopped. */
-  const spent = new Set<string>();
+  const spent = new Set(spentAtLoad(game.get()));
   /** The second places whose moment a pick began; they last while the editing holds such a pick. */
   const picked = new Set<string>();
   /** The occasions whose hint has stood on the screen and does not count as shown yet. */

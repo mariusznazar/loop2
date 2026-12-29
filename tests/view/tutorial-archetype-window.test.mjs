@@ -381,6 +381,36 @@ test("brought back at a band that stands, the step of the discovery returns at o
   );
 });
 
+// Catches a reload that takes the band the hints were brought back at for a new meeting, and one that takes the window
+// from a first meeting.
+test("after a reload the window does not stand at the band it was brought back at, and at a first meeting it does", async () => {
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1018): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  let left = null;
+  await onGame(
+    atMeeting(["headquartersSteps", "discovery", "craftsmanWindow"]),
+    async (game) => {
+      await game.show(RUN);
+      await doing(() => game.hints.restore());
+      left = game.store.get();
+    },
+  );
+  await onGame(left, async (game) => {
+    await game.show(RUN);
+    assert.equal(game.title(), null);
+    await game.show(HEADQUARTERS);
+    assert.equal(game.title(), "Rzemieślnik");
+  });
+  // A second game keeps the tracker's memory of the first out, as a reload does.
+  await onGame(atMeeting(), async (game) => {
+    await game.show(RUN);
+    left = game.store.get();
+  });
+  await onGame(left, async (game) => {
+    await game.show(RUN);
+    assert.equal(game.title(), "Rzemieślnik");
+  });
+});
+
 test("brought back on Siedziba that stands open, the window waits for the next entry", async () => {
   // decision: D-528 "The window of an archetype met on a map is the exception (D-1018): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
   await onGame(

@@ -124,12 +124,14 @@ export function unusableRules(
   const judged: Judged = { archetype, skills, mapId, reach };
   const usable = usableRules(program, judged);
   const lines: UnusableLine[] = [];
+  const say = (line: UnusableLine): void => {
+    if (!lines.some((other) => sameData(other, line))) lines.push(line);
+  };
   for (const { name, condition, rules } of program.groups) {
     const outside = outsideCondition(reach, condition, skills);
     if (outside !== null) {
       // A rule group with no rule holds nothing the character would not carry out.
-      if (rules.length > 0)
-        lines.push({ of: "group", name, reason: outside.reason });
+      if (rules.length > 0) say({ of: "group", name, reason: outside.reason });
       continue;
     }
     for (const rule of rules) {
@@ -140,8 +142,7 @@ export function unusableRules(
         cause === "taught" && part.of === "action"
           ? substitutesOf(part.action, usable, judged)
           : [];
-      const line: UnusableLine = { ...part, reason, substitutes };
-      if (!lines.some((other) => sameData(other, line))) lines.push(line);
+      say({ ...part, reason, substitutes });
     }
   }
   const total = program.groups.reduce(

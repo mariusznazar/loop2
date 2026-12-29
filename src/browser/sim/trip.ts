@@ -59,19 +59,21 @@ export function clipTrip(
   return result;
 }
 
+/** Whether the map's list of items that do not go in names `item` (D-187). */
+const keptOut = (map: MapDef, item: ItemId): boolean =>
+  map.keepsOut?.includes(item) ?? false;
+
 /**
  * Whether a piece of `item` can enter the map with a character: the map lets something in, and not all but it
  * (D-187).
  */
 export function letsIn(map: MapDef, item: ItemId): boolean {
-  return map.carryIn !== 0 && !map.keepsOut?.includes(item);
+  return map.carryIn !== 0 && !keptOut(map, item);
 }
 
 /** The entries of the take list the map lets in: the working ones, without the items of its list (D-187). */
 function admittedTake(plan: TripPlan, map: MapDef): TripEntry[] {
-  return workingEntries(plan.take).filter(
-    (entry) => !map.keepsOut?.includes(entry.item),
-  );
+  return workingEntries(plan.take).filter((entry) => !keptOut(map, entry.item));
 }
 
 /**

@@ -1,7 +1,7 @@
 // The program rules a character will not carry out on a map (D-1019), counted before the entry: which rules
 // count, the reason of each beside the one its map run gives, the part of a rule a line names, a line that
 // repeats, a rule group, and the lightings that stand in for one another. The words of a line are
-// tests/view/unusable-rule-words.test.mjs's.
+// tests/view/unusable-rules-card.test.mjs's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -238,6 +238,31 @@ test("a line names the action or the part of the condition its reason concerns, 
   ]);
 });
 
+// Breaks: a reason taken from the first part as the row reads, whatever its cause, and one of two gone parts taken from the
+// action.
+test("of several causes the first in their order is given, wherever it stands, and of two gone parts the condition's", () => {
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  // decision: D-310 "Where it holds several, the first in reading order, the condition before the action, gives the name."
+  const understanding = {
+    ...fullUnderstanding(),
+    items: fullUnderstanding().items.filter((item) => item !== "moss"),
+  };
+  const undiscovered = itemBelow("moss", 1);
+  const reasonOf = (condition, action) =>
+    unusableOf(MAGE, rulesOf([condition, action]), { understanding }).lines.map(
+      ({ of, reason }) => [of, reason],
+    );
+  assert.deepEqual(reasonOf(all(vigilance, undiscovered), explore), [
+    ["condition", "jeszcze nieodkryte: mech"],
+  ]);
+  assert.deepEqual(reasonOf(any(undiscovered, GONE_CONDITION), explore), [
+    ["condition", "nie działa w tej wersji: Pora dnia"],
+  ]);
+  assert.deepEqual(reasonOf(GONE_CONDITION, GONE_ACTION), [
+    ["condition", "nie działa w tej wersji: Pora dnia"],
+  ]);
+});
+
 // Breaks: a rule group outside the skills whose rules each get a line, or do not count.
 test("a rule group whose condition the character cannot use has one line, and all its rules count", () => {
   // decision: D-1019 "A rule group whose condition the character cannot use has one line, and each of its rules counts"
@@ -253,6 +278,27 @@ test("a rule group whose condition the character cannot use has one line, and al
     count: 2,
     total: 3,
     lines: [{ of: "group", name: "Walka", reason: NOT_BOUGHT }],
+  });
+});
+
+// Breaks: two rule groups the player gave one name, whose equal lines stand twice.
+test("two rule groups with the same name and reason have one line, and the rules of both count", () => {
+  // decision: D-1019 "The lines stand in the order of the program, a line that repeats another once, while the sentence counts every rule."
+  const found = unusableOf(
+    MAGE,
+    programOf(
+      ["Walka", vigilance, [always, explore]],
+      ["Walka", vigilance, [always, explore]],
+      ["Obrona", vigilance, [always, explore]],
+    ),
+  );
+  assert.deepEqual(found, {
+    count: 3,
+    total: 3,
+    lines: [
+      { of: "group", name: "Walka", reason: NOT_BOUGHT },
+      { of: "group", name: "Obrona", reason: NOT_BOUGHT },
+    ],
   });
 });
 
