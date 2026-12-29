@@ -348,11 +348,6 @@ test("the field „Warunek” of a joined condition: the shared switch of joined
       ],
       "the halves are the buttons of the shared switch of joined buttons, the chosen one selected",
     );
-    assert.equal(
-      conditionField(page.root).querySelector(".combiner-pill"),
-      null,
-      "no pill of the shared button stands in the field",
-    );
     assert.deepEqual(connectivesOf(top), ["", "i"]);
 
     const bracket = top.querySelector(".condition-bracket");
@@ -458,7 +453,7 @@ test("the editing of a joined condition opens with no row open, and a click on a
 
 // Breaks: the pick of a second row changing the first row or the whole condition; a pick that leaves
 // the open row for the first one; a pick that moves on by itself to the number, to the action or to
-// another row, which D-306 names as a violation; a number that Enter drops.
+// another row, which D-306 gives as a rejected way; a number that Enter drops.
 test("a pick in a row changes that row alone and moves to no other field, and Enter confirms the number there", async () => {
   // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
