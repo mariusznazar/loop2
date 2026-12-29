@@ -1,0 +1,96 @@
+name: measure-progression
+
+# The measurement of the progression of the maps (`npm run --silent balance -- progression`),
+# ordered by hand on a machine of GitHub, so that a long measurement takes no place on the computer
+# where the work is made (D-1023). `.claude/skills/loop2-balance/SKILL.md`, "A measurement on
+# GitHub", says how to order it and to take its result.
+#
+# The one field takes the flags of `progression`; an empty one is the quick measurement of every
+# map. The repository is public, so the text of the field reaches the step only as an environment
+# variable and the instrument only as a list of arguments, never as text of a script, and the token
+# only reads and the job holds no secret. All the logic stands in this file, so that the file alone,
+# laid on an older commit, measures that commit. No group of concurrency: several measurements run
+# side by side and a new one stops none. The actions stand at the commits of their releases.
+on:
+  workflow_dispatch:
+    inputs:
+      flags:
+        description: "Flags of progression, such as --full or --maps forest; empty for the quick measurement of every map"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  progression:
+    runs-on: ubuntu-24.04
+    # The longest a job may run on a machine of GitHub.
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Node.js release `engines` in `package.json` asks for.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - run: npm ci
+      # The instrument would take one thread fewer than the machine has processors, so the number
+      # is set here. The result file is the instrument's own and nothing is added to it: what else
+      # a reader needs stands in `measurement.txt` beside it.
+      - name: Measure
+        env:
+          FLAGS: ${{ inputs.flags }}
+        shell: python3 {0}
+        run: |
+          import os
+          import shlex
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          try:
+              words = shlex.split(os.environ["FLAGS"])
+          except ValueError as error:
+              sys.exit(f"The flags cannot be read: {error}.")
+          for word in words:
+              flag = word.split("=")[0]
+              if flag == "--out":
+                  sys.exit("--out is refused: this workflow names the result file itself.")
+              if flag == "--saved":
+                  sys.exit("--saved is refused: saved results would be lost with the machine.")
+          if "--jobs" not in words:
+              words += ["--jobs", "4"]
+
+          head = ["git", "rev-parse", "HEAD"]
+          commit = subprocess.check_output(head, text=True).strip()
+          folder = Path(os.environ["RUNNER_TEMP"], "measurement")
+          folder.mkdir(parents=True, exist_ok=True)
+          result = folder / f"progression-{commit[:8]}.txt"
+          command = ["npm", "run", "--silent", "balance", "--", "progression", *words]
+          started = time.monotonic()
+          errors = []
+          with subprocess.Popen([*command, "--out", str(result)], stderr=subprocess.PIPE) as run:
+              # Each line goes to the log as it comes, so that a long run shows where it stands.
+              for line in run.stderr:
+                  errors.append(line)
+                  sys.stderr.buffer.write(line)
+                  sys.stderr.buffer.flush()
+          seconds = round(time.monotonic() - started)
+          about = (
+              f"commit: {commit}\n"
+              f"flags: {shlex.join(words)}\n"
+              f"time of the command: {seconds} s\n"
+              f"exit code: {run.returncode}\n"
+              "\nstandard error:\n"
+          )
+          (folder / "measurement.txt").write_bytes(about.encode() + b"".join(errors))
+          sys.exit(run.returncode)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: progression
+          path: ${{ runner.temp }}/measurement
+          if-no-files-found: error

@@ -1595,6 +1595,16 @@ On at least one of the twelve seeds of the judging (D-439), a craftsman whose tr
 - **Part:** simulation
 - **Violated:** no
 
+## measurement-workflow-input
+
+The workflow that counts the progression measurement on GitHub gives the text typed into its field to the balance instrument only as arguments of its mode `progression`, read from an environment variable and never as text of a script, and refuses a text that names the flag `--out` or `--saved` before the instrument starts.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-1023
+- **Part:** agent-workflow
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
