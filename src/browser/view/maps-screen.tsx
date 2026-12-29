@@ -390,6 +390,7 @@ function MapsView({
         <MapPage
           mapId={open}
           solved={state.solvedMaps.includes(open)}
+          knownItems={state.understanding.items}
           somebody={
             unmetFigure(MAPS[open], state.understanding.archetypes) !== null
           }

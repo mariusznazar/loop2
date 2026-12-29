@@ -1,5 +1,5 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import { CONDITIONS } from "../sim/data/conditions.js";
+import { CONDITIONS, revelationsOf } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { FED_GROUP } from "../sim/data/fed-people.js";
 import { ITEMS } from "../sim/data/items.js";
@@ -87,6 +87,13 @@ function discoveredItemName(id: Understanding["items"][number]): string {
   return capitalized(DISCOVERABLE_ITEMS[id].name);
 }
 
+/** Whether the item enters the Understanding as the recipe a map gives (D-1006). */
+function isRecipe(id: Understanding["items"][number]): boolean {
+  return revelationsOf(DISCOVERABLE_ITEMS[id].revealedBy).some(
+    (revelation) => revelation.kind === "recipeGiven",
+  );
+}
+
 /** A creature's name with a capital first letter. */
 function discoveredCreatureName(
   id: Understanding["creatures"][number],
@@ -100,13 +107,15 @@ function discoveredCreatureName(
  * of the actions and the names of the items, the campfire's and the furnace's included, then „Poznano: ” and the words
  * of the archetypes met (D-122, D-345), then „ W regułach można teraz sprawdzić: ” and the
  * conditions, each by its name alone; a part with nothing revealed is left out, and each sentence is
- * closed by a full stop.
+ * closed by a full stop. A dish that a recipe brought is named in a sentence of its own, „Poznano przepis: ”,
+ * after „Odkryto: ” and not in it (D-135).
  * Pure.
  */
 export function discoveryText(discovery: Understanding): string {
+  const recipes = discovery.items.filter(isRecipe);
   const found = [
     ...discovery.actions.map((kind) => ACTIONS[kind].label),
-    ...discovery.items.map(discoveredItemName),
+    ...discovery.items.filter((id) => !isRecipe(id)).map(discoveredItemName),
     ...discovery.creatures.map(discoveredCreatureName),
     ...discovery.trees.map((id) => `drzewo umiejętności ${SKILLS[id].name}`),
   ];
@@ -114,6 +123,8 @@ export function discoveryText(discovery: Understanding): string {
   const checkable = discovery.conditions.map((kind) => CONDITIONS[kind].label);
   const sentences: string[] = [];
   if (found.length > 0) sentences.push(`Odkryto: ${found.join(", ")}.`);
+  for (const id of recipes)
+    sentences.push(`Poznano przepis: ${DISCOVERABLE_ITEMS[id].name}.`);
   if (met.length > 0) sentences.push(`Poznano: ${met.join(", ")}.`);
   if (checkable.length > 0)
     sentences.push(

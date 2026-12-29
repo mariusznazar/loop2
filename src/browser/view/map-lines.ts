@@ -1,4 +1,5 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
+import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
@@ -14,8 +15,9 @@ import {
   usualStep,
 } from "../sim/map-card.js";
 import type { SolvingRequirement } from "../sim/solving.js";
+import type { Understanding } from "../sim/types.js";
 import { withMinusSign } from "./body-row.js";
-import { withPreposition } from "./counted-name.js";
+import { countedName, withPreposition } from "./counted-name.js";
 import { requirementText } from "./status-row.js";
 
 /** The maps a character can be sent to, in the data's order. Pure. */
@@ -102,16 +104,23 @@ export type GoalBar = { name: string; numbers: string; icon?: string };
 
 /**
  * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in the
- * order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the backpack,
- * the pieces made on the map, the pieces extracted there — with the name the header gives it, and „0 /
- * {required}”, the streak in hours or in minutes where it is not a whole number of hours; a condition that
+ * order of the header of a map run — the streak, the count of those fed, the beaten attacks, the pieces of
+ * an item in the backpack, the pieces made on the map, the pieces extracted there — with the name the header
+ * gives it, and „0 / {required}”, the streak and the count of those fed in hours or in minutes where it is
+ * not a whole number of hours; a condition that
  * lacks a requirement gives no bar for it. An order gives a bar for each of its items, in the data's order,
  * each named by its item and not by the kit (D-327), with the item's icon, which the bar of extracted pieces
  * has too. The page knows no map run, so every bar stands at zero. Pure.
  */
 export function goalBars(map: MapDef): GoalBar[] {
-  const { streak, defeatedAttacks, backpackItem, madeHere, extractedHere } =
-    map.solving;
+  const {
+    streak,
+    fedStreak,
+    defeatedAttacks,
+    backpackItem,
+    madeHere,
+    extractedHere,
+  } = map.solving;
   const bars: GoalBar[] = [];
   const add = (
     requirement: SolvingRequirement,
@@ -129,6 +138,11 @@ export function goalBars(map: MapDef): GoalBar[] {
     add(
       { kind: "streak", count: 0, required: streak, met: false },
       streakText(streak),
+    );
+  if (fedStreak !== undefined)
+    add(
+      { kind: "fedStreak", count: 0, required: fedStreak, met: false },
+      streakText(fedStreak),
     );
   if (defeatedAttacks !== undefined)
     add(
@@ -229,7 +243,7 @@ export function keptOutSentence(map: MapDef): string | null {
  * The rows of the table „Teren” (D-327): the grid, the entrance, the step with a note where it stands
  * against the usual step, the minutes without fire with the temperature as their note, left out
  * where the map does not cool the body below the chill threshold, and on a map whose data place a
- * furnace the furnace (D-1000). A note comes apart from the value, so
+ * furnace the furnace (D-1000), and on a map with those fed them in the same way (D-1094). A note comes apart from the value, so
  * the view draws it in its own role. Pure.
  */
 export function terrainRows(map: MapDef): TableRow[] {
@@ -256,6 +270,7 @@ export function terrainRows(map: MapDef): TableRow[] {
     ...(map.furnace === undefined
       ? []
       : [row(FURNACE.name, "widać od wejścia")]),
+    ...(map.fed === undefined ? [] : [row(FED_GROUP.name, "widać od wejścia")]),
   ];
 }
 
@@ -359,4 +374,25 @@ export function capLines(map: MapDef): PageLine[] {
       warning: true,
     });
   return lines;
+}
+
+/** „Do nakarmienia: 2 wędrowców”, the count of those fed from the map's data; null on a map without them (D-1094). Pure. */
+export function fedCountLine(map: MapDef): string | null {
+  if (map.fed === undefined) return null;
+  const count = map.fed.people.length;
+  return `Do nakarmienia: ${count} ${countedName(count, FED_GROUP.counted)}`;
+}
+
+/**
+ * The reward of a map that gives a recipe, „Nagroda: przepis na {danie}”, with „ · poznany” once `known`,
+ * the items of the Understanding, holds the dish (D-1006, D-1094); null on a map that gives none. Pure.
+ */
+export function rewardLine(
+  map: MapDef,
+  known: Understanding["items"],
+): string | null {
+  const dish = map.teaches;
+  if (dish === undefined) return null;
+  const line = `Nagroda: przepis na ${ITEMS[dish].accusative}`;
+  return known.includes(dish) ? `${line} · poznany` : line;
 }

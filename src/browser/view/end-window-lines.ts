@@ -26,7 +26,7 @@ export type EndLine = { text: string; role: "text-secondary" | "danger" };
 /** The title of the window and the role of its text: the heading role after a death (D-334). */
 export type EndTitle = { text: string; role: "text-strong" | "positive" };
 
-/** The longest streak against the streak of the map, with the share of the bar's fill (D-135). */
+/** A longest count of the map run against the one the map asks, with the share of the bar's fill (D-135). */
 export type StreakLine = {
   text: string;
   share: number;
@@ -50,6 +50,7 @@ const ON_THE_WAY: readonly MinuteKind[] = [
   "walkTo",
   "walkToCampfire",
   "walkToFurnace",
+  "walkToWanderers",
   "wander",
 ];
 const MINUTES_PER_HOUR = 60;
@@ -78,15 +79,45 @@ export function longestStreakLine(
   run: GameMapRun,
   map: MapDef,
 ): StreakLine | null {
-  const streak = solvingRequirements(
+  return longestLine(
     { ...run, streak: run.longestStreak },
     map,
-  ).find((requirement) => requirement.kind === "streak");
-  if (!streak) return null;
+    "streak",
+    "najdłuższa",
+  );
+}
+
+/**
+ * The longest stretch of minutes in which those fed stayed fed against what the map asks, with „najdłużej”
+ * before the words of the requirement; null where the map does not ask for it. Positive where it is met.
+ */
+export function longestFedLine(
+  run: GameMapRun,
+  map: MapDef,
+): StreakLine | null {
+  return longestLine(
+    { ...run, fedStreak: run.longestFedStreak },
+    map,
+    "fedStreak",
+    "najdłużej",
+  );
+}
+
+/** The bar of the requirement of `kind` for a run that holds its longest count in place of the one going on. */
+function longestLine(
+  longest: GameMapRun,
+  map: MapDef,
+  kind: "streak" | "fedStreak",
+  lead: string,
+): StreakLine | null {
+  const found = solvingRequirements(longest, map).find(
+    (requirement) => requirement.kind === kind,
+  );
+  if (!found) return null;
   return {
-    text: `najdłuższa ${requirementText(streak).toLowerCase()}`,
-    share: requirementShare(streak),
-    role: streak.met ? "positive" : "text",
+    text: `${lead} ${requirementText(found).toLowerCase()}`,
+    share: requirementShare(found),
+    role: found.met ? "positive" : "text",
   };
 }
 
