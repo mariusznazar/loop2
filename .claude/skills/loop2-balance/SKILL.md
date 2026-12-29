@@ -586,9 +586,9 @@ computer that the tests of other sessions wait for.
   saved on this computer the code of the game a map run loads and the code of the instrument are the
   same and only maps or programs changed: the saved results then spare most of the count. Where you
   cannot tell, count on GitHub.
-- A full measurement always goes to GitHub.
+- A full measurement always goes to GitHub, and where GitHub does not work it waits for it.
 - A measurement on this computer that runs longer than 15 minutes is stopped by the session and
-  ordered on GitHub.
+  ordered on GitHub, where GitHub works.
 
 `sweep`, `trace`, `loop`, `campaign`, `programs` and `check-map` are counted on this computer.
 
@@ -627,9 +627,9 @@ pushed.
    ```
 
    The folder holds `progression-<commit>.txt`, the result file as the instrument wrote it, and
-   `.runs/<folder>/measurement.txt`, with the full identifier of the measured commit, the flags, the time of the
-   measurement command and what the instrument wrote to standard error, where the quick measurement
-   writes its fingerprints.
+   `.runs/<folder>/measurement.txt`, with the full identifier of the measured commit, the flags, the
+   time of the measurement command and what the instrument wrote to standard error, where the quick
+   measurement writes its fingerprints.
 4. A full measurement of every map, that is `--full` with no flag that changes what it counts, goes
    into the main checkout; one narrowed with `--maps` does not:
 
@@ -855,13 +855,13 @@ npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slo
 enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
 it, every map, seed and reference program as by default, whose results are identical in everything
 above the two fingerprint lines. Both are counted on GitHub; for the one before, push a temporary
-branch that stands on the base, order it there and delete the branch after the run. The quick measurement does not do: a program that does not show in
-it can run code that no best program runs. A kept file of `.runs/pomiary/full/` serves as the
-"before" where both its fingerprint lines equal those of the base; a quick measurement on the base
-writes them to standard error before it counts, and may be stopped there. The line of the instrument
-covers the version of Node.js, so a file counted on GitHub agrees with that quick measurement only
-where this computer runs the version GitHub ran; where it does not, order the one before anew. A line that says there is
-no fingerprint agrees with nothing.
+branch that stands on the base, order it there and delete the branch after the run. The quick
+measurement does not do: a program that does not show in it can run code that no best program runs. A
+kept file of `.runs/pomiary/full/` serves as the "before" where both its fingerprint lines equal those
+of the base; a quick measurement on the base writes them to standard error before it counts, and may
+be stopped there. The line of the instrument covers the version of Node.js, so a file counted on
+GitHub agrees with that quick measurement only where this computer runs the version GitHub ran; where
+it does not, order the one before anew. A line that says there is no fingerprint agrees with nothing.
 
 The proof by `sweep` does not cover a program that plays a map other than its own, nor code that runs
 only with practice gained: these show only in the measurement at the end of the project. The time is
