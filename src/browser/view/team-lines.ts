@@ -11,6 +11,7 @@ import type {
   Team,
 } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
+import { waitingLoopLine } from "./waiting-lines.js";
 
 /** The words of the sentence under a character's sending that lead back to the map run (D-287). */
 const RUN_LINK_TEXT = "Wróć do niego i je zakończ, żeby wysłać postać.";
@@ -99,12 +100,12 @@ export function generationLabel(generation: number): string | null {
 
 /**
  * The line of a character in an earning loop (D-244): the map, the run, its minute, runs completed. A loop
- * with no run waits for its komplet, so its line says that instead of the run. Pure.
+ * with no run waits for its komplet, so its line is `waitingLoopLine` at the real moment `nowMs`. Pure.
  */
-export function loopLine(loop: EarningLoop): string {
-  const name = MAPS[mapOfLoop(loop)].name;
+export function loopLine(loop: EarningLoop, nowMs: number): string {
   const run = runOfLoop(loop);
-  if (run === null) return `Pętla: ${name} · czeka na komplet`;
+  if (run === null) return waitingLoopLine(loop, nowMs)!;
+  const name = MAPS[mapOfLoop(loop)].name;
   return `Pętla: ${name} · przejście ${loop.runNumber} · minuta ${run.minute} · domknięte ${loop.completed}`;
 }
 

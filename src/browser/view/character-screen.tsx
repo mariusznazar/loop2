@@ -63,7 +63,7 @@ import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { TUTORIAL_EVENTS, TUTORIAL_MARKS } from "./tutorial-layer.js";
-import { waitedLines, waitingLoopLine } from "./waiting-lines.js";
+import { WaitingBlock } from "./waiting-block.js";
 import type { StandingHint, TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
@@ -172,8 +172,8 @@ function CharacterHeader({
   const generation = generationLabel(character.generation);
   const loop = state.loops[character.id];
   const status = statusLine(state, character.id);
-  const waitingLine = loop === undefined ? null : waitingLoopLine(loop, nowMs);
-  const line = loop === undefined ? status : (waitingLine ?? loopLine(loop));
+  const waits = loop !== undefined && runOfLoop(loop) === null;
+  const line = loop === undefined ? status : loopLine(loop, nowMs);
   const stoppedPractice =
     loop === undefined ? state.stoppedLoops[character.id] : undefined;
   const camp = inCamp(state, character.id);
@@ -247,9 +247,13 @@ function CharacterHeader({
             </>
           )}
         </p>
-        {waitingLine === null ? null : (
+        {!waits ? null : (
           <>
-            <HeaderWaited state={state} characterId={character.id} />
+            <WaitingBlock
+              state={state}
+              characterId={character.id}
+              name="character-screen-waited"
+            />
             <p className="character-screen-camp">{status}</p>
           </>
         )}
@@ -270,28 +274,6 @@ function CharacterHeader({
         onPickCampProgram={onPickCampProgram}
       />
     </section>
-  );
-}
-
-/** What a waiting character waits for, a line for each thing with the hint on the camp's use (D-244). */
-function HeaderWaited({
-  state,
-  characterId,
-}: {
-  state: GameState;
-  characterId: CharacterId;
-}) {
-  return (
-    <ul className="character-screen-waited">
-      {waitedLines(state, characterId).map(({ text, warning, hint }) => (
-        <li key={text} className={warning ? "warning" : undefined}>
-          <span className="character-screen-waited-thing">{text}</span>
-          {hint === null ? null : (
-            <span className="character-screen-waited-hint">{hint}</span>
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }
 
