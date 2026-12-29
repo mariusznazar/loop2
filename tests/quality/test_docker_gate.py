@@ -122,6 +122,36 @@ class DaemonGap(unittest.TestCase):
         self.assertLess(waited, 6 + 6, f"asks of the daemon were given the time limits {asked}")
         self.assertEqual(len(docker.starts()), 1)
 
+    def test_a_start_command_that_hangs_is_cut_at_its_own_limit(self):
+        # A `docker desktop start` that does not return must not hold the wait for the whole of
+        # the limit of the run: the command has a shorter limit of its own, cut here to a second.
+        # The hang stops by itself after `hang` seconds, so code that lost the limit fails here
+        # and does not stand still.
+        docker = DockerStandIn(self, rise_after_polls=1)
+        self.use(docker, limit="60")
+        run = subprocess.run
+        hang = 30
+
+        def hang_on_the_start(command, *arguments, **options):
+            result = run(command, *arguments, **options)
+            if command[1:3] == ["desktop", "start"]:
+                limit = options.get("timeout")
+                if limit is not None and limit < hang:
+                    time.sleep(limit)
+                    raise subprocess.TimeoutExpired(command, limit)
+                time.sleep(hang)
+            return result
+
+        began = time.monotonic()
+        with (
+            mock.patch.object(docker_gate, "START_COMMAND_LIMIT", 1),
+            mock.patch.object(subprocess, "run", hang_on_the_start),
+        ):
+            gap = docker_gate.daemon_gap()
+        self.assertLess(time.monotonic() - began, 20, "the start command was not cut")
+        self.assertIsNone(gap)
+        self.assertEqual(len(docker.starts()), 1)
+
     def test_after_a_start_that_did_not_finish_the_next_ask_gives_the_gap_at_once(self):
         docker = DockerStandIn(self)
         self.use(docker, limit="4")
