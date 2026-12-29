@@ -1,8 +1,8 @@
 // Where the editing of a rule and of a rule group stands (D-288, D-296, D-306, D-350, D-336, D-311,
 // D-171) on jsdom through tests/view/page-document.mjs (D-264): in place of the list of rules in the
 // area of the program, on Programy and on the screen of a map run, with the program panel built and
-// wired as the game view wires it. They stand against no code yet: Slice 21 puts the editing where
-// they read it. The contract they hold it to, beside the classes that stand today (`.rule-panel` for
+// wired as the game view wires it. The contract they hold the code to, beside the classes that stand
+// today (`.rule-panel` for
 // the editing, `.rule-panel-crumb` for its breadcrumb, `.rule-list` for the list of rules with its
 // rows `[data-rule]` and headers `.rule-list-header`, its line over it („… od góry …”, found by its
 // text), the bar of the copy (its line „Niezapisane zmiany.” and its three buttons, found by their

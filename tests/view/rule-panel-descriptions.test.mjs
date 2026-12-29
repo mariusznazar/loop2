@@ -171,7 +171,7 @@ const descriptionOf = (element, name) =>
 // Breaks: a header with no switch on one of the two screens, a second switch on one screen, a switch
 // that stands under the list of rules and not in the header over it, one that still stands in an editing
 // of a rule, and a setting that starts off, so the cells of a new player show no description.
-test("the header of the program holds the switch „Objaśnienia” on the screen of a map run and on Programy, over the rules and pressed while the setting is on, and no window of a rule holds one", async () => {
+test("the header of the program holds the switch „Objaśnienia” on the screen of a map run and on Programy, over the rules and pressed while the setting is on, and no editing of a rule holds one", async () => {
   // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
   await withPage(async (page) => {
     const setting = openDescriptionsSetting(mapStorage());

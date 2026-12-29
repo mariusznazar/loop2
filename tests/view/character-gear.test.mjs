@@ -172,9 +172,8 @@ function computed(element, property) {
   return getComputedStyle(element).getPropertyValue(property);
 }
 
-// Catches a slot left off the screen, a slot that nothing fits (the second hand, the head, the torso, the
-// legs, the back) standing only once an item for it exists, tiles standing in another order or on another side
-// of the figure than the decisions give, and a pocket shown as one tile.
+// Catches a slot left off the screen, a slot standing only once it holds a piece, tiles standing in another
+// order or on another side of the figure than the decisions give, and a pocket shown as one tile.
 test("nine tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right with „Plecy” under the second hand, and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character"
   // decision: D-454 "The screen Postać shows every slot of the gear, a slot that no item of the game fits yet included: it stands there and is empty."
@@ -458,8 +457,8 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
 
 // Catches a limit of a club read from the character's skills instead of from its own piece, which the bought
 // rank of „Mocne wiązanie” must not move (D-471, D-473), and a count that a new reading of the state does
-// not move. The stick, counted by the character, still follows the character's ranks.
-test("the blows left of a club are its piece's own limit and wear at each reading of the state, while the stick's limit follows the character's skills", async () => {
+// not move. The stick, counted by the character, shows the limit its data give.
+test("the blows left of a club are its piece's own limit and wear at each reading of the state, while the stick's limit is the one its data give", async () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   await withPage(async (page) => {
     const state = stateWith({
