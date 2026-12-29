@@ -1,0 +1,200 @@
+{
+ "carried-lost-33": {
+  "what": "a carried field lost in version 33 alone",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 1,
+  "seconds": 77,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-33.test.mjs:5:1\n✖ every field of the document of version 33 is carried or listed as skipped (76947.9614ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.team.characters.*.judgingResets'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-33.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.team.characters.*.judgingResets' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "carried-lost-26": {
+  "what": "the programs picked for a character lost in version 26 alone",
+  "files": [
+   "carried-fields-26"
+  ],
+  "exit": 1,
+  "seconds": 109,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-26.test.mjs:5:1\n✖ every field of the document of version 26 is carried or listed as skipped (108530.2252ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.pickedPrograms',\n  +   'game.pickedPrograms.*'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-26.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.pickedPrograms', 'game.pickedPrograms.*' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "carried-lost-34": {
+  "what": "the programs used last lost in version 34 alone",
+  "files": [
+   "carried-fields-34"
+  ],
+  "exit": 1,
+  "seconds": 104,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-34.test.mjs:5:1\n✖ every field of the document of version 34 is carried or listed as skipped (104052.8539ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastUsedPrograms',\n  +   'game.lastUsedPrograms.*'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-34.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastUsedPrograms', 'game.lastUsedPrograms.*' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "carried-lost-40": {
+  "what": "the carrying capacity lost in version 40 alone; one full document alone shows the field",
+  "files": [
+   "carried-fields-40"
+  ],
+  "exit": 1,
+  "seconds": 118,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-40.test.mjs:5:1\n✖ every field of the document of version 40 is carried or listed as skipped (117287.2527ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.team.characters.*.traits',\n  +   'game.team.characters.*.traits.carryingCapacity'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-40.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.team.characters.*.traits', 'game.team.characters.*.traits.carryingCapacity' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "carried-lost-41": {
+  "what": "a carried field lost in the current version alone",
+  "files": [
+   "carried-fields"
+  ],
+  "exit": 1,
+  "seconds": 89,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields.test.mjs:29:1\n✖ every field of a full document of the current version is carried or listed as skipped (89125.7275ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.team.characters.*.judgingResets: neither carried nor listed as skipped'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields.test.mjs:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.team.characters.*.judgingResets: neither carried nor listed as skipped' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "skipped-read-33": {
+  "what": "a skipped field read in version 33 alone",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 1,
+  "seconds": 110,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-33.test.mjs:5:1\n✖ every field of the document of version 33 is carried or listed as skipped (109750.414ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastSeed'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-33.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastSeed' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "skipped-read-deep-36": {
+  "what": "a skipped name in the last group of a loop's program read in version 36 alone",
+  "files": [
+   "carried-fields-36"
+  ],
+  "exit": 1,
+  "seconds": 102,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-36.test.mjs:5:1\n✖ every field of the document of version 36 is carried or listed as skipped (101615.2055ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.loops.*.program.groups.*.name'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-36.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.loops.*.program.groups.*.name' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "skipped-read-beside-38": {
+  "what": "a skipped field read in version 38 alone, of a value that the document of the version lacks",
+  "files": [
+   "carried-fields-38"
+  ],
+  "exit": 0,
+  "seconds": 102,
+  "failure": ""
+ },
+ "skipped-hide-each-other-35": {
+  "what": "two skipped fields read in version 35 alone, where the absence of both together changes nothing",
+  "files": [
+   "carried-fields-35"
+  ],
+  "exit": 1,
+  "seconds": 93,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-35.test.mjs:5:1\n✖ every field of the document of version 35 is carried or listed as skipped (92652.4186ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastSeed',\n  +   'game.paused'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-fields-35.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastSeed', 'game.paused' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "sweep-throws": {
+  "what": "the reader throws for one value at one place: 1.5 as the pace",
+  "files": [
+   "carried-save"
+  ],
+  "exit": 1,
+  "seconds": 103,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-save.test.mjs:1276:1\n✖ no value a document can hold, at any place of it, throws out of the carrying, and the load takes each game it gives (102668.7162ms)\n  AssertionError [ERR_ASSERTION]: Got unwanted exception: game.pace\n  Actual message: \"breakage\"\n      at carriedWithoutThrowing (file:///.runs/author/before/tests/sim/carried-save.test.mjs:1242:10)\n      at sweep (file:///.runs/author/before/tests/sim/carried-save.test.mjs:1264:7)\n      at TestContext.<anonymous> (file:///.runs/author/before/tests/sim/carried-save.test.mjs:1278:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: breakage\n        at carriedGame (file:///.runs/author/before/dist/browser/sim/carried-save.js:313:87)\n        at carriedSave (file:///.runs/author/before/dist/browser/sim/carried-save.js:419:12)\n        at file:///.runs/author"
+ },
+ "skipped-read-41": {
+  "what": "a skipped field read in the current version alone",
+  "files": [
+   "carried-fields"
+  ],
+  "exit": 1,
+  "seconds": 70,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields.test.mjs:29:1\n✖ every field of a full document of the current version is carried or listed as skipped (69694.8214ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastSeed: listed as skipped, yet changes the outcome'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields.test.mjs:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastSeed: listed as skipped, yet changes the outcome' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "new-field-40": {
+  "what": "a new field in the document of version 40, neither carried nor listed",
+  "files": [
+   "carried-fields-40"
+  ],
+  "exit": 1,
+  "seconds": 109,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-40.test.mjs:5:1\n✖ every field of the document of version 40 is carried or listed as skipped (108695.343ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.madeUp'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-40.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.madeUp' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "new-field-deep-32": {
+  "what": "a new field at a character of the document of version 32",
+  "files": [
+   "carried-fields-32"
+  ],
+  "exit": 1,
+  "seconds": 106,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-32.test.mjs:5:1\n✖ every field of the document of version 32 is carried or listed as skipped (105442.0353ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.team.characters.*.madeUp',\n  +   'game.team.characters.*.madeUp.deep',\n  +   'game.team.characters.*.madeUp.deep.*'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-32.test.mjs:8:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.team.characters.*.madeUp', 'game.team.characters.*.madeUp.deep', 'game.team.characters.*.madeUp.deep.*' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "row-gone-40": {
+  "what": "the row of a skipped field gone from the list, seen by version 40",
+  "files": [
+   "carried-fields-40"
+  ],
+  "exit": 1,
+  "seconds": 116,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-40.test.mjs:5:1\n✖ every field of the document of version 40 is carried or listed as skipped (115441.3149ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastSeed'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-40.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastSeed' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "row-gone-41": {
+  "what": "the same row gone, seen by the current version",
+  "files": [
+   "carried-fields"
+  ],
+  "exit": 1,
+  "seconds": 90,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields.test.mjs:29:1\n✖ every field of a full document of the current version is carried or listed as skipped (89656.3129ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.lastSeed: neither carried nor listed as skipped'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields.test.mjs:41:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.lastSeed: neither carried nor listed as skipped' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "row-of-carried-39": {
+  "what": "a carried field listed as skipped, seen by version 39",
+  "files": [
+   "carried-fields-39"
+  ],
+  "exit": 1,
+  "seconds": 111,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-39.test.mjs:5:1\n✖ every field of the document of version 39 is carried or listed as skipped (110308.8353ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n  + [\n  +   'game.pace'\n  + ]\n  - []\n  \n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:392:10)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-39.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'game.pace' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "throws-33": {
+  "what": "the reader throws in version 33 alone where a field is missing",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 1,
+  "seconds": 0,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-33.test.mjs:5:1\n✖ every field of the document of version 33 is carried or listed as skipped (14.7012ms)\n  Error: breakage\n      at file:///.runs/author/before2/dist/browser/sim/carried-team.js:366:116\n      at carriedCharacter (file:///.runs/author/before2/dist/browser/sim/carried-team.js:366:209)\n      at file:///.runs/author/before2/dist/browser/sim/carried-team.js:473:38\n      at Array.map (<anonymous>)\n      at carriedTeam (file:///.runs/author/before2/dist/browser/sim/carried-team.js:473:24)\n      at readOuting (file:///.runs/author/before2/dist/browser/sim/carried-outings.js:42:18)\n      at manualRun (file:///.runs/author/before2/dist/browser/sim/carried-outings.js:167:20)\n      at carriedOutings (file:///.runs/author/before2/dist/browser/sim/carried-outings.js:241:63)\n      at read (file:///.runs/author/before2/dist/browser/sim/carried-closing.js:145:33)\n      at readOutings (file:///.runs/a"
+ },
+ "throws-later-place-31": {
+  "what": "the reader throws in version 31 alone where the generation of the second character is missing",
+  "files": [
+   "carried-fields-31"
+  ],
+  "exit": 1,
+  "seconds": 3,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-31.test.mjs:5:1\n✖ every field of the document of version 31 is carried or listed as skipped (2880.6604ms)\n  Error: breakage\n      at carriedGame (file:///.runs/author/before2/dist/browser/sim/carried-save.js:313:166)\n      at carriedSave (file:///.runs/author/before2/dist/browser/sim/carried-save.js:419:12)\n      at observed (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:51:42)\n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:376:15)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-31.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)\n"
+ },
+ "throws-beside-39": {
+  "what": "the reader throws in version 39 alone where the start of a loop's waiting is missing",
+  "files": [
+   "carried-fields-39"
+  ],
+  "exit": 1,
+  "seconds": 103,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-39.test.mjs:5:1\n✖ every field of the document of version 39 is carried or listed as skipped (102362.2713ms)\n  Error: breakage\n      at carriedGame (file:///.runs/author/before2/dist/browser/sim/carried-save.js:313:178)\n      at carriedSave (file:///.runs/author/before2/dist/browser/sim/carried-save.js:419:12)\n      at observed (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:51:42)\n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:377:18)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-39.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)\n"
+ },
+ "refused-37": {
+  "what": "a missing pace gives in version 37 alone a game the load refuses",
+  "files": [
+   "carried-fields-37"
+  ],
+  "exit": 1,
+  "seconds": 9,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-37.test.mjs:5:1\n✖ every field of the document of version 37 is carried or listed as skipped (8624.6853ms)\n  Error: carried game: the load refuses it as shape\n      at throughTheLoad (file:///.runs/author/before2/dist/browser/sim/carried-save.js:308:15)\n      at carriedGame (file:///.runs/author/before2/dist/browser/sim/carried-save.js:371:16)\n      at carriedSave (file:///.runs/author/before2/dist/browser/sim/carried-save.js:419:12)\n      at observed (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:51:42)\n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:376:15)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-37.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)\n"
+ },
+ "refused-later-place-29": {
+  "what": "a missing name of the second program gives in version 29 alone a game the load refuses",
+  "files": [
+   "carried-fields-29"
+  ],
+  "exit": 1,
+  "seconds": 1,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-fields-29.test.mjs:5:1\n✖ every field of the document of version 29 is carried or listed as skipped (184.0912ms)\n  Error: carried game: the load refuses it as shape\n      at throughTheLoad (file:///.runs/author/before2/dist/browser/sim/carried-save.js:308:15)\n      at carriedGame (file:///.runs/author/before2/dist/browser/sim/carried-save.js:371:16)\n      at carriedSave (file:///.runs/author/before2/dist/browser/sim/carried-save.js:419:12)\n      at observed (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:51:42)\n      at checkFieldsOfVersion (file:///.runs/author/before2/tests/sim/carried-fields-fixture.mjs:376:15)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-fields-29.test.mjs:7:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)\n"
+ },
+ "sweep-refused": {
+  "what": "one value at one place, true as the minutes of the campfire, gives a game the load refuses",
+  "files": [
+   "carried-save"
+  ],
+  "exit": 1,
+  "seconds": 185,
+  "failure": "failing tests:\n\ntest at tests\\sim\\carried-save.test.mjs:1276:1\n✖ no value a document can hold, at any place of it, throws out of the carrying, and the load takes each game it gives (184493.5938ms)\n  AssertionError [ERR_ASSERTION]: Got unwanted exception: game.camp.campfireMinutes\n  Actual message: \"carried game: the load refuses it as shape\"\n      at carriedWithoutThrowing (file:///.runs/author/before2/tests/sim/carried-save.test.mjs:1242:10)\n      at sweep (file:///.runs/author/before2/tests/sim/carried-save.test.mjs:1264:7)\n      at TestContext.<anonymous> (file:///.runs/author/before2/tests/sim/carried-save.test.mjs:1278:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1306:25)\n      at Test.start (node:internal/test_runner/test:1177:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: carried game: the load refuses it as shape\n        at throughTheLoad (file:///.runs/author/before2/dist/browser/sim/carried-save.js:308:15)\n        at carriedGame (file:///.runs/author/before2/dist/browser/sim/carried-save.js:371:16)"
+ }
+}

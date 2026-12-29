@@ -1,0 +1,29 @@
+{
+ "death-reads-missing-uses": {
+  "what": "the reader throws in version 33 alone where a death waits for its settlement and the team lacks the uses of the resurrection",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 0,
+  "seconds": 11,
+  "failure": ""
+ },
+ "death-reads-missing-generation": {
+  "what": "the reader throws in version 33 alone where the character of a run that ended in a death lacks its generation",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 0,
+  "seconds": 9,
+  "failure": ""
+ },
+ "one-of-two-missing": {
+  "what": "the reader throws in version 33 alone where exactly one character after the first lacks its generation",
+  "files": [
+   "carried-fields-33"
+  ],
+  "exit": 0,
+  "seconds": 10,
+  "failure": ""
+ }
+}
