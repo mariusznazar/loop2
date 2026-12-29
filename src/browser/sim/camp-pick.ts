@@ -146,6 +146,7 @@ export function campView(
       },
     ],
     furnace: null,
+    fed: null,
     body: { ...startingBody(), satiety: camp.satiety },
     natureEnergy: camp.natureEnergy,
     hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,

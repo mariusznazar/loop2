@@ -30,6 +30,12 @@ import {
   targetItem,
 } from "./skills.js";
 import { finishExtraction, type ExtractionAction } from "./extraction.js";
+import {
+  countedFed,
+  fallenFed,
+  startingFed,
+  type FedHungryEvent,
+} from "./fed.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
@@ -136,6 +142,7 @@ export type GameEvent =
   | { kind: "combatEnded"; minute: number; outcome: CombatOutcome }
   /** The loot of a beaten attack, after the events of its turns (D-480). */
   | LootEvent
+  | FedHungryEvent
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
 
@@ -211,6 +218,8 @@ export function newMapRun(
           emberMinutesLeft: 0,
         }
       : null,
+    fed: startingFed(map),
+    fedStreak: 0,
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
     pieceRandom: streamState(seed, "piece"),
@@ -558,7 +567,8 @@ function summonedHere(
  * that went out follow, ahead of the finished activity; the minute of a death passes no world, so
  * it gives none. The lanterns of the backpack burn in every game minute, those of a fight and of a
  * death included, and before an ending action lands, so that one made in this minute burns from the
- * next; the event of one that went out follows those of the fires. A map run that has ended passes
+ * next; the event of one that went out follows those of the fires. Those fed lose satiety in the
+ * body's step and their count is read after the minute, in a fight too. A map run that has ended passes
  * no minute. The body and the finish read the character's skills as the map lets them act (D-120).
  * Inputs stay unchanged.
  */
@@ -573,15 +583,21 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   }));
   if (run.activeCombat) {
     const world = worldMinute(run, map, minute);
+    const fed = countedFed(run, run.fed, map, minute);
     return {
       run: {
         ...run,
         minute,
         character: lamps.character,
         streak: run.streak + 1,
+        ...fed.left,
         ...world,
       },
-      events: [...extinguishedEvents(run, world, minute), ...lampEvents],
+      events: [
+        ...extinguishedEvents(run, world, minute),
+        ...lampEvents,
+        ...fed.events,
+      ],
       picks: false,
     };
   }
@@ -614,6 +630,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     lived.body.satiety,
     run.dish,
   );
+  const fed = countedFed(run, fallenFed(run.fed), map, minute);
   if (lived.death) {
     const cause = lived.death;
     return {
@@ -627,10 +644,12 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         warmMeal,
         dish,
         streak: streakAfter(run.streak, lived.lostHealth),
+        ...fed.left,
         death: { minute, cause },
       },
       events: [
         ...streakLossEvents(run.streak, lived.healthLoss, minute),
+        ...fed.events,
         ...lampEvents,
         ...worn,
         { kind: "characterDied", minute, cause },
@@ -657,9 +676,16 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         warmMeal,
         dish,
         streak,
+        ...fed.left,
         ...world,
       },
-      events: [...lossEvents, ...worldEvents, ...lampEvents, ...worn],
+      events: [
+        ...lossEvents,
+        ...fed.events,
+        ...worldEvents,
+        ...lampEvents,
+        ...worn,
+      ],
       picks: false,
     };
 
@@ -695,9 +721,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         )
       : { left: before, events: [] };
   return {
-    run: { ...run, minute, ...landed.left, streak },
+    run: { ...run, minute, ...landed.left, streak, ...fed.left },
     events: [
       ...lossEvents,
+      ...fed.events,
       ...worldEvents,
       ...lampEvents,
       { kind: "activityFinished", minute, activity: finished.activity },

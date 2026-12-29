@@ -101,6 +101,7 @@ export type RunView = Pick<
   | "character"
   | "campfires"
   | "furnace"
+  | "fed"
   | "body"
   | "natureEnergy"
   | "hasNatureEnergy"

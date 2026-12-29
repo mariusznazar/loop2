@@ -526,6 +526,9 @@ export type Campfire = {
   embersUsed: boolean;
 };
 
+/** What one of those fed on a map needs (D-1090): their satiety and the dish that works on them. */
+export type FedState = { satiety: number; dish: WorkingDish | null };
+
 /** The furnace of a map on its tile (D-993); it stands there lit or cold. */
 export type Furnace = {
   at: Hex;
@@ -597,6 +600,16 @@ export type MapRun = {
   burningItems: BurningItem[];
   /** Null on a map without a furnace; cold at start. */
   furnace: Furnace | null;
+  /**
+   * Those fed on the map, one for each of its data in their order; null on a map without them. Where
+   * they stand is read from the data.
+   */
+  fed: FedState[] | null;
+  /**
+   * The successive game minutes, up to the latest, after which none of those fed was hungry (D-136);
+   * 0 at start and on a map without them.
+   */
+  fedStreak: number;
   /** Absent in combat, and after combat death or completion before another ordinary pick. */
   current: CurrentActivity | null;
   activeCombat: ActiveCombat | null;
@@ -681,6 +694,8 @@ export type MinutesByAction = Record<MinuteKind, number>;
 export type GameMapRun = MapRun & {
   /** The greatest value `streak` held at the end of a game minute of this map run; 0 at start. */
   longestStreak: number;
+  /** The greatest value `fedStreak` held at the end of a game minute of this map run; 0 at start. */
+  longestFedStreak: number;
   /**
    * The game minutes of this map run by what the character was doing; each game minute passed counts
    * once, to what the character was doing at its start, so the counts sum to `minute`.
@@ -732,10 +747,10 @@ export type GameMapRun = MapRun & {
   completionSettlement: CompletionSettlement | null;
 };
 
-/** The record a manual map run keeps for its end: the three fields of `GameMapRun` that make it up. */
+/** The record a manual map run keeps for its end: the fields of `GameMapRun` that make it up. */
 export type RunRecord = Pick<
   GameMapRun,
-  "longestStreak" | "minutesByAction" | "enteredWith"
+  "longestStreak" | "longestFedStreak" | "minutesByAction" | "enteredWith"
 >;
 
 /**

@@ -7,6 +7,7 @@ import type {
 } from "./landscape-words.js";
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
+import type { FedPersonId } from "./fed-people.js";
 import type { ItemId, MadeHereKind } from "./items.js";
 import type { SkillId } from "./skills.js";
 
@@ -119,6 +120,14 @@ export type MapDef = {
   entrance: { col: number; row: number } | null;
   /** The tile of the one furnace of the map (D-993); left out, the map has none. */
   furnace?: { col: number; row: number };
+  /**
+   * Those the character feeds on the map and the one tile they stand on (D-1090), in the order their
+   * sentences and their state keep; left out, the map has none.
+   */
+  fed?: {
+    at: { col: number; row: number };
+    people: readonly [FedPersonId, ...FedPersonId[]];
+  };
   /** Degrees Celsius; a body cools the faster, the further this lies below `coolsBelow` (D-58). */
   ambientTemperature: number;
   /** Game minutes to enter a tile. */
@@ -220,6 +229,7 @@ export type RungRow = {
   keepsOut?: never;
   figure?: never;
   furnace?: never;
+  fed?: never;
   measuredBy?: never;
   withoutOreThings?: never;
 };

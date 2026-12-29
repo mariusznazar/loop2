@@ -1,0 +1,82 @@
+// Those fed on a map (D-1090): the satiety each of them holds, how it falls in a game minute, the
+// count of the minutes after which none of them is hungry, and where the character stands to them.
+// Cold does not act on them and they lose no health, so a hungry one only ends the count (D-136).
+import { satietyAfterMinute, satietyFallOf } from "./body.js";
+import { BALANCE } from "./data/balance.js";
+import type { FedPersonId } from "./data/fed-people.js";
+import type { MapDef } from "./data/map-defs.js";
+import { MAPS } from "./data/maps.js";
+import { offsetToAxial, sameHex } from "./hex.js";
+import type { FedState, MapRun } from "./types.js";
+import { dishMinute } from "./worn.js";
+
+/** One of those fed fell below the threshold of hunger in this game minute. */
+export type FedHungryEvent = {
+  kind: "fedHungry";
+  minute: number;
+  person: FedPersonId;
+};
+
+const isHungry = ({ satiety }: FedState): boolean =>
+  satiety < BALANCE.body.starvingBelow;
+
+/** Those fed at the start of a map run on `map`, each full and with no dish; null without them. */
+export function startingFed(map: MapDef): MapRun["fed"] {
+  if (!map.fed) return null;
+  return map.fed.people.map(() => ({
+    satiety: BALANCE.body.startSatiety,
+    dish: null,
+  }));
+}
+
+/**
+ * Those fed after the step of a game minute in which the character's satiety falls (D-71): each loses
+ * what a character with the same working dish loses, and a minute of that dish passes. The values
+ * passed are not changed.
+ */
+export function fallenFed(fed: MapRun["fed"]): MapRun["fed"] {
+  return (
+    fed &&
+    fed.map(({ satiety, dish }) => ({
+      satiety: satietyAfterMinute(satiety, satietyFallOf(dish)),
+      dish: dishMinute(dish),
+    }))
+  );
+}
+
+/**
+ * What a game minute leaves of those fed and their count, `fed` being them as the minute ends and
+ * `before` the map run at its start: the count one higher where none of them is hungry and 0
+ * otherwise, and an event for each of them who was not hungry before and is now.
+ */
+export function countedFed(
+  before: Pick<MapRun, "fed" | "fedStreak">,
+  fed: MapRun["fed"],
+  map: MapDef,
+  minute: number,
+): { left: Pick<MapRun, "fed" | "fedStreak">; events: FedHungryEvent[] } {
+  if (!fed) return { left: { fed, fedStreak: 0 }, events: [] };
+  const events = fed.flatMap((person, index): FedHungryEvent[] =>
+    isHungry(person) && !isHungry(before.fed![index])
+      ? [{ kind: "fedHungry", minute, person: map.fed!.people[index] }]
+      : [],
+  );
+  const fedStreak = fed.some(isHungry) ? 0 : before.fedStreak + 1;
+  return { left: { fed, fedStreak }, events };
+}
+
+/** Whether the character of the run stands on the tile of those fed; false on a map without them. */
+export function standsOnFedTile(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+): boolean {
+  if (!run.fed) return false;
+  const { col, row } = MAPS[run.mapId].fed!.at;
+  return sameHex(offsetToAxial(col, row), run.character.at);
+}
+
+/** The lowest satiety among those fed; undefined on a map without them. */
+export function lowestFedSatiety({
+  fed,
+}: Pick<MapRun, "fed">): number | undefined {
+  return fed ? Math.min(...fed.map(({ satiety }) => satiety)) : undefined;
+}
