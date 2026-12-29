@@ -17,6 +17,7 @@ import {
   newGearPieces,
   newTraits,
 } from "./character.js";
+import { isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
@@ -32,7 +33,12 @@ import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
-import { brokenTool, finishUse, type Landing } from "./landing.js";
+import {
+  brokenTool,
+  finishUse,
+  type Landing,
+  type UseAction,
+} from "./landing.js";
 import { burnedLanterns } from "./burning-pieces.js";
 import { drawLayout } from "./layout.js";
 import { natureEnergyCost } from "./action-price.js";
@@ -311,50 +317,86 @@ function actionLanded(
   minute: number,
   asked: readonly ItemId[],
 ): Landed {
-  if (action.kind === "gather" || action.kind === "patrol") {
-    const gathered = finishGathering(
-      {
-        tiles: left.tiles,
-        character: left.character,
-        gatherRandom: left.gatherRandom,
-      },
-      action.resource,
-      action.kind === "patrol",
-      skills,
-    );
-    // A piece moved into the backpack is the successful effect (D-66); a worn tool is no such effect.
-    const moved = gathered.character.backpack !== left.character.backpack;
-    return {
-      left: {
-        ...left,
-        tiles: gathered.tiles,
-        character: gathered.character,
-        gatherRandom: gathered.gatherRandom,
-        practice: moved ? practiced(left.practice, action.kind) : left.practice,
-      },
-      events:
-        gathered.broken === null
-          ? []
-          : [{ kind: "pieceBroke", minute, item: gathered.broken }],
-    };
+  if (movesCharacter(action)) return moved(left, stepTo!, minute);
+  // An action of combat never starts outside a fight.
+  if (isCombatVerb(action)) return { left, events: [] };
+  switch (action.kind) {
+    case "gather":
+    case "patrol":
+      return gatheredHere(left, action, skills, minute);
+    case "chip":
+    case "split":
+      return extractedHere(left, action, skills, minute, asked);
+    case "explore":
+      return explored(left, skills, minute);
+    case "sense":
+      return sensedHere(left, action, skills, minute);
+    case "summon":
+      return summonedHere(left, action, skills);
+    default:
+      return usedHere(left, action, skills, minute, asked);
   }
-  if (action.kind === "chip" || action.kind === "split")
-    return extractedHere(left, action, skills, minute, asked);
-  if (action.kind === "explore") return explored(left, skills, minute);
-  if (action.kind === "sense") return sensedHere(left, action, skills, minute);
-  if (action.kind === "summon") return summonedHere(left, action, skills);
-  if (stepTo)
-    return {
-      left: { ...left, character: { ...left.character, at: { ...stepTo } } },
-      events: [
-        {
-          kind: "moved",
-          minute,
-          from: { ...left.character.at },
-          to: { ...stepTo },
-        },
-      ],
-    };
+}
+
+/** The landing of a move: the character on the tile it stepped onto. */
+function moved(left: ActivityLeft, stepTo: Hex, minute: number): Landed {
+  return {
+    left: { ...left, character: { ...left.character, at: { ...stepTo } } },
+    events: [
+      {
+        kind: "moved",
+        minute,
+        from: { ...left.character.at },
+        to: { ...stepTo },
+      },
+    ],
+  };
+}
+
+/**
+ * The landing of „Zbierz” or „Obchód”. A piece moved into the backpack is the successful effect (D-66);
+ * a worn tool is no such effect.
+ */
+function gatheredHere(
+  left: ActivityLeft,
+  action: Extract<Action, { kind: "gather" | "patrol" }>,
+  skills: CharacterSkills,
+  minute: number,
+): Landed {
+  const gathered = finishGathering(
+    {
+      tiles: left.tiles,
+      character: left.character,
+      gatherRandom: left.gatherRandom,
+    },
+    action.resource,
+    action.kind === "patrol",
+    skills,
+  );
+  const entered = gathered.character.backpack !== left.character.backpack;
+  return {
+    left: {
+      ...left,
+      tiles: gathered.tiles,
+      character: gathered.character,
+      gatherRandom: gathered.gatherRandom,
+      practice: entered ? practiced(left.practice, action.kind) : left.practice,
+    },
+    events:
+      gathered.broken === null
+        ? []
+        : [{ kind: "pieceBroke", minute, item: gathered.broken }],
+  };
+}
+
+/** The landing of an action on the campfire, the furnace, the backpack or the body, by `finishUse`. */
+function usedHere(
+  left: ActivityLeft,
+  action: UseAction,
+  skills: CharacterSkills,
+  minute: number,
+  asked: readonly ItemId[],
+): Landed {
   const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
   // A dish eaten now takes the place of one that still works; the same dish, or none working, is no

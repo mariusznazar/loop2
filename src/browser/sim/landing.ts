@@ -1,6 +1,7 @@
 // The effects of an action of the character on the campfire, the furnace or the backpack when it
 // ends, step 5 of D-71. They change with each new item or action, apart from the order of the game minute in
 // `run.ts`, which reaches them only through `finishUse`.
+import type { CombatVerb, MoveAction } from "./action-kinds.js";
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
@@ -146,6 +147,40 @@ export function brokenTool(
   );
 }
 
+/**
+ * The actions whose end `finishUse` gives: every one but the moves and those that land on the tiles, which
+ * `run.ts` lands itself, and those of a fight.
+ */
+export type UseAction = Exclude<
+  Action,
+  | MoveAction
+  | CombatVerb
+  | {
+      kind:
+        "explore" | "gather" | "patrol" | "chip" | "split" | "sense" | "summon";
+    }
+>;
+
+type CampfireUse = Extract<
+  UseAction,
+  {
+    kind:
+      | "craftCampfire"
+      | "lightCampfire"
+      | "flintCampfire"
+      | "lanternCampfire"
+      | "dismantleCampfire"
+      | "lightItem"
+      | "flintItem"
+      | "feedCampfire";
+  }
+>;
+
+type FurnaceUse = Extract<
+  UseAction,
+  { kind: "lightFurnace" | "rekindleFurnace" | "feedFurnace" }
+>;
+
 /** What the end of an action of the character on the campfire, the furnace or the backpack changes. */
 export type Landing = Pick<
   MapRun,
@@ -188,13 +223,10 @@ function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
   return row ? { item, minutesLeft: row.slows.minutes } : dish;
 }
 
-/**
- * The part of `landUse` for the campfire and for lighting a thing; the state as it is for every other
- * action.
- */
+/** The part of `landUse` for the campfire and for lighting a thing. */
 function campfireUse<T extends Landing>(
   state: T,
-  action: Action,
+  action: CampfireUse,
   skills: CharacterSkills,
 ): T {
   const { character } = state;
@@ -296,18 +328,16 @@ function campfireUse<T extends Landing>(
         ),
       };
     }
-    default:
-      return state;
   }
 }
 
 /**
- * The part of `landUse` for the furnace (D-994): the state as it is for every other action. No draw
- * spares the flint here, as no branch of the flint acts at a furnace (D-560).
+ * The part of `landUse` for the furnace (D-994). No draw spares the flint here, as no branch of the flint
+ * acts at a furnace (D-560).
  */
 function furnaceUse<T extends Landing>(
   state: T,
-  action: Action,
+  action: FurnaceUse,
   skills: CharacterSkills,
 ): T {
   const { character } = state;
@@ -336,8 +366,6 @@ function furnaceUse<T extends Landing>(
       if (furnace === null || character.backpack[action.item] < 1) return state;
       return { ...state, character: using(character, action.item, 1), furnace };
     }
-    default:
-      return state;
   }
 }
 
@@ -352,7 +380,7 @@ function furnaceUse<T extends Landing>(
  */
 function landUse<T extends Landing>(
   state: T,
-  action: Action,
+  action: UseAction,
   skills: CharacterSkills,
   asked: readonly ItemId[],
 ): T {
@@ -479,7 +507,14 @@ function landUse<T extends Landing>(
     case "rekindleFurnace":
     case "feedFurnace":
       return furnaceUse(state, action, skills);
-    default:
+    case "craftCampfire":
+    case "lightCampfire":
+    case "flintCampfire":
+    case "lanternCampfire":
+    case "dismantleCampfire":
+    case "lightItem":
+    case "flintItem":
+    case "feedCampfire":
       return campfireUse(state, action, skills);
   }
 }
@@ -495,7 +530,7 @@ function landUse<T extends Landing>(
  */
 export function finishUse<T extends Landing>(
   state: T,
-  action: Action,
+  action: UseAction,
   skills: CharacterSkills,
   asked: readonly ItemId[],
 ): T {
