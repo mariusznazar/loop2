@@ -14,7 +14,7 @@ import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import {
   actionPrice,
   natureEnergyCost,
-} from "../../dist/browser/sim/program.js";
+} from "../../dist/browser/sim/action-price.js";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const NEW_BRANCHES = [

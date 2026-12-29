@@ -340,14 +340,9 @@ export function conditionInRepertoire(
   condition: Condition,
 ): boolean {
   if (!repertoire.conditions.includes(condition.kind)) return false;
-  switch (condition.kind) {
-    case "hereBelow":
-      return repertoire.items.includes(condition.resource);
-    case "itemBelow":
-      return repertoire.items.includes(condition.item);
-    default:
-      return true;
-  }
+  if ("resource" in condition)
+    return repertoire.items.includes(condition.resource);
+  return !("item" in condition) || repertoire.items.includes(condition.item);
 }
 
 /**
@@ -377,9 +372,8 @@ function lackedByCondition(
 ): string | null {
   if (conditionInRepertoire(repertoire, condition)) return null;
   if (repertoire.conditions.includes(condition.kind)) {
-    if (condition.kind === "hereBelow")
-      return RESOURCES[condition.resource].name;
-    if (condition.kind === "itemBelow") return ITEMS[condition.item].name;
+    if ("resource" in condition) return RESOURCES[condition.resource].name;
+    if ("item" in condition) return ITEMS[condition.item].name;
   }
   return CONDITIONS[condition.kind].label;
 }
@@ -391,20 +385,9 @@ function lackedByCondition(
  */
 function actionHeld(repertoire: Repertoire, action: Action): boolean {
   if (!repertoire.heldActions.includes(action.kind)) return false;
-  switch (action.kind) {
-    case "walkTo":
-    case "gather":
-    case "patrol":
-    case "chip":
-    case "split":
-    case "sense":
-    case "summon":
-      return repertoire.items.includes(action.resource);
-    default: {
-      const item = targetItem(action);
-      return item === undefined || repertoire.items.includes(item);
-    }
-  }
+  if ("resource" in action) return repertoire.items.includes(action.resource);
+  const item = targetItem(action);
+  return item === undefined || repertoire.items.includes(item);
 }
 
 /**
@@ -416,29 +399,18 @@ export function actionInRepertoire(
   action: Action,
 ): boolean {
   if (!repertoire.actions.includes(action.kind)) return false;
-  switch (action.kind) {
-    case "walkTo":
-    case "gather":
-    case "patrol":
-    case "chip":
-    case "split":
-    case "sense":
-    case "summon":
-      return repertoire.items.includes(action.resource);
-    default: {
-      const item = targetItem(action);
-      return (
-        item === undefined ||
-        (repertoire.items.includes(item) &&
-          pairOpen(
-            action.kind,
-            item,
-            repertoire.predispositions,
-            repertoire.skillsWithoutEnergy,
-          ))
-      );
-    }
-  }
+  if ("resource" in action) return repertoire.items.includes(action.resource);
+  const item = targetItem(action);
+  return (
+    item === undefined ||
+    (repertoire.items.includes(item) &&
+      pairOpen(
+        action.kind,
+        item,
+        repertoire.predispositions,
+        repertoire.skillsWithoutEnergy,
+      ))
+  );
 }
 
 /** Whether a program rule — its condition, its action and their targets — lies in the repertoire. */
@@ -620,16 +592,7 @@ function undiscoveredActionPart(
 ): string {
   if (!repertoire.actions.includes(action.kind))
     return ACTIONS[action.kind].label;
-  if (
-    (action.kind === "walkTo" ||
-      action.kind === "gather" ||
-      action.kind === "patrol" ||
-      action.kind === "chip" ||
-      action.kind === "split" ||
-      action.kind === "sense" ||
-      action.kind === "summon") &&
-    !repertoire.items.includes(action.resource)
-  )
+  if ("resource" in action && !repertoire.items.includes(action.resource))
     return RESOURCES[action.resource].name;
   const item = targetItem(action);
   if (item !== undefined && !repertoire.items.includes(item))

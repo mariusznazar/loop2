@@ -171,8 +171,9 @@ Co robi autor zmiany kształtu zapisu:
 4. Zapis wersji, która przestaje być bieżąca, zostawia w `tests/sim/carried-versions.test.mjs`
    w całości, z tym, co ma z niego zostać, i zakłada dla tej wersji własny plik testu
    pól, `tests/sim/carried-fields-<wersja>.test.mjs`, na wzór pliku poprzedniej wersji.
-   Osobne pliki idą obok siebie, więc na najdłuższy z nich czeka się krócej niż na
-   wszystkie wersje w jednym; braku pliku pilnuje
+   Plik tylko woła `checkFieldsOfVersion` z dokumentem tej wersji: pełne przejście pól
+   robi się raz, dla bieżącej wersji, a starsza dokłada same czytania, które mogą
+   zmienić jej werdykt, więc niczego więcej do niego nie dopisuj. Braku pliku pilnuje
    `tests/sim/carried-fields-versions.test.mjs`, który podaje numer wersji.
 5. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
    przy najbliższej zmianie wersji, czy kupione stopnie da się dalej mieć. Do tego
@@ -183,7 +184,9 @@ identyfikatory map, zasobów, przedmiotów, stworzeń, rodzajów działań
 i warunków, umiejętności postaci, gałęzi (każdą pod umiejętnością, do której
 drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; cel czynności
 w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
-symulacja czyta jego własność; tempo z zamkniętej
+symulacja czyta jego własność; to, czy czynność w toku przesuwa postać, czyli czy
+jej wiersz nie podaje minut, a ona sama nie jest czynnością walki, bo tylko taka
+ma w zapisie kafelek `stepTo`; tempo z zamkniętej
 listy, liczbę pól planszy każdej mapy i kafelek jej pieca, za którymi idzie
 symulacja, więc przebieg mapy ma `furnace` równe `null` dokładnie na mapie,
 której dane nie stawiają pieca (D-993); przedmiot

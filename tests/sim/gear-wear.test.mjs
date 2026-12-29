@@ -20,11 +20,8 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { setProgram } from "../../dist/browser/sim/game.js";
-import {
-  actionPrice,
-  actionRefusal,
-  judgeProgram,
-} from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";

@@ -13,7 +13,7 @@ import {
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 
 test("a made-up field added to a document fails with its name, and so does a row that names none", () => {
-  const document = structuredClone(made[0]);
+  const document = structuredClone(DOCUMENTS["headquarters with no outing"]);
   document.game.team.characters[0].madeUp = "x";
   const name = "game.team.characters.*.madeUp";
   const field = observed([document]).get(name);

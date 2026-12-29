@@ -70,7 +70,7 @@ ENDS = {
     "unexpected successes": "unexpectedSuccesses",
 }
 # The Node test files, in the order of their names, are dealt one by one to this many shares.
-NODE_SHARES = 10
+NODE_SHARES = 20
 
 
 class Part(NamedTuple):
@@ -85,12 +85,14 @@ class Part(NamedTuple):
 
 # Weighed by the times of a run on GitHub, so that the parts end at about the same time: a part
 # with less of the Python tests takes more shares of the Node tests. A new test file moves the files
-# after it to other shares, so weigh anew when one part takes clearly longer than the others.
+# after it to other shares, so weigh anew when one part takes clearly longer than the others. The
+# parts that hold no `rest` take the shares 0, 1 and 2 between them, one each: a repository with
+# three Node test files, such as the one of the test of the parts, then leaves none of them empty.
 PARTS = {
-    "1": Part(node_shares=(0, 4), python_directories=(INVARIANTS,)),
-    "2": Part(node_shares=(1, 9), python_directories=("tests/quality",)),
-    "3": Part(node_shares=(2, 3, 5, 8)),
-    "4": Part(node_shares=(6, 7), rest=True),
+    "1": Part(node_shares=(0,), python_directories=(INVARIANTS,)),
+    "2": Part(node_shares=(1, 8, 9, 12, 13), python_directories=("tests/quality",)),
+    "3": Part(node_shares=(2, 11, 15, 16, 17, 18, 19)),
+    "4": Part(node_shares=(3, 4, 5, 6, 7, 10, 14), rest=True),
 }
 
 

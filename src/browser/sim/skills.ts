@@ -182,12 +182,9 @@ export function pieceNumberBonusOf(
   return sum;
 }
 
-/**
- * The target an action names for the minutes read here: the resource of „Zbierz”, which a tool may
- * serve, and otherwise the item of `targetItem`.
- */
+/** The target an action names for the minutes read here, which a tool may serve: its resource or its item. */
 export function actionTarget(action: Action): ItemId | undefined {
-  return action.kind === "gather" ? action.resource : targetItem(action);
+  return "resource" in action ? action.resource : targetItem(action);
 }
 
 /**

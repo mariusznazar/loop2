@@ -25,7 +25,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { actionPrice } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import {
   checkProgram,
   ProgramCheckError,

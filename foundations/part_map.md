@@ -42,6 +42,7 @@ The part computes the game: the game state, the map run, the character's program
   tests/sim/**
   tests/invariants/program_fixture.py
   tests/invariants/test_simulation_isolation.py
+  tests/invariants/test_new_mechanic_entries.py
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/carried-closing.ts
@@ -125,6 +126,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/mutation-test-runner.test.mjs
   tests/drawing-variants.test.mjs
   tests/drawings-server.test.mjs
+  tests/open-in-browser.test.mjs
   tests/invariants/test_sprite_file_content.py
 - **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
 - **Trust boundary:** /package-lock.json

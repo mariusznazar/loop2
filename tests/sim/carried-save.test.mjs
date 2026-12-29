@@ -1,5 +1,6 @@
 // The one entry of the reader of saved game states (D-206, D-213): which documents it carries, what the
-// joints of its units keep, pay, give back and name, and the invariant of the whole reader.
+// joints of its units keep, pay, give back and name. The invariant of the whole reader is swept in
+// `carried-sweep-<share>.test.mjs`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -19,17 +20,8 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
-import {
-  loadSavedGame,
-  SAVED_GAME_VERSION,
-  savedGame,
-} from "../../dist/browser/sim/saved-game.js";
-import {
-  DOCUMENT,
-  HEADQUARTERS,
-  HOSTILE_VALUES,
-  placesIn,
-} from "./saved-game-fixture.mjs";
+import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
+import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -1222,66 +1214,5 @@ test("numbers at the edge of the safe integers are carried, a sum stopping at th
       state.team.resurrectionNextReturnAtMs,
       moment > 0 ? NOW + 14_400_000 : null,
     );
-  }
-});
-
-/** Whether a place stands in a tile after the first of its map, of the same shape as the first. */
-const inLaterTile = (path) => {
-  const at = path.indexOf("tiles");
-  return at >= 0 && path[at + 1] !== undefined && path[at + 1] !== "0";
-};
-
-/** The places an end not settled is read with: the character and the ends of the run, and the team. */
-const readAtTheEnd = ([, part, field]) =>
-  part === "team" ||
-  (part === "run" && /^(character|death|completion|solved)/.test(field));
-
-/** Carries `document` and fails where that throws, or where the load refuses the game it gives. */
-function carriedWithoutThrowing(name, document) {
-  let answer;
-  assert.doesNotThrow(() => {
-    answer = carriedSave(document, NOW);
-  }, name);
-  if (answer.kind === "carried")
-    assert.equal(loadSavedGame(savedGame(answer.state)).ok, true, name);
-}
-
-/**
- * Carries a copy of `document` with each hostile value in each of `places`, and with the place taken
- * out. One copy serves the sweep, each place put back after its turn, as the carrying changes nothing
- * of a document and a copy for each value would take most of the time.
- */
-function sweep(document, places) {
-  assert.ok(places.length > 50, "precondition: the sweep reaches the game");
-  const copy = structuredClone(document);
-  for (const path of places) {
-    const label = path.join(".");
-    const key = path.at(-1);
-    const holder = path.slice(0, -1).reduce((value, step) => value[step], copy);
-    const stood = holder[key];
-    for (const hostile of [...HOSTILE_VALUES, MAX, "__proto__"]) {
-      holder[key] = hostile;
-      carriedWithoutThrowing(label, copy);
-    }
-    delete holder[key];
-    carriedWithoutThrowing(`${label} removed`, copy);
-    holder[key] = stood;
-  }
-  assert.deepEqual(copy, document);
-}
-
-// invariant: saved-game-reader
-// Fault: a value nobody thought of makes the reader throw, or give a game its last gate refuses, and
-// the player cannot open the game until a fix.
-test("no value a document can hold, at any place of it, throws out of the carrying, and the load takes each game it gives", () => {
-  for (const document of [DOCUMENT, HEADQUARTERS])
-    sweep(
-      document,
-      placesIn(document).filter((path) => !inLaterTile(path)),
-    );
-  for (const end of ["death", "completion"]) {
-    const document = structuredClone(DOCUMENT);
-    document.game.run[end] = { minute: 212, cause: "cold" };
-    sweep(document, placesIn(document).filter(readAtTheEnd));
   }
 });

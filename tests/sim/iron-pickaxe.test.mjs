@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { finishExtraction } from "../../dist/browser/sim/extraction.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { sharpened } from "../../dist/browser/sim/mending.js";
-import { actionPrice, actionRefusal } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { actionMinutes, practiced } from "../../dist/browser/sim/skills.js";
 import { laidRun } from "./order-fixture.mjs";
 

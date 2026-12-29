@@ -28,7 +28,7 @@
 //    `tests/cook-sprites.test.mjs`, which name what is missing (the cook's test catches only a file
 //    that differs from its materials and a standing cook outside its columns and rows), and add it
 //    to the lists of `scene-pictures`, `standing-figure`, `drawings-list` and `drawings-page` there.
-import { mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
@@ -321,7 +321,12 @@ export function parseArguments(argv) {
   return { standing };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   let given;
   try {
     given = parseArguments(process.argv.slice(2));

@@ -16,6 +16,7 @@
 // it can name the server.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { existsSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // compose.yaml gives the application service mem_limit: 512m.
@@ -312,7 +313,12 @@ export function measure(request, docker = runDocker) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   let request;
   try {
     request = parseArguments(process.argv.slice(2));

@@ -1033,6 +1033,21 @@ No files of loop2's simulation, the files of game data among them, depend on eac
 *Rationale:* in a group of files that depend on each other in a circle, a change in one can break any other of them and takes longer to check, and each new mechanic adds to the group and makes it harder to part.
 *Rejected:* counting imports of types too — the types of the simulation, those of the game data that describe one another among them, would have to be rebuilt, which is costly to undo; the whole code of the product — the files of the screens that depend on each other would have to be parted too and checked in a browser.
 
+### D-1070 — What happens where a new action or condition has no entry in a common place of the simulation's rules?
+
+A new kind of action or of program condition with no entry in a listed common place of the simulation's rules that concerns it does not compile. The list of the places that need an entry stands once, at the rule on new mechanics in the guidelines of the simulation's modules. A place whose answer can be read from the game's data or from the shape of the action or condition reads it there and has no entry saying that nothing happens.
+
+- **Scope:** simulation, build-tools
+- **Based on:** none
+- **Relations:** none
+- **Verification:** invariants: new-mechanic-entries. No invariant and no test checks that a common place which answers a new kind in silence stands on the list, that no second list of the places stands elsewhere, nor that an answer the data or the shape holds is read and not entered. An agent compares a change with that part:
+  - complies: a common place whose answer for a kind the data do not hold becomes a case of each kind, and which joins the list
+  - violates: a new common place that ends in a branch for the rest of the actions; a list of the actions that move no character beside data that tell it; a second list of the places in a test, a skill or a comment
+- **Origin:** none
+
+*Rationale:* a place that answers for a kind it does not know lets a new action into the game by half: it builds, and at the camp the character works its minutes and gets nothing, with no reason named. The author of a mechanic then learns of a missing entry from the compiler, not from a player. An answer that is read needs no entry at all, so a new action gets the right one by its row in the data.
+*Rejected:* guarding only the places found first — some places stay silent, among them the one that refuses a saved game made during a new move; leaving the conditions out, or guarding one of their two places — a condition the next work on combat adds would come in without the guard; types alone, tried once with a made-up action — nothing reports a branch for the rest written into a place later; an entry of nothing repeated for dozens of actions — clutter in place of the silence.
+
 ## Testing discipline
 
 The testing discipline loop2 adopts: the levels, shape and exemplars of tests, the mechanisms they exercise and the deliberate exclusions.
@@ -1099,20 +1114,20 @@ Permanent refusal tests for font files and the local interface preview server ar
 
 ### D-77 — How are tests selected and limited as a whole?
 
-`npm test` without arguments runs the full gate; `npm test -- <test file>` accepts exactly one test file and runs only it, building the game first for Node but not for Python, without other tests, the foundation check or the check of the instruction files. A focused run with no executed test or a file that is not a test fails, and only the full gate suffices before a request. There is no configuration file limiting the whole run; a whole-run limit is reconsidered on a concrete problem with diagnosis time or a hanging run, while new or changed tests still bound their own waiting.
+`npm test` without arguments runs the full gate; `npm test -- <test file>` accepts exactly one test file and runs only it, building the game first for Node but not for Python, without other tests, the foundation check or the check of the instruction files. A focused run with no executed test or a file that is not a test fails, and only the full gate suffices before a merge, and its run on GitHub Actions (D-413) is that gate, so no full run on the computer the change is made on is required. There is no configuration file limiting the whole run; a whole-run limit is reconsidered on a concrete problem with diagnosis time or a hanging run, while new or changed tests still bound their own waiting.
 
 `npm test -- --part <name>` runs one part of the full gate and nothing outside it. The parts together are the full gate, and a new test file enters a part by where it stands, with no list of files to extend. A part whose name is none of the parts, or that holds no test file, fails.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** narrows D-73
-- **Verification:** invariants: focused-test-execution · gate-parts. tests: `npm test` without arguments running the build, the Node tests, the Python tests, the foundation check and the check of the instruction files; with one test file, refusing a second file and running only the one, after a build for a Node file and with none for a Python file, with no other test, no foundation check and no check of the instruction files, a failure of that file failing the run; the parts running each test file and each of the two checks once between them, a file in no list among them, and a part of an unknown name or with no test file failing. An agent compares a change with the part no invariant and no test holds:
-  - complies: the full gate run before a request; a new test that waits for a process or a server within a time limit of its own
-  - violates: treating a focused pass, or the pass of one part, as the full gate before a request; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
+- **Verification:** invariants: focused-test-execution · gate-parts. No invariant and no test checks that the full gate has run before a merge, that no configuration file limits the whole run, or that a new or changed test bounds its own waiting. An agent compares a change with that part:
+  - complies: the full gate run on GitHub Actions before a merge, with only single test files run on the computer the change is made on; a new test that waits for a process or a server within a time limit of its own
+  - violates: treating a focused pass, or the pass of one part, as the full gate before a merge; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
 - **Origin:** none
 
-*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang. The parts let several machines share one full gate (D-950); a part of the gate that is chosen by the same command keeps one entry point, and a part is weighed by the time its tests take, so its name says nothing of what it holds.
-*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need; for the choice and the refusals of a part, unknown.
+*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang. The parts let several machines share one full gate (D-950); a part of the gate that is chosen by the same command keeps one entry point, and a part is weighed by the time its tests take, so its name says nothing of what it holds. The run on GitHub is the final check of every change (D-413), so a full run on the computer the change is made on would only repeat it.
+*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need; for the choice and the refusals of a part, unknown; the full run before the request kept for changes of the tools and of the deployment — 17 to 26 minutes for each such change.
 
 ### D-78 — How is one test case shaped?
 
@@ -4658,17 +4673,18 @@ An identifier of an action, a condition, a connective, a place of the gear, an i
 
 A register in the tests lists every identifier each of those catalogues has held since version 24 of the saved game state, and the tests fail for a listed identifier that stands neither in the data nor in an entry, for an identifier of the data that is not listed, for an entry of an identifier that is still in the data or is not listed, and for a chain of entries that runs in a circle or ends in neither the data nor a removal.
 
+Where two keys of the wear of a character stand for one weapon counted in pieces, the one under today's identifier stays, else the first of them in the document.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-547
-- **Verification:** invariants: former-identifiers. An agent compares a change with the parts no
-  invariant and no test holds:
+- **Verification:** invariants: former-identifiers. No invariant and no test checks that an element taken out leaves nothing of itself in the data, or that its former name stands in no other place of the code. An agent compares a change with that part:
   - complies: an element removed from the data with its entry among the former names, the data keeping nothing of it
   - violates: an item removed from the data but kept there with a flag that hides it; a former name written into the code of the reader
 - **Origin:** none
 
-*Rationale:* once an element is gone from the data nothing there tells what the player knew it as, so the change that takes it away is the last one that can write its name down. The name stands with the data, in one place, and the reader needs no step for each version. The register catches a removal that no saved document of a test shows. Accepted with it: whoever adds an element writes one more line in the register.
-*Rejected:* unknown
+*Rationale:* once an element is gone from the data nothing there tells what the player knew it as, so the change that takes it away is the last one that can write its name down. The name stands with the data, in one place, and the reader needs no step for each version. The register catches a removal that no saved document of a test shows. Accepted with it: whoever adds an element writes one more line in the register. The wear follows the rule by which the reader chooses between two keys of one character skill, since one rule in one reader matters more than a case that has not happened. Accepted with it: where two weapons became one, the weapon may look newer than it was.
+*Rejected:* for two keys of the wear of one weapon: the greater wear — two different rules in one reader; the sum — it can go beyond what the weapon bears, and the weapon breaks after the first blow. For the rest, unknown.
 
 ### D-563 — What does a player read of the making the mage gives up when a game is carried?
 
