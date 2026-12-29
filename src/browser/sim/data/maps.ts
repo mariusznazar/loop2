@@ -585,11 +585,10 @@ export const ROWS = {
     // Met before Zbocze — grań, which asks for his work (D-542).
     figure: { archetype: "craftsman", at: "entrance" },
   },
-  // The map of clothing (question 1.1): few sticks and a deep frost. At -22 degrees „Otul” alone still
-  // warms a bare body more than the air cools it; on the rungs, whose air is colder, it does so only on a
-  // body in „kaftan ze skóry”, whose insulation slows the cooling (D-58). It never refuses a character
-  // without clothing (D-448), and the frost makes it harder than Zbocze, which opens it (D-448). It holds
-  // no stone, so no club can be made here.
+  // The wall of clothing (question 1.1): a map with few sticks and a frost so deep, -26 degrees, that „Otul”
+  // alone does not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the
+  // cooling (D-58), it does. It never refuses a character without clothing (D-448), and the frost makes it
+  // harder than Zbocze, which opens it (D-448). It holds no stone, so no club can be made here.
   slopeRidge: {
     name: "Zbocze — grań",
     region: "Zbocze",
@@ -600,7 +599,7 @@ export const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: -22,
+    ambientTemperature: -26,
     stepMinutes: 8,
     resources: [
       { id: "stick", density: 0.2, stock: 4, renewMinutes: 40 },
