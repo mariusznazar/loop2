@@ -168,7 +168,7 @@ export function copyValue(value: object): object {
 - **Decision:** D-1040 · D-1070
 - **Invariant:** simulation-import-cycles · new-mechanic-entries
 - **Good:** Nowa czynność ma swój plik z odmową, ceną i skutkiem, a `program.ts` ma dla niej gałąź, która tylko woła funkcję z tego pliku, jak `return cookingRefusal(run, action);`.
-- **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts` albo w `landing.ts`, albo plik mechaniki importujący plik, który pośrednio importuje jego.
+- **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts`, `action-price.ts` albo `landing.ts`, albo plik mechaniki importujący plik, który pośrednio importuje jego.
 
 Zasady mechaniki — kiedy odmawia, ile kosztuje, co zmienia — leżą w jej własnym
 pliku, a pliki wspólne dostają tylko wpis, który do niego odsyła: gałąź, która
