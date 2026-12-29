@@ -31,6 +31,10 @@ export type Revelation =
   | { kind: "furnaceEntered" }
   /** The first finished lighting of a furnace, which takes it from cold to burning (D-998). */
   | { kind: "furnaceLit" }
+  /** The first game minute passed on a map whose data hold somebody to feed (D-1093). */
+  | { kind: "fedEntered" }
+  /** The completion of a map whose data give the recipe of the item (D-1006). */
+  | { kind: "recipeGiven"; item: ItemId }
   /** The first finished „Zapal”, of a campfire or of an item: the spell lights a fire (D-121). */
   | { kind: "lit" }
   /**

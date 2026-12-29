@@ -612,6 +612,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const natureEnergy = regainedNatureEnergy(
     run.natureEnergy,
     lived.body.satiety,
+    run.dish,
   );
   if (lived.death) {
     const cause = lived.death;

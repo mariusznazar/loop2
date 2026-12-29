@@ -1,8 +1,9 @@
 /**
- * The rows of the two dishes the cook cooks, in the place `items.ts` spreads them into the items'
+ * The rows of the dishes the cook cooks, in the place `items.ts` spreads them into the items'
  * data. They stand apart from the other rows for the size of one file (D-425), and `items.ts` alone
  * reads them: it checks them as it checks its own rows. A dish holds no number of its own beyond its
- * food and its `dish` (D-1025), and `dish` stands beside `recipe` and is not one (D-1023).
+ * food and its `dish` (D-1025), and `dish` stands beside `recipe` and is not one (D-1023). A dish holds
+ * one effect: it slows a need, or it hastens a return.
  */
 export const DISH_ROWS = {
   berrySoup: {
@@ -41,6 +42,33 @@ export const DISH_ROWS = {
       of: [{ item: "moss", count: 3 }],
       slows: { need: "cooling", percent: 25, minutes: 240 },
       note: "wywar",
+    },
+  },
+  mushroomsWithBerries: {
+    group: "food",
+    name: "grzyby z jagodami",
+    gender: "plural",
+    accusative: "grzyby z jagodami",
+    instrumental: "grzybami z jagodami",
+    plural: {
+      one: "porcja grzybów z jagodami",
+      few: "porcje grzybów z jagodami",
+      many: "porcji grzybów z jagodami",
+    },
+    icon: "mushrooms-with-berries",
+    description:
+      "Duszone grzyby z jagodami, po których szybciej wraca energia natury.",
+    revealedBy: { kind: "recipeGiven", item: "mushroomsWithBerries" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-1023, D-18).
+    food: { satiety: 45, minutes: 5 },
+    dish: {
+      of: [
+        { item: "mushroom", count: 2 },
+        { item: "berry", count: 1 },
+      ],
+      hastens: { what: "natureEnergy", percent: 100, minutes: 180 },
+      note: "grzyby",
     },
   },
 } as const;

@@ -51,8 +51,8 @@ export function cookingPieces(
  * Readers ask here and not of the row, so a dish that slows nothing is read in one place.
  */
 export function dishMinutes(item: ItemId): number | null {
-  const slows = ITEMS[item].dish?.slows;
-  return slows === undefined ? null : slows.minutes;
+  const dish = ITEMS[item].dish;
+  return dish?.slows?.minutes ?? dish?.hastens?.minutes ?? null;
 }
 
 /**
@@ -66,6 +66,14 @@ export function dishSlowing(
   return slows === undefined
     ? null
     : { need: slows.need, percent: slows.percent };
+}
+
+/**
+ * The percent by which a dish hastens the return of nature energy, 0 where the item is no dish or
+ * hastens none (D-377).
+ */
+export function dishHaste(item: ItemId): number {
+  return ITEMS[item].dish?.hastens?.percent ?? 0;
 }
 
 /** The bought ranks of the cook that the map lets act, as a cooking reads them. */
