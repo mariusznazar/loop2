@@ -4,7 +4,7 @@
  * and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program” with
  * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), in whose place a program with „Czekaj
  * na komplet” that the chest is short of has its main button inactive with „Brakuje do kompletu: …” right under
- * it (D-1021), the warnings of what the entry loses
+ * it (D-1022), the warnings of what the entry loses
  * (D-188) and of a thing of the order or a material the character could never make or extract (D-327), the rules
  * of the program the character will not carry out on the map (D-1020), the main button „Wejdź jako {imię} →”
  * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
@@ -221,7 +221,7 @@ function UnusableRulesPart({
 
 /**
  * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …”, which
- * does not stand while the set is short (D-1021), and, a line
+ * does not stand while the set is short (D-1022), and, a line
  * for each thing the entry loses and one for a thing of the order the character could never make, and after them
  * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1020). The hint over the
  * list is the screen's.

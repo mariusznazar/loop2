@@ -5,7 +5,7 @@
  * under it the name of the program its list shows, then, in `warning`, how many of the program's rules the
  * character will not carry out on the map (D-1020), where there are any, and, for a program with „Czekaj na
  * komplet” that the chest is short of, „Brakuje do kompletu: …” in a line of its own, which makes „Wejdź →”
- * inactive and describes it (D-1021), each breaking in its row; at its right
+ * inactive and describes it (D-1022), each breaking in its row; at its right
  * „Wejdź →” in the main look, as high as a plain button, which does what „Wejdź jako {imię} →” of the card does.
  * With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →” inactive
  * and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands inactive too (D-287).

@@ -1,5 +1,5 @@
 // What the card „Wyślij na wyprawę” says of „Puść w pętlę” and of a judging made with the whole komplet while
-// the program of the picked character holds „Czekaj na komplet” (D-243, D-1021), on jsdom through
+// the program of the picked character holds „Czekaj na komplet” (D-243, D-1022), on jsdom through
 // tests/view/page-document.mjs (D-264). What is missing of the set is the simulation's; where the lines lie in
 // a real window is the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -99,7 +99,7 @@ test("with a thing missing the sentence stands beside „Puść w pętlę”, wh
 // Catches a note kept with the result in place of one counted at each drawing, a note that stands for a judging
 // made without the whole set, and „Dziś brakuje” where nothing lacks.
 test("under a result made with the whole komplet stands what it was made with and what the chest lacks now", async () => {
-  // decision: D-1021 "Under the result of a judging of such a program stands „Oceniono z pełnym kompletem, bo postać na niego czeka.” and, while the chest lacks something of the whole set, „Dziś brakuje: krzesiwo 1.”, read from the chest whenever the card is drawn (D-439)."
+  // decision: D-1022 "Under the result of a judging of such a program stands „Oceniono z pełnym kompletem, bo postać na niego czeka.” and, while the chest lacks something of the whole set, „Dziś brakuje: krzesiwo 1.”, read from the chest whenever the card is drawn (D-439)."
   await withPage(async (page) => {
     const { screen, judged } = await mount(page, propsWith({ berry: 6 }), true);
     await judge(page.root, judged);

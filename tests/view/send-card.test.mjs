@@ -769,7 +769,7 @@ test("the list „Program” is the picked character's, shows its program in the
 });
 
 // D-180, D-329: „Wejdzie: …” stands for the picked character, save while a program that waits for its whole
-// set lacks a part of it (D-1021); it is what a send takes from the chest,
+// set lacks a part of it (D-1022); it is what a send takes from the chest,
 // at a map solved or not, and „nic” where it takes none. Catches a line that stands only where less enters,
 // one that reads the plan and not the chest, and one for another character than the picked one.
 test("„Wejdzie: …” is what a send takes from the chest for the picked character, at an unsolved map and at a solved one alike, and „nic” where it takes none", async () => {

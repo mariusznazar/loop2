@@ -24,7 +24,7 @@ const ROW_ROLE = {
 
 /**
  * The result of a judging: the heading, a row for each seed and the sentence that it costs nothing (D-329), and
- * after it, for a judging made with the whole set, the words that say so (D-1021). `words` are the words of the
+ * after it, for a judging made with the whole set, the words that say so (D-1022). `words` are the words of the
  * archetype of the judged character, which a death row names; `missingToday` is what the chest lacks of that
  * set now, or null, which the screen reads at each draw, since the result does not keep it.
  */

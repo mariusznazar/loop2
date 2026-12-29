@@ -1,5 +1,5 @@
 /**
- * The words a screen says of the whole set „Czekaj na komplet” waits for (D-179, D-1021), and of the earning
+ * The words a screen says of the whole set „Czekaj na komplet” waits for (D-179, D-1022), and of the earning
  * loop that waits for it (D-244). Pure.
  */
 import { backpackCap } from "../sim/character.js";
@@ -39,7 +39,7 @@ function missingList(
 
 /**
  * „Brakuje do kompletu: krzesiwo 1, jagoda 6.”, what stands under an entry held off; null where the entry is
- * open (D-1021). The arguments are `missingList`'s.
+ * open (D-1022). The arguments are `missingList`'s.
  */
 export function missingSetSentence(
   ...set: Parameters<typeof missingList>
@@ -50,7 +50,7 @@ export function missingSetSentence(
 
 /**
  * „Dziś brakuje: krzesiwo 1.”, what stands after the words of a judging made with the whole set; null where the
- * chest holds it (D-1021). The arguments are `missingList`'s.
+ * chest holds it (D-1022). The arguments are `missingList`'s.
  */
 export function missingTodaySentence(
   ...set: Parameters<typeof missingList>

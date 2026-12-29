@@ -36,7 +36,7 @@ export const JUDGING_WAITING_TEXT = "Oceniam…";
 export const JUDGING_COSTS_NOTHING =
   "Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.";
 
-/** What stands under the result of a judging made with the whole set the program waits for (D-1021). */
+/** What stands under the result of a judging made with the whole set the program waits for (D-1022). */
 export const JUDGED_WHOLE_NOTE =
   "Oceniono z pełnym kompletem, bo postać na niego czeka.";
 
