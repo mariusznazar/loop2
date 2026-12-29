@@ -60,10 +60,15 @@ function subjectOf(action: Action): { subject: string; plural: boolean } {
   };
 }
 
-/** A count and the form of the item's name that follows it: „3 patyki”, „6 patyków”, „1 patyk”. */
+/**
+ * A count and the form of the item's name that follows it, in the accusative: „3 patyki”, „6 patyków”,
+ * „1 patyk”, and for an item whose row holds a word for one piece, that word: „1 porcję grzybów z
+ * jagodami”.
+ */
 function countOf(count: number, item: ItemId): string {
   const { accusative, plural } = ITEMS[item];
-  return `${count} ${countedName(count, { one: accusative, few: plural.few, many: plural.many })}`;
+  const one = plural.oneAccusative ?? plural.one ?? accusative;
+  return `${count} ${countedName(count, { one, few: plural.few, many: plural.many })}`;
 }
 
 /** The part of a threshold sentence that says the rule waits for the lacking pieces: the action's or the condition's. */

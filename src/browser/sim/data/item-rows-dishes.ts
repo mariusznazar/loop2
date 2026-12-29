@@ -52,6 +52,7 @@ export const DISH_ROWS = {
     instrumental: "grzybami z jagodami",
     plural: {
       one: "porcja grzybów z jagodami",
+      oneAccusative: "porcję grzybów z jagodami",
       few: "porcje grzybów z jagodami",
       many: "porcji grzybów z jagodami",
     },

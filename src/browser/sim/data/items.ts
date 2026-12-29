@@ -83,9 +83,10 @@ export type ItemDef = {
   instrumental: string;
   /**
    * The plural forms of the name, for a count; as `plural` of a resource row gives them. `one` is the
-   * word for a single piece where it is not the name itself, as with a portion of a dish.
+   * word for a single piece where it is not the name itself, as with a portion of a dish; `oneAccusative`
+   * is that word in the accusative, where a sentence asks for it after „na”, when it differs.
    */
-  plural: { one?: string; few: string; many: string };
+  plural: { one?: string; oneAccusative?: string; few: string; many: string };
   /** File name in assets/icons, without the extension. */
   icon: string;
   /**
