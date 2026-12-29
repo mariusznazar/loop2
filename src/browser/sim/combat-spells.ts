@@ -1,7 +1,8 @@
 import { minutesToPossibleAttack } from "./attack-cooldown.js";
 import { paidNatureEnergy } from "./body.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
-import { combatDamage, natureEnergyCost } from "./program.js";
+import { natureEnergyCost } from "./action-price.js";
+import { combatDamage } from "./program.js";
 import { practiced, skillBonus } from "./skills.js";
 import { wrapLeft } from "./spells.js";
 import type {

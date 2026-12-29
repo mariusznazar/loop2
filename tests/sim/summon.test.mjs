@@ -15,11 +15,8 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import {
-  actionRefusal,
-  judgeProgram,
-  natureEnergyCost,
-} from "../../dist/browser/sim/program.js";
+import { natureEnergyCost } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { reachOf } from "../../dist/browser/sim/understanding.js";

@@ -12,11 +12,8 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import {
-  actionPrice,
-  actionRefusal,
-  judgeProgram,
-} from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import {
   newMapRun,

@@ -1,3 +1,4 @@
+import { isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { ACTIONS } from "./data/actions.js";
 import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -68,7 +69,6 @@ import type {
   CombatExchange,
   CombatOutcome,
   CombatResult,
-  CombatVerbKind,
   Completion,
   CompletionSettlement,
   CurrentActivity,
@@ -364,27 +364,6 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
   characterFled: true,
 };
 
-/** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
-const COMBAT_VERBS: Record<CombatVerbKind, true> = {
-  strike: true,
-  throwWeapon: true,
-  kick: true,
-  kickPaw: true,
-  dodge: true,
-  pressure: true,
-  spark: true,
-  gust: true,
-  gale: true,
-  ember: true,
-  frost: true,
-};
-
-function isCombatVerb(
-  value: Action,
-): value is Extract<Action, { kind: CombatVerbKind }> {
-  return Object.hasOwn(COMBAT_VERBS, value.kind);
-}
-
 /** An action of a turn of the character: an action of combat, or „Załóż”, which takes a turn there. */
 function isTurnAction(value: Action): value is CombatCharacterAction["action"] {
   return isCombatVerb(value) || value.kind === "equip";
@@ -394,14 +373,6 @@ const WEAPON_POWERS: Record<WeaponPower, true> = {
   flame: true,
   ember: true,
   frost: true,
-};
-
-/** The actions that move the character to a neighbouring tile, so their activity holds its target. */
-const MOVES: Partial<Record<Action["kind"], true>> = {
-  wander: true,
-  walkTo: true,
-  walkToCampfire: true,
-  walkToFurnace: true,
 };
 
 const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -1098,7 +1069,7 @@ function currentActivity(
   if (startMinute > minute || endMinute <= startMinute) refuse();
   const stepTo = read.stepTo === null ? null : onMap(read.stepTo);
   if (doing.kind === "rule" && isCombatVerb(doing.action)) refuse();
-  const moves = doing.kind === "rule" && MOVES[doing.action.kind] === true;
+  const moves = doing.kind === "rule" && movesCharacter(doing.action);
   if (moves !== (stepTo !== null)) refuse();
   const arrived = endMinute === completedAt;
   if (stepTo && hexDistance(stepTo, at) !== (arrived ? 0 : 1)) refuse();

@@ -3,7 +3,12 @@
 // It writes no marks and no texts, since the catch-up of an absence picks for every character, and it
 // changes nothing given.
 import { startingBody } from "./body.js";
-import { programMayHold } from "./camp-programs.js";
+import {
+  campMayAsk,
+  campMayHold,
+  programTakesAction,
+  type CampCondition,
+} from "./camp-programs.js";
 import { newBackpack } from "./character.js";
 import {
   cookingPieces,
@@ -18,10 +23,10 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { isGonePart } from "./gone-parts.js";
 import {
   campfireSticks,
-  joinedConditionHolds,
   natureEnergyCost,
-  type RunView,
-} from "./program.js";
+  pricedInEnergy,
+} from "./action-price.js";
+import { joinedConditionHolds, type RunView } from "./program.js";
 import { campProgramOf } from "./programs.js";
 import {
   actionMinutes,
@@ -300,7 +305,7 @@ function refusalOf(
   action: Action,
 ): Refusal {
   // The program check keeps such an action out of a camp program (D-992); one here yields to the next rule.
-  if (!programMayHold("camp", action)) return "passed";
+  if (!campMayHold(action)) return "passed";
   switch (action.kind) {
     case "eat":
       return lackOf(store, action.item, 1);
@@ -317,8 +322,6 @@ function refusalOf(
     case "cookDish":
     case "cookPot":
       return cookingRefusalAt(store, character, action);
-    default:
-      return null;
   }
 }
 
@@ -433,6 +436,20 @@ export function campPick(
   return stop.kind === "fire" ? { kind: "fire", noEnergy } : stop;
 }
 
+/** The number a pick compares the value of a condition with; null for one that asks no such number. */
+const READ_BY_CONDITION: Record<
+  CampCondition["kind"],
+  keyof CampPickReads | null
+> = {
+  always: null,
+  satietyBelow: "satiety",
+  natureEnergyBelow: "natureEnergy",
+  // A stock changes only with the chest, whose change alone brings a new pick.
+  itemBelow: null,
+  campfireLeftBelow: "campfireMinutes",
+  dishBelow: "dishMinutes",
+};
+
 /**
  * Every number `campPick` compares satiety, nature energy and the burning time with, so that a
  * standing character needs a new pick only after one of them is crossed.
@@ -450,15 +467,15 @@ export function campPickReads(
   };
   const read = (condition: JoinedCondition) => {
     if (isGonePart(condition)) return;
-    if (!("kind" in condition)) condition.parts.forEach(read);
-    else if (condition.kind === "satietyBelow")
-      reads.satiety.push(condition.value);
-    else if (condition.kind === "natureEnergyBelow")
-      reads.natureEnergy.push(condition.value);
-    else if (condition.kind === "campfireLeftBelow")
-      reads.campfireMinutes.push(condition.value);
-    else if (condition.kind === "dishBelow")
-      reads.dishMinutes.push(condition.value);
+    if (!("kind" in condition)) {
+      condition.parts.forEach(read);
+      return;
+    }
+    const compared = campMayAsk(condition)
+      ? READ_BY_CONDITION[condition.kind]
+      : null;
+    if (compared !== null && "value" in condition)
+      reads[compared].push(condition.value);
   };
   for (const group of program?.groups ?? []) {
     read(group.condition);
@@ -466,7 +483,8 @@ export function campPickReads(
       read(condition);
       if (
         "kind" in action &&
-        (action.kind === "lightCampfire" || action.kind === "craft")
+        programTakesAction("camp", action.kind) &&
+        pricedInEnergy(action.kind)
       )
         reads.natureEnergy.push(natureEnergyCost(action, character.skills));
     }

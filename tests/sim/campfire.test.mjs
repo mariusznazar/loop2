@@ -14,7 +14,8 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { actionFeasible, actionPrice } from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionFeasible } from "../../dist/browser/sim/program.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";

@@ -10,7 +10,7 @@ import {
   takesItem,
   type ItemAction,
 } from "../sim/action-targets.js";
-import { actionPrice, type ActionPrice } from "../sim/program.js";
+import { actionPrice, type ActionPrice } from "../sim/action-price.js";
 import { actionMinutes } from "../sim/skills.js";
 import {
   actionOutsideReason,

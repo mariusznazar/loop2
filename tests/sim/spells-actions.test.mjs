@@ -17,9 +17,9 @@ import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import {
   actionFeasible,
-  actionPrice,
   actionRefusal,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";

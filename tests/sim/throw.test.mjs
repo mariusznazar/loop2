@@ -15,11 +15,8 @@ import {
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
-import {
-  actionPrice,
-  actionRefusal,
-  judgeProgram,
-} from "../../dist/browser/sim/program.js";
+import { actionPrice } from "../../dist/browser/sim/action-price.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";

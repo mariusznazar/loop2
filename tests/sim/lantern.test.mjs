@@ -14,9 +14,9 @@ import {
 import { drawPiece, wearLimit } from "../../dist/browser/sim/pieces.js";
 import {
   actionPrice,
-  actionRefusal,
   natureEnergyCost,
-} from "../../dist/browser/sim/program.js";
+} from "../../dist/browser/sim/action-price.js";
+import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { actionMinutes } from "../../dist/browser/sim/skills.js";

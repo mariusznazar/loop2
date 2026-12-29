@@ -1,14 +1,15 @@
 // Invariant content-identifiers: No TypeScript file under `src/browser/` outside
-// `src/browser/sim/data/` names a game map, a resource, an item or an archetype, outside its
-// comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or
+// `src/browser/sim/data/` names a game map, a resource, an item, a creature or an archetype, outside
+// its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or
 // an archetype by the word the data gives it for the game's sentences, lower case or with a
 // capital first letter.
 //
 // The identifiers and names are written out below in ENTRIES, transcribed from the files of
 // `src/browser/sim/data/`: the keys of `MAPS` (`maps.ts`), `RESOURCES` (`resources.ts`), `ITEMS`
-// (`items.ts`) and `ARCHETYPES` (`archetypes.ts`), and the `name` each entry gives. The check does
-// not read the data for its expected values (WAY-228), so a map, a resource, an item or an
-// archetype added to the data is scanned for only once it is written out here; a tripwire reads
+// (`items.ts`), `CREATURES` (`creatures.ts`) and `ARCHETYPES` (`archetypes.ts`), and the `name` each
+// entry gives. The check does not read the data for its expected values (WAY-228), so a map, a
+// resource, an item, a creature or an archetype added to the data is scanned for only once it is
+// written out here; a tripwire reads
 // the built data's entries only to fail when one of them is not written out here, telling the
 // maintainer to add it. The files scanned are the TypeScript files (`.ts`, `.tsx`, `.mts`,
 // `.cts`) found by walking `src/browser/`, less those under `src/browser/sim/data/`; the walk,
@@ -25,22 +26,24 @@
 //
 // Covers:
 // - the scan of every such file against every identifier and name written out;
-// - the tripwire: every map, resource, item and archetype the data gives, with its name, stands
-//   among ENTRIES; a control shows it fails on made-up data holding a resource or an item that is
-//   not written out;
+// - the tripwire: every map, resource, item, creature and archetype the data gives, with its name,
+//   stands among ENTRIES; a control shows it fails on made-up data holding a resource, an item or a
+//   creature that is not written out;
 // - control of the scan: made-up text naming each identifier and each name written out, in code,
 //   in a string and in a template, is flagged; the same names in comments only, in
 //   `wood-stick`-like compounds or inside longer identifiers are not; a file under
 //   `src/browser/sim/data/` and a file that is no TypeScript are not scanned.
 //
-// Does NOT cover: a map, a resource, an item or an archetype named otherwise (by an index, or
-// built from pieces at run time, or written with escape sequences); files outside `src/browser/`.
+// Does NOT cover: a map, a resource, an item, a creature or an archetype named otherwise (by an index,
+// in another case of its name, as „wilka”, or built from pieces at run time, or written with escape
+// sequences); files outside `src/browser/`.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
@@ -50,8 +53,8 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const BROWSER_DIRECTORY = "src/browser/";
 const DATA_DIRECTORY = "src/browser/sim/data/";
 const TYPESCRIPT_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts"];
-// The game maps, resources, items and archetypes, with the identifier and the name the data gives
-// each.
+// The game maps, resources, items, creatures and archetypes, with the identifier and the name the data
+// gives each.
 const ENTRIES = [
   { kind: "map", id: "forestEdge", name: "Skraj lasu" },
   { kind: "map", id: "forest", name: "Las" },
@@ -141,6 +144,9 @@ const ENTRIES = [
   { kind: "item", id: "ironPickaxe", name: "żelazny kilof" },
   { kind: "item", id: "whetstone", name: "osełka" },
   { kind: "item", id: "lantern", name: "latarenka" },
+  { kind: "creature", id: "wolf", name: "wilk" },
+  { kind: "creature", id: "bear", name: "niedźwiedź" },
+  { kind: "creature", id: "fox", name: "lis" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
   {
     kind: "archetype",
@@ -162,6 +168,7 @@ function dataEntries() {
     ["map", MAPS],
     ["resource", RESOURCES],
     ["item", ITEMS],
+    ["creature", CREATURES],
     ["archetype", ARCHETYPES],
   ];
   return collections.flatMap(([kind, collection]) =>
@@ -286,6 +293,11 @@ test("control: the tripwire fails on an entry not written out", () => {
     notWrittenOut([...ENTRIES, bandage], ENTRIES).length > 0,
     "an item added to the data goes unseen",
   );
+  const boar = { kind: "creature", id: "boar", name: "dzik" };
+  assert.ok(
+    notWrittenOut([...ENTRIES, boar], ENTRIES).length > 0,
+    "a creature added to the data goes unseen",
+  );
   const renamed = ENTRIES.map((e) =>
     e.kind === "map" ? { ...e, name: "Puszcza" } : e,
   );
@@ -330,6 +342,19 @@ test("control: the scan flags a view file naming an item", () => {
       `the scan does not flag an item no resource is, in ${JSON.stringify(text)}`,
     );
   }
+});
+
+test("control: the scan flags a view file naming a creature, not an icon named after one", () => {
+  // invariant: content-identifiers
+  const probe = "src/browser/view/probe.ts";
+  for (const word of ["wolf", "wilk", "bear", "niedźwiedź", "fox", "lis"])
+    assert.ok(
+      findings(probe, `const x = ${JSON.stringify(word)};\n`, ENTRIES).some(
+        (line) => line.includes(" names the creature "),
+      ),
+      `the scan does not flag the creature ${JSON.stringify(word)}`,
+    );
+  assert.deepEqual(findings(probe, 'const x = "wolf-head";\n', ENTRIES), []);
 });
 
 test("control: the scan flags an archetype's word in a view file, lower case or with a capital first letter", () => {
