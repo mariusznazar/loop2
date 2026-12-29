@@ -14,6 +14,7 @@ Czytaj również ogólne wytyczne kodowania.
 |---|---|---|
 | `src/browser/sim/data/resources.ts` | exemplar | D-34 |
 | `src/browser/sim/data/about.ts` | copy | — |
+| `src/browser/sim/data/action-nouns.ts` | copy | — |
 | `src/browser/sim/data/action-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/actions.ts` | copy | — |
 | `src/browser/sim/data/archetypes.ts` | copy | — |

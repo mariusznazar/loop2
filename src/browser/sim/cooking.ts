@@ -9,7 +9,7 @@ import type { ActionsWith } from "./action-kinds.js";
 import { backpackRoom, lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { skillsOn } from "./understanding.js";
@@ -44,6 +44,28 @@ export function cookingPieces(
     item,
     count: count * portions,
   }));
+}
+
+/**
+ * The game minutes a dish works once eaten, from its row; null where the item is no dish (D-1023).
+ * Readers ask here and not of the row, so a dish that slows nothing is read in one place.
+ */
+export function dishMinutes(item: ItemId): number | null {
+  const slows = ITEMS[item].dish?.slows;
+  return slows === undefined ? null : slows.minutes;
+}
+
+/**
+ * The need a dish slows and the percent it slows it by, from its row; null where the item is no dish
+ * or slows no need (D-1023). A working dish is read through this function, as `dishMinutes` is.
+ */
+export function dishSlowing(
+  item: ItemId,
+): { need: DishNeed; percent: number } | null {
+  const slows = ITEMS[item].dish?.slows;
+  return slows === undefined
+    ? null
+    : { need: slows.need, percent: slows.percent };
 }
 
 /** The bought ranks of the cook that the map lets act, as a cooking reads them. */

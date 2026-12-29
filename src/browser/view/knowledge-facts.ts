@@ -19,6 +19,7 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/action-price.js";
+import { dishMinutes, dishSlowing } from "../sim/cooking.js";
 import { countedName } from "./counted-name.js";
 import { targetName } from "../sim/element-words.js";
 import { priceText } from "./item-target-pick.js";
@@ -130,15 +131,17 @@ function useParts(row: ItemDef): string[] {
 
 /**
  * The parts of the base values of a dish: how long it works and the one need it slows, by how much, each a
- * number its row holds (D-1023). An item that is no dish has none.
+ * number its row holds (D-1023). An item that is no dish, or slows no need, has none.
  */
-function dishParts(row: ItemDef): string[] {
-  if (row.dish === undefined) return [];
-  const { need, percent, minutes } = row.dish.slows;
-  const slowed = need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
+function dishParts(id: ItemId): string[] {
+  const minutes = dishMinutes(id);
+  const slowing = dishSlowing(id);
+  if (minutes === null || slowing === null) return [];
+  const slowed =
+    slowing.need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
   return [
     `działa ${withUnit(minutes, "min")}`,
-    `zwalnia ${slowed} o ${withUnit(percent, "%")}`,
+    `zwalnia ${slowed} o ${withUnit(slowing.percent, "%")}`,
   ];
 }
 
@@ -203,7 +206,7 @@ function gearParts(row: ItemDef): string[] {
  */
 export function itemBaseValues(id: ItemId): string | null {
   const row: ItemDef = ITEMS[id];
-  const parts = [...useParts(row), ...dishParts(row), ...gearParts(row)];
+  const parts = [...useParts(row), ...dishParts(id), ...gearParts(row)];
   if (row.recipe !== undefined)
     parts.push(`wytwarzanie ${withUnit(row.recipe.minutes, "min")}`);
   return parts.length === 0 ? null : `${BASE_VALUES_LEAD}${parts.join(" · ")}`;

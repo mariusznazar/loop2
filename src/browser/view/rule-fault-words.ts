@@ -4,6 +4,7 @@
  * word that changes with the sex of the character or of the player, and it takes the character's name in
  * the nominative as it is (D-530).
  */
+import { ACTION_NOUNS } from "../sim/data/action-nouns.js";
 import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
@@ -42,65 +43,6 @@ export type FaultWordsContext = {
   covering?: CoveringRow;
 };
 
-/**
- * The verbal noun that names what an action does, as the sentence of a threshold takes it for its subject.
- * The made item of „Wytwórz” is named by the item itself, below; an action with no noun here, null, takes
- * its own label as the subject (`subjectOf`). The table names every kind, so a new kind fails the compiler.
- */
-const DOING_NOUN: Record<Action["kind"], string | null> = {
-  explore: null,
-  wander: null,
-  walkTo: null,
-  walkToCampfire: null,
-  walkToFurnace: null,
-  gather: null,
-  patrol: null,
-  chip: "Odłupanie",
-  split: "Rozłupanie",
-  drop: "Wyrzucenie",
-  craftCampfire: null,
-  lightCampfire: "Zapalenie ogniska",
-  lightItem: "Zapalenie",
-  flintCampfire: "Zapalenie ogniska",
-  flintItem: "Zapalenie",
-  lanternCampfire: "Zapalenie ogniska",
-  feedCampfire: "Zasilenie",
-  lightFurnace: "Rozpalenie pieca",
-  feedFurnace: "Dołożenie do pieca",
-  rekindleFurnace: "Rozdmuchanie pieca",
-  reforge: "Przekucie",
-  dismantleCampfire: null,
-  eat: "Zjedzenie",
-  cookDish: "Gotowanie",
-  cookPot: "Gotowanie",
-  tend: "Opatrzenie",
-  strike: null,
-  throwWeapon: null,
-  kick: null,
-  kickPaw: null,
-  dodge: null,
-  pressure: "Ucisk",
-  equip: null,
-  craft: null,
-  repair: "Naprawa",
-  sharpen: "Naostrzenie",
-  patch: "Łatanie",
-  wrap: null,
-  spark: null,
-  gust: null,
-  ember: null,
-  frost: null,
-  gale: null,
-  renew: null,
-  greatRenewal: null,
-  sense: null,
-  summon: null,
-  enchantFlame: "Zaklęcie",
-  enchantEmber: "Zaklęcie",
-  enchantFrost: "Zaklęcie",
-  enchantWarmth: "Zaklęcie",
-};
-
 /** The subject of a threshold sentence: the thing the action makes or does, and whether its verb is plural. */
 function subjectOf(action: Action): { subject: string; plural: boolean } {
   if (action.kind === "craftCampfire")
@@ -113,7 +55,7 @@ function subjectOf(action: Action): { subject: string; plural: boolean } {
     };
   }
   return {
-    subject: DOING_NOUN[action.kind] ?? ACTIONS[action.kind].label,
+    subject: ACTION_NOUNS[action.kind] ?? ACTIONS[action.kind].label,
     plural: false,
   };
 }

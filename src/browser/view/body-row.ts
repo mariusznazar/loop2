@@ -4,6 +4,7 @@ import {
   type SatietyNote,
   type TemperatureNote,
 } from "../sim/body.js";
+import { dishSlowing } from "../sim/cooking.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
@@ -155,9 +156,8 @@ export type BodyRowCell = {
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   const need: DishNeed | null =
     id === "satiety" ? "satiety" : id === "temperature" ? "cooling" : null;
-  const row = dish === null ? undefined : ITEMS[dish.item].dish;
-  if (dish === null || row === undefined || row.slows.need !== need)
-    return null;
+  const slowing = dish === null ? null : dishSlowing(dish.item);
+  if (dish === null || slowing === null || slowing.need !== need) return null;
   return dishWords(dish);
 }
 
@@ -356,13 +356,12 @@ function slowedBy(
   dish: WorkingDish | null,
   need: DishNeed,
 ): { name: string; minutes: number; percent: number } | null {
-  const row = dish === null ? undefined : ITEMS[dish.item].dish;
-  if (dish === null || row === undefined || row.slows.need !== need)
-    return null;
+  const slowing = dish === null ? null : dishSlowing(dish.item);
+  if (dish === null || slowing === null || slowing.need !== need) return null;
   return {
     name: upperFirst(ITEMS[dish.item].name),
     minutes: dish.minutesLeft,
-    percent: row.slows.percent,
+    percent: slowing.percent,
   };
 }
 
