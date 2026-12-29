@@ -203,6 +203,14 @@ const saveOf = (state) => savedGame(withSaveTime(state, START_MS));
  */
 const FIRST_RUN = saveOf(startOnForest(newAlaGame()));
 
+test("the windows of the archetypes counted as shown are saved and loaded with the other hints", () => {
+  const shown = ["headquartersSteps", "craftsmanWindow", "cookWindow"];
+  const state = shown.reduce(markHintShown, newAlaGame());
+  const loaded = loadSavedGame(saveOf(state));
+  assert.equal(loaded.ok, true);
+  assert.deepEqual(loaded.state.hints, { shown, restored: false });
+});
+
 test("a map run the game starts, told nothing else, has a character with nature energy and no figure on its map", () => {
   assert.equal(FIRST_RUN.game.run.hasNatureEnergy, true);
   assert.equal(FIRST_RUN.game.run.figure, null);
@@ -2881,6 +2889,8 @@ const NOT_HINTS = {
     (hints.shown = { headquartersSteps: true }),
   "with a hint the data lack": (hints) =>
     (hints.shown = ["headquartersSteps", "weather"]),
+  "with a window of an archetype the data introduce with none": (hints) =>
+    (hints.shown = ["craftsmanWindow", "elementalMageWindow"]),
   "with the key every object inherits as a hint": (hints) =>
     (hints.shown = ["toString"]),
   "with __proto__ as a hint": (hints) => (hints.shown = ["__proto__"]),

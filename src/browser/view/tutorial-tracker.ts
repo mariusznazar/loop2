@@ -12,6 +12,7 @@
  * runs when the module is imported.
  */
 import type { ActionId } from "../sim/data/actions.js";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import {
   HINTS,
   WINDOW_KIND,
@@ -126,22 +127,33 @@ export type TutorialTracker = {
 /** The place of the step that stands among the steps of its path, and how many those are, from 1. */
 export type StepCounter = { readonly number: number; readonly of: number };
 
-/** A moment of a hint at one of its places: its first place, or the second of the step on the campfire. */
+/**
+ * A moment of a hint at one of its places: the first, at the moment the data name, the second of the step
+ * on the campfire, or the entry to Siedziba at which the window of an archetype met on a map stands where it
+ * has not stood at the meeting (D-1019).
+ */
 type Occasion = {
   readonly key: string;
   readonly id: HintId;
   readonly def: HintDef;
-  readonly second: boolean;
+  readonly at: "first" | "second" | "entry";
 };
 
-/** Every occasion of the data, in the data's order, each hint's first place before its second. */
+/** Every occasion of the data, in the data's order, each hint's first place before its other one. */
 const OCCASIONS: readonly Occasion[] = (Object.keys(HINTS) as HintId[]).flatMap(
   (id) => {
     const def: HintDef = HINTS[id];
-    const first = { key: id, id, def, second: false };
-    return secondPlaceOf(def) === undefined
-      ? [first]
-      : [first, { key: `${id} second`, id, def, second: true }];
+    const occasion = (at: Occasion["at"]): Occasion => ({
+      key: `${id} ${at}`,
+      id,
+      def,
+      at,
+    });
+    return [
+      occasion("first"),
+      ...(secondPlaceOf(def) === undefined ? [] : [occasion("second")]),
+      ...(def.moment.kind === "archetypeMet" ? [occasion("entry")] : []),
+    ];
   },
 );
 
@@ -150,17 +162,22 @@ const RUN_MOMENTS: ReadonlySet<HintMoment["kind"]> = new Set([
   "firstMapRun",
   "discoveryBand",
   "discoveryNames",
+  "archetypeMet",
   "chilled",
   "copyChanged",
   "ruleCannotStart",
   "copyTwoRules",
 ]);
 
-/** The moments that are an entry, which does not last, so that going on at a restore it is no occurrence. */
-const ENTRY_MOMENTS: ReadonlySet<HintMoment["kind"]> = new Set([
+/**
+ * The moments that, going on at a restore, are no occurrence: an entry, which does not last, and the meeting
+ * of an archetype, whose window returns at the next entry to Siedziba instead (D-528).
+ */
+const SPENT_AT_RESTORE: ReadonlySet<HintMoment["kind"]> = new Set([
   "visit",
   "skillsTab",
   "firstMapRun",
+  "archetypeMet",
 ]);
 
 const NO_FACTS: TutorialFacts = {
@@ -181,13 +198,16 @@ function elementOf(occasion: Occasion): HintElement | undefined {
   const { def } = occasion;
   if (def.kind === "steps" || def.kind === WINDOW_KIND) return undefined;
   const second = secondPlaceOf(def);
-  return occasion.second && second !== undefined ? second.element : def.element;
+  return occasion.at === "second" && second !== undefined
+    ? second.element
+    : def.element;
 }
 
 /** One text for each moment, so that two hints of one moment can be told. */
 function momentKey(moment: HintMoment): string {
   if (moment.kind === "visit") return `visit ${moment.screen}`;
   if (moment.kind === "discoveryNames") return `names ${moment.item}`;
+  if (moment.kind === "archetypeMet") return `met ${moment.archetype}`;
   return moment.kind;
 }
 
@@ -245,11 +265,12 @@ function nextPlace(
 
 /**
  * Where the player is, as the registry of the screens tells it: the screen, the screen the visit
- * began on, and whether the hints were brought back during that visit.
+ * began on, the archetypes the player knew then, and whether the hints were brought back during that visit.
  */
 type Place = {
   readonly screen: Screen;
   readonly began: Screen;
+  readonly known: readonly ArchetypeId[];
   readonly broughtBack: boolean;
 };
 
@@ -284,6 +305,20 @@ function visitLets(
 }
 
 /**
+ * Whether the visit of `place` is an entry to Siedziba at which the window of the archetype stands: the player
+ * knew the archetype when the visit began, so one met while Siedziba stands open waits for the next entry, as
+ * the windows do after the hints were brought back in that visit (D-1019, D-528).
+ */
+function entryLets(archetype: ArchetypeId, place: Place | null): boolean {
+  return (
+    place !== null &&
+    !place.broughtBack &&
+    place.began.kind === "headquarters" &&
+    place.known.includes(archetype)
+  );
+}
+
+/**
  * Whether the state the game is built from holds a first map run whose window or steps a reload left
  * standing: a map run goes on, still marked as begun paused for the tutorial (D-519), and its steps do
  * not count as shown. The window and the steps keep everything out of reach and the map run paused
@@ -299,6 +334,40 @@ function leftByReload(state: GameState): boolean {
     mapRunGoesOn(state) &&
     !state.hints.shown.includes("firstRunSteps")
   );
+}
+
+/**
+ * Whether the hint of `occasion` can stand on the screen the player is on: the window and the steps of the
+ * first map run, and the window of an archetype at its meeting, stand on the screen of that map run alone,
+ * and no hint stands on the screen of a map run that has ended, an editing opened there included.
+ */
+function screenLets(
+  { at, def }: Occasion,
+  place: Place | null,
+  state: GameState,
+): boolean {
+  if (place === null) return true;
+  if (place.screen.kind === "run") return mapRunGoesOn(state);
+  const { kind } = def.moment;
+  return !(
+    kind === "firstMapRun" ||
+    (kind === "archetypeMet" && at === "first")
+  );
+}
+
+/**
+ * The occasions a tracker built on `state` takes as spent. Once the hints were brought back, a meeting that
+ * already stands may be the one they were brought back at, which a reload does not tell from a fresh one, so its
+ * window waits for the next entry to Siedziba (D-528), where a window not closed at its meeting stands too (D-1019).
+ */
+function spentAtLoad(state: GameState): string[] {
+  if (!state.hints.restored) return [];
+  return OCCASIONS.filter(
+    ({ at, def: { moment } }) =>
+      at === "first" &&
+      moment.kind === "archetypeMet" &&
+      stateMomentLasts(moment, state) === true,
+  ).map(({ key }) => key);
 }
 
 /** What the tracker remembers that the moments not of the game state are read from. */
@@ -320,13 +389,15 @@ function momentLasts(
   memory: Memory,
 ): boolean {
   const { facts, place } = memory;
-  if (occasion.second)
+  if (occasion.at === "second")
     return (
       memory.picked.has(occasion.key) &&
       facts.pickedAction !== null &&
       secondPlaceOf(occasion.def)?.actions.includes(facts.pickedAction) === true
     );
   const { moment } = occasion.def;
+  if (occasion.at === "entry")
+    return moment.kind === "archetypeMet" && entryLets(moment.archetype, place);
   const held = stateMomentLasts(moment, state);
   if (held !== null) return held;
   switch (moment.kind) {
@@ -353,25 +424,41 @@ function isModal({ def }: Occasion): boolean {
   return def.kind === WINDOW_KIND || def.kind === "steps";
 }
 
-/** Whether `occasion` is the path of steps of the first visit of Postać. */
-function stepsOfCharacter({ def }: Occasion): boolean {
-  return (
-    def.kind === "steps" &&
-    def.moment.kind === "visit" &&
-    def.moment.screen === "character"
+/** The path of steps of the first visit of `screen` among those that wait; undefined where it does not wait. */
+function stepsOf(
+  screen: HintScreen,
+  waiting: readonly Occasion[],
+): Occasion | undefined {
+  return waiting.find(
+    ({ def: { kind, moment } }) =>
+      kind === "steps" && moment.kind === "visit" && moment.screen === screen,
   );
 }
 
 /**
- * The hint that stands of those that wait, in the order their moments began (D-526), save that the
- * window of the first skills yields to the steps of Postać waiting with it: where both fall on one
- * entry the steps stand first, whichever was reported first (D-523).
+ * The hint that stands of those that wait, in the order their moments began (D-526), save two windows that
+ * yield to the steps of a first visit waiting with them, whichever was reported first: that of the first
+ * skills to the steps of Postać (D-523), and that of an archetype met on a map to the steps of Siedziba. The
+ * windows of several archetypes stand in the order of the data (D-1019).
  */
 function firstOf(waiting: readonly Occasion[]): Occasion | null {
   const head = waiting[0];
   if (head === undefined) return null;
-  if (head.def.moment.kind !== "skillsTab") return head;
-  return waiting.find(stepsOfCharacter) ?? head;
+  switch (head.def.moment.kind) {
+    case "skillsTab":
+      return stepsOf("character", waiting) ?? head;
+    case "archetypeMet":
+      return (
+        stepsOf("headquarters", waiting) ??
+        OCCASIONS.find(
+          (each) =>
+            each.def.moment.kind === "archetypeMet" && waiting.includes(each),
+        ) ??
+        head
+      );
+    default:
+      return head;
+  }
 }
 
 function sameStanding(
@@ -456,7 +543,7 @@ export function createTutorialTracker(
   const begun = new Map<string, number>();
   let begins = 0;
   /** The occasions that went on at a restore: they begin again only once they have stopped. */
-  const spent = new Set<string>();
+  const spent = new Set(spentAtLoad(game.get()));
   /** The second places whose moment a pick began; they last while the editing holds such a pick. */
   const picked = new Set<string>();
   /** The occasions whose hint has stood on the screen and does not count as shown yet. */
@@ -509,14 +596,8 @@ export function createTutorialTracker(
   }
 
   function canStand(occasion: Occasion, state: GameState): boolean {
-    // The window and the steps of the first map run stand on the screen of that map run alone, and no hint
-    // stands on the screen of a map run that has ended, an editing opened there included.
-    const onRun = place !== null && place.screen.kind === "run";
-    const offRun =
-      occasion.def.moment.kind === "firstMapRun" && place !== null && !onRun;
     if (
-      offRun ||
-      (onRun && !mapRunGoesOn(state)) ||
+      !screenLets(occasion, place, state) ||
       !begun.has(occasion.key) ||
       due.has(occasion.id) ||
       state.hints.shown.includes(occasion.id)
@@ -577,10 +658,10 @@ export function createTutorialTracker(
     if (!state.hints.restored) return;
     for (const occasion of OCCASIONS) {
       const first = OCCASIONS.find(
-        (each) => each.id === occasion.id && !each.second,
+        (each) => each.id === occasion.id && each.at === "first",
       );
       const offered = secondPlaceOf(occasion.def)?.actions.includes(action);
-      if (occasion.second && offered && first && !lasts(first, state))
+      if (occasion.at === "second" && offered && first && !lasts(first, state))
         picked.add(occasion.key);
     }
   }
@@ -642,7 +723,7 @@ export function createTutorialTracker(
         if (place !== null) place = { ...place, broughtBack: true };
         for (const occasion of OCCASIONS)
           if (
-            ENTRY_MOMENTS.has(occasion.def.moment.kind) &&
+            SPENT_AT_RESTORE.has(occasion.def.moment.kind) &&
             begun.has(occasion.key)
           ) {
             // Its hint does not count for having stood before the hints came back.
@@ -661,7 +742,7 @@ export function createTutorialTracker(
       firstRun = false;
       for (const occasion of OCCASIONS)
         if (
-          !occasion.second &&
+          occasion.at === "first" &&
           RUN_MOMENTS.has(occasion.def.moment.kind) &&
           begun.has(occasion.key)
         )
@@ -671,7 +752,12 @@ export function createTutorialTracker(
     moved(screen, entering) {
       place =
         entering || place === null
-          ? { screen, began: screen, broughtBack: false }
+          ? {
+              screen,
+              began: screen,
+              known: game.get().understanding.archetypes,
+              broughtBack: false,
+            }
           : { ...place, screen };
       settle();
     },

@@ -29,6 +29,7 @@ const idle = () => createCharacter(withEdgeSolved(newGame()), "Ala").state;
 const running = () => send(idle(), SENT, 0).state;
 
 const DISCOVERED_NOTHING = {
+  archetypes: [],
   trees: [],
   actions: [],
   conditions: [],
