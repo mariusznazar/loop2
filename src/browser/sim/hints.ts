@@ -1,5 +1,16 @@
-import type { HintId, HintPath, HintStep } from "./data/hints.js";
+import {
+  HINTS,
+  type HintDef,
+  type HintId,
+  type HintPath,
+  type HintStep,
+} from "./data/hints.js";
 import type { GameState } from "./types.js";
+
+/** The windows that introduce the archetypes met on a map, in the order of the data (D-1019). */
+export const ARCHETYPE_WINDOWS: readonly HintId[] = (
+  Object.keys(HINTS) as HintId[]
+).filter((id) => (HINTS[id] as HintDef).moment.kind === "archetypeMet");
 
 /**
  * The state with the hint counted as shown: the hint comes once, after those already shown, and a

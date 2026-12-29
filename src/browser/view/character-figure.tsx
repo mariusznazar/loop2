@@ -2,7 +2,8 @@
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445, D-540, D-272, D-271, D-43):
  * the standing figure of `standing-figure.tsx` in what the tiles of the character's gear show, moving in its
  * standing frames, drawn at `CHARACTER_FIGURE_SCALE` times the size the picture band of Siedziba draws it,
- * in the box `CHARACTER_FIGURE` gives, with no clearing under it. Its size, box and factor come from the
+ * in the box `CHARACTER_FIGURE` gives, with no clearing under it; and the same figure in no gear at the top of
+ * the window that introduces its archetype (`archetype-picture.tsx`). Its size, box and factor come from the
  * game's data; the view names none, and each size is the picture's pixels times `PICTURE_PIXEL` times the
  * factor, written into the elements' styles.
  *
@@ -28,8 +29,8 @@ export function CharacterFigure({
   gear,
 }: {
   archetypeId: ArchetypeId;
-  /** What the tiles of the character's gear show. */
-  gear: Readonly<Gear>;
+  /** What the tiles of the character's gear show; null for the starting clothes and an empty hand. */
+  gear: Readonly<Gear> | null;
 }) {
   const { frameWidth, height } = standingStrip(archetypeId);
   return (

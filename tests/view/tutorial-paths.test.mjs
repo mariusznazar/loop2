@@ -410,7 +410,7 @@ test("a first map run left by a reload under its window, still paused at its fir
 // Catches a later map run, paused by the player at its first minute after the hints were brought back,
 // that a reload takes for the first map run and puts the window and the steps on.
 test("a later map run paused at once after the hints were brought back and left by a reload gets no window and no steps", async () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts"
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts"
   // decision: D-519 "After a reload of the page, the window and the steps of the first map run (D-482) stand on a map run that goes on only while it carries that mark"
   const shown = withShown(
     idle(),

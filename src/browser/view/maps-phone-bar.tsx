@@ -1,21 +1,24 @@
 /**
- * The bar of the phone on the page of a map (D-329, D-274, D-499): a block on `panel` with a line in `accent`
- * at its top, pinned to the bottom of the screen in the phone layout and standing on the page at all times
- * while the page stands, drawn after the card „Wyślij na wyprawę”. At its left stand the name of the picked
- * character and under it the name of the program its list shows, each breaking in its row; at its right
- * „Wejdź →” in the main look, as high as a plain button, which does what „Wejdź jako {imię} →” of the card
- * does. With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →”
- * inactive and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands
- * inactive too (D-287). The computer layout draws no bar: the stylesheet shows it below 1280 px alone. The bar
- * performs nothing itself: its click goes to the screen. The bar carries the mark of a zone a step of the tutorial
- * keeps clear (D-482). Nothing here runs when the module is imported.
+ * The bar of the phone on the page of a map (D-329, D-274, D-499): a block on `panel` with a line in `accent` at
+ * its top, pinned to the bottom of the screen in the phone layout and standing on the page at all times while the
+ * page stands, drawn after the card „Wyślij na wyprawę”. At its left stand the name of the picked character and
+ * under it the name of the program its list shows, then, in `warning`, how many of the program's rules the
+ * character will not carry out on the map (D-1020), where there are any, each breaking in its row; at its right
+ * „Wejdź →” in the main look, as high as a plain button, which does what „Wejdź jako {imię} →” of the card does.
+ * With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →” inactive
+ * and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands inactive too (D-287).
+ * The computer layout draws no bar: the stylesheet shows it below 1280 px alone. The bar performs nothing itself:
+ * its click goes to the screen. The bar carries the mark of a zone a step of the tutorial keeps clear (D-482).
+ * Nothing here runs when the module is imported.
  */
 import { rowProgram } from "../sim/programs.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
+import { unusableRules } from "../sim/unusable-rules.js";
 import { ReactButton } from "./controls/react-button.js";
 import { enterActive } from "./send-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { unusableNote } from "./unusable-rule-words.js";
 
 /** The text of the bar's button, which names no character: the bar's own name and program say whom it sends. */
 const BAR_ENTER_TEXT = "Wejdź →";
@@ -49,6 +52,10 @@ export function MapsPhoneBar({
       : state.team.characters.find((listed) => listed.id === picked);
   const program =
     character === undefined ? null : rowProgram(state, character.id);
+  const unusable =
+    character === undefined || program === null
+      ? null
+      : unusableRules(state.understanding, character, program.program, mapId);
   return (
     <div className="maps-phone-bar" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <div className="maps-phone-bar-info">
@@ -56,6 +63,11 @@ export function MapsPhoneBar({
           <>
             <span className="maps-phone-bar-name">{character.name}</span>
             <span className="maps-phone-bar-program">{program.name}</span>
+            {unusable === null ? null : (
+              <span className="maps-phone-bar-unusable">
+                {unusableNote(unusable)}
+              </span>
+            )}
           </>
         )}
       </div>

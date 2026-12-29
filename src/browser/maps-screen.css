@@ -558,7 +558,7 @@
  * „Wejdzie: …”, the line of the practice and the sentence of a waiting map run are `text-secondary` (D-329,
  * D-287); the clipped-plan line, the list of items that do not go in (D-188) and the sentence that the
  * character picked cannot make what the order asks for (D-327) are the `warning` lines `trip-warning`
- * draws.
+ * draws, and the rules of the program the character will not carry out (D-1020) stand in `warning` after them.
  */
 .card.send-card {
   display: flex;
@@ -613,6 +613,21 @@
 .send-card-run-note {
   margin: 0;
   color: var(--text-secondary);
+}
+
+/* The rules the picked character will not carry out: the sentence, then a line for each thing it cannot use. */
+.send-card-unusable {
+  color: var(--warning);
+  overflow-wrap: anywhere;
+}
+
+.send-card-unusable > p,
+.send-card-unusable > ul {
+  margin: 0;
+}
+
+.send-card-unusable > ul {
+  padding-inline-start: var(--space-l);
 }
 
 .send-card-tiles {
@@ -829,6 +844,12 @@
 
 .maps-phone-bar-program {
   color: var(--text-secondary);
+  font-size: var(--font-size-detail);
+}
+
+/* How many rules of the program the character will not carry out (D-1020), under its name at the same size. */
+.maps-phone-bar-unusable {
+  color: var(--warning);
   font-size: var(--font-size-detail);
 }
 

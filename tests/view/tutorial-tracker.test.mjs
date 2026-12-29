@@ -48,6 +48,7 @@ const program = (...rules) => ({
 });
 
 const DISCOVERED_NOTHING = {
+  archetypes: [],
   trees: [],
   actions: [],
   conditions: [],
@@ -424,7 +425,7 @@ test("brought back, the step of a discovery whose band still stands stands at on
 
 // Catches an entry that goes on at the bringing back taken for the next occurrence of its moment.
 test("brought back, the steps of a visit that goes on wait for the next visit, and those of a first map run that goes on for the next map run", async () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   const visited = {
     ...idle(),
     hints: { shown: ["headquartersSteps"], restored: false },
@@ -452,7 +453,7 @@ test("brought back, the steps of a visit that goes on wait for the next visit, a
 // Catches the step on the campfire at its second place before the hints are brought back, or while
 // the band that names the campfire still stands.
 test("the step on the campfire stands at a pick of crafting, lighting or feeding the campfire only once the hints are back and the band has passed", async () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   await onTracker(running(), async ({ store, hints }) => {
     hints.report({
       pickedAction: "craftCampfire",

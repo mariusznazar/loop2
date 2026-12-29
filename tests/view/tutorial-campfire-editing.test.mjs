@@ -217,7 +217,7 @@ async function pickAction(document, name, redraw) {
 // Catches the step on the campfire standing at the opening of an editing, or at a pick of another action, or not standing
 // at a pick of crafting the campfire once the hints are back.
 test("the step on the campfire stands at the row of the action at the pick of crafting the campfire, not at the opening of the editing", async () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   await onScreen(
     game({ kind: "explore" }),
     async ({ store, document, redraw }) => {
@@ -287,7 +287,7 @@ test("while the step on the campfire stands, the open pick of the action under i
 
 // Catches the step standing for an editing of a rule that holds the action already, or standing before the hints are back.
 test("an editing of a rule that holds crafting the campfire shows no step, and the step stands only at a pick, and not before the hints are back", async () => {
-  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
+  // decision: D-528 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
   await onScreen(
     game({ kind: "craftCampfire" }),
     async ({ document, redraw }) => {
