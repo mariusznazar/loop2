@@ -1,7 +1,49 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
+import { chestRefusal } from "../../dist/browser/sim/camp-pick.js";
+import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+
+/** A made-up list of two entries, as no dish of the data has one yet. */
+const TWO_ENTRIES = [
+  { item: "berry", count: 2 },
+  { item: "moss", count: 3 },
+];
+
+const store = (pieces, leaveAtLeast = {}) => ({
+  chest: { pieces },
+  leaveAtLeast,
+});
+
+test("the chest refuses a list of pieces by the first entry it lacks", () => {
+  assert.equal(
+    chestRefusal(store({ berry: 2, moss: 3 }), TWO_ENTRIES, 1),
+    null,
+  );
+  assert.deepEqual(chestRefusal(store({}), TWO_ENTRIES, 1), {
+    kind: "missing",
+    item: "berry",
+  });
+  assert.deepEqual(chestRefusal(store({ berry: 2 }), TWO_ENTRIES, 1), {
+    kind: "missing",
+    item: "moss",
+  });
+});
+
+test("an entry the player leaves in the chest is named before an earlier entry that is missing", () => {
+  assert.deepEqual(
+    chestRefusal(store({ berry: 1, moss: 3 }, { moss: 1 }), TWO_ENTRIES, 1),
+    { kind: "leave", item: "moss" },
+  );
+});
+
+test("the room of the chest counts the pieces of every entry that leaves it", () => {
+  // A full chest: the five pieces of the list leave it, so five made pieces fit and six do not.
+  const full = store({ berry: 2, moss: 3, stick: BALANCE.chestCapacity - 5 });
+  assert.equal(chestRefusal(full, TWO_ENTRIES, 5), null);
+  assert.deepEqual(chestRefusal(full, TWO_ENTRIES, 6), { kind: "full" });
+});
 
 test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and satiety slower by 50 % for 180 minutes", () => {
   // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower"
@@ -30,7 +72,7 @@ test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and 
       keeping: "counted",
       food: { satiety: 50, minutes: 5 },
       dish: {
-        of: { item: "berry", count: 3 },
+        of: [{ item: "berry", count: 3 }],
         slows: { need: "satiety", percent: 50, minutes: 180 },
         note: "zupa",
       },
@@ -67,7 +109,7 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
       keeping: "counted",
       food: { satiety: 10, minutes: 5 },
       dish: {
-        of: { item: "moss", count: 3 },
+        of: [{ item: "moss", count: 3 }],
         slows: { need: "cooling", percent: 25, minutes: 240 },
         note: "wywar",
       },

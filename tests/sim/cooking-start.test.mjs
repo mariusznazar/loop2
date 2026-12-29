@@ -92,26 +92,22 @@ test("„Ugotuj” and „Ugotuj w garnku” are foods' actions that take a dish
 
 test("„Ugotuj” takes three berries for the soup and three moss for the brew, one portion", () => {
   // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
-  assert.deepEqual(cookingPieces("cookDish", "berrySoup"), {
-    item: "berry",
-    count: 3,
-  });
-  assert.deepEqual(cookingPieces("cookDish", "mossBrew"), {
-    item: "moss",
-    count: 3,
-  });
+  assert.deepEqual(cookingPieces("cookDish", "berrySoup"), [
+    { item: "berry", count: 3 },
+  ]);
+  assert.deepEqual(cookingPieces("cookDish", "mossBrew"), [
+    { item: "moss", count: 3 },
+  ]);
 });
 
 test("„Ugotuj w garnku” takes three times the pieces of the bare cooking, nine of each dish's stuff", () => {
   // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
-  assert.deepEqual(cookingPieces("cookPot", "berrySoup"), {
-    item: "berry",
-    count: 9,
-  });
-  assert.deepEqual(cookingPieces("cookPot", "mossBrew"), {
-    item: "moss",
-    count: 9,
-  });
+  assert.deepEqual(cookingPieces("cookPot", "berrySoup"), [
+    { item: "berry", count: 9 },
+  ]);
+  assert.deepEqual(cookingPieces("cookPot", "mossBrew"), [
+    { item: "moss", count: 9 },
+  ]);
 });
 
 test("a cooking starts with a campfire burning on the character's tile and the pieces in the backpack", () => {

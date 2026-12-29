@@ -31,16 +31,19 @@ export function cooksDish(action: Action): action is CookingAction {
 }
 
 /**
- * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
- * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1026).
+ * The pieces a cooking of `dish` takes, in the order of its row: the row names the pieces of one portion,
+ * and the portions of the action multiply each of them, so the pot takes three times the price of the bare
+ * cooking (D-1026).
  */
 export function cookingPieces(
   kind: CookingAction["kind"],
   dish: ItemId,
-): { item: ItemId; count: number } {
-  const row = ITEMS[dish].dish!;
+): { item: ItemId; count: number }[] {
   const { portions } = ACTIONS[kind].cooks;
-  return { item: row.of.item, count: row.of.count * portions };
+  return ITEMS[dish].dish!.of.map(({ item, count }) => ({
+    item,
+    count: count * portions,
+  }));
 }
 
 /** The bought ranks of the cook that the map lets act, as a cooking reads them. */
@@ -78,10 +81,12 @@ export function cookingRefusal(
   const burning = (fire?.minutesLeft ?? 0) > 0;
   if (!burning && !servesOnEmbers(fire, cookingSkills(run)))
     return "tu nie płonie ognisko";
-  const need = cookingPieces(action.kind, action.item);
-  return holds(run.character.backpack, need)
+  const missing = cookingPieces(action.kind, action.item).find(
+    (need) => !holds(run.character.backpack, need),
+  );
+  return missing === undefined
     ? null
-    : lacking(run.character.backpack, need);
+    : lacking(run.character.backpack, missing);
 }
 
 /** The fire whose embers a cooking has just started on: they serve no other (D-1024). */
@@ -122,8 +127,8 @@ export function cookingLanded<T extends CookingLanding>(
   roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
 ): T | null {
   const { character } = state;
-  const need = cookingPieces(action.kind, action.item);
-  if (!holds(character.backpack, need)) return null;
+  const needs = cookingPieces(action.kind, action.item);
+  if (!needs.every((need) => holds(character.backpack, need))) return null;
   const { portions } = ACTIONS[action.kind].cooks;
   const chance = skillBonus(skills, "extraPortion");
   let made = portions;
@@ -133,13 +138,9 @@ export function cookingLanded<T extends CookingLanding>(
     cookingRandom = draw.state;
     if (draw.value < chance) made += 1;
   }
-  const taken = {
-    ...character,
-    backpack: {
-      ...character.backpack,
-      [need.item]: character.backpack[need.item] - need.count,
-    },
-  };
+  const backpack = { ...character.backpack };
+  for (const { item, count } of needs) backpack[item] -= count;
+  const taken = { ...character, backpack };
   const kept = Math.min(made, roomFor(taken));
   return {
     ...state,

@@ -71,7 +71,7 @@ function takenBy(action: CampAction, skills: Character["skills"]): ItemId[] {
       return ITEMS[action.item].recipe!.uses.map(({ item }) => item);
     case "cookDish":
     case "cookPot":
-      return [cookingPieces(action.kind, action.item).item];
+      return cookingPieces(action.kind, action.item).map(({ item }) => item);
     case "lightCampfire":
     case "flintCampfire":
     case "lanternCampfire": {

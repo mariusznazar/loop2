@@ -19,7 +19,7 @@ export const DISH_ROWS = {
     // Starting values, which a change of data tunes (D-1023, D-18).
     food: { satiety: 50, minutes: 5 },
     dish: {
-      of: { item: "berry", count: 3 },
+      of: [{ item: "berry", count: 3 }],
       slows: { need: "satiety", percent: 50, minutes: 180 },
       note: "zupa",
     },
@@ -38,7 +38,7 @@ export const DISH_ROWS = {
     // Starting values, which a change of data tunes (D-1023, D-18).
     food: { satiety: 10, minutes: 5 },
     dish: {
-      of: { item: "moss", count: 3 },
+      of: [{ item: "moss", count: 3 }],
       slows: { need: "cooling", percent: 25, minutes: 240 },
       note: "wywar",
     },

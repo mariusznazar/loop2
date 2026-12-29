@@ -100,8 +100,11 @@ export type ItemDef = {
    * one, so „Wytwórz” does not offer a dish (D-1025).
    */
   dish?: {
-    /** The pieces one cooking of a dish takes. */
-    of: { item: ItemId; count: number };
+    /**
+     * The pieces one cooking of one portion takes, at least one entry, in the order of the reasons for
+     * lacking them.
+     */
+    of: readonly { item: ItemId; count: number }[];
     /** What the dish slows, in percent, for the game minutes it works. */
     slows: { need: DishNeed; percent: number; minutes: number };
     /** The short word of the note that names the dish. */
@@ -358,7 +361,7 @@ type ItemRow = Omit<
   | "dish"
 > & {
   dish?: {
-    of: { item: string; count: number };
+    of: readonly { item: string; count: number }[];
     slows: { need: DishNeed; percent: number; minutes: number };
     note: string;
   };

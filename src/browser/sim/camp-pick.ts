@@ -163,7 +163,7 @@ type Lack = { kind: "leave" | "missing"; item: ItemId };
 
 /** Null where the camp may take `count` pieces and still leave what the player asked to leave. */
 export function lackOf(
-  store: CampStore,
+  store: Pick<CampStore, "chest" | "leaveAtLeast">,
   item: ItemId,
   count: number,
 ): Lack | null {
@@ -233,16 +233,8 @@ export function cookingMaterialsRefusal(
   action: CookingAction,
 ): Refusal {
   if (!cooksAt(character, action)) return "passed";
-  const need = cookingPieces(action.kind, action.item);
-  const lack = lackOf(store, need.item, need.count);
-  if (lack?.kind === "leave") return lack;
   const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
-  if (
-    pieceCount(store.chest.pieces) - need.count + portions >
-    BALANCE.chestCapacity
-  )
-    return { kind: "full" };
-  return lack;
+  return chestRefusal(store, cookingPieces(action.kind, action.item), portions);
 }
 
 /**
@@ -287,12 +279,24 @@ export function materialsRefusal(
 ): Refusal {
   if (camp.natureEnergy < natureEnergyCost(action, character.skills))
     return { kind: "energy" };
-  const { uses } = ITEMS[action.item].recipe!;
-  const lacks = uses.map((use) => lackOf(store, use.item, use.count));
+  return chestRefusal(store, ITEMS[action.item].recipe!.uses, 1);
+}
+
+/**
+ * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves, or take
+ * the `made` pieces once they left (D-1008). An entry the player leaves is named before the room, and the
+ * room before the first entry that is missing.
+ */
+export function chestRefusal(
+  store: Pick<CampStore, "chest" | "leaveAtLeast">,
+  pieces: readonly { item: ItemId; count: number }[],
+  made: number,
+): Refusal {
+  const lacks = pieces.map(({ item, count }) => lackOf(store, item, count));
   const left = lacks.find((lack) => lack?.kind === "leave");
   if (left) return left;
-  const used = uses.reduce((sum, use) => sum + use.count, 0);
-  if (pieceCount(store.chest.pieces) - used + 1 > BALANCE.chestCapacity)
+  const used = pieces.reduce((sum, { count }) => sum + count, 0);
+  if (pieceCount(store.chest.pieces) - used + made > BALANCE.chestCapacity)
     return { kind: "full" };
   return lacks.find((lack) => lack !== null) ?? null;
 }

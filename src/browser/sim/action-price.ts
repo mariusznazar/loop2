@@ -162,7 +162,7 @@ function priceOfKind(
     case "cookDish":
     case "cookPot":
       return {
-        pieces: target === undefined ? [] : [cookingPieces(kind, target)],
+        pieces: target === undefined ? [] : cookingPieces(kind, target),
       };
     case "lightFurnace":
     case "rekindleFurnace":
