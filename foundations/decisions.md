@@ -15050,7 +15050,7 @@ The results of the measurements of the balance instrument do not enter the repos
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: balance-instrument-file-writes. No invariant and no test checks that no result is committed, nor how a command other than `sweep`, `programs` and `progression` gives its result. An agent compares a change with that part:
+- **Verification:** invariants: balance-instrument-file-writes. No invariant and no test checks that no result is committed, how a command other than `sweep`, `programs` and `progression` gives its result, nor that a command other than `progression`, run as a program, writes no file but those its flags name. An agent compares a change with that part:
   - complies: any other command of the instrument that prints its result, or writes it to the path given in a flag
   - violates: a command of the instrument that writes a result to a fixed path in the repository; a file of results of a measurement committed beside the instrument
 - **Origin:** none
@@ -15103,7 +15103,7 @@ The modes `progression` and `check-map` of the balance instrument count by defau
 - **Scope:** balance-tools
 - **Based on:** node-worker-threads · node-os-available-parallelism · node-os-free-memory
 - **Relations:** none
-- **Verification:** invariants: balance-instrument-threads.
+- **Verification:** invariants: balance-instrument-threads. No invariant and no test checks that a mode counts on as many threads as its line names, nor that the free memory is read at the start of the command.
 - **Origin:** none
 
 *Rationale:* a full measurement of `progression` on one core took about 25 minutes and the check of one new map about 5, while tuning a map repeats them many times; the parts of both modes, a program measured on a map and a row of the map check, do not depend on one another, so they are counted side by side. Each thread holds its own copy of the game's data, so the default is bounded by the memory as well as by the processors: in the product's own measurement of 2026-12-05, whose record is not open to a reader of the repository, a small measurement of `progression` on Las, seeds 1 to 500, in worker threads of Node.js, took a peak of 319 MB of its process on one thread and 1036 MB on four, about 240 to 260 MB a thread, on a computer with 32 GB of memory, 11 GB of them free, and 20 logical processors, which is the parallelism Node.js estimated there; 300 MB a thread is that figure with a margin for deeper maps. The reserve of 4 GB is the free memory below which the harness of the agents on that computer stops processes. The free memory is read once, at the start, so a gate of tests started beside a measurement can still take the computer below the reserve, and a measurement beside the gate is given `--jobs` by hand. `--jobs` goes above the budget too, so that a measurement can be made on a set number of threads on a day of little free memory, and the warning catches a number typed wrongly, such as one that takes about 9 GB, without stopping it. The line of the threads shows why one measurement takes 2 minutes and another 8. Accepted with it: by default a measurement takes nearly the whole computer.
