@@ -43,6 +43,8 @@ export const MINUTES_BY_ACTION = {
   enchantWarmth: 0,
   chip: 0,
   split: 0,
+  cookDish: 0,
+  cookPot: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -71,11 +73,13 @@ export const SEEN = {
  * optional branch the game state has, a camp program and the two assignments of a character of version
  * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, the
  * camp of version 37, the lantern, its action and the stop for lack of nature energy of version 38 and
- * the counts of the iron pickaxe and the breastplate of version 39 included. Every change of the shape
- * raises the version (D-206).
+ * the counts of the iron pickaxe and the breastplate of version 39 included, and of version 40 the two
+ * dishes, the working dish of a map run and of the camp, the cooking's generators, the embers of the
+ * campfires and of the camp, and a program holding the cooking and „Działanie potrawy”. Every change of
+ * the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 39,
+  version: 40,
   game: {
     programs: [
       {
@@ -280,11 +284,21 @@ export const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "lanternCampfire" },
                 },
+                {
+                  id: 13,
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookDish", item: "berrySoup" },
+                },
+                {
+                  id: 14,
+                  condition: { kind: "always" },
+                  action: { kind: "cookPot", item: "mossBrew" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 13,
+          nextRuleId: 15,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -352,6 +366,7 @@ export const DOCUMENT = {
         "kicking",
         "dodging",
         "eating",
+        "cooking",
         "senseSpell",
         "renewSpell",
         "tending",
@@ -375,6 +390,8 @@ export const DOCUMENT = {
         "kick",
         "dodge",
         "feedCampfire",
+        "cookDish",
+        "cookPot",
         "tend",
         "craft",
         "equip",
@@ -398,6 +415,7 @@ export const DOCUMENT = {
         "natureEnergyBelow",
         "emptyPlace",
         "attackPossibleWithin",
+        "dishBelow",
       ],
       items: [
         "stick",
@@ -888,6 +906,8 @@ export const DOCUMENT = {
           furTunic: 0,
           hideShield: 0,
           breastplate: 0,
+          berrySoup: 0,
+          mossBrew: 0,
           stone: 1,
           rope: 1,
           club: 1,
@@ -944,7 +964,14 @@ export const DOCUMENT = {
       natureEnergy: 80.5,
       hasNatureEnergy: true,
       figure: { archetype: "craftsman", at: { q: 1, r: 1 } },
-      campfires: [{ at: { q: 1, r: 1 }, minutesLeft: 41 }],
+      campfires: [
+        {
+          at: { q: 1, r: 1 },
+          minutesLeft: 41,
+          emberMinutesLeft: 0,
+          embersUsed: false,
+        },
+      ],
       furnace: null,
       burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
@@ -1128,6 +1155,8 @@ export const DOCUMENT = {
             furTunic: 0,
             hideShield: 0,
             breastplate: 0,
+            berrySoup: 0,
+            mossBrew: 0,
             stone: 1,
             rope: 1,
             club: 1,
@@ -1407,6 +1436,8 @@ export const DOCUMENT = {
         enchantWarmth: 0,
         chip: 0,
         split: 0,
+        cookDish: 0,
+        cookPot: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1416,6 +1447,8 @@ export const DOCUMENT = {
       pieceRandom: 2718281828,
       flintRandom: 1618033988,
       extractionRandom: 3141592653,
+      cookingRandom: 1414213562,
+      dish: { item: "berrySoup", minutesLeft: 45 },
       wrap: { kind: "timed", minutesLeft: 40 },
       warmMeal: { minutesLeft: 37 },
       characterCompletedMap: false,
@@ -1717,6 +1750,8 @@ export const DOCUMENT = {
               furTunic: 0,
               hideShield: 0,
               breastplate: 0,
+              berrySoup: 0,
+              mossBrew: 0,
               bandage: 0,
               stone: 0,
               rope: 1,
@@ -1864,6 +1899,8 @@ export const DOCUMENT = {
                 furTunic: 0,
                 hideShield: 0,
                 breastplate: 0,
+                berrySoup: 0,
+                mossBrew: 0,
                 bandage: 0,
                 stone: 0,
                 rope: 1,
@@ -1910,6 +1947,8 @@ export const DOCUMENT = {
           pieceRandom: 44,
           flintRandom: 55,
           extractionRandom: 66,
+          cookingRandom: 77,
+          dish: { item: "mossBrew", minutesLeft: 30 },
           wrap: { kind: "lasting", blowsLeft: 2 },
           warmMeal: { minutesLeft: 12 },
         },
@@ -1949,6 +1988,8 @@ export const DOCUMENT = {
     hints: { shown: ["headquartersSteps", "pickAnimation"], restored: true },
     camp: {
       campfireMinutes: 95,
+      emberMinutesLeft: 0,
+      embersUsed: false,
       leaveAtLeast: { stick: 3 },
       characters: {
         1: {
@@ -1957,6 +1998,8 @@ export const DOCUMENT = {
           seed: 4294967295,
           pieceRandom: 7,
           flintRandom: 8,
+          cookingRandom: 9,
+          dish: { item: "berrySoup", minutesLeft: 60 },
           current: {
             action: { kind: "eat", item: "berry" },
             minutes: 5,
@@ -1970,6 +2013,8 @@ export const DOCUMENT = {
           seed: 1,
           pieceRandom: 2,
           flintRandom: 3,
+          cookingRandom: 10,
+          dish: null,
           current: null,
           stop: { kind: "hunger", cause: "noFood" },
         },
@@ -1979,6 +2024,8 @@ export const DOCUMENT = {
           seed: 4,
           pieceRandom: 5,
           flintRandom: 6,
+          cookingRandom: 11,
+          dish: null,
           current: null,
           stop: { kind: "fire", noEnergy: true },
         },
@@ -2014,7 +2061,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 39,
+  version: 40,
   game: {
     programs: [
       {
@@ -2365,6 +2412,8 @@ export const HEADQUARTERS = {
               furTunic: 0,
               hideShield: 0,
               breastplate: 0,
+              berrySoup: 0,
+              mossBrew: 0,
               bandage: 0,
               stone: 0,
               rope: 0,
@@ -2429,6 +2478,8 @@ export const HEADQUARTERS = {
           pieceRandom: 3000000000,
           flintRandom: 4000000000,
           extractionRandom: 3500000000,
+          cookingRandom: 2500000000,
+          dish: null,
           wrap: null,
           warmMeal: null,
         },
@@ -2446,6 +2497,8 @@ export const HEADQUARTERS = {
     hints: { shown: [], restored: false },
     camp: {
       campfireMinutes: 0,
+      emberMinutesLeft: 12,
+      embersUsed: true,
       leaveAtLeast: {},
       characters: {},
       report: [],

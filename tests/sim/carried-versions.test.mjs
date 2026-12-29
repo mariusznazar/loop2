@@ -1,4 +1,4 @@
-// The carried versions: one full document each of versions 24 to 38 carried into a new game,
+// The carried versions: one full document each of versions 24 to 39 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
@@ -43,6 +43,7 @@ import { DOCUMENT_OF_35 } from "./carried-document-35.mjs";
 import { DOCUMENT_OF_36 } from "./carried-document-36.mjs";
 import { DOCUMENT_OF_37 } from "./carried-document-37.mjs";
 import { DOCUMENT_OF_38 } from "./carried-document-38.mjs";
+import { DOCUMENT_OF_39 } from "./carried-document-39.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -252,6 +253,25 @@ test("the document of version 38 is carried with its camp, its lantern and nothi
   assert.equal(state.camp.campfireMinutes, 95);
   assert.deepEqual(state.camp.leaveAtLeast, { stick: 3 });
   assert.equal(state.team.chest.pieces.lantern, 2);
+});
+
+test("the document of version 39 is carried with its camp and nothing lost, its camp's embers and dish left at none, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_39)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_39);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.equal(state.camp.campfireMinutes, 95);
+  assert.deepEqual(state.camp.leaveAtLeast, { stick: 3 });
+  // The embers of the camp and the working dish of each character are passed over: version 39 holds none.
+  assert.equal(state.camp.emberMinutesLeft, 0);
+  assert.equal(state.camp.embersUsed, false);
+  for (const { id } of state.team.characters)
+    assert.equal(campCharacterOf(state, id).dish, null, `character ${id}`);
 });
 
 test("the sword, the furnace and its actions of a version 36 document stay after the carrying", () => {

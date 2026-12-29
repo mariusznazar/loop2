@@ -106,6 +106,7 @@ const REGISTER = {
     "attackPossibleWithin",
     "furnaceLeftBelow",
     "awayFromFurnace",
+    "dishBelow",
   ],
   connectives: ["all", "any"],
   gearPlaces: [

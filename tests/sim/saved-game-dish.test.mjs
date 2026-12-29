@@ -11,6 +11,7 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { DOCUMENT_OF_39 } from "./carried-document-39.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
@@ -236,7 +237,8 @@ test("a new map run starts with no dish and with a stream of cooking of its own"
 });
 
 test("a game of version 39 with the cook met holds the cooking, both dishes and the tree after the load", () => {
-  const document = structuredClone(DOCUMENT);
+  // invariant: saved-game-reader
+  const document = structuredClone(DOCUMENT_OF_39);
   assert.equal(document.version, 39, "precondition");
   const known = document.game.understanding;
   known.archetypes = [...known.archetypes, "cook"];
