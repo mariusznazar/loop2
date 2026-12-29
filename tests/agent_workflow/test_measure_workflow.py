@@ -1,5 +1,5 @@
 """The workflow that counts a measurement of the progression of the maps on GitHub, ordered by hand,
-`.github/workflows/measure-progression.yml` (D-1023).
+`.github/workflows/measure-progression.yml` (D-1030).
 
 No real run is possible here, so the file is read as text and the script of its step is run as the
 step runs it, with `npm` replaced by a stand-in that keeps the arguments it got and writes the
@@ -115,7 +115,7 @@ def git(*arguments):
 
 class MeasureProgressionWorkflow(unittest.TestCase):
     def test_it_starts_by_hand_alone_with_one_text_field_and_cancels_no_run(self):
-        # decision: D-1023 "The progression measurement of the balance instrument can be ordered by hand on GitHub"
+        # decision: D-1030 "The progression measurement of the balance instrument can be ordered by hand on GitHub"
         # Breaking it: add a trigger such as `push` or `pull_request`, or a group of concurrency
         # that cancels a running measurement.
         match = re.search(r"^on:\s*\n((?:[ \t]+.*\n?|\n)+)", code(), re.MULTILINE)
@@ -127,7 +127,7 @@ class MeasureProgressionWorkflow(unittest.TestCase):
         self.assertNotIn("concurrency", code())
 
     def test_one_linux_machine_counts_the_whole_measurement_within_six_hours(self):
-        # decision: D-1023 "One machine counts a whole measurement, and its result comes back as a file"
+        # decision: D-1030 "One machine counts a whole measurement, and its result comes back as a file"
         # Breaking it: divide the measurement between jobs or a matrix, or raise or drop the limit.
         jobs = code().split("\njobs:")[1]
         self.assertEqual(re.findall(r"(?m)^  (\w[\w-]*):\s*$", jobs), ["progression"])
@@ -136,7 +136,7 @@ class MeasureProgressionWorkflow(unittest.TestCase):
         self.assertRegex(jobs, r"(?m)^    timeout-minutes: 360\s*$")
 
     def test_the_folder_of_the_result_is_given_back_for_download(self):
-        # decision: D-1023 "One machine counts a whole measurement, and its result comes back as a file"
+        # decision: D-1030 "One machine counts a whole measurement, and its result comes back as a file"
         # Breaking it: drop the upload, or upload another folder than the step writes into.
         self.assertRegex(
             code(),
