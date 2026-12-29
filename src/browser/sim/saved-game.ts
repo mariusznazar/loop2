@@ -84,7 +84,10 @@ import type {
   Hex,
   KnowledgeSeen,
   LastCombat,
+  LoopStage,
   LoopStop,
+  LoopWait,
+  LoopWaited,
   MapRun,
   MinutesByAction,
   Pace,
@@ -121,7 +124,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 38;
+export const SAVED_GAME_VERSION = 39;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1783,41 +1786,84 @@ function characterKey(
 }
 
 /**
- * The earning loop of `characterId`: its program by the program check, and a `MapRun` of that
- * character that goes on, as the loop's map run does (D-241), and stands on a map it has completed
- * (D-490), since no earning loop's map run adds to those. Its completed map runs stay below the
- * number of the map run going on, and its streak and its record below those.
+ * The map run of the earning loop of `characterId`: a `MapRun` of that character that goes on, as the
+ * loop's map run does (D-241), and stands on a map it has completed (D-490), since no earning loop's
+ * map run adds to those.
  */
-function earningLoop(
+function loopRun(
   value: unknown,
   characterId: CharacterId,
   records: Records,
-): EarningLoop {
-  const read = fields(value, [
-    "program",
-    "run",
-    "runNumber",
-    "completed",
-    "inARow",
-    "loopRecord",
-    "practice",
-  ]);
-  const run = plainMapRun(fields(read.run, MAP_RUN_KEYS), records);
+): MapRun {
+  const run = plainMapRun(fields(value, MAP_RUN_KEYS), records);
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||
     !records.characters.get(characterId)!.completedMaps.includes(run.mapId)
   )
     refuse();
+  return run;
+}
+
+/**
+ * What an earning loop of `characterId` holds in place of a map run while it waits (D-179): a map
+ * that character has completed, as a map run of the loop stands on (D-490), the seed of the next map
+ * run and the real moment it waits from, any safe integer, as the save time is.
+ */
+function loopWait(
+  value: unknown,
+  characterId: CharacterId,
+  records: Records,
+): LoopWait {
+  const read = fields(value, ["mapId", "seed", "sinceMs"]);
+  const mapId = oneOf(read.mapId, MAPS);
+  if (!records.characters.get(characterId)!.completedMaps.includes(mapId))
+    refuse();
+  return { mapId, seed: uint32(read.seed), sinceMs: integer(read.sinceMs) };
+}
+
+/** The keys of an earning loop whose map run goes on; one that waits has `waiting` beside them. */
+const LOOP_KEYS = [
+  "program",
+  "run",
+  "runNumber",
+  "completed",
+  "inARow",
+  "loopRecord",
+  "practice",
+] as const;
+
+/**
+ * The earning loop of `characterId`: its program by the program check, and its map run going on or,
+ * with `run` null, the wait for its whole set, which only a program with that switch has (D-179).
+ * Its completed map runs stay below the number of the map run going on or waited for, and its streak
+ * and its record below those.
+ */
+function earningLoop(
+  value: unknown,
+  characterId: CharacterId,
+  records: Records,
+): EarningLoop {
+  const object = plainObject(value);
+  const waits = own(object, "run") === null;
+  const read = fields(
+    object,
+    waits ? [...LOOP_KEYS, "waiting" as const] : LOOP_KEYS,
+  );
+  const stage: LoopStage = waits
+    ? { run: null, waiting: loopWait(read.waiting, characterId, records) }
+    : { run: loopRun(read.run, characterId, records) };
   const runNumber = identity(read.runNumber);
   const completed = count(read.completed);
   if (completed >= runNumber) refuse();
   const inARow = count(read.inARow);
   const loopRecord = count(read.loopRecord);
   if (inARow > loopRecord || loopRecord > completed) refuse();
+  const content = program(read.program);
+  if (waits && !content.tripPlan.waitForAll) refuse();
   return {
-    program: program(read.program),
-    run,
+    program: content,
+    ...stage,
     runNumber,
     completed,
     inARow,
@@ -1874,17 +1920,39 @@ function loopStop(value: unknown, currentGeneration: number): LoopStop | null {
 }
 
 /**
+ * What a report line says of the waiting of its loop (D-246): minutes waited from 1 up to the line's
+ * `minutes`, two fields of one line that agree (D-213), and what was missing as a trip list, or null.
+ */
+function loopWaited(value: unknown, minutes: number): LoopWaited {
+  const read = fields(value, ["minutes", "missing"]);
+  const waited = identity(read.minutes);
+  if (waited > minutes) refuse();
+  return {
+    minutes: waited,
+    missing: read.missing === null ? null : tripList(read.missing),
+  };
+}
+
+/** The keys of a report line; one of a loop that waited has `waited` beside them. */
+const LINE_KEYS = [
+  "characterId",
+  "minutes",
+  "chest",
+  "resurrectionUsed",
+  "stop",
+] as const;
+
+/**
  * A line of the report: of a character of the team, a line that is open or stopped in a catch-up
  * holding a minute at least, as only a stop in the open game goes without one.
  */
 function reportLine(value: unknown, records: Records): AwayReportLine {
-  const read = fields(value, [
-    "characterId",
-    "minutes",
-    "chest",
-    "resurrectionUsed",
-    "stop",
-  ]);
+  const object = plainObject(value);
+  const hasWaited = Object.hasOwn(object, "waited");
+  const read = fields(
+    object,
+    hasWaited ? [...LINE_KEYS, "waited" as const] : LINE_KEYS,
+  );
   const characterId = identity(read.characterId);
   const character = records.characters.get(characterId);
   if (character === undefined) refuse();
@@ -1897,6 +1965,7 @@ function reportLine(value: unknown, records: Records): AwayReportLine {
     chest: chestChange(read.chest),
     resurrectionUsed: flag(read.resurrectionUsed),
     stop,
+    ...(hasWaited && { waited: loopWaited(read.waited, minutes) }),
   };
 }
 
@@ -2188,11 +2257,12 @@ function game(value: unknown): GameState {
   const manual = run ? [run.character.id] : [];
   const loops = earningLoops(read.loops, records, manual);
   const looping = Object.keys(loops).map(Number);
-  // The slots the player changed are marked against an earning loop's map run going on (D-460).
+  // The slots the player changed are marked against an earning loop's map run going on (D-460), so a
+  // loop that waits has none.
   if (
     theTeam.characters.some(
       (character) =>
-        character.changedSlots.length > 0 && !looping.includes(character.id),
+        character.changedSlots.length > 0 && loops[character.id]?.run == null,
     )
   )
     refuse();

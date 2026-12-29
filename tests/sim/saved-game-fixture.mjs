@@ -70,11 +70,12 @@ export const SEEN = {
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has, a camp program and the two assignments of a character of version
  * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, the
- * camp of version 37 and the lantern, its action and the stop for lack of nature energy of version 38
- * included. Every change of the shape raises the version (D-206).
+ * camp of version 37, the lantern, its action and the stop for lack of nature energy of version 38, and
+ * the switch „Czekaj na komplet” and a report line of a loop that waited of version 39 included. Every
+ * change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 38,
+  version: 39,
   game: {
     programs: [
       {
@@ -204,6 +205,7 @@ export const DOCUMENT = {
               { item: "stick", count: 12 },
               { gone: "tłuk", count: 1 },
             ],
+            waitForAll: true,
           },
         },
         contentRevision: 4,
@@ -1933,6 +1935,7 @@ export const DOCUMENT = {
         chest: { stick: 7, berry: -2, bandage: 2 },
         resurrectionUsed: true,
         stop: null,
+        waited: { minutes: 1, missing: [{ item: "rope", count: 2 }] },
       },
     ],
     saveTimeMs: 1760000000000,
@@ -2005,7 +2008,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 38,
+  version: 39,
   game: {
     programs: [
       {

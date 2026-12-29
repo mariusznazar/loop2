@@ -1,10 +1,11 @@
-// The carried versions: one full document each of versions 24 to 37 carried into a new game,
+// The carried versions: one full document each of versions 24 to 38 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
 // versions 30 to 36 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
-// `carried-document-35.mjs`, `carried-document-36.mjs` and `carried-document-37.mjs`.
+// `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs` and
+// `carried-document-38.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -41,6 +42,7 @@ import { DOCUMENT_OF_34 } from "./carried-document-34.mjs";
 import { DOCUMENT_OF_35 } from "./carried-document-35.mjs";
 import { DOCUMENT_OF_36 } from "./carried-document-36.mjs";
 import { DOCUMENT_OF_37 } from "./carried-document-37.mjs";
+import { DOCUMENT_OF_38 } from "./carried-document-38.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -237,6 +239,22 @@ test("the document of version 37 is carried with its camp and nothing lost, no l
   );
 });
 
+test("the document of version 38 is carried with nothing lost and every program with „Wchodź z tym, co jest”, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_38)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_38);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.ok(state.programs.length > 0, "precondition: programs carried");
+  for (const { name, program } of state.programs)
+    assert.equal(program.tripPlan.waitForAll, undefined, name);
+});
+
 test("the sword, the furnace and its actions of a version 36 document stay after the carrying", () => {
   // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
   const document = edited(DOCUMENT_OF_36, (game) => {
@@ -338,6 +356,7 @@ const ROPES = {
   35: 4,
   36: 4,
   37: 4,
+  38: 4,
 };
 
 /** The powers of the two enchanted clubs of a document from version 30 on (D-791); no older one has any. */
@@ -354,6 +373,7 @@ const ENCHANTED = {
   35: POWERS,
   36: POWERS,
   37: POWERS,
+  38: POWERS,
 };
 
 /**
@@ -388,6 +408,7 @@ for (const older of [
   DOCUMENT_OF_35,
   DOCUMENT_OF_36,
   DOCUMENT_OF_37,
+  DOCUMENT_OF_38,
 ]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
@@ -446,9 +467,16 @@ for (const older of [
       { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
       { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
       { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+      // The lanterns of the documents from version 38 on, which first held one.
+      ...(older.version >= 38
+        ? [{ kind: "lantern", numbers: { minutes: 340 }, wear: 25 }]
+        : []),
       { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
       { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0, ...runClub },
       { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
+      ...(older.version >= 38
+        ? [{ kind: "lantern", numbers: { minutes: 300 }, wear: 17 }]
+        : []),
     ]);
     assert.equal(state.team.chest.pieces.club, 3);
     assert.equal(state.team.chest.pieces.stoneHatchet, 1);
@@ -771,6 +799,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_35,
       DOCUMENT_OF_36,
       DOCUMENT_OF_37,
+      DOCUMENT_OF_38,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
