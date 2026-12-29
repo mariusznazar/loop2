@@ -25,6 +25,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | File | Status | Decision |
 | --- | --- | --- |
 | `src/browser/sim/action-targets.ts` | copy | — |
+| `src/browser/sim/activity-start.ts` | copy | — |
 | `src/browser/sim/attack-cooldown.ts` | copy | — |
 | `src/browser/sim/body.ts` | copy | — |
 | `src/browser/sim/branch-actions.ts` | copy | — |
@@ -100,6 +101,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/tutorial.ts` | copy | — |
 | `src/browser/sim/types.ts` | copy | — |
 | `src/browser/sim/understanding.ts` | copy | — |
+| `src/browser/sim/walk-targets.ts` | copy | — |
 | `src/browser/sim/wear.ts` | copy | — |
 | `src/browser/sim/world.ts` | copy | — |
 | `src/browser/sim/worn.ts` | copy | — |
