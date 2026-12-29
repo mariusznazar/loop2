@@ -237,7 +237,9 @@ test("the names Plecak, Wyposażenie and Rysunek mapy stand in text-label at the
       assert.equal(declared(name, "color"), "var(--text-label)");
       assert.equal(declared(name, "font-size"), "var(--font-size-label)");
       assert.equal(declared(name, "border-left"), null, "no belt");
-      assert.equal(declared(name, "margin-bottom"), "var(--space-xs)");
+      // The name of the drawing shares its row with „Powiększ”, so the row holds the step under it.
+      const row = name.closest(".world-map-heading") ?? name;
+      assert.equal(declared(row, "margin-bottom"), "var(--space-xs)");
     }
     assert.equal(declared(names[1], "margin-top"), "var(--space-m)");
   });

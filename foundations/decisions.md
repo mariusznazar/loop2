@@ -13782,6 +13782,30 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* the note alone, with no condition — a rule to eat the brew when the previous one stopped working cannot be written; for the words and the place of the line, what was weighed is unknown.
 
+### D-1100 — How does the player see the drawing of the game map larger?
+
+In the computer layout (D-396) a small button „Powiększ”, at the right of the heading „Rysunek mapy” on the screen of a map run and under it where it has no room beside, opens a window in the middle of the screen with that heading, the drawing of the same map large and the line of a tile under it, in the look of the window „Autorzy grafiki”. The map run goes on at its pace, and the drawing and the line in the window follow it and share one marked tile with the small drawing and the table of revealed tiles, hovered and tapped as D-19 gives. The drawing is as large as the window lets it be, no side of the window has a fixed length, and at a page area of 1280 × 720 px the heading, the whole drawing and the line stand in it with no scroll, on a map of 6 × 6 tiles too.
+
+The window closes by „✕”, by Escape, by a second press of „Powiększ” and by a click outside it, which acts where it lands, and it closes too when the player leaves the screen of the map run, when the layout turns to the phone one and in the moment the end-of-run window (D-368) opens, while a discovery that stops the map run leaves it open. Only „Powiększ” opens it again, after the end-of-run window has closed too, and a closed window leaves no mark of the tile the cursor stood on in it.
+
+In the phone layout there is no button and no window: the drawing of the map takes the width of its card in its proportions, no higher than stands whole on the screen with the line of a tile under the bar of the tabs that sticks to its top.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-19 · derives from D-311 · derives from D-396 · derives from D-368
+- **Verification:** No invariant and no test checks the place and the look of the button and of the window,
+  the sizes of the window and of the drawings in both layouts, the pace of the map run with the window
+  open, or that a discovery leaves it open. An agent compares a change with that part:
+  - complies: at a page area of 1280 × 720 px the window of a map of 6 × 6 tiles showing the whole drawing
+    and the line of the tile under the cursor with nothing to scroll, and at a page area 360 px wide the
+    drawing as wide as the content of its card
+  - violates: the window pausing the map run; the drawing in the window kept at its own size or at a fixed
+    one; on a phone held upright a drawing so high that the line of a tapped tile is off the screen
+- **Origin:** none
+
+*Rationale:* the drawing stands in a narrow column of the computer layout, where the icons of a larger map are small, and a window leaves the backpack and the gear their room. The window takes the middle of the screen as „Autorzy grafiki” does, and a click outside it acts where it lands, as at the other blocks over the screen. A discovery leaves it open, since discoveries are frequent in a new game and the map would go while the player looks at it, while the end of the map run closes it, so that the window of the end is seen. The height of the phone drawing leaves room for the line of a tile, so that the numbers of a tapped tile need no scroll. Accepted with it: the window covers the scene and part of the program; „Pauza” or a change of the pace closes it, being a click outside; after a discovery the time stands while the window may cover part of the bar with „Wznów”.
+*Rejected:* the button widening the drawing in its place — the backpack and the gear have less room; the window over the left column, with the whole program in sight — a new kind of place of a window, which the game has not, and less room for the map; the window closing only by „✕”, Escape or the button — an exception from the rule of the look and a new option of the shared block; a magnifier alone on the button — the magnifier means search today, so it would mean two things; a new icon of enlarging — the human has to pick it and the task would wait; on a phone the same window as a sheet from the bottom — one more touch for icons about 1 px larger, and a scroll of the page closes a sheet; the phone drawing left as it was — empty room at its sides on the smaller maps; the height limit on the drawing alone — a scroll to see the numbers of a tapped tile; both the end and a discovery closing the window — the map goes while it is looked at, and discoveries are frequent in a new game; neither closing it, the window of the end waiting under the map — the player may not notice that the character died.
+
 ## Chronicle
 
 What the chronicle of a map run holds, how its entries read, and how the player filters it.

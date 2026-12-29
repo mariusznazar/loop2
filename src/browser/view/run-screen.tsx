@@ -48,6 +48,8 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  createRef,
+  type Ref,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -63,6 +65,7 @@ import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { countedName } from "./counted-name.js";
 import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
+import type { MapCardHandle } from "./map-card.js";
 import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
 import {
@@ -184,6 +187,11 @@ export type RunScreen = {
   focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
   focusWindow(): void;
+  /**
+   * The player leaves the screen: the window of the large map closes, which the screen, hidden and
+   * kept, would leave standing over the page (D-1100).
+   */
+  leave(): void;
   /** Ends the screen's tree, so the listener of the layout leaves the window; the page calls it as the game is taken down. */
   dispose(): void;
 };
@@ -242,6 +250,8 @@ type RunScreenViewProps = {
   pageLayout: PageLayoutStore;
   /** The scene of the page, whose host the screen tells whether the end-of-run window covers it. */
   scene: RunScreenScene;
+  /** Where the card of the drawing of the map takes the word that the player has left the screen. */
+  mapCard: Ref<MapCardHandle>;
 };
 
 /**
@@ -266,6 +276,7 @@ function RunScreenView({
   onShowRule,
   pageLayout,
   scene,
+  mapCard,
 }: RunScreenViewProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -394,6 +405,9 @@ function RunScreenView({
             onHover={setHovered}
             onTap={setTapped}
             hidden={covering || hiddenUnless("backpack")}
+            phone={phone}
+            covered={covering}
+            mapCard={mapCard}
           />
         )}
         <section className={areaClass("run-tabs")} hidden={covering}>
@@ -509,6 +523,8 @@ export function createRunScreen(
     else controls.effectEnded();
   });
 
+  const mapCard = createRef<MapCardHandle>();
+
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
     beingDrawn = true;
     try {
@@ -525,6 +541,7 @@ export function createRunScreen(
             onShowRule={onShowRule}
             pageLayout={layout}
             scene={scene}
+            mapCard={mapCard}
           />,
         );
       });
@@ -556,6 +573,10 @@ export function createRunScreen(
       element.querySelector<HTMLElement>(".end-question button")?.focus();
     },
     focusHeaderButton,
+    leave(): void {
+      // The screen stays in the page, hidden, and the window of the large map stands over the page.
+      flushSync(() => mapCard.current?.close());
+    },
     focusWindow(): void {
       const opened = element.querySelector<HTMLElement>(".end-window");
       if (opened === null) return;
