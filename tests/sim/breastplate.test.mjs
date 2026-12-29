@@ -202,6 +202,7 @@ test("a fight that leaves the breastplate whole and one that breaks a shield giv
 });
 
 test("a breastplate takes 10 percent of the cooling, added to the other clothing up to the cap of 70", () => {
+  // decision: D-58 "The insulation of the breastplate (D-1021), which is no clothing, adds to theirs under the same cap."
   const legs = (insulation) => ({
     kind: "fiberLeggings",
     numbers: { insulation, minutes: 600 },
@@ -214,6 +215,7 @@ test("a breastplate takes 10 percent of the cooling, added to the other clothing
 });
 
 test("the minutes of a map run slow the cooling under a breastplate and take no blow from it", () => {
+  // decision: D-71 "The breastplate (D-1021) wears by blows alone and bears no minute in that step."
   // decision: D-1021 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
   // Las cools a bare body by 0.024 a minute, of which the breastplate takes a tenth.
   let run = wearing({ torso: breastplate() });

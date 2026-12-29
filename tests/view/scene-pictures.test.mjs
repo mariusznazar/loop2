@@ -8,7 +8,7 @@ import {
 
 // The common set of D-552's pictures, written out: the creatures, the
 // props, both flames, the furnace, the dust, the animals' poses and the pictures of the spells, the signs, the
-// weapons and the pickaxe.
+// weapons and the pickaxes.
 const COMMON = [
   "wolf-idle",
   "wolf-run",
@@ -253,7 +253,8 @@ test("plays of described movements add every archetype's parts, those of every l
   );
 });
 
-test("plays of sheets alone add the frames of every layer, the weapons and the pickaxe, and no part and no other thing", () => {
+test("plays of sheets alone add the frames of every layer, the weapons and the pickaxes, and no part and no other thing", () => {
+  // decision: D-711 "The iron pickaxe (D-953) counts with the pickaxe here."
   // decision: D-711 "The part drawings and the pictures of the held things other than the weapons and the pickaxe are among the pictures the scene loads (D-552) only while the game's data play a described movement; the pictures of the weapons and of the pickaxe are among them together with the layers of the figure."
   const files = filesOf({ gather: { movements: "stand" } });
   assert.deepEqual(files.sort(), [...COMMON, ...LAYER_FRAMES].sort());

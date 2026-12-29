@@ -67,6 +67,7 @@ test("the price of „Odłup” and „Rozłup” names the tool in the main han
 });
 
 test("„Naostrz” gives the iron pickaxe 20 uses back for a stone, with the branch „Ostrzenie”", () => {
+  // decision: D-561 "The iron pickaxe is sharpened as the pickaxe is (D-953)"
   const run = holding(iron(30), { stone: 1 });
   const after = sharpened(run.character, "ironPickaxe");
   assert.deepEqual(after.gearPieces.mainHand, iron(10));

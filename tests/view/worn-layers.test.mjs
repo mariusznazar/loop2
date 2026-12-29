@@ -69,6 +69,7 @@ for (const [what, [gear, expected]] of Object.entries(HIDING))
   });
 
 test("a worn breastplate takes the place of the starting clothes of the torso on each character", () => {
+  // decision: D-540 "The figure wears the breastplate (D-1021) as it wears the rest of its gear"
   // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
   for (const [archetype, who] of [
     ["elementalMage", "mage"],

@@ -42,6 +42,7 @@ const lieOf = (layers, id) => {
 
 // Catches an iron pickaxe laid with the pose every weapon shares where the pickaxe has one of its own.
 test("the iron pickaxe lies as the pickaxe does, save in the ready frames that give it a pose of its own", () => {
+  // decision: D-540 "The figure wears the breastplate (D-1021) as it wears the rest of its gear, and the iron pickaxe (D-953) is in its hand as the pickaxe is."
   // decision: D-540 "A weapon is in the hand that strikes in every movement that leaves that hand free, as the game's data say of each movement, and is not seen while that hand gathers, works or holds another thing."
   assert.equal(THINGS.ironPickaxe?.picture.file, "held-iron-pickaxe.png");
   // Columns of the ready sheets where the pickaxe's pose would lay the iron one over the face.

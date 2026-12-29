@@ -164,6 +164,7 @@ test("each of the two is made only at a burning furnace, in 40 minutes", () => {
 });
 
 test("a lighting reveals both, also to a character who lit a furnace before and holds the sword", () => {
+  // decision: D-998 "It brings the iron pickaxe, „żelazny kilof”, and the breastplate too"
   const understanding = { ...newUnderstanding(), items: ["furnace", "sword"] };
   const cold = at({ minutesLeft: 0 });
   const burning = at({ minutesLeft: 60 });
@@ -172,6 +173,8 @@ test("a lighting reveals both, also to a character who lit a furnace before and 
 });
 
 test("a piece of each is drawn in its blows or uses alone, and the armour's protection is fixed", () => {
+  // decision: D-469 "The iron pickaxe, „żelazny kilof” (D-953), is a tool kept piece by piece as the pickaxe is"
+  // decision: D-469 "The breastplate (D-1021) is kept piece by piece too"
   // decision: D-1021 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
   const skilled = { furnaceWork: { practice: 100000, ranks: {} } };
   const elsewhere = { clothingCrafting: { practice: 100000, ranks: {} } };

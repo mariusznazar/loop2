@@ -2246,6 +2246,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
       ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
+      // decision: D-479 "The making of the iron pickaxe and of the breastplate (D-1021) grows that skill alone too."
       [
         "Praca przy piecu",
         [

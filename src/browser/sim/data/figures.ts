@@ -78,7 +78,10 @@ export type HeldThing = {
   straight: ThingCell;
   /** Points half way between down and forward, or shows the other state. */
   slanted: ThingCell;
-  /** The thing whose own poses this one takes where it has none, as one drawn alike does. */
+  /**
+   * The thing whose own poses this one takes where it has none, and in whose place it is drawn where a
+   * movement holds that thing, as one drawn alike is.
+   */
   posedAs?: ThingId;
 };
 
