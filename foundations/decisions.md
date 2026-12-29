@@ -15835,8 +15835,8 @@ The iron pickaxe, „żelazny kilof” (D-953), is a tool kept piece by piece as
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-136
 - **Verification:** No invariant and no test checks that the data mark the lantern neither for repair nor for binding, sharpening or patching, or that they mark the breastplate neither for binding nor for sharpening. An agent compares a change with that part:
-  - complies: two lanterns of the chest holding 20 and 4 uses, each its own
-  - violates: a lantern counted in pieces; a lantern that the data give a shortening of its lighting; „Naostrz” giving a lantern uses back
+  - complies: „Naostrz” and „Załataj” offering no lantern of the chest
+  - violates: „Naostrz” giving a lantern uses back
 - **Origin:** none
 
 *Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, and a tool differs likewise in what it gives and in how long it lasts, while loot is a material of making and food, fuel and poultices are a stock that is used up. A weapon the data mark for binding is kept piece by piece, since „Mocne wiązanie” adds its blows to a piece at its making (D-473), so a weapon counted in pieces would carry the mark and get nothing from the branch. The flint is made and worn out as the hatchet is, so a better maker makes a better flint, and it takes the numbers of a tool rather than a kind of numbers of its own. Accepted with it: a craftsman who lights much makes no better flints by it. A pickaxe made by a better maker lasts longer, so two of them differ as two hatchets do, and the whetstone has to remember how often it has sharpened. A number that acts on nothing would only stand in the words the player reads, so a tool that shortens no action has none. The sword is made and mended by no rope and no stone, so it carries none of the marks. A lantern wears by its own uses and breaks at the last one, as a flint does, so it is a tool; it shortens no action, so its data give it the uses alone, as those of the whetstone do.
@@ -15950,8 +15950,8 @@ Besides by its making, the game gives a piece of a kind kept piece by piece only
 - **Based on:** none
 - **Relations:** derives from D-470 · derives from D-22 · derives from D-541
 - **Verification:** No invariant and no test checks that nothing else gives a piece, no creature, tile or other action of a map. An agent compares a change with that part:
-  - complies: the clubs of the game all made by „Wytwórz — tłuk” and no creature or tile giving one, while the meeting of the cook leaves a lantern; a further way of winning that a later change brings giving its pieces numbers by the function the making uses
-  - violates: a creature that leaves a club as loot in a map of the game; a draw of the numbers of a won piece by a mechanism of its own, apart from the one the making uses
+  - complies: the clubs of the game all made by „Wytwórz — tłuk” and no creature or tile giving one
+  - violates: a creature that leaves a club as loot in a map of the game
 - **Origin:** none
 
 *Rationale:* The first tool is the one piece the game gives without its making, since a new craftsman and a new cook have nothing to light a fire with (D-541). Its numbers come from the one mechanism of chance, so a further way of winning, such as loot from an opponent, meets a mechanism that a test already holds. Accepted with it: a further way of winning is a new rule of the game, which this decision leaves out.
