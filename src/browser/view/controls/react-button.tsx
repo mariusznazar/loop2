@@ -343,6 +343,8 @@ type ReactTextButtonProps = ReactButtonCommon & {
   variant?: ReactButtonVariant;
   /** The counter of a tab, under its name. */
   counter?: TabCounter;
+  /** The id of the element that describes the button for a reader of the screen; left out, none does. */
+  describedBy?: string;
   cell?: undefined;
   tile?: undefined;
   ownTouchField?: undefined;
@@ -578,6 +580,7 @@ export function ReactButton(props: ReactButtonProps) {
       aria-label={
         props.kind === "tile" && "icon" in props.tile ? props.tile.name : label
       }
+      aria-describedby={"describedBy" in props ? props.describedBy : undefined}
       aria-expanded={expanded}
       aria-controls={controls}
       aria-pressed={selected === undefined ? undefined : selected}

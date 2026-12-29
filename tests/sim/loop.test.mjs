@@ -243,7 +243,7 @@ const ala = (state) => state.team.characters[0];
 
 test("the first map run of an earning loop goes on the program of its row, from the seed a send takes, and the earning loop holds the content of the program and nothing of its copy", () => {
   // decision: D-22 "The first map run of an earning loop, with none before it, takes a new seed, as a send of a character does"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
   const state = game(withTrip(EMPTY, [], []));
   const result = startLoop(state, FOREST, T0);
@@ -303,7 +303,7 @@ test("starting an earning loop makes its program the map program of the characte
 });
 
 test("an earning loop starts beside a manual map run of another character, which it leaves as it stands", () => {
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   const sent = send(game(), { mapId: "forest", characterId: 2 }, T0).state;
   const result = startLoop(sent, FOREST, T0);
   assert.notEqual(result.state, sent);
@@ -352,7 +352,7 @@ test("without a program number an earning loop takes the map program assigned to
 test("a start the map, the character or the program does not allow returns the very state", () => {
   // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
   // decision: D-239 "The completion that lets a character run an earning loop on a map (D-490) does not certify that the chosen program survives every seed."
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
   const state = game();
   const refused = [
@@ -536,7 +536,7 @@ test("an action a manual map run discovers meanwhile enters the earning loop's n
 // nothing the player does to the program reaches it, the next map runs of the earning loop included.
 test("editing or deleting the program after the start leaves the earning loop on the content it took, in every later map run", () => {
   // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character enters a map with the map program assigned to it (D-170), and a manual map run or an earning loop carries out a copy taken at its start"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   let state = game(programFromRules(rule(ALWAYS, EXPLORE)));
   state = {
     ...state,
@@ -732,7 +732,7 @@ test("a completion deposits the bring list's clipped loot, counts the map run, a
   // decision: D-22 "A restart of a map run keeps its seed, any other map run outside an earning loop takes a new seed, and each map run of an earning loop takes its seed from a draw of the map run before it"
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   const program = withTrip(
     EMPTY,
     [entry("stick", 3)],
@@ -906,7 +906,7 @@ test("a death at the very moment a use returns uses that use, and a millisecond 
 test("a death is settled once: the state the end leaves holds no end, a further end changes nothing, and a load of it settles nothing", () => {
   // decision: D-221 "A load refuses a saved game state that holds a death unsettled"
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on: the function that reaches its end deals with that end at once"
+  // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on or the earning loop waits for the things of its list „Zabierz” (D-179): the function that reaches its end deals with that end at once"
   const passed = advanceLoopRun(dyingNext(looping()), 1, 1).state;
   const settled = endLoopRun(passed, 1, T0);
   assert.equal(settled.state.loops[1].run.death, null);
@@ -1009,7 +1009,7 @@ test("stopping an earning loop whose map run ended in death pays only the earnin
 // the map run, its backpack, the earning loop and the chest as they were.
 test("taking the practice pays what the earning loop and its map run going on gathered, empties both and changes nothing else", () => {
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   const program = withTrip(EMPTY, [], [entry("stick", 3)]);
   let state = holding(looping(program, { berry: 1 }), {
     smallItemGathering: 40,
@@ -1057,7 +1057,7 @@ test("taking the practice pays what the earning loop and its map run going on ga
 // taken in the middle of, nor at the stop after it.
 test("practice taken is paid once: the completion of the map run it was taken in adds only what came after, and so does the stop", () => {
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   let state = holding(oneShort(looping(), {}, { smallItemGathering: 9 }), {
     smallItemGathering: 40,
   });
@@ -1265,7 +1265,7 @@ test("the states of an earning loop through a death, its settling and the next m
 
 test("an earning loop beside a manual map run of another character loads back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   const sent = send(game(), { mapId: "forest", characterId: 2 }, T0).state;
   const state = advanceMinutes(
     advanceLoopRun(startLoop(sent, FOREST, T0 + 1).state, 1, 30).state,

@@ -227,8 +227,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       !mapRunEnded(state.run) &&
       result.state.run !== null &&
       mapRunEnded(result.state.run);
-    const loopEnded = result.events.some(
-      (event) => event.kind === "loopRunEnded",
+    const loopMoved = result.events.some(
+      ({ kind }) => kind === "loopRunEnded" || kind === "loopSetOff",
     );
     state = result.state;
     // Before the screens draw, so that a „Restart” ends the hints' moments of the run it stopped.
@@ -236,8 +236,9 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       hints.runStopped();
     options.onTaken({ result, before, copyAct, endedRun });
     // A game minute that ends the map run in a death or a completion, and a result in which an
-    // earning loop's map run ended, however many, is one moment of saving (D-207), the camp's too.
-    if (endedRun || loopEnded || campDue) saver.moment();
+    // earning loop's map run ended or a waiting one set off, however many, is one moment of saving
+    // (D-207), the camp's too.
+    if (endedRun || loopMoved || campDue) saver.moment();
     return true;
   }
 
@@ -271,7 +272,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       return state;
     },
     moment: () => clock.saveTime(),
-    // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, ends and hiding.
+    // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, at the end of a
+    // map run, when a waiting one sets off and at a hidden page.
     runPasses: () =>
       state.run !== null && !mapRunEnded(state.run) && !state.paused,
     state,

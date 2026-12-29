@@ -103,7 +103,7 @@ export function knowsCampAction(understanding: Understanding): boolean {
 /**
  * The content of a new camp program: the rule group „Grupa 1” under „Zawsze” with the ready rule of
  * the data where the player has discovered its condition, its action and its item, and empty where not.
- * It has no trip plan, so its lists stay empty.
+ * It has no trip plan, so its lists stay empty and it has no switch.
  */
 export function newCampProgram({
   actions,
@@ -138,13 +138,14 @@ function conditionFitsCamp(condition: JoinedCondition): boolean {
 
 /**
  * Whether the whole of `program` may stand in a camp program: its conditions and actions from the
- * closed lists of the camp or gone from the data, and its trip plan empty.
+ * closed lists of the camp or gone from the data, and its trip plan empty, without the switch.
  */
 export function fitsCamp(program: Program): boolean {
-  const { take, bring } = program.tripPlan;
+  const { take, bring, waitForAll } = program.tripPlan;
   return (
     take.length === 0 &&
     bring.length === 0 &&
+    waitForAll === undefined &&
     program.groups.every(
       (group) =>
         conditionFitsCamp(group.condition) &&

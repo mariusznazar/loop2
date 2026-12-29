@@ -50,3 +50,10 @@ export function listWithoutHoles(value: unknown): unknown[] | undefined {
   }
   return items;
 }
+
+/** The own keys of a plain object that are text; no key of any other value. */
+export function textKeys(value: unknown): string[] {
+  return isPlainObject(value)
+    ? Reflect.ownKeys(value).filter((key) => typeof key === "string")
+    : [];
+}

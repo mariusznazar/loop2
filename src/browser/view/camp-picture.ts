@@ -1,6 +1,7 @@
 import { CAMP, SCENE_FIRE } from "../sim/data/scene.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import type { CharacterId, Gear, GameState } from "../sim/types.js";
+import { inCamp } from "./character-status.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneSprite } from "./scene-sprite.js";
 
@@ -51,15 +52,6 @@ export function campCapacity(): number {
 }
 
 /**
- * Whether the character is at the camp: it is neither the character of the manual map run, going,
- * paused or ended and waiting for „Restart” or „Zakończ”, nor a character in an earning loop. A
- * character whose earning loop was stopped has no entry in the earning loops and is at the camp.
- */
-function atCamp(state: GameState, id: CharacterId): boolean {
-  return state.run?.character.id !== id && state.loops[id] === undefined;
-}
-
-/**
  * The picture band of the state: the characters at the camp in the order of creation (D-54), at most
  * `campCapacity()`, each in its gear, or in its starting clothes where the caller asks for them (D-540).
  */
@@ -68,7 +60,7 @@ export function campDrawing(
   { startingClothes = false }: { startingClothes?: boolean } = {},
 ): CampDrawing {
   const members = state.team.characters
-    .filter((character) => atCamp(state, character.id))
+    .filter((character) => inCamp(state, character.id))
     .slice(0, campCapacity())
     .map((character) => ({
       id: character.id,

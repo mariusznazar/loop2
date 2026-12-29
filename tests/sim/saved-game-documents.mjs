@@ -138,6 +138,13 @@ export const DOCUMENTS = {
     completed,
   ),
   "headquarters with a loop": HEADQUARTERS,
+  "headquarters with a loop that waits": changed(HEADQUARTERS, (game) => {
+    const loop = game.loops[1];
+    loop.program.tripPlan.waitForAll = true;
+    loop.run = null;
+    loop.waiting = { mapId: "forest", seed: 77, sinceMs: 1_760_000_000_000 };
+    game.team.characters[0].changedSlots = [];
+  }),
   "headquarters with no outing": changed(HEADQUARTERS, (game) => {
     game.loops = {};
     game.team.characters[0].changedSlots = [];

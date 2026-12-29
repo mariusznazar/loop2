@@ -204,6 +204,7 @@ wymagałby zmiany D-213.
 | `src/browser/sim/carried-team.ts` | `saved-game-reader`. |
 | `src/browser/sim/carried-programs.ts` | `saved-game-reader`. |
 | `src/browser/sim/carried-outings.ts` | `saved-game-reader`. |
+| `src/browser/sim/carried-closing.ts` | `saved-game-reader`. |
 | `src/browser/sim/carried-trees.ts` | `saved-game-reader`. |
 | `src/browser/sim/carried-numbers.ts` | `saved-game-reader`. |
 | `src/browser/sim/closed-outings.ts` | `saved-game-reader`. |

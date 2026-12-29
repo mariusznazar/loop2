@@ -158,6 +158,30 @@ test("the line of a character that takes no pick names its state cut down to the
   ]);
 });
 
+// Catches a waiting loop read as one with a map run on the dimmed tile.
+test("the line of a character whose loop waits says so after the map", () => {
+  // decision: D-505 "Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop: „Przejście: {mapa}” while the manual map run of its character goes on or waits in a pause, „Przejście: {mapa} · postać zginęła” or „Przejście: {mapa} · mapa rozwiązana” once that map run has ended and waits for „Restart” or „Zakończ”, and „Pętla: {mapa}” while the character is in an earning loop, with „ · czeka na komplet” after it while that earning loop waits"
+  const state = teamOf("Ala");
+  const ala = idOf(state, 0);
+  const waiting = {
+    ...state,
+    loops: {
+      [ala]: {
+        runNumber: 1,
+        completed: 0,
+        run: null,
+        waiting: { mapId: "forest" },
+      },
+    },
+  };
+  assert.deepEqual(tileLine(waiting, ala, NOW), [
+    {
+      text: "Pętla: Las · czeka na komplet · wskrzeszenia 3 z 3",
+      role: "text-disabled",
+    },
+  ]);
+});
+
 test("the main button names the picked character, and reads „Wejdź →” with none", () => {
   // decision: D-287 "„{imię}” in „Wejdź jako {imię} →” is the name of the character picked in the card."
   const state = teamOf("Ala", "Bo");
@@ -171,12 +195,16 @@ test("the main button is active with a picked character and no manual map run, a
   const state = teamOf("Ala", "Bo");
   const [ala, bo] = [idOf(state, 0), idOf(state, 1)];
   const run = running(state, ala);
-  assert.equal(enterActive(state, ala), true);
-  assert.equal(enterActive(state, null), false);
-  assert.equal(enterActive(run, bo), false);
-  assert.equal(enterActive(setPaused(run, true).state, bo), false);
-  assert.equal(enterActive(dead(run), bo), false);
-  assert.equal(enterActive(completed(run), bo), false);
+  assert.equal(enterActive(state, ala, null), true);
+  assert.equal(
+    enterActive(state, ala, "Brakuje do kompletu: jagoda 1."),
+    false,
+  );
+  assert.equal(enterActive(state, null, null), false);
+  assert.equal(enterActive(run, bo, null), false);
+  assert.equal(enterActive(setPaused(run, true).state, bo, null), false);
+  assert.equal(enterActive(dead(run), bo, null), false);
+  assert.equal(enterActive(completed(run), bo, null), false);
 });
 
 test("the sentence of a waiting or ended run stands under the main button whether a character is picked or not, and names the run's map and its character", () => {

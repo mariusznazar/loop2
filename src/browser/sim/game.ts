@@ -20,6 +20,7 @@ import {
 import { requireSafeMoment } from "./safe-moment.js";
 import { newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
+import { waitsForWholeSet } from "./waiting-loop.js";
 import { newWear } from "./wear.js";
 import { drawLayout } from "./layout.js";
 import {
@@ -75,7 +76,9 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  RunCharacter,
   RunRecord,
+  Team,
   Understanding,
 } from "./types.js";
 import type { Traits } from "./data/traits.js";
@@ -397,7 +400,8 @@ export function createCharacter(
  * the last seed and real time. That program becomes the character's map program and the last entered
  * one, and the character's entry of `stoppedLoops` is cleared. Throws while a map run
  * is in progress, so one map run goes on at a time, for a character in an earning loop, and on a
- * number that is no map program's of the list.
+ * number that is no map program's of the list. Where the program waits for its whole set and the chest
+ * is short of it, returns the very state it got, with no event (D-179).
  */
 export function send(
   state: GameState,
@@ -425,6 +429,8 @@ export function send(
       : mapProgramById(state.programs, programId);
   if (!chosen)
     throw new Error(`send: no map program ${String(programId)} on the list`);
+  if (waitsForWholeSet(chosen.program, state.team.chest, sent, mapId))
+    return { state, events: [] };
   const seed = mixSeed(state.lastSeed, realMs);
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
@@ -450,17 +456,43 @@ export function send(
 }
 
 /**
+ * What a restart of the map run `run` of `state` starts from: the team as the map run stops, and the
+ * holder of the backpack it measures a whole set at (D-179), the run's traits with the gear the
+ * character then holds; no holder where the team does not list the character.
+ */
+export function teamAndHolderAtRestart(
+  state: GameState,
+  run: GameMapRun,
+): { team: Team; holder: Pick<RunCharacter, "traits" | "gear"> | undefined } {
+  const team = teamAtRunStop(state);
+  const character = team.characters.find(
+    (listed) => listed.id === run.character.id,
+  );
+  return {
+    team,
+    holder: character && {
+      traits: run.character.traits,
+      gear: character.gear,
+    },
+  };
+}
+
+/**
  * Ends the map run and starts a new one of the same map, character, traits and seed, carrying out
  * the copy record of the run it replaces as it is, unsaved changes included, with every count from
  * zero. A run ended before its completion and a death gives its gear to the character first, and
  * the new run starts with the character's gear (D-183). The new run takes the skills of the run it
  * replaces, and the repertoire with them; after a death that took everything, the skills the team's
- * character was left with, since the death's loss stands in the team and not in the run.
+ * character was left with, since the death's loss stands in the team and not in the run. Where the copy's
+ * program waits for its whole set and the chest as it stands, the map run's things not in it, is short
+ * of it, returns the very state it got, with no event (D-179).
  */
 export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
   const lost = run.deathSettlement?.kind === "progressLost";
-  const team = teamAtRunStop(state);
+  const { team, holder } = teamAndHolderAtRestart(state, run);
+  if (waitsForWholeSet(run.copy.program, state.team.chest, holder!, run.mapId))
+    return { state, events: [] };
   const started = startRun(
     // With no map run standing, the start reads the character's skills from the team.
     lost ? { ...state, team, run: null } : { ...state, team },

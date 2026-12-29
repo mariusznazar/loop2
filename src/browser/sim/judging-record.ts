@@ -22,7 +22,8 @@ export type JudgingIds = {
  * What the game shows of a remembered judging beside the list „Program” (D-440): the seeds solved of
  * the twelve, whether it is all twelve, whether the chest holds less of an item than the judging took
  * (the note on the stock stands) and whether the badge stands, which it does for all twelve alone and
- * only while no item is short.
+ * only while no item is short. No item counts as short for a program with „Czekaj na komplet”, whose
+ * earning loop does not start without what the judging took.
  */
 export type JudgingMark = {
   solved: number;
@@ -131,12 +132,13 @@ export function recordOfJudging(
 function markOfHeld(
   held: Pick<JudgingRecord, "results" | "equipment">,
   chest: Chest,
+  waitsForAll: boolean,
 ): JudgingMark {
   const solved = held.results.filter((kind) => kind === "solved").length;
   const allSolved = solved === BALANCE.judgingSeeds.length;
-  const stockShort = held.equipment.some(
-    ({ item, count }) => (chest.pieces[item] ?? 0) < count,
-  );
+  const stockShort =
+    !waitsForAll &&
+    held.equipment.some(({ item, count }) => (chest.pieces[item] ?? 0) < count);
   return { solved, allSolved, stockShort, badge: allSolved && !stockShort };
 }
 
@@ -147,7 +149,7 @@ function markOfHeld(
  * program of the triple is on the list at the content revision the record holds with a content of the
  * fingerprint the record holds, and the record's results number the data's seeds of a judging. Where
  * the chest holds less of an item than the record took the note on the stock stands and the badge goes
- * out; with more the mark stands as it was.
+ * out; with more the mark stands as it was. A program with „Czekaj na komplet” reads no stock.
  */
 export function markOfRecord(
   state: GameState,
@@ -168,5 +170,9 @@ export function markOfRecord(
     contentFingerprint(saved.program) !== record.contentFingerprint
   )
     return null;
-  return markOfHeld(record, state.team.chest);
+  return markOfHeld(
+    record,
+    state.team.chest,
+    saved.program.tripPlan.waitForAll === true,
+  );
 }

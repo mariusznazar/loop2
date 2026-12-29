@@ -18,7 +18,7 @@ import { FormFigure, Forced, reason, Section } from "./sample-parts.js";
 const SAMPLE_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
 const SAMPLE_NOTE = "Przykładowa nota o celu.";
 
-/** The made-up menu: an action that may be picked and one that stands off. */
+/** The made-up menu: an action that may be picked and one that stands off and says why. */
 const SAMPLE_ITEMS: readonly MoreMenuItem[] = [
   { kind: "action", key: "up", text: "W górę", onPick: () => {} },
   {
@@ -26,6 +26,7 @@ const SAMPLE_ITEMS: readonly MoreMenuItem[] = [
     key: "down",
     text: "W dół",
     disabled: true,
+    reason: "Przykładowy powód, dla którego akcja jest wyłączona.",
     onPick: () => {},
   },
 ];

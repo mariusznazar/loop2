@@ -555,7 +555,8 @@
  * under it, the row of the practice and the judging and its result. The tile is the shared pick cell in the
  * look of a tile (styles.css, `.pick-tile`); the line under its name is `text-secondary`, `danger` for a
  * resurrection at zero uses (D-217), and a tile that takes no pick is dimmed there by its roles (D-505).
- * „Wejdzie: …”, the line of the practice and the sentence of a waiting map run are `text-secondary` (D-329,
+ * „Wejdzie: …”, what is missing of a whole set under the main button (D-1022), the line of the practice, the
+ * sentence that a loop starts with waiting (D-243) and that of a waiting map run are `text-secondary` (D-329,
  * D-287); the clipped-plan line, the list of items that do not go in (D-188) and the sentence that the
  * character picked cannot make what the order asks for (D-327) are the `warning` lines `trip-warning`
  * draws, and the rules of the program the character will not carry out (D-1020) stand in `warning` after them.
@@ -610,9 +611,17 @@
 .send-card-empty,
 .send-card-enters,
 .send-card-practice,
-.send-card-run-note {
+.send-card-run-note,
+.send-card-missing,
+.send-card-loop-waits {
   margin: 0;
   color: var(--text-secondary);
+}
+
+/* What is missing of the whole set, directly under the main button it describes (D-1022). */
+.send-card-missing {
+  margin-top: var(--space-xs);
+  overflow-wrap: anywhere;
 }
 
 /* The rules the picked character will not carry out: the sentence, then a line for each thing it cannot use. */
@@ -719,7 +728,8 @@
 
 /*
  * „Puść w pętlę” in the row of the buttons, at a character that completed the map itself (D-490, D-243): the
- * sentence of an empty list „Wynieś” beside it in `warning` (D-326) and, after its judging left a seed unsolved,
+ * sentence of an empty list „Wynieś” beside it in `warning` (D-326), while the whole set is short the sentence
+ * that the loop starts with waiting (D-243), and, after its judging left a seed unsolved,
  * the sentence about the seeds over it in `warning` (D-39), where the button reads „Puść mimo to” and stays the
  * action of a section (D-274).
  */
@@ -763,7 +773,8 @@
  * note that the chest holds less than the judging took is `warning`, as the other warnings of the page
  * are. The result under the buttons of the card has its heading in `text-strong`, each row in the role of its
  * result — solved `positive`, a death `danger`, a seed left undecided `warning` — and the sentence that
- * the judging costs nothing in `text-secondary`. The button is the action of a section (D-274) and takes
+ * the judging costs nothing in `text-secondary`, as are the words under it of a judging made with the whole
+ * set (D-1022). The button is the action of a section (D-274) and takes
  * its look, waiting included, from styles.css.
  */
 .maps-who-mark {
@@ -808,7 +819,8 @@
   color: var(--warning);
 }
 
-.judging-note {
+.judging-note,
+.judging-whole {
   margin: 0;
   color: var(--text-secondary);
 }
@@ -842,7 +854,9 @@
   color: var(--text-strong);
 }
 
-.maps-phone-bar-program {
+/* The name of the program and, under it, what is missing of its whole set, a line of its own (D-1022). */
+.maps-phone-bar-program,
+.maps-phone-bar-missing {
   color: var(--text-secondary);
   font-size: var(--font-size-detail);
 }

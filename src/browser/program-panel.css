@@ -139,7 +139,8 @@
 /*
  * The trip plan of a program in React: the row that folds it, of the class `collapser-row`
  * (styles.css), which holds the collapser, the heading of the section and, while folded, the line of
- * icons, going under them where the panel is narrow; and the lists under the row. The section lies in
+ * icons and the words of a plan that waits, going under them where the panel is narrow; and, under the
+ * row, the switch of the plan and the lists. The section lies in
  * the program's block, so it takes the heading of a section and no card of its own (D-499). The lists
  * take the look of the rows above (`trip-list`, `trip-entry`), and „Zabierz” and „Wynieś” are group
  * headings (styles.css). An icon takes the colour of the text beside it (D-43), so none is set here.
@@ -179,8 +180,14 @@
   gap: var(--space-2xs);
 }
 
-.trip-plan-line + .trip-plan-list {
-  margin-top: var(--space-s);
+.trip-plan-waiting {
+  color: var(--text-secondary);
+}
+
+/* A line of its own between the row and the lists; `display: flex` takes it out of a line of text. */
+.trip-plan > .joined-switch {
+  display: flex;
+  margin-block: var(--space-s);
 }
 
 .trip-plan-list {

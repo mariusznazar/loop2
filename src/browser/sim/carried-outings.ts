@@ -1,8 +1,8 @@
 // The reader of the outings of an old saved document (D-546): the manual map run and the earning loops
 // that carrying or a reset closes, read as far as their data allow. Each outing gives whose it is, the
 // gear and wear on its character, its backpack with its pieces, and for a manual run how it
-// ended; a loop gives the practice waiting in it and of its run going on; the manual run gives its copy
-// of the program with the base. A character the team no longer lists gives its gear as a pile and no
+// ended; a loop gives the practice waiting in it and of its run going on, and whether it has a map run
+// at all; the manual run gives its copy of the program with the base. A character the team no longer lists gives its gear as a pile and no
 // practice. It throws for no value of a document.
 import { addedUpTo } from "./carried-numbers.js";
 import { gearSlots } from "./character.js";
@@ -64,6 +64,8 @@ export type CarriedRun = {
 /** An earning loop as the closing reads it: the practice waiting in it and in its run going on. */
 export type CarriedLoop = {
   characterId: CharacterId | null;
+  /** The loop holds no map run, as while it waits for its set (D-179), so it has nothing to give back. */
+  noRun: boolean;
   practice: Partial<Record<SkillId, number>>;
   /** The names of the skills gone from the data whose practice waits here, and is lost (D-563). */
   goneSkills: string[];
@@ -363,6 +365,7 @@ function loopOf(
   return {
     loop: {
       characterId: outing.characterId,
+      noRun: run === null,
       practice: listed ? summedPractice(waiting.practice, ofRun.practice) : {},
       goneSkills: listed ? [...waiting.goneSkills, ...ofRun.goneSkills] : [],
       holding: outing.holding,

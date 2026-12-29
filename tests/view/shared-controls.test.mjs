@@ -102,6 +102,25 @@ test("a button with an accessible name carries it as aria-label and keeps its vi
   });
 });
 
+test("a button given the id of what describes it carries it as aria-describedby", async () => {
+  await withPage(async ({ document }) => {
+    const button = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: BUTTON_TEXT,
+          describedBy: "why",
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(button), {
+      type: "button",
+      class: "button",
+      "aria-describedby": "why",
+    });
+  });
+});
+
 test("a submit button is of the type submit, and a button given no submit is never", async () => {
   await withPage(async ({ document }) => {
     const submit = drawnElement(
@@ -5450,6 +5469,34 @@ test("the button ⋯ takes the name the screen gives it, and an action given dis
     assert.ok(moreBlockOf(container), "and leaves the menu open");
     await press(down);
     assert.deepEqual(picks, ["down"]);
+  });
+});
+
+// Breaks: a reason drawn apart from its action, or not tied to its button for a reader of the screen.
+test("an action that says why it stands off has the reason in the line right after it, which describes its button", async () => {
+  await withPage(async ({ document }) => {
+    const items = [
+      {
+        kind: "action",
+        key: "restart",
+        text: "Restart",
+        disabled: true,
+        reason: "Czegoś brakuje.",
+        onPick: () => {},
+      },
+    ];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items }),
+    );
+    await press(moreButtonOf(container));
+    const [action, reason] = moreBlockOf(container).children;
+    assert.equal(reason.textContent, "Czegoś brakuje.");
+    assert.equal(
+      reason.getAttribute("class"),
+      "more-menu-line more-menu-reason",
+    );
+    assert.equal(action.getAttribute("aria-describedby"), reason.id);
   });
 });
 

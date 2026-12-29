@@ -196,10 +196,15 @@ export type RuleGroup = {
 
 export type TripEntry = { item: ItemId; count: number };
 
-/** Priority runs from the first row down; each list names an item at most once. */
+/**
+ * Priority runs from the first row down; each list names an item at most once. `waitForAll` stands
+ * for „Czekaj na komplet” (D-179); a plan without it means „Wchodź z tym, co jest”, so a program
+ * that waits for nothing keeps one shape and one content fingerprint.
+ */
 export type TripPlan = {
   take: (TripEntry | GoneEntry)[];
   bring: (TripEntry | GoneEntry)[];
+  waitForAll?: true;
 };
 
 export type Program = {
@@ -723,29 +728,46 @@ export type SeedResult =
  * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of
  * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
  * height of the character's backpack (D-64), the map's list of items that do not go in (D-187) and
- * its entry cap, none of which leaves the chest), and for each seed the most health its runs took from the map's creature in one fight
- * (D-440), 0 where no fight resolved.
+ * its entry cap, none of which leaves the chest), `wholeTake` where the program waits for the whole
+ * set (D-179) and so the chest cut nothing, and for each seed the most health its runs took from the map's
+ * creature in one fight (D-440), 0 where no fight resolved.
  */
 export type Judging = {
   results: SeedResult[];
   equipment: TripEntry[];
   creatureDamage: number[];
+  wholeTake: boolean;
 };
+
+/**
+ * What an earning loop holds in place of a map run while it waits for the whole set of its program
+ * (D-179): what the next map run starts by, and since when it waits.
+ */
+export type LoopWait = {
+  mapId: MapId;
+  /** The seed of the next map run, a uint32, drawn as if that map run had started at once. */
+  seed: number;
+  /** The real moment from which the loop waits. */
+  sinceMs: number;
+};
+
+/** Where an earning loop stands: its map run going on, or the wait before its next one. */
+export type LoopStage = { run: MapRun } | { run: null; waiting: LoopWait };
 
 /**
  * An earning loop of one character (D-241): the content of the program taken at its start, a plain
  * map run, which always goes on, since the function that reaches its end deals with that end at
- * once, the number of that map run from 1, the map runs completed, and the practice gathered from
- * them since the player last took it with „Odbierz” (D-189), which empties it together with the
- * practice of the map run going on, so what the loop and that run hold is exactly what waits to be
- * paid. Each map run binds its lists anew from `program`, so the loop keeps no copy of a manual map
- * run and no link to the player's programs. It also counts the map runs completed in a row with no
- * death between them (`inARow`), which a death that does not stop the loop sets back to 0, and the
- * largest such number (`loopRecord`); `inARow` is never above `loopRecord`.
+ * once, or in its place the wait for the next one, the number from 1 of that map run or of the one
+ * waited for, the map runs completed, and the practice gathered from them since the player last took it
+ * with „Odbierz” (D-189), which empties it together with the practice of the map run going on, so what the
+ * loop and that run hold is exactly what waits to be paid. Each map run binds its lists anew from
+ * `program`, so the loop keeps no copy of a manual map run and no link to the player's programs. It also
+ * counts the map runs completed in a row with no death between them (`inARow`), which a death that does not
+ * stop the loop sets back to 0, and the largest such number (`loopRecord`); `inARow` is never above
+ * `loopRecord`.
  */
-export type EarningLoop = {
+export type EarningLoop = LoopStage & {
   program: Program;
-  run: MapRun;
   runNumber: number;
   completed: number;
   inARow: number;
@@ -758,6 +780,13 @@ export type EarningLoop = {
  * and whether it stopped in a catch-up (`away`) or in the open game.
  */
 export type LoopStop = { generation: number; away: boolean };
+
+/**
+ * What a line of the report says of the waiting of its earning loop (D-246): the game minutes waited,
+ * from 1, and what the whole set lacked when the absence ended, null where the loop did not wait
+ * then. Nothing is missing where the loop waited only for the character's action to end.
+ */
+export type LoopWaited = { minutes: number; missing: TripEntry[] | null };
 
 /**
  * A line of the report on earning loops (D-246): what one earning loop of one character did. It
@@ -774,6 +803,8 @@ export type AwayReportLine = {
   resurrectionUsed: boolean;
   /** Null while the line is open. */
   stop: LoopStop | null;
+  /** Only in the line of a loop that waited in an absence. */
+  waited?: LoopWaited;
 };
 
 /** Tells the characters of the team apart; two characters may share a name. */
@@ -800,7 +831,7 @@ export type Character = {
   gearPieces: GearPieces;
   /**
    * The slots the player changed on the screen Postać since the start of the map run going on of the
-   * character's earning loop, each once (D-460); none at a character with no earning loop.
+   * character's earning loop, each once (D-460); none at a character in no such map run.
    */
   changedSlots: GearSlot[];
   /** The acts of the player on the screen Postać that erase the character's judgings, from 0; it never goes down (D-463). */

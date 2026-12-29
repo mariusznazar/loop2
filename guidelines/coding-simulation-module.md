@@ -34,6 +34,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/camp-pick.ts` | copy | — |
 | `src/browser/sim/camp-programs.ts` | copy | — |
 | `src/browser/sim/camp-state.ts` | copy | — |
+| `src/browser/sim/carried-closing.ts` | copy | — |
 | `src/browser/sim/carried-numbers.ts` | copy | — |
 | `src/browser/sim/carried-outings.ts` | copy | — |
 | `src/browser/sim/carried-programs.ts` | copy | — |
@@ -69,6 +70,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/knowledge-seen.ts` | copy | — |
 | `src/browser/sim/landing.ts` | copy | — |
 | `src/browser/sim/layout.ts` | copy | — |
+| `src/browser/sim/loop-state.ts` | copy | — |
 | `src/browser/sim/loop.ts` | do not copy | — |
 | `src/browser/sim/loot.ts` | copy | — |
 | `src/browser/sim/made-here.ts` | copy | — |
@@ -101,6 +103,8 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/types.ts` | copy | — |
 | `src/browser/sim/understanding.ts` | copy | — |
 | `src/browser/sim/unusable-rules.ts` | copy | — |
+| `src/browser/sim/waited-things.ts` | copy | — |
+| `src/browser/sim/waiting-loop.ts` | copy | — |
 | `src/browser/sim/wear.ts` | copy | — |
 | `src/browser/sim/world.ts` | copy | — |
 | `src/browser/sim/worn.ts` | copy | — |

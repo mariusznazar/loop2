@@ -12,11 +12,13 @@ import {
   send,
   setPace,
   setPaused,
+  setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
+import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   withEdgeSolved,
   completedByAll,
@@ -289,6 +291,51 @@ test("a catch-up whose result ended the map runs of two earning loops is one mom
         .length,
       2,
       "precondition: two map runs of earning loops ended",
+    );
+    assert.equal(sent.length, 1);
+  });
+});
+
+/**
+ * Ala in an earning loop in Las that waits for a stick, by a program with „Czekaj na komplet”, the
+ * stick in the chest since: a game built from this save sets her off in its first minute.
+ */
+function aboutToSetOff() {
+  const withProgram = setProgram(newGame(), {
+    ...programFromRules(),
+    tripPlan: {
+      take: [{ item: "stick", count: 1 }],
+      bring: [],
+      waitForAll: true,
+    },
+  }).state;
+  const made = completedByAll({
+    ...createCharacter(withProgram, "Ala").state,
+    solvedMaps: ["forest"],
+  });
+  const started = startLoop(
+    made,
+    { mapId: "forest", characterId: 1, programId: made.programs[0].id },
+    5,
+  ).state;
+  assert.equal(started.loops[1].run, null, "precondition: the loop waits");
+  return {
+    ...started,
+    team: { ...started.team, chest: { pieces: { stick: 1 } } },
+  };
+}
+
+// Catches a setting off saved only at the end of the map run it starts.
+test("a catch-up in which an earning loop set off after waiting is a moment of saving", async () => {
+  // decision: D-207 "It saves too right after a reading of the clock or a catch-up in which an earning loop set off after waiting for the things of its list „Zabierz” (D-179), with one save for that result."
+  const state = withSaveTime(aboutToSetOff(), CLOCK_MS - 60_000);
+  await onStore(state, async ({ store, sent, taken }) => {
+    store.catchUp();
+    await turns();
+    assert.deepEqual(
+      taken[0].result.events,
+      [{ kind: "loopSetOff", characterId: 1 }],
+      "precondition: the loop set off and ended no map run",
     );
     assert.equal(sent.length, 1);
   });

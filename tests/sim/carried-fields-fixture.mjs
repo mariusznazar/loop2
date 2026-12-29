@@ -299,6 +299,7 @@ export const SKIPPED = [
       ".groups.*.rules.*.action.resource",
       ".groups.*.rules.*.action.gone",
       ".tripPlan",
+      ".tripPlan.waitForAll",
       ...["take", "bring"].flatMap((list) =>
         ["", ".*", ".*.item", ".*.count", ".*.gone"].map(
           (part) => `.tripPlan.${list}${part}`,

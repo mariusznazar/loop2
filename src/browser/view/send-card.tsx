@@ -2,13 +2,15 @@
  * The card „Wyślij na wyprawę” of the page of a map (D-329), the right column of `map-page.tsx`, framed in
  * `accent` (D-499): its heading, a tile for each character of the team in the order of D-54 with its picture, name
  * and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program” with
- * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry loses
+ * the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), in whose place a program with „Czekaj
+ * na komplet” that the chest is short of has its main button inactive with „Brakuje do kompletu: …” right under
+ * it (D-1022), the warnings of what the entry loses
  * (D-188) and of a thing of the order or a material the character could never make or extract (D-327), the rules
  * of the program the character will not carry out on the map (D-1020), the main button „Wejdź jako {imię} →”
  * (D-274) with the sentence of a manual map run that waits under it (D-287), and under them, in one row, the line
  * of the practice of the map (D-489), „Oceń na 12 ziarnach” (D-274, D-439) and, at a character that completed the
- * map itself, „Puść w pętlę” (D-490, D-243), whose result unfolds under the row (D-329), in an area of its own
- * that is the card's last (D-504). Where no character takes a pick the card holds no list and no line of a
+ * map itself, „Puść w pętlę” (D-490, D-243), with the sentence that it starts with waiting while the set is
+ * short, whose result unfolds under the row (D-329), in an area of its own that is the card's last (D-504). Where no character takes a pick the card holds no list and no line of a
  * character, and the main button stands inactive as „Wejdź →”; a team with no character has the sentence of D-329
  * in place of the tiles. In the computer layout the stylesheet holds the card in the window and bounds it by the
  * window's height, its result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s. The
@@ -20,7 +22,7 @@
  * performs nothing itself: a click on a tile, a change of the program, the main button, the button of a judging
  * and „Puść w pętlę” go to the screen. Nothing here runs when the module is imported.
  */
-import type { ReactNode, RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
@@ -64,6 +66,11 @@ import {
   mapPracticeLine,
   tripWarnings,
 } from "./trip-lines.js";
+import {
+  LOOP_STARTS_WAITING_TEXT,
+  missingSetSentence,
+  missingTodaySentence,
+} from "./waiting-lines.js";
 import { TripWarningLines } from "./trip-warnings.js";
 import { unusableLead, unusableLineText } from "./unusable-rule-words.js";
 
@@ -213,7 +220,8 @@ function UnusableRulesPart({
 }
 
 /**
- * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and, a line
+ * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …”, which
+ * does not stand while the set is short (D-1022), and, a line
  * for each thing the entry loses and one for a thing of the order the character could never make, and after them
  * the rules of the program it will not carry out (D-170, D-440, D-180, D-188, D-327, D-1020). The hint over the
  * list is the screen's.
@@ -221,9 +229,11 @@ function UnusableRulesPart({
 function PickedLines({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId, hint } = props;
   const map = MAPS[mapId];
@@ -255,9 +265,11 @@ function PickedLines({
           {mark === null ? null : <JudgingMarkLine mark={mark} />}
         </div>
       </div>
-      <p className="send-card-enters">
-        {entersLine(plan, state.team.chest, height, map)}
-      </p>
+      {short ? null : (
+        <p className="send-card-enters">
+          {entersLine(plan, state.team.chest, height, map)}
+        </p>
+      )}
       <TripWarningLines warnings={warnings} />
       <UnusableRulesPart
         name={character.name}
@@ -294,15 +306,19 @@ function RunNote({ state }: { state: GameState }) {
 
 /**
  * „Puść w pętlę” of the picked character, which completed the map itself (D-490), the action of a section
- * (D-274), with the sentence of an empty list „Wynieś” beside it (D-326). After its judging left a seed
- * unsolved, the sentence about the seeds stands over it in `warning` and it reads „Puść mimo to” (D-243).
+ * (D-274), with the sentence of an empty list „Wynieś” beside it (D-326) and, where `short`, the chest being
+ * short of the whole set the program waits for, the sentence that the loop starts with waiting (D-243). After
+ * its judging left a seed unsolved, the sentence about the seeds stands over it in `warning` and it reads „Puść
+ * mimo to” (D-243).
  */
 function LoopStart({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId, loopAsking } = props;
   const map = MAPS[mapId];
@@ -336,6 +352,11 @@ function LoopStart({
         {emptyLoop === null ? null : (
           <span className="send-card-loop-empty warning">{emptyLoop}</span>
         )}
+        {short ? (
+          <span className="send-card-loop-waits">
+            {LOOP_STARTS_WAITING_TEXT}
+          </span>
+        ) : null}
       </div>
     </div>
   );
@@ -350,9 +371,11 @@ function LoopStart({
 function FootRow({
   props,
   character,
+  short,
 }: {
   props: SendCardProps;
   character: Character;
+  short: boolean;
 }) {
   const { state, mapId } = props;
   const map = MAPS[mapId];
@@ -383,7 +406,7 @@ function FootRow({
         />
       </div>
       {character.completedMaps.includes(mapId) ? (
-        <LoopStart props={props} character={character} />
+        <LoopStart props={props} character={character} short={short} />
       ) : null}
     </div>
   );
@@ -398,6 +421,18 @@ export function SendCard(props: SendCardProps) {
       ? undefined
       : characters.find((listed) => listed.id === picked);
   const empty = emptyTeamSentence(state);
+  const missingId = useId();
+  // What the chest is short of the whole set is counted at each draw, for the card's sentences alike.
+  const set =
+    character === undefined
+      ? null
+      : ([
+          rowProgram(state, character.id).program.tripPlan,
+          state.team.chest,
+          character,
+          mapId,
+        ] as const);
+  const missing = set === null ? null : missingSetSentence(...set);
   return (
     <section
       className="card send-card"
@@ -428,14 +463,19 @@ export function SendCard(props: SendCardProps) {
         </ul>
       )}
       {character === undefined ? null : (
-        <PickedLines props={props} character={character} />
+        <PickedLines
+          props={props}
+          character={character}
+          short={missing !== null}
+        />
       )}
       <div className="send-card-enter" {...{ [TUTORIAL_MARKS.clear]: "" }}>
         <ReactButton
           kind="main"
           variant="large"
           text={enterText(state, picked)}
-          disabled={!enterActive(state, picked)}
+          disabled={!enterActive(state, picked, missing)}
+          describedBy={missing === null ? undefined : missingId}
           onClick={() => {
             if (character === undefined) return;
             props.onEnter(
@@ -445,16 +485,22 @@ export function SendCard(props: SendCardProps) {
             );
           }}
         />
+        {missing === null ? null : (
+          <p className="send-card-missing" id={missingId}>
+            {missing}
+          </p>
+        )}
       </div>
       <RunNote state={state} />
       {character === undefined ? null : (
-        <FootRow props={props} character={character} />
+        <FootRow props={props} character={character} short={missing !== null} />
       )}
       {character === undefined || props.judging === null ? null : (
         <div className="send-card-result">
           <JudgingResult
             judging={props.judging}
             words={archetypeWords(character.archetypeId)}
+            missingToday={set === null ? null : missingTodaySentence(...set)}
           />
         </div>
       )}

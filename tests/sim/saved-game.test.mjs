@@ -319,8 +319,16 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 39 is the current version since the raise, so 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26,
-  // 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 40 is the current version since the raise, so 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 39 }), {
+    ok: false,
+    reason: "version",
+  });
+  assert.deepEqual(loadSavedGame({ ...save, version: 38 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 37 }), {
     ok: false,
     reason: "version",
@@ -801,10 +809,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 38 is the current version, so 37 and the earlier ones stand in for another one.
+  // D-206: 40 is the current version, so 39 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+    -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -934,6 +943,14 @@ const DOCUMENT_OF_VERSION = {
   },
   37: {
     version: 37,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  38: {
+    version: 38,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  39: {
+    version: 39,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -3624,8 +3641,8 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-221 "A load refuses a saved game state that holds a death unsettled"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
-  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
-  // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on: the function that reaches its end deals with that end at once"
+  // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on or, in its place, the wait for the things of its list „Zabierz” (D-179), the number of that map run or of the one waited for, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
+  // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on or the earning loop waits for the things of its list „Zabierz” (D-179): the function that reaches its end deals with that end at once"
   // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
   // decision: D-369 "A manual map run keeps, in the map run of the game state and so in the saved game state"
   // decision: D-369 "The record begins at the start of the map run and again at „Restart”"

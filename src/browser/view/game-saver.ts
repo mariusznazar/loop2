@@ -47,9 +47,10 @@ export type GameSaverOptions = {
   readonly moment: () => number;
   /**
    * A manual map run passes now: present, not ended, not paused. The 30-second rhythm checks only
-   * then; the earning loops are saved at the player's acts, at the end of each of their map runs and
-   * at a hidden page, and the work of the camp by a rhythm of 5 real minutes that the store of the
-   * game state keeps (D-207). `check` itself and the hidden page do not ask it.
+   * then; the earning loops are saved at the player's acts, at the end of each of their map runs,
+   * when a waiting one sets off and at a hidden page, and the work of the camp by a rhythm of 5 real
+   * minutes that the store of the game state keeps (D-207). `check` itself and the hidden page do not
+   * ask it.
    */
   readonly runPasses: () => boolean;
   /** The state the game was built on, held as already saved at `revision`. */
