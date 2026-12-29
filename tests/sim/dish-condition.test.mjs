@@ -29,7 +29,7 @@ function runWithDish(minutesLeft) {
 
 test("the condition is in the group Ciało, after „Miejsce wyposażenia”, with the numbers 0 to 240 and 1 at first", () => {
   // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1022), 0 where none works."
-  // decision: D-290 "the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  // decision: D-290 "„Ugotuj” and „Ugotuj garnek” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   const def = CONDITIONS.dishBelow;
   assert.ok(def, "the data lists the condition");
   assert.equal(def.label, "Działanie potrawy");
@@ -68,7 +68,7 @@ test("the program takes 0 to 240 minutes in steps of 1 in both directions, and r
 });
 
 test("„poniżej” holds while the working dish has fewer minutes left than the number", () => {
-  // decision: D-1022 "the minutes left to the working dish"
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1022), 0 where none works."
   const holds = (minutesLeft, value) =>
     conditionHolds(runWithDish(minutesLeft), dishBelow(value));
   assert.equal(holds(140, 140), false, "140 minutes left, not below 140");
@@ -77,7 +77,7 @@ test("„poniżej” holds while the working dish has fewer minutes left than th
 });
 
 test("„co najmniej” holds from the number up, and is the reverse of „poniżej”", () => {
-  // decision: D-376 "in „co najmniej” each condition with a number holds from the number up"
+  // decision: D-376 "A condition that takes a number holds in one of two directions, „poniżej” below the number or „co najmniej” from the number up."
   const holds = (minutesLeft, value) =>
     conditionHolds(runWithDish(minutesLeft), dishBelow(value, true));
   assert.equal(holds(140, 140), true);
@@ -85,7 +85,7 @@ test("„co najmniej” holds from the number up, and is the reverse of „poni�
 });
 
 test("with no working dish the condition reads 0 minutes: „poniżej 1” holds, „co najmniej 1” does not", () => {
-  // decision: D-376 "Every character has „Działanie potrawy” … 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1022), 0 where none works."
   const run = runWithDish(null);
   assert.equal(conditionHolds(run, dishBelow(1)), true);
   assert.equal(conditionHolds(run, dishBelow(1, true)), false);
