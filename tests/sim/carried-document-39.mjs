@@ -1,7 +1,9 @@
 // The full document of version 39 of the saved game state, copied whole and unchanged from `DOCUMENT`
 // of `tests/sim/saved-game-fixture.mjs` at commit `459233816`, where version 39 was the current one,
 // before the wait of an earning loop for its whole set and version 40. It is read as a carried version
-// (D-206, D-213). It keeps the shape of its version whatever the current one becomes.
+// (D-206, D-213). It keeps the shape of its version whatever the current one becomes. Added to the
+// copy: one breastplate and one iron pickaxe in the chest, the things new in version 39, which the
+// copied document names with the count 0 alone.
 
 export const DOCUMENT_OF_39 = {
   version: 39,
@@ -531,6 +533,8 @@ export const DOCUMENT_OF_39 = {
           whetstone: 0,
           hideCarrier: 1,
           lantern: 1,
+          breastplate: 1,
+          ironPickaxe: 1,
         },
       },
       resurrectionUsesSpent: 2,
@@ -550,6 +554,12 @@ export const DOCUMENT_OF_39 = {
         { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
         { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
         { kind: "lantern", numbers: { minutes: 340 }, wear: 25 },
+        {
+          kind: "breastplate",
+          numbers: { reduction: 3, insulation: 12, blows: 43 },
+          wear: 7,
+        },
+        { kind: "ironPickaxe", numbers: { uses: 54 }, wear: 5 },
       ],
     },
     nextCharacterId: 4,

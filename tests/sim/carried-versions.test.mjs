@@ -83,6 +83,16 @@ const formerly = (rows) => ({
   former: { ...NO_FORMER_NAMES, ...rows },
 });
 
+/** The breastplate and the iron pickaxe in the chest of the documents from version 39 on. */
+const FURNACE_THINGS = [
+  {
+    kind: "breastplate",
+    numbers: { reduction: 3, insulation: 12, blows: 43 },
+    wear: 7,
+  },
+  { kind: "ironPickaxe", numbers: { uses: 54 }, wear: 5 },
+];
+
 /** A deep copy of `document` with `change` applied to its game, the version kept as it is. */
 function edited(document, change) {
   const copy = structuredClone(document);
@@ -259,7 +269,7 @@ test("the document of version 38 is carried with its camp, its lantern and nothi
     assert.equal(program.tripPlan.waitForAll, undefined, name);
 });
 
-test("the document of version 39 is carried with nothing lost and every program with „Wchodź z tym, co jest”, and the strict load refuses it as of another version", () => {
+test("the document of version 39 is carried with its breastplate, its iron pickaxe and nothing lost, every program with „Wchodź z tym, co jest”, and the strict load refuses it as of another version", () => {
   // invariant: save-version
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans"
@@ -270,6 +280,8 @@ test("the document of version 39 is carried with nothing lost and every program 
   const { state, report } = carried(DOCUMENT_OF_39);
   assert.equal(report.rescued, false);
   assert.deepEqual(report.lost, []);
+  assert.equal(state.team.chest.pieces.breastplate, 1);
+  assert.equal(state.team.chest.pieces.ironPickaxe, 1);
   assert.ok(state.programs.length > 0, "precondition: programs carried");
   for (const { name, program } of state.programs)
     assert.equal(program.tripPlan.waitForAll, undefined, name);
@@ -485,7 +497,8 @@ for (const older of [
     });
     // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
     const [ownClub, runClub] = ENCHANTED[older.version] ?? [{}, {}];
-    // From version 38 on the chest and the backpack of the manual run each hold a lantern too.
+    // From version 38 on the chest and the backpack of the manual run each hold a lantern too, and
+    // from version 39 on the chest holds a breastplate and an iron pickaxe.
     const lantern = (minutes, wear) =>
       older.version >= 38
         ? [{ kind: "lantern", numbers: { minutes }, wear }]
@@ -496,6 +509,7 @@ for (const older of [
       { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
       { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
       ...lantern(340, 25),
+      ...(older.version >= 39 ? FURNACE_THINGS : []),
       { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
       { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0, ...runClub },
       { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
