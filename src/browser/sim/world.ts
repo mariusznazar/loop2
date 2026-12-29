@@ -59,7 +59,9 @@ function furnaceMinute(furnace: Furnace): Furnace {
  * unused, leaves them for CAMPFIRE.emberMinutes; a campfire that is out keeps its embers and loses
  * one of them. Embers a cooking has used stay used and last no minutes (D-1023).
  */
-function campfireMinute(campfire: Campfire): Campfire {
+export function campfireMinute<
+  T extends Pick<Campfire, "minutesLeft" | "emberMinutesLeft" | "embersUsed">,
+>(campfire: T): T {
   if (campfire.minutesLeft === 0)
     return {
       ...campfire,

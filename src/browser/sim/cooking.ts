@@ -45,8 +45,8 @@ function cookingSkills(run: CookingState): CharacterSkills {
  * Whether the embers of `fire` serve one cooking: the campfire does not burn, its embers still last and
  * no cooking has used them, and the character bought „Gotowanie na żarze” (D-1023).
  */
-function servesOnEmbers(
-  fire: Campfire | undefined,
+export function servesOnEmbers(
+  fire: Pick<Campfire, "emberMinutesLeft" | "embersUsed"> | undefined,
   skills: CharacterSkills,
 ): boolean {
   return (
@@ -77,6 +77,13 @@ export function cookingRefusal(
     : lacking(run.character.backpack, need);
 }
 
+/** The fire whose embers a cooking has just started on: they serve no other (D-1023). */
+export function embersSpent<
+  T extends Pick<Campfire, "emberMinutesLeft" | "embersUsed">,
+>(fire: T): T {
+  return { ...fire, emberMinutesLeft: 0, embersUsed: true };
+}
+
 /**
  * The campfires after a cooking starts in `run`: a start at a campfire that does not burn uses its
  * embers, so that no later cooking uses them again; a start at a burning fire leaves them as they
@@ -91,9 +98,7 @@ export function campfiresStarted(
   const fire = campfireHere(run);
   if (fire === undefined || fire.minutesLeft > 0) return run.campfires;
   return run.campfires.map((campfire) =>
-    campfire === fire
-      ? { ...campfire, emberMinutesLeft: 0, embersUsed: true }
-      : campfire,
+    campfire === fire ? embersSpent(campfire) : campfire,
   );
 }
 
@@ -101,13 +106,14 @@ export function campfiresStarted(
  * The character and the cooking generator after a finished cooking of `action`: its pieces gone, and its
  * portions in the backpack, one for each portion of the action and one more where the draw of „Dodatkowa
  * porcja” falls under its chance. The draw is made once for the cooking, and only where a rank is bought;
- * a portion with no room in the backpack is lost. Null where the pieces are no longer there. Inputs are
- * not changed.
+ * a portion with no room is lost, `roomFor` telling the room once the pieces left: that of the backpack,
+ * or at the camp that of the chest. Null where the pieces are no longer there. Inputs are not changed.
  */
 export function cookingLanded<T extends CookingLanding>(
   state: T,
   action: CookingAction,
   skills: CharacterSkills,
+  roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
 ): T | null {
   const { character } = state;
   const need = cookingPieces(action.kind, action.item);
@@ -128,7 +134,7 @@ export function cookingLanded<T extends CookingLanding>(
       [need.item]: character.backpack[need.item] - need.count,
     },
   };
-  const kept = Math.min(made, backpackRoom(taken));
+  const kept = Math.min(made, roomFor(taken));
   return {
     ...state,
     character: {

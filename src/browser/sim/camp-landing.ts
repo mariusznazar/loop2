@@ -3,6 +3,7 @@
 // given.
 import {
   campView,
+  cookingMaterialsRefusal,
   lackOf,
   lightingRefusal,
   materialsRefusal,
@@ -10,11 +11,14 @@ import {
   type Refusal,
 } from "./camp-pick.js";
 import { programMayHold } from "./camp-programs.js";
+import { cookingLanded } from "./cooking.js";
+import { BALANCE } from "./data/balance.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
 import { burnedFirstLantern } from "./burning-pieces.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
+import { pieceCount } from "./trip.js";
 import type {
   Action,
   Backpack,
@@ -27,7 +31,7 @@ import type {
 
 /**
  * The camp's shared things, the character and its entry after the end of its action, the thing it
- * made and the practice it got. `reason` says why the action ended in nothing; it is null where the
+ * made, the pieces of it that entered the chest and the practice it got. `reason` says why the action ended in nothing; it is null where the
  * action took hold, and where ending in nothing is no stop of the work.
  */
 export type CampLanded = {
@@ -35,6 +39,7 @@ export type CampLanded = {
   character: Character;
   camp: CampCharacter;
   made: ItemId | null;
+  pieces: number;
   practice: Practice;
   reason: CampStop | null;
 };
@@ -62,6 +67,9 @@ function endRefusal(
       return lightingRefusal(store, character, camp, action);
     case "craft":
       return materialsRefusal(store, character, camp, action);
+    case "cookDish":
+    case "cookPot":
+      return cookingMaterialsRefusal(store, character, action);
     default:
       return "passed";
   }
@@ -80,7 +88,7 @@ function campLanding(
     ...campView(store, character, camp),
     madeHereCounts: {},
     warmMeal: null,
-    dish: null,
+    dish: camp.dish,
     burningItems: [],
     pieceRandom: camp.pieceRandom,
     flintRandom: camp.flintRandom,
@@ -88,23 +96,55 @@ function campLanding(
   };
 }
 
-/** The burning time of the campfire of the camp after the action, by the camp's numbers (D-1007). */
+/**
+ * The end of the action on the camp as `finishUse` gives it for a map run. A cooking is landed here,
+ * since the room for its portions is that of the chest, not of a backpack.
+ */
+function landedUse(
+  store: CampStore,
+  character: Character,
+  camp: CampCharacter,
+  action: Action,
+): Landing {
+  const landing = campLanding(store, character, camp);
+  if (action.kind !== "cookDish" && action.kind !== "cookPot")
+    return finishUse(landing, action, character.skills, []);
+  // The refusal at the end has found the pieces, so the cooking gives its landing.
+  return cookingLanded(landing, action, character.skills, ({ backpack }) =>
+    Math.max(0, BALANCE.chestCapacity - pieceCount(backpack)),
+  )!;
+}
+
+/**
+ * The burning time and the embers of the campfire of the camp after the action, by the camp's numbers
+ * (D-1007). A lighting and a feeding leave no embers, and a lighting renews the try on them, as at a
+ * campfire of a map (D-1023).
+ */
 function campfireAfter(
-  before: number,
+  store: CampStore,
   action: Action,
   landed: Landing,
-): number {
+): Pick<CampStore, "campfireMinutes" | "emberMinutesLeft" | "embersUsed"> {
+  const { campfireMinutes, emberMinutesLeft, embersUsed } = store;
+  const [fire] = landed.campfires;
+  const after = {
+    emberMinutesLeft: fire.emberMinutesLeft,
+    embersUsed: fire.embersUsed,
+  };
   switch (action.kind) {
     case "lightCampfire":
     case "flintCampfire":
     case "lanternCampfire":
-      return CAMP.lightMinutes;
+      return { ...after, campfireMinutes: CAMP.lightMinutes };
     case "feedCampfire":
-      return (
-        before + CAMP.fuelFactor * (landed.campfires[0].minutesLeft - before)
-      );
+      return {
+        ...after,
+        campfireMinutes:
+          campfireMinutes +
+          CAMP.fuelFactor * (fire.minutesLeft - campfireMinutes),
+      };
     default:
-      return before;
+      return { campfireMinutes, emberMinutesLeft, embersUsed };
   }
 }
 
@@ -136,15 +176,11 @@ export function campLanded(
       character,
       camp: ended,
       made: null,
+      pieces: 0,
       practice: {},
       reason: refusal === "passed" ? null : refusal,
     };
-  const landed = finishUse(
-    campLanding(store, character, camp),
-    action,
-    character.skills,
-    [],
-  );
+  const landed = landedUse(store, character, camp, action);
   // The end of the lighting on a map takes no lantern; at the camp it wears the one of the chest.
   const carrier =
     action.kind === "lanternCampfire"
@@ -156,12 +192,18 @@ export function campLanded(
       ([skill]) => Object.hasOwn(character.skills, skill),
     ),
   );
+  const made =
+    action.kind === "craft" ||
+    action.kind === "cookDish" ||
+    action.kind === "cookPot"
+      ? action.item
+      : null;
   return {
     store: {
       ...store,
       chest: chestHolding(store.chest, carrier.backpack),
       chestPieces: carrier.backpackPieces,
-      campfireMinutes: campfireAfter(store.campfireMinutes, action, landed),
+      ...campfireAfter(store, action, landed),
     },
     character: {
       ...character,
@@ -174,8 +216,13 @@ export function campLanded(
       pieceRandom: landed.pieceRandom,
       flintRandom: landed.flintRandom,
       cookingRandom: landed.cookingRandom,
+      dish: landed.dish,
     },
-    made: action.kind === "craft" ? action.item : null,
+    made,
+    pieces:
+      made === null
+        ? 0
+        : carrier.backpack[made] - (store.chest.pieces[made] ?? 0),
     practice,
     reason: null,
   };

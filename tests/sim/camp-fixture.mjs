@@ -31,6 +31,8 @@ export function campStore(
     chest: { pieces },
     chestPieces,
     campfireMinutes: fire,
+    emberMinutesLeft: 0,
+    embersUsed: false,
     leaveAtLeast: leave,
   };
 }

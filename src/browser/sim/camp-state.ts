@@ -74,7 +74,8 @@ export function returnedToCamp(
 
 /**
  * The state with the character gone from the camp: its action broken off, so only the time spent on
- * it is lost, since ingredients leave the chest where an action ends.
+ * it is lost, since ingredients leave the chest where an action ends, and its dish gone for good,
+ * since no dish of the camp goes into a map run (D-1005).
  */
 export function leftCamp(
   state: GameState,
@@ -83,6 +84,7 @@ export function leftCamp(
   if (!Object.hasOwn(state.camp.characters, characterId)) return state;
   return withCampCharacter(state, characterId, {
     ...state.camp.characters[characterId],
+    dish: null,
     current: null,
     stop: null,
   });

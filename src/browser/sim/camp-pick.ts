@@ -5,7 +5,11 @@
 import { startingBody } from "./body.js";
 import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
-import { cookingPieces, type CookingAction } from "./cooking.js";
+import {
+  cookingPieces,
+  servesOnEmbers,
+  type CookingAction,
+} from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -49,7 +53,10 @@ import type {
 
 /** What the camp as a whole gives a pick: the chest and the common campfire. */
 export type CampStore = Pick<Team, "chest" | "chestPieces"> &
-  Pick<Camp, "campfireMinutes" | "leaveAtLeast">;
+  Pick<
+    Camp,
+    "campfireMinutes" | "emberMinutesLeft" | "embersUsed" | "leaveAtLeast"
+  >;
 
 /** An action to start with its game minutes, a stop of the work, or neither. */
 export type CampPick = { action: Action; minutes: number } | CampStop | null;
@@ -129,8 +136,8 @@ export function campView(
       {
         at: HERE,
         minutesLeft: store.campfireMinutes,
-        emberMinutesLeft: 0,
-        embersUsed: false,
+        emberMinutesLeft: store.emberMinutesLeft,
+        embersUsed: store.embersUsed,
       },
     ],
     furnace: null,
@@ -208,17 +215,16 @@ function cooksAt(character: Character, action: CookingAction): boolean {
 }
 
 /**
- * Why a camp cooking cannot start: the campfire of the camp has to burn, asked before the pieces, and
- * hunger is no reason (D-1004). The pieces come from the chest above what the player leaves; the chest
- * needs room for the portions once the pieces left, as a making does (D-1008).
+ * Why the chest does not give a cooking its pieces above what the player leaves, or take its portions
+ * once they left, as for a making (D-1008); "passed" for a character that cannot cook it. Neither
+ * hunger nor the fire is asked, since neither spoils a cooking under way (D-1004).
  */
-function cookingRefusalAt(
+export function cookingMaterialsRefusal(
   store: CampStore,
   character: Character,
   action: CookingAction,
 ): Refusal {
   if (!cooksAt(character, action)) return "passed";
-  if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
   const need = cookingPieces(action.kind, action.item);
   const lack = lackOf(store, need.item, need.count);
   if (lack?.kind === "leave") return lack;
@@ -229,6 +235,21 @@ function cookingRefusalAt(
   )
     return { kind: "full" };
   return lack;
+}
+
+/**
+ * Why a camp cooking cannot start: the campfire of the camp has to burn, or its embers serve once
+ * (D-1023), asked before the pieces; hunger is no reason (D-1004).
+ */
+function cookingRefusalAt(
+  store: CampStore,
+  character: Character,
+  action: CookingAction,
+): Refusal {
+  if (!cooksAt(character, action)) return "passed";
+  if (store.campfireMinutes <= 0 && !servesOnEmbers(store, character.skills))
+    return { kind: "fire", noEnergy: false };
+  return cookingMaterialsRefusal(store, character, action);
 }
 
 type CampMaking = Extract<Action, { kind: "craft" }>;
@@ -344,7 +365,8 @@ function hungerOf(store: CampStore, program: Program): CampStop {
 
 /**
  * A character with no camp program eats by itself when hungry (D-1004): the food the setting lets go of
- * which the chest holds the most, at a tie the first in the order of the item data.
+ * which the chest holds the most, a dish only where there is no other food, at a tie the first in the
+ * order of the item data.
  */
 function eatingByItself(
   store: CampStore,
@@ -353,12 +375,17 @@ function eatingByItself(
 ): CampPick {
   if (!hungry) return null;
   let most: ItemId | undefined;
+  // A dish is what a character takes to a map, so any other food goes first (D-1004).
+  const isDish = (item: ItemId) => ITEMS[item].dish !== undefined;
+  const before = (item: ItemId, other: ItemId) =>
+    isDish(item) === isDish(other)
+      ? store.chest.pieces[item]! > store.chest.pieces[other]!
+      : !isDish(item);
   for (const item of Object.keys(ITEMS) as ItemId[])
     if (
       ITEMS[item].food !== undefined &&
       lackOf(store, item, 1) === null &&
-      (most === undefined ||
-        store.chest.pieces[item]! > store.chest.pieces[most]!)
+      (most === undefined || before(item, most))
     )
       most = item;
   return most === undefined

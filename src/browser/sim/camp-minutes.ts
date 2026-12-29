@@ -1,7 +1,11 @@
 // The game minutes of the camp (D-1002): the campfire that burns down and what a character lives, ends
 // and begins in one of them. A minute is passed on a frame, which the caller opens from a game state
 // and closes into the next one, so that the many minutes of an absence build no game state each.
-import { regainedNatureEnergy, satietyAfterMinute } from "./body.js";
+import {
+  regainedNatureEnergy,
+  satietyAfterMinute,
+  satietyFallOf,
+} from "./body.js";
 import { campLanded, type CampLanded } from "./camp-landing.js";
 import {
   campPick,
@@ -11,8 +15,11 @@ import {
   type CampStore,
 } from "./camp-pick.js";
 import { campCharacterOf } from "./camp-state.js";
+import { embersSpent, servesOnEmbers } from "./cooking.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { sumPractice } from "./skills.js";
+import { campfireMinute } from "./world.js";
+import { dishMinute } from "./worn.js";
 import type {
   CampCharacter,
   CampReportLine,
@@ -24,15 +31,16 @@ import type {
 } from "./types.js";
 
 /**
- * What the pick that left a character standing read: the chest, and how many of the numbers it
- * compares satiety, nature energy and the burning time with lie above them, which tells the side of
- * each.
+ * What the pick that left a character standing read: the chest, whether the embers of the campfire
+ * serve a cook that has „Gotowanie na żarze”, and how many of the numbers it compares satiety, nature
+ * energy, the burning time and the dish's minutes with lie above them, which tells the side of each.
  */
 type SeenByPick = Pick<CampStore, "chest" | "chestPieces"> & {
   satiety: number;
   natureEnergy: number;
   campfireMinutes: number;
   dishMinutes: number;
+  embers: boolean;
 };
 
 type CampWork = { program: Program | null; reads: CampPickReads };
@@ -62,10 +70,19 @@ export type CampFrame = {
 /** Opens a pass over the minutes of the camp from `state`. */
 export function campFrame(state: GameState): CampFrame {
   const { chest, chestPieces, characters } = state.team;
-  const { campfireMinutes, leaveAtLeast, report } = state.camp;
+  const { report, ...shared } = state.camp;
+  const { campfireMinutes, emberMinutesLeft, embersUsed, leaveAtLeast } =
+    shared;
   return {
     state,
-    store: { chest, chestPieces, campfireMinutes, leaveAtLeast },
+    store: {
+      chest,
+      chestPieces,
+      campfireMinutes,
+      emberMinutesLeft,
+      embersUsed,
+      leaveAtLeast,
+    },
     members: characters.map((character) => ({
       character,
       camp: campCharacterOf(state, character.id),
@@ -114,26 +131,47 @@ export function campFrameState(frame: CampFrame): GameState {
     camp: {
       ...state.camp,
       campfireMinutes: store.campfireMinutes,
+      emberMinutesLeft: store.emberMinutesLeft,
+      embersUsed: store.embersUsed,
       characters,
       report,
     },
   };
 }
 
-/** The start of a minute of the camp: one minute of the campfire burns, before any character's. */
+/**
+ * The start of a minute of the camp: one minute of the campfire burns, or of its embers, before any
+ * character's.
+ */
 export function campMinuteStarts(frame: CampFrame): CampFrame {
   const { store } = frame;
-  if (store.campfireMinutes <= 0) return frame;
-  const campfireMinutes = store.campfireMinutes - 1;
-  return { ...frame, store: { ...store, campfireMinutes } };
+  const { campfireMinutes, emberMinutesLeft, embersUsed } = store;
+  if (campfireMinutes <= 0 && emberMinutesLeft <= 0) return frame;
+  const fire = campfireMinute({
+    minutesLeft: campfireMinutes,
+    emberMinutesLeft,
+    embersUsed,
+  });
+  return {
+    ...frame,
+    store: {
+      ...store,
+      campfireMinutes: fire.minutesLeft,
+      emberMinutesLeft: fire.emberMinutesLeft,
+    },
+  };
 }
 
-/** The entry after what a minute does to every character: hunger, nature energy, the action. */
+/**
+ * The entry after what a minute does to every character: hunger, which a working dish may slow, the
+ * dish itself, nature energy and the action.
+ */
 function livedMinute(character: Character, camp: CampCharacter): CampCharacter {
-  const satiety = satietyAfterMinute(camp.satiety);
+  const satiety = satietyAfterMinute(camp.satiety, satietyFallOf(camp.dish));
   return {
     ...camp,
     satiety,
+    dish: dishMinute(camp.dish),
     natureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy
       ? regainedNatureEnergy(camp.natureEnergy, satiety)
       : camp.natureEnergy,
@@ -151,10 +189,12 @@ function countAbove(limits: readonly number[], value: number): number {
 }
 
 function seenByPick(
-  { chest, chestPieces, campfireMinutes }: CampStore,
+  store: CampStore,
+  character: Character,
   camp: CampCharacter,
   reads: CampPickReads,
 ): SeenByPick {
+  const { chest, chestPieces, campfireMinutes } = store;
   return {
     chest,
     chestPieces,
@@ -162,6 +202,7 @@ function seenByPick(
     natureEnergy: countAbove(reads.natureEnergy, camp.natureEnergy),
     campfireMinutes: countAbove(reads.campfireMinutes, campfireMinutes),
     dishMinutes: countAbove(reads.dishMinutes, camp.dish?.minutesLeft ?? 0),
+    embers: servesOnEmbers(store, character.skills),
   };
 }
 
@@ -172,30 +213,41 @@ function sameSeen(one: SeenByPick, other: SeenByPick): boolean {
     one.satiety === other.satiety &&
     one.natureEnergy === other.natureEnergy &&
     one.campfireMinutes === other.campfireMinutes &&
-    one.dishMinutes === other.dishMinutes
+    one.dishMinutes === other.dishMinutes &&
+    one.embers === other.embers
   );
 }
 
 /**
  * The member with no action under way after it looked for the next one. One that stands looks again
  * only where its last pick could now give something else, since a pick each minute would make up a
- * long absence many times slower.
+ * long absence many times slower. A cooking that starts with no fire burning uses up the embers of the
+ * campfire for every character (D-1023).
  */
 function pickedNext(
   store: CampStore,
   member: CampMember,
   { program, reads }: CampWork,
-): CampMember {
+): { store: CampStore; member: CampMember } {
   const { character, camp } = member;
-  const seen = seenByPick(store, camp, reads);
-  if (member.seen !== null && sameSeen(member.seen, seen)) return member;
+  const seen = seenByPick(store, character, camp, reads);
+  if (member.seen !== null && sameSeen(member.seen, seen))
+    return { store, member };
   const pick = campPick(store, character, camp, program);
-  if (pick !== null && "action" in pick) {
-    const { action, minutes } = pick;
-    const current = { action, minutes, minutesLeft: minutes };
-    return { ...member, camp: { ...camp, current, stop: null }, seen: null };
-  }
-  return { ...member, camp: { ...camp, stop: pick }, seen };
+  if (pick === null || !("action" in pick))
+    return {
+      store,
+      member: { ...member, camp: { ...camp, stop: pick }, seen },
+    };
+  const { action, minutes } = pick;
+  const current = { action, minutes, minutesLeft: minutes };
+  const onEmbers =
+    (action.kind === "cookDish" || action.kind === "cookPot") &&
+    store.campfireMinutes <= 0;
+  return {
+    store: onEmbers ? embersSpent(store) : store,
+    member: { ...member, camp: { ...camp, current, stop: null }, seen: null },
+  };
 }
 
 /** What tells two stops of one kind apart. */
@@ -249,8 +301,12 @@ function withMinute(
   if (current === null && stop !== null) stops = withStop(stops, stop, 1);
   if (ended !== null) {
     const { landed } = ended;
+    // A cooking counts by its portions (D-1009).
     if (landed.made !== null)
-      made = { ...made, [landed.made]: (made[landed.made] ?? 0) + 1 };
+      made = {
+        ...made,
+        [landed.made]: (made[landed.made] ?? 0) + landed.pieces,
+      };
     practice = sumPractice(practice, landed.practice);
     if (landed.reason !== null) {
       // The action may have begun before the absence, whose minutes alone the line holds.
@@ -300,7 +356,8 @@ export function campCharacterMinute(
     store = landed.store;
     member = { ...member, character: landed.character, camp: landed.camp };
   }
-  if (member.camp.current === null) member = pickedNext(store, member, work);
+  if (member.camp.current === null)
+    ({ store, member } = pickedNext(store, member, work));
   if (counted && work.program !== null)
     report = withLine(report, member.character.id, (line) =>
       withMinute(line, member.camp, ended),
