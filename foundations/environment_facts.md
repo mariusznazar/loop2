@@ -1208,6 +1208,12 @@ A job of a public repository with the label `ubuntu-24.04` runs on a standard Gi
 
 - **Source:** https://docs.github.com/en/actions/reference/runners/github-hosted-runners (archived: https://web.archive.org/web/20261226055815/https://docs.github.com/en/actions/reference/runners/github-hosted-runners, 2026-12-26) § Standard GitHub-hosted runners for public repositories — "For public repositories, jobs using the workflow labels shown in the table below will run with the associated specifications." · § the same table, the row of x64 Linux with the label ubuntu-24.04 — "Linux" · "4" · "16 GB" · "x64" · "ubuntu-latest , ubuntu-24.04 , ubuntu-22.04 , ubuntu-26.04"; read 2026-12-29
 
+## npm-run-script-argument-quoting
+
+`@npmcli/promise-spawn` 9.0.1, with which npm 11.13.0 runs a package script and its arguments, adds an argument that holds a whitespace, a quotation mark, `$`, `&`, `;`, `|`, `(`, `)`, `<`, `>`, `*`, `?`, `#`, `~`, a backtick or a backslash to the script it gives `sh` in single quotes, and any other non-empty argument as it stands.
+
+- **Source:** https://raw.githubusercontent.com/npm/promise-spawn/86e51e76413d118397c75f2715ec1e0090a8cd3a/lib/escape.js § the function `sh` — “if (!/[\t\n\r "#$&'()*;<>?\\`|~]/.test(input)) {” · “return input” · “const result = `'${input.replace(/'/g, `'\\''`)}'`” · https://raw.githubusercontent.com/npm/promise-spawn/86e51e76413d118397c75f2715ec1e0090a8cd3a/lib/index.js § the function `spawnWithShell` — “script += ` ${escape.sh(arg)}`” · “realArgs.push('-c', script)”; read 2026-12-29
+
 ## docker-compose-down-volumes
 
 By default `docker compose down` removes the containers of the Compose file's services, the networks it defines and the default network, and no volume, and with `--volumes` it also removes the named volumes declared in the Compose file's `volumes` section and the anonymous volumes attached to containers, but never a volume defined as external.

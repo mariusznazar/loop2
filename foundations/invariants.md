@@ -1600,9 +1600,9 @@ On at least one of the twelve seeds of the judging (D-439), a craftsman whose tr
 The workflow that counts the progression measurement on GitHub gives the text typed into its field to the balance instrument only as arguments of its mode `progression`, read from an environment variable and never as text of a script, and refuses a text that names the flag `--out` or `--saved` before the instrument starts.
 
 - **Method:** test
-- **Rests on:** none
+- **Rests on:** npm-run-script-argument-quoting
 - **Derives from:** D-1023
-- **Part:** agent-workflow
+- **Part:** agent-workflow · build-tools
 - **Violated:** no
 
 ## Withdrawn identifiers
