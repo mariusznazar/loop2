@@ -52,8 +52,8 @@ test("a portion given grows „Jedzenie” by one for every archetype and no oth
   // decision: D-479 "Every character may feed those on a map (D-1090), and each portion given with „Nakarm” (D-1091) grows „Jedzenie” of the character that gives it, by 1."
   for (const archetypeId of Object.keys(ARCHETYPES)) {
     withLaidMap("forest", { fed: HERE }, () => {
-      const { skills } = createCharacter(newKnowingGame(), "Ala", archetypeId).state
-        .team.characters[0];
+      const { skills } = createCharacter(newKnowingGame(), "Ala", archetypeId)
+        .state.team.characters[0];
       const program = feeding("berry");
       const run = fedWith(sent(program, skills), 40, 40);
       const { run: done } = after(run, 5, program);
@@ -84,8 +84,8 @@ test("„Długi krok” shortens „Idź — wędrowcy” as it shortens „Idź
 test("each portion given yields one event with the person and the food", () => {
   withLaidMap("forest", { fed: HERE }, () => {
     const program = feeding("berry");
-    const skills = createCharacter(newKnowingGame(), "Ala").state.team.characters[0]
-      .skills;
+    const skills = createCharacter(newKnowingGame(), "Ala").state.team
+      .characters[0].skills;
     // Both of those fed stand at the same satiety, so the portion goes to the first of them.
     const run = fedWith(sent(program, skills), 40, 40);
     const { events } = after(run, 5, program);

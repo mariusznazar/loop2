@@ -73,11 +73,10 @@ const skills = {
   },
   eating: {
     name: "Jedzenie",
-    // „Zjedz” with every food, and the making of dried berries (D-479).
+    // „Zjedz” with every food, the making of dried berries and „Nakarm” (D-479).
     grownBy: [
       { action: "eat" },
       { action: "craft", item: "driedBerry" },
-      // „Nakarm”, a portion given to those fed on a map, with every food (D-479, D-1091).
       { action: "feed" },
     ],
     thresholds: [15, 40, 80, 140, 230, 360, 540],

@@ -1589,7 +1589,11 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
 test("each item stands under its one kind", () => {
   // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   for (const [group, label, ids] of [
-    ["food", "Jedzenie", "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries"],
+    [
+      "food",
+      "Jedzenie",
+      "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries",
+    ],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
     [
