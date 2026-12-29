@@ -24,12 +24,13 @@ import { withEdgeSolved } from "./understanding-fixture.mjs";
 // 6 sticks, lighting a campfire 5 minutes and 2 sticks and gives it 60 minutes of burning,
 // lighting a stick 5 minutes and the stick, which burns 3 minutes, feeding 5 minutes and one
 // stick, which adds 20 minutes, eating 5 minutes and one berry, which gives 25 satiety, not above
-// 100. On Las, whose air of 25 °C is D-388's, the body cools by 0.002 × (37 − 25) = 0.024 °C a
+// 100. In an air of 0 °C the body cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a
 // minute; a burning campfire warms the character on its tile by 0.5 °C and a burning stick by
 // 0.15 °C a minute.
 
 const mapId = "forest";
-const forest = MAPS[mapId];
+/** Las with an air of 0 °C, at which the body cools by 0.024 °C a minute, whatever air its data gives. */
+const forest = { ...MAPS[mapId], ambientTemperature: 0 };
 // The first character a new game creates takes the id 1.
 const characterId = 1;
 const [stick, berry, moss] = forest.resources.map((resource) => resource.id);

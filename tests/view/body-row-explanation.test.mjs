@@ -22,7 +22,7 @@ import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 
 /** What the world area gives the row besides the run, at a reading with no blow: no events, 1×, going. */
 const STILL = { events: [], pace: 1, standing: "going" };
@@ -93,13 +93,13 @@ const explanationOf = (container) =>
 
 // The words of each explanation, written out from the game's data (balance.ts: satiety falls 0.6 % a
 // minute, starvation under 30 % costs 0.35 health a minute, chill under 35 °C the same; nature energy
-// returns 0.5 a minute from 60 % of satiety up to 100). The forest's ambient temperature is 25 °C, so
-// temperature falls 0.002 × (37 − 25) = 0.024 °C a minute, and a campfire warms 0.5 °C a minute up to
+// returns 0.5 a minute from 60 % of satiety up to 100). The ambient temperature of Skraj lasu is 0 °C, so
+// temperature falls 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute, and a campfire warms 0.5 °C a minute up to
 // the start, 37 °C.
 const SATIETY_EXPLANATION =
   "Poniżej 30 % postać głoduje — traci 0,35 zdrowia na minutę, a passa się zeruje. Sytość spada o 0,6 % na minutę, tak samo na każdej mapie.";
 const TEMPERATURE_EXPLANATION =
-  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 25 °C: temperatura spada tu o 0,024 °C na minutę, a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
+  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 0 °C: temperatura spada tu o 0,024 °C na minutę, a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const ENERGY_EXPLANATION =
   "Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o 0,5 na minutę, ale tylko przy sytości od 60 %, najwyżej do 100.";
 // Ala bought no rank of „Szybkie gojenie”, so health comes back by the data's 0.05 a minute (D-387).
@@ -266,13 +266,13 @@ test("the explanation of health gives the regain with the ranks the character bo
       explanationOf(container).textContent,
     );
 
-    const held = MAPS.forest.suppresses;
-    MAPS.forest.suppresses = ["tending"];
+    const held = MAPS.forestEdge.suppresses;
+    MAPS.forestEdge.suppresses = ["tending"];
     try {
       await show({ ...state, run: { ...state.run } });
       assert.equal(explanationOf(container).textContent, HEALTH_EXPLANATION);
     } finally {
-      MAPS.forest.suppresses = held;
+      MAPS.forestEdge.suppresses = held;
     }
   });
 });
@@ -313,10 +313,10 @@ function wearing(state, worn) {
   return { ...state, run: { ...state.run, character } };
 }
 
-// On Las a body with nothing on cools 0.024 °C a minute (0.002 × (37 − 25)); a warm meal takes 50 % of
+// On Skraj lasu a body with nothing on cools 0.024 °C a minute (0.0004 × 20 + 0.00004 × 20²); a warm meal takes 50 % of
 // that cooling away, so 0.012 °C, and the clothing and the meal together take 70 % at most (D-58).
 const CHILLED_PART =
-  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 25 °C:";
+  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 0 °C:";
 const CAMPFIRE_PART =
   "a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const MEAL_SENTENCE = (minutes) =>
@@ -385,8 +385,8 @@ test("on a map that does not cool the body, a warm meal leaves its sentence out,
   // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
   // Breaks: the sentence stands on a map whose ambient temperature is that of the body.
   await withPage(async ({ document }) => {
-    const held = MAPS.forest.ambientTemperature;
-    MAPS.forest.ambientTemperature = 37;
+    const held = MAPS.forestEdge.ambientTemperature;
+    MAPS.forestEdge.ambientTemperature = 37;
     try {
       const { container } = await draw(
         document,
@@ -395,10 +395,10 @@ test("on a map that does not cool the body, a warm meal leaves its sentence out,
       await press(cellsOf(container)[0]);
       assert.equal(
         explanationOf(container).textContent,
-        `${CHILLED_PART.replace("25 °C", "37 °C")} ciało tu nie stygnie.`,
+        `${CHILLED_PART.replace("Otoczenie 0 °C", "Otoczenie 37 °C")} ciało tu nie stygnie.`,
       );
     } finally {
-      MAPS.forest.ambientTemperature = held;
+      MAPS.forestEdge.ambientTemperature = held;
     }
   });
 });

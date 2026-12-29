@@ -173,7 +173,7 @@ const OVERLAY = {
     watchedForest: {
       ...MAPS.forest,
       name: "Las próby",
-      ambientTemperature: 18,
+      ambientTemperature: -6,
     },
   },
 };

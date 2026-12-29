@@ -15,40 +15,40 @@ const { forest, forestDeep } = MAPS;
 const [stick, berry, moss, fiber] = forest.resources;
 const wolf = forestDeep.attackers[0];
 
-test("Las, at 25 °C with no warmth, keeps the body at or above the chill threshold for 83 game minutes", () => {
+test("Las, at −1 °C with no warmth, keeps the body at or above the chill threshold for 76 game minutes", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // Start 37.0 °C, chilled below 35.0 °C; cooling 0.002 °C a minute per degree below 37 °C, so
-  // 0.002 × 12 = 0.024 °C a minute. (37 − 35) / 0.024 = 83.3…: the 83rd minute ends at 35.008 °C,
-  // the 84th at 34.984 °C.
-  assert.equal(minutesWithoutFire(forest), 83);
+  // Start 37.0 °C, chilled below 35.0 °C; 21 degrees below 20 °C cool by
+  // 0.0004 × 21 + 0.00004 × 21² = 0.02604 °C a minute. (37 − 35) / 0.02604 = 76.8…: the 76th minute
+  // ends at 35.02096 °C, the 77th at 34.99492 °C.
+  assert.equal(minutesWithoutFire(forest), 76);
 });
 
-test("Las — głębiej, at 7 °C with no warmth, keeps the body at or above the chill threshold for 33 game minutes", () => {
+test("Las — głębiej, at −6 °C with no warmth, keeps the body at or above the chill threshold for 53 game minutes", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // Cooling 0.002 × 30 = 0.06 °C a minute. (37 − 35) / 0.06 = 33.3…: the 33rd minute ends at
-  // 35.02 °C, the 34th at 34.96 °C.
-  assert.equal(minutesWithoutFire(forestDeep), 33);
+  // Cooling 0.0004 × 26 + 0.00004 × 26² = 0.03744 °C a minute. (37 − 35) / 0.03744 = 53.4…: the 53rd
+  // minute ends at 35.01568 °C, the 54th at 34.97824 °C.
+  assert.equal(minutesWithoutFire(forestDeep), 53);
 });
 
-test("a body that reaches exactly the chill threshold at minute 1000 is still at or above it there", () => {
+test("a body that reaches exactly the chill threshold at minute 25 is still at or above it there", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
-  // Cooling 0.002 × 1 = 0.002 °C a minute: (37 − 35) / 0.002 = 1000 minutes end at exactly 35.0 °C,
-  // which is not below the threshold; minute 1001 ends at 34.998 °C.
-  assert.equal(minutesWithoutFire({ ...forest, ambientTemperature: 36 }), 1000);
+  // Cooling 0.0004 × 40 + 0.00004 × 40² = 0.08 °C a minute: (37 − 35) / 0.08 = 25 minutes end at
+  // exactly 35.0 °C, which is not below the threshold; minute 26 ends at 34.92 °C.
+  assert.equal(minutesWithoutFire({ ...forest, ambientTemperature: -20 }), 25);
 });
 
-test("a map at or above the body's starting temperature does not cool the body below the threshold, so no minutes are given", () => {
+test("a map of 20 °C or warmer does not cool the body, so no minutes are given", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
-  // No cooling at 37 °C or warmer: the body never reaches 35 °C.
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
+  // No cooling at 20 °C or warmer: the body never reaches 35 °C.
+  assert.equal(minutesWithoutFire({ ...forest, ambientTemperature: 20 }), null);
   assert.equal(minutesWithoutFire({ ...forest, ambientTemperature: 37 }), null);
-  assert.equal(minutesWithoutFire({ ...forest, ambientTemperature: 40 }), null);
 });
 
 test("Las gives patyk 11 of 16 tiles, from density 0.7 on 4 × 4 = 16 tiles, rounded to the nearest whole", () => {
@@ -65,10 +65,15 @@ test("Las gives jagoda 8, mech 6 and włókno 6 of 16 tiles, from densities 0.5,
   assert.deepEqual(expectedTiles(forest, fiber), { holding: 6, tiles: 16 });
 });
 
-test("Las — głębiej gives patyk 18 of 25 tiles, from density 0.7 on 5 × 5 = 25 tiles", () => {
+test("Las — głębiej gives patyk 15 of 25 tiles, from density 0.6 on 5 × 5 = 25 tiles", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // 0.7 × 25 = 17.5, which the card shows as 18 (D-333: rounded to the nearest whole).
+  // 0.6 × 25 = 15.
   assert.deepEqual(expectedTiles(forestDeep, forestDeep.resources[0]), {
+    holding: 15,
+    tiles: 25,
+  });
+  // The 0.7 of Las on the same tiles: 0.7 × 25 = 17.5, rounded to the nearest whole.
+  assert.deepEqual(expectedTiles(forestDeep, stick), {
     holding: 18,
     tiles: 25,
   });

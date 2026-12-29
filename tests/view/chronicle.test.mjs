@@ -28,9 +28,8 @@ import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
 const REAL_MS = 1760000000003;
 const WAIT = "Czeka — żadna reguła nie pasuje";
@@ -40,7 +39,7 @@ const CHILL_BAND =
 
 /** A new game with one character, not yet sent. */
 function readyGame() {
-  return createCharacter(withEdgeSolved(newGame()), "Ala").state;
+  return createCharacter(newGame(), "Ala").state;
 }
 
 /**
@@ -238,7 +237,7 @@ test("a campfire going out, a death and a completion give entries of the kind Ś
   recordEvents(chronicle, deeper, [{ kind: "mapRunCompleted", minute: 540 }]);
   assert.deepEqual(rowsOf(chronicle, "world"), [
     entry(540, "world", "Las — głębiej rozwiązany", "positive"),
-    entry(480, "world", "Las rozwiązany", "positive"),
+    entry(480, "world", "Skraj lasu rozwiązany", "positive"),
     entry(72, "world", "Mag zginął w walce"),
     entry(71, "world", "Mag umarł z głodu"),
     entry(70, "world", "Mag zamarzł"),
@@ -679,10 +678,7 @@ test("the first chill of a copy that holds a rule „Eksploruj” of the player'
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill, and only where the copy holds no rule with the action „Eksploruj”"
   // decision: D-345 "The discoveries of one game minute give one entry of the chronicle"
   const own = withRuleAdded(newGame().programs[0].program);
-  const before = createCharacter(
-    setProgram(withEdgeSolved(newGame()), own).state,
-    "Ala",
-  ).state;
+  const before = createCharacter(setProgram(newGame(), own).state, "Ala").state;
   const chronicle = createChronicle(before);
   const sent = send(before, SENT, REAL_MS);
   chronicle.record(sent, before);

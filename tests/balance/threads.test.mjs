@@ -243,12 +243,12 @@ const OVERLAY = {
     threadsEdge: {
       ...MAPS.forestEdge,
       name: "Skraj próby",
-      ambientTemperature: 12,
+      ambientTemperature: -11,
     },
     threadsForest: {
       ...MAPS.forest,
       name: "Las próby",
-      ambientTemperature: 18,
+      ambientTemperature: -6,
     },
   },
 };
@@ -311,7 +311,7 @@ const FIRST_OVERLAY = {
     },
   },
 };
-const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: 5 } } };
+const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: -15 } } };
 
 // invariant: balance-instrument-threads
 test("the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds", async () => {

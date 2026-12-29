@@ -447,13 +447,14 @@ test("walking by program reaches the stock step by step and stays there", () => 
   for (const move of moves) assert.equal(hexDistance(move.from, move.to), 1);
 });
 
-test("no step ends the run by itself: steps keep coming for four hours", () => {
+test("no step ends the run by itself: steps keep coming until just before the chill ends it", () => {
+  // The bare body on Las dies of the chill in minute 239.
   const end = steps(
     start(4, programFromRules(rule(ALWAYS, EXPLORE), rule(ALWAYS, WANDER))).run,
-    240,
+    235,
     WANDERING,
   ).run;
-  assert.equal(end.minute, 240);
+  assert.equal(end.minute, 235);
   assert.ok(end.current.endMinute > end.minute);
 });
 

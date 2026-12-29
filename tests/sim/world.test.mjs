@@ -12,13 +12,14 @@ import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { frozen as deepFreeze } from "./frozen.mjs";
 
-// Every expected number below is worked out by hand from the numbers of D-387 and D-388: on Las the
-// body cools by 0.002 × (37 − 25) = 0.024 °C a minute; a burning campfire warms the character on
+// Every expected number below is worked out by hand from the numbers of D-387 and D-388: in an air
+// of 0 °C the body cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute; a burning campfire warms the character on
 // its tile by 0.5 °C a minute and a burning stick by 0.15 °C; the body stops at 37.0 °C. Sticks
 // renew one piece every 30 minutes and berries every 40, up to a stock of 12 sticks and 8 berries.
 
 const mapId = "forest";
-const forest = MAPS[mapId];
+/** Las with an air of 0 °C, at which the body cools by 0.024 °C a minute, whatever air its data gives. */
+const forest = { ...MAPS[mapId], ambientTemperature: 0 };
 // The first character a new game creates takes the id 1.
 const characterId = 1;
 const entrance = offsetToAxial(forest.entrance.col, forest.entrance.row);
@@ -50,11 +51,10 @@ function after(run, minutes) {
 
 const neighbour = () => neighbours(handMade().tiles, entrance)[0].at;
 
-test("Las and its campfire and stick are the ones these numbers are worked out for", () => {
+test("the resources of Las, the campfire and the stick are the ones these numbers are worked out for", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-388 "The resources of both maps, each with its density, its stock per tile and the game minutes to renew one piece"
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  assert.equal(forest.ambientTemperature, 25);
   assert.equal(CAMPFIRE.warmth, 0.5);
   assert.equal(CAMPFIRE.burnMinutes, 60);
   assert.equal(lightable, stick, "the stick is what can be lit");

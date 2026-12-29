@@ -852,7 +852,7 @@ test("the row of Zbocze — żleb reads „8 × Ruda do wydobycia” among its f
     assert.ok(gully, "Zbocze — żleb is open once its opener is solved");
     assert.equal(
       gully.querySelector(".maps-catalog-facts").textContent,
-      "4 h · 8 × Ruda do wydobycia · bez ognia 33 min · krok 8 min",
+      "4 h · 8 × Ruda do wydobycia · bez ognia 39 min · krok 8 min",
     );
     assert.equal(
       all(page.root, ".maps-list-item").some(

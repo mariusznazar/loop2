@@ -2,8 +2,8 @@
 // number below is written out by hand from the data: „Otul” lasts 5 game minutes and costs 25 nature
 // energy, 5 less for each rank of „Tańsza otulina”; its Otulina warms the body by 0.1 °C a game minute
 // for 60 minutes, 20 more for each rank of „Dłuższa otulina”, and with „Druga skóra” for no number of
-// minutes but until 3 blows. On a map of 7 °C the body cools by 0.002 × (37 − 7) = 0.06 °C a minute,
-// so under Otulina it rises by 0.1 − 0.06 = 0.04 °C a minute; a campfire on the tile warms by 0.5 °C.
+// minutes but until 3 blows. On a map of −10 °C the body cools by 0.0004 × 30 + 0.00004 × 30² = 0.048 °C a
+// minute, so under Otulina it rises by 0.1 − 0.048 = 0.052 °C a minute; a campfire on the tile warms by 0.5 °C.
 // Satiety falls by 0.6 a minute, nature energy comes back by 0.5 a minute at satiety 60 or above, and a
 // chilled body, below 35 °C, loses 0.35 health a minute.
 import assert from "node:assert/strict";
@@ -23,7 +23,7 @@ import { wrapLeft } from "../../dist/browser/sim/spells.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
-const cold = MAPS.forestDeep;
+const cold = { ...MAPS.forestDeep, ambientTemperature: -10 };
 const characterId = 1;
 const REAL_MS = 1760000000000;
 
@@ -112,20 +112,20 @@ test("an „Otul” landing in minute 5 warms the body by 0.1 °C a minute from 
   );
   assert.equal(
     at(5).body.temperature,
-    33.7,
-    "minute 5 cools only: 34 − 5 × 0.06",
+    33.76,
+    "minute 5 cools only: 34 − 5 × 0.048",
   );
   assert.deepEqual(wrapLeft(at(5)), { kind: "minutes", minutes: 60 });
-  assert.equal(at(6).body.temperature, 33.74, "minute 6: 33.7 + 0.1 − 0.06");
+  assert.equal(at(6).body.temperature, 33.812, "minute 6: 33.76 + 0.1 − 0.048");
   assert.deepEqual(
-    minutesRisingBy(start, runs, 0.04),
+    minutesRisingBy(start, runs, 0.052),
     range(6, 65),
     "the 60 minutes after the landing are the warm ones",
   );
   assert.deepEqual(wrapLeft(at(64)), { kind: "minutes", minutes: 1 });
   assert.equal(wrapLeft(at(65)), null, "Otulina ends with its last minute");
-  assert.equal(rise(at(65), at(66)), -0.06, "minute 66 cools only");
-  assert.equal(at(65).body.temperature, 36.1, "33.7 + 60 × 0.04");
+  assert.equal(rise(at(65), at(66)), -0.048, "minute 66 cools only");
+  assert.equal(at(65).body.temperature, 36.88, "33.76 + 60 × 0.052");
 });
 
 // Catches a rank of „Dłuższa otulina” that is not counted, or counted at another number of minutes.
@@ -137,7 +137,7 @@ test("a rank of „Dłuższa otulina” gives an Otulina of 80 minutes, 80 warm 
   });
   const runs = minutes(start, cold, CASTING, 90);
   assert.deepEqual(wrapLeft(runs[4]), { kind: "minutes", minutes: 80 });
-  assert.deepEqual(minutesRisingBy(start, runs, 0.04), range(6, 85));
+  assert.deepEqual(minutesRisingBy(start, runs, 0.052), range(6, 85));
   assert.equal(wrapLeft(runs[84]), null, "none after minute 85");
 });
 
@@ -152,9 +152,9 @@ test("with „Druga skóra” the Otulina holds 3 blows and warms through any nu
   const runs = minutes(start, cold, CASTING, 200);
   assert.deepEqual(wrapLeft(runs[4]), { kind: "blows", blows: 3 });
   assert.deepEqual(
-    minutesRisingBy(start, runs, 0.04),
-    range(6, 112),
-    "32.7 + 107 × 0.04 = 36.98 in minute 112, and the cap of 37 holds minute 113 at 37",
+    minutesRisingBy(start, runs, 0.052),
+    range(6, 86),
+    "32.76 + 81 × 0.052 = 36.972 in minute 86, and the cap of 37 holds minute 87 at 37",
   );
   assert.deepEqual(wrapLeft(runs[199]), { kind: "blows", blows: 3 });
   assert.equal(runs[199].body.temperature, 37, "still warmed at minute 200");
@@ -204,9 +204,9 @@ test("by a burning campfire the body warms by the campfire and by Otulina togeth
     idle,
     1,
   );
-  assert.equal(fireAlone[0].body.temperature, 36.44, "36 + 0.5 − 0.06");
-  assert.equal(both[0].body.temperature, 36.54, "36 + 0.5 + 0.1 − 0.06");
-  assert.equal(both[1].body.temperature, 37, "37.08 is held at 37.0");
+  assert.equal(fireAlone[0].body.temperature, 36.452, "36 + 0.5 − 0.048");
+  assert.equal(both[0].body.temperature, 36.552, "36 + 0.5 + 0.1 − 0.048");
+  assert.equal(both[1].body.temperature, 37, "37.104 is held at 37.0");
   assert.equal(both[2].body.temperature, 37);
   assert.deepEqual(wrapLeft(both[2]), { kind: "minutes", minutes: 17 });
 });
@@ -214,7 +214,7 @@ test("by a burning campfire the body warms by the campfire and by Otulina togeth
 // Catches an Otulina that passes or warms in the minutes of combat.
 test("in the five minutes of an encounter the Otulina keeps its minutes and the body its temperature", () => {
   // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5."
-  const pack = MAPS.forestPack;
+  const pack = { ...MAPS.forestPack, ambientTemperature: -10 };
   const program = programFromRules(rule(ALWAYS, KICK));
   const activeCombat = {
     creatureId: "wolf",
@@ -251,8 +251,8 @@ test("in the five minutes of an encounter the Otulina keeps its minutes and the 
   assert.deepEqual(wrapLeft(runs[5]), { kind: "minutes", minutes: 39 });
   assert.equal(
     runs[5].body.temperature,
-    36.54,
-    "minute 106: 36.5 + 0.1 − 0.06",
+    36.552,
+    "minute 106: 36.5 + 0.1 − 0.048",
   );
 });
 
@@ -368,7 +368,7 @@ test("in a minute that ends in death the landing „Otul” takes no hold, and a
     1,
   );
   assert.deepEqual(lasting.death, { minute: 1, cause: "cold" });
-  assert.equal(lasting.body.temperature, 30.04, "30 + 0.1 − 0.06");
+  assert.equal(lasting.body.temperature, 30.052, "30 + 0.1 − 0.048");
   assert.deepEqual(wrapLeft(lasting), { kind: "minutes", minutes: 9 });
 });
 

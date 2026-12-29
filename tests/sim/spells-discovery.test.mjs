@@ -87,15 +87,16 @@ function craftingClub() {
 test("the first chill brings Otul with its tree in the minute of the chill, and not a minute before", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  // On Las, at −1 °C, minute 76 ends at 37 − 76 × 0.02604 = 35.02096 °C and minute 77 at 34.99492 °C.
   // Breaks: Otul brought by a later minute or not at all, or its tree left out of the band.
-  const before = advanceMinutes(sentNew(), 83);
+  const before = advanceMinutes(sentNew(), 76);
   assert.deepEqual(discoveries(before.events), []);
   assert.ok(!before.state.understanding.actions.includes("wrap"));
 
   const chilled = advanceMinutes(before.state, 1);
   const found = discoveries(chilled.events);
   assert.equal(found.length, 1);
-  assert.equal(found[0].minute, 84);
+  assert.equal(found[0].minute, 77);
   assert.deepEqual(found[0].actions, ["wander", "wrap"]);
   assert.deepEqual(found[0].trees, ["wrapSpell"]);
   assert.ok(chilled.state.understanding.actions.includes("wrap"));
@@ -106,11 +107,11 @@ test("the first finished exploration brings Wyczuj with its tree in its minute, 
   // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // Breaks: Wyczuj brought by the chill, or by a later minute, or without its tree.
-  const chilled = advanceMinutes(sentNew(), 84).state;
+  const chilled = advanceMinutes(sentNew(), 77).state;
   const explored = advanceMinutes(chilled, 20);
   const found = discoveries(explored.events);
   assert.equal(found.length, 1);
-  assert.equal(found[0].minute, 104);
+  assert.equal(found[0].minute, 97);
   assert.ok(found[0].actions.includes("sense"));
   assert.ok(found[0].trees.includes("senseSpell"));
   assert.ok(!found[0].actions.includes("wrap"));

@@ -2,7 +2,7 @@
 // D-451). Every number below is written out by hand from the data: „Wyczuj” costs 10 nature energy and
 // reaches 2 steps of the grid, 1 more a rank of „Dalsze wyczucie”, and reveals 1 tile, 1 more a rank of
 // „Szersze wyczucie”; „Odnów” costs 15 and gives back 4 blows of wear, 2 more a rank of „Głębsza odnowa”.
-// The map runs are of Las, 25 °C, where satiety stays above 60 in the first minutes, so nature energy
+// The map runs are of Las, −1 °C, where satiety stays above 60 in the first minutes, so nature energy
 // comes back by 0.5 in the minute of the landing as well. The tiles of a map run of „Wyczuj” are laid by
 // hand around the character's tile, at axial (0, 0), each with its steps from it written beside it: the
 // steps between two tiles are (|dq| + |dr| + |dq + dr|) / 2.

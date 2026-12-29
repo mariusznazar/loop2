@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 import {
   advanceMinutes,
   createCharacter,
@@ -11,11 +11,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 
 // The streak counts the game minutes in which the character loses no health to cold or hunger.
-// On Las the body cools by 0.002 × (37 − 25) = 0.024 °C a minute and stays at or above 35.0 °C
+// On Skraj lasu the body cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute and stays at or above 35.0 °C
 // through minute 83 (35.008), so minutes 1 to 83 lose nothing and minute 84 is the first chilled
 // one; satiety falls by 0.6 a minute from 100 and stays at or above 30 through minute 116.
 
-const mapId = "forest";
+const mapId = "forestEdge";
 const SENT = { mapId, characterId: 1 };
 const REAL_MS = 1760000000000;
 const EXPLORING = programFromRules({
@@ -23,13 +23,10 @@ const EXPLORING = programFromRules({
   action: { kind: "explore" },
 });
 
-/** A game sent to Las; the run stands at minute 0 with the streak at 0. */
+/** A game sent to Skraj lasu; the run stands at minute 0 with the streak at 0. */
 function sent() {
   return send(
-    createCharacter(
-      setProgram(withEdgeSolved(newKnowingGame()), EXPLORING).state,
-      "Ala",
-    ).state,
+    createCharacter(setProgram(newKnowingGame(), EXPLORING).state, "Ala").state,
     SENT,
     REAL_MS,
   ).state;
@@ -102,7 +99,7 @@ test("a minute that leaves the character neither chilled nor starving grows the 
 test("a streak of 479 grows to 480 in the next minute, where the map run completes and passes no minute after it", () => {
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero"
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run"
-  // D-132, D-133: a streak at the solving number of Las (480) ends the map run in a completion,
+  // D-132, D-133: a streak at the solving number of Skraj lasu (480) ends the map run in a completion,
   // so it does not grow past 480.
   const state = withRun({ body: body(37, 100, 100), streak: 479 });
   assert.equal(advanceMinutes(state, 1).state.run.streak, 480);
@@ -174,7 +171,7 @@ test("a game minute chilled and starving together gives one event of the loss wi
 test("the loss is reported in the game minute it happens, after a streak grown by the game minutes before it", () => {
   // decision: D-341 "A loss of the streak gives an entry of the chronicle only where a streak above zero falls to zero"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
-  // Minute 84 is the first chilled minute of Las, after a streak of 83.
+  // Minute 84 is the first chilled minute of Skraj lasu, after a streak of 83.
   const { events } = advanceMinutes(sent(), 100);
   assert.deepEqual(lossesIn(events), [
     { kind: "streakLost", minute: 84, streak: 83, cause: "cold" },

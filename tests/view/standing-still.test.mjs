@@ -114,7 +114,7 @@ test("after the saving call a minute, an act and a hidden page send nothing, and
       assert.equal(readings.count, 1, "the clock makes no reading");
       assert.equal(sent.length, 1, "nothing is sent");
     };
-    await still(60_000);
+    await still(50_000);
     await answer({ kind: "saved", revision: 8 });
     assert.deepEqual(await saved, { kind: "saved" });
     await still(20_000);
@@ -124,8 +124,8 @@ test("after the saving call a minute, an act and a hidden page send nothing, and
 
     store.goOn();
     store.act(() => undefined);
-    // The 80 s held still pass at the first reading: 80 game minutes at pace 1× (D-21).
-    assert.equal(store.get().run.minute, 80);
+    // The 70 s held still pass at the first reading: 70 game minutes at pace 1× (D-21).
+    assert.equal(store.get().run.minute, 70);
   });
 });
 

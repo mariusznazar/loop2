@@ -86,7 +86,7 @@ test("Zbocze — stary piec asks for a sword made at its furnace and a streak of
     height: 5,
     entrance: null,
     furnace: { col: 2, row: 2 },
-    ambientTemperature: 7,
+    ambientTemperature: -10,
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.75, stock: 3 },

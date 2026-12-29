@@ -182,11 +182,11 @@ test("the row of a map in the lists says what the order asks after the pieces in
       },
       keepsOut: LIST,
     }),
-    ["8 h", "10 × Kamień", "4 × Toporek do zrobienia", "bez ognia 83 min"],
+    ["8 h", "10 × Kamień", "4 × Toporek do zrobienia", "bez ognia 76 min"],
   );
   assert.deepEqual(rowFactsOfLas({ solving: { streak: 480, ...KIT } }), [
     "8 h",
     "komplet do zrobienia",
-    "bez ognia 83 min",
+    "bez ognia 76 min",
   ]);
 });

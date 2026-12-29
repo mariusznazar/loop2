@@ -17,7 +17,7 @@ export const ORE_ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -11,
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.5, stock: 15 },
@@ -40,6 +40,7 @@ export const ORE_ROWS = {
     layout: "slope7",
     time: "sunset",
     weather: "overcast",
+    ambientTemperature: -12,
     solving: { extractedHere: { item: "ore", count: 9 } },
     solvingText:
       "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 9 rud wydobytych na tej mapie, które postać ma w chwili rozwiązania",

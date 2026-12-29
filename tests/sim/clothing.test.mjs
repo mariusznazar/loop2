@@ -1,8 +1,8 @@
 // What worn clothing does in a map run: it slows the cooling of the body (D-58), each piece of the
 // catalog giving its gain over the body without it (D-478), it wears by the minutes it is worn and
 // breaks at the minutes of its piece (D-481), its wear stays with the piece (D-471), and the minutes
-// under temperature count with it (D-337). Every expected number is worked out by hand: on Las, at
-// 25 °C, a body with no clothing cools by 0.002 × (37 − 25) = 0.024 °C a minute (D-387, D-388).
+// under temperature count with it (D-337). Every expected number is worked out by hand: in an air
+// of 0 °C a body with no clothing cools by 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute (D-387).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { needNotes } from "../../dist/browser/sim/body.js";
@@ -26,7 +26,8 @@ import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
-const forest = MAPS.forest;
+/** Las with an air of 0 °C, whatever air its data gives. */
+const forest = { ...MAPS.forest, ambientTemperature: 0 };
 /** Las with its air at the body's starting temperature: a map that does not cool the body. */
 const warm = { ...forest, ambientTemperature: 37 };
 const ids = { mapId: "forest", characterId: 1 };

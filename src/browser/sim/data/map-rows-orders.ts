@@ -18,7 +18,7 @@ export const ORDER_ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 12,
+    ambientTemperature: -5,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
@@ -41,6 +41,7 @@ export const ORDER_ROWS = {
     layout: "forest3",
     time: "sunset",
     weather: "overcast",
+    ambientTemperature: -6,
     solving: { madeHere: { items: [{ item: "rope", count: 9 }] } },
     solvingText:
       "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 9 sznurów zrobionych na tej mapie, które postać ma w chwili rozwiązania",
@@ -58,7 +59,7 @@ export const ORDER_ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -10,
     stepMinutes: 8,
     resources: [
       { id: "stone", density: 0.3, stock: 15 },
@@ -85,6 +86,7 @@ export const ORDER_ROWS = {
     layout: "slope5",
     time: "dusk",
     weather: "fog",
+    ambientTemperature: -11,
     solving: { madeHere: { items: [{ item: "stoneHatchet", count: 5 }] } },
     solvingText:
       "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 5 toporków zrobionych na tej mapie, które postać ma w chwili rozwiązania",
@@ -102,7 +104,7 @@ export const ORDER_ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 0,
+    ambientTemperature: -16,
     stepMinutes: 8,
     resources: [
       { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
@@ -135,9 +137,9 @@ export const ORDER_ROWS = {
     layout: "ridge5",
     time: "morning",
     weather: "heavySnow",
-    ambientTemperature: -10,
+    ambientTemperature: -19,
     solvingText:
-      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz czapka, kaftan i nogawice z włókna zrobione na tej mapie, w otoczeniu −10 °C, które postać ma w chwili rozwiązania",
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz czapka, kaftan i nogawice z włókna zrobione na tej mapie, w otoczeniu −19 °C, które postać ma w chwili rozwiązania",
     goalText:
       "Cztery godziny na mrozie bez jednej zmiany programu i komplet ubrań z włókna zrobiony na miejscu.",
     completionText: "Zbocze — przełęcz II rozwiązane",
@@ -153,7 +155,7 @@ export const ORDER_ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -6,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
