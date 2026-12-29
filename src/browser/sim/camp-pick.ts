@@ -5,6 +5,7 @@
 import { startingBody } from "./body.js";
 import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
+import { cookingPieces, type CookingAction } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -21,6 +22,7 @@ import { campProgramOf } from "./programs.js";
 import {
   actionMinutes,
   actionTarget,
+  branchActionAvailable,
   dataMinutes,
   skillsGrowing,
 } from "./skills.js";
@@ -57,6 +59,7 @@ export type CampPickReads = {
   satiety: number[];
   natureEnergy: number[];
   campfireMinutes: number[];
+  dishMinutes: number[];
 };
 
 /**
@@ -191,6 +194,43 @@ export function lightingRefusal(
     : null;
 }
 
+/**
+ * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj garnek” the cook with
+ * the big pot bought. Any other character passes the rule over (D-126, D-196).
+ */
+function cooksAt(character: Character, action: CookingAction): boolean {
+  // The cooking skill is the cook's alone (D-1025), so the archetype says who may cook.
+  if (character.archetypeId !== "cook") return false;
+  return (
+    action.kind === "cookDish" ||
+    branchActionAvailable(character.skills, action.kind)
+  );
+}
+
+/**
+ * Why a camp cooking cannot start: the campfire of the camp has to burn, asked before the pieces, and
+ * hunger is no reason (D-1004). The pieces come from the chest above what the player leaves; the chest
+ * needs room for the portions once the pieces left, as a making does (D-1008).
+ */
+function cookingRefusalAt(
+  store: CampStore,
+  character: Character,
+  action: CookingAction,
+): Refusal {
+  if (!cooksAt(character, action)) return "passed";
+  if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
+  const need = cookingPieces(action.kind, action.item);
+  const lack = lackOf(store, need.item, need.count);
+  if (lack?.kind === "leave") return lack;
+  const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
+  if (
+    pieceCount(store.chest.pieces) - need.count + portions >
+    BALANCE.chestCapacity
+  )
+    return { kind: "full" };
+  return lack;
+}
+
 type CampMaking = Extract<Action, { kind: "craft" }>;
 
 function makingRefusal(
@@ -250,6 +290,9 @@ function refusalOf(
         : lackOf(store, action.item, 1);
     case "craft":
       return makingRefusal(store, character, camp, hungry, action);
+    case "cookDish":
+    case "cookPot":
+      return cookingRefusalAt(store, character, action);
     default:
       return null;
   }
@@ -373,6 +416,7 @@ export function campPickReads(
     natureEnergy: [],
     // The campfire burns or not: below 1 minute it is extinguished.
     campfireMinutes: [1],
+    dishMinutes: [],
   };
   const read = (condition: JoinedCondition) => {
     if (isGonePart(condition)) return;
@@ -383,6 +427,8 @@ export function campPickReads(
       reads.natureEnergy.push(condition.value);
     else if (condition.kind === "campfireLeftBelow")
       reads.campfireMinutes.push(condition.value);
+    else if (condition.kind === "dishBelow")
+      reads.dishMinutes.push(condition.value);
   };
   for (const group of program?.groups ?? []) {
     read(group.condition);

@@ -8,7 +8,13 @@ import { itemTargets } from "../../dist/browser/sim/action-targets.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { judgeOnSeeds } from "../../dist/browser/sim/judging.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
-import { programActionDef } from "../../dist/browser/sim/camp-programs.js";
+import {
+  conditionGroupLabel,
+  programActionDef,
+  programTakesAction,
+  programTakesCondition,
+} from "../../dist/browser/sim/camp-programs.js";
+import { CAMP_ACTIONS } from "../../dist/browser/sim/data/camp-programs.js";
 import { conditionNumber } from "../../dist/browser/sim/program.js";
 import {
   campProgramOf,
@@ -162,6 +168,24 @@ test("a copy has the kind of its original", () => {
     written(state, ALWAYS, READY_RULE.action).programs[1].kind,
     "camp",
   );
+});
+
+test("the cooking actions close the camp's action list after „Wytwórz”, and „Działanie potrawy” joins the body group", () => {
+  // The cooking actions of a camp program come from D-992 (the closed lists) and D-196; the words of
+  // the descriptions name the chest and the campfire of the camp.
+  assert.deepEqual(Object.keys(CAMP_ACTIONS).slice(-3), [
+    "craft",
+    "cookDish",
+    "cookPot",
+  ]);
+  for (const kind of ["cookDish", "cookPot"]) {
+    const { description } = programActionDef("camp", kind);
+    assert.match(description, /skrzyn/, kind);
+    assert.match(description, /ognisk/, kind);
+    assert.equal(programTakesAction("camp", kind), true, kind);
+  }
+  assert.equal(programTakesCondition("camp", "dishBelow"), true);
+  assert.equal(conditionGroupLabel("camp", "body"), "Ciało");
 });
 
 test("a camp program takes each action and condition of the camp and refuses every other", () => {

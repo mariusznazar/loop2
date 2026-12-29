@@ -32,6 +32,7 @@ type SeenByPick = Pick<CampStore, "chest" | "chestPieces"> & {
   satiety: number;
   natureEnergy: number;
   campfireMinutes: number;
+  dishMinutes: number;
 };
 
 type CampWork = { program: Program | null; reads: CampPickReads };
@@ -160,6 +161,7 @@ function seenByPick(
     satiety: countAbove(reads.satiety, camp.satiety),
     natureEnergy: countAbove(reads.natureEnergy, camp.natureEnergy),
     campfireMinutes: countAbove(reads.campfireMinutes, campfireMinutes),
+    dishMinutes: countAbove(reads.dishMinutes, camp.dish?.minutesLeft ?? 0),
   };
 }
 
@@ -169,7 +171,8 @@ function sameSeen(one: SeenByPick, other: SeenByPick): boolean {
     one.chestPieces === other.chestPieces &&
     one.satiety === other.satiety &&
     one.natureEnergy === other.natureEnergy &&
-    one.campfireMinutes === other.campfireMinutes
+    one.campfireMinutes === other.campfireMinutes &&
+    one.dishMinutes === other.dishMinutes
   );
 }
 
