@@ -190,6 +190,7 @@ test("the mushrooms with berries are a counted food of 2 mushrooms and 1 berry, 
       instrumental: "grzybami z jagodami",
       plural: {
         one: "porcja grzybów z jagodami",
+        oneAccusative: "porcję grzybów z jagodami",
         few: "porcje grzybów z jagodami",
         many: "porcji grzybów z jagodami",
       },
