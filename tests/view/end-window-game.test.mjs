@@ -1335,12 +1335,15 @@ test("a reload of the screen of an ended map run holds the line of a death with 
   });
 });
 
-// D-323. Catches a window that still closes after an error nothing handled: „✕” leaves it standing.
-test("after halt() the window's buttons change nothing", async () => {
+// D-323. Catches a window that still closes after an error nothing handled: Escape and „✕” leave it standing.
+test("after halt() Escape and the window's buttons change nothing", async () => {
+  // decision: D-323 "„✕” and Escape of the window close nothing after the error"
   await onPage(async (page) => {
     const { root } = page;
     const { view } = await dieOnTheScreen(page);
     await inAct(() => view.halt());
+    await escape(expectWindow(root));
+    assert.ok(windowOf(root), "Escape leaves the window");
     await press(windowButton(root, "✕"));
     assert.ok(windowOf(root), "„✕” leaves the window");
     await inAct(() => view.dispose());

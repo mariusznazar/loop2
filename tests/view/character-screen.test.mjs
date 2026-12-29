@@ -1126,7 +1126,7 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
+test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run going, paused or ended, and in an earning loop, a picture with no control and no text", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
@@ -1180,6 +1180,10 @@ test("the figure stands in the tab „Wyposażenie”, in the frames the picture
     check();
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
     await inAct(() => screen.update(propsOf(started)));
+    check();
+    const paused = setPaused(started, true).state;
+    assert.equal(paused.paused, true, "precondition: the map run waits");
+    await inAct(() => screen.update(propsOf(paused)));
     check();
     const dead = {
       ...started,
