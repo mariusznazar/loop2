@@ -960,6 +960,41 @@ export function discover(
 }
 
 /**
+ * A game minute's discovery with the recipe of the dish `dish` in it, which a completion by hand gives
+ * in that minute (D-1006): `understanding` is the one after what else the minute revealed, `revealed`,
+ * null where it revealed nothing. The dish enters alone, with no tree or condition of its own, since
+ * the cook and the cooking are met as today. Null where the Understanding holds the dish already.
+ * Inputs are not changed.
+ */
+export function withRecipe(
+  understanding: Understanding,
+  revealed: Understanding | null,
+  dish: ItemId,
+): Pick<Discovered, "understanding" | "revealed"> | null {
+  if (understanding.items.includes(dish)) return null;
+  const found: Understanding = revealed ?? {
+    actions: [],
+    conditions: [],
+    items: [],
+    trees: [],
+    creatures: [],
+    archetypes: [],
+  };
+  return {
+    understanding: {
+      ...understanding,
+      items: [...understanding.items, dish],
+    },
+    revealed: {
+      ...found,
+      items: (Object.keys(DISCOVERABLE_ITEMS) as Understanding["items"]).filter(
+        (item) => item === dish || found.items.includes(item),
+      ),
+    },
+  };
+}
+
+/**
  * The program with the rule "Zawsze → Eksploruj" appended to its first group, with the next rule
  * identity; where it has no group, with a group made for it, with the next group identity, named and
  * under "Zawsze" as `numberedGroup` gives it (D-123). Inputs are not changed.

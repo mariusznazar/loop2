@@ -1,6 +1,7 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { CONDITIONS } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
+import { FED_GROUP } from "../sim/data/fed-people.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
@@ -27,6 +28,7 @@ export function clockText(run: MapRun, paused: boolean): string {
 
 const REQUIREMENT_NAMES = {
   streak: "Passa",
+  fedStreak: `Najedzeni ${FED_GROUP.name}`,
   defeatedAttacks: "Pokonane napaści",
 } as const;
 
@@ -49,7 +51,8 @@ function requirementName(requirement: SolvingRequirement): string {
 
 /**
  * The words of a requirement of the solving condition in the header: its name and its numbers, „Passa
- * {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks, „{Przedmiot} w
+ * {streak}/{required}” for a streak, „Najedzeni wędrowcy {count}/{required}” for those fed,
+ * „Pokonane napaści {count}/{required}” for beaten attacks, „{Przedmiot} w
  * plecaku {count}/{required}” for pieces of an item in the backpack, such as „Kamień w plecaku 7/10”, and
  * „Zrobione tutaj: {przedmiot} {count}/{required}” for an order, such as „Zrobione tutaj: toporek 2/3”, and
  * „Wydobyte tutaj: {materiał} {count}/{required}” for extracted pieces, such as „Wydobyte tutaj: ruda 3/8”

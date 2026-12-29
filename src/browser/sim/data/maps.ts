@@ -11,7 +11,7 @@ import type { ItemId } from "./items.js";
 import { FURNACE_ROWS } from "./map-rows-furnace.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
-import { checkAsked, checkFurnace } from "./map-checks.js";
+import { checkMap } from "./map-checks.js";
 
 function isRung(row: MapRow): row is RungRow {
   return !("name" in row);
@@ -225,8 +225,7 @@ export function composeMaps<T extends Record<string, MapRow>>(
   }
   return Object.fromEntries(
     [...composed].map(([id, { map }]) => {
-      checkAsked(id, map);
-      checkFurnace(id, map);
+      checkMap(id, map);
       return [id, map];
     }),
   ) as { [Id in keyof T]: MapDef };

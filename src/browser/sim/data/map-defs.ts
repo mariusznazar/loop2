@@ -65,13 +65,19 @@ export type ExtractedHereDef = { item: ItemId; count: number };
 
 /**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
- * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces in the
- * backpack, the pieces made on the map, the pieces extracted on it. A condition holds made pieces or
- * extracted pieces, never both, which the composing of the maps refuses.
+ * its kind, in the order the condition is written: the streak, the count of those fed, the beaten
+ * attacks, the pieces in the backpack, the pieces made on the map, the pieces extracted on it. A
+ * condition holds made pieces or extracted pieces, never both, which the composing of the maps
+ * refuses.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
   streak?: number;
+  /**
+   * Successive game minutes in which none of those fed on the map is hungry, a whole number above
+   * zero (D-136); only a map that names those fed may ask it.
+   */
+  fedStreak?: number;
   /** Attacks defeated in this map run, a whole number above zero. */
   defeatedAttacks?: number;
   /**
@@ -128,6 +134,11 @@ export type MapDef = {
     at: { col: number; row: number };
     people: readonly [FedPersonId, ...FedPersonId[]];
   };
+  /**
+   * The dish whose recipe the completion of the map by hand gives (D-1006), an item that nothing else
+   * reveals; left out, the map gives none.
+   */
+  teaches?: ItemId;
   /** Degrees Celsius; a body cools the faster, the further this lies below `coolsBelow` (D-58). */
   ambientTemperature: number;
   /** Game minutes to enter a tile. */
@@ -230,6 +241,7 @@ export type RungRow = {
   figure?: never;
   furnace?: never;
   fed?: never;
+  teaches?: never;
   measuredBy?: never;
   withoutOreThings?: never;
 };
