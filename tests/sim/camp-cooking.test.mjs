@@ -179,6 +179,50 @@ test("one cooking starts on the embers for all cooks together, by one that has �
   assert.equal(state.camp.emberMinutesLeft, 0);
 });
 
+test("a pot started on the embers uses up the try", () => {
+  // decision: D-1024 "The start uses the try up, also that of a cooking an attack then breaks off, and the try belongs to the campfire and not to the cook, so the common campfire of the camp has one for all characters."
+  const ranks = {
+    cooking: { practice: 0, ranks: { embersCooking: 1, bigPot: 1 } },
+  };
+  const state = passed(
+    game([{ rules: [rule(POT)], ranks }], {
+      pieces: { berry: 9 },
+      embers: 30,
+    }),
+    1,
+  );
+  assert.deepEqual(entryOf(state).current.action, POT);
+  assert.equal(state.camp.embersUsed, true);
+  assert.equal(state.camp.emberMinutesLeft, 0);
+});
+
+test("a cooking on a burning campfire of the camp leaves the try on its embers", () => {
+  // decision: D-1024 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1026) may start one cooking within 60 game minutes after the campfire went out."
+  const state = passed(
+    game([{ rules: [rule(COOK)], ranks: EMBER_RANKS }], {
+      pieces: { berry: 3 },
+      fire: 60,
+    }),
+    1,
+  );
+  assert.deepEqual(entryOf(state).current.action, COOK);
+  assert.equal(state.camp.embersUsed, false);
+});
+
+test("eating while the embers of the camp glow leaves the try on them", () => {
+  // decision: D-1024 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1026) may start one cooking within 60 game minutes after the campfire went out."
+  const state = passed(
+    game(
+      [{ rules: [rule(EAT_SOUP)], ranks: EMBER_RANKS, entry: { satiety: 10 } }],
+      { pieces: { berrySoup: 1 }, embers: 30 },
+    ),
+    1,
+  );
+  assert.deepEqual(entryOf(state).current.action, EAT_SOUP);
+  assert.equal(state.camp.embersUsed, false);
+  assert.ok(state.camp.emberMinutesLeft > 0);
+});
+
 test("a waiting cook looks again when the embers run out", () => {
   // Catches a stop left naming the pieces after the embers that let the pieces be asked have gone.
   const start = game([{ rules: [rule(COOK)], ranks: EMBER_RANKS }], {

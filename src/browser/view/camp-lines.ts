@@ -56,10 +56,11 @@ export function campLine(state: GameState, characterId: CharacterId): string {
 const NO_BREAK_SPACE = "\u00a0";
 
 /**
- * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1023). The three
- * words are joined by no-break spaces, so the fact breaks nowhere inside on a narrow screen.
+ * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1027, D-1028), for
+ * the camp's line and the second line of the body row. The three words are joined by no-break spaces,
+ * so a narrow screen does not break the fact between them.
  */
-function dishWords(dish: WorkingDish): string {
+export function dishWords(dish: WorkingDish): string {
   return [ITEMS[dish.item].dish!.note, dish.minutesLeft, "min"].join(
     NO_BREAK_SPACE,
   );

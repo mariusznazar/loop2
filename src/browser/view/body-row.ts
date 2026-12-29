@@ -24,6 +24,7 @@ import type {
   WorkingDish,
 } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
+import { dishWords } from "./camp-lines.js";
 import {
   coolingTakenAway,
   insulatedCooling,
@@ -157,7 +158,7 @@ function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   const row = dish === null ? undefined : ITEMS[dish.item].dish;
   if (dish === null || row === undefined || row.slows.need !== need)
     return null;
-  return `${row.note} ${dish.minutesLeft} min`;
+  return dishWords(dish);
 }
 
 /** One zone of the temperature scale: its degrees and its share of the scale's width, in percent. */
@@ -387,16 +388,13 @@ function brewSentence(
 
 /**
  * The sentence of the warm `meal`, led by its space; empty where none lasts and where the clothing
- * `worn` and a working `dish` alone reach the cap of D-58, so that the meal slows nothing (D-450).
+ * `worn` alone reaches the cap of D-58, so that the meal slows nothing (D-450). A working dish does
+ * not count here: with it judged too, the meal and the brew could each silence the other.
  */
-function mealSentence(
-  worn: Worn,
-  meal: WarmMeal | null,
-  dish: WorkingDish | null,
-): string {
+function mealSentence(worn: Worn, meal: WarmMeal | null): string {
   if (
     meal === null ||
-    coolingTakenAway(worn, meal, dish) === coolingTakenAway(worn, null, dish)
+    coolingTakenAway(worn, meal) === coolingTakenAway(worn, null)
   )
     return "";
   return ` Po ciepłym posiłku ciało jeszcze przez ${meal.minutesLeft} min stygnie o ${BRANCHES.warmMeal.effect.percent} % wolniej.`;
@@ -453,7 +451,7 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal, dish)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":

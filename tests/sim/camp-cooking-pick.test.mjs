@@ -3,7 +3,6 @@
 // pieces come from the chest above what the player leaves; the chest needs room for the portions once
 // the pieces left; a character that cannot cook, or cannot cook in the pot, passes the rule over (D-1004,
 // D-1008, D-126, D-992, D-1024, D-376, D-196). Every expected value is written out here.
-// invariant: program-closed-lists
 import { campCharacter, campEntry, campStore, rule } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";

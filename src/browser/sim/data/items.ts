@@ -26,15 +26,15 @@ export type NumberDraw = {
  */
 export type NumberRule = NumberDraw | "fixed";
 
+/** What a dish slows: the fall of satiety, or the cooling of the body (D-1023). */
+export type DishNeed = "satiety" | "cooling";
+
 /**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
  * `clothing`, of `shield`, of `armour`, of `tool` and of `lamp`. A piece of a kind carries each number
  * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
  * clothing's and the one number of a lamp.
  */
-/** What a dish slows: the fall of satiety, or the cooling of the body (D-1023). */
-export type DishNeed = "satiety" | "cooling";
-
 export type PieceNumberName =
   | "damage"
   | "blows"

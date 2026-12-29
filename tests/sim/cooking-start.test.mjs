@@ -1,13 +1,12 @@
 // The start of a cooking: why „Ugotuj” and „Ugotuj garnek” cannot start, what a cooking takes, and
 // which target the program check takes for them. Expectations come from D-1024 (a cooking starts only
 // where a campfire burns on the character's tile in that game minute, and a burning stick or torch is
-// no campfire; the reason about the fire stands first), D-1023 (the portions of the pot are three times
+// no campfire; the reason about the fire stands first), D-1026 (the portions of the pot are three times
 // those of the bare cooking, so its pieces are three times the dish's) and D-289 and D-290 (the two
 // actions and their target: a dish of the data). Every expected value is written out here.
 //
 // The check of a program takes a cooking only with a dish as its target, and refuses any other value
 // as an item that is not a target of the action kind.
-// invariant: program-closed-lists
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

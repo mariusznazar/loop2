@@ -504,7 +504,7 @@ export const ACTIONS = {
   },
   // „Ugotuj” and „Ugotuj garnek” take a dish as their target and make its portions from the pieces the
   // dish's row names, on a burning campfire of the tile (D-1024); the pot makes three times the portions
-  // of the bare cooking, and its price is three times that of the dish (D-1023).
+  // of the bare cooking, and its price is three times that of the dish (D-1026).
   cookDish: {
     label: "Ugotuj",
     question: "Co ugotować?",

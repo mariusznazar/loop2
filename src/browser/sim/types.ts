@@ -510,7 +510,7 @@ export type RunCharacter = {
 };
 
 /**
- * The thing whose dish works on a character and the minutes it still works, from 1 (D-1024). A map
+ * The thing whose dish works on a character and the minutes it still works, from 1 (D-1023). A map
  * run and the camp each hold their own, since no dish of the camp goes into a map run (D-1005).
  */
 export type WorkingDish = { item: ItemId; minutesLeft: number };
@@ -986,7 +986,8 @@ export type CampStop =
 
 /**
  * What the camp keeps of one character. While the character is on a map its entry keeps the values it
- * left the camp with; in an earning loop each completed run replaces satiety and nature energy.
+ * left the camp with, except the working dish, which it loses on leaving (D-1005); in an earning loop
+ * each completed run replaces satiety and nature energy.
  */
 export type CampCharacter = {
   satiety: number;

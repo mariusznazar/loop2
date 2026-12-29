@@ -260,8 +260,9 @@ const OWN_DRAWINGS = ["split-rock", "whetstone"];
 
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
- * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
- * the catalog's six, then the loot of the beaten creatures, the four weapons, the five pieces of
+ * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, then
+ * those of the dried berry, the mushroom, the two dishes of the cook, the log, the torch, the herb and
+ * the poultice, then the loot of the beaten creatures, the four weapons, the five pieces of
  * clothing, the shield, the breastplate, the hatchet, the flint and the lantern, and last the item of
  * „Plecy”, in the order of the data (items.ts).
  * The mushroom and the herb are resources, so they take their words from their resource row.

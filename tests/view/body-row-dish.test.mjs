@@ -69,12 +69,12 @@ const cellOf = (run, id, map = LAS) =>
 test("the soup's line stands under satiety and the brew's under temperature, with the minutes left", () => {
   // decision: D-1027 "While a dish works in a map run (D-1023), a second line stands under the note of its value: „zupa {n} min” under satiety and „wywar {n} min” under temperature, {n} being the minutes it has left."
   const soup = runOf({ dish: SOUP });
-  assert.equal(cellOf(soup, "satiety").dish, "zupa 140 min");
+  assert.equal(cellOf(soup, "satiety").dish, "zupa\u00a0140\u00a0min");
   assert.equal(cellOf(soup, "temperature").dish, null);
   assert.equal(cellOf(soup, "health").dish, null);
 
   const brew = runOf({ dish: BREW });
-  assert.equal(cellOf(brew, "temperature").dish, "wywar 240 min");
+  assert.equal(cellOf(brew, "temperature").dish, "wywar\u00a0240\u00a0min");
   assert.equal(cellOf(brew, "satiety").dish, null);
 });
 
@@ -96,7 +96,7 @@ test("the note of satiety keeps counting the slowed fall under the soup's line",
   const minutesOf = (text) => Number(text.match(/(\d+) min$/)[1]);
   assert.ok([33, 34].includes(minutesOf(plain)), plain);
   assert.ok([66, 67].includes(minutesOf(slowed.note.text)), slowed.note.text);
-  assert.equal(slowed.dish, "zupa 140 min");
+  assert.equal(slowed.dish, "zupa\u00a0140\u00a0min");
 });
 
 // Catches the line drawn in the note's colour lost where the note stands in danger, the line taken
@@ -123,7 +123,7 @@ test("the row draws the line under its note, in the note's colour even where the
     const note = satiety.querySelector(".value-cell-note");
     const line = satiety.querySelector(".value-cell-dish");
     assert.equal(note.textContent, "głoduje");
-    assert.equal(line.textContent, "zupa 140 min");
+    assert.equal(line.textContent, "zupa\u00a0140\u00a0min");
     assert.equal(
       window.getComputedStyle(note).color,
       "var(--danger)",
@@ -232,5 +232,26 @@ test("the cooling the explanation gives counts the brew with the clothing worn",
   assert.match(
     text,
     /temperatura spada tu o 0,0132 °C na minutę w tym, co postać ma na sobie/,
+  );
+});
+
+// Catches the meal judged against the clothing and the brew together: with a tunic of 45 the meal and
+// the brew each reach the cap of 70 % without the other, and the explanation would name neither. The
+// meal slows the cooling the clothing alone leaves, so its sentence stands, and the brew adds nothing.
+test("a warm meal keeps its sentence where it reaches the cap with the clothing and the brew works too", () => {
+  // decision: D-450 "Where the worn clothing alone takes away the cap of D-58, so that the meal slows nothing, the explanation says nothing of the meal."
+  const run = runOf({
+    dish: BREW,
+    piece: tunic(45),
+    fields: { warmMeal: { minutesLeft: 60 } },
+  });
+  const text = bodyExplanation("temperature", LAS, run.character, run);
+  assert.match(text, /temperatura spada tu o 0,0072 °C na minutę/);
+  assert.doesNotMatch(text, /Gorący wywar/);
+  assert.ok(
+    text.endsWith(
+      "Po ciepłym posiłku ciało jeszcze przez 60 min stygnie o 50 % wolniej.",
+    ),
+    text,
   );
 });

@@ -6,7 +6,16 @@
 // of two expectations holds.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cookingRefusal } from "../../dist/browser/sim/cooking.js";
+import {
+  campfiresStarted,
+  cookingRefusal,
+} from "../../dist/browser/sim/cooking.js";
+import {
+  advanceMinutes,
+  createCharacter,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { offsetToAxial } from "../../dist/browser/sim/hex.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
@@ -17,6 +26,7 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { worldMinute } from "../../dist/browser/sim/world.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 const entrance = offsetToAxial(forest.entrance.col, forest.entrance.row);
@@ -180,18 +190,52 @@ test("a second portion with no room in the backpack is lost", () => {
   }
 });
 
+/**
+ * A cooking of the soup on the Las deep map, started at minute 180 at the campfire `fire` on the
+ * character's tile with `berry` berries, and broken off by the wolf that attacks in the next minute.
+ * `before` is the run as the cooking started, `broken` the run after the attack.
+ */
+function attacked({ fire, berry, skills = {} }) {
+  const game = setProgram(
+    createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
+      .state,
+    programFromRules({
+      condition: { kind: "always" },
+      action: { kind: "kick" },
+    }),
+  ).state;
+  const sent = send(game, { mapId: "forestDeep", characterId: 1 }, 1000).state;
+  const before = started(
+    {
+      ...sent.run,
+      minute: 180,
+      // The seed of the generator of attacks that draws an attack in minute 181.
+      attackRandom: 35,
+      campfires: [campfire({ at: { ...sent.run.character.at }, ...fire })],
+      character: {
+        ...sent.run.character,
+        skills: { ...sent.run.character.skills, ...skills },
+        backpack: { ...sent.run.character.backpack, berry },
+      },
+    },
+    cookDish("berrySoup"),
+  );
+  const { state, events } = advanceMinutes({ ...sent, run: before }, 1);
+  assert.equal(events[0].kind, "attacked", "precondition");
+  return { before, broken: state.run };
+}
+
 test("a cooking an attack breaks loses no piece, and the next one takes the whole fifteen minutes again", () => {
-  const run = cookRun({
+  // decision: D-1024 "A campfire that goes out meanwhile does not break the cooking off, and an attack breaks it off with no ingredient lost, the next one taking its whole time again."
+  const { before, broken } = attacked({
     fire: { minutesLeft: 60 },
-    pieces: { berry: 3 },
+    berry: 3,
   });
-  let during = started(run, cookDish("berrySoup"));
-  for (let step = 0; step < 5; step += 1)
-    during = stepMinute(during, forest, IDLE).run;
-  // An attack takes the character from its activity: the activity ends without landing.
-  const broken = { ...during, current: null };
+  assert.equal(broken.current, null);
   assert.equal(broken.character.backpack.berry, 3);
   assert.equal(broken.character.backpack.berrySoup, 0);
+  assert.equal(broken.practice.cooking ?? 0, 0);
+  assert.equal(broken.cookingRandom, before.cookingRandom);
   const again = pickActivity(broken, rule(cookDish("berrySoup"))).run;
   assert.equal(again.current.endMinute - again.current.startMinute, 15);
 });
@@ -232,14 +276,13 @@ test("with „Gotowanie na żarze”, the embers of a campfire that does not bur
 });
 
 test("a cooking an attack breaks on embers has used them, so the next one has none", () => {
-  const skills = { cooking: { practice: 0, ranks: { embersCooking: 1 } } };
-  const run = cookRun({
+  // decision: D-1024 "The start uses the try up, also that of a cooking an attack then breaks off"
+  const { broken } = attacked({
     fire: { minutesLeft: 0, emberMinutesLeft: 60 },
-    pieces: { berry: 6 },
-    skills,
+    berry: 6,
+    skills: { cooking: { practice: 0, ranks: { embersCooking: 1 } } },
   });
-  const begun = started(run, cookDish("berrySoup"));
-  const broken = { ...begun, current: null };
+  assert.equal(broken.current, null);
   assert.equal(broken.character.backpack.berry, 6);
   assert.equal(
     cookingRefusal(broken, cookDish("berrySoup")),
@@ -267,6 +310,35 @@ test("a cooking at a burning fire leaves the embers of the campfire unused", () 
   });
   const begun = started(run, cookDish("berrySoup"));
   assert.equal(begun.campfires[0].embersUsed, false);
+});
+
+test("with „Gotowanie na żarze” and the big pot, a pot started on the embers uses them", () => {
+  // decision: D-1024 "The start uses the try up, also that of a cooking an attack then breaks off"
+  const run = cookRun({
+    fire: { minutesLeft: 0, emberMinutesLeft: 60 },
+    pieces: { berry: 9 },
+    skills: {
+      cooking: { practice: 0, ranks: { embersCooking: 1, bigPot: 1 } },
+    },
+  });
+  const begun = started(run, cookPot("berrySoup"));
+  assert.equal(begun.campfires[0].embersUsed, true);
+  assert.equal(begun.campfires[0].emberMinutesLeft, 0);
+});
+
+test("eating while the embers of a campfire glow leaves the try on them", () => {
+  // decision: D-1024 "The one exception is a try on the embers: a character with „Gotowanie na żarze” (D-1026) may start one cooking within 60 game minutes after the campfire went out."
+  const run = cookRun({
+    fire: { minutesLeft: 0, emberMinutesLeft: 60 },
+    pieces: { berry: 1 },
+    skills: { cooking: { practice: 0, ranks: { embersCooking: 1 } } },
+  });
+  const eat = { kind: "eat", item: "berry" };
+  const begun = started(run, eat);
+  assert.equal(begun.campfires[0].embersUsed, false);
+  assert.equal(begun.campfires[0].emberMinutesLeft, 60);
+  // A start asks only a cooking for the embers today, so the function's own answer is asked too.
+  assert.deepEqual(campfiresStarted(run, eat), run.campfires);
 });
 
 test("two sticks lit and no fuel: after the sixty minutes no cooking starts, and with „Gotowanie na żarze” exactly one does", () => {

@@ -25,7 +25,7 @@ export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
 
 /**
  * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
- * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1023).
+ * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1026).
  */
 export function cookingPieces(
   kind: CookingAction["kind"],

@@ -737,7 +737,10 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   [
     "Komórka wiersza ciała z linią działającej potrawy",
-    cellSample({ share: 0.7, fillRole: "satiety-fill" }, "zupa 140 min"),
+    cellSample(
+      { share: 0.7, fillRole: "satiety-fill" },
+      "zupa\u00a0140\u00a0min",
+    ),
   ],
   ["Komórka wiersza ciała ze skalą", cellSample({ scale: <SampleScale /> })],
   ["Lista wyboru", selectListSample(false)],
