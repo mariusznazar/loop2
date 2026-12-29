@@ -12776,8 +12776,8 @@ The name of a tab is the heading of the section that stands in it, and no sectio
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
-- **Verification:** No invariant and no test checks what Siedziba and the screen Postać keep active.
-  An agent compares a change with that part:
+- **Verification:** No invariant and no test checks what Siedziba keeps active, or what the screen
+  Postać keeps active besides „Kup”. An agent compares a change with that part:
   - complies: while a map run of Las waits in a pause, „Załóż” on Siedziba creating a character and
     „Zatrzymaj” on the screen Postać stopping another character's earning loop
   - violates: Siedziba or the screen Postać blocking an act the simulation allows, such as „Załóż”
