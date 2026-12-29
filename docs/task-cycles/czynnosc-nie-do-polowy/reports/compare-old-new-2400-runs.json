@@ -1,0 +1,281 @@
+{
+ "compared": {
+  "natureEnergyCost": 188955,
+  "actionPrice": 213180,
+  "checkAction": 5420,
+  "checkCondition": 5909,
+  "targetItem": 204,
+  "dataMinutes": 204,
+  "practiced": 204,
+  "actionMinutes": 7344,
+  "actionInRepertoire": 9792,
+  "actionOutsideReason": 1224,
+  "suppressedActionOn": 51408,
+  "campPick": 306000,
+  "campLanded": 153000,
+  "campPickReads": 35298,
+  "waitedThings": 15912,
+  "happened": 210124
+ },
+ "thrownOnBothSides": {
+  "natureEnergyCost": 95,
+  "checkAction": 2822,
+  "checkCondition": 3070
+ },
+ "kinds": 51,
+ "targets": 204,
+ "campTargets": {
+  "eat": 5,
+  "lightCampfire": 1,
+  "flintCampfire": 1,
+  "lanternCampfire": 1,
+  "feedCampfire": 2,
+  "craft": 25,
+  "cookDish": 2,
+  "cookPot": 2
+ },
+ "startSeen": {
+  "eat": {
+   "{\"kind\":\"missing\"}": 1800,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 1800,
+   "starts": 13500,
+   "{\"kind\":\"leave\"}": 900
+  },
+  "lightCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 90,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 231,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 213,
+   "starts": 876,
+   "{\"kind\":\"fire\",\"noEnergy\":true}": 732,
+   "null": 1440,
+   "{\"kind\":\"hunger\",\"cause\":\"other\"}": 18
+  },
+  "flintCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 324,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 108,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 108,
+   "null": 1800,
+   "starts": 2160
+  },
+  "lanternCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 324,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 108,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 108,
+   "null": 1800,
+   "starts": 2160
+  },
+  "feedCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 2592,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 1008,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 936,
+   "{\"kind\":\"missing\"}": 288,
+   "starts": 2160,
+   "{\"kind\":\"leave\"}": 144,
+   "{\"kind\":\"hunger\",\"cause\":\"other\"}": 72
+  },
+  "craft": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 32724,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 18180,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 16260,
+   "{\"kind\":\"missing\"}": 3960,
+   "starts": 11664,
+   "{\"kind\":\"leave\"}": 2424,
+   "{\"kind\":\"hunger\",\"cause\":\"other\"}": 1920,
+   "{\"kind\":\"full\"}": 3048,
+   "null": 14400,
+   "{\"kind\":\"energy\"}": 720
+  },
+  "cookDish": {
+   "null": 4800,
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 720,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 340,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 180,
+   "{\"kind\":\"missing\"}": 120,
+   "{\"kind\":\"hunger\",\"cause\":\"other\"}": 160,
+   "starts": 700,
+   "{\"kind\":\"leave\"}": 60,
+   "{\"kind\":\"full\"}": 120
+  },
+  "cookPot": {
+   "null": 6000,
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 288,
+   "{\"kind\":\"hunger\",\"cause\":\"noRule\"}": 144,
+   "{\"kind\":\"hunger\",\"cause\":\"noFood\"}": 78,
+   "{\"kind\":\"missing\"}": 72,
+   "{\"kind\":\"hunger\",\"cause\":\"other\"}": 66,
+   "starts": 480,
+   "{\"kind\":\"leave\"}": 36,
+   "{\"kind\":\"full\"}": 36
+  }
+ },
+ "endSeen": {
+  "eat": {
+   "{\"kind\":\"missing\"}": 1500,
+   "took hold": 6750,
+   "{\"kind\":\"leave\"}": 750
+  },
+  "lightCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 75,
+   "took hold": 438,
+   "{\"kind\":\"fire\",\"noEnergy\":true}": 567,
+   "nothing, no reason": 720
+  },
+  "flintCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 270,
+   "nothing, no reason": 900,
+   "took hold": 1080
+  },
+  "lanternCampfire": {
+   "{\"kind\":\"fire\",\"noEnergy\":false}": 270,
+   "nothing, no reason": 900,
+   "took hold": 1080
+  },
+  "feedCampfire": {
+   "{\"kind\":\"missing\"}": 600,
+   "took hold": 2700,
+   "{\"kind\":\"leave\"}": 300
+  },
+  "craft": {
+   "{\"kind\":\"missing\"}": 8280,
+   "took hold": 24390,
+   "{\"kind\":\"leave\"}": 5070,
+   "{\"kind\":\"full\"}": 6360,
+   "nothing, no reason": 7200,
+   "{\"kind\":\"energy\"}": 1350
+  },
+  "cookDish": {
+   "nothing, no reason": 2400,
+   "{\"kind\":\"missing\"}": 200,
+   "took hold": 700,
+   "{\"kind\":\"leave\"}": 100,
+   "{\"kind\":\"full\"}": 200
+  },
+  "cookPot": {
+   "nothing, no reason": 3000,
+   "{\"kind\":\"missing\"}": 100,
+   "took hold": 400,
+   "{\"kind\":\"leave\"}": 50,
+   "{\"kind\":\"full\"}": 50
+  }
+ },
+ "waitedSeen": {
+  "eat": {
+   "makers 0 hint true": 432,
+   "makers 0 hint false": 1296
+  },
+  "lightCampfire": {
+   "makers 0 hint true": 56,
+   "makers 0 hint false": 232
+  },
+  "flintCampfire": {
+   "makers 0 hint false": 216,
+   "makers 0 hint true": 72
+  },
+  "lanternCampfire": {
+   "makers 0 hint false": 176,
+   "makers 0 hint true": 112
+  },
+  "feedCampfire": {
+   "makers 0 hint true": 192,
+   "makers 0 hint false": 456
+  },
+  "craft": {
+   "makers 0 hint false": 8416,
+   "makers 0 hint true": 1904,
+   "makers 1 hint false": 720,
+   "makers 1 hint true": 48
+  },
+  "cookDish": {
+   "makers 0 hint true": 176,
+   "makers 0 hint false": 568,
+   "makers 1 hint true": 32,
+   "makers 1 hint false": 16
+  },
+  "cookPot": {
+   "makers 0 hint true": 184,
+   "makers 0 hint false": 584,
+   "makers 1 hint true": 16,
+   "makers 1 hint false": 8
+  }
+ },
+ "runs": 2400,
+ "minutes": 210124,
+ "finished": 2379,
+ "endedInRuns": {
+  "wander": 11111,
+  "wait": 176283,
+  "tend": 318,
+  "explore": 284,
+  "wrap": 142,
+  "equip": 235,
+  "sense": 786,
+  "flintCampfire": 45,
+  "eat": 298,
+  "drop": 383,
+  "feedCampfire": 146,
+  "craft": 84,
+  "cookPot": 13,
+  "cookDish": 13,
+  "lightFurnace": 2,
+  "renew": 11,
+  "patrol": 6,
+  "gather": 24,
+  "lanternCampfire": 17,
+  "lightCampfire": 100,
+  "chip": 5,
+  "flintItem": 6,
+  "walkToFurnace": 18,
+  "dismantleCampfire": 43,
+  "enchantFlame": 1,
+  "walkToCampfire": 141,
+  "walkTo": 18,
+  "summon": 1,
+  "lightItem": 10,
+  "split": 1,
+  "feedFurnace": 3
+ },
+ "inEvents": {
+  "strike": 577,
+  "dodge": 90,
+  "kick": 56,
+  "frost": 9,
+  "gust": 16,
+  "ember": 7,
+  "pressure": 17,
+  "kickPaw": 29,
+  "throwWeapon": 35,
+  "spark": 10,
+  "gale": 7,
+  "equip": 1
+ },
+ "neverSeen": [
+  "craftCampfire",
+  "rekindleFurnace",
+  "repair",
+  "sharpen",
+  "patch",
+  "reforge",
+  "greatRenewal",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth"
+ ],
+ "happenedKinds": {
+  "backpackFull": 83169,
+  "attackedByAny": 595,
+  "attacked": 595,
+  "beaten": 123,
+  "chilled": 82910,
+  "explored": 284,
+  "tileHolds": 1357,
+  "kindled": 177,
+  "crafted": 84,
+  "craftedAny": 1207,
+  "furnaceEntered": 15225,
+  "furnaceLit": 2,
+  "gathered": 33,
+  "ingredientCollected": 63,
+  "lit": 110
+ },
+ "differences": {}
+}

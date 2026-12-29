@@ -1,0 +1,63 @@
+balance/cli.mjs sweep --map forest --program forestOldAcceptance --seeds 1-500 --out .runs/sweep/forestOldAcceptance.json
+balance/cli.mjs sweep --map forestEdge --program forestNaive --seeds 1-500 --out .runs/sweep/forestNaive.json
+balance/cli.mjs sweep --map forestEdge --program forestDecent --seeds 1-500 --out .runs/sweep/forestDecent.json
+balance/cli.mjs sweep --map forestEdge --program forestBest --seeds 1-500 --out .runs/sweep/forestBest.json
+balance/cli.mjs sweep --map forest --program forestSettled --seeds 1-500 --out .runs/sweep/forestSettled.json
+balance/cli.mjs sweep --map forest --program forestLoopWithStock --seeds 1-500 --chest stick=8 --out .runs/sweep/forestLoopWithStock.json
+balance/cli.mjs sweep --map forest --program forestLoopWithStockV1 --seeds 1-500 --chest stick=8 --out .runs/sweep/forestLoopWithStockV1.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepNaive --seeds 1-500 --out .runs/sweep/forestDeepNaive.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepDecent --seeds 1-500 --chest stick=12,berry=3 --out .runs/sweep/forestDeepDecent.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepBest --seeds 1-500 --chest stick=8,berry=7 --out .runs/sweep/forestDeepBest.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepBestNoStock --seeds 1-500 --out .runs/sweep/forestDeepBestNoStock.json
+balance/cli.mjs sweep --map forest --program forestSettledPatrol --seeds 1-500 --ranks patrol=1 --out .runs/sweep/forestSettledPatrol.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepSettledPatrol --seeds 1-500 --ranks patrol=1 --chest stick=8,berry=7 --out .runs/sweep/forestDeepSettledPatrol.json
+balance/cli.mjs sweep --map forest --program measureFireOnly --seeds 1-500 --out .runs/sweep/measureFireOnly.json
+balance/cli.mjs sweep --map forest --program measureFireOnlyWithSticks --seeds 1-500 --chest stick=8 --out .runs/sweep/measureFireOnlyWithSticks.json
+balance/cli.mjs sweep --map forestEdge --program emptyProgram --seeds 1-500 --out .runs/sweep/emptyProgram.json
+balance/cli.mjs sweep --map forest --program forestWorkingS6B3M3F3 --seeds 1-500 --chest stick=8 --out .runs/sweep/forestWorkingS6B3M3F3.json
+balance/cli.mjs sweep --map forest --program forestWorkingS5B3M6F0 --seeds 1-500 --chest stick=8 --out .runs/sweep/forestWorkingS5B3M6F0.json
+balance/cli.mjs sweep --map forest --program forestWorkingS5B3M6F0CampAtMoss --seeds 1-500 --chest stick=8 --out .runs/sweep/forestWorkingS5B3M6F0CampAtMoss.json
+balance/cli.mjs sweep --map forest --program forestWorkingS4B2M4F4 --seeds 1-500 --chest stick=8 --out .runs/sweep/forestWorkingS4B2M4F4.json
+balance/cli.mjs sweep --map deadZone --program deadZoneNoFire --seeds 1-500 --out .runs/sweep/deadZoneNoFire.json
+balance/cli.mjs sweep --map wasteland --program wastelandCleanFlame --seeds 1-500 --ranks cleanFlame=1 --chest stick=6,berry=4 --out .runs/sweep/wastelandCleanFlame.json
+balance/cli.mjs sweep --map forest --program forestSettledVariantExample --seeds 1-500 --chest stick=8 --out .runs/sweep/forestSettledVariantExample.json
+balance/cli.mjs sweep --map forestDeep --program forestBandages --seeds 1-500 --ranks pressure=1 --chest bandage=4,stick=8,berry=7 --out .runs/sweep/forestBandages.json
+balance/cli.mjs sweep --map slope --program slopeStoneKeeper --seeds 1-500 --chest stick=8,berry=7 --out .runs/sweep/slopeStoneKeeper.json
+balance/cli.mjs sweep --map forestRavine --program ravineClub --seeds 1-500 --chest club=2,berry=5 --out .runs/sweep/ravineClub.json
+balance/cli.mjs sweep --map forestDeep --program forestSettledWrap --seeds 1-500 --out .runs/sweep/forestSettledWrap.json
+balance/cli.mjs sweep --map forestDeep --program forestDeepSparkBest --seeds 1-500 --chest stick=8,berry=7 --out .runs/sweep/forestDeepSparkBest.json
+balance/cli.mjs sweep --map deadZone --program deadZoneClubAndBandages --seeds 1-500 --ranks pressure=1 --chest club=2 --out .runs/sweep/deadZoneClubAndBandages.json
+balance/cli.mjs sweep --map slope --program slopeToporekKeeper --seeds 1-500 --chest stoneHatchet=1,stick=8,berry=4 --out .runs/sweep/slopeToporekKeeper.json
+balance/cli.mjs sweep --map forestClearcut --program forestClearcutStay --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7 --out .runs/sweep/forestClearcutStay.json
+balance/cli.mjs sweep --map forestClearcut --program forestClearcutRoam --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7 --out .runs/sweep/forestClearcutRoam.json
+balance/cli.mjs sweep --map wasteland --program wastelandWrap --seeds 1-500 --ranks longerWrap=2,cheaperWrap=2 --chest berry=4 --out .runs/sweep/wastelandWrap.json
+balance/cli.mjs sweep --map wastelandDen --program wastelandDenFight --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2 --out .runs/sweep/wastelandDenFight.json
+balance/cli.mjs sweep --map wastelandDen --program wastelandDenGust --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2 --out .runs/sweep/wastelandDenGust.json
+balance/cli.mjs sweep --map forestClearcut --program forestClearcutMaker --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest berry=8,stick=2 --out .runs/sweep/forestClearcutMaker.json
+balance/cli.mjs sweep --map slope --program slopeStoneCarrier --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear back=hideCarrier --chest berry=5,stick=2,bandage=3 --out .runs/sweep/slopeStoneCarrier.json
+balance/cli.mjs sweep --map slopeRidge --program slopeRidgeFire --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest stick=2,berry=7 --out .runs/sweep/slopeRidgeFire.json
+balance/cli.mjs sweep --map slopeRidge --program slopeRidgeTunic --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear torso=leatherTunic --chest stick=2,berry=7 --out .runs/sweep/slopeRidgeTunic.json
+balance/cli.mjs sweep --map slopeRidge --program slopeRidgeWarmTunic --seeds 1-500 --ranks strongerSpark=3 --gear torso=leatherTunic --chest stick=2,berry=7 --out .runs/sweep/slopeRidgeWarmTunic.json
+balance/cli.mjs sweep --map forestLair --program forestLairClub --seeds 1-500 --ranks secondSkin=1,strongerSpark=3,pressure=1 --gear mainHand=club,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest stone=1 --out .runs/sweep/forestLairClub.json
+balance/cli.mjs sweep --map forestLair --program forestLairFlameClub --seeds 1-500 --ranks secondSkin=1,strongerSpark=3,pressure=1 --gear mainHand=club,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest stone=1 --out .runs/sweep/forestLairFlameClub.json
+balance/cli.mjs sweep --map forestClearcut2 --program forestClearcut2Bandages --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --chest berry=8,stick=1 --out .runs/sweep/forestClearcut2Bandages.json
+balance/cli.mjs sweep --map slope2 --program slopeBandages --seeds 1-500 --ranks secondSkin=1,strongerSpark=3 --gear back=hideCarrier --chest berry=5,stick=2,bandage=3 --out .runs/sweep/slopeBandages.json
+balance/cli.mjs sweep --map wastelandDen --program wastelandDenEmber --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2 --out .runs/sweep/wastelandDenEmber.json
+balance/cli.mjs sweep --map wastelandDen --program wastelandDenFrost --seeds 1-500 --ranks strongerSpark=3 --chest berry=4,stick=2 --out .runs/sweep/wastelandDenFrost.json
+balance/cli.mjs sweep --map forestRavine --program ravineFrostEmber --seeds 1-500 --ranks strongerSpark=3 --chest stick=8,berry=7 --out .runs/sweep/ravineFrostEmber.json
+balance/cli.mjs sweep --overlay .runs/craftsman-slope.json --map slope --program slopeFlintCamp --seeds 1-500 --chest stone=1,stick=9,berry=5 --out .runs/sweep/slopeFlintCamp.json
+balance/cli.mjs sweep --map forestGlade --program forestGladeRopes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6 --out .runs/sweep/forestGladeRopes.json
+balance/cli.mjs sweep --map slopeScree --program slopeScreeHatchets --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,berry=6 --out .runs/sweep/slopeScreeHatchets.json
+balance/cli.mjs sweep --map slopePass --program slopePassClothes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6 --out .runs/sweep/slopePassClothes.json
+balance/cli.mjs sweep --map forestWolfTrail --program forestWolfTrailKnives --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6 --out .runs/sweep/forestWolfTrailKnives.json
+balance/cli.mjs sweep --map forestGlade2 --program forestGladeNineRopes --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6 --out .runs/sweep/forestGladeNineRopes.json
+balance/cli.mjs sweep --map slopeScree2 --program slopeScreeFiveHatchets --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,berry=6 --out .runs/sweep/slopeScreeFiveHatchets.json
+balance/cli.mjs sweep --map forestWolfTrail2 --program forestWolfTrailSixKnives --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3 --chest flint=1,stick=8,berry=6 --out .runs/sweep/forestWolfTrailSixKnives.json
+balance/cli.mjs sweep --map slopeGully --program slopeGullyOre --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier --chest flint=1,stone=6,rope=1,stick=8,berry=4 --out .runs/sweep/slopeGullyOre.json
+balance/cli.mjs sweep --map slopeGully2 --program slopeGullyNineOre --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier --chest flint=1,stone=6,rope=1,stick=8,berry=4 --out .runs/sweep/slopeGullyNineOre.json
+balance/cli.mjs sweep --map slopeFurnace --program slopeFurnaceSword --seeds 1-500 --ranks keenEye=3,quickMeal=3,quickFlint=3,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings --chest flint=1,stone=4,rope=1,stick=8,berry=6 --out .runs/sweep/slopeFurnaceSword.json
+balance/cli.mjs sweep --map slopeLong --program slopeLongSwords --seeds 1-500 --ranks longStep=2,keenEye=3,fullHand=1,warmMeal=1,strongerStrike=4,slowFlint=2,dryTinder=1,sharpening=1 --gear mainHand=pickaxe,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings --chest flint=1,rope=2,club=1,stone=5,stick=6,berry=5 --out .runs/sweep/slopeLongSwords.json
+balance/cli.mjs sweep --map slopeLong --program slopeLongIronSwords --seeds 1-500 --ranks longStep=2,keenEye=3,fullHand=1,warmMeal=1,strongerStrike=4,slowFlint=2,dryTinder=1,sharpening=1 --gear mainHand=ironPickaxe,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings --chest flint=1,rope=2,club=1,stone=5,stick=6,berry=5 --out .runs/sweep/slopeLongIronSwords.json
+balance/cli.mjs sweep --map slopeForge --program slopeForgeArms --seeds 1-500 --ranks longStep=2,keenEye=3,fullHand=1,quickMeal=3,strongerStrike=4 --gear mainHand=club,secondHand=hideShield,back=hideCarrier,torso=leatherTunic,head=fiberCap,legs=fiberLeggings --chest flint=1,ore=12,rope=1,stick=3,berry=3 --out .runs/sweep/slopeForgeArms.json
+balance/cli.mjs sweep --map deadZone --program deadZoneSevenBandages --seeds 1-500 --ranks strongerStrike=4,quickMeal=3,pressure=1 --gear mainHand=club,secondHand=hideShield,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest berry=7,stick=3 --out .runs/sweep/deadZoneSevenBandages.json
+balance/cli.mjs sweep --map deadZone --program deadZoneTenBandages --seeds 1-500 --ranks strongerStrike=4,quickMeal=3,pressure=1 --gear mainHand=club,secondHand=hideShield,pocket1=bandage,pocket2=bandage,pocket3=bandage --chest berry=7,stick=3 --out .runs/sweep/deadZoneTenBandages.json
