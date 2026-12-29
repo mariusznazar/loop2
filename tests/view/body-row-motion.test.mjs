@@ -144,7 +144,11 @@ function keyframesOf(document, name, properties) {
  * keyframe, the property and its value.
  */
 function declarationsOf(document, setting, name) {
-  return rulesUnder(document, setting)
+  // `rulesUnder` holds the style rules alone, so the keyframes are looked for here.
+  return [...document.styleSheets[0].cssRules]
+    .flatMap((rule) =>
+      rule.media?.mediaText === setting ? [...rule.cssRules] : [rule],
+    )
     .filter((rule) => rule.name === name)
     .flatMap((rule) => [...rule.cssRules])
     .flatMap((frame) =>
@@ -606,6 +610,7 @@ test("under reduced motion the cell does not shake and the text stands still and
       // The longhands above are all the case reads, so a shorthand would slip its timing past them.
       assert.equal(under(text, setting, "animation"), "", setting);
       const declared = declarationsOf(document, setting, name);
+      assert.ok(declared.length > 0, `the keyframes of ${name} are read`);
       assert.deepEqual(
         declared.filter(
           ([, property]) =>
