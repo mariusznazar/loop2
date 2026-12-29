@@ -80,13 +80,9 @@ const clothed = (fall) =>
 
 const OUTFITS = [
   // Breaks: the explanation gives the cooling of the map alone, whatever the character wears.
-  ["a cap of 9 %", { head: clothing("fiberCap", 9) }, clothed("0,02184")],
+  ["a cap of 9 %", { head: clothing("fiberCap", 9) }, clothed("0,022")],
   // Breaks: only the slot of the head counted.
-  [
-    "a tunic of 17 %",
-    { torso: clothing("fiberTunic", 17) },
-    clothed("0,01992"),
-  ],
+  ["a tunic of 17 %", { torso: clothing("fiberTunic", 17) }, clothed("0,02")],
   // Breaks: the insulations added without the cap of 70 % of the body's data, giving 0,0048.
   [
     "a cap and a tunic of 40 % each, past the cap of the body's data together",
@@ -120,7 +116,7 @@ test("an open explanation of temperature follows the clothing as it leaves the c
     );
     assert.equal(
       text(),
-      clothed("0,02184"),
+      clothed("0,022"),
       "precondition: the words of the cap stand",
     );
     await show(bare);

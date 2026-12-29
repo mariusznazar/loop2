@@ -33,9 +33,9 @@ export const BALANCE = {
     coolingPerDegreeBelow: 0.0004,
     coolingPerSquaredDegreeBelow: 0.00004,
     /**
-     * The most of that cooling, in whole percents, that worn clothing and armour and a warm meal
-     * take away together, however much is worn; below 100, so such a body cools wherever a bare
-     * one does (D-58).
+     * The most of that cooling, in whole percents, that worn clothing and armour, a warm meal and a
+     * working brew take away together, however much is worn; below 100, so such a body cools wherever
+     * a bare one does (D-58).
      */
     insulationCap: 70,
     satietyLossPerMinute: 0.6,

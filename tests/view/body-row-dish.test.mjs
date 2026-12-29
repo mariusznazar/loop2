@@ -236,7 +236,7 @@ test("the cooling the explanation gives counts the brew with the clothing worn",
   const text = bodyExplanation("temperature", EDGE, run.character, run);
   assert.match(
     text,
-    /temperatura spada tu o 0,0132 °C na minutę w tym, co postać ma na sobie/,
+    /temperatura spada tu o 0,013 °C na minutę w tym, co postać ma na sobie/,
   );
 });
 

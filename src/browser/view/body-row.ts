@@ -303,6 +303,17 @@ function plain(value: number): string {
 }
 
 /**
+ * A number of degrees a minute as the explanation of temperature writes it (D-1096): its fraction keeps
+ * at most two significant digits, so 0.02604 reads „0,026” and 0.01992 reads „0,02”; a whole number,
+ * and a fraction of one or two significant digits, stay as they are. The rules of the game stay exact.
+ */
+function perMinute(value: number): string {
+  const whole = Math.trunc(value);
+  const fraction = Number((value - whole).toPrecision(2));
+  return plain(whole + fraction);
+}
+
+/**
  * Whether a slot of the gear holds a piece that slows the cooling, clothing or armour (D-58); a shield
  * and a weapon are none.
  */
@@ -329,7 +340,7 @@ function clothingSentence(run: WarmedRun | undefined): string {
   const minutes = clothingWarmthLeft(run);
   return minutes === null
     ? ""
-    : ` Ciepłe ubranie ogrzewa ciało o ${plain(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
+    : ` Ciepłe ubranie ogrzewa ciało o ${perMinute(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
 }
 
 /** The name of a working dish with its first letter capitalised, as a sentence starts with it. */
@@ -406,7 +417,7 @@ function mealSentence(worn: Worn, meal: WarmMeal | null): string {
 function furnaceWords(run: WarmedRun | undefined): string {
   const furnace = run?.furnace;
   return furnace && sameHex(furnace.at, run.character.at)
-    ? `, ${FURNACE.name} o ${plain(FURNACE.warmth)} °C na minutę`
+    ? `, ${FURNACE.name} o ${perMinute(FURNACE.warmth)} °C na minutę`
     : "";
 }
 
@@ -444,7 +455,7 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${perMinute(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${perMinute(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":

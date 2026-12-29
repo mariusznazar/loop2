@@ -20,6 +20,7 @@ import {
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
+import { bodyExplanation } from "../../dist/browser/view/body-row.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const SENT = { mapId: "forestEdge", characterId: 1 };
@@ -321,6 +322,20 @@ const CAMPFIRE_PART =
   "a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const MEAL_SENTENCE = (minutes) =>
   `Po ciepłym posiłku ciało jeszcze przez ${minutes} min stygnie o 50 % wolniej.`;
+
+// Catches the explanation writing the fall of temperature with all its decimals, or cutting a whole number
+// or a fraction of one or two digits.
+test("the explanation of temperature writes a fraction of degrees a minute with two significant digits", () => {
+  // decision: D-1096 "The explanation of temperature on the screen of a map run (D-450) writes each number of degrees a minute with at most two significant digits of its fraction, as „0,026 °C na minutę” for 0.02604, and a number with fewer digits as it stands."
+  // Worked out by hand: on Las at −1 °C the body is 21 degrees below the 20 °C from which a map cools,
+  // so it cools by 0.0004 × 21 + 0.00004 × 21² = 0.02604 °C a minute, and the campfire warms by 0.5 °C.
+  const text = bodyExplanation("temperature", MAPS.forest);
+  assert.match(
+    text,
+    /temperatura spada tu o 0,026 °C na minutę, a ognisko podnosi ją o 0,5 °C na minutę/,
+  );
+  assert.doesNotMatch(text, /0,02604/);
+});
 
 test("a warm meal with 37 minutes left ends the explanation of temperature with its sentence, and its degrees a minute count the meal", async () => {
   // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal."
