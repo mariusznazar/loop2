@@ -80,7 +80,7 @@ test("„Ugotuj garnek” stands open in a camp program once the second characte
 });
 
 test("after the branches are taken, „Ugotuj garnek” stands greyed again with „gałąź niewykupiona”", () => {
-  // decision: D-196 "A rule that holds it stays in the program after a reset of the game has taken the branches, and is passed over (D-126)."
+  // decision: D-196 "In the pick of a camp program (D-992) „Ugotuj garnek” may be picked once any character of the player has bought „Duży garnek” (D-1026), and not before."
   const reset = withCookingRanks(withBigPot(teamOf("cook"), 0), 0, {});
   const cell = actionCell(reset, "cookPot");
   assert.equal(cell.greyed, true);

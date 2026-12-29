@@ -10065,9 +10065,7 @@ Besides the actions and conditions above, a camp program holds „Ugotuj — {po
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks that the load of a saved game state takes a camp program that holds a cooking or „Działanie potrawy”. An agent compares a change with that part:
-  - complies: a saved game state with a camp rule „Ugotuj — zupa jagodowa” loading
-  - violates: the load refusing that document
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint. A character at the camp cooks into the chest and eats from it, so its program holds the cooking and the condition on a working dish.

@@ -186,6 +186,12 @@ test("a dish whose time passed is replaced by no event", () => {
   const result = oneMinute(eating(runWith(), "mossBrew"));
   assert.deepEqual(result.run.dish, { item: "mossBrew", minutesLeft: 240 });
   assert.deepEqual(replacements(result.events), []);
+  // The minute in which the time of a working dish passes.
+  const passed = oneMinute(
+    runWith({ dish: { item: "berrySoup", minutesLeft: 1 } }),
+  );
+  assert.equal(passed.run.dish, null);
+  assert.deepEqual(replacements(passed.events), []);
 });
 
 test("ordinary food leaves the working dish as it is", () => {

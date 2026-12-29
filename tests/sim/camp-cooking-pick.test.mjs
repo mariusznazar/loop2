@@ -8,7 +8,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campPick, campPickReads } from "../../dist/browser/sim/camp-pick.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { createCharacter } from "../../dist/browser/sim/game.js";
+import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
 import { programWithRules } from "./program-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const EAT_BERRY = { kind: "eat", item: "berry" };
 const cookDish = (item) => ({ kind: "cookDish", item });
@@ -183,6 +186,54 @@ test("a cook without the big pot passes „Ugotuj garnek” over and the next ru
       campStore({ berry: 9 }, { fire: 10 }),
       cook,
     ),
+    null,
+  );
+});
+
+test("a reset that takes the branches leaves the rule „Ugotuj garnek” in its camp program, passed over", () => {
+  // decision: D-196 "A rule that holds it stays in the program after a reset of the game has taken the branches, and is passed over (D-126)."
+  const made = createCharacter(newKnowingGame(), "Ala", "cook").state;
+  const [ala] = made.team.characters;
+  const entry = {
+    id: made.nextProgramId,
+    name: "Obóz",
+    kind: "camp",
+    program: doing(cookPot("berrySoup")),
+    contentRevision: 0,
+  };
+  const before = {
+    ...made,
+    team: {
+      ...made.team,
+      characters: [
+        {
+          ...ala,
+          skills: {
+            ...ala.skills,
+            cooking: { practice: 0, ranks: { bigPot: 1 } },
+          },
+        },
+      ],
+    },
+    programs: [...made.programs, entry],
+    nextProgramId: entry.id + 1,
+  };
+  const reset = resetByScope(
+    before,
+    {
+      characters: true,
+      chest: false,
+      maps: false,
+      discoveries: false,
+      programs: false,
+    },
+    0,
+  ).state;
+  const kept = reset.programs.find((each) => each.id === entry.id);
+  assert.deepEqual(kept, entry);
+  const [ela] = createCharacter(reset, "Ela", "cook").state.team.characters;
+  assert.equal(
+    pick(kept.program, campStore({ berry: 9 }, { fire: 10 }), ela),
     null,
   );
 });
