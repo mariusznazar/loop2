@@ -1101,6 +1101,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["walkTo", "move"],
       ["walkToCampfire", "move"],
       ["walkToFurnace", "move"],
+      ["walkToWanderers", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
       ["chip", "gather"],
@@ -1120,6 +1121,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["eat", "food"],
       ["cookDish", "food"],
       ["cookPot", "food"],
+      ["feed", "food"],
       ["strike", "combat"],
       ["throwWeapon", "combat"],
       ["kick", "combat"],
@@ -1153,6 +1155,7 @@ test("each action names its group and each condition its group in the pick", () 
     always: "other",
     temperatureBelow: "body",
     satietyBelow: "body",
+    fedSatietyBelow: "body",
     healthBelow: "body",
     natureEnergyBelow: "body",
     itemBelow: "backpack",
@@ -1192,6 +1195,7 @@ test("each condition carries its name, the words of its two directions and its g
     always: ["Zawsze", "other"],
     temperatureBelow: ["Temperatura", "body", ...below],
     satietyBelow: ["Sytość", "body", ...below],
+    fedSatietyBelow: ["Sytość wędrowców", "body", ...below],
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
     emptyPlace: ["Miejsce wyposażenia", "body", "puste", "zajęte", "plain"],
@@ -1238,6 +1242,8 @@ test("each condition suggests the action it writes or the group it opens in each
     hereBelow: { plain: ["walkTo"], opposite: ["gather", "chip"] },
     temperatureBelow: { plain: "fire" },
     satietyBelow: { plain: "food" },
+    // D-988: „Sytość wędrowców” below a number opens „Żywność”, and „co najmniej” suggests nothing.
+    fedSatietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
     itemBelow: {
       plain: [
@@ -1449,6 +1455,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "mushroom",
     "berrySoup",
     "mossBrew",
+    "mushroomsWithBerries",
     "firewood",
     "torch",
     "herb",
@@ -1582,7 +1589,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
 test("each item stands under its one kind", () => {
   // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   for (const [group, label, ids] of [
-    ["food", "Jedzenie", "berry driedBerry mushroom berrySoup mossBrew"],
+    ["food", "Jedzenie", "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries"],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
     [
@@ -1973,6 +1980,7 @@ test("every item of a resource takes its words from the resource, and every item
         "driedBerry",
         "berrySoup",
         "mossBrew",
+        "mushroomsWithBerries",
         "firewood",
         "torch",
         "poultice",
@@ -2041,6 +2049,11 @@ test("every item carries the gender, the accusative and the instrumental of its 
       driedBerry: ["feminine", "suszoną jagodę", "suszoną jagodą"],
       berrySoup: ["feminine", "zupę jagodową", "zupą jagodową"],
       mossBrew: ["masculine", "gorący wywar z mchu", "gorącym wywarem z mchu"],
+      mushroomsWithBerries: [
+        "plural",
+        "grzyby z jagodami",
+        "grzybami z jagodami",
+      ],
       firewood: ["feminine", "szczapę", "szczapą"],
       torch: ["feminine", "pochodnię", "pochodnią"],
       poultice: ["masculine", "okład z ziół", "okładem z ziół"],
@@ -2176,7 +2189,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       [
         "Jedzenie",
-        [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
+        [
+          { action: "eat" },
+          { action: "craft", item: "driedBerry" },
+          { action: "feed" },
+        ],
       ],
       [
         "Walka bronią jednoręczną",
@@ -2299,6 +2316,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
     "drop",
     "equip",
   ]);
@@ -2540,6 +2558,20 @@ test("the tree of Eksploracja, whose first action is held from the start, is rev
 
 /** The rows of D-121, by the revealing event: what each reveals. */
 const ROWS = [
+  {
+    // D-1093: the first game minute on a map with those fed brings „Idź — wędrowcy”, „Nakarm” and „Sytość wędrowców”.
+    event: { kind: "fedEntered" },
+    actions: ["walkToWanderers", "feed"],
+    conditions: ["fedSatietyBelow"],
+    items: [],
+  },
+  {
+    // The dish comes into the Understanding with its given recipe, as its row in the items' data says.
+    event: { kind: "recipeGiven", item: "mushroomsWithBerries" },
+    actions: [],
+    conditions: [],
+    items: ["mushroomsWithBerries"],
+  },
   {
     event: { kind: "chilled" },
     actions: ["wander", "wrap"],
@@ -2947,6 +2979,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "mushroom",
     "berrySoup",
     "mossBrew",
+    "mushroomsWithBerries",
     "firewood",
     "torch",
     "herb",

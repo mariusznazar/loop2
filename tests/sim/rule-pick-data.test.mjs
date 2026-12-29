@@ -34,6 +34,7 @@ test("each condition names the group of the pick it stands in", () => {
     hereBelow: "terrain",
     temperatureBelow: "body",
     satietyBelow: "body",
+    fedSatietyBelow: "body",
     natureEnergyBelow: "body",
     itemBelow: "backpack",
     backpackRoomBelow: "backpack",
@@ -58,6 +59,7 @@ test("each condition names what it points at: a resource, an item, a place of th
     hereBelow: "resource",
     temperatureBelow: "none",
     satietyBelow: "none",
+    fedSatietyBelow: "none",
     natureEnergyBelow: "none",
     itemBelow: "item",
     backpackRoomBelow: "none",
@@ -77,7 +79,7 @@ test("each condition names what it points at: a resource, an item, a place of th
   }
 });
 
-test("the thirty actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
+test("the thirty-one actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // The question of step „2” is the data's own text; a slice of the view repeats none of it.
   const expected = {
@@ -90,6 +92,7 @@ test("the thirty actions that take a target hold the question of step 2 of the p
     lightItem: "Co zapalić?",
     flintItem: "Co zapalić?",
     feedCampfire: "Czym zasilić?",
+    feed: "Czym nakarmić?",
     feedFurnace: "Co dołożyć?",
     reforge: "Co przekuć?",
     eat: "Co zjeść?",
