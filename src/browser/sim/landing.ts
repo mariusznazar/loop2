@@ -16,6 +16,7 @@ import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
+import { cookingLanded } from "./cooking.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
 import {
@@ -154,11 +155,13 @@ export type Landing = Pick<
   | "natureEnergy"
   | "wrap"
   | "warmMeal"
+  | "dish"
   | "campfires"
   | "burningItems"
   | "furnace"
   | "pieceRandom"
   | "flintRandom"
+  | "cookingRandom"
 >;
 
 /**
@@ -174,6 +177,15 @@ function mealEaten(
   return skillBonus(skills, "warmMeal") > 0 && here && here.minutesLeft > 0
     ? { minutesLeft: BRANCHES.warmMeal.effect.minutes }
     : state.warmMeal;
+}
+
+/**
+ * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
+ * before, and ordinary food leaves the dish as it was (D-1023).
+ */
+function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
+  const row = ITEMS[item].dish;
+  return row ? { item, minutesLeft: row.slows.minutes } : dish;
 }
 
 /**
@@ -196,7 +208,15 @@ function campfireUse<T extends Landing>(
       return {
         ...state,
         character: using(character, item, count),
-        campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
+        campfires: [
+          ...state.campfires,
+          {
+            at: { ...at },
+            minutesLeft: 0,
+            emberMinutesLeft: 0,
+            embersUsed: false,
+          },
+        ],
       };
     }
     case "lightCampfire":
@@ -219,7 +239,12 @@ function campfireUse<T extends Landing>(
         flintRandom: paid.flintRandom,
         campfires: state.campfires.map((campfire) =>
           campfire === here
-            ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
+            ? {
+                ...campfire,
+                minutesLeft: CAMPFIRE.burnMinutes,
+                emberMinutesLeft: 0,
+                embersUsed: false,
+              }
             : campfire,
         ),
       };
@@ -264,6 +289,8 @@ function campfireUse<T extends Landing>(
                   campfire.minutesLeft +
                   fuel.burnMinutes +
                   skillBonus(skills, "fuel"),
+                // A fire that burns again has no embers; whether they were used stays as it was (D-1024).
+                emberMinutesLeft: 0,
               }
             : campfire,
         ),
@@ -343,6 +370,7 @@ function landUse<T extends Landing>(
           food.satiety + skillBonus(skills, "nourishment", "eat"),
         ),
         warmMeal: mealEaten(state, skills),
+        dish: dishEaten(state.dish, action.item),
       };
     }
     case "craft": {
@@ -437,6 +465,11 @@ function landUse<T extends Landing>(
     case "greatRenewal": {
       const mended = greatRenewed(character);
       return mended === null ? state : { ...state, character: mended };
+    }
+    case "cookDish":
+    case "cookPot": {
+      const cooked = cookingLanded(state, action, skills);
+      return cooked === null ? state : cooked;
     }
     case "reforge": {
       const kept = reforged(state, action.item);

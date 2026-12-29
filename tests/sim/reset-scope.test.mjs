@@ -255,6 +255,8 @@ function camped() {
     ...state,
     camp: {
       campfireMinutes: 95,
+      emberMinutesLeft: 0,
+      embersUsed: false,
       leaveAtLeast: { berry: 10 },
       characters: {
         1: {
@@ -263,6 +265,8 @@ function camped() {
           seed: 1,
           pieceRandom: 2,
           flintRandom: 3,
+          cookingRandom: 4,
+          dish: null,
           current: null,
           stop: null,
         },
@@ -297,7 +301,12 @@ test("a reset of a part takes from the camp only what belongs to its part, and t
     const next = resetByScope(state, only(field), T1).state;
     assert.deepEqual(
       next.camp,
-      { campfireMinutes: 95, ...expected },
+      {
+        campfireMinutes: 95,
+        emberMinutesLeft: 0,
+        embersUsed: false,
+        ...expected,
+      },
       `the reset of ${field}`,
     );
     loads(next);

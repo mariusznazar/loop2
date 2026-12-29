@@ -12,6 +12,7 @@ import {
 } from "./figure-parts.js";
 import type { ItemId } from "./items.js";
 import { BRANCH_MOVEMENTS, BRANCH_PLAYS } from "./movements-branches.js";
+import { COOKING_MOVEMENTS, COOKING_PLAYS } from "./movements-cooking.js";
 import { DOING_MOVEMENTS, DOING_PLAYS } from "./movements-doings.js";
 import { FIGHT_MOVEMENTS, FIGHT_PLAYS } from "./movements-fight.js";
 import {
@@ -139,6 +140,7 @@ export const MOVEMENTS = {
   ...DOING_MOVEMENTS,
   ...FIGHT_MOVEMENTS,
   ...BRANCH_MOVEMENTS,
+  ...COOKING_MOVEMENTS,
 } as const satisfies Movements;
 
 /** The states of a doing that are no action. */
@@ -205,4 +207,5 @@ export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
   ...DOING_PLAYS,
   ...FIGHT_PLAYS,
   ...BRANCH_PLAYS,
+  ...COOKING_PLAYS,
 };

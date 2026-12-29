@@ -219,7 +219,14 @@ test("five combat minutes freeze needs and recovery while fire, renewal and stre
   let state = fighting(KICK, 235);
   state.run.body = { temperature: 30, satiety: 0, health: 100 };
   state.run.streak = 12;
-  state.run.campfires = [{ at: state.run.character.at, minutesLeft: 10 }];
+  state.run.campfires = [
+    {
+      at: state.run.character.at,
+      minutesLeft: 10,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+    },
+  ];
   state.run.burningItems = [
     { at: state.run.character.at, item: "stick", minutesLeft: 3 },
   ];
@@ -279,7 +286,9 @@ test("a lighting interrupted by an attack takes neither its sticks nor its natur
   const at = state.run.character.at;
   state.run.body = { temperature: 37, satiety: 50, health: 100 };
   state.run.natureEnergy = 50;
-  state.run.campfires = [{ at: { ...at }, minutesLeft: 0 }];
+  state.run.campfires = [
+    { at: { ...at }, minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
+  ];
   state.run.character = {
     ...state.run.character,
     backpack: { ...state.run.character.backpack, stick: 2 },
@@ -296,7 +305,9 @@ test("a lighting interrupted by an attack takes neither its sticks nor its natur
   assert.equal(after.run.minute, 186);
   assert.equal(after.run.character.backpack.stick, 2);
   assert.equal(after.run.natureEnergy, 50);
-  assert.deepEqual(after.run.campfires, [{ at, minutesLeft: 0 }]);
+  assert.deepEqual(after.run.campfires, [
+    { at, minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
+  ]);
 });
 
 test("each waiting minute M+1 through M+4 can complete without turns or an invented result", () => {

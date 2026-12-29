@@ -52,6 +52,8 @@ function game(
     team: { ...state.team, chest: { pieces }, chestPieces },
     camp: {
       campfireMinutes: fire,
+      emberMinutesLeft: 0,
+      embersUsed: false,
       leaveAtLeast: leave,
       characters,
       report,

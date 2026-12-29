@@ -98,6 +98,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "hideCarrier",
       ],
       combat: ["wolfHide", "wolfFang", "bearFur"],
+      food: ["berrySoup", "mossBrew"],
     },
   );
   assert.deepEqual(
@@ -108,7 +109,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
       value: 8,
     })),
     {
-      food: ["berry", "driedBerry", "mushroom"],
+      food: ["berry", "driedBerry", "mushroom", "berrySoup", "mossBrew"],
       fire: ["stick", "firewood", "torch"],
       combat: [
         "club",
@@ -135,6 +136,27 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
       ],
     },
   );
+});
+
+// Breaks: a dish condition that writes an action or opens another group, or a „Działanie potrawy” at
+// least N that suggests something.
+test("„Działanie potrawy” below N opens „Żywność” and at least N suggests nothing; „Zapas” of a dish below N opens „Żywność”", () => {
+  // decision: D-988 "„Działanie potrawy” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
+  // decision: D-988 "„Zapas” below a number of a dish opens „Żywność” too."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  assert.deepEqual(suggestedBy(knowing(), { kind: "dishBelow", value: 1 }), {
+    open: "food",
+  });
+  assert.equal(
+    suggestedBy(knowing(), { kind: "dishBelow", opposite: true, value: 1 }),
+    null,
+  );
+  for (const item of ["berrySoup", "mossBrew"])
+    assert.deepEqual(
+      suggestedBy(knowing(), { kind: "itemBelow", item, value: 8 }),
+      { open: "food" },
+      item,
+    );
 });
 
 // Breaks: an action written on a thing the map of the run does not hold, and no group in its place.

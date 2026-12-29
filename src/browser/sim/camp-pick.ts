@@ -5,6 +5,11 @@
 import { startingBody } from "./body.js";
 import { programMayHold } from "./camp-programs.js";
 import { newBackpack } from "./character.js";
+import {
+  cookingPieces,
+  servesOnEmbers,
+  type CookingAction,
+} from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
@@ -21,6 +26,7 @@ import { campProgramOf } from "./programs.js";
 import {
   actionMinutes,
   actionTarget,
+  branchActionAvailable,
   dataMinutes,
   skillsGrowing,
 } from "./skills.js";
@@ -47,7 +53,10 @@ import type {
 
 /** What the camp as a whole gives a pick: the chest and the common campfire. */
 export type CampStore = Pick<Team, "chest" | "chestPieces"> &
-  Pick<Camp, "campfireMinutes" | "leaveAtLeast">;
+  Pick<
+    Camp,
+    "campfireMinutes" | "emberMinutesLeft" | "embersUsed" | "leaveAtLeast"
+  >;
 
 /** An action to start with its game minutes, a stop of the work, or neither. */
 export type CampPick = { action: Action; minutes: number } | CampStop | null;
@@ -57,6 +66,7 @@ export type CampPickReads = {
   satiety: number[];
   natureEnergy: number[];
   campfireMinutes: number[];
+  dishMinutes: number[];
 };
 
 /**
@@ -122,12 +132,20 @@ export function campView(
       gearPieces: character.gearPieces,
       wear: character.wear,
     },
-    campfires: [{ at: HERE, minutesLeft: store.campfireMinutes }],
+    campfires: [
+      {
+        at: HERE,
+        minutesLeft: store.campfireMinutes,
+        emberMinutesLeft: store.emberMinutesLeft,
+        embersUsed: store.embersUsed,
+      },
+    ],
     furnace: null,
     body: { ...startingBody(), satiety: camp.satiety },
     natureEnergy: camp.natureEnergy,
     hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
     wrap: null,
+    dish: camp.dish,
     minute: 0,
     attackCooldownStart: 0,
     lastCombat: null,
@@ -181,6 +199,60 @@ export function lightingRefusal(
   return camp.natureEnergy < natureEnergyCost(action, character.skills)
     ? { kind: "fire", noEnergy: true }
     : null;
+}
+
+/**
+ * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj garnek” the cook with
+ * the big pot bought. Any other character passes the rule over (D-126, D-196).
+ */
+export function cooksAt(character: Character, action: CookingAction): boolean {
+  // Only an archetype that grows the skill of a cooking cooks (D-1026), which the data tell.
+  const own: readonly string[] =
+    ARCHETYPES[character.archetypeId].predispositions;
+  if (!skillsGrowing(action.kind).some((skill) => own.includes(skill)))
+    return false;
+  return (
+    action.kind === "cookDish" ||
+    branchActionAvailable(character.skills, action.kind)
+  );
+}
+
+/**
+ * Why the chest does not give a cooking its pieces above what the player leaves, or take its portions
+ * once they left, as for a making (D-1008); "passed" for a character that cannot cook it. Neither
+ * hunger nor the fire is asked, since neither spoils a cooking under way (D-1004).
+ */
+export function cookingMaterialsRefusal(
+  store: CampStore,
+  character: Character,
+  action: CookingAction,
+): Refusal {
+  if (!cooksAt(character, action)) return "passed";
+  const need = cookingPieces(action.kind, action.item);
+  const lack = lackOf(store, need.item, need.count);
+  if (lack?.kind === "leave") return lack;
+  const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
+  if (
+    pieceCount(store.chest.pieces) - need.count + portions >
+    BALANCE.chestCapacity
+  )
+    return { kind: "full" };
+  return lack;
+}
+
+/**
+ * Why a camp cooking cannot start: the campfire of the camp has to burn, or its embers serve once
+ * (D-1024), asked before the pieces; hunger is no reason (D-1004).
+ */
+function cookingRefusalAt(
+  store: CampStore,
+  character: Character,
+  action: CookingAction,
+): Refusal {
+  if (!cooksAt(character, action)) return "passed";
+  if (store.campfireMinutes <= 0 && !servesOnEmbers(store, character.skills))
+    return { kind: "fire", noEnergy: false };
+  return cookingMaterialsRefusal(store, character, action);
 }
 
 type CampMaking = Extract<Action, { kind: "craft" }>;
@@ -242,6 +314,9 @@ function refusalOf(
         : lackOf(store, action.item, 1);
     case "craft":
       return makingRefusal(store, character, camp, hungry, action);
+    case "cookDish":
+    case "cookPot":
+      return cookingRefusalAt(store, character, action);
     default:
       return null;
   }
@@ -293,7 +368,8 @@ function hungerOf(store: CampStore, program: Program): CampStop {
 
 /**
  * A character with no camp program eats by itself when hungry (D-1004): the food the setting lets go of
- * which the chest holds the most, at a tie the first in the order of the item data.
+ * which the chest holds the most, a dish only where there is no other food, at a tie the first in the
+ * order of the item data.
  */
 function eatingByItself(
   store: CampStore,
@@ -302,12 +378,17 @@ function eatingByItself(
 ): CampPick {
   if (!hungry) return null;
   let most: ItemId | undefined;
+  // A dish is what a character takes to a map, so any other food goes first (D-1004).
+  const isDish = (item: ItemId) => ITEMS[item].dish !== undefined;
+  const before = (item: ItemId, other: ItemId) =>
+    isDish(item) === isDish(other)
+      ? store.chest.pieces[item]! > store.chest.pieces[other]!
+      : !isDish(item);
   for (const item of Object.keys(ITEMS) as ItemId[])
     if (
       ITEMS[item].food !== undefined &&
       lackOf(store, item, 1) === null &&
-      (most === undefined ||
-        store.chest.pieces[item]! > store.chest.pieces[most]!)
+      (most === undefined || before(item, most))
     )
       most = item;
   return most === undefined
@@ -365,6 +446,7 @@ export function campPickReads(
     natureEnergy: [],
     // The campfire burns or not: below 1 minute it is extinguished.
     campfireMinutes: [1],
+    dishMinutes: [],
   };
   const read = (condition: JoinedCondition) => {
     if (isGonePart(condition)) return;
@@ -375,6 +457,8 @@ export function campPickReads(
       reads.natureEnergy.push(condition.value);
     else if (condition.kind === "campfireLeftBelow")
       reads.campfireMinutes.push(condition.value);
+    else if (condition.kind === "dishBelow")
+      reads.dishMinutes.push(condition.value);
   };
   for (const group of program?.groups ?? []) {
     read(group.condition);

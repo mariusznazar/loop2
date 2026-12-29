@@ -12,7 +12,6 @@ import type { CSSProperties, RefObject } from "react";
 import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
-  archetypeNote,
   type ArchetypeId,
 } from "../sim/data/archetypes.js";
 import { characterName } from "../sim/game.js";
@@ -286,8 +285,7 @@ type CreationProps = {
  * place the line of the archetype, the field of the name, „Załóż” and, under them, „Anuluj”, and
  * moves the focus to the field. Where the Understanding holds more than one archetype, the line is a
  * group of cells, one for each archetype, with its icon and name, the first picked at the start
- * (D-52). Under the pick stands the note of the chosen archetype, where its data holds one. An empty team
- * has the field open from the start, with no „Anuluj”.
+ * (D-52). An empty team has the field open from the start, with no „Anuluj”.
  * „Załóż” with a name hands it on, with the archetype picked, and closes the tile; „Anuluj” and Escape
  * in the field close it with nothing created and the field emptied; after each the choice goes back
  * to the first archetype, and the focus goes to the closed „+ nowa postać” that stands in the field's
@@ -400,9 +398,6 @@ export function CharacterCreation({
           <ArchetypeIcon icon={archetype.icon} />
           {archetype.name}
         </p>
-      )}
-      {archetypeNote(chosen) === undefined ? null : (
-        <p className="team-add-note">{archetypeNote(chosen)}</p>
       )}
       <ReactTextField
         label="Imię nowej postaci"

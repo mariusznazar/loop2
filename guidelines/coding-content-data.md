@@ -18,6 +18,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
+| `src/browser/sim/data/branches-of-cooking.ts` | copy | — |
 | `src/browser/sim/data/branches-of-extraction.ts` | copy | — |
 | `src/browser/sim/data/branches-of-furnace.ts` | copy | — |
 | `src/browser/sim/data/branches-of-making.ts` | copy | — |
@@ -38,6 +39,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/enchanting.ts` | copy | — |
 | `src/browser/sim/data/gear.ts` | copy | — |
 | `src/browser/sim/data/hints.ts` | copy | — |
+| `src/browser/sim/data/item-rows-dishes.ts` | copy | — |
 | `src/browser/sim/data/items.ts` | copy | — |
 | `src/browser/sim/data/item-rows-clothing.ts` | copy | — |
 | `src/browser/sim/data/landscape-clearcut.ts` | copy | — |
@@ -60,6 +62,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/movement-legs.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
 | `src/browser/sim/data/movements-branches.ts` | copy | — |
+| `src/browser/sim/data/movements-cooking.ts` | copy | — |
 | `src/browser/sim/data/movements-doings.ts` | copy | — |
 | `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |

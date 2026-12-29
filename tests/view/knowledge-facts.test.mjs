@@ -167,6 +167,32 @@ test("an item and the campfire give their base values from the data, saying they
   );
 });
 
+// Catches a dish whose line of where it comes from leaves out the cooking at a burning campfire or its pieces,
+// and a dish whose base values leave out how long it works or by how much it slows the need it slows.
+test("a dish says it is cooked of its pieces at a burning campfire, and its base values give how long it works and by how much it slows", () => {
+  // decision: D-487 "A dish comes from „Ugotuj” on a burning campfire too, with the pieces of its dish (D-1023), and the game computes this from the game's data as well."
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it"
+  // decision: D-1023 "„Zupa jagodowa” is cooked of 3 berries, gives 50 satiety, and for 180 game minutes satiety falls 50 % slower."
+  assert.deepEqual(itemOrigins("berrySoup"), [
+    "Skąd: Ugotuj (3 jagody) przy płonącym ognisku",
+  ]);
+  assert.deepEqual(itemOrigins("mossBrew"), [
+    "Skąd: Ugotuj (3 mchy) przy płonącym ognisku",
+  ]);
+  assert.equal(
+    itemBaseValues("berrySoup"),
+    joined(
+      `${BASE}+50_% sytości · jedzenie 5_min · działa 180_min · zwalnia spadek sytości o 50_%`,
+    ),
+  );
+  assert.equal(
+    itemBaseValues("mossBrew"),
+    joined(
+      `${BASE}+10_% sytości · jedzenie 5_min · działa 240_min · zwalnia stygnięcie ciała o 25_%`,
+    ),
+  );
+});
+
 // Catches a flint whose card gives a shortening it does not have, or drops its uses or its minutes of making.
 test("the flint gives its uses and its minutes of making, with no minutes of shortening", () => {
   // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"

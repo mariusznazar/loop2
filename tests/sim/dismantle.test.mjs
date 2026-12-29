@@ -43,7 +43,9 @@ const BOUGHT = {
  * backpack of 10 pieces and the bought branch „Rozbiórka” unless `skills` says otherwise.
  */
 function at({
-  campfires = [{ at: entrance, minutesLeft: 0 }],
+  campfires = [
+    { at: entrance, minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
+  ],
   sticks = 0,
   berries = 0,
   skills = BOUGHT,
@@ -97,9 +99,24 @@ test("a finished „Rozbierz — ognisko” takes the campfire off the tile, put
 });
 
 test("a taking apart takes only the campfire of the character's tile", () => {
-  const other = { at: away(), minutesLeft: 0 };
+  const other = {
+    at: away(),
+    minutesLeft: 0,
+    emberMinutesLeft: 0,
+    embersUsed: false,
+  };
   const next = finish(
-    at({ campfires: [other, { at: entrance, minutesLeft: 0 }] }),
+    at({
+      campfires: [
+        other,
+        {
+          at: entrance,
+          minutesLeft: 0,
+          emberMinutesLeft: 0,
+          embersUsed: false,
+        },
+      ],
+    }),
   );
   assert.deepEqual(next.campfires, [other]);
 });
@@ -144,7 +161,12 @@ test("it is refused where no campfire stands on the tile, then where the campfir
   const refusal = (fields) => actionRefusal(at(fields), DISMANTLE);
   assert.equal(refusal({ campfires: [] }), "tu nie stoi ognisko");
   assert.equal(
-    refusal({ campfires: [{ at: away(), minutesLeft: 0 }], berries: 10 }),
+    refusal({
+      campfires: [
+        { at: away(), minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
+      ],
+      berries: 10,
+    }),
     "tu nie stoi ognisko",
   );
   assert.equal(
@@ -184,8 +206,13 @@ test("after the taking apart a new campfire can be made on the tile, and „Idź
   const other = finish(
     at({
       campfires: [
-        { at: entrance, minutesLeft: 0 },
-        { at: away(), minutesLeft: 0 },
+        {
+          at: entrance,
+          minutesLeft: 0,
+          emberMinutesLeft: 0,
+          embersUsed: false,
+        },
+        { at: away(), minutesLeft: 0, emberMinutesLeft: 0, embersUsed: false },
       ],
     }),
   );
@@ -201,7 +228,12 @@ test("an attack that interrupts it leaves the campfire and gives no stick", () =
     programFromRules({ condition: ALWAYS, action: { kind: "kick" } }),
   ).state;
   const sent = send(game, { mapId: "forestDeep", characterId: 1 }, 1000).state;
-  const campfire = { at: { ...sent.run.character.at }, minutesLeft: 0 };
+  const campfire = {
+    at: { ...sent.run.character.at },
+    minutesLeft: 0,
+    emberMinutesLeft: 0,
+    embersUsed: false,
+  };
   const state = {
     ...sent,
     run: {
