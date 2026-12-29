@@ -281,7 +281,7 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 41);
+  assert.equal(SAVED_GAME_VERSION, 42);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     32, 33, 34, 35, 36, 37, 38, 39, 40,
@@ -1130,10 +1130,10 @@ test("a toporek with the numbers of another kind, a number outside its bounds or
       assertRefused(`${at}: ${name}`, withToporekAt(at, piece), "shape");
 });
 
-/** A lantern with the minutes it holds and those it has burnt (D-1016). */
-const lantern = (minutes, wear) => ({
+/** A lantern with the uses it holds and those it has borne (D-1016). */
+const lantern = (uses, wear) => ({
   kind: "lantern",
-  numbers: { minutes },
+  numbers: { uses },
   wear,
 });
 
@@ -1160,20 +1160,21 @@ function withLanternAt(at, piece) {
 }
 
 // invariant: save-version
-// Catches a load that admits a lantern already burnt out or one with no minutes of its own, which the
-// game never keeps, or that refuses a lantern at its last minute.
-test("a lantern loads with a wear below its minutes, and is refused whole as shape with a wear at them or without its number, at each place", () => {
+// Catches a load that admits a lantern already worn out or one with no uses of its own, which the
+// game never keeps, or that refuses a lantern at its last use.
+test("a lantern loads with a wear below its uses, and is refused whole as shape with a wear at them or without its number, at each place", () => {
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   for (const at of Object.keys(LANTERN_HOLDERS)) {
-    const last = withLanternAt(at, lantern(360, 359));
+    const last = withLanternAt(at, lantern(20, 19));
     assert.deepEqual(
       loadSavedGame(structuredClone(last)),
       { ok: true, state: last.game },
-      `a lantern at its last minute, at ${at}`,
+      `a lantern at its last use, at ${at}`,
     );
     for (const [name, piece] of [
-      ["a wear at its minutes", lantern(360, 360)],
+      ["a wear at its uses", lantern(20, 20)],
+      ["minutes", { kind: "lantern", numbers: { minutes: 20 }, wear: 0 }],
       ["no number", { kind: "lantern", numbers: {}, wear: 0 }],
     ])
       assertRefused(

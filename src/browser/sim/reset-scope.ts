@@ -161,6 +161,8 @@ export function resetByScope(
         scope.characters || scope.programs ? {} : state.campPrograms,
       lastEnteredProgram: scope.programs ? null : state.lastEnteredProgram,
       understanding,
+      // A figure met again after the discoveries went leaves its tool again (D-541).
+      toolsLeftBy: scope.discoveries ? [] : state.toolsLeftBy,
       knowledgeSeen: scope.discoveries
         ? understandingCounts(understanding)
         : state.knowledgeSeen,

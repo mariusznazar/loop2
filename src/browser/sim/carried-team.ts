@@ -17,6 +17,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import {
+  hasExactKeys,
   isPlainObject,
   listWithoutHoles,
   ownField,
@@ -24,7 +25,7 @@ import {
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
-import type { Piece } from "./pieces.js";
+import { pieceOfKind, type Piece } from "./pieces.js";
 import {
   count,
   givenName,
@@ -145,14 +146,34 @@ function held(
 }
 
 /**
- * A piece with its kind under today's identifier; its wear counts as a new piece's where unreadable
- * (D-469). A wrong enchantment loses the piece, as a wrong number does.
+ * Whether `numbers` are those a piece of the kind held before today's: the one number its row names,
+ * readable and above 0 (D-1016).
+ */
+function heldBefore(item: string, numbers: unknown): boolean {
+  const before = Object.hasOwn(ITEMS, item)
+    ? ITEMS[item as ItemId].renewedFrom
+    : undefined;
+  return (
+    before !== undefined &&
+    isPlainObject(numbers) &&
+    hasExactKeys(numbers, [before]) &&
+    orNothing(() => identity(ownField(numbers, before))) !== undefined
+  );
+}
+
+/**
+ * A piece with its kind under today's identifier; a piece saved with the number its kind held before
+ * comes as a new one (D-1016); its wear counts as a new piece's where unreadable (D-469). A wrong
+ * enchantment loses the piece, as a wrong number does.
  */
 function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
   const kind = held("items", ownField(raw, "kind"), source);
   if (kind === undefined) return { lost: UNREADABLE };
   if ("gone" in kind) return { lost: kind.gone };
-  const numbers = ownField(raw, "numbers");
+  const renewed = heldBefore(kind.id, ownField(raw, "numbers"));
+  const numbers = renewed
+    ? pieceOfKind(kind.id as ItemId).numbers
+    : ownField(raw, "numbers");
   const enchantment = ownField(raw, "enchantment");
   const whole = (wear: unknown) =>
     orNothing(() =>
@@ -163,7 +184,7 @@ function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
         ...(enchantment !== undefined && { enchantment }),
       }),
     );
-  const kept = whole(ownField(raw, "wear")) ?? whole(0);
+  const kept = (renewed ? undefined : whole(ownField(raw, "wear"))) ?? whole(0);
   return kept ? { value: kept } : { lost: NAMES.items(kind.id) };
 }
 

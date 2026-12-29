@@ -1031,9 +1031,17 @@ test("a held „Wytwórz” with the club, the rope or the fibre cap gives their
     }).state;
   const made = (state) =>
     TREES.filter((tree) => state.understanding.trees.includes(tree));
-  assert.deepEqual(made(carriedWith(["club"])), ["weaponCrafting"]);
+  // The carried craftsman is met, which brings the flint (D-1110), so „Wytwórz” with it gives the tree
+  // of tools beside each.
+  assert.deepEqual(made(carriedWith(["club"])), [
+    "weaponCrafting",
+    "toolCrafting",
+  ]);
   assert.deepEqual(made(carriedWith(["rope"])), ["toolCrafting"]);
-  assert.deepEqual(made(carriedWith(["fiberCap"])), ["clothingCrafting"]);
+  assert.deepEqual(made(carriedWith(["fiberCap"])), [
+    "toolCrafting",
+    "clothingCrafting",
+  ]);
   const all = carriedWith(["club", "rope", "fiberCap"]);
   assert.ok(all.understanding.actions.includes("repair"));
   for (const tree of TREES)

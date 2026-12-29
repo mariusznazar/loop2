@@ -41,7 +41,7 @@ const FULL = { sturdyTools: 3, sharperTools: 2 };
 // Catches a pickaxe drawn around another number than 30, in another width or bonus than the hatchet's
 // uses, and a pickaxe given a shortening, which „Ostrzejsze narzędzia” would then raise.
 test("a pickaxe has uses alone: 27 to 33 from a maker of level 1, 33 to 39 from level 4 and 48 to 54 with the branches in full", () => {
-  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
+  // decision: D-469 "The pickaxe, the whetstone and the lantern shorten no action, so their data give the uses alone (D-953, D-955, D-1016)."
   // decision: D-562 "„Ostrzejsze narzędzia” does nothing to a pickaxe, which shortens no action, and none of these branches changes the sharpenings of a whetstone (D-955)."
   // decision: D-953 "It shortens no action, so its data give no such number."
   assert.deepEqual(pieceOfKind("pickaxe"), {
@@ -60,7 +60,7 @@ test("a pickaxe has uses alone: 27 to 33 from a maker of level 1, 33 to 39 from 
 
 // Catches a whetstone whose sharpenings chance draws, or which the maker's level or a branch moves.
 test("a whetstone holds 6 uses from a maker of level 1, of level 4 and with the branches in full", () => {
-  // decision: D-469 "The pickaxe and the whetstone shorten no action, so their data give the uses alone (D-953, D-955)."
+  // decision: D-469 "The pickaxe, the whetstone and the lantern shorten no action, so their data give the uses alone (D-953, D-955, D-1016)."
   // decision: D-562 "„Ostrzejsze narzędzia” does nothing to a pickaxe, which shortens no action, and none of these branches changes the sharpenings of a whetstone (D-955)."
   // decision: D-955 "The whetstone holds 6 sharpenings, a number its data mark as fixed (D-472): neither chance, nor the level of its maker, nor „Wytrzymałe narzędzia” or „Ostrzejsze narzędzia” changes it, while „Sprawne ręce” shortens its making."
   for (const maker of [toolMaker(1), toolMaker(4), toolMaker(4, FULL)])

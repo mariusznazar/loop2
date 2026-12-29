@@ -92,12 +92,13 @@ function toolUsed(
 }
 
 /**
- * The character and the flint's generator after a lighting takes its use (D-562): where a bought rank
- * of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's generator and,
- * when the draw falls under the chance, the use is not taken. Only „Skrzesaj” draws, not „Rozpal —
- * piec”, and with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
+ * The character and the flint's generator after a lighting takes the use of its tool (D-562): where a
+ * bought rank of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's
+ * generator and, when the draw falls under the chance, the use is not taken. Only „Skrzesaj” draws,
+ * not „Rozpal — piec”, and with no rank nothing is drawn. Null where the use cannot be taken; the
+ * inputs are not changed.
  */
-function flintUsed(
+function lightingToolUsed(
   character: RunCharacter,
   action: Action,
   skills: CharacterSkills,
@@ -258,12 +259,13 @@ function campfireUse<T extends Landing>(
       const count = campfireSticks(action.kind, skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
       const sticksGone = using(character, item, count);
-      // „Rozpal latarenką” takes no use of a tool. On a map its lantern is asked for only as it starts;
-      // the camp asks for it again at its end and wears it there (D-560, D-1004).
-      const paid =
-        action.kind === "lanternCampfire"
-          ? { character: sticksGone, flintRandom: state.flintRandom }
-          : flintUsed(sticksGone, action, skills, state.flintRandom);
+      // The use of the flint or of the lantern leaves with the sticks (D-560).
+      const paid = lightingToolUsed(
+        sticksGone,
+        action,
+        skills,
+        state.flintRandom,
+      );
       if (paid === null) return state;
       return {
         ...state,
@@ -290,7 +292,7 @@ function campfireUse<T extends Landing>(
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
-      const paid = flintUsed(
+      const paid = lightingToolUsed(
         using(character, item, 1),
         action,
         skills,
@@ -346,7 +348,7 @@ function furnaceUse<T extends Landing>(
       const { item, count } = FURNACE.light;
       const furnace = litFurnace(state);
       if (furnace === null || character.backpack[item] < count) return state;
-      const paid = flintUsed(
+      const paid = lightingToolUsed(
         using(character, item, count),
         action,
         skills,

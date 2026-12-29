@@ -17,7 +17,6 @@ import { BALANCE } from "./data/balance.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
-import { burnedFirstLantern } from "./burning-pieces.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
 import { pieceCount } from "./trip.js";
 import type {
@@ -128,21 +127,11 @@ function landedUse(
       };
     case "lightCampfire":
     case "flintCampfire":
+    case "lanternCampfire":
       return {
         landed: asOnMap(),
         campfireMinutes: CAMP.lightMinutes,
       };
-    case "lanternCampfire": {
-      const lit = asOnMap();
-      return {
-        // The end of the lighting on a map takes no lantern; at the camp it wears the one of the chest.
-        landed: {
-          ...lit,
-          character: burnedFirstLantern(lit.character, CAMP.lanternMinutes),
-        },
-        campfireMinutes: CAMP.lightMinutes,
-      };
-    }
     case "feedCampfire": {
       const landed = asOnMap();
       const added = landed.campfires[0].minutesLeft - campfireMinutes;

@@ -4,7 +4,7 @@ import type { GearPlace } from "./gear.js";
 import type { ItemGroupId } from "./item-groups.js";
 import { CLOTHING_ROWS } from "./item-rows-clothing.js";
 import { DISH_ROWS } from "./item-rows-dishes.js";
-import type { Revelation } from "./revelations.js";
+import type { RevealedBy } from "./conditions.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
 /**
@@ -31,9 +31,9 @@ export type DishNeed = "satiety" | "cooling";
 
 /**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
- * `clothing`, of `shield`, of `armour`, of `tool` and of `lamp`. A piece of a kind carries each number
+ * `clothing`, of `shield`, of `armour` and of `tool`. A piece of a kind carries each number
  * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
- * clothing's and the one number of a lamp.
+ * clothing's.
  */
 export type PieceNumberName =
   | "damage"
@@ -68,7 +68,7 @@ export type ItemDef = {
   /** The one kind of thing it is, under which the rule panel's pick of a thing sets it (D-1018). */
   group: ItemGroupId;
   /** The event that reveals the item to the player. */
-  revealedBy: Revelation;
+  revealedBy: RevealedBy;
   /**
    * How the game keeps the kind, the mark every row carries (D-469): "counted" is a count of pieces
    * alike, "piece-by-piece" is each piece with numbers of its own. Nothing else of a row, and no name,
@@ -209,12 +209,10 @@ export type ItemDef = {
     uses: number;
   };
   /**
-   * Present for a lamp kept piece by piece that is no tool (D-469): the minutes one piece of it
-   * starts with, which the wear of the piece reaches when it is gone (D-1016).
+   * The one number a piece of the kind held in saved games of older versions, where today's numbers
+   * took its place: the reader of those saves carries such a piece as a new one (D-1016).
    */
-  lamp?: {
-    minutes: number;
-  };
+  renewedFrom?: PieceNumberName;
   /**
    * Present for a tool: the verb or verbs of the actions its `tool` shortens, named apart from the two
    * numbers of the tool (D-469). `target` is the item those actions take, absent where any target and
@@ -341,6 +339,14 @@ type KnownKeys<T, Shape> = T extends readonly (infer Entry)[]
       }
     : T;
 
+/** A revealing event as a row writes it, before `ItemId` is known. */
+type RevealedByRow = {
+  kind: string;
+  item?: string;
+  creature?: string;
+  archetype?: string;
+};
+
 /**
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
@@ -364,12 +370,7 @@ type ItemRow = Omit<
   };
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };
-  revealedBy: {
-    kind: string;
-    item?: string;
-    creature?: string;
-    archetype?: string;
-  };
+  revealedBy: RevealedByRow | readonly RevealedByRow[];
   serves?: {
     verb: string | readonly string[];
     target?: string;
@@ -710,7 +711,11 @@ const ITEM_ROWS = {
   },
   ...(CLOTHING_ROWS satisfies KnownKeys<
     typeof CLOTHING_ROWS,
-    Record<keyof typeof CLOTHING_ROWS, ItemRow>
+    // Each row of clothing has one revealing event, and the check cannot read a list beside one.
+    Record<
+      keyof typeof CLOTHING_ROWS,
+      Omit<ItemRow, "revealedBy"> & { revealedBy: RevealedByRow }
+    >
   >),
   stoneHatchet: {
     group: "tools",
@@ -758,7 +763,11 @@ const ITEM_ROWS = {
     plural: { few: "krzesiwa", many: "krzesiw" },
     icon: "flint",
     description: "Krzesiwo, którym postać bez energii natury rozpala ogień.",
-    revealedBy: { kind: "gathered", item: "stone" },
+    // The first stone brings it, and so does the meeting of the craftsman, who strikes it (D-121).
+    revealedBy: [
+      { kind: "gathered", item: "stone" },
+      { kind: "met", archetype: "craftsman" },
+    ],
     keeping: "piece-by-piece",
     recipe: {
       uses: [
@@ -781,8 +790,8 @@ const ITEM_ROWS = {
       uses: { width: 6, bonus: 2 },
     },
   },
-  // The lantern of the mage (D-1016): no tool and no mark of repair, and its minutes are fixed
-  // (D-469, D-471).
+  // The lantern of the mage (D-1016): a tool that shortens nothing, with no mark of repair, and its
+  // uses are fixed (D-469, D-471).
   lantern: {
     name: "latarenka",
     gender: "feminine",
@@ -803,8 +812,11 @@ const ITEM_ROWS = {
       natureEnergy: 40,
     },
     // A starting value, which a change of data tunes (D-1016, D-18).
-    lamp: { minutes: 360 },
-    drawn: { minutes: "fixed" },
+    tool: { uses: 20 },
+    serves: { verb: "lanternCampfire", from: "backpack" },
+    genitive: "latarenki",
+    drawn: { uses: "fixed" },
+    renewedFrom: "minutes",
   },
   ore: {
     group: "materials",

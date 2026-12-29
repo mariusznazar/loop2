@@ -53,6 +53,7 @@ import {
 import { setPaused } from "../sim/game.js";
 import { writeFirstRule } from "../sim/tutorial.js";
 import type { GameState } from "../sim/types.js";
+import { standingText } from "../sim/hints.js";
 import { ArchetypePicture } from "./archetype-picture.js";
 import {
   CLEAR_MARK,
@@ -381,6 +382,7 @@ function partOf(
   def: HintDef,
   found: Marks,
   counter: StepCounter | null,
+  state: GameState,
 ): { common: Omit<Common, "id" | "act">; part: StepPart | WindowPart } | null {
   const { id } = standing;
   switch (def.kind) {
@@ -447,7 +449,10 @@ function partOf(
       const home = found.windows.get(id);
       if (home === undefined) return null;
       const text = "text" in def ? def.text : undefined;
-      const points = "points" in def ? def.points : undefined;
+      const points =
+        "points" in def
+          ? def.points.map((point) => standingText(point, def.moment, state))
+          : undefined;
       const note = "note" in def ? def.note : undefined;
       const loop = "loop" in def ? def.loop : undefined;
       const example = "example" in def ? def.example : undefined;
@@ -498,9 +503,10 @@ function drawingOf(
   name: string | null,
   counter: StepCounter | null,
   act: (act: HintAct) => void,
+  state: GameState,
 ): Drawing | null {
   const def: HintDef = HINTS[standing.id];
-  const made = partOf(standing, def, found, counter);
+  const made = partOf(standing, def, found, counter, state);
   if (made === null) return null;
   const { common, part } = made;
   if (name === null && speaksOfName(common.title, part)) return null;
@@ -645,6 +651,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
           characterName(game.get(), options.screen()),
           standing.step === undefined ? null : hints.stepCounter(),
           (button) => carryOut(standing.id, button),
+          game.get(),
         );
   const drawingKey = drawing?.key;
   const reach = useMemo(
