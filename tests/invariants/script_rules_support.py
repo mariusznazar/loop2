@@ -28,7 +28,8 @@ def needed_files():
 @contextmanager
 def fresh_copy(source, files):
     """A copy of `files` of the directory `source` in a temporary directory, by its real path: a
-    script compares the path it was started by with the path it was loaded from."""
+    made-up script of the control case compares the path it was started by as it stands with the
+    path it was loaded from."""
     copy = os.path.realpath(tempfile.mkdtemp(prefix="loop2-script-rules-"))
     try:
         for relative in files:

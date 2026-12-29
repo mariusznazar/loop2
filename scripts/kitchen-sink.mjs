@@ -1,7 +1,8 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { copyFile, rm } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { openInBrowser } from "./open-in-browser.mjs";
 import { copyStaticFiles } from "./static-files.mjs";
 
 // Builds the kitchen-sink page into dist/kitchen-sink/ and, without --build-only, serves it on
@@ -89,23 +90,6 @@ async function makePage(buildOnly) {
       );
       process.exitCode = 1;
     });
-  }
-}
-
-// A launch that fails is no error: the address printed above stays.
-function openInBrowser(url) {
-  const [command, args] =
-    process.platform === "win32"
-      ? ["cmd", ["/c", "start", "", url]]
-      : process.platform === "darwin"
-        ? ["open", [url]]
-        : ["xdg-open", [url]];
-  try {
-    const child = spawn(command, args, { stdio: "ignore", windowsHide: true });
-    child.on("error", () => {});
-    child.unref();
-  } catch {
-    // The address stays printed for the developer to open.
   }
 }
 

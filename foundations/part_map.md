@@ -126,6 +126,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/mutation-test-runner.test.mjs
   tests/drawing-variants.test.mjs
   tests/drawings-server.test.mjs
+  tests/open-in-browser.test.mjs
   tests/invariants/test_sprite_file_content.py
 - **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
 - **Trust boundary:** /package-lock.json

@@ -25,14 +25,12 @@ test("the craftsman has no nature energy, so it has no spell and pays nothing fo
 });
 
 test("the craftsman's data name its own icon", () => {
-  // decision: D-27 "The icon of a thing, a creature, an archetype, a building or an action is the product's own coloured drawing in pixels on a grid of 16 × 16"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.icon, "craftsman");
 });
 
 test("the craftsman's predispositions are the fourteen skills of its work, and no spell", () => {
   // decision: D-175 "A character without nature energy has no spells and pays nothing for them"
-  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.deepEqual([...ARCHETYPES.craftsman.predispositions].sort(), [
     "campfireCrafting",
@@ -80,7 +78,7 @@ test("the cook's icon is the file named after the cook", () => {
 });
 
 test("the cook's predispositions are the eight skills of survival and the cooking, with no spell and no striking of a fire", () => {
-  // decision: D-479 "„Gotowanie” stands among the predispositions of the cook alone and not among those of the mage or the craftsman, while eating a dish grows „Jedzenie”, as eating anything does."
+  // decision: D-479 "„Gotowanie” stands among the predispositions of the cook"
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.deepEqual([...ARCHETYPES.cook.predispositions].sort(), [
     "campfireCrafting",

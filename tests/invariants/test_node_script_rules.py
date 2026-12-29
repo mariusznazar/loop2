@@ -20,6 +20,7 @@ import script_rules_support as rules
 MODULES = {
     "scripts/drawing-variants.mjs",
     "scripts/mage-materials.mjs",
+    "scripts/open-in-browser.mjs",
     "scripts/png-check.mjs",
     "scripts/static-files.mjs",
 }
@@ -57,13 +58,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   %s
 }
 """
-# The commands whose guard of a direct run compares the real path of the file started.
-GUARDED_BY_REAL_PATH = (
-    "scripts/build.mjs",
-    "scripts/kitchen-sink.mjs",
-    "scripts/local-start.mjs",
-    "scripts/test-node-file.mjs",
-)
 # Makes the second directory a link to the first: a junction on Windows, which needs no privilege.
 LINK = 'require("node:fs").symlinkSync(process.argv[1], process.argv[2], "junction")'
 REFUSAL = 'console.error("unknown argument\\nusage: node x.mjs"); process.exit(2);'
@@ -84,17 +78,26 @@ CONTROL = {
 }
 
 
+def scripts_of_the_kind():
+    """Each `.mjs` file directly in `scripts/`."""
+    return [
+        path
+        for path in support.listed_files()
+        if path.startswith("scripts/") and path.count("/") == 1 and path.endswith(".mjs")
+    ]
+
+
+def commands():
+    """Every script but the modules, so that a new command without the guard of a link is caught."""
+    return [path for path in scripts_of_the_kind() if path not in MODULES]
+
+
 class NodeScriptRules(unittest.TestCase):
     def test_every_script_keeps_the_rules_of_an_import_and_of_an_unknown_argument(self):
         # invariant: node-script-rules
-        scripts = [
-            path
-            for path in support.listed_files()
-            if path.startswith("scripts/") and path.count("/") == 1 and path.endswith(".mjs")
-        ]
         files = rules.needed_files()
         breaks = []
-        for script in scripts:
+        for script in scripts_of_the_kind():
             breaks += breaks_of(support.ROOT, files, script, script in MODULES)
         if breaks:
             self.fail("scripts that break a rule:\n" + rules.listing(breaks))
@@ -105,7 +108,7 @@ class NodeScriptRules(unittest.TestCase):
             return import_of(path) + ["loop2-no-such-file"]
 
         files = rules.needed_files()
-        for script in GUARDED_BY_REAL_PATH:
+        for script in commands():
             with self.subTest(script):
                 breaks = rules.run_breaks(
                     support.ROOT, files, import_beside_no_file, script, 0, None, rules.LIMIT
@@ -120,7 +123,7 @@ class NodeScriptRules(unittest.TestCase):
                 made = rules.ended([node(), "-e", LINK, copy, link], temporary, rules.LIMIT)
                 self.assertEqual(made[0], 0, made)
                 try:
-                    for script in GUARDED_BY_REAL_PATH:
+                    for script in commands():
                         with self.subTest(script):
                             path = os.path.join(link, *script.split("/"))
                             code, _, errors = rules.ended(run_of(path), link, rules.LIMIT)
