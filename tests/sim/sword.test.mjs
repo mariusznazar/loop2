@@ -53,8 +53,9 @@ test("the sword is a weapon kept piece by piece, made of 6 ores and 1 rope in 40
   // decision: D-996 "Its data give the damage 18, with an interval 4 wide and a bonus of 1, and 40 blows, with an interval 6 wide and a bonus of 2, both drawn as D-472 gives by the level of „Praca przy piecu”."
   // decision: D-995 "„Przekuj — miecz” turns a sword of the backpack that has lost at least half of its blows into 3 ores in 20 game minutes"
   // decision: D-469 "The sword is kept piece by piece too, and the data mark it neither for repair nor for binding, sharpening or patching (D-996)."
-  const { description, ...row } = ITEMS.sword;
+  const { description, group, ...row } = ITEMS.sword;
   assert.equal(typeof description, "string");
+  assert.equal(group, "weapons");
   assert.deepEqual(row, {
     name: "miecz",
     gender: "masculine",

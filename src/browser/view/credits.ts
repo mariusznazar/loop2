@@ -410,9 +410,9 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
  */
 export type InterfaceIcon = { name: string; icon: string; iconTitle: string };
 
-/** The magnifying glass in the search field of the catalog of maps (D-325). */
+/** The magnifying glass of a search field, of the catalog of maps (D-325) and of a pick of a thing (D-299). */
 export const SEARCH_ICON: InterfaceIcon = {
-  name: "szukanie mapy albo zasobu",
+  name: "szukanie mapy, zasobu albo rzeczy",
   icon: "magnifying-glass",
   iconTitle: "Magnifying glass icon",
 };

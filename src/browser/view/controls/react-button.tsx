@@ -160,12 +160,18 @@ function TileFaceParts({ face }: { face: TileFace }) {
 /**
  * The icon of a piece or an item, drawn as a mask of its file in the colour of the text beside it, or
  * `text-strong` where none stands (D-43); hidden from a reader of the screen, which the button's name
- * serves.
+ * serves. `className` is the class of the place that sets its size or its place.
  */
-export function IconMask({ icon }: { icon: string }) {
+export function IconMask({
+  icon,
+  className,
+}: {
+  icon: string;
+  className?: string;
+}) {
   return (
     <span
-      className="icon-mask"
+      className={["icon-mask", className].filter(Boolean).join(" ")}
       aria-hidden="true"
       style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
     />

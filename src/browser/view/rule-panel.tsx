@@ -1,6 +1,6 @@
 /**
  * The rule panel of the program editor in React, the editing of a rule or of a rule group (D-288,
- * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The program panel draws it in place of the
+ * D-289, D-290, D-293, D-296, D-299, D-1018, D-300, D-302, D-306). The program panel draws it in place of the
  * list of rules (`program-panel.tsx`); the parts that frame it
  * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
  * sections and its bottom — are those of `rule-editing.tsx`. The panel
@@ -293,13 +293,15 @@ type OpenPick = "condition" | "action";
 /**
  * What stands open in the editing: the row of the condition, null for the first in the order the
  * sentence reads; the pick that stands open, null for none; and the group of its cells the player
- * chose by its name, null for the group of the value the rule holds.
+ * chose by its name, null for the group of the value the rule holds. `replaced` counts the times
+ * another condition came under the open row, each of which starts the pick of the condition anew.
  */
 type Shown = {
   key: string;
   active: OpenPick | null;
   row: ConditionPath | null;
   group: string | null;
+  replaced: number;
 };
 
 /** The pick the page asks the editing to open on, null for none; the action's is none for a group. */
@@ -322,7 +324,8 @@ function requestedPick(
  * The row and the pick open in the editing of `open`, set anew whenever the page opens another rule,
  * group or pick: the first row, with no pick open or with the one the opener names. A rule is named by
  * its number alone, so a rule moved to another group keeps the row and the pick it stood on. A row the
- * condition no longer holds gives way to the first. `show` sets the pick, the row and the group shown.
+ * condition no longer holds gives way to the first. `show` sets the pick, the row and the group shown;
+ * `place` puts the open row where an edit of the list left it.
  */
 function useOpenField(
   open: RulePanelOpen | null,
@@ -346,13 +349,36 @@ function useOpenField(
     active: requested,
     row: null,
     group: null,
+    replaced: 0,
   };
   if (shown !== current) setShown(current);
   const show = (
     active: OpenPick | null,
     at: ConditionPath = row,
     group: string | null = null,
-  ): void => setShown({ key: openKey, active, row: at, group });
+  ): void => {
+    const { replaced } = current;
+    setShown({ key: openKey, active, row: at, group, replaced });
+  };
+  /**
+   * The open row now at `path` after an edit of the list: with the pick it stood on, or with `keep`
+   * false on its pick of a condition, the focus left where the field puts it. `another` counts that
+   * the row holds another condition.
+   */
+  const place = (
+    path: ConditionPath,
+    keep: boolean,
+    another: boolean,
+  ): void => {
+    const replaced = current.replaced + (another ? 1 : 0);
+    setShown({
+      key: openKey,
+      active: keep ? current.active : "condition",
+      row: path,
+      group: keep ? current.group : null,
+      replaced,
+    });
+  };
   // A row just added stands only once the page draws the program that holds it, a moment later on the
   // screen of a map run; until then the editing draws the first row, and the focus waits.
   const settled = current.row === null || row.join() === current.row.join();
@@ -363,8 +389,10 @@ function useOpenField(
     single,
     active: current.active,
     group: current.group,
+    replaced: current.replaced,
     settled,
     show,
+    place,
   };
 }
 
@@ -589,15 +617,6 @@ export function RulePanelView({
     if (next !== null) onCommit(next);
   }
 
-  /**
-   * The open row now at `path` after an edit of the list: with the pick it stood on, or with `keep`
-   * false on its pick of a condition, the focus left where the field puts it.
-   */
-  function placeRow(path: ConditionPath, keep: boolean): void {
-    if (keep) show(active, path, opened.group);
-    else show("condition", path);
-  }
-
   const edits = {
     described,
     group: opened.group,
@@ -625,10 +644,11 @@ export function RulePanelView({
       marks={marks}
       onCommit={onCommit}
       onOpenRow={openRow}
-      onPlaceRow={placeRow}
+      onPlaceRow={opened.place}
     >
       {active === "condition" && single !== null ? (
         <ConditionPickView
+          key={opened.replaced}
           {...edits}
           state={state}
           condition={single}

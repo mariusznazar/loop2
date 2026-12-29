@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { withNoItemFitting, WORN_PLACES } from "../sim/unfitted-fixture.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
+import { inEveryKind } from "./thing-kinds.mjs";
 
 const rule = (id, condition, action) => ({ id, condition, action });
 const ALWAYS = { kind: "always" };
@@ -183,40 +184,51 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       { groupId: 1, ruleId: 1 },
     );
     await openAction(page);
-    const cells = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
+    const cells = () =>
+      cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
+    // The pick opens on the kind of the held stick, the chosen one first in it.
+    assert.equal(nameOf(cells()[0]), "Patyk");
+    assert.equal(cells()[0].getAttribute("aria-pressed"), "true");
     // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
     // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
-    // place, in the order of the data: the weapons, the pocket items, then the clothing and the shield,
-    // the hatchet, a pocket item too, and the item of „Plecy”, the last row of the data (D-456, D-458).
-    assert.deepEqual(cells.map(nameOf), [
-      "Patyk",
-      "Tłuk",
+    // place, kind by kind (D-1018), in the order of the data within a kind: the weapons, the pocket
+    // items, then the clothing and the shield, the hatchet, a pocket item too, and the item of „Plecy”,
+    // the last row of the data (D-456, D-458).
+    const names = [];
+    await inEveryKind(panelOf(page.root), () => {
+      for (const cell of cells()) {
+        names.push(nameOf(cell));
+        assert.equal(
+          cell.getAttribute("aria-pressed"),
+          String(nameOf(cell) === "Patyk"),
+        );
+        assert.equal(reasonOf(cell), null);
+        assert.equal(
+          timeOf(cell),
+          null,
+          "the time of „Załóż” stands beside the action",
+        );
+      }
+    });
+    assert.deepEqual(names, [
       "Opatrunek",
       "Okład z ziół",
+      "Tłuk",
       "Kamienny nóż",
       "Włócznia",
       "Nóż z kła",
       "Miecz",
+      "Toporek",
+      "Kilof",
       "Czapka z włókna",
       "Kaftan z włókna",
       "Nogawice z włókna",
       "Kaftan ze skóry",
       "Kaftan z futra",
       "Tarcza ze skóry",
-      "Toporek",
-      "Kilof",
       "Nosidło ze skóry",
+      "Patyk",
     ]);
-    assert.equal(cells[0].getAttribute("aria-pressed"), "true");
-    assert.equal(cells[1].getAttribute("aria-pressed"), "false");
-    for (const cell of cells) {
-      assert.equal(reasonOf(cell), null);
-      assert.equal(
-        timeOf(cell),
-        null,
-        "the time of „Załóż” stands beside the action",
-      );
-    }
   });
 });
 

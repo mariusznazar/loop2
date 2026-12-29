@@ -1,6 +1,8 @@
 import type { ActionId } from "./actions.js";
 import type { FURNACE } from "./furnace.js";
 import type { GearPlace } from "./gear.js";
+import type { ItemGroupId } from "./item-groups.js";
+import { CLOTHING_ROWS } from "./item-rows-clothing.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
@@ -64,6 +66,8 @@ export type ItemDef = {
    * number and no origin that another field of the data holds (D-487).
    */
   description: string;
+  /** The one kind of thing it is, under which the rule panel's pick of a thing sets it (D-1018). */
+  group: ItemGroupId;
   /** The event that reveals the item to the player. */
   revealedBy: Revelation;
   /**
@@ -359,6 +363,7 @@ type ItemRow = Omit<
  */
 const ITEM_ROWS = {
   stick: {
+    group: "materials",
     ...wordsOf("stick"),
     revealedBy: { kind: "tileHolds", item: "stick" },
     keeping: "counted",
@@ -368,27 +373,32 @@ const ITEM_ROWS = {
     weapon: { damage: 6, blows: 8 },
   },
   berry: {
+    group: "food",
     ...wordsOf("berry"),
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
     food: { satiety: 25, minutes: 5 },
   },
   moss: {
+    group: "materials",
     ...wordsOf("moss"),
     revealedBy: { kind: "tileHolds", item: "moss" },
     keeping: "counted",
   },
   fiber: {
+    group: "materials",
     ...wordsOf("fiber"),
     revealedBy: { kind: "tileHolds", item: "fiber" },
     keeping: "counted",
   },
   stone: {
+    group: "materials",
     ...wordsOf("stone"),
     revealedBy: { kind: "tileHolds", item: "stone" },
     keeping: "counted",
   },
   rope: {
+    group: "materials",
     name: "sznur",
     gender: "masculine",
     accusative: "sznur",
@@ -402,6 +412,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
   },
   club: {
+    group: "weapons",
     name: "tłuk",
     gender: "masculine",
     accusative: "tłuk",
@@ -432,6 +443,7 @@ const ITEM_ROWS = {
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   bandage: {
+    group: "healing",
     name: "opatrunek",
     gender: "masculine",
     accusative: "opatrunek",
@@ -447,6 +459,7 @@ const ITEM_ROWS = {
     fits: "pocket",
   },
   driedBerry: {
+    group: "food",
     name: "suszona jagoda",
     gender: "feminine",
     accusative: "suszoną jagodę",
@@ -461,12 +474,14 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "berry", count: 3 }], minutes: 5 },
   },
   mushroom: {
+    group: "food",
     ...wordsOf("mushroom"),
     revealedBy: { kind: "tileHolds", item: "mushroom" },
     keeping: "counted",
     food: { satiety: 15, minutes: 3 },
   },
   firewood: {
+    group: "materials",
     name: "szczapa",
     gender: "feminine",
     accusative: "szczapę",
@@ -481,6 +496,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "stick", count: 2 }], minutes: 5 },
   },
   torch: {
+    group: "tools",
     name: "pochodnia",
     gender: "feminine",
     accusative: "pochodnię",
@@ -501,11 +517,13 @@ const ITEM_ROWS = {
     },
   },
   herb: {
+    group: "materials",
     ...wordsOf("herb"),
     revealedBy: { kind: "tileHolds", item: "herb" },
     keeping: "counted",
   },
   poultice: {
+    group: "healing",
     name: "okład z ziół",
     gender: "masculine",
     accusative: "okład z ziół",
@@ -521,6 +539,7 @@ const ITEM_ROWS = {
     fits: "pocket",
   },
   wolfHide: {
+    group: "materials",
     name: "skóra wilka",
     gender: "feminine",
     accusative: "skórę wilka",
@@ -533,6 +552,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   wolfFang: {
+    group: "materials",
     name: "kieł wilka",
     gender: "masculine",
     accusative: "kieł wilka",
@@ -546,6 +566,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   bearFur: {
+    group: "materials",
     name: "futro niedźwiedzia",
     gender: "neuter",
     accusative: "futro niedźwiedzia",
@@ -558,6 +579,7 @@ const ITEM_ROWS = {
     keeping: "counted",
   },
   stoneKnife: {
+    group: "weapons",
     name: "kamienny nóż",
     gender: "masculine",
     accusative: "kamienny nóż",
@@ -579,6 +601,7 @@ const ITEM_ROWS = {
     },
   },
   spear: {
+    group: "weapons",
     name: "włócznia",
     gender: "feminine",
     accusative: "włócznię",
@@ -608,6 +631,7 @@ const ITEM_ROWS = {
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   fangKnife: {
+    group: "weapons",
     name: "nóż z kła",
     gender: "masculine",
     accusative: "nóż z kła",
@@ -628,6 +652,7 @@ const ITEM_ROWS = {
     },
   },
   sword: {
+    group: "weapons",
     name: "miecz",
     gender: "masculine",
     accusative: "miecz",
@@ -658,134 +683,9 @@ const ITEM_ROWS = {
     // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-996).
     reforge: { returns: { item: "ore", count: 3 } },
   },
-  fiberCap: {
-    name: "czapka z włókna",
-    gender: "feminine",
-    accusative: "czapkę z włókna",
-    instrumental: "czapką z włókna",
-    plural: { few: "czapki z włókna", many: "czapek z włókna" },
-    icon: "winter-hat",
-    iconTitle: "Winter hat icon",
-    description: "Czapka, która chroni głowę przed chłodem.",
-    revealedBy: { kind: "gathered", item: "fiber" },
-    keeping: "piece-by-piece",
-    recipe: { uses: [{ item: "fiber", count: 4 }], minutes: 10 },
-    fits: "head",
-    clothing: { insulation: 8, minutes: 480 },
-    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
-    // The widths and the bonuses of the draw, the same for each piece of clothing (D-472, D-18).
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 120, bonus: 40 },
-    },
-  },
-  fiberTunic: {
-    name: "kaftan z włókna",
-    gender: "masculine",
-    accusative: "kaftan z włókna",
-    instrumental: "kaftanem z włókna",
-    plural: { few: "kaftany z włókna", many: "kaftanów z włókna" },
-    icon: "poncho",
-    iconTitle: "Poncho icon",
-    description: "Kaftan, który chroni tułów przed chłodem.",
-    revealedBy: { kind: "gathered", item: "fiber" },
-    keeping: "piece-by-piece",
-    recipe: { uses: [{ item: "fiber", count: 8 }], minutes: 20 },
-    fits: "torso",
-    clothing: { insulation: 16, minutes: 600 },
-    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 120, bonus: 40 },
-    },
-  },
-  fiberLeggings: {
-    name: "nogawice z włókna",
-    gender: "plural",
-    accusative: "nogawice z włókna",
-    instrumental: "nogawicami z włókna",
-    plural: { few: "nogawice z włókna", many: "nogawic z włókna" },
-    icon: "trousers",
-    iconTitle: "Trousers icon",
-    description: "Nogawice, które chronią nogi przed chłodem.",
-    revealedBy: { kind: "gathered", item: "fiber" },
-    keeping: "piece-by-piece",
-    recipe: { uses: [{ item: "fiber", count: 6 }], minutes: 15 },
-    fits: "legs",
-    clothing: { insulation: 12, minutes: 600 },
-    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 120, bonus: 40 },
-    },
-  },
-  leatherTunic: {
-    name: "kaftan ze skóry",
-    gender: "masculine",
-    accusative: "kaftan ze skóry",
-    instrumental: "kaftanem ze skóry",
-    plural: { few: "kaftany ze skóry", many: "kaftanów ze skóry" },
-    icon: "leather-vest",
-    iconTitle: "Leather vest icon",
-    description: "Skórzany kaftan, który chroni tułów przed chłodem.",
-    revealedBy: { kind: "beaten", creature: "wolf" },
-    keeping: "piece-by-piece",
-    recipe: { uses: [{ item: "wolfHide", count: 2 }], minutes: 20 },
-    fits: "torso",
-    clothing: { insulation: 26, minutes: 900 },
-    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 120, bonus: 40 },
-    },
-  },
-  furTunic: {
-    name: "kaftan z futra",
-    gender: "masculine",
-    accusative: "kaftan z futra",
-    instrumental: "kaftanem z futra",
-    plural: { few: "kaftany z futra", many: "kaftanów z futra" },
-    icon: "fur-shirt",
-    iconTitle: "Fur shirt icon",
-    description: "Futrzany kaftan, który chroni tułów przed chłodem.",
-    revealedBy: { kind: "beaten", creature: "bear" },
-    keeping: "piece-by-piece",
-    recipe: { uses: [{ item: "bearFur", count: 1 }], minutes: 25 },
-    fits: "torso",
-    clothing: { insulation: 40, minutes: 1200 },
-    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 120, bonus: 40 },
-    },
-  },
-  hideShield: {
-    name: "tarcza ze skóry",
-    gender: "feminine",
-    accusative: "tarczę ze skóry",
-    instrumental: "tarczą ze skóry",
-    plural: { few: "tarcze ze skóry", many: "tarcz ze skóry" },
-    icon: "tribal-shield",
-    iconTitle: "Tribal shield icon",
-    description: "Tarcza, która osłabia ciosy stworzenia.",
-    revealedBy: { kind: "beaten", creature: "wolf" },
-    keeping: "piece-by-piece",
-    recipe: {
-      uses: [
-        { item: "stick", count: 3 },
-        { item: "wolfHide", count: 1 },
-      ],
-      minutes: 15,
-    },
-    fits: "secondHand",
-    shield: { reduction: 2, blows: 20 },
-    // The widths and the bonuses of the draw, which a change of data tunes (D-472, D-18).
-    drawn: {
-      reduction: { width: 2, bonus: 1 },
-      blows: { width: 6, bonus: 2 },
-    },
-  },
+  ...CLOTHING_ROWS,
   stoneHatchet: {
+    group: "tools",
     name: "toporek",
     gender: "masculine",
     accusative: "toporek",
@@ -823,6 +723,7 @@ const ITEM_ROWS = {
   // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, and
   // only a branch raises its minutes (D-562).
   flint: {
+    group: "tools",
     name: "krzesiwo",
     gender: "neuter",
     accusative: "krzesiwo",
@@ -864,6 +765,7 @@ const ITEM_ROWS = {
     plural: { few: "latarenki", many: "latarenek" },
     icon: "lantern-flame",
     iconTitle: "Lantern flame icon",
+    group: "tools",
     description: "Latarenka, którą postać bez energii natury rozpala ognisko.",
     revealedBy: { kind: "met", archetype: "cook" },
     keeping: "piece-by-piece",
@@ -880,6 +782,7 @@ const ITEM_ROWS = {
     drawn: { minutes: "fixed" },
   },
   ore: {
+    group: "materials",
     ...wordsOf("ore"),
     revealedBy: { kind: "tileHolds", item: "ore" },
     keeping: "counted",
@@ -893,6 +796,7 @@ const ITEM_ROWS = {
     },
   },
   pickaxe: {
+    group: "tools",
     name: "kilof",
     gender: "masculine",
     accusative: "kilof",
@@ -920,6 +824,7 @@ const ITEM_ROWS = {
     sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
   },
   whetstone: {
+    group: "tools",
     name: "osełka",
     gender: "feminine",
     accusative: "osełkę",
@@ -937,6 +842,7 @@ const ITEM_ROWS = {
     standsInFor: "stone",
   },
   hideCarrier: {
+    group: "clothing",
     name: "nosidło ze skóry",
     gender: "neuter",
     accusative: "nosidło ze skóry",

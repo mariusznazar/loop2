@@ -346,9 +346,10 @@ type ConditionFieldProps = {
   onOpenRow: (path: ConditionPath) => void;
   /**
    * The open row now stands at `path`: with `keep`, on the field and the cell it stood on; otherwise
-   * on its pick of a condition, the focus left to the field.
+   * on its pick of a condition, the focus left to the field. With `another` the row there holds
+   * another condition than the open one held, so its pick starts anew.
    */
-  onPlaceRow: (path: ConditionPath, keep: boolean) => void;
+  onPlaceRow: (path: ConditionPath, keep: boolean, another: boolean) => void;
 };
 
 /** The edits of the field's lists, each handing the editing its program, the open row's place and the focus wanted. */
@@ -365,7 +366,11 @@ function fieldActs(
   ): void => {
     const to = conditionIn(next, groupId, index) ?? condition;
     wanted.current = { from: condition, to, open: placed, find };
-    field.onPlaceRow(placed, keep);
+    field.onPlaceRow(
+      placed,
+      keep,
+      rowAt(to, placed) !== rowAt(condition, open),
+    );
     onCommit(next);
   };
   return {
