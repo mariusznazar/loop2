@@ -885,11 +885,11 @@ is counted no further once its failures leave it no way past the best share foun
 "The quick and the full measurement"). The other commands count on one thread. The result is the same on
 any number of threads, to the character.
 
-By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
-a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and
-the threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
-and a MB as 1024² bytes), rounded down; always on one thread at least. `--jobs N` sets exactly N
-threads, also more than the default. Where N is more than the free memory holds by that rule, the
+By default a measurement counts on the smallest of three numbers: the parallelism Node.js estimates for
+a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, the
+threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
+and a MB as 1024² bytes), rounded down, and 8; always on one thread at least. `--jobs N` sets exactly N
+threads, also more than the default and more than 8. Where N is more than the free memory holds by that rule, the
 measurement still counts on N threads and first writes a warning on standard error with both
 numbers:
 
@@ -898,7 +898,7 @@ balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (th
 ```
 
 Before it measures, each of the two commands writes one line on standard error with the number of
-threads, `balance: counting on 19 threads`; standard output and the file of `--out` hold the result
+threads, `balance: counting on 8 threads`; standard output and the file of `--out` hold the result
 alone, as before. With `--jobs 1` the measurement counts in the instrument's own thread, as it did
 before it counted on threads.
 
@@ -951,7 +951,7 @@ of the same work have differed by about a third, so a ratio of two of these time
 much.
 
 The other times below were taken through `npm run` (the build of about two seconds included), once
-each, on the same computer, on 19 threads, the default, about 13 GB of memory free, with no other
+each, on the same computer, on 19 threads, the default of that time, about 13 GB of memory free, with no other
 measurement or test beside them; a browser and a notes app stayed open. Those of `progression` come
 from an instrument that played every program to the last seed, also with the opener's character, and
 were not measured since. Where a time says "before the stocks were brought out together", the

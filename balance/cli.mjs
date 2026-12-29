@@ -7,8 +7,8 @@
 // repository unless a flag names a path there (D-429). A command lays the
 // overlays of `--overlay` on the game's data in memory before the measurement and restores them
 // after it, so the data files stay as they are. `progression` and `check-map` count on the threads
-// that `--jobs` gives or that the free memory and the parallelism Node.js estimates allow, and name their number on standard
-// error (D-483).
+// that `--jobs` gives, or else that the free memory and the parallelism Node.js estimates allow up to
+// a cap, and name their number on standard error (D-483).
 
 import {
   existsSync,
@@ -50,6 +50,7 @@ import { uncountedMap, wallOfAnother } from "./progression-refusals.mjs";
 import { fingerprintLines, savedLine } from "./progression-text.mjs";
 import {
   BUDGET_TEXT,
+  DEFAULT_THREADS_CAP,
   threadLines,
   threadPlan,
   withThreads,
@@ -168,9 +169,9 @@ ${Object.entries(COMMAND_FLAGS)
 --saved       for progression without --full, a directory of saved results, made where it is not there:
               what was counted from the very same start is taken from it, and what is counted is written to it
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
-              more; default the smaller of the parallelism Node.js estimates for a program on
-              the computer less one and the threads the free memory at the start holds beyond
-              ${BUDGET_TEXT}, at least one
+              more; default the smallest of the parallelism Node.js estimates for a program on
+              the computer less one, the threads the free memory at the start holds beyond
+              ${BUDGET_TEXT}, and ${DEFAULT_THREADS_CAP}, at least one
 --out        a file for the result (a directory for programs); with it nothing is printed
 `;
 

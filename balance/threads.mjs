@@ -38,6 +38,11 @@ import {
 } from "./progression.mjs";
 import { STOCK_CHUNKS } from "./stock.mjs";
 
+/**
+ * The most threads a measurement counts on by default (D-483): more of them take memory and count no
+ * faster. `--jobs` is not held by it.
+ */
+export const DEFAULT_THREADS_CAP = 8;
 /** The free memory a measurement leaves to the rest of the computer: 4 GB, counted as 4 × 1024³ bytes. */
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
 /** The memory one thread of a measurement is counted to take: 300 MB, counted as 300 × 1024² bytes. */
@@ -71,15 +76,16 @@ export const LOOP_SEEDS_PER_CHUNK = 5;
  * The threads a measurement counts on, from `jobs`, the number `--jobs` gives where it is given, the
  * computer's `processors`, the parallelism Node.js estimates for a program on it, and its `freeBytes` at the start: `fits`, the threads the free memory holds
  * beyond the reserve at 300 MB a thread, none where it holds none; `threads`, the number given, or by
- * default the smaller of the processors less one and `fits`, at least one; and `overBudget`, whether a
- * number given goes beyond `fits`.
+ * default the smallest of the processors less one, `fits` and `DEFAULT_THREADS_CAP`, at least one; and
+ * `overBudget`, whether a number given goes beyond `fits`.
  */
 export function threadPlan({ jobs, processors, freeBytes }) {
   const fits = Math.max(
     0,
     Math.floor((freeBytes - MEMORY_RESERVE_BYTES) / THREAD_BYTES),
   );
-  const threads = jobs ?? Math.max(1, Math.min(processors - 1, fits));
+  const threads =
+    jobs ?? Math.max(1, Math.min(processors - 1, fits, DEFAULT_THREADS_CAP));
   return { threads, fits, overBudget: jobs !== undefined && jobs > fits };
 }
 

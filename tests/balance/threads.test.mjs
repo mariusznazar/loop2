@@ -65,16 +65,25 @@ function computerOf({ processors, freeBytes }) {
   return ["--import", `data:text/javascript,${encodeURIComponent(code)}`];
 }
 
-// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
-test("by default a measurement counts on the parallelism less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
-  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves 19.
+// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smallest of three numbers"
+test("by default a measurement counts on the smallest of the parallelism less one, the threads the free memory holds beyond 4 GB at 300 MB a thread and 8, and on one at least", () => {
+  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves
+  // 19, and the default stops at 8.
   assert.deepEqual(threadPlan({ processors: 20, freeBytes: 13 * GIB }), {
-    threads: 19,
+    threads: 8,
     fits: 30,
     overBudget: false,
   });
-  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 a parallelism of 20 leaves.
-  assert.equal(threadPlan({ processors: 20, freeBytes: 8 * GIB }).threads, 13);
+  // A parallelism of 9 leaves 8, and one of 10 leaves 9, which is one too many.
+  assert.equal(threadPlan({ processors: 9, freeBytes: 13 * GIB }).threads, 8);
+  assert.equal(threadPlan({ processors: 10, freeBytes: 13 * GIB }).threads, 8);
+  // A parallelism of 6 leaves 5 threads, fewer than 8 and than the 30 the memory holds.
+  assert.equal(threadPlan({ processors: 6, freeBytes: 13 * GIB }).threads, 5);
+  // 1500 MB beyond the reserve hold 5 threads, fewer than 8 and than the 19 of a parallelism of 20.
+  assert.equal(
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 1500 * MIB }).threads,
+    5,
+  );
   // One thread of 300 MB more than the reserve holds exactly one; a byte less holds none.
   assert.equal(
     threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }).threads,
@@ -171,7 +180,7 @@ test("the command writes on standard error the line of the threads it counts on,
   assert.equal(result.stdout, printed);
 });
 
-// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
+// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smallest of three numbers"
 test("without --jobs the command counts on the number of threads that the parallelism and the free memory of the computer give", () => {
   const computers = [
     // A parallelism of 4 leaves 3 threads, and 13 GB free hold 30.
