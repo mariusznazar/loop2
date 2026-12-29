@@ -414,6 +414,43 @@
   color: var(--positive);
 }
 
+/*
+ * What a waiting character waits for and its work at the camp, under the line of facts (D-244): the lines as
+ * on its card in Siedziba, a line for each thing in `text`, in `warning` where nobody makes or brings it,
+ * with the sentence on the camp's use under it in `text-secondary` at the detail size. A long line breaks
+ * inside the card.
+ */
+.character-screen-waited {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.character-screen-waited li {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.character-screen-waited li.warning {
+  color: var(--warning);
+}
+
+.character-screen-waited-hint {
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.character-screen-camp {
+  margin: 0 0 var(--space-xs);
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
 /* The line of a stopped earning loop, right under the line of what the character does, in `text-secondary` (D-245). */
 .character-screen-stopped {
   margin: 0 0 var(--space-xs);

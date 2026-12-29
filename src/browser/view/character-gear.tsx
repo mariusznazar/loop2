@@ -14,9 +14,10 @@
  * with the item's icon, the slot's name and the item's words; they stand also in the heading of the pick of
  * the slot and in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
  *
- * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
- * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
- * następnego przejścia.” at the top of the tab, over the tiles (D-462); for the character of the manual map
+ * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character on the
+ * map run of an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
+ * następnego przejścia.” at the top of the tab, over the tiles, and for one whose earning loop waits it is the
+ * gear the character has, with no such sentence (D-462); for the character of the manual map
  * run the game state holds, going, paused or ended until „Restart” or „Zakończ”, it is the gear the
  * character entered with, its tiles cannot be chosen, and „Przejście na mapie {mapa} jest niezakończone.
  * Wyposażenie zmienisz po jego zakończeniu.” stands at the top of the tab, right under its name (D-287). The
@@ -62,8 +63,8 @@ export type CharacterGearProps = {
    * chest of its team is what the pick of a tile offers (D-461).
    */
   state: GameState;
-  /** Whether the character is in an earning loop, which its tiles then say (D-462). */
-  inLoop: boolean;
+  /** Whether the character is on the map run of an earning loop, which its tiles then say (D-462). */
+  onLoopRun: boolean;
   /**
    * Called when the player picks an item of the chest for a slot; for a piece of a kind kept piece by
    * piece the piece the cell showed is given with its place in the chest's pieces (D-461, D-474).
@@ -355,7 +356,7 @@ function GearBody({
 export function CharacterGear({
   character,
   state,
-  inLoop,
+  onLoopRun,
   onPutOn,
   onTakeOff,
 }: CharacterGearProps) {
@@ -363,7 +364,7 @@ export function CharacterGear({
   const locked = run !== null && run.character.id === character.id;
   const sentence = locked
     ? `Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.`
-    : inLoop
+    : onLoopRun
       ? "Postać jest w pętli. Zmiana działa od następnego przejścia."
       : null;
   return (

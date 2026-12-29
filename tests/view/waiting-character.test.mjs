@@ -161,7 +161,7 @@ test("the screen Postać of a waiting character has no green dot and no „Wybie
       assert.equal(doing.classList.contains("active"), false);
       assert.equal(
         textOf(document, ".character-screen-state"),
-        "Pętla: Las · czeka na komplet",
+        "Pętla: Las · czeka na komplet od 0 min · domknięte 0",
       );
       assert.equal(
         textOf(document, ".character-header").includes("Wybierz mapę"),

@@ -3,7 +3,8 @@
  * top the link „← Siedziba” to Siedziba, and under it across the content the header card of the character
  * (D-446): its picture (`character-portrait.tsx`), the name as the title of the screen, one line with the
  * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
- * (D-447), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
+ * (D-447), under it at a character whose earning loop waits for its whole set the line of each thing it waits
+ * for and of its work at the camp (D-244), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
  * camp, „Zatrzymaj” in an earning loop, one that waits at the camp included, none in a manual map run, and at
  * its bottom, across the card, the two
@@ -44,6 +45,7 @@ import { HINTS, type HintElement, type HintId } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
+import { runOfLoop } from "../sim/loop-state.js";
 import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
@@ -61,6 +63,7 @@ import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { TUTORIAL_EVENTS, TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { waitedLines, waitingLoopLine } from "./waiting-lines.js";
 import type { StandingHint, TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
@@ -142,7 +145,8 @@ type HeaderProps = CharacterProgramsActs & {
  * The header card of the character (D-446), a card across the content: the picture at the left, beside
  * it the name as the title of the screen and under it the line of the facts — „pokolenie {n} · ” from 2
  * up, the archetype's icon and name, and after „ · ” and the dot „●” the line of what the character does
- * (D-447) — then the line of a stop under it, where the character stopped an earning loop (D-245), and the
+ * (D-447) — then, where its loop waits, what it waits for and its work at the camp (D-244), the line of a
+ * stop, where the character stopped an earning loop (D-245), and the
  * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
  * at the camp, „Zatrzymaj” in an earning loop, a waiting one included, none in a manual map run; under the facts, across the
  * card, in the phone layout. At the bottom, across the card, stand the lists of the two programs assigned to
@@ -167,8 +171,9 @@ function CharacterHeader({
   const archetype = ARCHETYPES[character.archetypeId];
   const generation = generationLabel(character.generation);
   const loop = state.loops[character.id];
-  const line =
-    loop === undefined ? statusLine(state, character.id) : loopLine(loop);
+  const status = statusLine(state, character.id);
+  const waitingLine = loop === undefined ? null : waitingLoopLine(loop, nowMs);
+  const line = loop === undefined ? status : (waitingLine ?? loopLine(loop));
   const stoppedPractice =
     loop === undefined ? state.stoppedLoops[character.id] : undefined;
   const camp = inCamp(state, character.id);
@@ -242,6 +247,12 @@ function CharacterHeader({
             </>
           )}
         </p>
+        {waitingLine === null ? null : (
+          <>
+            <HeaderWaited state={state} characterId={character.id} />
+            <p className="character-screen-camp">{status}</p>
+          </>
+        )}
         {stoppedPractice === undefined ? null : (
           <p className="character-screen-stopped">
             {stoppedLoopLine(stoppedPractice)}
@@ -259,6 +270,28 @@ function CharacterHeader({
         onPickCampProgram={onPickCampProgram}
       />
     </section>
+  );
+}
+
+/** What a waiting character waits for, a line for each thing with the hint on the camp's use (D-244). */
+function HeaderWaited({
+  state,
+  characterId,
+}: {
+  state: GameState;
+  characterId: CharacterId;
+}) {
+  return (
+    <ul className="character-screen-waited">
+      {waitedLines(state, characterId).map(({ text, warning, hint }) => (
+        <li key={text} className={warning ? "warning" : undefined}>
+          <span className="character-screen-waited-thing">{text}</span>
+          {hint === null ? null : (
+            <span className="character-screen-waited-hint">{hint}</span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -375,7 +408,7 @@ function CharacterView({
           <CharacterGear
             character={character}
             state={state}
-            inLoop={loop !== undefined}
+            onLoopRun={loop !== undefined && runOfLoop(loop) !== null}
             onPutOn={onPutOn}
             onTakeOff={onTakeOff}
           />
