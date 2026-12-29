@@ -11,7 +11,8 @@ import ts from "typescript";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SIM = join(ROOT, "src", "browser", "sim");
 const OPTIONS = ts.parseJsonConfigFileContent(
-  ts.readConfigFile(join(ROOT, "tsconfig.browser.json"), ts.sys.readFile).config,
+  ts.readConfigFile(join(ROOT, "tsconfig.browser.json"), ts.sys.readFile)
+    .config,
   ts.sys,
   ROOT,
 ).options;
