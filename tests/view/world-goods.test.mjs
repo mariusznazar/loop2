@@ -248,7 +248,7 @@ test("the first card holds the backpack, the gear and then the lines below the b
     );
     assert.deepEqual(
       [...drawing.children].map((part) => part.className),
-      ["part-name", "world-drawing", "tile-line"],
+      ["world-map-heading", "world-drawing", "tile-line"],
     );
     assert.deepEqual(namesOf(drawing), ["Rysunek mapy"]);
     assert.ok(drawing.querySelector(".world-drawing .terrain-drawing"));

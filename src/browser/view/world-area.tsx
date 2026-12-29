@@ -7,8 +7,9 @@
  * the world (`WorldGoods`), one element of two cards (D-311, D-455); the world itself is no card, so no card
  * stands in another (styleguide, Section headings, group headings and cards): the first card with the backpack and the gear as the
  * badges of their items, each under its heading, and under them the lines of a solved map, of the
- * practice and of the preview of the bring plan (D-186); the second with the drawing of the game map
- * and the line of a tile under it, each under the name of its part (D-499). Each part
+ * practice and of the preview of the bring plan (D-186); the second, `MapCard`, with the drawing of the
+ * game map, the line of a tile under it and the way to the large map, each card under the name of its
+ * part (D-499, D-1100). Each part
  * shows and hides as its DOM module does. The screen puts the goods in the document after the area of the
  * program, since in the phone layout they are the content of the tab „Plecak”, read after the bar of the
  * tabs, and the grid of the computer layout puts them right under the world area (D-515, D-311); the screen
@@ -23,6 +24,7 @@
  * keeps the classes those modules give, so the rules of the stylesheet apply (D-265). Nothing runs
  * when the module is imported.
  */
+import type { Ref } from "react";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState, RuleId } from "../sim/types.js";
 import { backpackBadges } from "./backpack-badges.js";
@@ -30,12 +32,11 @@ import { BodyRowCells } from "./body-row-cells.js";
 import { practiceText } from "./character-skills.js";
 import { ReactItemBadge, type ItemBadge } from "./controls/react-item-badge.js";
 import { gearBadges } from "./gear-lines.js";
+import { MapCard, type MapCardHandle } from "./map-card.js";
 import { NowRows } from "./now-rows.js";
 import type { RunScreenScene } from "./run-screen.js";
 import { standingOf } from "./scene-picture.js";
 import { SceneView } from "./scene-view.js";
-import { TerrainDrawing } from "./terrain-drawing.js";
-import { tileLine } from "./tile-list.js";
 import { solvedRunText, tripTexts } from "./trip-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
@@ -128,6 +129,12 @@ export type WorldGoodsProps = {
    * while another tab than „Plecak”, whose content it is, is picked, hidden and not left out (D-515, D-370).
    */
   hidden: boolean;
+  /** Whether the layout is the phone one, which has no way to the large map (D-1100). */
+  phone: boolean;
+  /** Whether the end-of-run window stands over the screen, which closes the window of the large map. */
+  covered: boolean;
+  /** Where the card of the drawing of the map takes the word that the player has left the screen. */
+  mapCard: Ref<MapCardHandle>;
 };
 
 /**
@@ -141,13 +148,15 @@ export function WorldGoods({
   onHover,
   onTap,
   hidden,
+  phone,
+  covered,
+  mapCard,
 }: WorldGoodsProps) {
   const run = state.run;
   if (run === null) return null;
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
   const practice = practiceText(run.practice, !run.characterCompletedMap);
-  const line = tileLine(state, hovered);
   const backpack = backpackBadges(run.character);
   const gear = gearBadges(run.character, run.mapId);
   return (
@@ -175,18 +184,15 @@ export function WorldGoods({
           <p className="trip-result">{trip.preview}</p>
         )}
       </section>
-      <section className="card world-map">
-        <h3 className="part-name">Rysunek mapy</h3>
-        <div className="world-drawing">
-          <TerrainDrawing
-            state={state}
-            hovered={hovered}
-            onHover={onHover}
-            onTap={onTap}
-          />
-        </div>
-        {line === null ? null : <p className="tile-line">{line}</p>}
-      </section>
+      <MapCard
+        ref={mapCard}
+        state={state}
+        hovered={hovered}
+        onHover={onHover}
+        onTap={onTap}
+        phone={phone}
+        covered={covered}
+      />
     </div>
   );
 }
