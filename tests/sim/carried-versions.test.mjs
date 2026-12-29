@@ -1064,3 +1064,22 @@ test("a player of version 41 who knows the craftsman gets the flint, both „Skr
   for (const id of lit) assert.ok(understanding.actions.includes(id), id);
   assert.ok(understanding.trees.includes("fireStriking"));
 });
+
+test("a lantern of version 41 in the backpack of a loop's run comes back to the chest as a new one", () => {
+  // invariant: saved-game-reader
+  // decision: D-1016 "It starts with 20 uses, and each finished „Rozpal latarenką — ognisko” takes one, on a map and at the camp alike, while the passing of time takes none."
+  const document = edited(DOCUMENT_OF_41, (game) => {
+    const { character } = game.loops[2].run;
+    character.backpack.lantern = 1;
+    character.backpackPieces = [
+      ...character.backpackPieces,
+      { kind: "lantern", numbers: { minutes: 12 }, wear: 3 },
+    ];
+  });
+  const { state, report } = carried(document);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(
+    state.team.chestPieces.filter(({ kind }) => kind === "lantern"),
+    [NEW_LANTERN, NEW_LANTERN, NEW_LANTERN],
+  );
+});
