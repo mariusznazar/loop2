@@ -18,7 +18,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import type { SkillId } from "./data/skills.js";
 import { isPlainObject, ownField } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import { mapProgramById, suggestedProgramName } from "./programs.js";
 import { count, givenName, orNothing } from "./saved-game.js";
 import type {

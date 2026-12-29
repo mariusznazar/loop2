@@ -24,7 +24,7 @@ import { drawPiece } from "../../dist/browser/sim/pieces.js";
 import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 

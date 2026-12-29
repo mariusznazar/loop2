@@ -10,10 +10,10 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   drawPiece,
-  keptPieceByPiece,
   pieceOfKind,
   wearLimit,
 } from "../../dist/browser/sim/pieces.js";
+import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import {
   bindingBlowsOf,

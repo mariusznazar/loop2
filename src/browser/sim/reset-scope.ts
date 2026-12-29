@@ -7,7 +7,8 @@ import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
 import { understandingCounts } from "./knowledge-seen.js";
 import { keepCopy } from "./kept-copy.js";
-import { FIRST_PROGRAM_NAME, emptyProgram, programById } from "./programs.js";
+import { FIRST_PROGRAM_NAME, emptyProgram } from "./programs.js";
+import { programById } from "./program-lookup.js";
 import { newUnderstanding } from "./understanding.js";
 import type { GameState, Team } from "./types.js";
 

@@ -15,7 +15,8 @@ import {
 import { programMayHold } from "../sim/camp-programs.js";
 import { numberedGroup } from "../sim/numbered-group.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
-import { freeName, sameData } from "../sim/programs.js";
+import { freeName } from "../sim/programs.js";
+import { sameData } from "../sim/program-lookup.js";
 import { actionMinutes } from "../sim/skills.js";
 import { editorRepertoire, skillsOn } from "../sim/understanding.js";
 import type {

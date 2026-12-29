@@ -1,7 +1,7 @@
 // The rule groups whose rules share one condition, which the advice of a common condition speaks of
 // (D-810). A pure reading of the program: it judges no rule and changes nothing.
 import { goneInCondition } from "./gone-parts.js";
-import { sameData } from "./programs.js";
+import { sameData } from "./program-lookup.js";
 import type {
   GroupId,
   JoinedCondition,

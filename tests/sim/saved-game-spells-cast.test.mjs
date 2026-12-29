@@ -24,7 +24,7 @@ import {
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 

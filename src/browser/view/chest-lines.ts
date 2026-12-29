@@ -4,7 +4,8 @@
  */
 import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { keptPieceByPiece, type Piece } from "../sim/pieces.js";
+import { type Piece } from "../sim/pieces.js";
+import { keptPieceByPiece } from "../sim/piece-keeping.js";
 import { pieceCount } from "../sim/trip.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";

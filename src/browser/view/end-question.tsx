@@ -9,7 +9,8 @@
  * three callbacks, which the game view carries out. It builds no element after a DOM module's
  * pattern (D-265). Nothing runs when the module is imported.
  */
-import { programById, programHasChangesCopyLacks } from "../sim/programs.js";
+import { programHasChangesCopyLacks } from "../sim/programs.js";
+import { programById } from "../sim/program-lookup.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 

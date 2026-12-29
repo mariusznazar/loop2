@@ -10,7 +10,8 @@ const sim = join(process.cwd(), "dist", "browser", "sim");
 const load = (name) => import(pathToFileURL(join(sim, name)).href);
 const { newGame, createCharacter, send, withSaveTime } = await load("game.js");
 const { discover } = await load("understanding.js");
-const { buyBranch, paidPractice } = await load("skills.js");
+const { paidPractice } = await load("skills.js");
+const { buyBranch } = await load("branch-ranks.js");
 const { savedGame } = await load("saved-game.js");
 
 const CHARACTER_ID = 1;

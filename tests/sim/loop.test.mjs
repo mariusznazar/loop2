@@ -29,11 +29,11 @@ import {
 import { deleteProgram, editProgram } from "../../dist/browser/sim/programs.js";
 import { mixSeed, nextSeed } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { branchRank } from "../../dist/browser/sim/skills.js";
 import {
-  branchRank,
   buyBranch,
   takeBackBranch,
-} from "../../dist/browser/sim/skills.js";
+} from "../../dist/browser/sim/branch-ranks.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 import { frozen as deepFreeze } from "./frozen.mjs";

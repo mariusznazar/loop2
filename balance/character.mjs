@@ -21,7 +21,7 @@ import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
 import { ENCHANTING_PIECE } from "../dist/browser/sim/data/enchanting.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
 import { putOnPiece } from "../dist/browser/sim/gear.js";
-import { buyBranch } from "../dist/browser/sim/skills.js";
+import { buyBranch } from "../dist/browser/sim/branch-ranks.js";
 import {
   enchantWith,
   existsOnMap,

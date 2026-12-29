@@ -2,7 +2,7 @@ import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import { workingEntries } from "../sim/gone-parts.js";
-import { sameData } from "../sim/programs.js";
+import { sameData } from "../sim/program-lookup.js";
 import { sendTake, tripEntryCut, tripKeepsOut, tripLoot } from "../sim/trip.js";
 import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
 import { keptOutSentence } from "./map-lines.js";

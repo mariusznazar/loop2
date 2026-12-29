@@ -22,7 +22,7 @@ import {
   ownField,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece } from "./piece-keeping.js";
 import type { Piece } from "./pieces.js";
 import {
   count,
