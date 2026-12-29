@@ -34,7 +34,6 @@
  * pick. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import {
   GEAR_PLACES,
   GEAR_SLOTS,
@@ -55,6 +54,7 @@ import { CharacterFigure } from "./character-figure.js";
 import { ReactButton, type TileFace } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { mainHandWords, pieceWords } from "./gear-lines.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 export type CharacterGearProps = {
   character: Character;
@@ -291,15 +291,7 @@ function GearBody({
       ? []
       : [
           <div key={slot} className="character-gear-wear">
-            <span
-              className="icon-mask"
-              aria-hidden="true"
-              style={
-                {
-                  "--icon": `url("/icons/${ITEMS[item].icon}.svg")`,
-                } as CSSProperties
-              }
-            />
+            <GameIcon icon={ITEMS[item].icon} />
             <span className="character-gear-wear-slot">{slotName(slot)}</span>
             <span className="character-gear-wear-words">{words}</span>
           </div>,

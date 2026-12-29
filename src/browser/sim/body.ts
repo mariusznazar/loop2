@@ -25,7 +25,7 @@ import {
 const SCALE = 1e6;
 
 /**
- * The value at six decimal places. Every number of the data has at most four, so this gives the
+ * The value at six decimal places. Every number of the data has at most five, so this gives the
  * JavaScript number nearest the decimal value the data's numbers make.
  */
 function decimal(value: number): number {
@@ -109,6 +109,19 @@ export function tendedBody(body: Body, health: number): Body {
   };
 }
 
+/**
+ * The degrees Celsius a body with nothing worn loses on `map` in a game minute outside combat, at the
+ * body's decimal places: 0 on a map as warm as the data's bound of cooling or warmer (D-58, D-387).
+ */
+export function mapCooling(map: MapDef): number {
+  const rules = BALANCE.body;
+  const below = Math.max(0, rules.coolsBelow - map.ambientTemperature);
+  return decimal(
+    rules.coolingPerDegreeBelow * below +
+      rules.coolingPerSquaredDegreeBelow * below ** 2,
+  );
+}
+
 /** What cost the character health in a game minute: chill, starvation, or both together. */
 export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
@@ -140,11 +153,7 @@ export function bodyMinute(
   healthLoss: HealthLossCause | null;
 } {
   const rules = BALANCE.body;
-  const mapCooling = decimal(
-    rules.coolingPerDegreeBelow *
-      Math.max(0, rules.startTemperature - map.ambientTemperature),
-  );
-  const cooling = decimal(insulatedCooling(mapCooling, insulation));
+  const cooling = decimal(insulatedCooling(mapCooling(map), insulation));
   const temperature = Math.min(
     rules.startTemperature,
     decimal(body.temperature + warmth - cooling),

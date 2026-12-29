@@ -44,12 +44,12 @@ const T0 = 1_760_000_000_000;
 const RENEWAL_MS = 14_400_000;
 /**
  * The send at this real moment takes the seed 1946377216 from a new game, on which the empty
- * program dies in game minute 243, of cold (`tests/sim/acceptance.test.mjs`, worked out by hand
+ * program dies in game minute 239, of cold (`tests/sim/acceptance.test.mjs`, worked out by hand
  * there), so `startLoop` at this moment seeds the first map run the same.
  */
 const COLD_REAL_MS = 1_760_000_800_000;
 const COLD_SEED = 1_946_377_216;
-const COLD_DEATH_MINUTE = 243;
+const COLD_DEATH_MINUTE = 239;
 const FOREST = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };

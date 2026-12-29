@@ -20,7 +20,7 @@ type CookingState = Pick<MapRun, "mapId" | "campfires" | "character">;
 /** The part of a map run a finished cooking changes: the character and the cooking generator. */
 export type CookingLanding = Pick<MapRun, "character" | "cookingRandom">;
 
-/** The actions that cook a dish: „Ugotuj” and „Ugotuj garnek”. */
+/** The actions that cook a dish: „Ugotuj” and „Ugotuj w garnku”. */
 export type CookingAction = Extract<Action, { kind: "cookDish" | "cookPot" }>;
 
 /**

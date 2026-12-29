@@ -427,10 +427,10 @@ test("„Co daje” groups the open maps by resource, the rarest first, with the
     ]);
     const [moss] = all(page.root, ".maps-catalog-region");
     assert.deepEqual(
-      all(moss, ".icon-mask").map((icon) =>
+      all(moss, ".game-icon").map((icon) =>
         icon.style.getPropertyValue("--icon"),
       ),
-      ['url("/icons/fern.svg")'],
+      ['url("/icons/moss.svg")'],
       "the icon of the resource",
     );
     // A group of two maps lists the solved one first, with the circle at its left.
@@ -529,10 +529,10 @@ test("a row of „Co daje” holds under the name the line of the facts of its m
         "and the record stands in no line of numbers",
       );
       assert.deepEqual(
-        all(row, ".maps-catalog-icons .icon-mask").map((icon) =>
+        all(row, ".maps-catalog-icons .game-icon").map((icon) =>
           icon.style.getPropertyValue("--icon"),
         ),
-        ['url("/icons/bear-head.svg")'],
+        ['url("/icons/bear.svg")'],
         "the icon of the creature that attacks on the map stands at the end of the first line",
       );
     }
@@ -852,7 +852,7 @@ test("the row of Zbocze — żleb reads „8 × Ruda do wydobycia” among its f
     assert.ok(gully, "Zbocze — żleb is open once its opener is solved");
     assert.equal(
       gully.querySelector(".maps-catalog-facts").textContent,
-      "4 h · 8 × Ruda do wydobycia · bez ognia 33 min · krok 8 min",
+      "4 h · 8 × Ruda do wydobycia · bez ognia 39 min · krok 8 min",
     );
     assert.equal(
       all(page.root, ".maps-list-item").some(

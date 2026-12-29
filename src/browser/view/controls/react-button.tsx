@@ -5,6 +5,8 @@
  * when the module is imported.
  */
 import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
+import type { IconLook } from "../icon-look.js";
+import { GameIcon } from "./react-game-icon.js";
 
 /**
  * „destructive” — its text and its frame in `danger` at rest, in every layout, and the background `highlight` under the pointer;
@@ -154,21 +156,20 @@ function ValueCellParts({ cell }: { cell: CellParts }) {
 }
 
 /**
- * The face of the tile of a slot of the gear: the icon of a piece drawn as a mask, in the colour of
- * the text beside it (D-43), hidden from a reader of the screen, since the button carries the name the
- * screen gives it; or the pale name of the slot. The look stands in `styles.css`.
+ * The face of the tile of a slot of the gear: the icon of a piece, hidden from a reader of
+ * the screen, since the button carries the name the screen gives it; or the pale name of the slot. The look stands in `styles.css`.
  */
 function TileFaceParts({ face }: { face: TileFace }) {
   return "icon" in face ? (
-    <IconMask icon={face.icon} />
+    <GameIcon icon={face.icon} large />
   ) : (
     <span className="tile-slot-name">{face.slotName}</span>
   );
 }
 
 /**
- * The icon of a piece or an item, drawn as a mask of its file in the colour of the text beside it, or
- * `text-strong` where none stands (D-43); hidden from a reader of the screen, which the button's name
+ * A sign of the interface from game-icons.net, such as the magnifying glass, drawn as a mask of its file
+ * in the colour of the text beside it, or `text-strong` where none stands (D-43); hidden from a reader of the screen, which the button's name
  * serves. `className` is the class of the place that sets its size or its place.
  */
 export function IconMask({
@@ -194,7 +195,7 @@ export function IconMask({
 function ItemTileParts({ icon, count }: { icon: string; count?: string }) {
   return (
     <>
-      <IconMask icon={icon} />
+      <GameIcon icon={icon} large />
       {count === undefined ? null : <span className="item-count">{count}</span>}
     </>
   );
@@ -204,22 +205,19 @@ function ItemTileParts({ icon, count }: { icon: string; count?: string }) {
 export const NEW_PLAQUE_WORD = "nowe";
 
 /**
- * The face of the tile of a thing: its icon as a mask over its name, and, where the thing is new, the
+ * The face of the tile of a thing: its icon over its name, and, where the thing is new, the
  * plaque after the name, so that a reader of the screen reads the name and then the plaque's word. The
  * tile carries no count.
  */
 function ThingTileParts({
   icon,
+  plate,
   text,
   isNew,
-}: {
-  icon: string;
-  text: string;
-  isNew?: boolean;
-}) {
+}: IconLook & { text: string; isNew?: boolean }) {
   return (
     <>
-      <IconMask icon={icon} />
+      <GameIcon icon={icon} plate={plate} large />
       <span className="thing-name">{text}</span>
       {isNew ? (
         <>
@@ -473,6 +471,8 @@ type ReactThingTileButtonProps = Pick<
 > & {
   kind: "thing-tile";
   icon: string;
+  /** The kind of action the tile stands for, whose plate its icon stands on; left out for a thing. */
+  plate?: IconLook["plate"];
   text: string;
   isNew?: boolean;
   label?: undefined;
@@ -612,6 +612,7 @@ export function ReactButton(props: ReactButtonProps) {
       ) : props.kind === "thing-tile" ? (
         <ThingTileParts
           icon={props.icon}
+          plate={props.plate}
           text={props.text}
           isNew={props.isNew}
         />

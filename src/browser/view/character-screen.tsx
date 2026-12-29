@@ -30,13 +30,7 @@
  * programs `onPickProgram` and `onPickCampProgram`. Nothing runs when the
  * module is imported.
  */
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -65,6 +59,7 @@ import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { TUTORIAL_EVENTS, TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { WaitingBlock } from "./waiting-block.js";
 import type { StandingHint, TutorialTracker } from "./tutorial-tracker.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type CharacterScreenProps = {
@@ -218,15 +213,7 @@ function CharacterHeader({
             </>
           )}
           <span className="character-screen-archetype">
-            <span
-              className="icon-mask"
-              aria-hidden="true"
-              style={
-                {
-                  "--icon": `url("/icons/${archetype.icon}.svg")`,
-                } as CSSProperties
-              }
-            />
+            <GameIcon icon={archetype.icon} />
             {archetype.name}
           </span>
           {line === null ? null : (

@@ -82,8 +82,7 @@ async function withSplint(check) {
   ITEMS.splint = {
     name: "szyna",
     plural: { few: "szyny", many: "szyn" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "gathered", item: "stick" },
     recipe: { uses: [{ item: "stick", count: 3 }], minutes: 15 },
     healing: { health: 10 },

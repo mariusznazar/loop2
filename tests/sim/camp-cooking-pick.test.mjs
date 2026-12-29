@@ -1,4 +1,4 @@
-// The pick of a camp program for the two cooking actions: „Ugotuj” and „Ugotuj garnek” start only at a
+// The pick of a camp program for the two cooking actions: „Ugotuj” and „Ugotuj w garnku” start only at a
 // campfire of the camp that burns, asked before the pieces; hunger is no reason to refuse them; the
 // pieces come from the chest above what the player leaves; the chest needs room for the portions once
 // the pieces left; a character that cannot cook, or cannot cook in the pot, passes the rule over (D-1004,
@@ -46,7 +46,7 @@ test("„Ugotuj” starts at a burning campfire of the camp with three berries o
   );
 });
 
-test("„Ugotuj garnek” starts for a cook with the big pot, with nine berries, in 25 minutes", () => {
+test("„Ugotuj w garnku” starts for a cook with the big pot, with nine berries, in 25 minutes", () => {
   assert.deepEqual(
     pick(
       doing(cookPot("berrySoup")),
@@ -148,7 +148,7 @@ test("the chest needs room for the portions counted after the pieces left", () =
 });
 
 test("a character that cannot cook passes the cooking over and the next rule starts", () => {
-  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj garnek” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   // Catches a cook's rule refused for a non-cook instead of passed over (D-126).
   const mage = campCharacter("elementalMage");
   assert.deepEqual(
@@ -169,7 +169,7 @@ test("a character that cannot cook passes the cooking over and the next rule sta
   );
 });
 
-test("a cook without the big pot passes „Ugotuj garnek” over and the next rule starts", () => {
+test("a cook without the big pot passes „Ugotuj w garnku” over and the next rule starts", () => {
   // Catches the pot refused for a missing branch instead of passed over (D-126, D-196).
   const cook = campCharacter("cook");
   assert.deepEqual(
@@ -190,7 +190,7 @@ test("a cook without the big pot passes „Ugotuj garnek” over and the next ru
   );
 });
 
-test("a reset that takes the branches leaves the rule „Ugotuj garnek” in its camp program, passed over", () => {
+test("a reset that takes the branches leaves the rule „Ugotuj w garnku” in its camp program, passed over", () => {
   // decision: D-196 "A rule that holds it stays in the program after a reset of the game has taken the branches, and is passed over (D-126)."
   const made = createCharacter(newKnowingGame(), "Ala", "cook").state;
   const [ala] = made.team.characters;

@@ -2,8 +2,8 @@
 // in React on jsdom through tests/view/page-document.mjs (D-264): the fall of the temperature it
 // names is that of the character in what it wears. The helpers below are copies of those at the head
 // of tests/view/body-row-explanation.test.mjs, so that this file stands alone. Every expected number
-// is worked out by hand: on Las, at 25 °C, a body with no clothing cools by
-// 0.002 × (37 − 25) = 0.024 °C a minute, and clothing of s percent leaves 0.024 × (100 − s) / 100.
+// is worked out by hand: on Skraj lasu, at 0 °C, a body with no clothing cools by
+// 0.0004 × 20 + 0.00004 × 20² = 0.024 °C a minute, and clothing of s percent leaves 0.024 × (100 − s) / 100.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -16,16 +16,16 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 /** What the world area gives the row besides the run, at a reading with no blow: no events, 1×, going. */
 const STILL = { events: [], pace: 1, standing: "going" };
 
-/** A map run of the character „Ala” on Las with nothing on. */
+/** A map run of the character „Ala” on Skraj lasu with nothing on. */
 function sent() {
-  let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
+  let state = createCharacter(newGame(), "Ala").state;
   state = setProgram(state, emptyProgram()).state;
-  return send(state, { mapId: "forest", characterId: 1 }, 1760000000000).state;
+  return send(state, { mapId: "forestEdge", characterId: 1 }, 1760000000000)
+    .state;
 }
 
 /** A piece of clothing written out, fresh: its kind and its insulation. */
@@ -72,7 +72,7 @@ async function openTemperature(document, state) {
 }
 
 const BELOW =
-  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 25 °C:";
+  "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 0 °C:";
 const CAMPFIRE = "a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const UNCLOTHED = `${BELOW} temperatura spada tu o 0,024 °C na minutę, ${CAMPFIRE}`;
 const clothed = (fall) =>

@@ -535,7 +535,7 @@ function sparkTurns(seed) {
   return turns;
 }
 
-// The two reference programs of the spells, both on Las — głębiej, a map of 7 °C: one keeps a camp and
+// The two reference programs of the spells, both on Las — głębiej, a map that cools the body: one keeps a camp and
 // casts „Otul” when cold, the other fights with „Iskra” while its energy lasts.
 test("precondition: on Las — głębiej the program that keeps a camp casts Otulina on some seed, and the program that fights casts Iskra on some seed", () => {
   for (const one of [forestSettledWrap, forestDeepSparkBest])

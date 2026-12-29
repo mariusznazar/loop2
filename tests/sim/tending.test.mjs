@@ -158,8 +158,7 @@ test("a making of another item, with a target the pair does not name, grows no p
   const splint = {
     name: "szyna",
     plural: { few: "x", many: "y" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "gathered", item: "moss" },
     recipe: {
       uses: [

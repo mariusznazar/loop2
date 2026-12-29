@@ -277,7 +277,7 @@ test("the card of a creature names the open maps its attackers stand on, as the 
 // Catches a tab that keeps the tile picked in another tab, or in this one at a former entering: the pick of a
 // kind is forgotten when another kind stands, and the first tile of the kind stands picked again.
 test("at each entering of a tab the first tile stands picked, though another was picked there before", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
   await withPage(async (page) => {
     Object.defineProperty(page.window, "innerWidth", {
       value: 1400,
@@ -312,7 +312,7 @@ test("at each entering of a tab the first tile stands picked, though another was
 // view, every tile of the tab shows the card named as its own thing, so a list that gives every creature the
 // wolf, every action the same action, or the campfire the card of an item shows as a wrong name.
 test("each tile of an action, an item, the campfire and a creature opens the card of its own thing", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
   const cases = [
     ["Czynności", ["Eksploruj", "Wędruj"]],
     ["Przedmioty", ["Ognisko", "Patyk", "Jagoda"]],

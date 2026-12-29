@@ -23,10 +23,10 @@
 //   top of a module is seen too) and drives the public functions of `game.js`, starting from a
 //   game whose Understanding holds everything the built data modules list, as `newKnowingGame`
 //   of `understanding-fixture.mjs` gives it, so that the rules of the program stay what the check
-//   drives: a character created, a send, 240 game minutes with a program whose only rule is to
+//   drives: a character created, a send, 235 game minutes with a program whose only rule is to
 //   wander, then a program mixing every action of the closed list (gathering, which draws from
 //   the gathering generator, included), a restart, an end and a second send, no map run going
-//   past game minute 240; then a second run, on Las — głębiej, whose wolf attacks within 250 game
+//   past game minute 235; then a second run, on Las — głębiej, whose wolf attacks within 250 game
 //   minutes of the map run, with a program that explores and kicks, through the attack and the
 //   combat to its end; then a third, beside whose map run another character works at the camp
 //   through `passLoops` of `loop.js`, lighting the campfire with a flint and making things kept
@@ -209,7 +209,7 @@ const LONG_RUN = [
   ["setProgram", WANDER_ONLY],
   ["send", SENT, T],
   ...Array(PATH_MINUTES).fill(["advanceMinutes", 1]),
-  ["advanceMinutes", 30],
+  ["advanceMinutes", 25],
   ["passRealTime", 5000],
   ["setProgram", MIXED],
   ["advanceMinutes", 5],
@@ -219,7 +219,7 @@ const LONG_RUN = [
   ["send", SENT, T_OTHER],
   ["advanceMinutes", 200],
 ];
-const LONG_RUN_MINUTES_BEFORE_RESTART = 240;
+const LONG_RUN_MINUTES_BEFORE_RESTART = 235;
 
 // The map run of the wolf: the map Las — głębiej, which Las, solved, opens, sent to at this real
 // time, on which the first attack of the wolf comes in game minute 240 of the map run, from the

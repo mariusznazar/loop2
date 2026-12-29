@@ -1112,10 +1112,10 @@ test("the button of a cell carries the data attributes its screen marks it with 
 const TILE_WITH_ICON = { icon: "stick", name: "Patyk" };
 const TILE_EMPTY = { slotName: "Ręka główna" };
 
-// Breaks: a tile whose icon is not drawn as a mask of the file named, whose accessible name is not the
+// Breaks: a tile whose icon is not drawn as the file named, whose accessible name is not the
 // piece's name, or that shows the piece's name as text beside its icon, which the tile leaves to the
 // reader of the screen.
-test("a tile with an item's icon draws the icon as a mask of its file, hidden from a reader of the screen, and names the button by the item's name", async () => {
+test("a tile with an item's icon draws the icon of its file, hidden from a reader of the screen, and names the button by the item's name", async () => {
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document }) => {
     const tile = drawnElement(
@@ -1132,7 +1132,7 @@ test("a tile with an item's icon draws the icon as a mask of its file, hidden fr
     });
     assert.equal(tile.children.length, 1);
     const icon = tile.firstElementChild;
-    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("class"), "game-icon large");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),
@@ -1161,7 +1161,7 @@ test("a tile of an empty slot shows the slot's name as its text, with no icon an
     const name = tile.firstElementChild;
     assert.equal(name.getAttribute("class"), "tile-slot-name");
     assert.equal(name.textContent, "Ręka główna");
-    assert.equal(tile.querySelector(".icon-mask"), null);
+    assert.equal(tile.querySelector(".game-icon"), null);
   });
 });
 
@@ -1241,12 +1241,11 @@ test("a click on a tile reaches the screen's handler, and a disabled tile gives 
   });
 });
 
-// Breaks: an icon in a colour of its own rather than `text-strong` where no text stands beside it; a
-// pale name in another role than `text-label`; a disabled tile whose icon or name keeps its colour;
+// Breaks: a pale name in another role than `text-label`; a disabled tile whose name keeps its colour;
 // a chosen tile whose content changes its role (the frame alone changes); a tile that takes no
 // `highlight` under the pointer; a tile without a frame in `control-border` at rest; one that is
 // not square.
-test("the stylesheets draw a tile square with its icon in text-strong and its pale name in text-label, a chosen one with the frame in selected, a disabled one in text-disabled", async () => {
+test("the stylesheets draw a tile square with its pale name in text-label, a chosen one with the frame in selected, a disabled one with its name in text-disabled", async () => {
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
@@ -1263,20 +1262,6 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
       );
     const withIcon = await draw({ tile: TILE_WITH_ICON });
     const empty = await draw({ tile: TILE_EMPTY });
-    assert.equal(
-      lastDeclared(
-        document,
-        withIcon.querySelector(".icon-mask"),
-        "background-color",
-      ),
-      "currentcolor",
-      "the icon is a mask in the colour of the tile's text",
-    );
-    assert.equal(
-      computed(withIcon, "color"),
-      "var(--text-strong)",
-      "the icon's colour",
-    );
     assert.equal(
       computed(empty.querySelector(".tile-slot-name"), "color"),
       "var(--text-label)",
@@ -1312,11 +1297,6 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
     );
 
     const locked = await draw({ tile: TILE_WITH_ICON, disabled: true });
-    assert.equal(
-      computed(locked, "color"),
-      "var(--text-disabled)",
-      "a disabled icon",
-    );
     const lockedEmpty = await draw({ tile: TILE_EMPTY, disabled: true });
     assert.equal(
       computed(lockedEmpty.querySelector(".tile-slot-name"), "color"),
@@ -2262,7 +2242,7 @@ test("a warning that was shown and then cleared is hidden and empty again", asyn
 // --- the pick cell -----------------------------------------------------------------------------
 
 const PICK_TEXT = "Kopnij";
-const PICK_ICON = "boot-kick";
+const PICK_ICON = "kick";
 const PICK_REASON = "nie znasz jeszcze celu";
 
 test("a pick cell available is a button of its group, not pressed, with its name", async () => {
@@ -2430,7 +2410,7 @@ test("a pick cell chosen and greyed carries both classes, and a greyed cell with
   });
 });
 
-test("a pick cell with the icon of an action draws it as a hidden mask of that file, before its name", async () => {
+test("a pick cell with the icon of an action draws that file hidden from a reader of the screen, before its name", async () => {
   await withPage(async ({ document }) => {
     const cell = drawnElement(
       await drawn(
@@ -2438,7 +2418,7 @@ test("a pick cell with the icon of an action draws it as a hidden mask of that f
         createElement(ReactPickCell, { text: PICK_TEXT, icon: PICK_ICON }),
       ),
     );
-    const icon = cell.querySelector(".icon-mask");
+    const icon = cell.querySelector(".game-icon");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.getAttribute("style").includes(`/icons/${PICK_ICON}.svg`),
@@ -2451,7 +2431,7 @@ test("a pick cell with the icon of an action draws it as a hidden mask of that f
     const bare = drawnElement(
       await drawn(document, createElement(ReactPickCell, { text: PICK_TEXT })),
     );
-    assert.equal(bare.querySelector(".icon-mask"), null);
+    assert.equal(bare.querySelector(".game-icon"), null);
   });
 });
 
@@ -2473,7 +2453,7 @@ test("a pick cell holds its name in an element of its own, after the icon and be
     );
     assert.deepEqual(
       [...cell.children].map((child) => child.getAttribute("class")),
-      ["icon-mask", "pick-cell-name", "pick-cell-reason"],
+      ["game-icon", "pick-cell-name", "pick-cell-reason"],
     );
     assert.equal(cell.children[1].textContent, PICK_TEXT);
   });
@@ -2501,7 +2481,7 @@ test("a pick cell with a description draws it under its name and before the reas
     assert.deepEqual(
       [...cell.children].map((child) => child.getAttribute("class")),
       [
-        "icon-mask",
+        "game-icon",
         "pick-cell-name",
         "pick-cell-description",
         "pick-cell-reason",
@@ -4471,9 +4451,9 @@ test("a fade of the bar is --tab-fade-width wide at its edge and takes no pointe
 
 const ITEM_TILE_PROPS = { icon: "stick", title: "Patyk", label: "Patyk: 3" };
 
-// Breaks: an item tile whose icon is not a mask of its file, whose count is not in an element of its
+// Breaks: an item tile whose icon is not that of its file, whose count is not in an element of its
 // own, whose title or accessible name is not the screen's, or that says nothing of its open details.
-test("an item tile draws its icon as a mask of its file, its count in an element of its own, its title and its name, and says whether its details stand open", async () => {
+test("an item tile draws the icon of its file, its count in an element of its own, its title and its name, and says whether its details stand open", async () => {
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withPage(async ({ document }) => {
     const tile = drawnElement(
@@ -4497,7 +4477,7 @@ test("an item tile draws its icon as a mask of its file, its count in an element
     });
     assert.equal(tile.children.length, 2, "the icon and the count");
     const icon = tile.children[0];
-    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("class"), "game-icon large");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),
@@ -4523,10 +4503,10 @@ test("an item tile draws its icon as a mask of its file, its count in an element
   });
 });
 
-// Breaks: a tile of a thing without its icon as a mask, its name not read first and the plaque after
+// Breaks: a tile of a thing without its icon, its name not read first and the plaque after
 // it, a plaque drawn on a thing not new, a count beside the name, a card open or shut said by another
 // attribute than `aria-expanded`, or a click that does not reach the screen's handler.
-test("a tile of a thing draws its icon as a mask over its name, the plaque after the name where the thing is new, and says whether its card stands open", async () => {
+test("a tile of a thing draws its icon over its name, the plaque after the name where the thing is new, and says whether its card stands open", async () => {
   // decision: D-535 "It stands always on `highlight` framed in `control-border`, unchanged under the pointer, and framed in `accent` while the card of its thing stands open, which it says by `aria-expanded`."
   await withPage(async ({ document }) => {
     const newTile = drawnElement(
@@ -4553,7 +4533,7 @@ test("a tile of a thing draws its icon as a mask over its name, the plaque after
       "the icon, the name and the plaque",
     );
     const icon = newTile.children[0];
-    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("class"), "game-icon large");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),
@@ -4625,7 +4605,7 @@ test("the stylesheets draw an item tile 56 px square on highlight with its frame
       ...ITEM_TILE_PROPS,
       count: "3",
     });
-    const icon = tile.querySelector(".icon-mask");
+    const icon = tile.querySelector(".game-icon");
     const count = tile.querySelector(".item-count");
     assert.equal(resolved(document, tile, ["width"]), "var(--item-tile-size)");
     assert.equal(
@@ -4663,10 +4643,7 @@ test("the stylesheets draw an item tile 56 px square on highlight with its frame
       resolved(document, tile, ["border-width"]),
       "var(--bar-width)",
     );
-    assert.equal(
-      resolved(document, icon, ["width"]),
-      "var(--item-tile-icon-size)",
-    );
+    assert.equal(resolved(document, icon, ["width"]), "var(--icon-size-large)");
     assert.equal(
       resolved(document, count, ["font-size"]),
       "var(--font-size-count)",
@@ -4861,9 +4838,9 @@ test("a dashed button of the variant tall is at least 150 px high, and 56 px hig
   });
 });
 
-// Breaks: a tile of a slot not 64 px square with its icon 34 px and its pale name 12 px, or one whose
+// Breaks: a tile of a slot not 64 px square with its icon 32 px and its pale name 12 px, or one whose
 // background or frame changes under the pointer, which the tile keeps on `highlight` at rest.
-test("a tile of a slot of the variant slot is 64 px square with its icon 34 px and its pale name at 12 px, on highlight, unchanged under the pointer", async () => {
+test("a tile of a slot of the variant slot is 64 px square with its icon 32 px and its pale name at 12 px, on highlight, unchanged under the pointer", async () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withStyledPage(async ({ document, button }) => {
@@ -4879,8 +4856,8 @@ test("a tile of a slot of the variant slot is 64 px square with its icon 34 px a
     });
     assert.equal(resolved(document, slot, ["width"]), "var(--slot-tile-size)");
     assert.equal(
-      resolved(document, slot.querySelector(".icon-mask"), ["width"]),
-      "var(--slot-tile-icon-size)",
+      resolved(document, slot.querySelector(".game-icon"), ["width"]),
+      "var(--icon-size-large)",
     );
     const empty = await button({
       kind: "tile",
@@ -5068,7 +5045,7 @@ test("a locked switch locks each of its buttons with its text kept, and a click 
 
 // --- the badge of an item (D-501) --------------------------------------------------------------
 
-test("the badge of an item is a span with no button and no stop of the keyboard, holding its icon as a mask hidden from a reader and the text the screen gives", async () => {
+test("the badge of an item is a span with no button and no stop of the keyboard, holding its icon hidden from a reader and the text the screen gives", async () => {
   // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
   await withPage(async ({ document }) => {
     const badge = drawnElement(
@@ -5085,7 +5062,7 @@ test("the badge of an item is a span with no button and no stop of the keyboard,
     assert.equal(badge.querySelector("button"), null);
     assert.equal(badge.children.length, 1, "the icon is the one element");
     const icon = badge.firstElementChild;
-    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("class"), "game-icon");
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),

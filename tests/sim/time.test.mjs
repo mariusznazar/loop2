@@ -11,9 +11,9 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 
-const mapId = "forest";
+const mapId = "forestEdge";
 // The first character a new game creates takes the id 1.
 const SENT = { mapId, characterId: 1 };
 const REAL_MS = 1760000000000;
@@ -23,10 +23,10 @@ const EXPLORING = programFromRules({
   action: { kind: "explore" },
 });
 
-/** A game sent to Las with a program that explores; the run stands at minute 0. */
+/** A game sent to Skraj lasu with a program that explores; the run stands at minute 0. */
 function sent(program = EXPLORING) {
   const game = createCharacter(
-    setProgram(withEdgeSolved(newKnowingGame()), program).state,
+    setProgram(newKnowingGame(), program).state,
     "Ala",
   );
   return send(game.state, SENT, REAL_MS).state;

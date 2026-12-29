@@ -7,9 +7,10 @@
  * hovered tile's key is the screen's, not the table's. It imports the pure `tileList` and builds no
  * element after the pattern of a DOM module (D-265). Nothing runs when the module is imported.
  */
-import { Fragment, type CSSProperties } from "react";
+import { Fragment } from "react";
 import type { GameState } from "../sim/types.js";
 import { tileKey, tileList } from "./tile-list.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** What the screen gives the table; every render gives it whole. */
 export type TileTableProps = {
@@ -48,12 +49,7 @@ export function TileTable({ state, hovered, onHover }: TileTableProps) {
           <th />
           {list.columns.map((column) => (
             <th key={column.resource} scope="col">
-              <span
-                className="icon-mask"
-                aria-hidden="true"
-                style={{ "--icon": `url("${column.href}")` } as CSSProperties}
-              />{" "}
-              {column.name}
+              <GameIcon icon={column.icon} /> {column.name}
             </th>
           ))}
           {/* The column of the furnace, the campfire and the burning items has no heading: each text names its thing. */}

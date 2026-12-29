@@ -216,7 +216,7 @@ test("the sign of „Pauza” and of „Wznów” is text before its word, „�
       await show(state);
       const button = mainButton(container);
       assert.equal(button.textContent, text);
-      assert.equal(button.querySelector("img, svg, .icon-mask"), null);
+      assert.equal(button.querySelector("img, svg, .game-icon"), null);
       assert.equal(button.getAttribute("aria-label"), name);
     }
     assert.equal(

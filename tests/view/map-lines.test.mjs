@@ -304,7 +304,7 @@ test("the bars of „Cel” give each requirement of the condition with its name
 test("the page of Zbocze holds the row „10 × kamień w plecaku” with the stone's icon, and under it the sentence of the minute of the streak", () => {
   // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
   assert.deepEqual(holdRow(slope), {
-    icon: "rock",
+    icon: "stone",
     text: "10 × kamień w plecaku",
     sentence:
       "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
@@ -321,7 +321,7 @@ test("the row of the pieces in the backpack follows the item and the count of th
   assert.deepEqual(
     holdRow(asking({ streak: 90, backpackItem: { item: "club", count: 3 } })),
     {
-      icon: "wood-club",
+      icon: "club",
       text: "3 × tłuk w plecaku",
       sentence:
         "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
@@ -344,13 +344,13 @@ test("the table „Teren” gives the grid, the entrance, the step and the minut
     row("siatka", "4 × 4"),
     row("wejście", "stałe"),
     row("krok", "5 min"),
-    row("bez ognia", "83 min", " — otoczenie 25 °C"),
+    row("bez ognia", "76 min", " — otoczenie \u22121 °C"),
   ]);
   assert.deepEqual(terrainRows(forestDeep), [
     row("siatka", "5 × 5"),
     row("wejście", "losowe"),
     row("krok", "5 min"),
-    row("bez ognia", "33 min", " — otoczenie 7 °C"),
+    row("bez ognia", "53 min", " — otoczenie \u22126 °C"),
   ]);
 });
 
@@ -363,14 +363,14 @@ test("a temperature of the surroundings below zero is written with the minus sig
 
 // D-327: a step above the usual one (5 minutes, the step most maps of the data give) costs more, one
 // below it costs less, and the note stands apart from the value, as the renewal of a resource does. At
-// 37 °C the body never cools below the chill threshold, so the minutes without fire are left out.
+// 20 °C and above the body does not cool, so the minutes without fire are left out.
 // Catches a note on the usual step, a note with the wrong direction, a note left in the value instead of
 // standing apart, and a minutes row for a map that does not cool the body.
 test("a step above the usual costs more, one below costs less, the note standing apart, and a map that does not cool leaves the minutes out", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-327 "„Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333)."
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
+  // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C"
   assert.deepEqual(
     terrainRows({ ...forest, stepMinutes: 9 })[2],
     row("krok", "9 min", " — drożej niż zwykle"),
@@ -379,7 +379,7 @@ test("a step above the usual costs more, one below costs less, the note standing
     terrainRows({ ...forest, stepMinutes: 2 })[2],
     row("krok", "2 min", " — taniej niż zwykle"),
   );
-  assert.deepEqual(terrainRows({ ...forest, ambientTemperature: 37 }), [
+  assert.deepEqual(terrainRows({ ...forest, ambientTemperature: 20 }), [
     row("siatka", "4 × 4"),
     row("wejście", "stałe"),
     row("krok", "5 min"),
@@ -387,7 +387,7 @@ test("a step above the usual costs more, one below costs less, the note standing
 });
 
 // D-327: each resource with its icon from the data, its name, the tiles that hold it (density times the
-// tiles, rounded to the nearest whole: 0.7 × 16 = 11.2, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, and 1 × 16 = 16 on
+// tiles, rounded to the nearest whole: 0.7 × 16 = 11.2, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, 0.6 × 25 = 15, and 1 × 16 = 16 on
 // every tile), its stock and its renewal.
 // Catches a floored count, a renewal given the wrong minutes, the icon of another resource or none, and a
 // resource whose line is missing.
@@ -402,28 +402,28 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   assert.deepEqual(resourceLines(forest), [
     {
       id: "stick",
-      icon: "wood-stick",
+      icon: "stick",
       name: "patyk",
       spread: "≈ 11 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
-      icon: "berry-bush",
+      icon: "berry",
       name: "jagoda",
       spread: "≈ 8 z 16 kafelków · po 8",
       renewal: renews(40),
     },
     {
       id: "moss",
-      icon: "fern",
+      icon: "moss",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
     },
     {
       id: "fiber",
-      icon: "flax",
+      icon: "fiber",
       name: "włókno",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
@@ -432,14 +432,14 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   assert.deepEqual(resourceLines(forestEdge), [
     {
       id: "stick",
-      icon: "wood-stick",
+      icon: "stick",
       name: "patyk",
       spread: "≈ 16 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
-      icon: "berry-bush",
+      icon: "berry",
       name: "jagoda",
       spread: "≈ 16 z 16 kafelków · po 8",
       renewal: renews(40),
@@ -447,11 +447,16 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   ]);
   assert.deepEqual(resourceLines(forestDeep)[0], {
     id: "stick",
-    icon: "wood-stick",
+    icon: "stick",
     name: "patyk",
-    spread: "≈ 18 z 25 kafelków · po 12",
+    spread: "≈ 15 z 25 kafelków · po 12",
     renewal: renews(30),
   });
+  const [sticks] = forest.resources;
+  assert.equal(
+    resourceLines({ ...forestDeep, resources: [sticks] })[0].spread,
+    "≈ 18 z 25 kafelków · po 12",
+  );
   assert.deepEqual(resourceLines({ ...forest, resources: [] }), []);
 });
 
@@ -468,7 +473,7 @@ test("a resource that does not renew says so apart, in warning, in place of its 
   assert.deepEqual(resourceLines(map), [
     {
       id: "moss",
-      icon: "fern",
+      icon: "moss",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: { text: "nie odnawia się", warning: true },
@@ -484,7 +489,7 @@ test("an attacker gives its icon, name, health and blow, and its chance, quiet t
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   assert.deepEqual(attackerLines(forestDeep), [
     {
-      icon: "wolf-head",
+      icon: "wolf",
       name: "wilk",
       strength: "24 zdrowia · cios 7",
       odds: "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
@@ -707,7 +712,7 @@ test("Zbocze — stary piec holds its texts, its streak of 4 h and one sword to 
   );
   assert.deepEqual(goalBars(MAPS.slopeFurnace), [
     { name: "Passa", numbers: "0 / 4 h" },
-    { name: "Zrobione tutaj: miecz", numbers: "0 / 1", icon: "broadsword" },
+    { name: "Zrobione tutaj: miecz", numbers: "0 / 1", icon: "sword" },
   ]);
   assert.equal(
     orderSentence(MAPS.slopeFurnace),
@@ -728,7 +733,7 @@ test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned re
     row("siatka", "5 × 5"),
     row("wejście", "losowe"),
     row("krok", "8 min", " — drożej niż zwykle"),
-    row("bez ognia", "33 min", " — otoczenie 7 °C"),
+    row("bez ognia", "41 min", " — otoczenie \u221210 °C"),
     row("piec", "widać od wejścia"),
   ]);
   assert.deepEqual(

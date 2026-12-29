@@ -13,7 +13,6 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
-import { ACTIONS } from "../sim/data/actions.js";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
@@ -52,6 +51,8 @@ import {
 } from "./rule-fault.js";
 import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { GameIcon } from "./controls/react-game-icon.js";
+import { actionLook } from "./icon-look.js";
 
 /** The name of the amber bar of a rule for the tutorial: the element the step „Pomarańczowy pasek” lights up (D-482, D-527). */
 const AMBER_MARK: HintElement = "amberBar";
@@ -484,15 +485,7 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
                   </span>
                 ) : (
                   <span className="rule-action">
-                    <span
-                      className="icon-mask"
-                      aria-hidden="true"
-                      style={
-                        {
-                          "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
-                        } as CSSProperties
-                      }
-                    />
+                    <GameIcon {...actionLook(each.action.kind)} />
                     {actionSentence(each.action)}
                   </span>
                 )}

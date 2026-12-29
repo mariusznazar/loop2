@@ -22,9 +22,9 @@
 // - P_ONLY: "always -> explore" alone: exploring at the entrance from minute 0 to 20, the entrance
 //   not revealed at minute 19 and revealed at minute 20, and at minutes 20 to 25 nothing started,
 //   since the only rule cannot be carried out on the revealed entrance;
-// - P_ROAM: "always -> explore", "always -> wander", 240 game minutes on the seeds of two real
+// - P_ROAM: "always -> explore", "always -> wander", 235 game minutes on the seeds of two real
 //   times T and T_OTHER, and P_GO: "always -> explore", "always -> go to berry", "always ->
-//   wander", 240 game minutes: every exploring must reveal the tile under the character at its
+//   wander", 235 game minutes: every exploring must reveal the tile under the character at its
 //   end, and none may start on a revealed tile.
 //
 // Controls, so the check can fail: the long runs must hold more than 5 explorings and more than 5
@@ -63,7 +63,7 @@ const P_GO = programWithRules([
   rule(ALWAYS, { kind: "walkTo", resource: "berry" }),
   rule(ALWAYS, WANDER),
 ]);
-const LONG_MINUTES = 240;
+const LONG_MINUTES = 235;
 
 /** The map run after the send and after each of `minutes` game minutes, by minute. */
 function drive(program, minutes, realMs = T) {
@@ -162,7 +162,7 @@ test("exploring at the entrance reveals it at the end of 20 minutes and cannot s
   }
 });
 
-test("over 240 minutes every exploring reveals the tile under the character at its end and none starts on a revealed tile", () => {
+test("over 235 minutes every exploring reveals the tile under the character at its end and none starts on a revealed tile", () => {
   // invariant: exploring-reveal
   for (const [name, program, realMs] of [
     ["explore, wander", P_ROAM, T],

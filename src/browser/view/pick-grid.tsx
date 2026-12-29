@@ -8,6 +8,7 @@ import type { FocusEvent, KeyboardEvent } from "react";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import type { RulePickCell } from "./rule-picks.js";
+import type { IconLook } from "./icon-look.js";
 
 /**
  * Cells to a line as the page draws the grid of the pick in `grid`: the number of its column tracks,
@@ -69,14 +70,14 @@ export type Describe = ((value: string) => string | null) | null;
 export function PickGrid({
   label,
   cells,
-  icon,
+  look,
   describe,
   onChoose,
 }: {
   label: string;
   cells: RulePickCell<string>[];
-  /** The file name of the icon of the cell of each value, where the cells carry one. */
-  icon?: (value: string) => string;
+  /** The icon of the cell of each value with its plate, where the cells carry one. */
+  look?: (value: string) => IconLook;
   describe: Describe;
   onChoose: (value: string) => void;
 }) {
@@ -127,7 +128,7 @@ export function PickGrid({
           <div className="rule-panel-cell" key={cell.value}>
             <ReactPickCell
               text={cell.label}
-              icon={icon?.(cell.value)}
+              {...look?.(cell.value)}
               description={describe?.(cell.value) ?? null}
               note={cell.note}
               chosen={cell.chosen}

@@ -448,9 +448,9 @@ test("a solved circle is a link to its map on panel with „✓” and its frame
 });
 
 // Breaks: a waiting circle that takes the frame of a solved one, one whose icon is not that of the
-// creature its data names or is a picture and no mask, one with no „●” where no creature attacks.
+// creature its data names, one with no „●” where no creature attacks.
 test("a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks", async () => {
-  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the creature that attacks on it, outlined in `accent` (D-325), or „●” in `accent` where none does"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -468,19 +468,29 @@ test("a waiting circle is a link on panel with its frame and the icon of its att
     );
     const disc = pack.querySelector(".region-disc");
     assert.equal(disc.getAttribute("aria-label"), "Czeka");
-    const icons = all(disc, ".icon-mask");
+    const icons = all(disc, ".game-icon");
     assert.deepEqual(
       icons.map((icon) => icon.style.getPropertyValue("--icon")),
-      ['url("/icons/wolf-head.svg")'],
-      "the icon of the wolf, as a mask",
+      ['url("/icons/wolf.svg")'],
+      "the icon of the wolf",
     );
-    assert.equal(disc.querySelector("img"), null, "no icon is a picture");
+    assert.equal(
+      icons[0].getAttribute("class"),
+      "game-icon",
+      "in its own colours, on no plate",
+    );
     assert.equal(disc.textContent, "", "no „●” beside an icon");
     const read = (element, ...properties) =>
       resolved(page.document, element, ...properties);
     assert.equal(read(disc, "border-color"), "var(--accent)");
     assert.equal(read(disc, "color"), "var(--accent)");
     assert.equal(read(disc, "background-color", "background"), "var(--panel)");
+    // The outline: the shape cast by the width of the line to each of the four sides in `accent`.
+    assert.equal(
+      read(icons[0], "filter").replace(/\s+/g, " "),
+      "drop-shadow(var(--line) 0 0 var(--accent)) drop-shadow(calc(-1 * var(--line)) 0 0 var(--accent)) drop-shadow(0 var(--line) 0 var(--accent)) drop-shadow(0 calc(-1 * var(--line)) 0 var(--accent))",
+    );
+    assert.equal(read(icons[0], "--line"), "var(--creature-line-width)");
 
     const none = await mount(page, {
       solvedMaps: [],
@@ -495,7 +505,7 @@ test("a waiting circle is a link on panel with its frame and the icon of its att
       "●",
       "no creature attacks on Skraj lasu",
     );
-    assert.equal(all(edgeDisc, ".icon-mask").length, 0);
+    assert.equal(all(edgeDisc, ".game-icon").length, 0);
     assert.equal(read(edgeDisc, "color"), "var(--accent)");
   });
 });
@@ -646,7 +656,7 @@ test("a padlock is a circle on panel framed in divider with the padlock icon in 
 // Breaks: a click on a circle that opens no page, a click on a padlock that opens one, a dimmed circle
 // whose click does nothing.
 test("a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing", async () => {
-  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the creature that attacks on it, outlined in `accent` (D-325), or „●” in `accent` where none does; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -736,11 +746,11 @@ test("the strip of a region whose every map is a padlock stands under a darker l
   });
 });
 
-// Breaks: a circle the search does not find that is gone, unclickable, dimmed by an opacity, or in a
-// colour that is not its own mixed with `panel` at the share of the token file; a circle the search
+// Breaks: a circle the search does not find that is gone, unclickable, dimmed by an opacity but for the icon
+// of its creature, or in a colour that is not its own mixed with `panel` at the share of the token file; a circle the search
 // finds, or a padlock, that stands dimmed.
-test("a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map", async () => {
-  // decision: D-325 "Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, while the label under it may fade further."
+test("a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, the icon of its creature at the same share with its outline, and still opens its map", async () => {
+  // decision: D-325 "Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, an animal's icon by its outline in `accent`, while the label under it may fade further."
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -805,8 +815,10 @@ test("a circle the search does not find stands dimmed in its colour mixed with p
       for (const element of withDescendants(circle))
         assert.equal(
           read(element, "opacity"),
-          null,
-          `no opacity on ${element.getAttribute("class") ?? element.tagName}`,
+          element.classList.contains("game-icon")
+            ? "var(--dimmed-circle-share)"
+            : null,
+          `the opacity of ${element.getAttribute("class") ?? element.tagName}`,
         );
     assert.equal(solved.tagName, "A", "a dimmed circle is still a link");
     page.window.location.hash = "#/mapy";

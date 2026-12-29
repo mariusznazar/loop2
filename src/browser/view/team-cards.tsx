@@ -8,7 +8,7 @@
  * from `waiting-block.tsx`, and every name of the game's content from the data. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import type { RefObject } from "react";
 import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
@@ -26,20 +26,10 @@ import { screenAddress } from "./screen-address.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { WaitingBlock } from "./waiting-block.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** The message under the name field when the name typed is empty once trimmed. */
 export const EMPTY_NAME_MESSAGE = "Wpisz imię postaci.";
-
-/** The icon of an archetype, drawn as a mask in the colour of the text beside it (D-43). */
-function ArchetypeIcon({ icon }: { icon: string }) {
-  return (
-    <span
-      className="icon-mask"
-      aria-hidden="true"
-      style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
-    />
-  );
-}
 
 type CardProps = {
   character: Character;
@@ -395,7 +385,7 @@ export function CharacterCreation({
         </div>
       ) : (
         <p className="team-add-archetype">
-          <ArchetypeIcon icon={archetype.icon} />
+          <GameIcon icon={archetype.icon} />
           {archetype.name}
         </p>
       )}

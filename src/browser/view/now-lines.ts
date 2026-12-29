@@ -12,6 +12,7 @@ import type {
 import type { ArchetypeWords } from "./archetype-words.js";
 import { ruleNumber } from "./program-editor.js";
 import { actionSentence } from "./rule-sentence.js";
+import { actionLook, type IconLook } from "./icon-look.js";
 
 /** The word that opens the row „Teraz” (D-334). */
 export const NOW_LABEL = "Teraz";
@@ -46,11 +47,11 @@ export function archetypeDeathText(
 export const PART_SEPARATOR = " · ";
 
 /**
- * What the row „Teraz” draws: the file name of an icon of `assets/icons/` or null for none, the text,
+ * What the row „Teraz” draws: the icon of an action with its plate or null for none, the text,
  * the role of the text's colour and the text at the right or null for none (D-334).
  */
 export type NowRow = {
-  icon: string | null;
+  icon: IconLook | null;
   text: string;
   role: "text" | "positive";
   right: string | null;
@@ -58,7 +59,7 @@ export type NowRow = {
 
 /** What the row „Potem” draws after its label, as `NowRow` gives it (D-335). */
 export type NextRow = {
-  icon: string | null;
+  icon: IconLook | null;
   text: string;
   role: "text" | "warning";
   right: string | null;
@@ -81,10 +82,6 @@ function joined(parts: (string | null)[]): string | null {
   return present.length === 0 ? null : present.join(PART_SEPARATOR);
 }
 
-function iconOf(action: Action): string {
-  return ACTIONS[action.kind].icon;
-}
-
 /**
  * The words an action gives as it starts, in „Teraz” and in the chronicle (D-458): „Zakłada {rzecz}”
  * for „Załóż”, from the status of its data and the name of its item, and otherwise the action's
@@ -104,7 +101,7 @@ function nowRow(
   switch (line.kind) {
     case "action":
       return {
-        icon: iconOf(line.action),
+        icon: actionLook(line.action.kind),
         text: startWords(line.action),
         role: "text",
         right: joined([
@@ -166,7 +163,7 @@ export function nowRows(
     next:
       next.kind === "rule"
         ? {
-            icon: iconOf(next.action),
+            icon: actionLook(next.action.kind),
             text: actionSentence(next.action),
             role: "text",
             right: ruleLabel(program, next.ruleId),

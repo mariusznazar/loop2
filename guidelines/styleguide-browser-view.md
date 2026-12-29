@@ -21,11 +21,11 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `divider` | other | Tu kończy się jedna sekcja, a zaczyna następna. | — | D-40 · D-149 |
 | `control-border` | other | To da się kliknąć albo wpisać. | — | D-40 |
 | `bracket-border` | other | W nawiasie warunku to samo co `control-border` poza nim: to da się kliknąć albo wpisać. | — | D-40 · D-42 · D-288 |
-| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 · D-274 · D-329 · D-331 · D-533 |
+| `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 · D-274 · D-325 · D-329 · D-331 · D-533 |
 | `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`. | — | D-499 · D-40 · D-42 |
 | `selected` | other | To jest wartość wybrana w ustawieniu. | — | D-40 · D-499 · D-288 |
 | `condition-unmet` | other | Warunek tej reguły programu albo grupy reguł nie jest spełniony. | — | D-40 |
-| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 · D-322 · D-331 |
+| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-513 · D-331 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
 | `text-secondary` | text | Opis, wyjaśnienie albo dopisek; stoi też jako nazwa niezaznaczonej pozycji paska menu. | — | D-40 · D-42 · D-276 · D-277 · D-447 |
 | `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-276 · D-149 |
@@ -48,6 +48,12 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `safe-zone` | other | Przy tej temperaturze ciało jest bezpieczne. | — | D-509 |
 | `scale-marker` | other | Tu stoi wartość na swojej skali. | — | D-509 |
 | `warming-frame` | other | Coś grzeje postać. | — | D-509 |
+| `plate-move` | other | To czynność chodzenia albo zbierania. | — | D-40 · D-291 |
+| `plate-fire` | other | To czynność ognia albo jedzenia. | — | D-40 · D-291 |
+| `plate-combat` | other | To czynność walki albo leczenia. | — | D-40 · D-291 |
+| `plate-crafting` | other | To czynność wytwarzania. | — | D-40 · D-291 |
+| `plate-spells` | other | To czar. | — | D-40 · D-291 |
+| `plate-unavailable` | other | Tej czynności teraz nie da się zrobić. | — | D-40 · D-291 |
 
 Tabela nie trzyma wartości: wartości ról stoją w pliku tokenów, który wskazuje
 Where in code.
@@ -56,7 +62,7 @@ Where in code.
 
 ### Each role in its meaning
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-291 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288
 - **Invariant:** none
 - **Good:** Komunikat o błędnym wpisie pod polem liczby napisany w `warning`.
 - **Bad:** Komunikat o błędnym wpisie w polu napisany w `danger`, bo wygląda groźniej.
@@ -141,6 +147,22 @@ a przesunięcie −7 px i −14 px, czyli kafelek w skali 0,7.
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby ani nazwy
 pliku: nazwy plików warstw, ich klatkę i klatki stania bierze z danych gry
 i ich nie zmienia (D-446, D-272, D-43).
+
+### An icon keeps its own colours
+
+- **Decision:** D-27 · D-40 · D-43 · D-291 · D-325 · D-512 · D-1060
+- **Invariant:** none
+- **Good:** Komórka „Zbierz” z ikoną przez `GameIcon` na polu `plate-move`, a wyłączona z szarym rysunkiem na szarym polu.
+- **Bad:** Ikona niedostępnej czynności przygaszona przezroczystością; pole pod ikoną rzeczy; ikona czynności narysowana maską w kolorze tekstu.
+
+Ikonę rzeczy, stworzenia, archetypu, budowli i czynności rysuje jedno miejsce w kodzie, `GameIcon`
+z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej rodzaju, które
+daje `actionLook` z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie
+ekran.
+
+Ikona ma 32 px, a tam, gdzie stoi w jednym wierszu tekstu albo ma mniej niż 24 px miejsca, 16 px.
+Innej wielkości nie dostaje, bo tylko przy wielokrotności 16 px kwadraty rysunku są równe. Dwa
+wyjątki: 24 px w kółku mapy, bo 32 px nie mieści się w kółku telefonu, i rysunek mapy (D-512).
 
 ### Visible focus
 
@@ -1158,15 +1180,15 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „Wyposażenie” ma w komputerze kolumnę 360 px z ludzikiem i kafelkami, a 32 px dalej resztę, w telefonie jedną kolumnę z odstępem 8 px. Powód: wymiary układu poza D-43.
 - Ludzik stoi w dwukrotności obrazka, nie w trzykrotności makiety. Powód: D-445 („dwa razy większy”) i pas w dwukrotności (D-389).
 - Kafelki miejsc: siatka kolumn 64 px, reszta, 64 px i czterech rzędów po 64 px, odstęp 8 px, najwyżej 340 px, wyśrodkowana; po lewej „Głowa”, „Tułów”, „Nogi”, po prawej „Ręka główna”, „Druga ręka”, „Plecy”, ludzik pośrodku przez trzy rzędy, w czwartym trzy kieszenie. Powód: wymiar układu poza D-43.
-- Kafelek zajętego miejsca ma samą ikonę 34 × 34 px; czytnik czyta „{miejsce}: {rzecz}”, kieszenie po numerach („Kieszeń 1: opatrunek”), a broń w ręce głównej i egzemplarz słowami wiersza zużycia. Powód: obok ikony nie ma tekstu, a trzy opatrunki nie brzmią jednakowo (D-467).
+- Kafelek zajętego miejsca ma samą ikonę 32 × 32 px; czytnik czyta „{miejsce}: {rzecz}”, kieszenie po numerach („Kieszeń 1: opatrunek”), a broń w ręce głównej i egzemplarz słowami wiersza zużycia. Powód: obok ikony nie ma tekstu, a trzy opatrunki nie brzmią jednakowo (D-467).
 - Kafelek pustego miejsca niesie nazwę miejsca w `text-label` 12 px, nie w `text-disabled` ani przezroczystością. Powód: puste miejsce da się wybrać (D-40).
 - Druga kolumna „Wyposażenia” od góry: „Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.” w `text-secondary`, wiersze zużycia, wybór miejsca. Powód: liczby czyta się przed zmianą (D-461).
-- Wiersz zużycia ma ręka główna z bronią albo z egzemplarzem i każde inne miejsce z egzemplarzem, w kolejności „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, kieszenie; nigdy „Plecy”, puste miejsce, ręka bez broni i bez egzemplarza ani kieszeń z rzeczą liczoną. Wiersz: ikona 18 px, nazwa miejsca w `text-secondary` drobnym pismem w kolumnie co najmniej 88 px, słowa w `text`, linia `divider` z odstępem 5 px, łamanie między słowami. Powód: „Plecy” się nie zużywają (D-481), a słowa to wartości.
+- Wiersz zużycia ma ręka główna z bronią albo z egzemplarzem i każde inne miejsce z egzemplarzem, w kolejności „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, kieszenie; nigdy „Plecy”, puste miejsce, ręka bez broni i bez egzemplarza ani kieszeń z rzeczą liczoną. Wiersz: ikona 16 px, nazwa miejsca w `text-secondary` drobnym pismem w kolumnie co najmniej 88 px, słowa w `text`, linia `divider` z odstępem 5 px, łamanie między słowami. Powód: „Plecy” się nie zużywają (D-481), a słowa to wartości.
 - Słowa wiersza idą za rodzajem: „Patyk — 8/8 ciosów”, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Czapka z włókna — 480/500 min, −9 % chłodu”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Napierśnik — 30/40 ciosów, zdejmuje 2 obrażenia, −10 % chłodu”, „Toporek — 24/30 użyć, 4 min szybciej”, „Kilof — 24/30 użyć”, „Osełka — 5/6 użyć”; {n} to {limit} bez zużycia, rangi nic do egzemplarza nie dokładają, liczba odmienia rzeczownik, a liczby daje symulacja (`wearWords`, `pieceWords`). Powód: te słowa stoją też na ekranie przejścia i w skrzynce (D-467, D-471).
 - Liczby zużycia stoją tylko w wierszach zużycia, nagłówku wyboru, nazwie kafelka dla czytnika i komórkach wyboru, a na Siedzibie w kaflu egzemplarza, nigdy na kafelku miejsca ani kaflu przedmiotu; zużycie odzieży, tarczy i napierśnika widać tylko tu. Powód: kafelek zostaje przy ikonie (D-467).
 - Dotknięcie kafelka wybiera go i otwiera wybór pod wierszami zużycia (telefon: pod kafelkami); inny kafelek przenosi wybór, a drugie dotknięcie, wybór przedmiotu albo „Zdejmij” go zamykają; wejście zaczyna bez wyboru. Blok wyboru: promień 6 px, odstęp 12 px, `highlight`, bez ramki. Powód: rzecz wyodrębniona bez ramki (D-40).
 - Nad komórkami stoi „{miejsce}: {rzecz}” albo „{miejsce}: nic”, kieszenie po numerach, w `text-strong`; broń w ręce i egzemplarz słowami wiersza zużycia. Powód: nazwę czyta się najpierw (D-40).
-- Komórki wyboru: każdy pasujący rodzaj liczony w sztukach z ikoną maską, nazwą i liczbą („4 × patyk”) i każdy pasujący egzemplarz osobno, z ikoną i słowami rodzaju, nie „2 × tłuk”; rodzaje w kolejności danych, egzemplarze w kolejności przybycia do skrzynki; komórka przenosi ten egzemplarz; nic spoza skrzynki; przy zajętym miejscu „Zdejmij” bez ikony. Powód: ikonę ma czynność programu (D-291), „Zdejmij” nią nie jest; kolejność daje D-474.
+- Komórki wyboru: każdy pasujący rodzaj liczony w sztukach z ikoną, nazwą i liczbą („4 × patyk”) i każdy pasujący egzemplarz osobno, z ikoną i słowami rodzaju, nie „2 × tłuk”; rodzaje w kolejności danych, egzemplarze w kolejności przybycia do skrzynki; komórka przenosi ten egzemplarz; nic spoza skrzynki; przy zajętym miejscu „Zdejmij” bez ikony. Powód: ikonę ma czynność programu (D-291), „Zdejmij” nią nie jest; kolejność daje D-474.
 - Wyszarzona komórka ma powód w `text-secondary`, „Zdejmij” powód „skrzynka pełna” albo „wolne miejsce w skrzynce zajmą rzeczy już zdjęte” (D-460); gdy nic nie pasuje, stoi „W skrzynce nie ma nic, co tu pasuje.” w `text-secondary`, przy zajętym miejscu z „Zdejmij”. Powód: gracz wie, czemu nie wybrać (D-289).
 - Wiersz drzewa: kolumny `36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto`, odstęp 14 px, 12 px nad i pod, linia `divider` pod nim; zwijak, nazwa w `text-strong`, „+{n} pkt czeka w pętli” w `text` drobnym, nie w `positive`, „poziom {p}” w `text-secondary`, pasek, „{wprawa} / {próg}” albo „najwyższy” w `text-secondary` drobnym, „{k} pkt” w `text-strong` tylko przy punktach; w telefonie `36px 1fr auto`, pasek pod nazwą na dwie ostatnie kolumny. Powód: „czeka w pętli” to treść, nie stan, który działa (D-39).
 - Gałęzie stoją pod wierszem drzewa 38 px od lewej (telefon bez wcięcia), kafelki rzędu w kolumnach równej szerokości, wspólnych dla rzędów, i równej wysokości. Kafelek to blok w linii `divider`, nie kontrolka: nazwa `text-strong`, kropki „●” i „○” w `text` czytane „stopnie {r} z {m}”, opis `text-secondary`, „teraz {w} → po kupnie {w}” w `text` (pełna gałąź: samo „teraz”), przy kupionej „Drugiej skórze” „Dłuższa otulina” i „Trwała otulina” mają w miejscu „teraz → po kupnie” zdanie „Nic nie dodaje przy „Drugiej skórze”” (D-199), „cena {c}” `text-secondary`, póki jest stopień, na dole „Kup” i „Cofnij”; słowa łamią się w kafelku. Powód: kafelek niesie dwa przyciski, sam nie jest klikany.
@@ -1184,7 +1206,7 @@ Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obs
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Pole szukania stoi obok tytułu „Mapy”, w wąskim wierszu pod nim, z napisem i podpowiedzią „Szukaj mapy albo zasobu” i lupą maską w `text-label` po lewej w ramce, przed tekstem pola. Powód: ikona maską bierze kolor tekstu obok (D-27, D-43).
+- Pole szukania stoi obok tytułu „Mapy”, w wąskim wierszu pod nim, z napisem i podpowiedzią „Szukaj mapy albo zasobu” i lupą maską w `text-label` po lewej w ramce, przed tekstem pola. Powód: znak interfejsu maską bierze kolor tekstu obok (D-27, D-43).
 - Szukanie pomija wielkość liter i spacje na brzegach i bierze polską literę za zwykłą („l” znajduje „ł”); bez wyniku w miejscu list stoi „Nic nie pasuje do „{zapytanie}”.” w `text-secondary`. Powód: D-325 nie odróżnia polskich liter, a komunikat to notatka (D-40).
 - Liczniki zakładek: „{n} czeka” w `accent` pod „Krainy”, póki mapa czeka, inaczej nic; „lista po zasobach” w `text-label` pod „Co daje”; „{m} z {n}” w `text-label` pod „Postęp”, rozwiązane na wszystkie z danych. Powód: `accent` zaprasza do działania (D-499), pozostałe nie.
 - Licznik krainy w `text-secondary`: w komputerze „{m} z {n} rozwiązanych” w rozmiarze treści, w telefonie „{m} z {n}” w rozmiarze podpisu; n to wszystkie mapy krainy. Przy wybranej postaci przed liczbą stoi „{imię}: ”, także w liczniku „Postęp” nad listą, który czyta się wtedy „{imię}: {m} z {n} poznanych”. Powód: tak rysuje makieta, a mniejsza liczba mówi, czyja jest (D-325).
@@ -1197,15 +1219,15 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Przełącznik postaci to wspólne przyciski wybrane w grupie, w rzędzie, który się zawija, z obrazkiem przed imieniem; wybrany ma ramkę `selected` podwójnej grubości, jak wybrany kafelek postaci, a w telefonie odstępy i boki przycisków są węższe. Powód: tak rysuje makieta, a przycisk trzyma cel dotyku (D-396).
 - Zmiana wyboru nie przenosi fokusu: zostaje na wciśniętym przycisku. Powód: reguła Focus does not fall to the page.
 - Kłódka nie jest odnośnikiem ani przyciskiem i nie stoi w kolejności klawiatury. Powód: nie otwiera strony (D-149).
-- Kółko, którego szukanie nie znajduje, rysuje ramkę, ikonę i podpis kolorem z D-331 zmieszanym z `panel` w udziale z pliku tokenów, nie przezroczystością. Powód: przezroczystość zeszłaby poniżej progów D-42.
+- Kółko, którego szukanie nie znajduje, rysuje ramkę, znak i podpis kolorem z D-331 zmieszanym z `panel` w udziale z pliku tokenów, a ikona zwierzęcia gaśnie w tym samym udziale razem ze swoim obrysem w `accent`. Powód: większe przygaszenie zeszłoby poniżej progów D-42 (D-325).
 - Przyciemnienie pasa samych kłódek i obrazu kafelka postaci, której nie da się wybrać, ocenia się okiem. Powód: D-42 nie daje obrazowi progu.
 - Katalog trzyma swoje miejsce w pionie, póki ekran stoi, także pod inną zakładką, a „← Mapy” je przywraca; kółko otwiera stronę mapy od góry okna. Powód: gracz wraca tam, gdzie był (D-325).
 - „Co daje” grupuje mapy po zasobie, od dającego najmniej otwartych map; nagłówek grupy to ikona, nazwa i z prawej liczba otwartych map, a w grupie najpierw rozwiązane, potem kolejność danych. Powód: D-466 powołuje się na tę regułę.
 - Wiersz w „Co daje” ma pod faktami liczby zasobu grupy: „≈ {n} z {kafelki} · po {zapas}” i „+1 co {min} min” albo „nie wraca” w `warning`; mapa znaleziona po zasobie stoi tylko w jego grupie, po nazwie w każdej swojej, a grupa bez wiersza nie stoi. Powód: wiersz stoi tam, gdzie go znaleziono (D-325); „nie wraca” to coś, co się nie wykona (D-39).
 - „Postęp” ma każdą krainę z danych z nagłówkiem i „{m} z {n}” w `text-secondary`; puste miejsca to przerywane kreski w `text-disabled`, bez nazwy, trzech długości po kolei, których przy szukaniu nie ma, a kraina bez wyniku szukania nie stoi. Powód: puste miejsce nic nie oferuje (D-40), a mapy nieotwartej nie wolno nazwać (D-149).
-- Wiersz mapy w listach: kółko stanu, nazwa w `text` i z prawej ikony napastników w `text-secondary`, a pod nazwą fakty w `text-secondary`: czas passy („12 h”, inaczej w minutach), „{n} do pokonania”, „{n} × {Przedmiot}” (nazwa z danych, wielką literą), gdy warunek żąda sztuk w plecaku, „{n} × {Przedmiot} do zrobienia”, gdy żąda sztuk zrobionych na mapie, a przy kilku przedmiotach „{komplet} do zrobienia” z nazwą z danych, bez listy przedmiotów, „{n} × {Przedmiot} do wydobycia”, gdy żąda sztuk wydobytych na mapie, „⊘ wnosisz {n}” i „wynosisz {n}” w `warning`, „bez ognia {n} min” i „krok {n} min”, gdy krok odstaje od większości map (D-333). Fakt nie łamie się w środku, wiersz łamie się między faktami. Powód: fakt przeniesiony w całości czyta się jako jedna liczba.
+- Wiersz mapy w listach: kółko stanu, nazwa w `text` i z prawej ikony napastników, a pod nazwą fakty w `text-secondary`: czas passy („12 h”, inaczej w minutach), „{n} do pokonania”, „{n} × {Przedmiot}” (nazwa z danych, wielką literą), gdy warunek żąda sztuk w plecaku, „{n} × {Przedmiot} do zrobienia”, gdy żąda sztuk zrobionych na mapie, a przy kilku przedmiotach „{komplet} do zrobienia” z nazwą z danych, bez listy przedmiotów, „{n} × {Przedmiot} do wydobycia”, gdy żąda sztuk wydobytych na mapie, „⊘ wnosisz {n}” i „wynosisz {n}” w `warning`, „bez ognia {n} min” i „krok {n} min”, gdy krok odstaje od większości map (D-333). Fakt nie łamie się w środku, wiersz łamie się między faktami. Powód: fakt przeniesiony w całości czyta się jako jedna liczba.
 - Rekord niedźwiedzia, „niedźwiedź: {n} z {zdrowie}” w `text`, stoi jako ostatni fakt wiersza mapy, której dane go nazywają, a na stronie mapy pod wierszem szansy; przed liczbą, której pierwsze słowo zaczyna się od „sze” albo „st” albo jest zerem, stoi „ze”: „ze 120”, „z 24”. Powód: polszczyzna.
-- „Cel”: paski wymagań puste, bo strona nie zna przejścia; przy wymaganiu sztuk ikona przedmiotu maską i pod wierszem „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”; przy sztukach zrobionych na mapie po pozostałych paskach stoi pasek „Zrobione tutaj: {przedmiot}” dla każdego przedmiotu zamówienia, także w komplecie, z ikoną przedmiotu maską w kolorze jego tekstu, a przy sztukach wydobytych na mapie tak samo pasek „Wydobyte tutaj: {materiał}”; to zdanie stoi pod paskami raz, bez wiersza „{n} × {przedmiot} w plecaku”, i nie jest pisane drugi raz, gdy ten wiersz już je niesie; a pod paskami zdanie warunku rozwiązania, zdania w `text-secondary` w rozmiarze szczegółu (D-133). Powód: zdania są wyjaśnieniem (D-40).
+- „Cel”: paski wymagań puste, bo strona nie zna przejścia; przy wymaganiu sztuk ikona przedmiotu i pod wierszem „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”; przy sztukach zrobionych na mapie po pozostałych paskach stoi pasek „Zrobione tutaj: {przedmiot}” dla każdego przedmiotu zamówienia, także w komplecie, z ikoną przedmiotu, a przy sztukach wydobytych na mapie tak samo pasek „Wydobyte tutaj: {materiał}”; to zdanie stoi pod paskami raz, bez wiersza „{n} × {przedmiot} w plecaku”, i nie jest pisane drugi raz, gdy ten wiersz już je niesie; a pod paskami zdanie warunku rozwiązania, zdania w `text-secondary` w rozmiarze szczegółu (D-133). Powód: zdania są wyjaśnieniem (D-40).
 - „Teren” to tabela: podpis w `text-secondary`, wartość w `text`, dopisek („— drożej niż zwykle”) w `text-secondary`. W „Co tu jest” ikona stoi w osobnej kolumnie, a pod nazwą szczegół w `text-secondary` drobnym; zasób w `text` z „≈ 16 z 16 kafelków · po 12 · +1 co 30 min” albo „nie odnawia się” w `warning`, stworzenie w `danger`. Powód: role według D-39 i D-40.
 - „Odbiera” pisze „wnosisz najwyżej {n}”, „wynosisz najwyżej {n}”, na mapie z listą rzeczy, których się nie wnosi, „Na tę mapę nie wniesiesz: {rzeczy}.” z całą listą nazw z danych po przecinku, i „gasi: {umiejętność}” dla każdej w kolejności danych, w `warning`; stoi też na mapie z samą listą. Powód: każda linia mówi, co się nie wykona (D-39).
 - Za linią kafelka postaci nie stoi „ⓘ”. Powód: „ⓘ” ma tylko klikalna plakietka (D-217).
@@ -1316,7 +1338,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Strona wszystkich stanów nie ma próbki okna końca, tylko jego przyciski. Powód: treść okna to stan gry (D-45).
 - Układ telefonu świata — karty z otwartym objaśnieniem i napisem ciosu, plakietki plecaka i wyposażenia — sprawdza przy 360 px pomiar `.claude/skills/loop2-play/SKILL.md`. Powód: jsdom układu telefonu nie stosuje.
 - Na każdej mapie z nocą, także dodanej później, postać i jej ruch są czytelne na telefonie; agent sprawdza to na zrzucie w szerokości telefonu. Powód: noc zaciemnia scenę, a telefon pokazuje ją mniejszą (D-349); żaden test tego nie sprawdza.
-- Śnieg pada — „prószy śnieg”, „gęsty śnieg” albo „zawieja” — tylko na mapie, na której jest najwyżej 7 °C, także na mapie dodanej później. Powód: padający śnieg na cieplejszej mapie przeczyłby jej temperaturze.
+- Śnieg pada — „prószy śnieg”, „gęsty śnieg” albo „zawieja” — i leży tylko na mapie, na której jest najwyżej 0 °C, także na mapie dodanej później; leży na każdym rodzaju miejsca z tabeli niżej oprócz Pustkowia, Legowiska i Martwej strefy. Powód: obraz pokazuje to, co dzieje się w grze, a w cieple śnieg topnieje (D-1029).
 - Każdy układ krajobrazu zostawia miejsce na osiem rekwizytów, po jednym na surowiec, w kolumnach 16–319 i liniach 122–151 kadru: nie wchodzi w nie nic, co stoi, ani daleki pas, a ślady leżące płasko mogą; na mapie stoi naraz najwyżej sześć rekwizytów. Krajobraz, który nie pomieści ośmiu bez utraty tego, co pokazuje jego rodzaj, nie jest dla nich rysowany od nowa: jego układ, z zajętymi kolumnami i liczbą miejsc, stoi w liście `ROOM_EXCEPTIONS` w `tests/view/layout-rules.mjs`, a pozostałe reguły układu dalej spełnia. Powód: zasłonięty rekwizyt to rzecz, której zbierania gracz nie widzi (D-622).
 - Układ mapy z piecem zostawia też wolne miejsce, w którym scena rysuje piec (`SCENE_FURNACE` w `src/browser/sim/data/scene.ts`): żadna stojąca rzecz ani ściana go nie zasłania, a daleki pas może za nim stać. Powód: piec mówi, czy się pali, więc musi być widać jego obraz (D-622).
 

@@ -22,15 +22,16 @@ import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
 import type { CardThing } from "./knowledge-card.js";
+import { actionLook, type IconLook } from "./icon-look.js";
 
 /**
- * One thing of the Understanding: what keys it in its list, its icon file and its name from the data, and
+ * One thing of the Understanding: what keys it in its list, its icon with the plate of an action and its name from the data, and
  * the thing itself for its card, which the list it comes from decides (an action, an item, the campfire, the furnace or a
  * creature).
  */
 export type KnownThing = {
   key: string;
-  icon: string;
+  look: IconLook;
   name: string;
   thing: CardThing;
 };
@@ -100,7 +101,7 @@ export function stepsCounter(count: number): string {
 function actionThings(list: Understanding["actions"]): KnownThing[] {
   return list.map((kind) => ({
     key: kind,
-    icon: ACTIONS[kind].icon,
+    look: actionLook(kind),
     name: ACTIONS[kind].label,
     thing: { kind: "action", id: kind },
   }));
@@ -116,7 +117,7 @@ function itemCardThing(id: Understanding["items"][number]): CardThing {
 function itemThings(list: Understanding["items"]): KnownThing[] {
   return list.map((id) => ({
     key: id,
-    icon: DISCOVERABLE_ITEMS[id].icon,
+    look: { icon: DISCOVERABLE_ITEMS[id].icon },
     name: DISCOVERABLE_ITEMS[id].name,
     thing: itemCardThing(id),
   }));
@@ -126,7 +127,7 @@ function itemThings(list: Understanding["items"]): KnownThing[] {
 function creatureThings(list: Understanding["creatures"]): KnownThing[] {
   return list.map((id) => ({
     key: id,
-    icon: CREATURES[id].icon,
+    look: { icon: CREATURES[id].icon },
     name: CREATURES[id].name,
     thing: { kind: "creature", id },
   }));

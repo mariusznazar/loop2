@@ -16,8 +16,7 @@
 // `newKnowingGame` of `understanding-fixture.mjs` gives it, so that the rules of the program stay
 // what the check drives and no game minute discovers anything; the discovery and death scenarios
 // alone start from the new game `newGame()` gives, which knows only the condition „Zawsze”, the
-// action „Eksploruj” and the archetype of the mage, with Skraj lasu solved so that Las can be sent
-// to, and its program of one empty group.
+// action „Eksploruj” and the archetype of the mage, and its program of one empty group. Every map run is of Skraj lasu.
 //
 // Reading of the sentence:
 // - a map run the player starts: one begun by `send`, and one begun anew by `restart`;
@@ -43,7 +42,7 @@
 //   `setPaused(false)` it moves on by one game minute for each whole 1/pace of a real second
 //   again;
 // - paused unless the map run ends in it: a game minute in which the map run completes (its
-//   streak reaching 480, the solving condition of Las, D-133 and D-136) leaves it not paused,
+//   streak reaching 480, the solving condition of Skraj lasu, D-133 and D-136) leaves it not paused,
 //   ended, with no real time carried over - also at 16x, where the same real time would carry it
 //   16 game minutes on - and further real time passed moves it no further; the map run is brought
 //   to a streak of 479 at minute 0 by replacing that field of the map run in the game state (a
@@ -79,11 +78,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as game from "../../dist/browser/sim/game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { newKnowingGame } from "./understanding-fixture.mjs";
 
 // The map sent to, as the data files name it (D-18), and the character sent: the first one a new
 // game creates, which takes the id 1.
-const SENT = { mapId: "forest", characterId: 1 };
+const SENT = { mapId: "forestEdge", characterId: 1 };
 const CREATE = ["createCharacter", "Ala"];
 const T = 1760000000000;
 const T_OTHER = 1760000123456;
@@ -313,8 +312,8 @@ function drive(steps) {
   let state;
   const records = [];
   for (const [name, ...args] of steps) {
-    if (name === "newGame") state = withEdgeSolved(newKnowingGame());
-    else if (name === "newBareGame") state = withEdgeSolved(game.newGame());
+    if (name === "newGame") state = newKnowingGame();
+    else if (name === "newBareGame") state = game.newGame();
     else if (name === "patchRun") {
       state = { ...state, run: { ...state.run, ...args[0] } };
     } else if (name === "patchBody") {

@@ -5,7 +5,9 @@
  * module is imported.
  */
 import { useId } from "react";
-import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
+import type { IconLook } from "../icon-look.js";
+import { GameIcon } from "./react-game-icon.js";
 
 /**
  * The parts a screen gives a cell in the look of a tile (D-44, D-329): the control draws them in
@@ -34,8 +36,10 @@ type PickCellCommon = {
 /** The cell of a pick of the rule panel: the icon of an action, a description and a reason. */
 type PickCellPlain = {
   tile?: undefined;
-  /** File name in `assets/icons` of the action's icon, without the extension; left out, no icon. */
+  /** File name in `assets/icons` of the cell's icon, without the extension; left out, no icon. */
   icon?: string;
+  /** The kind of the action the cell names, whose plate its icon stands on; left out for a thing. */
+  plate?: IconLook["plate"];
   /**
    * The description of what the cell names, drawn under its name and given to the button as its
    * description, not as part of its name (D-486); null or left out, none.
@@ -54,6 +58,7 @@ type PickCellPlain = {
 type PickCellTiled = {
   tile: PickCellTile;
   icon?: never;
+  plate?: never;
   description?: never;
   note?: never;
   reason?: never;
@@ -76,6 +81,7 @@ export type ReactPickCellProps = PickCellCommon &
 export function ReactPickCell({
   text,
   icon,
+  plate,
   description,
   note,
   chosen = false,
@@ -118,13 +124,7 @@ export function ReactPickCell({
         </>
       ) : (
         <>
-          {icon !== undefined ? (
-            <span
-              className="icon-mask"
-              aria-hidden="true"
-              style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
-            />
-          ) : null}
+          {icon !== undefined ? <GameIcon icon={icon} plate={plate} /> : null}
           <span className="pick-cell-name">{text}</span>
           {described ? (
             <span

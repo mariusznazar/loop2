@@ -83,8 +83,7 @@ const POCKETS_FULL = {
 const MACE = {
   name: "maczuga",
   plural: { few: "x", many: "y" },
-  icon: "first-aid-kit",
-  iconTitle: "First aid kit icon",
+  icon: "bandage",
   revealedBy: { kind: "gathered", item: "moss" },
   fits: "mainHand",
 };

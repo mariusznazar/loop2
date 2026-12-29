@@ -16,7 +16,7 @@
 //   the same last seed with the same real time), and one map run followed by a map run restart
 //   under a changed program (a restart keeps its seed); that the two seeds are equal is checked
 //   before the runs are compared;
-// - every game minute: the same minute of each map run, from 0 (the send or the restart) to 240;
+// - every game minute: the same minute of each map run, from 0 (the send or the restart) to 235;
 // - whatever programs: each pair runs under two different programs written out below, so that the
 //   characters reveal and walk differently; one of each pair is changed mid-run.
 //
@@ -52,7 +52,7 @@ const T = 1760000000000;
 const T_OTHER = 1760000123456;
 const MORE = [1760000200000, 1760000300000, 1760000400000];
 const REAL_TIMES = [T, T_OTHER, ...MORE];
-const MINUTES = 240;
+const MINUTES = 235;
 const CHANGE_AT = 150;
 
 const ALWAYS = { kind: "always" };

@@ -447,13 +447,14 @@ test("walking by program reaches the stock step by step and stays there", () => 
   for (const move of moves) assert.equal(hexDistance(move.from, move.to), 1);
 });
 
-test("no step ends the run by itself: steps keep coming for four hours", () => {
+test("no step ends the run by itself: steps keep coming until just before the chill ends it", () => {
+  // The bare body on Las dies of the chill in minute 239.
   const end = steps(
     start(4, programFromRules(rule(ALWAYS, EXPLORE), rule(ALWAYS, WANDER))).run,
-    240,
+    235,
     WANDERING,
   ).run;
-  assert.equal(end.minute, 240);
+  assert.equal(end.minute, 235);
   assert.ok(end.current.endMinute > end.minute);
 });
 
@@ -590,8 +591,7 @@ function withRows(table, rows, body) {
 const MALLET = {
   name: "młotek",
   plural: { few: "młotki", many: "młotków" },
-  icon: "wood-club",
-  iconTitle: "Wood club icon",
+  icon: "club",
   revealedBy: { kind: "gathered", item: "stone" },
   fits: "mainHand",
   weapon: { damage: 5, blows: 30 },
@@ -600,7 +600,7 @@ const MALLET = {
 
 // Catches an action put in another group, before „Wytwórz” or with another time or icon than the
 // data of the task give.
-test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, with „Naostrz” and „Załataj” after it, lasts 10 game minutes, shows the icon auto-repair and takes the targets of the mark of repair", () => {
+test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, with „Naostrz” and „Załataj” after it, lasts 10 game minutes, shows the icon repair and takes the targets of the mark of repair", () => {
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // decision: D-145 "Outside combat it repairs the item in the main hand, uses up one rope from the backpack, lasts 10 game minutes and gives back 10 blows of wear"
   assert.ok(Object.hasOwn(ACTIONS, "repair"), "the data hold „Napraw”");
@@ -611,8 +611,7 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, with 
   const repair = ACTIONS.repair;
   assert.equal(repair.label, "Napraw");
   assert.equal(repair.minutes, 10);
-  assert.equal(repair.icon, "auto-repair");
-  assert.equal(repair.iconTitle, "Auto repair icon");
+  assert.equal(repair.icon, "repair");
   assert.equal(repair.combat, undefined, "an action of ordinary map time");
   assert.equal(repair.alsoInCombat, undefined);
   assert.equal(repair.natureEnergy, undefined, "no spell");

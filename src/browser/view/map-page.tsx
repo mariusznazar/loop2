@@ -10,7 +10,7 @@
  * page writes them out and names no map, region, resource or creature. The section „Cel” carries the mark the
  * second step of the tutorial lights up (D-482). Nothing here runs when the module is imported.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import {
   attackerLines,
@@ -26,17 +26,7 @@ import {
 } from "./map-lines.js";
 import { regionPictureStyle } from "./region-strips.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
-
-/** An icon of the icon directory drawn as a mask in the colour of the text beside it (D-43). */
-function Icon({ name }: { name: string }) {
-  return (
-    <span
-      className="icon-mask map-page-icon"
-      aria-hidden="true"
-      style={{ "--icon": `url("/icons/${name}.svg")` } as CSSProperties}
-    />
-  );
-}
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /**
  * A part of the page: a card with the heading of a section over what it holds (D-327, D-499); `mark` is the name
@@ -81,7 +71,9 @@ function Goal({ mapId }: { mapId: MapId }) {
           {bars.map((bar) => (
             <li key={bar.name} className="map-page-bar">
               <span className="map-page-bar-words">
-                {bar.icon === undefined ? null : <Icon name={bar.icon} />}
+                {bar.icon === undefined ? null : (
+                  <GameIcon icon={bar.icon} className="map-page-icon" />
+                )}
                 <span className="map-page-bar-name">{bar.name}</span>{" "}
                 <span className="map-page-bar-numbers">{bar.numbers}</span>
               </span>
@@ -92,7 +84,7 @@ function Goal({ mapId }: { mapId: MapId }) {
       )}
       {hold === null ? null : (
         <div className="map-page-hold">
-          <Icon name={hold.icon} />
+          <GameIcon icon={hold.icon} className="map-page-icon" />
           <div className="map-page-entry-text">
             <p className="map-page-hold-text">{hold.text}</p>
             <p className="map-page-hold-sentence">{hold.sentence}</p>
@@ -140,7 +132,7 @@ function Here({ mapId, record }: { mapId: MapId; record: number | null }) {
       <ul className="map-page-entries">
         {resourceLines(map).map((resource) => (
           <li key={resource.id} className="map-page-entry map-page-resource">
-            <Icon name={resource.icon} />
+            <GameIcon icon={resource.icon} className="map-page-icon" />
             <div className="map-page-entry-text">
               <p className="map-page-entry-name">{resource.name}</p>
               <p className="map-page-detail">
@@ -161,7 +153,7 @@ function Here({ mapId, record }: { mapId: MapId; record: number | null }) {
             key={`${attacker.name}|${attacker.odds}`}
             className="map-page-entry map-page-attacker"
           >
-            <Icon name={attacker.icon} />
+            <GameIcon icon={attacker.icon} className="map-page-icon" />
             <div className="map-page-entry-text">
               <p className="map-page-entry-name">{attacker.name}</p>
               <p className="map-page-detail">{attacker.strength}</p>

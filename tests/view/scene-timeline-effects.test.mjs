@@ -82,7 +82,7 @@ test("a gathering that puts a piece more in the backpack sends the resource's ic
   // mage's body at 74 and 118, and rises 6 above the landing, the higher of the two, at the half.
   const scene = gathered(STICKS, { before: 0, after: 1 });
   const at = (ms) => flightAt(scene, ms);
-  assert.equal(at(1000).href, "/icons/wood-stick.svg");
+  assert.equal(at(1000).look.icon, "stick");
   assert.equal(at(1000).opacity, 1);
   near(at(1000).x, 91, "starts at the sticks");
   near(at(1000).y, 125, "starts at the sticks");
@@ -119,7 +119,7 @@ test("„Obchód” sends one icon for its whole result, and one that brought no
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
   // decision: D-365 "„Obchód” sends one icon for its whole result"
   const hit = gathered(PATROL, { before: 0, after: 7 });
-  assert.equal(flightAt(hit, 1000).href, "/icons/wood-stick.svg");
+  assert.equal(flightAt(hit, 1000).look.icon, "stick");
   assert.deepEqual(dustOf(hit.at(1000)), []);
   const none = gathered(PATROL, { before: 3, after: 3 });
   assert.equal(flightAt(none, 1000), null);
@@ -131,7 +131,7 @@ test("the fibre's icon flies from its prop, to the right, where the mage stands 
   // The middle of the fibre is 26 and 114; the mage's frame at 14 puts its body at 46.
   const scene = gathered(FIBER, { before: 0, after: 1 });
   const at = flightAt(scene, 1000);
-  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 114]);
+  assert.deepEqual([at.look.icon, at.x, at.y], ["fiber", 26, 114]);
   assert.equal(flightAt(scene, 1150).x, 36, "half way to the mage");
 });
 

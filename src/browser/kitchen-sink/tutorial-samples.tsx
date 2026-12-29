@@ -15,7 +15,8 @@ import {
   type StepButton,
 } from "../view/controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "../view/controls/react-tutorial-window.js";
-import { Forced, ICONS, IconMask, reason, Section } from "./sample-parts.js";
+import { Forced, ICONS, reason, Section } from "./sample-parts.js";
+import { GameIcon } from "../view/controls/react-game-icon.js";
 
 /** A made-up text of a step or a window: one word in each role the data give, the rest as plain text. */
 const TEXT: HintText = [
@@ -147,8 +148,8 @@ function SamplePicture(): ReactNode {
 function SampleDrawing(): ReactNode {
   return (
     <span className="sample-tutorial-drawing">
-      <IconMask href={ICONS[0] ?? ""} tag="span" />
-      <IconMask href={ICONS[1] ?? ""} tag="span" />
+      <GameIcon icon={ICONS[0] ?? ""} />
+      <GameIcon icon={ICONS[1] ?? ""} />
     </span>
   );
 }

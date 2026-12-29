@@ -148,7 +148,7 @@ test("a cooking under way is named as its rule names it, with the working dish a
       }),
       1,
     ),
-    "W obozie · robi: Ugotuj garnek — Zupa jagodowa · zupa\u00a0140\u00a0min",
+    "W obozie · robi: Ugotuj w garnku — Zupa jagodowa · zupa\u00a0140\u00a0min",
   );
 });
 

@@ -40,6 +40,7 @@ import {
 import { Forced, NOT_APPLYING, reason, Section } from "./sample-parts.js";
 import { TILE_KIND_CONTROLS } from "./tile-kind-samples.js";
 import type { State } from "./sample-parts.js";
+import { actionLook } from "../view/icon-look.js";
 
 /** The seven states, in the order of the styleguide's rule, with their names on the page. */
 const STATES: readonly (readonly [State, string])[] = [
@@ -354,7 +355,7 @@ const PICK_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
  * A pick cell of the rule panel in each state, chosen or not (D-288, D-289), and with the description
  * the switch „Objaśnienia” puts under its name or with none (D-486). Its action and its description are
  * made-up samples; the greyed state carries a reason of the panel, under the description where one
- * stands, and the icon greys with the cell while the description keeps its colour.
+ * stands, and the icon and its plate grey with the cell while the description keeps its colour.
  */
 function pickCellSample(chosen: boolean, description: string | null = null) {
   return (state: State): ReactNode => {
@@ -366,7 +367,7 @@ function pickCellSample(chosen: boolean, description: string | null = null) {
       <Forced state={state}>
         <ReactPickCell
           text="Zbierz"
-          icon="grab"
+          {...actionLook("gather")}
           description={description}
           chosen={chosen}
           greyed={greyed}
@@ -820,7 +821,7 @@ function BracketSample() {
             <ReactButton text="Przycisk" />
             <ReactPickCell
               text="Zbierz"
-              icon="grab"
+              {...actionLook("gather")}
               description={null}
               chosen={false}
               greyed={false}

@@ -15,7 +15,7 @@ test("Zbocze — żleb is a map of ore without stone that Zbocze opens, measured
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -11,
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.5, stock: 15 },
@@ -47,7 +47,7 @@ test("Zbocze — żleb II is Zbocze — żleb with nine pieces of ore, opened by
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: -12,
     stepMinutes: 8,
     resources: [
       { id: "ore", density: 0.5, stock: 15 },

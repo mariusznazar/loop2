@@ -26,8 +26,6 @@ export type FurnaceDef = {
   emberMinutes: number;
   /** File name in assets/icons, without the extension. */
   icon: string;
-  /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
-  iconTitle: string;
 };
 
 export const FURNACE = {
@@ -41,5 +39,4 @@ export const FURNACE = {
   warmth: 0.5,
   emberMinutes: 60,
   icon: "furnace",
-  iconTitle: "Furnace icon",
 } as const satisfies FurnaceDef;

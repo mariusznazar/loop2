@@ -21,7 +21,7 @@
 // - names it by the identifier or the name: the identifier or name stands as a whole token, case
 //   as the data gives it, not preceded or followed by a letter, a digit, `_`, `$` or `-`; so
 //   `stick` in `'stick'`, `stick:`, `/icons/stick.svg` or `RESOURCES.stick` names the resource,
-//   while `wood-stick` (an icon file's name) and `stickCount` do not.
+//   while `wood-stick` and `stickCount` do not.
 //
 // Covers:
 // - the scan of every such file against every identifier and name written out;

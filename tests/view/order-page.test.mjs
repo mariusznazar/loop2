@@ -7,7 +7,7 @@ import { assert, withPage } from "./page-document.mjs";
 import {
   all,
   bars,
-  maskIcons,
+  iconFiles,
   maybePart,
   mountPage,
   part,
@@ -35,7 +35,7 @@ const onLas = (fields, body) => () =>
 /** The bars of „Cel” as [name, numbers, the icon files of the bar]. */
 const barsWithIcons = (page) => {
   const goal = part(page.root, "Cel");
-  const icons = all(goal, ".map-page-bar").map(maskIcons);
+  const icons = all(goal, ".map-page-bar").map(iconFiles);
   return bars(goal).map((bar, index) => [...bar, icons[index]]);
 };
 const occurrences = (text, piece) => text.split(piece).length - 1;
@@ -49,7 +49,11 @@ test(
       assert.deepEqual(barsWithIcons(page), [
         ["Passa", "0 / 8 h", []],
         ["Pokonane napaści", "0 / 2", []],
-        ["Zrobione tutaj: toporek", "0 / 4", ['url("/icons/hatchet.svg")']],
+        [
+          "Zrobione tutaj: toporek",
+          "0 / 4",
+          ['url("/icons/stone-hatchet.svg")'],
+        ],
       ]);
       const goal = part(page.root, "Cel");
       assert.deepEqual(
@@ -81,17 +85,17 @@ test(
       [
         "Zrobione tutaj: czapka z włókna",
         "0 / 1",
-        ['url("/icons/winter-hat.svg")'],
+        ['url("/icons/fiber-cap.svg")'],
       ],
       [
         "Zrobione tutaj: kaftan z włókna",
         "0 / 1",
-        ['url("/icons/poncho.svg")'],
+        ['url("/icons/fiber-tunic.svg")'],
       ],
       [
         "Zrobione tutaj: nogawice z włókna",
         "0 / 1",
-        ['url("/icons/trousers.svg")'],
+        ['url("/icons/fiber-leggings.svg")'],
       ],
     ]);
     assert.equal(occurrences(part(page.root, "Cel").textContent, SENTENCE), 1);
@@ -182,11 +186,11 @@ test("the row of a map in the lists says what the order asks after the pieces in
       },
       keepsOut: LIST,
     }),
-    ["8 h", "10 × Kamień", "4 × Toporek do zrobienia", "bez ognia 83 min"],
+    ["8 h", "10 × Kamień", "4 × Toporek do zrobienia", "bez ognia 76 min"],
   );
   assert.deepEqual(rowFactsOfLas({ solving: { streak: 480, ...KIT } }), [
     "8 h",
     "komplet do zrobienia",
-    "bez ognia 83 min",
+    "bez ognia 76 min",
   ]);
 });

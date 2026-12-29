@@ -15,6 +15,7 @@ import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
+import type { IconLook } from "./icon-look.js";
 
 /**
  * The two places at the prop of a doing's target, the one the mage goes to and the one across the prop;
@@ -48,7 +49,7 @@ export function propSide(
  * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
  * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well;
  * lighting with the lantern, „Rozpal latarenką — ognisko”, which takes its sticks from it too; the
- * two cookings, „Ugotuj” and „Ugotuj garnek”, which take their pieces and put their portions into it;
+ * two cookings, „Ugotuj” and „Ugotuj w garnku”, which take their pieces and put their portions into it;
  * the four „Zaklnij”, each of which takes a wolf's fang; taking a campfire apart, „Rozbierz — ognisko”,
  * D-367, which puts sticks into it; lighting, feeding and rekindling the furnace; and „Przekuj”, which
  * takes a weapon and puts ore into it).
@@ -88,7 +89,7 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
  * the prop.
  */
 export type SceneEffect =
-  | { kind: "flight"; href: string; from: ScenePoint; to: ScenePoint }
+  | { kind: "flight"; look: IconLook; from: ScenePoint; to: ScenePoint }
   | { kind: "dust"; sprite: ScenePlacedSprite };
 
 /**
@@ -154,7 +155,7 @@ export function sceneEffect(
     };
   return {
     kind: "flight",
-    href: `/icons/${RESOURCES[resource].icon}.svg`,
+    look: { icon: RESOURCES[resource].icon },
     from: { x: middle, y: place.y - picture.height / 2 },
     to: {
       x: mageX + SCENE_EFFECTS.body.x,

@@ -370,7 +370,7 @@ const rowsOf = (container) => ({
 const textsOf = (row) => ({
   text: row.querySelector(".now-text").textContent,
   right: row.querySelector(".now-right")?.textContent ?? null,
-  icon: row.querySelector(".icon-mask")?.style.getPropertyValue("--icon"),
+  icon: row.querySelector(".game-icon")?.style.getPropertyValue("--icon"),
 });
 
 // Catches rows that name a rule other than the one under way and the one the pick takes when it ends, an icon of the
@@ -390,14 +390,14 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
     assert.deepEqual(textsOf(now), {
       text: "Eksploruj",
       right: "reguła 1.1 · zostało 20 z 20 min",
-      icon: 'url("/icons/binoculars.svg")',
+      icon: 'url("/icons/explore.svg")',
     });
     assert.equal(next.querySelector(".next-label").textContent, "Potem");
     // Explore ends in 20 minutes, and the rule the pick then takes is wander (D-335).
     assert.deepEqual(textsOf(next), {
       text: "Wędruj",
       right: "reguła 1.2",
-      icon: 'url("/icons/hiking.svg")',
+      icon: 'url("/icons/wander.svg")',
     });
 
     // Five game minutes on: the minutes left fall, the rows stay the same elements in the same place.
@@ -464,7 +464,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
       const { now, next } = rowsOf(container);
       assert.equal(now.querySelector(".now-text").textContent, words);
       assert.equal(now.querySelector(".now-text").className, "now-text");
-      assert.equal(now.querySelector(".icon-mask"), null);
+      assert.equal(now.querySelector(".game-icon"), null);
       assert.equal(now.querySelector(".now-right"), null);
       assert.equal(next.querySelector(".next-label").textContent, "Potem");
     }
@@ -501,12 +501,12 @@ test("in the minutes of an attack Teraz says the fight alone and Potem names the
       now.querySelector(".now-text").textContent,
       "Walczy z wilkiem",
     );
-    assert.equal(now.querySelector(".icon-mask"), null);
+    assert.equal(now.querySelector(".game-icon"), null);
     assert.equal(now.querySelector(".now-right"), null);
     assert.deepEqual(textsOf(next), {
       text: "Kopnij",
       right: "reguła 1.2",
-      icon: 'url("/icons/boot-kick.svg")',
+      icon: 'url("/icons/kick.svg")',
     });
   });
 });
@@ -723,23 +723,22 @@ test("a manual run of a map another character completed shows the plain line of 
   });
 });
 
-// Catches an icon of the drawing that does not stand in `text-strong` (D-512, D-43) — it would take
-// the `text` of the panel around the drawing — and a stock of 0 that does not dim it by `depleted`
+// Catches an icon of the drawing that is drawn in the colour of a text (D-512, D-43), as a mask is, and a stock of 0 that does not dim it by `depleted`
 // (D-41). The values are those of the stylesheet's rules, read as the tokens they name.
-test("the icons of the drawing take the colour text-strong, the icon of a stock of 0 dimmed by depleted", async () => {
-  // decision: D-512 "The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-993), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them"
+test("the icons of the drawing keep their own colours, the icon of a stock of 0 dimmed by depleted", async () => {
+  // decision: D-512 "The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), the furnace's on `tile-hidden` too (D-993), stand in their own colours (D-43) and take no role"
+  // decision: D-512 "The icon of a depleted resource is dimmed by `depleted`."
   // decision: D-41 "`link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
     const frames = [...container.querySelectorAll(".terrain-drawing .icon")];
     assert.ok(frames.length > 0, "the drawing holds icons");
     for (const frame of frames) {
-      assert.equal(computed(frame, "color"), "var(--text-strong)");
-      assert.equal(
-        computed(frame.querySelector(".icon-mask"), "color"),
-        "var(--text-strong)",
-      );
+      const icon = frame.querySelector(".game-icon");
+      assert.ok(icon, "an icon in its own colours");
+      assert.ok(!icon.classList.contains("plate"), "no plate on the map");
+      assert.equal(frame.querySelector(".icon-mask"), null);
     }
     const dimmed = frames.filter((frame) => frame.classList.contains("dimmed"));
     assert.equal(dimmed.length, 1, "one icon stands at a stock of 0");
@@ -753,7 +752,7 @@ test("the icons of the drawing take the colour text-strong, the icon of a stock 
 // number. Dimmed icons are those of the stock 0 (D-41).
 test("the drawing has a tile per tile of the map run, the icons of the resources a revealed tile holds dimmed at a stock of 0, and no text", async () => {
   // decision: D-41 "In the browser view `character` means that here is the character and here it is going, the target of its current move told from its place by shape, a thin dashed line in place of a thick solid one, never by colour; `tile-hidden` means a place not yet known, `tile-revealed` a place known, whose icons say what lies there"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
@@ -770,22 +769,22 @@ test("the drawing has a tile per tile of the map run, the icons of the resources
         ["1,1", "tile revealed"],
       ],
     );
-    // Each icon is the mask of its file, which the stylesheet colours in `text-strong`.
+    // Each icon is the picture of its file.
     const icons = (key) =>
       [...tileOf(container, key).querySelectorAll("foreignObject")].map(
         (icon) => [
-          icon.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+          icon.querySelector(".game-icon").style.getPropertyValue("--icon"),
           icon.getAttribute("class"),
         ],
       );
     assert.deepEqual(icons("0,0"), [], "a tile not revealed has no icon");
     assert.deepEqual(icons("1,0"), [
-      ['url("/icons/wood-stick.svg")', "icon"],
-      ['url("/icons/fern.svg")', "icon"],
+      ['url("/icons/stick.svg")', "icon"],
+      ['url("/icons/moss.svg")', "icon"],
     ]);
     assert.deepEqual(icons("1,1"), [
-      ['url("/icons/berry-bush.svg")', "icon dimmed"],
-      ['url("/icons/flax.svg")', "icon"],
+      ['url("/icons/berry.svg")', "icon dimmed"],
+      ['url("/icons/fiber.svg")', "icon"],
     ]);
     assert.equal(
       drawing.querySelector("image"),
@@ -912,7 +911,7 @@ test("a hovered tile marks its row and the line under the drawing shows its numb
     // The pointer over an icon of the tile hovers the tile, as over its polygon.
     await dispatch(
       window,
-      tileOf(container, "1,1").querySelector(".icon-mask"),
+      tileOf(container, "1,1").querySelector(".game-icon"),
       "pointerover",
     );
     assert.deepEqual(marked(), ["1,1", "1,1"]);
@@ -1046,23 +1045,23 @@ test("the campfire's icon stands in its tile and its state in the row of the sam
     const { container, show } = await draw(document, fireRun(63));
     for (const [state, text, file] of [
       [fireRun(63), "ognisko — płonie, zostało 42 min", "campfire.svg"],
-      [fireRun(110), "ognisko — wygasłe", "wood-pile.svg"],
+      [fireRun(110), "ognisko — wygasłe", "campfire-extinguished.svg"],
     ]) {
       await show(state);
       // Whichever state the campfire is in, one campfire icon stands, and it is the state's own.
       const icons = [
         ...container.querySelectorAll(".terrain-drawing foreignObject"),
       ].filter((icon) =>
-        ["campfire.svg", "wood-pile.svg"].some((name) =>
+        ["campfire.svg", "campfire-extinguished.svg"].some((name) =>
           icon
-            .querySelector(".icon-mask")
+            .querySelector(".game-icon")
             .style.getPropertyValue("--icon")
             .includes(name),
         ),
       );
       assert.equal(icons.length, 1);
       assert.equal(
-        icons[0].querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        icons[0].querySelector(".game-icon").style.getPropertyValue("--icon"),
         `url("/icons/${file}")`,
       );
       assert.equal(icons[0].getAttribute("class"), "icon");
@@ -1122,7 +1121,7 @@ test("the fire cell of a tile with a campfire and a burning stick gives each tex
 
 // Catches a table that loses a column, a heading or the campfire's cell.
 test("the table has a column per resource of the map, a row per revealed tile with the stock, and the fire cell", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
+  // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-19 "The drawing of the game map is a picture, not a control: its only interactions are hovering a tile and tapping it, each of which marks the tile's row in the list of revealed tiles, and the numbers of stock stand in that list"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {
@@ -1134,17 +1133,16 @@ test("the table has a column per resource of the map, a row per revealed tile wi
       ),
       ["", "patyk", "jagoda", "mech", "włókno", ""],
     );
-    // Each heading's icon is the mask of its resource's file, in the colour of the heading, and is
-    // no picture of the file (D-43).
+    // Each heading's icon is its resource's file, drawn by the control of the icons and no `img`.
     assert.deepEqual(
-      [...table.querySelectorAll("thead th .icon-mask")].map((icon) =>
+      [...table.querySelectorAll("thead th .game-icon")].map((icon) =>
         icon.style.getPropertyValue("--icon"),
       ),
       [
-        'url("/icons/wood-stick.svg")',
-        'url("/icons/berry-bush.svg")',
-        'url("/icons/fern.svg")',
-        'url("/icons/flax.svg")',
+        'url("/icons/stick.svg")',
+        'url("/icons/berry.svg")',
+        'url("/icons/moss.svg")',
+        'url("/icons/fiber.svg")',
       ],
     );
     assert.equal(table.querySelector("img"), null);

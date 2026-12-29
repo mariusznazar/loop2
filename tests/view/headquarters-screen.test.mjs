@@ -688,7 +688,7 @@ test("each character stands in a card in the order of creation, with its picture
         "the name stands beside the picture",
       );
       assert.equal(
-        all(row, ".icon-mask").length,
+        all(row, ".game-icon").length,
         0,
         "no icon of the archetype",
       );
@@ -826,13 +826,13 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
     );
     assert.deepEqual(
       tiles.map((tile) =>
-        tile.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+        tile.querySelector(".game-icon").style.getPropertyValue("--icon"),
       ),
       [
-        'url("/icons/wood-stick.svg")',
-        'url("/icons/fern.svg")',
-        'url("/icons/wood-club.svg")',
-        'url("/icons/wood-club.svg")',
+        'url("/icons/stick.svg")',
+        'url("/icons/moss.svg")',
+        'url("/icons/club.svg")',
+        'url("/icons/club.svg")',
       ],
     );
     assert.ok(
@@ -1009,7 +1009,7 @@ test("a click on a tile opens its details in a window over the screen beside it 
       ITEMS.stick.description,
     );
     assert.ok(
-      block.querySelector(".item-details-icon .item-details-picture"),
+      block.querySelector(".item-details-icon .game-icon"),
       "the icon in its square",
     );
     assert.equal(block.querySelector(".item-details-piece"), null);
@@ -2458,7 +2458,7 @@ test("„+ nowa postać” at the end of the cards opens in its place the field 
     assert.equal(text(list.lastElementChild, ".team-add-archetype"), ARCHETYPE);
     assert.equal(
       list.lastElementChild
-        .querySelector(".team-add-archetype .icon-mask")
+        .querySelector(".team-add-archetype .game-icon")
         .style.getPropertyValue("--icon"),
       ARCHETYPE_ICON,
       "the open tile holds the sign of the archetype of the new character",

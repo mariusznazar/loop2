@@ -122,7 +122,7 @@ test("a piece kept piece by piece worn past its limit reads 0 of its limit, in i
   };
   assert.deepEqual(gearBadges(pocketed), [
     {
-      icon: "hatchet",
+      icon: "stone-hatchet",
       text: "toporek pod ręką (Toporek — 0/30 użyć)",
     },
   ]);

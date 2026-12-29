@@ -798,7 +798,7 @@
  * an ellipsis (below). The text stands in
  * `text`, in `positive` after a completion and in `warning` for „Potem” with no winning rule; the text at
  * the right, the number of the rule and the minutes, stands in `text-label` and shrinks no more than its
- * words allow. The icon of the action takes the colour of the text beside it (D-291).
+ * words allow.
  */
 .now-row,
 .next-row {
@@ -1059,8 +1059,8 @@
 /*
  * The frame of the button of the temperature cell says what acts on the character (D-509): in
  * `warming-frame` while something burns on the character's tile, Otulina lasts or worn enchanted
- * clothing warms, in `chill-zone` while nothing warms the character and the map is colder than its
- * body, and otherwise the plain frame of the button in `control-border`. It has the width of the
+ * clothing warms, in `chill-zone` while nothing warms the character and the map cools the body
+ * (D-58), and otherwise the plain frame of the button in `control-border`. It has the width of the
  * button's frame, so it tells from the focus outline, which is thicker and stands apart from the
  * cell (D-47).
  */
@@ -1342,14 +1342,14 @@
 
 /*
  * The badge over the character's head (D-320): a solid `panel` with, side by side, the icon of the action
- * drawn as the mask of `.icon-mask` in `text-strong`, the words of the action and its target in
+ * on its plate (D-291), the words of the action and its target in
  * `text-strong`, and the bar of the progress, its fill in `positive` on a track in `highlight`. The
  * badge's carrier is as wide as the frame with its middle at the point the badge stands on, which the
  * scene gives, so the badge is centred on it and its lower edge lies on that line; where that would cut
  * it at an edge of the frame TypeScript moves it inward. Its sizes are its own and do not follow the
  * scale of the scene, so it is as legible over the scene at its smaller size as over the scene at twice
  * it (D-349): no rule of a narrower window sets any of them. The words are drawn at
- * `--font-size-scene-badge`, the icon is one line of them high, the bar is a layout dimension of 40 px
+ * `--font-size-scene-badge`, the bar is a layout dimension of 40 px
  * wide as the mock-up draws it, and the padding and the gap are steps of the spacing scale. The bar is
  * three widths of a bar thick, one more than the bar of „Teraz” under the scene, with its ends rounded
  * by half that (D-513).
@@ -1439,9 +1439,8 @@
  * The plaques of the page over the scene (D-365, D-322, D-39, D-320): the icon of the resource gathered,
  * on its way to the character, and the icon of each thing a discovery revealed that the game's data
  * gives an icon. Each stands on a solid `panel` like the badge, its middle at the place TypeScript gives
- * as percentages of the frame, with its opacity, and each icon is the mask of `.icon-mask` in
- * `text-strong`, though no text stands beside it (D-365, D-43). The icon's side is 24 px, a layout
- * dimension chosen by viewing the scene at its larger size, and the plaque keeps a size of its own that
+ * as percentages of the frame, with its opacity. The icon is 32 px a side and
+ * fills the plaque, and the plate of an action fills it too (D-291); the plaque keeps a size of its own that
  * does not follow the scale of the scene (D-349). The plaque of a discovery has a frame in `discovery`
  * of the bar's thickness, which is at least 3:1 against `panel` as the role has 4.5:1 on it. At the
  * smaller size of the scene it takes a smaller size, in the block of that size below.
@@ -1449,16 +1448,19 @@
 .scene-flight-plaque,
 .scene-discovery-plaque {
   position: absolute;
-  padding: var(--space-xs);
   background: var(--panel);
-  color: var(--text-strong);
   transform: translate(-50%, -50%);
 }
 
-.scene-flight-plaque .icon-mask,
-.scene-discovery-plaque .icon-mask {
+.scene-flight-plaque .game-icon,
+.scene-discovery-plaque .game-icon {
   display: block;
-  height: 24px;
+  margin: 0;
+}
+
+.scene-discovery-plaque .game-icon.plate::before {
+  inset: 0;
+  border-radius: 0;
 }
 
 .scene-discovery-plaque {
@@ -1476,9 +1478,8 @@
  *
  * The plaques of a discovery stand 22 pixels of the scene apart, centre to centre, so at the smaller
  * size they stand 22 px apart and a plaque of the larger size, 36 px, would cover its neighbour: each
- * takes a size of its own here, the icon 16 px with no padding, a plaque of 20 px with its frame,
- * which leaves 2 px between two. The icon's side is a layout dimension that D-43 leaves out, the side
- * of the icons in the head of the table of revealed tiles; it is no fraction of the larger plaque's.
+ * takes a size of its own here, the icon 16 px, a plaque of 20 px with its frame,
+ * which leaves 2 px between two.
  * The badge over the character's head and the plaque of the flying icon keep their sizes, which stand
  * alone and are legible at either size of the scene.
  */
@@ -1488,12 +1489,9 @@
     height: 152px;
   }
 
-  .scene-discovery-plaque {
-    padding: 0;
-  }
-
-  .scene-discovery-plaque .icon-mask {
-    height: 16px;
+  .scene-discovery-plaque .game-icon {
+    width: var(--icon-size-small);
+    height: var(--icon-size-small);
   }
 }
 

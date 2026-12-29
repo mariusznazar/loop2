@@ -4,7 +4,7 @@
 // discovery), D-123 (the rule written at the first chill, only where the copy holds no rule
 // „Eksploruj”) and D-195 (the tree of Eksploracja, which enters with the first finished
 // exploration). The first chill of the program of a new game, which holds no rule, is minute 84:
-// Las cools the body by 0.002 × (37 − 25) = 0,024 °C a minute, so minute 83 ends at 35,008 °C and
+// Skraj lasu cools the body by 0.0004 × 20 + 0.00004 × 20² = 0,024 °C a minute, so minute 83 ends at 35,008 °C and
 // minute 84 at 34,984 °C, below the 35,0 °C of a chill.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -43,7 +43,7 @@ import {
 } from "./understanding-fixture.mjs";
 import { frozen as deepFreeze } from "./frozen.mjs";
 
-const MAP_ID = "forest";
+const MAP_ID = "forestEdge";
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
 const REAL_MS = 1760000000003;
 const EXPLORE_RULE = {
@@ -895,8 +895,7 @@ test("a piece that a recipe uses only beside another item brings „Wytwórz”,
   ITEMS.splint = {
     name: "szyna",
     plural: { few: "szyny", many: "szyn" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "chilled" },
     recipe: {
       uses: [
