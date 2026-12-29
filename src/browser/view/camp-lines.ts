@@ -4,7 +4,14 @@
  */
 import { ITEMS } from "../sim/data/items.js";
 import { campProgramOf } from "../sim/programs.js";
-import type { Camp, CampStop, CharacterId, GameState } from "../sim/types.js";
+import type {
+  Camp,
+  CampCharacter,
+  CampStop,
+  CharacterId,
+  GameState,
+  WorkingDish,
+} from "../sim/types.js";
 import { actionSentence } from "./rule-sentence.js";
 
 /** Why the work stands. The number to leave is the setting of now, which may be gone by now. */
@@ -36,10 +43,27 @@ export function campStopText(
 
 /**
  * „W obozie”, followed by the action under way or by why the work stands; alone where the character
- * does neither. A making is named by the things it makes, as „suszone jagody”.
+ * does neither. A making is named by the things it makes, as „suszone jagody”. A working dish comes
+ * last, as „zupa 140 min” (D-447, D-1022).
  */
 export function campLine(state: GameState, characterId: CharacterId): string {
-  const { current, stop } = state.camp.characters[characterId] ?? {};
+  const { current, stop, dish } = state.camp.characters[characterId] ?? {};
+  const work = campWork(state, characterId, current, stop);
+  return dish ? `${work} · ${dishWords(dish)}` : work;
+}
+
+/** The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1022). */
+function dishWords(dish: WorkingDish): string {
+  return `${ITEMS[dish.item].dish!.note} ${dish.minutesLeft} min`;
+}
+
+/** What the character does at the camp or why its work stands, without the working dish. */
+function campWork(
+  state: GameState,
+  characterId: CharacterId,
+  current: CampCharacter["current"] | undefined,
+  stop: CampStop | null | undefined,
+): string {
   if (current) {
     const { action } = current;
     const doing =
