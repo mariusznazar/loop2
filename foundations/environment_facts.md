@@ -729,6 +729,12 @@ The TAP runner of StrykerJS 10.0.0 takes the entries of `tap.testFiles` as glob 
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/tap-runner.md § Configuring — "The tap runner will look for files that match the testFiles glob expressions and execute them using the nodeArgs as additional node arguments."; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.init — "this.testFiles = await findTestyLookingFiles(this.options.tap.testFiles);"; read 2026-12-27 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-helper.ts § findTestyLookingFiles — "return glob(globPatterns, { ignore: ['**/node_modules/**'], posix: true });"; read 2026-12-27
 
+## stryker-test-file-limit
+
+StrykerJS 10.0.0 given `--testFiles` patterns that match test files of the project runs only those files, in its initial test run and on a mutant.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § testFiles — "With `testFiles` you can limit which test files are executed during mutation testing. When specified, only tests from these files will be run."; read 2026-12-29 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/tap-runner/src/tap-test-runner.ts § TapTestRunner.dryRun — "const testFilesToRun = testFilesProvided(options) ? options.testFiles! : this.testFiles;"; read 2026-12-29 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/core/src/mutants/mutant-test-planner.ts § MutantTestPlanner — "this.globalTestFilter = this.project.testFiles.length > 0 ? this.project.testFiles.map((file) => this.sandbox.sandboxFileFor(file), ) : undefined;"; read 2026-12-29
+
 ## glob-pattern-negation
 
 In a part of a path pattern, `!(…)` of glob 13.0.6 matches anything that matches none of the patterns given in the parentheses.
