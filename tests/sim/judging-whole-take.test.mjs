@@ -11,6 +11,7 @@ import {
   judgeOnSeeds,
 } from "../../dist/browser/sim/judging.js";
 import { markOfRecord } from "../../dist/browser/sim/judging-record.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { editProgram } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
@@ -34,8 +35,8 @@ const CLUB_RULES = programFromRules(
  * A knowing game with Ala, the program of the list taking `take` by the club rules, waiting for the
  * whole set where `waits`, and the chest holding `clubs` with `berries`.
  */
-function game({ take, waits, clubs = [], berries = 0 }) {
-  let state = createCharacter(newKnowingGame(), "Ala").state;
+function game({ take, waits, clubs = [], berries = 0, archetype }) {
+  let state = createCharacter(newKnowingGame(), "Ala", archetype).state;
   state = editProgram(state, 1, {
     ...CLUB_RULES,
     tripPlan: { take, bring: [], ...(waits ? { waitForAll: true } : {}) },
@@ -131,4 +132,30 @@ test("the mark of a program that waits keeps its badge and shows no short stock 
     stockShort: false,
     badge: false,
   });
+});
+
+// The program drops both flints, so only a flint beyond the two of the list would light its campfire.
+const DROPPING_RULES = programFromRules(
+  { condition: ALWAYS, action: { kind: "drop", item: "flint" } },
+  { condition: ALWAYS, action: { kind: "explore" } },
+  { condition: ALWAYS, action: { kind: "craftCampfire" } },
+  { condition: ALWAYS, action: { kind: "flintCampfire" } },
+);
+
+test("a judging of a program that waits adds to the pieces of the chest only as many as the list lacks", () => {
+  // decision: D-439 "Where the trip plan of the program holds „Czekaj na komplet” (D-179), the character enters each of the twelve runs with the whole take list as the map and the backpack let it in, whatever the chest lacks, a missing piece of a kind kept piece by piece being a new one with the numbers of its kind, and the result says so and what the chest lacks today."
+  const take = [entry("flint", 2), entry("stick", 10)];
+  const judged = (flints) => {
+    // A craftsman, who has no nature energy and so lights with a flint.
+    const known = game({ take, waits: true, archetype: "craftsman" });
+    const state = editProgram(known, 1, {
+      ...DROPPING_RULES,
+      tripPlan: { take, bring: [], waitForAll: true },
+    }).state;
+    const chest = { pieces: { flint: flints.length } };
+    const team = { ...state.team, chest, chestPieces: flints };
+    return runsOf(judgeOnSeeds(frozen({ ...state, team }), ASKED));
+  };
+  // A new flint of the chest is the same as a missing one, so the runs do not tell the chests apart.
+  assert.deepEqual(judged([pieceOfKind("flint")]), judged([]));
 });
