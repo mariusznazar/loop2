@@ -1,0 +1,12 @@
+diff --git a/src/browser/view/map-card.tsx b/src/browser/view/map-card.tsx
+index 0d465b216..b60b878ec 100644
+--- a/src/browser/view/map-card.tsx
++++ b/src/browser/view/map-card.tsx
+@@ -54,6 +54,7 @@ function MapWindow({
+   opener: RefObject<HTMLButtonElement | null>;
+   onClose: () => void;
+ }) {
++  [state] = useState(state);
+   const underCursor = useRef<string | null>(null);
+   useEffect(
+     () => () => {

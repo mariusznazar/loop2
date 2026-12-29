@@ -1,0 +1,27 @@
+diff --git a/tests/view/map-window.test.mjs b/tests/view/map-window.test.mjs
+index 15a454948..196725127 100644
+--- a/tests/view/map-window.test.mjs
++++ b/tests/view/map-window.test.mjs
+@@ -181,7 +181,21 @@ test("„Powiększ” opens a window with the drawing of the same map, which tak
+     );
+ 
+     const later = setPaused(game.state, false).state;
+-    await game.update(advanceMinutes(later, 200).state);
++    const advanced = advanceMinutes(later, 200).state;
++    const elsewhere = advanced.run.tiles.find((tile) => tile.col === 2 && tile.row === 1);
++    const before = game.line();
++    await game.update({
++      ...advanced,
++      run: {
++        ...advanced.run,
++        character: { ...advanced.run.character, at: elsewhere.at },
++      },
++    });
++    assert.notEqual(
++      game.element.querySelector(".world-map .tile-line").textContent,
++      before,
++      "precondition: the run has changed the line",
++    );
+     assert.equal(
+       game.large().innerHTML,
+       game.small().innerHTML,

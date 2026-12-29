@@ -1,0 +1,13 @@
+diff --git a/src/browser/view/map-card.tsx b/src/browser/view/map-card.tsx
+index 0d465b216..1960d6f5c 100644
+--- a/src/browser/view/map-card.tsx
++++ b/src/browser/view/map-card.tsx
+@@ -61,7 +61,7 @@ function MapWindow({
+     },
+     [onHover],
+   );
+-  const line = tileLine(state, hovered);
++  const [line] = useState(() => tileLine(state, hovered));
+   return (
+     <OverScreen
+       opener={opener}
