@@ -126,6 +126,8 @@ const REGISTER = {
     "bandage",
     "driedBerry",
     "mushroom",
+    "berrySoup",
+    "mossBrew",
     "firewood",
     "torch",
     "herb",

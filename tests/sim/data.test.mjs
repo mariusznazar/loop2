@@ -1436,6 +1436,8 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "bandage",
     "driedBerry",
     "mushroom",
+    "berrySoup",
+    "mossBrew",
     "firewood",
     "torch",
     "herb",
@@ -1575,7 +1577,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
 test("each item stands under its one kind", () => {
   // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   for (const [group, label, ids] of [
-    ["food", "Jedzenie", "berry driedBerry mushroom"],
+    ["food", "Jedzenie", "berry driedBerry mushroom berrySoup mossBrew"],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
     [
@@ -1958,7 +1960,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing, the shield and the toporek no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield, the toporek no map holds and the two dishes are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1967,6 +1969,8 @@ test("every item of a resource takes its words from the resource, and every item
         "rope",
         "club",
         "driedBerry",
+        "berrySoup",
+        "mossBrew",
         "firewood",
         "torch",
         "poultice",
@@ -2032,6 +2036,8 @@ test("every item carries the gender, the accusative and the instrumental of its 
       club: ["masculine", "tłuk", "tłukiem"],
       bandage: ["masculine", "opatrunek", "opatrunkiem"],
       driedBerry: ["feminine", "suszoną jagodę", "suszoną jagodą"],
+      berrySoup: ["feminine", "zupę jagodową", "zupą jagodową"],
+      mossBrew: ["masculine", "gorący wywar z mchu", "gorącym wywarem z mchu"],
       firewood: ["feminine", "szczapę", "szczapą"],
       torch: ["feminine", "pochodnię", "pochodnią"],
       poultice: ["masculine", "okład z ziół", "okładem z ziół"],
@@ -2802,11 +2808,11 @@ const ROWS = [
     items: [],
   },
   {
-    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”.
+    // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, and the two dishes.
     event: { kind: "met", archetype: "cook" },
     actions: ["lanternCampfire"],
     conditions: [],
-    items: ["lantern"],
+    items: ["berrySoup", "mossBrew", "lantern"],
   },
   ...["stick", "berry", "moss", "fiber", "stone", "ore"].map((item) => ({
     // Each item with the revealed tile that holds it; the tile of ore brings „Odłup” too.
@@ -2916,6 +2922,8 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "bandage",
     "driedBerry",
     "mushroom",
+    "berrySoup",
+    "mossBrew",
     "firewood",
     "torch",
     "herb",

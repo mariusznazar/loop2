@@ -111,6 +111,8 @@ const ENTRIES = [
   { kind: "item", id: "bandage", name: "opatrunek" },
   { kind: "item", id: "driedBerry", name: "suszona jagoda" },
   { kind: "item", id: "mushroom", name: "grzyb" },
+  { kind: "item", id: "berrySoup", name: "zupa jagodowa" },
+  { kind: "item", id: "mossBrew", name: "gorący wywar z mchu" },
   { kind: "item", id: "firewood", name: "szczapa" },
   { kind: "item", id: "torch", name: "pochodnia" },
   { kind: "item", id: "herb", name: "zioło" },

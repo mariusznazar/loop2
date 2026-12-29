@@ -3,6 +3,7 @@ import type { FURNACE } from "./furnace.js";
 import type { GearPlace } from "./gear.js";
 import type { ItemGroupId } from "./item-groups.js";
 import { CLOTHING_ROWS } from "./item-rows-clothing.js";
+import { DISH_ROWS } from "./item-rows-dishes.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
@@ -31,6 +32,9 @@ export type NumberRule = NumberDraw | "fixed";
  * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the clothing's and the
  * one number of a lamp.
  */
+/** What a dish slows: the fall of satiety, or the cooling of the body (D-1019). */
+export type DishNeed = "satiety" | "cooling";
+
 export type PieceNumberName =
   | "damage"
   | "blows"
@@ -93,6 +97,19 @@ export type ItemDef = {
     satiety: number;
     /** Game minutes eating one piece takes, before bought branches (D-387). */
     minutes: number;
+  };
+  /**
+   * Present for a dish (D-1019): what one piece is cooked of, the one thing it slows and by how much
+   * for how many game minutes, and the short word of its note. `dish` stands beside `recipe` and is not
+   * one, so „Wytwórz” does not offer a dish (D-1021).
+   */
+  dish?: {
+    /** The pieces one cooking of a dish takes. */
+    of: { item: ItemId; count: number };
+    /** What the dish slows, in percent, for the game minutes it works. */
+    slows: { need: DishNeed; percent: number; minutes: number };
+    /** The short word of the note that names the dish. */
+    note: string;
   };
   /**
    * Present for a material taken by extraction alone, its mark (D-953): the game minutes one attempt
@@ -280,7 +297,8 @@ export type TargetProperty =
   | "reforge"
   | "food"
   | "fuel"
-  | "lightable";
+  | "lightable"
+  | "dish";
 
 /**
  * The words of an item that is a resource, its description among them, taken from its resource row, so
@@ -323,7 +341,13 @@ type ItemRow = Omit<
   | "serves"
   | "standsInFor"
   | "reforge"
+  | "dish"
 > & {
+  dish?: {
+    of: { item: string; count: number };
+    slows: { need: DishNeed; percent: number; minutes: number };
+    note: string;
+  };
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };
   revealedBy: {
@@ -480,6 +504,7 @@ const ITEM_ROWS = {
     keeping: "counted",
     food: { satiety: 15, minutes: 3 },
   },
+  ...DISH_ROWS,
   firewood: {
     group: "materials",
     name: "szczapa",
